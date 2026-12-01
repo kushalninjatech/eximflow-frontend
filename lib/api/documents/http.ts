@@ -3,7 +3,7 @@
  * publishes; `request()` with hand-written types for the P1 endpoints marked `// MOCK:`; and a small raw fetch for
  * the three endpoints that answer HTML or a file instead of JSON.
  */
-import { getAccessToken, getTenantId } from "@/lib/auth/token";
+import { emitUnauthenticated, getAccessToken, getTenantId } from "@/lib/auth/token";
 import { apiBaseUrl, apiUrl, type Query } from "@/lib/api/core/config";
 import { apiErrorFrom, ApiError, type Problem } from "@/lib/api/core/errors";
 import { request } from "@/lib/api/core/http";
@@ -17,8 +17,8 @@ const enc = encodeURIComponent;
 // the API fills them in, so the wire body is a valid request.
 
 /**
- * F0-STANDIN: replace with a text/blob request helper in lib/api/core/http (`send` always parses JSON).
- * Same headers and problem+json errors as `send`, returning the body as text or a Blob.
+ * Text and file responses. lib/api/core/http has no text/blob helper yet (`send` always parses JSON), so this
+ * mirrors it: same headers, problem+json errors and session-expiry signal, returning the body as text or a Blob.
  */
 async function raw(path: string, init: { method?: "GET" | "POST"; query?: Query; body?: unknown; as: "text" | "blob"; signal?: AbortSignal }): Promise<Response> {
   const headers: Record<string, string> = { Accept: init.as === "text" ? "text/html" : "*/*", "Accept-Language": getLocaleContext().uiLocale };
@@ -41,6 +41,7 @@ async function raw(path: string, init: { method?: "GET" | "POST"; query?: Query;
     } catch {
       /* not JSON */
     }
+    if (res.status === 401) emitUnauthenticated(problem);
     throw apiErrorFrom(problem);
   }
   return res;
