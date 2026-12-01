@@ -389,7 +389,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
           <div
             ref={ghostRef}
             aria-hidden="true"
-            className={cn(CARD, "pointer-events-none fixed left-0 top-0 z-[120] shadow-[0_18px_40px_-12px_rgb(24_24_27/0.35)]")}
+            className={cn(CARD.replace("relative ", ""), "pointer-events-none fixed left-0 top-0 z-[120] shadow-[0_18px_40px_-12px_rgb(24_24_27/0.35)]")}
             style={{ width: ghost.width, transform: `translate(${ghost.x - ghost.dx}px, ${ghost.y - ghost.dy}px) rotate(1.5deg)` }}
           >
             {renderCard(drag.item)}
