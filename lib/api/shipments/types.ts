@@ -149,6 +149,7 @@ export type Invoice = Schema<"InvoiceRead">;
 export type Realisation = Schema<"RealisationRead">;
 export type Incentive = Schema<"IncentiveRead">;
 export type ShipmentDocument = Schema<"DocumentRead">;
+export type CheckRun = Schema<"CheckRunRead">;
 
 /* ---------------- P1 endpoints not in openapi.json (MOCK) ---------------- */
 

@@ -9,6 +9,7 @@
  */
 import type {
   BookingRequestResult,
+  CheckRun,
   CommunicationLog,
   CustomsDeclaration,
   CustomsJob,
@@ -161,6 +162,8 @@ export interface ShipmentsApi {
   /* ---- required documents (SHP-03f) ---- */
   requirements(id: string, opts?: ReadOpts): Promise<ShipmentRequirements>;
   refreshRequirements(id: string, opts: WriteOpts): Promise<ShipmentRequirements>;
+  /** create_shipment_check_run: POST /shipments/{shipment_id}/check-runs (DOC-09 cross-check of the shipment's documents). */
+  runCheck(id: string, opts?: WriteOpts): Promise<CheckRun>;
   waiveRequirement(id: string, code: string, reason: string, opts: WriteOpts): Promise<ShipmentRequirements>;
   unwaiveRequirement(id: string, code: string, opts: WriteOpts): Promise<ShipmentRequirements>;
 

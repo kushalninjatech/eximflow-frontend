@@ -66,6 +66,7 @@ export const httpShipmentsApi: ShipmentsApi = {
     api.post("/shipments/{shipment_id}/exceptions/{exception_id}/choose", { path: { shipment_id: id, exception_id: exceptionId }, body: { option }, ifMatch: opts.ifMatch, idempotencyKey: opts.idempotencyKey }),
 
   requirements: (id, opts = {}) => api.get("/shipments/{shipment_id}/requirements", { path: S(id), signal: opts.signal }),
+  runCheck: (id, opts = {}) => api.post("/shipments/{shipment_id}/check-runs", { path: S(id), idempotencyKey: opts.idempotencyKey }),
   refreshRequirements: (id, opts) => api.post("/shipments/{shipment_id}/requirements/refresh", { path: S(id), ifMatch: opts.ifMatch, idempotencyKey: opts.idempotencyKey }),
   waiveRequirement: (id, code, reason, opts) =>
     api.post("/shipments/{shipment_id}/requirements/{document_type_code}/waive", { path: { shipment_id: id, document_type_code: code }, body: { reason }, ifMatch: opts.ifMatch, idempotencyKey: opts.idempotencyKey }),

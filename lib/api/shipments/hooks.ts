@@ -408,6 +408,17 @@ export function useRefreshRequirements(id: string) {
   });
 }
 
+/** DOC-09 cross-check of this shipment's documents (the result opens in the documents module). */
+export function useRunShipmentCheck(id: string) {
+  const qc = useQueryClient();
+  const idem = useIdempotencyKey();
+  return useMutation({
+    mutationFn: () => shipmentsApi.runCheck(id, { idempotencyKey: idem.key() }),
+    onSuccess: () => idem.reset(),
+    onSettled: () => invalidate(qc, [reqKey(id), shipmentsKeys.detail(id), ["discrepancies"], ["check-runs"]]),
+  });
+}
+
 export function useWaiveRequirement(id: string) {
   const qc = useQueryClient();
   return useMutation({

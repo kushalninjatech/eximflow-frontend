@@ -46,6 +46,7 @@ import {
 } from "../logic";
 import type {
   CalendarItem,
+  CheckRun,
   CustomsJob,
   ExceptionKind,
   FreightQuote,
@@ -875,6 +876,27 @@ export const mockShipmentsApi: ShipmentsApi = {
 
   /* requirements */
   requirements: (id) => ok(requirementsOf(recordOf(id))),
+  runCheck: (id) =>
+    owned<CheckRun>("create_shipment_check_run", { path: { shipment_id: id } }, () => {
+      const req = requirementsOf(recordOf(id));
+      const now = new Date().toISOString();
+      const missing = req.documents.filter((d) => d.level === "mandatory" && (d.status === "missing" || d.status === "received"));
+      return {
+        id: newId("chk"),
+        shipment_id: id,
+        lc_id: recordOf(id).row.lc_id ?? null,
+        trigger: "manual",
+        as_of: now,
+        started_at: now,
+        finished_at: now,
+        rules_evaluated: req.documents.length * 3,
+        rules_source: "starter",
+        blocking_count: missing.filter((d) => d.blocks_customs).length,
+        warning_count: missing.filter((d) => !d.blocks_customs).length,
+        info_count: 0,
+        discrepancies: [],
+      } as unknown as CheckRun;
+    }),
   refreshRequirements: (id, opts) =>
     ok(
       mutateShipment(id, { ifMatch: opts.ifMatch, event: "shipment.requirements_changed" }, (r) => {
