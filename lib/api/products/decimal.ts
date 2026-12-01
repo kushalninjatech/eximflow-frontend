@@ -187,6 +187,14 @@ export function div(a: DecInput, b: DecInput, places = 12, mode: RoundingMode = 
   return { c: divRound(n, d, mode), s: places };
 }
 
+/** a / b as an integer, rounded by `mode` exactly (no intermediate places): how many whole steps fit. */
+export function divToInteger(a: DecInput, b: DecInput, mode: RoundingMode): bigint {
+  const x = dec(a);
+  const y = dec(b);
+  if (y.c === ZERO) throw new Error("Division by zero");
+  return divRound(x.c * pow10(y.s), y.c * pow10(x.s), mode);
+}
+
 /** The integer `mode` gives: ceil / floor / round. */
 export function toInteger(a: DecInput, mode: RoundingMode): bigint {
   return quantize(a, 0, mode).c;
