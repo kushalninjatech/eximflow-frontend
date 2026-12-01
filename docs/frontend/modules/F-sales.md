@@ -120,9 +120,9 @@ Hide actions a role can't take (`usePermission`); disable with the reason from t
 
 **Purpose.** Type in an enquiry received by phone or in person.
 
-**Layout.** Sheet on phone, dialog on desktop. Fields: Buyer (party picker, or "New prospect" name), Source (email/WhatsApp/phone/portal/typed in), Agent (text), Lines (product picker or free text, qty + unit, target price), Currency, Destination (country + port pickers, UN/LOCODE), Incoterm + place, Required by. "Create and add another".
+**Layout.** Sheet on phone, dialog on desktop. Fields: Buyer (party picker, or "New prospect" name), Source (email/WhatsApp/phone/portal/typed in), Introduced by (the inventory's "agent": a commission intermediary; the UI never says "agent"), Lines (product picker or free text, qty + unit, target price), Currency, Destination (country + port pickers, UN/LOCODE), Incoterm + place, Required by. "Create and add another".
 
-**Data.** `create_requirement` `POST /orders/requirements` (Idempotency-Key) → `useCreateEnquiry`. Form model `emptyEnquiryForm`, `validateNewEnquiry` (keys like the API's 422 `lines.0.quantity`), `toRequirementCreate` (prospect and agent go into notes until parties carry them).
+**Data.** `create_requirement` `POST /orders/requirements` (Idempotency-Key) → `useCreateEnquiry`. Form model `emptyEnquiryForm`, `validateNewEnquiry` (keys like the API's 422 `lines.0.quantity`), `toRequirementCreate` (prospect and "introduced by" go into notes until parties carry them).
 
 **Interactions.** Enter in the last line adds a line; paste multi-line text into lines (P1). 422 field errors map to fields via `ApiError.fieldErrors`.
 

@@ -245,8 +245,8 @@ export interface NewEnquiryForm {
   /** A prospect not yet set up as a party (kept in the notes until a party is created). */
   prospect_name: string;
   source_channel: RequirementSource;
-  /** Commission agent or sales contact who brought it (free text until parties carry agents). */
-  agent: string;
+  /** Who introduced the enquiry (a commission intermediary or contact; free text until parties carry it). */
+  introduced_by: string;
   lines: NewEnquiryLine[];
   currency: string;
   destination_country: string;
@@ -263,7 +263,7 @@ export function emptyEnquiryForm(): NewEnquiryForm {
     customer_id: null,
     prospect_name: "",
     source_channel: "manual",
-    agent: "",
+    introduced_by: "",
     lines: [{ product_id: null, description: "", quantity: "", unit: "", target_price: "" }],
     currency: "",
     destination_country: "",
@@ -299,7 +299,7 @@ export function validateNewEnquiry(f: NewEnquiryForm): Record<string, string> {
 
 /** ENQ-02 form → `POST /orders/requirements` body. */
 export function toRequirementCreate(f: NewEnquiryForm): RequirementCreate {
-  const notes = [f.prospect_name.trim() && !f.customer_id ? `Prospect: ${f.prospect_name.trim()}` : "", f.agent.trim() ? `Agent: ${f.agent.trim()}` : "", f.notes.trim()].filter(Boolean).join("\n");
+  const notes = [f.prospect_name.trim() && !f.customer_id ? `Prospect: ${f.prospect_name.trim()}` : "", f.introduced_by.trim() ? `Introduced by: ${f.introduced_by.trim()}` : "", f.notes.trim()].filter(Boolean).join("\n");
   return {
     customer_id: f.customer_id,
     source_channel: f.source_channel,
