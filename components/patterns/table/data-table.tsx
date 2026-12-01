@@ -278,7 +278,7 @@ function EditableCell<Row>({ row, col, children }: { row: Row; col: TableColumn<
       ) : (
         <span className="min-w-0 truncate">{children}</span>
       )}
-      <IconEdit size={12} className="shrink-0 text-ink-5 opacity-0 transition-opacity group-hover/edit:opacity-100 group-focus-visible/edit:opacity-100" />
+      <IconEdit size={12} className="shrink-0 text-ink-4 opacity-0 transition-opacity group-hover/edit:opacity-100 group-focus-visible/edit:opacity-100" />
     </button>
   );
 }
@@ -306,7 +306,7 @@ function ColumnPicker<Row>({ columns, order, hidden, onChange, onReset }: { colu
       )}
     >
       <div className="flex w-[260px] flex-col p-1.5">
-        <div className="px-2 pb-1.5 pt-1 text-[11px] font-medium uppercase tracking-[0.06em] text-ink-5">{t("table.showColumns")}</div>
+        <div className="px-2 pb-1.5 pt-1 text-[11px] font-medium uppercase tracking-[0.06em] text-ink-4">{t("table.showColumns")}</div>
         {order.map((id, i) => {
           const c = columns.find((x) => x.id === id);
           if (!c) return null;
@@ -405,7 +405,7 @@ function DefaultCard<Row>({ row, columns }: { row: Row; columns: TableColumn<Row
           {badge && <span className="shrink-0">{defaultCell(badge, row)}</span>}
           {rest.map((c) => (
             <span key={c.id} className="flex min-w-0 items-center gap-1">
-              <span className="text-ink-5">{c.header}</span>
+              <span className="text-ink-4">{c.header}</span>
               <span className="min-w-0 truncate">{defaultCell(c, row)}</span>
             </span>
           ))}
@@ -717,7 +717,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                   <button type="button" onClick={() => setCollapsed((c) => ({ ...c, [it.key]: !c[it.key] }))} aria-expanded={!it.collapsed} className="flex min-h-11 items-center gap-1.5">
                     {it.collapsed ? <IconChevronRight size={12} /> : <IconChevronDown size={12} />}
                     {it.label}
-                    <span className="mono normal-case text-ink-5">{it.count}</span>
+                    <span className="mono normal-case text-ink-4">{it.count}</span>
                   </button>
                   {sumCols[0] && <TotalText total={it.totals[sumCols[0].id]} className="normal-case tracking-normal" />}
                 </li>
@@ -986,7 +986,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                       items={headerItems}
                       align={alignOf(c) === "end" ? "end" : "start"}
                       trigger={(p) => (
-                        <button {...p} type="button" aria-label={t("table.columnMenu", { column: c.header })} className="flex size-6 shrink-0 items-center justify-center rounded-[5px] text-ink-5 opacity-0 hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/h:opacity-100 aria-expanded:opacity-100">
+                        <button {...p} type="button" aria-label={t("table.columnMenu", { column: c.header })} className="flex size-6 shrink-0 items-center justify-center rounded-[5px] text-ink-4 opacity-0 hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/h:opacity-100 aria-expanded:opacity-100">
                           <IconChevronDown size={12} />
                         </button>
                       )}
@@ -1032,7 +1032,9 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
           {loading && rows.length === 0 ? (
             <TableSkeletonRows count={10} widths={visibleCols.map((c) => c.getSize())} rowH={rowH} selectable={selectable} />
           ) : rows.length === 0 ? (
-            <div className="sticky left-0 w-full max-w-[100vw]">{empty}</div>
+            <div role="row" className="sticky left-0 w-full max-w-[100vw]">
+              <div role="cell">{empty}</div>
+            </div>
           ) : vItems ? (
             vItems.map((v) => {
               const it = items[v.index];
@@ -1045,7 +1047,9 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         </div>
 
         {(hasMore || loadingMore) && rows.length > 0 && (
-          <div className="sticky left-0 flex h-12 items-center justify-center" style={{ width: "100%" }}>
+          <div role="rowgroup" className="sticky left-0">
+          <div role="row" className="flex h-12 items-center justify-center" style={{ width: "100%" }}>
+          <div role="cell">
             {loadingMore ? (
               <span className="text-[12.5px] text-ink-4" aria-live="polite">
                 {t("table.loadingMore")}
@@ -1055,6 +1059,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 {t("table.loadMore")}
               </button>
             )}
+          </div>
+          </div>
           </div>
         )}
 

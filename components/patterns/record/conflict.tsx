@@ -154,7 +154,7 @@ export function ConflictDialog<R extends object>({
                       <span className="text-ink-4">{f.label}</span>
                       <span className="flex flex-wrap items-baseline gap-1.5">
                         <del className="text-ink-4 decoration-ink-5">{displayValue(get(f, state.base), notStated)}</del>
-                        <span aria-hidden="true" className="text-ink-5">
+                        <span aria-hidden="true" className="text-ink-4">
                           →
                         </span>
                         <ins className="font-medium no-underline">{fmt(f, get(f, state.theirs))}</ins>
