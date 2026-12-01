@@ -89,7 +89,13 @@
     "connected": "Live updates on",
     "connecting": "Connecting…",
     "reconnecting": "Reconnecting…",
-    "offline": "Live updates paused"
+    "offline": "Live updates paused",
+    "attention": {
+      "approval": "New approval waiting: {title}",
+      "approvalGeneric": "New approval waiting",
+      "reset": "Live updates caught up. The page was refreshed."
+    },
+    "view": "View"
   },
   "format": {
     "confident": "{percent}% confident",
