@@ -131,6 +131,14 @@ export type PlaybookUpdate = Partial<PlaybookCreate>;
 /** Shipment dates a playbook resolves against (null = not known yet). */
 export type ShipmentDates = Partial<Record<PlaybookAnchor, string | null>>;
 
+/** What TSK-04 needs from a shipment to preview a playbook. */
+export interface ShipmentPlan {
+  id: string;
+  ref: string;
+  owner_user_id: string | null;
+  dates: ShipmentDates;
+}
+
 /** One task a playbook would create, before it is applied (TSK-04 preview). */
 export interface PlannedTask {
   step_id: string;

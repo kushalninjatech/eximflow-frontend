@@ -15,6 +15,7 @@ import type {
   PlaybookCreate,
   PlaybookUpdate,
   ReadAllResult,
+  ShipmentPlan,
   Task,
   TaskCreate,
   TaskListQuery,
@@ -42,11 +43,13 @@ export interface OperationsApi {
   updatePlaybook(id: string, body: PlaybookUpdate, ifMatch: string): Promise<Playbook>;
   /** TSK-03. MOCK: `DELETE /playbooks/{id}` with If-Match (archive). */
   archivePlaybook(id: string, ifMatch: string): Promise<void>;
+  /** TSK-04 preview: a shipment's reference, owner and the dates playbook steps count from (`GET /shipments/{id}`). */
+  shipmentPlan(shipmentId: string, signal?: AbortSignal): Promise<ShipmentPlan>;
   /** TSK-04. MOCK: `POST /shipments/{id}/playbooks/{pid}/apply`. */
   applyPlaybook(shipmentId: string, playbookId: string, opts?: CreateOpts): Promise<PlaybookApplyResult>;
 }
 
-// F0-STANDIN: replace with the tasks API from F0 (lib/api/tasks) once it lands; keep the hooks' signatures.
+// The `/tasks` contract F0's lib/api/tasks also calls (record TasksPanel); this interface adds TSK-01's cross-record lists.
 /** Tasks on any record (TSK-01, TSK-02; SHP-03k uses the same endpoints). */
 export interface TasksApi {
   /** `GET /tasks` (list_tasks). */

@@ -6,10 +6,12 @@
  * convention so live updates refetch by domain (`["operations"]`, `["tasks"]`, `["notifications"]`, `["activity"]`).
  */
 import { useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient, type QueryKey } from "@tanstack/react-query";
-import { etagFor, opKey } from "@/lib/api/core";
+import { callOp, etagFor, getApiMode, opKey } from "@/lib/api/core";
+import { useMe } from "@/lib/api/me";
+import { initialsOf } from "@/components/ui/primitives";
 import { useCursorList } from "@/lib/api/core/pagination";
 import { useIdempotencyKey } from "@/lib/api/core/mutations";
-import { mockSession } from "./mock-kit";
+import { MOCK_MEMBERS, mockSession } from "./mock-kit";
 import { notificationsApi, operationsApi, tasksApi } from "./index";
 import { applyTaskUpdate, bulkOutcome, markAllReadLocally, markReadLocally, matchesTaskQuery, toggleDone } from "./logic";
 import type {
@@ -94,6 +96,11 @@ export function useArchivePlaybook() {
     mutationFn: ({ id, version }: { id: string; version: number }) => operationsApi.archivePlaybook(id, etagFor(version)),
     onSettled: () => qc.invalidateQueries({ queryKey: ["playbooks"] }),
   });
+}
+
+/** TSK-04: the shipment's dates and owner, for the preview. */
+export function useShipmentPlan(shipmentId: string | null) {
+  return useQuery({ queryKey: ["operations", "shipment-plan", shipmentId ?? ""], queryFn: ({ signal }) => operationsApi.shipmentPlan(shipmentId!, signal), enabled: !!shipmentId, retry: false });
 }
 
 /** TSK-04: create the playbook's tasks on a shipment. */
@@ -301,10 +308,12 @@ export function useNotificationsPage(unreadOnly = false, limit = 50) {
 
 function patchNotificationLists(qc: QueryClient, fn: (p: NotificationPage, unreadOnly: boolean) => NotificationPage): Snapshot {
   const snapshot: Snapshot = qc.getQueriesData({ queryKey: ["notifications"] });
-  for (const [key, data] of qc.getQueriesData<NotificationLists>({ queryKey: homeKeys.notificationLists() })) {
-    if (!data?.pages) continue;
+  for (const [key, data] of qc.getQueriesData<NotificationLists | NotificationPage>({ queryKey: homeKeys.notificationLists() })) {
+    if (!data) continue;
     const unreadOnly = !!(key[2] as { query?: { unread?: boolean } } | undefined)?.query?.unread;
-    qc.setQueryData<NotificationLists>(key, { ...data, pages: data.pages.map((p) => fn(p, unreadOnly)) });
+    // The page's infinite lists, and the bell's flat first page (F0 shell), change together.
+    if ("pages" in data) qc.setQueryData<NotificationLists>(key, { ...data, pages: data.pages.map((p) => fn(p, unreadOnly)) });
+    else if ("items" in data) qc.setQueryData<NotificationPage>(key, fn(data, unreadOnly));
   }
   return snapshot;
 }
@@ -338,4 +347,46 @@ export function useMarkAllNotificationsRead() {
     onError: (_e, _v, ctx) => restore(qc, ctx?.snapshot),
     onSettled: () => Promise.all([qc.invalidateQueries({ queryKey: ["notifications"] }), qc.invalidateQueries({ queryKey: ["me", "nav-counts"] })]),
   });
+}
+
+/* ------------------------------------------------------------------ people (assignees, actors) */
+
+export interface WorkspacePerson {
+  id: string;
+  name: string;
+  initials: string;
+  email: string;
+  /** Tasks and conversations can only go to people who can read trade records. */
+  canTrade: boolean;
+}
+
+const TRADE_ROLES = new Set(["owner", "admin", "operations", "sales", "purchasing", "finance", "viewer"]);
+
+/**
+ * The workspace's people for assignee pickers, avatars and the activity filter. Mock mode: F0's demo identities (the
+ * same people the mock enforces assignee rules against). Http: `GET /workspace/members` (list_members).
+ */
+export function useWorkspacePeople() {
+  return useQuery({
+    queryKey: ["home", "people", getApiMode()],
+    staleTime: 5 * 60_000,
+    queryFn: async (): Promise<WorkspacePerson[]> => {
+      if (getApiMode() !== "http") return MOCK_MEMBERS.map((m) => ({ id: m.id, name: m.name, initials: m.initials, email: m.email, canTrade: m.can_trade }));
+      const rows = await callOp("list_members");
+      return rows
+        .filter((m) => m.status !== "disabled")
+        .map((m) => ({ id: m.user_id, name: m.full_name, initials: initialsOf(m.full_name), email: m.email, canTrade: TRADE_ROLES.has(m.role) }));
+    },
+  });
+}
+
+/** Who "I" am: `/me` in http mode, the demo identity in mock mode. */
+export function useMeId(): string {
+  const me = useMe();
+  return getApiMode() === "http" ? (me.data?.user_id ?? "") : mockSession.meId;
+}
+
+export function personName(people: readonly WorkspacePerson[] | undefined, id: string | null | undefined): string | null {
+  if (!id) return null;
+  return people?.find((p) => p.id === id)?.name ?? null;
 }

@@ -1,7 +1,7 @@
 /** Home and work over the real API: typed client and real paths; untyped `request()` only for MOCK endpoints. */
 import { api, request } from "@/lib/api/core";
 import type { NotificationsApi, OperationsApi, TasksApi } from "./api";
-import type { CalendarRange, Playbook, PlaybookApplyResult } from "./types";
+import type { CalendarRange, Playbook, PlaybookApplyResult, ShipmentPlan } from "./types";
 
 export const operationsHttp: OperationsApi = {
   summary: (q, signal) => api.get("/operations/summary", { query: q, signal }),
@@ -17,6 +17,16 @@ export const operationsHttp: OperationsApi = {
   // MOCK: DELETE /playbooks/{id} not in openapi.json.
   archivePlaybook: async (id, ifMatch) => {
     await request(`/playbooks/${encodeURIComponent(id)}`, { method: "DELETE", ifMatch });
+  },
+  shipmentPlan: async (shipmentId, signal): Promise<ShipmentPlan> => {
+    const s = await api.get("/shipments/{shipment_id}", { path: { shipment_id: shipmentId }, signal });
+    const b = s.current_booking;
+    return {
+      id: s.id,
+      ref: s.ref,
+      owner_user_id: s.owner_user_id ?? null,
+      dates: { booking_confirmed: b?.confirmed_at ?? null, si_cutoff: b?.si_cutoff ?? null, vgm_cutoff: b?.vgm_cutoff ?? null, cy_cutoff: b?.cy_cutoff ?? null, etd: b?.etd ?? s.etd ?? null, eta: b?.eta ?? s.eta ?? null, delivered: null },
+    };
   },
   // MOCK: POST /shipments/{id}/playbooks/{pid}/apply not in openapi.json (TSK-04).
   applyPlaybook: (shipmentId, playbookId, opts) =>

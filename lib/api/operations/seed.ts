@@ -379,5 +379,7 @@ export function shipmentDatesSeed(): Record<string, { dates: ShipmentDates; owne
     [SHIPMENT.exp0421]: { owner: priya.id, dates: { si_cutoff: fromNow(28 * HOUR) } },
     [SHIPMENT.exp0409]: { owner: rahul.id, dates: { booking_confirmed: fromNow(-8 * DAY), si_cutoff: fromNow(-1 * DAY), vgm_cutoff: fromNow(-12 * HOUR), cy_cutoff: fromNow(44 * HOUR), etd: fromNow(3 * DAY), eta: fromNow(12 * DAY) } },
     [SHIPMENT.imp0012]: { owner: null, dates: {} },
+    [SHIPMENT.exp0402]: { owner: priya.id, dates: { booking_confirmed: fromNow(-30 * DAY), si_cutoff: fromNow(-22 * DAY), vgm_cutoff: fromNow(-21 * DAY), cy_cutoff: fromNow(-21 * DAY), etd: fromNow(-19 * DAY), eta: fromNow(4 * DAY) } },
+    [SHIPMENT.exp0397]: { owner: asha.id, dates: { booking_confirmed: fromNow(-40 * DAY), si_cutoff: fromNow(-26 * DAY), etd: fromNow(-24 * DAY), eta: fromNow(26 * DAY) } },
   };
 }

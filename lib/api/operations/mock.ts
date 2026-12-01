@@ -315,6 +315,11 @@ export const operationsMock: OperationsApi = {
     state.playbooks = state.playbooks.map((x) => (x.id === id ? { ...x, archived_at: new Date().toISOString(), version: x.version + 1 } : x));
     await mockResponse(null);
   },
+  shipmentPlan: async (shipmentId) => {
+    const ship = shipmentDatesSeed()[shipmentId];
+    if (!ship) throw notFound("We couldn't find that shipment.");
+    return mockResponse({ id: shipmentId, ref: subjectLabel(shipmentId), owner_user_id: ship.owner, dates: ship.dates });
+  },
   applyPlaybook: async (shipmentId, playbookId) => {
     requirePermission("trade:write");
     const ship = shipmentDatesSeed()[shipmentId];

@@ -20,29 +20,33 @@ export { HOME_STREAM_RULES, homeKeysForEvent, registerHomeStream } from "./strea
 export { MOCK_MEMBERS, MOCK_ME_ID, mockSession } from "./mock-kit";
 
 export const operationsApi: OperationsApi = byMode({ mock: operationsMock, http: operationsHttp });
-// F0-STANDIN: replace tasksApi with F0's tasks API when it lands. notificationsApi runs on F0 shell's notifications mock.
+// Tasks use F0's contract (`/tasks`, the same operations F0's `lib/api/tasks` calls for a record's TasksPanel); this adds
+// the cross-record lists TSK-01 needs (mine, team, overdue). notificationsApi runs on F0 shell's notifications mock.
 export const tasksApi: TasksApi = byMode({ mock: tasksMock, http: tasksHttp });
 export const notificationsApi: NotificationsApi = byMode({ mock: notificationsMock, http: notificationsHttp });
 
 function registerMockOps(): void {
-  // Don't replace a handler F0 (or another module) registered first for a shared operation (tasks, notifications).
+  // Don't replace a handler another module registered first for an operation this domain doesn't own.
   const def: typeof defineMockOp = (id, handler) => (hasMockOp(id) ? () => undefined : defineMockOp(id, handler));
+  // Tasks: this store mirrors the backend's task rules and filters (assignee, status, due, overdue) across records, so it
+  // replaces F0's per-record demo handlers: a record's TasksPanel and My tasks then read and write the same tasks.
+  const own: typeof defineMockOp = (id, handler) => defineMockOp(id, handler);
   const o = operationsMock;
   const t = tasksMock;
   def("operations_summary", (i) => o.summary(i.query));
   def("activity_feed", (i) => o.activity(i.query));
-  def("list_tasks", (i) => t.list(i.query));
-  def("get_task", (i) => t.get(i.path!.task_id));
-  def("create_task", (i) => t.create(i.body!, { idempotencyKey: i.idempotencyKey || undefined }));
-  def("update_task", (i) => t.update(i.path!.task_id, i.body!, i.ifMatch ?? ""));
-  def("archive_task", async (i) => {
+  own("list_tasks", (i) => t.list(i.query));
+  own("get_task", (i) => t.get(i.path!.task_id));
+  own("create_task", (i) => t.create(i.body!, { idempotencyKey: i.idempotencyKey || undefined }));
+  own("update_task", (i) => t.update(i.path!.task_id, i.body!, i.ifMatch ?? ""));
+  own("archive_task", async (i) => {
     await t.archive(i.path!.task_id, i.ifMatch ?? "");
     return undefined;
   });
-  def("restore_task", (i) => t.restore(i.path!.task_id));
-  def("add_checklist_item", (i) => t.addItem(i.path!.task_id, i.body!, i.ifMatch ?? ""));
-  def("update_checklist_item", (i) => t.updateItem(i.path!.task_id, i.path!.checklist_item_id, i.body!, i.ifMatch ?? ""));
-  def("remove_checklist_item", (i) => t.removeItem(i.path!.task_id, i.path!.checklist_item_id, i.ifMatch ?? ""));
+  own("restore_task", (i) => t.restore(i.path!.task_id));
+  own("add_checklist_item", (i) => t.addItem(i.path!.task_id, i.body!, i.ifMatch ?? ""));
+  own("update_checklist_item", (i) => t.updateItem(i.path!.task_id, i.path!.checklist_item_id, i.body!, i.ifMatch ?? ""));
+  own("remove_checklist_item", (i) => t.removeItem(i.path!.task_id, i.path!.checklist_item_id, i.ifMatch ?? ""));
 }
 
 registerMockOps();
