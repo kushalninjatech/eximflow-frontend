@@ -176,7 +176,6 @@ function MembersTable({ canManage }: { canManage: boolean }) {
         getRowId={(m) => m.membership_id}
         loading={q.isPending}
         fill={false}
-        rowMuted={(m) => m.status === "disabled"}
         rowActions={
           canManage
             ? (m) => {

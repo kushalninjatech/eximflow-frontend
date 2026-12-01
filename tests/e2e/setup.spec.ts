@@ -291,7 +291,9 @@ test.describe("onboarding (ONB-01…07)", () => {
     await expect(page).toHaveURL(/step=team/, { timeout: 20_000 });
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page).toHaveURL(/step=import/, { timeout: 20_000 });
-    await page.getByRole("button", { name: "Skip for now" }).click();
+    // Optional steps offer Skip until their data exists (the demo already has a completed import).
+    const skip = page.getByRole("button", { name: "Skip for now" });
+    await (await skip.isVisible() ? skip : page.getByRole("button", { name: "Continue" })).click();
     await expect(page).toHaveURL(/step=connect/, { timeout: 20_000 });
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page).toHaveURL(/step=lanes/, { timeout: 20_000 });

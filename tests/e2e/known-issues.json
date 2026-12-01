@@ -4,10 +4,6 @@
     "h1",
     "axe:color-contrast"
   ],
-  "/onboarding": [
-    "h1",
-    "axe:color-contrast"
-  ],
   "/approvals": [
     "axe:link-in-text-block",
     "axe:color-contrast"
@@ -25,9 +21,6 @@
     "axe:color-contrast",
     "axe:definition-list"
   ],
-  "/integrations": [
-    "axe:color-contrast"
-  ],
   "/orders": [
     "axe:aria-prohibited-attr",
     "axe:color-contrast"
@@ -36,9 +29,6 @@
     "axe:aria-prohibited-attr"
   ],
   "/payments": [
-    "axe:color-contrast"
-  ],
-  "/rule-packs": [
     "axe:color-contrast"
   ],
   "/shipments": [
