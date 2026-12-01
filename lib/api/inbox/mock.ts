@@ -5,7 +5,7 @@
  * unstored attachments can't be filed. `resetInboxMock()` for tests.
  */
 import { mockResponse } from "@/lib/api/core";
-import { aiDisabled, byNewest, checkIfMatch, conflict, invalid, memberById, mockSession, newUid, notFound, pageOf, requirePermission } from "@/lib/api/operations/mock-kit";
+import { aiDisabled, byNewest, checkIfMatch, conflict, emitMock, invalid, memberById, mockSession, newUid, notFound, pageOf, requirePermission } from "@/lib/api/operations/mock-kit";
 import { mockParty, mockReplyContact, mockSend, registerMockSubject } from "@/lib/api/messages/mock";
 import { subjectsSeed } from "@/lib/api/messages/seed";
 import type { MessageCreate } from "@/lib/api/messages/types";
@@ -153,6 +153,7 @@ export const inboxMock: InboxApi = {
     }
     const { next } = applyThreadUpdate(t.detail, body, new Date().toISOString());
     put({ ...t, detail: next });
+    if (next.version !== t.detail.version) emitMock("inbox.thread_updated", "message_thread", id);
     return mockResponse(summaryOf(next));
   },
   linkThread: async (id, body) => {
@@ -168,6 +169,7 @@ export const inboxMock: InboxApi = {
     const next = applyLink(t.detail, body, new Date().toISOString());
     const analysis = t.analysis ? { ...t.analysis, link_status: next.link_status, shipment_id: next.shipment_id, order_id: next.order_id } : null;
     put({ ...t, detail: next, analysis });
+    emitMock("inbox.thread_linked", "message_thread", id, { link_status: next.link_status });
     return mockResponse(summaryOf(next));
   },
   analysis: async (id) => {
@@ -187,6 +189,7 @@ export const inboxMock: InboxApi = {
     const sender = t.detail.messages.find((m) => m.direction === "inbound")?.from_address;
     if (!mockReplyContact(t.detail.party_id, sender, t.detail.channel)) throw conflict("No contact on record for this sender: add one to draft replies");
     const me = memberById(mockSession.meId);
+    emitMock("approval.created", "message_thread", id);
     return mockResponse(approvalFor(t.detail, mockDraftBody(t.detail, body.instruction, me?.name ?? "Asha Mehta"), body.instruction));
   },
   reply: async (id, body, opts) => {
@@ -283,6 +286,7 @@ export const inboxMock: InboxApi = {
     const attachments: InboxAttachment[] = msg.attachments.map((a) => (a.id === attachmentId ? { ...a, document_id: docId } : a));
     const messages = thread.detail.messages.map((m, i) => (i === index ? { ...m, attachments } : m));
     put({ ...thread, detail: { ...thread.detail, messages } });
+    emitMock("inbox.attachment_saved", "message_thread", thread.detail.id, { document_id: docId });
     return mockResponse(doc);
   },
   linkTargets: async (q) => {

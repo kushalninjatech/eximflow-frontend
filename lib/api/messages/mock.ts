@@ -4,7 +4,7 @@
  * interaction_service.py). Mutations change module state, so the UI reacts; `resetMessagesMock()` for tests.
  */
 import { mockResponse, type Subject, type SubjectType } from "@/lib/api/core";
-import { badRequest, byNewest, checkIfMatch, conflict, invalid, memberById, mockSession, newUid, notFound, pageOf, requirePermission } from "@/lib/api/operations/mock-kit";
+import { badRequest, byNewest, checkIfMatch, conflict, emitMock, invalid, memberById, mockSession, newUid, notFound, pageOf, requirePermission } from "@/lib/api/operations/mock-kit";
 import type { MessagesApi, WriteOpts } from "./api";
 import { MAX_ATTACHMENT_BYTES, MAX_SCHEDULE_DAYS, MERGE_CATALOGUE, SUBJECT_GROUPS, WHATSAPP_CAPTION_MAX, WHATSAPP_MEDIA, hasMissingMarker, renderTemplate, statusAt, syntaxError, undoUntil, unknownFields, type MergeValues } from "./logic";
 import { baseValues, documentsSeed, interactionsSeed, partiesSeed, receivedSeed, sentSeed, subjectsSeed, templatesSeed, type SeedContact, type SeedDocument, type SeedParty, type SeedSubject } from "./seed";
@@ -292,6 +292,7 @@ export function mockSend(body: MessageCreate, opts: WriteOpts = {}, thread?: { i
   };
   state.sent = [message, ...state.sent];
   if (opts.idempotencyKey) state.idempotent.set(opts.idempotencyKey, message.id);
+  emitMock("message.queued", body.subject_type, body.subject_id, { message_id: message.id, outbox_item_id: message.outbox_item_id });
   return structuredClone(message);
 }
 
@@ -338,6 +339,7 @@ export const messagesMock: MessagesApi = {
       version: 1,
     };
     state.templates = [...state.templates, t];
+    emitMock("message_template.created", null, null, { id: t.id });
     return mockResponse(t);
   },
   updateTemplate: async (id, body, ifMatch) => {
@@ -361,6 +363,7 @@ export const messagesMock: MessagesApi = {
     if (!changed) return mockResponse(row);
     const next = { ...after, version: row.version + 1, updated_at: new Date().toISOString() };
     state.templates = state.templates.map((t) => (t.id === id ? next : t));
+    emitMock("message_template.updated", null, null, { id });
     return mockResponse(next);
   },
   archiveTemplate: async (id, ifMatch) => {
@@ -370,6 +373,7 @@ export const messagesMock: MessagesApi = {
     checkIfMatch(ifMatch, row.version);
     const now = new Date().toISOString();
     state.templates = state.templates.map((t) => (t.id === id ? { ...t, archived_at: now, version: t.version + 1, updated_at: now } : t));
+    emitMock("message_template.archived", null, null, { id });
     await mockResponse(null);
   },
   mergeFields: async () => mockResponse(Object.entries(MERGE_CATALOGUE).map(([group, fields]): MergeFieldGroup => ({ group, fields: [...fields] }))),
@@ -394,6 +398,7 @@ export const messagesMock: MessagesApi = {
       throw conflict("Too late to undo: it has already been sent or the undo window has closed.");
     }
     state.sent = state.sent.map((x) => (x.id === m.id ? { ...x, status: "cancelled", status_label: STATUS_LABEL.cancelled } : x));
+    emitMock("approval.undone", m.subject_type, m.subject_id, { outbox_item_id: outboxItemId });
     return mockResponse({
       outbox_item: { id: outboxItemId, approval_id: m.approval_id, attempts: 0, kind: "send_message", last_error: null, next_attempt_at: m.undo_until, not_before: m.undo_until, provider_message_id: null, sent_at: null, status: "cancelled" },
       approval_id: m.approval_id,
@@ -437,6 +442,7 @@ export const messagesMock: MessagesApi = {
       created_by: mockSession.meId,
     };
     state.interactions = [row, ...state.interactions];
+    emitMock("interaction.logged", row.subject_type, row.subject_id, { id: row.id });
     return mockResponse(row);
   },
 

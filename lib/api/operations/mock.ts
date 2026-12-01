@@ -7,7 +7,7 @@
 import { callOp, mockResponse, type SubjectType } from "@/lib/api/core";
 // F0 shell owns the notifications store (bell drawer SH-05); the notifications page reads the same one.
 import { pushNotificationMock, resetNotificationsMock } from "@/lib/api/notifications";
-import { badRequest, checkIfMatch, conflict, invalid, memberById, mockSession, newUid, notFound, pageOf, requirePermission } from "./mock-kit";
+import { badRequest, checkIfMatch, conflict, emitMock, invalid, memberById, mockSession, newUid, notFound, pageOf, requirePermission } from "./mock-kit";
 import type { NotificationsApi, OperationsApi, TasksApi } from "./api";
 import { applyTaskUpdate, isClosed, isOverdue, matchesTaskQuery, planPlaybook, stepIssues } from "./logic";
 import { activitySeed, calendarSeed, hideAmounts, playbooksSeed, shipmentDatesSeed, subjectLabel, summarySeed, tasksSeed } from "./seed";
@@ -138,6 +138,7 @@ export const tasksMock: TasksApi = {
       version: 1,
     };
     state.tasks = [task, ...state.tasks];
+    emitMock("task.created", "task", id, { record_type: task.subject_type, record_id: task.subject_id });
     notifyAssignee(task);
     event("task.created", "task", id, `Added task “${task.title}”`);
     return mockResponse(live(task));
@@ -157,25 +158,31 @@ export const tasksMock: TasksApi = {
     const saved = putTask(bump(next));
     if (next.assignee_user_id !== t.assignee_user_id) notifyAssignee(saved);
     if (next.status !== t.status && isClosed(next.status)) event("task.updated", "task", id, `Completed “${t.title}”`);
+    emitMock("task.updated", "task", id, { status: saved.status });
     return mockResponse(saved);
   },
   archive: async (id, ifMatch) => {
     const t = writable(id, ifMatch);
     putTask(bump({ ...t, archived_at: new Date().toISOString() }));
+    emitMock("task.archived", "task", id);
     await mockResponse(null);
   },
   restore: async (id) => {
     requirePermission("records:archived");
     const t = findTask(id);
     if (!t.archived_at) throw badRequest("This record isn't archived.");
-    return mockResponse(putTask(bump({ ...t, archived_at: null })));
+    const restored = putTask(bump({ ...t, archived_at: null }));
+    emitMock("task.restored", "task", id);
+    return mockResponse(restored);
   },
   addItem: async (id, body, ifMatch) => {
     const t = writable(id, ifMatch);
     if (t.checklist.length >= MAX_CHECKLIST_ITEMS) throw badRequest(`A checklist can have up to ${MAX_CHECKLIST_ITEMS} items.`);
     if (!body.label?.trim() || body.label.length > 300) throw invalid("Checklist items need 1 to 300 characters.", { field: "label" });
     const position = Math.max(0, ...t.checklist.map((c) => c.position)) + 1;
-    return mockResponse(putTask(bump({ ...t, checklist: [...t.checklist, { id: newUid("chk"), label: body.label, done: false, done_at: null, done_by: null, position }] })));
+    const added = putTask(bump({ ...t, checklist: [...t.checklist, { id: newUid("chk"), label: body.label, done: false, done_at: null, done_by: null, position }] }));
+    emitMock("task.updated", "task", id, { fields: ["checklist"] });
+    return mockResponse(added);
   },
   updateItem: async (id, itemId, body, ifMatch) => {
     const t = writable(id, ifMatch);
@@ -191,12 +198,16 @@ export const tasksMock: TasksApi = {
     }
     if (next.label === item.label && next.position === item.position && next.done === item.done) return mockResponse(live(t));
     const checklist = t.checklist.map((c) => (c.id === itemId ? next : c)).sort((a, b) => a.position - b.position);
-    return mockResponse(putTask(bump({ ...t, checklist })));
+    const saved = putTask(bump({ ...t, checklist }));
+    emitMock("task.updated", "task", id, { fields: ["checklist"] });
+    return mockResponse(saved);
   },
   removeItem: async (id, itemId, ifMatch) => {
     const t = writable(id, ifMatch);
     if (!t.checklist.some((c) => c.id === itemId)) throw notFound("We couldn't find that checklist item.");
-    return mockResponse(putTask(bump({ ...t, checklist: t.checklist.filter((c) => c.id !== itemId) })));
+    const saved = putTask(bump({ ...t, checklist: t.checklist.filter((c) => c.id !== itemId) }));
+    emitMock("task.updated", "task", id, { fields: ["checklist"] });
+    return mockResponse(saved);
   },
 };
 
@@ -355,6 +366,7 @@ export const operationsMock: OperationsApi = {
       state.tasks = [t, ...state.tasks];
       created.push(t);
     }
+    if (created.length) emitMock("shipment.task_added", "shipment", shipmentId, { count: created.length });
     return mockResponse({ created, skipped });
   },
 };

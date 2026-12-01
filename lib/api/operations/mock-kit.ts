@@ -9,6 +9,7 @@
  */
 import { getApiMode, mockError, type ApiError } from "@/lib/api/core";
 import { mockAiFeatures } from "@/lib/api/me/mock";
+import { emitMockStreamEvent } from "@/lib/api/stream/mock";
 import type { AiFeatureKey } from "@/lib/api/me";
 import { DEMO_IDENTITIES, currentDemo } from "@/lib/auth/demo";
 import { ROLE_PERMISSIONS, type Permission, type Role } from "@/lib/permissions-map";
@@ -187,4 +188,11 @@ export function byNewest<T extends { id: string }>(at: (t: T) => string | null |
     if (x !== y) return x < y ? 1 : -1;
     return a.id < b.id ? 1 : -1;
   };
+}
+
+/* ------------------------------------------------------------------ live updates in mock mode */
+
+/** After a mock mutation, tell other screens (F0's mock stream → registry invalidations), as the backend's events do. */
+export function emitMock(type: string, subject_type: string | null = null, subject_id: string | null = null, payload: Record<string, unknown> = {}): void {
+  emitMockStreamEvent({ type, subject_type, subject_id, actor_type: "human", actor_id: mockSession.meId, payload });
 }

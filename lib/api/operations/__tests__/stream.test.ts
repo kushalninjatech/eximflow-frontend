@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { keysForEvent } from "@/lib/api/stream/registry";
+import { subscribeMockStream } from "@/lib/api/stream/mock";
+import type { StreamEvent } from "@/lib/api/stream/types";
+import { etagFor } from "@/lib/api/core";
+import { inboxApi, resetInboxMock } from "@/lib/api/inbox";
+import { resetOperationsMock, tasksApi } from "..";
 import { homeKeysForEvent, registerHomeStream } from "../stream";
 
 const ev = (type: string, subject_type: string | null = null) => ({ id: "1", type, subject_type, subject_id: subject_type ? "x" : null, payload: {} });
@@ -23,5 +28,23 @@ describe("home live updates", () => {
     off();
     expect(keysForEvent(ev("interaction.logged", "party"))).not.toEqual(expect.arrayContaining([["interactions"]]));
     registerHomeStream();
+  });
+});
+
+describe("mock mutations tell other screens", () => {
+  it("emits the backend's event types on the mock stream", async () => {
+    resetOperationsMock();
+    resetInboxMock();
+    const seen: StreamEvent[] = [];
+    const off = subscribeMockStream((e) => seen.push(e));
+    const [t] = (await tasksApi.list({ assignee: "me", open: true })).items;
+    await tasksApi.update(t.id, { status: "done" }, etagFor(t.version));
+    const [thread] = (await inboxApi.listThreads()).items;
+    await inboxApi.updateThread(thread.id, { archived: true }, etagFor(thread.version ?? 1));
+    off();
+    expect(seen.map((e) => [e.type, e.subject_type])).toEqual([
+      ["task.updated", "task"],
+      ["inbox.thread_updated", "message_thread"],
+    ]);
   });
 });
