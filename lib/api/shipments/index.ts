@@ -407,7 +407,9 @@ export function useSetTaskDone(id: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: ({ taskId, done }: { taskId: string; done: boolean }) => shipmentsApi.setTaskDone(id, taskId, done),
-    onMutate: ({ taskId, done }) => {
+    onMutate: async ({ taskId, done }) => {
+      // A refetch already in flight would land after this and undo the tick.
+      await qc.cancelQueries({ queryKey: shipmentsKeys.tasks(id) });
       qc.setQueryData<ShipmentTask[]>(shipmentsKeys.tasks(id), (prev) => prev?.map((t) => (t.id === taskId ? { ...t, done } : t)));
     },
     onSettled: () => qc.invalidateQueries({ queryKey: shipmentsKeys.detail(id) }),

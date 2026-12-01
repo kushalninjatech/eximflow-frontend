@@ -125,7 +125,7 @@ export function Segmented<K extends string>({
             type="button"
             aria-selected={on}
             onClick={() => onChange(it.key)}
-            className={cn("press h-7 rounded-md px-2.5 text-[12.5px] font-medium", on ? "bg-white text-ink shadow-tab" : "text-ink-3 hover:text-ink")}
+            className={cn("press relative h-7 rounded-md px-2.5 text-[12.5px] font-medium max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-2", on ? "bg-white text-ink shadow-tab" : "text-ink-3 hover:text-ink")}
           >
             {it.label}
             {it.count !== undefined && <span className="ml-1 text-ink-5">{it.count}</span>}

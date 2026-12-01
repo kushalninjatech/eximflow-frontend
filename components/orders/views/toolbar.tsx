@@ -150,7 +150,7 @@ export function ViewToolbar<L extends string, G extends string>({
   const [open, setOpen] = useState<"display" | "filter" | null>(null);
   const close = () => setOpen(null);
   return (
-    <div className="relative flex animate-up flex-wrap items-center justify-between gap-2">
+    <div className="relative z-20 flex animate-up flex-wrap items-center justify-between gap-2">
       <div role="tablist" aria-label="Layout" className="flex flex-wrap items-center gap-1.5">
         {layouts.map((v) => {
           const on = v.key === layout;

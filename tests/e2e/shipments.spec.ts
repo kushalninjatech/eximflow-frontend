@@ -134,9 +134,10 @@ test.describe("shipment file", () => {
     await page.getByRole("tab", { name: /Containers/ }).click();
     await expect(page.getByRole("cell", { name: /^HLXU\d{7}$/ }).first()).toBeVisible();
     await page.getByRole("tab", { name: /Tasks/ }).click();
-    const box = page.getByRole("checkbox").first();
-    await box.check();
-    await expect(box).toBeChecked();
+    const box = page.getByRole("checkbox", { checked: false }).first();
+    const id = await box.getAttribute("id");
+    await box.click();
+    await expect(page.locator(`#${id}`)).toBeChecked();
   });
 
   test("EXP-0409 links its BL draft mismatch to document review", async ({ page }) => {

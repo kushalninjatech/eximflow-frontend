@@ -24,7 +24,9 @@ export function useToastOffset(bottom: string) {
   useEffect(() => {
     const style = document.documentElement.style;
     style.setProperty("--toast-bottom", bottom);
-    return () => style.removeProperty("--toast-bottom");
+    return () => {
+      style.removeProperty("--toast-bottom");
+    };
   }, [bottom]);
 }
 

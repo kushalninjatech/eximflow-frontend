@@ -162,7 +162,7 @@ function Review({ doc }: { doc: DocumentDetail }) {
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1 flex-wrap gap-2 px-2 pb-2">
+      <div className="flex min-h-0 flex-1 flex-wrap gap-2 px-2 pb-2 min-[1100px]:flex-nowrap">
         <section aria-label="Document" className="flex min-h-0 min-w-0 flex-[1_1_560px] flex-col overflow-hidden rounded-panel border border-[#26313f] bg-[#1a1a1d]">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#26313f] px-3.5 py-2.5 text-[12.5px] text-[#a1a1aa]">
             <div className="flex gap-1">
@@ -210,7 +210,7 @@ function Review({ doc }: { doc: DocumentDetail }) {
             )}
           </div>
 
-          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto bg-subtle px-4 py-3.5">
+          <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-auto bg-subtle px-4 py-3.5 *:shrink-0">
             {doc.review === "correction_requested" && doc.correction_approval_id && (
               <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-action-tint bg-action-tint px-3.5 py-2.5 text-[13px] text-ink-2">
                 Correction request is waiting for approval.

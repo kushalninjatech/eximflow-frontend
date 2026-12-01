@@ -19,8 +19,10 @@ export default defineConfig({
     : {
       command: `pnpm build && pnpm start -p ${PORT}`,
       url: `http://localhost:${PORT}`,
-      reuseExistingServer: !process.env.CI,
+      // Always test a fresh build; a server left on this port may be stale.
+      reuseExistingServer: false,
       timeout: 240_000,
-      env: { NEXT_PUBLIC_API_MODE: "mock", NEXT_PUBLIC_MOCK_LATENCY_MS: "0" },
+      // Same latency as `pnpm dev` (.env.example) so loading and streaming states are exercised.
+      env: { NEXT_PUBLIC_API_MODE: "mock", NEXT_PUBLIC_MOCK_LATENCY_MS: "250" },
     },
 });
