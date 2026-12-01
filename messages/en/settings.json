@@ -413,5 +413,138 @@
       "adCode": "The authorised-dealer code your bank gave you for customs.",
       "isDefault": "The first account in a currency becomes its default automatically."
     }
+  },
+  "roleNames": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "sales": "Sales",
+    "operations": "Operations",
+    "purchasing": "Purchasing",
+    "finance": "Finance",
+    "viewer": "Viewer"
+  },
+  "roleDescriptions": {
+    "owner": "Everything, including billing, workspace export and deletion.",
+    "admin": "Runs the workspace: settings, users, automations. Doesn't move money or see full bank numbers.",
+    "sales": "Enquiries, quotations, sales orders and the documents that go with them.",
+    "operations": "Shipments, bookings, documents and customs.",
+    "purchasing": "Suppliers, purchase orders and supplier bank details (verified by finance).",
+    "finance": "Invoices, payments, bank accounts, approvals of money and bank-detail checks.",
+    "viewer": "Reads everything they're shown; changes nothing."
+  },
+  "perm": {
+    "tenant_read": "See the workspace",
+    "tenant_manage": "Manage the workspace",
+    "members_manage": "Invite and manage users",
+    "audit_read": "Read the audit log",
+    "master_read": "See parties and products",
+    "master_write": "Change parties and products",
+    "trade_read": "See orders and shipments",
+    "trade_write": "Change orders and shipments",
+    "documents_write": "Create and change documents",
+    "approvals_decide": "Approve or reject actions",
+    "automations_manage": "Configure automations",
+    "finance_read": "See invoices, payments and costs",
+    "finance_write": "Record payments and change money settings",
+    "integrations_manage": "Connect email, WhatsApp and other services",
+    "settings_manage": "Change company settings",
+    "workspace_data": "Export or delete the workspace",
+    "bank_reveal": "See full bank account numbers",
+    "bank_write": "Add and change party bank accounts",
+    "bank_verify": "Verify party bank accounts",
+    "records_archived": "See and restore archived records",
+    "documents_finalize": "Finalise documents"
+  },
+  "permGroups": {
+    "workspace": "Workspace",
+    "records": "Records",
+    "documents": "Documents",
+    "money": "Money and banks",
+    "ai": "Approvals and automations"
+  },
+  "users": {
+    "intro": "Everyone in this workspace and what their role lets them do. AI never gets more access than the person it works for.",
+    "readOnly": "Owners and admins invite people and change roles.",
+    "invite": "Invite people",
+    "inviteTitle": "Invite people",
+    "inviteBody": "They get an email with a link that works for 7 days.",
+    "tabs": {
+      "label": "Show",
+      "members": "Members",
+      "invitations": "Invitations"
+    },
+    "search": "Search people",
+    "searchPlaceholder": "Name, email or role",
+    "count": "{count, plural, one {# active member} other {# active members}}",
+    "noMatch": "No one matches this search.",
+    "col": {
+      "person": "Person",
+      "role": "Role",
+      "limit": "Approval limit",
+      "status": "Status",
+      "email": "Email",
+      "sent": "Sent",
+      "expires": "Expires"
+    },
+    "status": {
+      "active": "Active",
+      "invited": "Invited",
+      "disabled": "Deactivated"
+    },
+    "invitationStatus": {
+      "pending": "Sending…",
+      "sent": "Waiting to accept",
+      "accepted": "Accepted",
+      "revoked": "Revoked",
+      "expired": "Expired",
+      "failed": "Couldn't deliver"
+    },
+    "roleFor": "Role for {name}",
+    "noLimit": "No limit (owner)",
+    "limitNone": "Not set",
+    "fromRole": "from role",
+    "personal": "personal",
+    "setLimit": "Set approval limit",
+    "limitTitle": "Approval limit for {name}",
+    "limitAmount": "Limit",
+    "limitCurrency": "Currency",
+    "limitHelp": "Leave empty to use the {role} role's limit.",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivated": "{name} can no longer sign in",
+    "reactivated": "{name} can sign in again",
+    "remove": "Remove from workspace",
+    "removeTitle": "Remove {name}?",
+    "removeConfirm": "Remove",
+    "removeBody": "They lose access at once. Their past work stays, with their name on it.",
+    "removed": "{name} removed",
+    "changeRoleTitle": "Make {name} {role}?",
+    "changeRoleConfirm": "Make {role}",
+    "roleChanged": "{name} is now {role}",
+    "gains": "Gains",
+    "loses": "Loses",
+    "nothing": "Nothing",
+    "refusals": {
+      "lastOwner": "A workspace needs at least one owner. Make someone else an owner first.",
+      "ownerOnly": "Only an owner can make or change an owner."
+    },
+    "resend": "Send again",
+    "resent": "Invitation sent again to {email}",
+    "revoke": "Revoke invitation",
+    "revoked": "Invitation to {email} revoked",
+    "noInvitations": "No invitations yet",
+    "emails": "Email addresses",
+    "emailsPlaceholder": "lena@rhein-chemie.example, rafael@saopaulo-trading.example",
+    "emailsHint": "Separate with commas, spaces or new lines.",
+    "roleLabel": "Role",
+    "parse": {
+      "valid": "{count, plural, one {# new address} other {# new addresses}} will be invited",
+      "invalid": "Not email addresses: {list}",
+      "members": "Already members: {list}",
+      "invited": "Already invited: {list}"
+    },
+    "sendN": "{count, plural, one {Send # invitation} other {Send # invitations}}",
+    "sendNone": "Send invitations",
+    "sentCount": "{count, plural, one {# invitation sent} other {# invitations sent}}"
   }
 }
