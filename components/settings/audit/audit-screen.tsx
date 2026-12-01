@@ -140,10 +140,10 @@ function Entry({ entry: e, who, subjectName }: { entry: AuditEntry; who: string 
           )}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="m-0 text-[13px] leading-5 text-ink-2">
-            <span className="font-medium text-ink">{e.actor_type === "ai" ? t("audit.ai") : e.actor_type === "system" ? t("audit.system") : who}</span> {e.summary ?? e.action}
-          </p>
+          <p className="m-0 text-[13px] font-medium leading-5 text-ink">{e.summary ?? e.action}</p>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-[12px] text-ink-4">
+            <span className="text-ink-3">{e.actor_type === "ai" ? t("audit.ai") : e.actor_type === "system" ? t("audit.system") : who}</span>
+            <span aria-hidden="true">·</span>
             <span className="tabular">{formatTime(e.created_at)}</span>
             <span aria-hidden="true">·</span>
             {href ? (

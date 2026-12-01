@@ -104,7 +104,7 @@ function Invoices() {
           {q.items.map((i) => (
             <li key={i.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 px-4 py-3 sm:grid-cols-[160px_minmax(0,1fr)_140px_110px_auto]">
               <span className="mono text-[13px] text-ink">{i.number}</span>
-              <span className="text-[13px] text-ink-3 max-sm:order-3">{i.period}</span>
+              <span className="text-[13px] text-ink-3 max-sm:order-3">{/^\d{4}-\d{2}$/.test(i.period) ? formatDate(`${i.period}-15`, { month: "long", year: "numeric" }) : i.period}</span>
               <span className="text-end text-[13px] max-sm:order-2">
                 <MoneyText value={i.amount} />
               </span>
