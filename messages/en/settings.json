@@ -349,5 +349,69 @@
       "body": "Your country pack asks for ids like {names}. Add them so documents print them.",
       "yourIds": "your tax and trade ids"
     }
+  },
+  "bank": {
+    "intro": "Accounts your buyers pay into. Each currency has one default account, printed on proformas and invoices in that currency.",
+    "readOnly": "Finance and the owner add and change bank accounts. Full numbers are shown only to roles allowed to see them.",
+    "add": "Add bank account",
+    "addConfirm": "Add account",
+    "editTitle": "Edit {name}",
+    "currencyMeta": "{count, plural, one {# account} other {# accounts}}",
+    "noDefault": "No default account for {currencies}. Documents in these currencies won't show bank details until you pick one.",
+    "nowDefault": "{name} is now the default {currency} account",
+    "makeDefault": "Make default for {currency}",
+    "actionsFor": "Actions for {name}",
+    "showNumber": "Show full number",
+    "hideNumber": "Hide number",
+    "maskedHint": "Hidden for your role",
+    "printsOn": "Prints on {currency} proformas and invoices",
+    "archiveTitle": "Archive {name}?",
+    "archiveConfirm": "Archive account",
+    "archiveBody": "It won't be offered on new documents. Documents already issued keep it.",
+    "archiveDefault": "This is the default {currency} account. Documents in {currency} won't show bank details until you pick another default.",
+    "empty": {
+      "title": "No bank accounts yet",
+      "body": "Add the account buyers pay into. The first account in a currency becomes its default."
+    },
+    "kinds": {
+      "current": "Current",
+      "savings": "Savings",
+      "foreign_currency": "Foreign currency",
+      "eefc": "EEFC (India)",
+      "other": "Other"
+    },
+    "sections": {
+      "more": "Bank address and intermediary"
+    },
+    "fields": {
+      "label": "Account name",
+      "country": "Bank's country",
+      "currency": "Currency",
+      "bankName": "Bank",
+      "holder": "Account holder",
+      "iban": "IBAN",
+      "accountNumber": "Account number",
+      "swift": "SWIFT / BIC",
+      "routing": "Routing code",
+      "adCode": "AD code",
+      "kind": "Account type",
+      "bankAddress": "Bank address",
+      "intermediaryBank": "Intermediary bank",
+      "intermediarySwift": "Intermediary SWIFT",
+      "isDefault": "Default account for this currency"
+    },
+    "placeholders": {
+      "label": "USD collections – Citi",
+      "bankName": "Citibank N.A."
+    },
+    "help": {
+      "label": "Only you see this name.",
+      "holder": "Exactly as the bank has it; buyers' banks match it.",
+      "iban": "Checked as you type (country, length, check digits).",
+      "swift": "8 or 11 characters; must match the bank's country.",
+      "routing": "IFSC in India, ABA in the US, sort code in the UK.",
+      "adCode": "The authorised-dealer code your bank gave you for customs.",
+      "isDefault": "The first account in a currency becomes its default automatically."
+    }
   }
 }
