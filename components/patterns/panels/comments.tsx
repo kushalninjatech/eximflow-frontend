@@ -82,8 +82,8 @@ export function MentionInput({
 
   const insert = (m: Member) => {
     if (!query) return;
-    const caret = ref.current?.selectionStart ?? value.length;
-    const next = `${value.slice(0, query.at)}@${m.full_name} ${value.slice(caret)}`;
+    const at = ref.current?.selectionStart ?? value.length;
+    const next = `${value.slice(0, query.at)}@${m.full_name} ${value.slice(at)}`;
     caret.current = query.at + m.full_name.length + 2;
     onChange(next);
     setQuery(null);
