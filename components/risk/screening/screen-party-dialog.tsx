@@ -1,0 +1,99 @@
+"use client";
+
+// SCR-01 Screen a party (by hand): pick a party, screen it against every list now, open the result.
+import { useEffect, useState } from "react";
+import { Button, Combobox, Dialog, DialogFooter, Flag, useToast, type Option } from "@/components/ui";
+import { useT } from "@/lib/i18n";
+import { useErrorText } from "@/lib/i18n/errors";
+import { useRunScreening, type ScreeningContext } from "@/lib/api/risk";
+import { usePartySearch } from "@/lib/api/risk/lookups";
+
+/** Where a screening's context record opens (cross-module links go by URL). */
+export function contextHref(c: ScreeningContext): string {
+  if (c.subject_type === "shipment") return `/shipments/${encodeURIComponent(c.ref)}`;
+  if (c.subject_type === "sales_order") return `/sales/orders?q=${encodeURIComponent(c.ref)}`;
+  return `/documents?q=${encodeURIComponent(c.ref)}`;
+}
+
+export function ScreenPartyDialog({ open, onClose, onScreened, partyId }: { open: boolean; onClose: () => void; onScreened: (screeningId: string) => void; partyId?: string }) {
+  const t = useT("risk");
+  const toast = useToast();
+  const errorText = useErrorText();
+  const [q, setQ] = useState("");
+  const [value, setValue] = useState(partyId ?? "");
+  const [picked, setPicked] = useState<Option | undefined>(undefined);
+  const [error, setError] = useState<string | null>(null);
+  const parties = usePartySearch(q);
+  const run = useRunScreening();
+  useEffect(() => {
+    if (open) {
+      setValue(partyId ?? "");
+      setError(null);
+      setQ("");
+    }
+  }, [open, partyId]);
+
+  const options = (parties.data ?? []).map((p) => ({ value: p.id, label: p.name, hint: p.country, leading: <Flag country={p.country} size={14} /> }));
+
+  const submit = async () => {
+    if (!value) {
+      setError(t("screening.screenDialog.partyRequired"));
+      return;
+    }
+    setError(null);
+    try {
+      const s = await run.mutateAsync({ partyId: value });
+      toast(s.status === "clear" ? t("screening.screenDialog.clearToast", { party: s.party_name }) : t("screening.screenDialog.matchToast", { party: s.party_name, count: s.pending_count }), { tone: s.status === "clear" ? "ok" : "warn" });
+      onClose();
+      onScreened(s.id);
+    } catch (err) {
+      setError(errorText(err));
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title={t("screening.screenDialog.title")}
+      description={t("screening.screenDialog.body")}
+      dismissible={!run.isPending}
+      footer={
+        <DialogFooter>
+          <Button variant="ghost" onClick={onClose} disabled={run.isPending}>
+            {t("kit.cancel")}
+          </Button>
+          <Button variant="primary" loading={run.isPending} onClick={submit}>
+            {t("screening.actions.screenNow")}
+          </Button>
+        </DialogFooter>
+      }
+    >
+      <form
+        noValidate
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <Combobox
+          label={t("screening.col.party")}
+          value={value}
+          onChange={(v, o) => {
+            setValue(v);
+            setPicked(o);
+          }}
+          selectedOption={picked}
+          options={options}
+          onQueryChange={setQ}
+          serverFiltered
+          loading={parties.isFetching}
+          placeholder={t("screening.screenDialog.placeholder")}
+          required
+          error={error ?? undefined}
+          listMinWidth={360}
+        />
+      </form>
+    </Dialog>
+  );
+}

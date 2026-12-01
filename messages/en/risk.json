@@ -71,14 +71,19 @@
       "screenNow": "Screen now",
       "clear": "Clear match",
       "confirm": "Confirm match",
-      "viewEntry": "View listing"
+      "viewEntry": "View listing",
+      "screenParty": "Screen a party"
     },
     "decide": {
       "title": "Decide this match",
       "reasonLabel": "Why",
       "reasonHelp": "A reviewer reads this later. Say what you checked (registry number, address, directors).",
       "clearHelp": "Not the listed party. Orders and documents for this party can go ahead.",
-      "confirmHelp": "This is the listed party. Nothing is reported or rejected automatically; you decide what to do with the trade."
+      "confirmHelp": "This is the listed party. Nothing is reported or rejected automatically; you decide what to do with the trade.",
+      "clearTitle": "Clear this match",
+      "confirmTitle": "Confirm this match",
+      "clearedToast": "Match cleared. {party} is no longer held for it.",
+      "confirmedToast": "Match confirmed for {party}. Decide what happens to the trade."
     },
     "hold": {
       "title": "On hold for screening",
@@ -91,7 +96,14 @@
     },
     "summary": {
       "pending": "{count, plural, one {# match needs a decision} other {# matches need a decision}}",
-      "held": "{count, plural, one {# party on hold} other {# parties on hold}}"
+      "held": "{count, plural, one {# party on hold} other {# parties on hold}}",
+      "pendingLabel": "Matches needing a decision",
+      "pendingHint": "Orders and documents for these parties are held",
+      "noneHint": "Nothing is held",
+      "heldLabel": "Parties on hold",
+      "heldHint": "Until each match is cleared or confirmed",
+      "monthLabel": "Screenings in the last 30 days",
+      "monthHint": "{clear} clear in the log"
     },
     "empty": "No screenings yet. Parties are screened when they're added and whenever a list updates.",
     "noPermission": "Only an owner or a finance person can decide matches.",
@@ -99,7 +111,60 @@
       "decision_required": "Choose whether this is the listed party.",
       "reason_too_short": "Say why in at least 10 characters, so a reviewer can follow it later.",
       "already_decided": "Someone already decided this match."
-    }
+    },
+    "noun": "screenings",
+    "col": {
+      "result": "Result",
+      "pending": "Needs a decision",
+      "trigger": "Why it ran",
+      "lists": "Lists",
+      "list": "List",
+      "party": "Party",
+      "country": "Country",
+      "when": "Screened",
+      "matches": "Matches",
+      "by": "Screened by"
+    },
+    "listsCount": "{count, plural, one {# list} other {# lists}}",
+    "noMatches": "No matches",
+    "noMatchesLong": "No potential matches on any list.",
+    "pendingOf": "{pending} of {count} need a decision",
+    "allDecided": "{count, plural, one {# decided} other {All # decided}}",
+    "system": "System",
+    "paletteKeywords": "sanctions denied party screen check",
+    "shortcuts": {
+      "open": "Open the screening"
+    },
+    "allClearTitle": "Nothing needs a decision",
+    "allClearBody": "Every potential match has been cleared or confirmed. New matches appear here when a party is added or a list updates.",
+    "emptyFiltered": "No screenings match these filters.",
+    "listsUpdated": "Lists last updated",
+    "screenDialog": {
+      "title": "Screen a party",
+      "body": "Checks the party's names against every sanctions and denied-party list now. Takes a moment.",
+      "partyRequired": "Choose the party to screen.",
+      "placeholder": "Search parties",
+      "clearToast": "{party} is clear on every list",
+      "matchToast": "{party}: {count, plural, =0 {potential matches, already decided} one {# match needs a decision} other {# matches need a decision}}"
+    },
+    "matchLabel": "{name}, {score}% similar",
+    "compare": {
+      "ours": "Our party"
+    },
+    "listedAs": "Listed as {name}",
+    "entityTypeLabel": "Listed as a",
+    "programmes": "Programmes",
+    "countries": "Countries",
+    "listedOn": "Listed on",
+    "remarks": "Remarks",
+    "keysHint": "C clears · F confirms",
+    "decidedBy": "{status} by {name} · {when}",
+    "namesScreened": "Names screened",
+    "matchesTitle": "Potential matches",
+    "matchesCount": "{count, plural, one {# potential match} other {# potential matches}}",
+    "drawerTitle": "Screening",
+    "drawerSubtitle": "Screened {when}",
+    "decidingFor": "Deciding: {name}"
   },
   "insurance": {
     "title": "Insurance policies",
@@ -359,5 +424,11 @@
         "fx_rate_invalid": "The exchange rate is a positive number."
       }
     }
+  },
+  "kit": {
+    "cancel": "Cancel",
+    "reasonCount": "{count} of at least {min} characters",
+    "reasonShort": "Say why in at least {min} characters.",
+    "clearFilters": "Clear filters"
   }
 }
