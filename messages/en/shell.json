@@ -99,7 +99,13 @@
     "tabTasks": "Tasks",
     "tabShipments": "Shipments",
     "tabInbox": "Inbox",
-    "tabMore": "More"
+    "tabMore": "More",
+    "voiceNotes": "Voice notes",
+    "regulatoryWatch": "Regulatory watch",
+    "recovery": "Recovery plans",
+    "aiFeatures": "AI features",
+    "aiSkills": "Skills",
+    "externalSystems": "External systems"
   },
   "mobile": {
     "tabs": "Primary mobile",

@@ -19,6 +19,21 @@ export type AnyAiFeature = ContractAiFeature | ExtendedAiFeature;
 export const EXTENDED_FEATURES: readonly ExtendedAiFeature[] = ["voice_notes", "external_agents", "translation"];
 
 const extended = new Map<ExtendedAiFeature, boolean>();
+const extendedListeners = new Set<() => void>();
+let extendedVersion = 0;
+
+/** Re-render screens when a mock extended switch changes (useSyncExternalStore). */
+export function subscribeExtendedFeatures(fn: () => void): () => void {
+  extendedListeners.add(fn);
+  return () => extendedListeners.delete(fn);
+}
+export function extendedFeaturesVersion(): number {
+  return extendedVersion;
+}
+function notifyExtended() {
+  extendedVersion += 1;
+  extendedListeners.forEach((l) => l());
+}
 
 export function isExtendedFeature(key: string): key is ExtendedAiFeature {
   return (EXTENDED_FEATURES as readonly string[]).includes(key);
@@ -26,10 +41,12 @@ export function isExtendedFeature(key: string): key is ExtendedAiFeature {
 
 export function setMockExtendedFeature(key: ExtendedAiFeature, enabled: boolean): void {
   extended.set(key, enabled);
+  notifyExtended();
 }
 
 export function resetMockExtendedFeatures(): void {
   extended.clear();
+  notifyExtended();
 }
 
 export function mockExtendedFeatureOn(key: ExtendedAiFeature): boolean {

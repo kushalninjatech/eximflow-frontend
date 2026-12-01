@@ -6,7 +6,9 @@ import { request } from "@/lib/api/core/http";
 import { callOp } from "@/lib/api/core/ops";
 import { apiUrl } from "@/lib/api/core/config";
 import { byMode } from "./adapter";
+import { mockAiFeatures, setMockWorkspaceAi } from "@/lib/api/me/mock";
 import { registerAiAdminMocks, usageMock } from "./mock";
+import { requirePermission, setMockExtendedFeature, type ExtendedAiFeature } from "./mock-gates";
 import type { SkillCreate, SkillDetail, SkillRead, SkillVersionCreate, SkillVersionRead, UsageRead, UsageSettingsUpdate } from "./types";
 
 registerAiAdminMocks();
@@ -23,6 +25,10 @@ export interface AiAdminApi {
   updateUsageSettings(body: UsageSettingsUpdate): Promise<UsageRead>;
   /** CSV of the month's usage events (a link the browser downloads). */
   usageExportUrl(month: string): string;
+  /** The workspace-wide AI switch (owners and admins). */
+  setWorkspaceAi(enabled: boolean): Promise<unknown>;
+  /** Switches for ADR 0210 §13 features not yet in the contract's AIFeature enum. */
+  setExtendedFeature(key: ExtendedAiFeature, enabled: boolean): Promise<unknown>;
 }
 
 const skillsOps = {
@@ -43,6 +49,10 @@ export const httpAiAdmin: AiAdminApi = {
   updateUsageSettings: (body) => request<UsageRead>("/ai/usage/settings", { method: "PUT", body }),
   // MOCK: GET /ai/usage/export not in openapi.json (ADR 0210 §9)
   usageExportUrl: (month) => apiUrl("/ai/usage/export", { month, format: "csv" }),
+  // MOCK: PUT /ai/workspace not in openapi.json (the workspace switch; GET /ai/features reports it)
+  setWorkspaceAi: (enabled) => request("/ai/workspace", { method: "PUT", body: { enabled } }),
+  // MOCK: PUT /ai/features/{key} for voice_notes, external_agents, translation (not in the AIFeature enum yet)
+  setExtendedFeature: (key, enabled) => request(`/ai/features/${encodeURIComponent(key)}`, { method: "PUT", body: { enabled } }),
 };
 
 export const mockAiAdmin: AiAdminApi = {
@@ -50,6 +60,16 @@ export const mockAiAdmin: AiAdminApi = {
   usage: (month) => usageMock.get(month),
   updateUsageSettings: (body) => usageMock.updateSettings(body),
   usageExportUrl: (month) => `data:text/csv;charset=utf-8,${encodeURIComponent(`month,meter,quantity\n${month},assistant_questions,0\n`)}`,
+  setWorkspaceAi: async (enabled) => {
+    requirePermission("settings:manage");
+    setMockWorkspaceAi(enabled);
+    return mockAiFeatures();
+  },
+  setExtendedFeature: async (key, enabled) => {
+    requirePermission("settings:manage");
+    setMockExtendedFeature(key, enabled);
+    return { key, enabled };
+  },
 };
 
 /** The adapter for the current mode (chosen per call, so tests can switch modes). */
