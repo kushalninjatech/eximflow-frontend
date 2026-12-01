@@ -288,10 +288,10 @@ export function sentSeed(): OutboundMessage[] {
     return [{ id: p.contacts[0].id, name: p.contacts[0].name }];
   };
   return [
-    msg(1, "shipment", SUBJECT.exp0418, PARTY.rhein, "Rhein Chemie Handel GmbH", "email", "Booking confirmed · EXP-0418", "Dear Jonas,\n\nBooking HLCUBO2611842 is confirmed on Hamburg Express 047W.\n\nBest regards,\nPriya Kapoor", 2 * DAY, first(PARTY.rhein)),
+    msg(1, "shipment", SUBJECT.exp0418, PARTY.rhein, "Rhein Chemie Handel GmbH", "email", "Booking confirmed · EXP-0418", "Dear Jonas,\n\nBooking HLCUBO2611842 is confirmed on Hamburg Express 047W.\n\nBest regards,\nAsha Mehta", 2 * DAY, first(PARTY.rhein)),
     msg(2, "shipment", SUBJECT.exp0402, PARTY.alSafa, "Al Safa Foodstuff", "whatsapp", null, "Hi Omar, BL MEDUJA412337 is released. Original documents go by courier today.", 6 * HOUR, first(PARTY.alSafa)),
-    msg(3, "invoice", SUBJECT.inv0362, PARTY.savannah, "Savannah Auto Parts LLC", "email", "Reminder: invoice INV-26-0362 due 2026-11-28", "Dear Marcus,\n\nA friendly reminder that USD 21,400.00 on invoice INV-26-0362 was due on 2026-11-28.\n\nThank you,\nPriya Kapoor", 1 * DAY, first(PARTY.savannah), { template_id: uid("mtp", 6) }),
-    msg(4, "shipment", SUBJECT.exp0397, PARTY.porto, "Porto Santos Bombas Ltda", "email", "Shipment advice · EXP-0397", "Dear Beatriz,\n\nYour order has sailed on Maersk Kalmar 248S.\n\nBest regards,\nPriya Kapoor", 12 * DAY, first(PARTY.porto), {
+    msg(3, "invoice", SUBJECT.inv0362, PARTY.savannah, "Savannah Auto Parts LLC", "email", "Reminder: invoice INV-26-0362 due 2026-11-28", "Dear Marcus,\n\nA friendly reminder that USD 21,400.00 on invoice INV-26-0362 was due on 2026-11-28.\n\nThank you,\nAsha Mehta", 1 * DAY, first(PARTY.savannah), { template_id: uid("mtp", 6) }),
+    msg(4, "shipment", SUBJECT.exp0397, PARTY.porto, "Porto Santos Bombas Ltda", "email", "Shipment advice · EXP-0397", "Dear Beatriz,\n\nYour order has sailed on Maersk Kalmar 248S.\n\nBest regards,\nAsha Mehta", 12 * DAY, first(PARTY.porto), {
       attachments: [{ document_id: uid("doc", 8), document_type_code: "certificate_of_origin", filename: "CoO-0397.pdf" }],
     }),
     msg(5, "shipment", SUBJECT.exp0418, PARTY.rhein, "Rhein Chemie Handel GmbH", "email", "DG declaration v1", "Dear Jonas, draft DG declaration attached.", 5 * DAY, first(PARTY.rhein), { status: "failed", status_label: "Not sent", sent_at: null, error: "The mailbox refused the message (550 mailbox full)." }),
@@ -346,7 +346,7 @@ export function interactionsSeed(): Interaction[] {
   });
   return [
     i(1, "party", PARTY.nairobi, "call", "Call", "outbound", 2 * DAY, "Discussed sesame seed specs and lab report requirements for Mombasa.", { duration_minutes: 18, outcome: "Wants a quotation for 2 × 20′ by Friday", next_step: "Send quotation QT-26-114", next_step_at: fromNow(1 * DAY) }),
-    i(2, "party", PARTY.rhein, "meeting", "Meeting", "internal", 9 * DAY, "Quarterly review with Rhein Chemie at Hamburg office (Lena).", { duration_minutes: 60, outcome: "Volume for Q1 confirmed at 640 drums" }),
+    i(2, "party", PARTY.rhein, "meeting", "Meeting", "internal", 9 * DAY, "Quarterly review with Rhein Chemie at Hamburg office (Kiran).", { duration_minutes: 60, outcome: "Volume for Q1 confirmed at 640 drums" }),
     i(3, "shipment", SUBJECT.exp0402, "whatsapp", "WhatsApp", "inbound", 3 * HOUR, "Omar confirmed balance payment Thursday.", { next_step: "Check payment received", next_step_at: fromNow(2 * DAY) }),
     i(4, "party", PARTY.osaka, "visit", "Visit", "outbound", 20 * DAY, "Sample visit in Osaka; cumin and fennel samples left with buyer.", { outcome: "Awaiting lab results" }),
   ];

@@ -187,7 +187,7 @@ export const inboxMock: InboxApi = {
     const sender = t.detail.messages.find((m) => m.direction === "inbound")?.from_address;
     if (!mockReplyContact(t.detail.party_id, sender, t.detail.channel)) throw conflict("No contact on record for this sender: add one to draft replies");
     const me = memberById(mockSession.meId);
-    return mockResponse(approvalFor(t.detail, mockDraftBody(t.detail, body.instruction, me?.name ?? "Priya Kapoor"), body.instruction));
+    return mockResponse(approvalFor(t.detail, mockDraftBody(t.detail, body.instruction, me?.name ?? "Asha Mehta"), body.instruction));
   },
   reply: async (id, body, opts) => {
     requirePermission("trade:write");

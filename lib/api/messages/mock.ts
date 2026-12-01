@@ -110,7 +110,7 @@ function templateOf(id: string): MessageTemplate {
 
 function mergeValues(s: SeedSubject, contact: SeedContact | undefined): MergeValues {
   const me = memberById(mockSession.meId);
-  const values: MergeValues = { ...baseValues(me?.name ?? "Priya Kapoor", me?.email ?? "priya@meridian.example"), contact: { name: contact?.name ?? null } };
+  const values: MergeValues = { ...baseValues(me?.name ?? "Asha Mehta", me?.email ?? "asha@meridian-exports.example"), contact: { name: contact?.name ?? null } };
   for (const group of SUBJECT_GROUPS[s.type] ?? []) {
     const v = s.values[group];
     if (v && typeof v === "object") values[group] = v;

@@ -20,8 +20,8 @@ import type {
   ThreadDetail,
 } from "./types";
 
-export const OUR_DOMAINS = ["meridian.example"];
-const ME = "priya@meridian.example";
+export const OUR_DOMAINS = ["meridian-exports.example"];
+const ME = "asha@meridian-exports.example";
 
 export const SHIPMENT_ID = {
   exp0418: SUBJECT.exp0418,
@@ -284,7 +284,7 @@ function build(s: ThreadSpec): SeedThread {
 const risk = (flag: RiskFlag, detail: string, evidence: string | null = null): RiskDetail => ({ flag, label: RISK_LABEL[flag], detail, evidence });
 
 export function threadsSeed(): SeedThread[] {
-  const [, arjun, nisha, lena, diego] = MOCK_MEMBERS;
+  const [, priya, rahul, kiran, arjun] = MOCK_MEMBERS;
   return [
     build({
       n: 1,
@@ -300,7 +300,7 @@ export function threadsSeed(): SeedThread[] {
           fromName: "Jonas Becker",
           from: "j.becker@rheinchemie.example",
           at: -3 * HOUR,
-          body: "Dear Priya,\n\nplease find attached our purchase order 4500-2231 for 160 drums of ethyl acetate (UN1173), CIF Hamburg. Shipment latest 20 January. Please confirm and send your proforma.\n\nBest regards\nJonas Becker\nRhein Chemie Handel GmbH, Hamburg",
+          body: "Dear Asha,\n\nplease find attached our purchase order 4500-2231 for 160 drums of ethyl acetate (UN1173), CIF Hamburg. Shipment latest 20 January. Please confirm and send your proforma.\n\nBest regards\nJonas Becker\nRhein Chemie Handel GmbH, Hamburg",
           files: [{ name: "PO_4500-2231.pdf", mime: "application/pdf", size: 184_220 }],
         },
       ],
@@ -332,11 +332,11 @@ export function threadsSeed(): SeedThread[] {
       shipment: SHIPMENT_ID.exp0418,
       link: "linked",
       read: true,
-      assignee: arjun.id,
+      assignee: priya.id,
       summary: "BlueWave filed the DG declaration for EXP-0418; submission reference to follow.",
       refs: [["internal", "EXP-0418", "body"]],
       messages: [
-        { dir: "outbound", fromName: "Arjun Rao", from: "arjun@meridian.example", to: ["+971559876543"], at: -2 * HOUR, body: "Ravi, can you file the DG declaration for EXP-0418 today? Cut-off is tomorrow." },
+        { dir: "outbound", fromName: "Priya Nair", from: "priya@meridian-exports.example", to: ["+971559876543"], at: -2 * HOUR, body: "Ravi, can you file the DG declaration for EXP-0418 today? Cut-off is tomorrow." },
         { fromName: "Ravi Menon · BlueWave", from: "+971559876543", at: -40 * MIN, body: "DG declaration filed for EXP-0418, ref pending. Will share the submission number by 6 pm." },
       ],
       card: {
@@ -360,7 +360,7 @@ export function threadsSeed(): SeedThread[] {
       shipment: SHIPMENT_ID.exp0409,
       link: "linked",
       read: true,
-      assignee: nisha.id,
+      assignee: rahul.id,
       summary: "Carrier sent BL draft v2; consignee and container count differ from the commercial invoice.",
       refs: [
         ["bill_of_lading", "ONEYMAAG04431", "attachment"],
@@ -403,7 +403,7 @@ export function threadsSeed(): SeedThread[] {
       link: "linked",
       summary: "Al Safa says the balance payment for EXP-0402 goes on Thursday.",
       messages: [
-        { dir: "outbound", fromName: "Priya Kapoor", from: ME, to: ["+971501234567"], at: -6 * HOUR, body: "Hi Omar, BL MEDUJA412337 is released. Original documents go by courier today." },
+        { dir: "outbound", fromName: "Asha Mehta", from: ME, to: ["+971501234567"], at: -6 * HOUR, body: "Hi Omar, BL MEDUJA412337 is released. Original documents go by courier today." },
         { fromName: "Omar Haddad", from: "+971501234567", at: -3 * HOUR, language: "ar", body: "شكراً بريا. الدفعة المتبقية ستحوّل يوم الخميس إن شاء الله." },
       ],
       card: {
@@ -504,7 +504,7 @@ export function threadsSeed(): SeedThread[] {
           from: "+84905550188",
           at: -1 * HOUR,
           language: "vi",
-          body: "Chào chị Priya, em gửi bản nháp C/O cho lô EXP-0415. Chị kiểm tra giúp em trước 3 giờ chiều nhé.",
+          body: "Chào chị Asha, em gửi bản nháp C/O cho lô EXP-0415. Chị kiểm tra giúp em trước 3 giờ chiều nhé.",
           files: [{ name: "CO_draft_EXP-0415.pdf", mime: "application/pdf", size: 98_200 }],
         },
       ],
@@ -533,7 +533,7 @@ export function threadsSeed(): SeedThread[] {
           fromName: "Marcus Hill",
           from: "marcus.hill@savannahauto.example",
           at: -9 * HOUR,
-          body: "Hi Priya,\n\nwe wired USD 42,800.00 today against INV-26-0362 (ref SAV-WT-99812). The remaining USD 21,400.00 will follow after inspection at Savannah.\n\nThanks,\nMarcus",
+          body: "Hi Asha,\n\nwe wired USD 42,800.00 today against INV-26-0362 (ref SAV-WT-99812). The remaining USD 21,400.00 will follow after inspection at Savannah.\n\nThanks,\nMarcus",
           files: [{ name: "wire_confirmation_SAV-WT-99812.pdf", mime: "application/pdf", size: 61_400 }],
         },
       ],
@@ -581,14 +581,14 @@ export function threadsSeed(): SeedThread[] {
       shipment: SHIPMENT_ID.exp0415,
       link: "linked",
       read: true,
-      assignee: nisha.id,
+      assignee: rahul.id,
       summary: "Supplier sent the certificate of analysis for batch PCM-2611; certificate of origin promised tomorrow.",
       messages: [
         {
           fromName: "Rakesh Anand",
           from: "rakesh@anandorganics.example",
           at: -20 * HOUR,
-          body: "Dear Nisha,\n\nattached COA for batch PCM-2611. CoO will be sent tomorrow morning.\n\nRegards,\nRakesh",
+          body: "Dear Rahul,\n\nattached COA for batch PCM-2611. CoO will be sent tomorrow morning.\n\nRegards,\nRakesh",
           files: [
             { name: "COA_PCM-2611.pdf", mime: "application/pdf", size: 220_000, documentId: uid("doc", 2611) },
             { name: "invoice_macro.xlsm", mime: "application/vnd.ms-excel.sheet.macroEnabled.12", size: 48_000, stored: false, risk: "Macro-enabled file" },
@@ -614,7 +614,7 @@ export function threadsSeed(): SeedThread[] {
       party: PARTY.monterrey,
       order: ORDER_ID.so0244,
       link: "linked",
-      assignee: diego.id,
+      assignee: arjun.id,
       summary: "Distribuidora Monterrey reports moisture damage in 12 bags of cumin and asks for a credit note.",
       messages: [
         {
@@ -681,7 +681,7 @@ export function threadsSeed(): SeedThread[] {
       party: PARTY.osaka,
       order: ORDER_ID.so0250,
       link: "linked",
-      assignee: lena.id,
+      assignee: kiran.id,
       summary: "Osaka Fine Foods asks about moisture limits and whether 25 kg paper bags are possible.",
       messages: [
         { fromName: "Tanaka Hiroshi", from: "h.tanaka@osakafinefoods.example", at: -7 * HOUR, language: "ja", body: "お世話になっております。フェンネルシードの水分規格と、25kg紙袋での梱包が可能かご教示ください。" },
@@ -728,10 +728,10 @@ export function threadsSeed(): SeedThread[] {
       refs: [["container", "MSKU4471209", "attachment"]],
       messages: [
         {
-          fromName: "Lena Vogel",
-          from: "lena@meridian.example",
+          fromName: "Kiran Shah",
+          from: "kiran@meridian-exports.example",
           at: -14 * HOUR,
-          forwardedBy: "lena@meridian.example",
+          forwardedBy: "kiran@meridian-exports.example",
           originalFrom: "arrivals@terminal.example",
           body: "FYI — arrival notice from the terminal, container MSKU4471209.",
           files: [{ name: "arrival_notice.pdf", mime: "application/pdf", size: 75_000 }],

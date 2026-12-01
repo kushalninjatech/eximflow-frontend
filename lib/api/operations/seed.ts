@@ -6,7 +6,7 @@ import { PARTY, SUBJECT } from "@/lib/api/messages/seed";
 import { MOCK_MEMBERS, uid } from "./mock-kit";
 import type { ActivityEvent, AtRiskShipment, CalendarEvent, Notification, OperationsSummary, Playbook, ShipmentDates, ShipmentTracks, Task } from "./types";
 
-const [priya, arjun, nisha, lena, diego] = MOCK_MEMBERS;
+const [asha, priya, rahul, kiran, arjun] = MOCK_MEMBERS;
 
 export const SHIPMENT = {
   exp0418: SUBJECT.exp0418,
@@ -163,15 +163,15 @@ export function activitySeed(): ActivityEvent[] {
     e("message.queued", "shipment", SHIPMENT.exp0418, "Sent routine SI reminder to BlueWave Forwarding", 1 * HOUR + 45 * MIN, "ai", null),
     e("payment.matched", "invoice", SUBJECT.inv0362, "Matched USD 42,800.00 from Savannah Auto Parts to INV-26-0362", 2 * HOUR + 6 * MIN, "ai", null, { amount: "42800.00", currency: "USD" }),
     e("inbox.thread_linked", "message_thread", uid("thr", 1), "Linked PO 4500-2231 from Rhein Chemie to SO-26-0231", 3 * HOUR, "ai", null),
-    e("task.updated", "task", uid("tsk", 3), "Nisha completed “Check COA against spec”", 3 * HOUR + 40 * MIN, "human", nisha.id),
+    e("task.updated", "task", uid("tsk", 3), "Rahul completed “Check COA against spec”", 3 * HOUR + 40 * MIN, "human", rahul.id),
     e("shipment.milestone_recorded", "shipment", SHIPMENT.exp0402, "EXP-0402 arrived at Jebel Ali", 5 * HOUR, "system", null),
-    e("shipment.booking_confirmed", "shipment", SHIPMENT.exp0421, "Arjun recorded booking 26MUN-118204", 7 * HOUR, "human", arjun.id),
+    e("shipment.booking_confirmed", "shipment", SHIPMENT.exp0421, "Priya recorded booking 26MUN-118204", 7 * HOUR, "human", priya.id),
     e("inbox.thread_held", "message_thread", uid("thr", 5), "Held an email asking to change Porto Santos Bombas' bank details", 5 * HOUR + 2 * MIN, "ai", null),
-    e("document.approved", "document", uid("doc", 1), "Priya approved the commercial invoice for EXP-0418", 20 * HOUR, "human", priya.id),
-    e("quotation.sent", "quotation", SUBJECT.qt0114, "Lena sent QT-26-114 to Nairobi Agro Imports", 26 * HOUR, "human", lena.id),
+    e("document.approved", "document", uid("doc", 1), "Asha approved the commercial invoice for EXP-0418", 20 * HOUR, "human", asha.id),
+    e("quotation.sent", "quotation", SUBJECT.qt0114, "Kiran sent QT-26-114 to Nairobi Agro Imports", 26 * HOUR, "human", kiran.id),
     e("shipment.status_changed", "shipment", SHIPMENT.exp0397, "EXP-0397 sailed from Nhava Sheva on Maersk Kalmar", 12 * DAY, "system", null),
-    e("interaction.logged", "party", PARTY.nairobi, "Lena logged a call with Nairobi Agro Imports", 2 * DAY, "human", lena.id),
-    e("sales_order.confirmed", "sales_order", SUBJECT.so0231, "Diego confirmed SO-26-0231", 2 * DAY + 3 * HOUR, "human", diego.id),
+    e("interaction.logged", "party", PARTY.nairobi, "Kiran logged a call with Nairobi Agro Imports", 2 * DAY, "human", kiran.id),
+    e("sales_order.confirmed", "sales_order", SUBJECT.so0231, "Arjun confirmed SO-26-0231", 2 * DAY + 3 * HOUR, "human", arjun.id),
     e("document.data_changed", "document", uid("doc", 409), "Read BL draft v2 for EXP-0409: 2 differences from the invoice", 26 * HOUR, "ai", null),
   ];
 }
@@ -191,7 +191,7 @@ export function tasksSeed(): Task[] {
     const id = uid("tsk", n);
     const status = opts.status ?? "open";
     const due_at = dueMs === null ? null : fromNow(dueMs);
-    const checklist = (opts.checklist ?? []).map(([label, done], i) => ({ id: uid("chk", n * 100 + i), label, done, position: i + 1, done_at: done ? fromNow(-HOUR) : null, done_by: done ? (opts.assignee_user_id ?? priya.id) : null }));
+    const checklist = (opts.checklist ?? []).map(([label, done], i) => ({ id: uid("chk", n * 100 + i), label, done, position: i + 1, done_at: done ? fromNow(-HOUR) : null, done_by: done ? (opts.assignee_user_id ?? asha.id) : null }));
     const closed = status === "done" || status === "cancelled";
     return {
       id,
@@ -203,7 +203,7 @@ export function tasksSeed(): Task[] {
       about_type: null,
       about_id: null,
       assignee_type: opts.assignee_type ?? "human",
-      assignee_user_id: opts.assignee_user_id === undefined ? priya.id : opts.assignee_user_id,
+      assignee_user_id: opts.assignee_user_id === undefined ? asha.id : opts.assignee_user_id,
       status,
       status_label: { open: "Open", in_progress: "In progress", waiting_external: "Waiting on someone else", blocked: "Blocked", done: "Done", cancelled: "Cancelled" }[status],
       priority: opts.priority ?? "normal",
@@ -217,27 +217,27 @@ export function tasksSeed(): Task[] {
       checklist_total: checklist.length,
       archived_at: opts.archived_at ?? null,
       created_at: fromNow(-3 * DAY),
-      created_by: priya.id,
+      created_by: asha.id,
       version: 1,
     };
   };
   return [
     t("File DG declaration for EXP-0418", "shipment", SHIPMENT.exp0418, 12 * HOUR, { priority: "urgent", status: "in_progress", source: "timer", checklist: [["MSDS from supplier", true], ["UN1173 packing group II confirmed", true], ["Submit on carrier portal", false]] }),
-    t("Approve BL draft v2 corrections", "shipment", SHIPMENT.exp0409, 20 * HOUR, { priority: "high", assignee_user_id: nisha.id, status: "blocked", detail: "Waiting for the carrier to fix the consignee name." }),
-    t("Check COA against spec", "shipment", SHIPMENT.exp0415, -6 * HOUR, { status: "done", assignee_user_id: nisha.id }),
-    t("Chase certificate of origin from Anand Organics", "shipment", SHIPMENT.exp0415, 16 * HOUR, { source: "ai", assignee_user_id: nisha.id, status: "waiting_external" }),
+    t("Approve BL draft v2 corrections", "shipment", SHIPMENT.exp0409, 20 * HOUR, { priority: "high", assignee_user_id: rahul.id, status: "blocked", detail: "Waiting for the carrier to fix the consignee name." }),
+    t("Check COA against spec", "shipment", SHIPMENT.exp0415, -6 * HOUR, { status: "done", assignee_user_id: rahul.id }),
+    t("Chase certificate of origin from Anand Organics", "shipment", SHIPMENT.exp0415, 16 * HOUR, { source: "ai", assignee_user_id: rahul.id, status: "waiting_external" }),
     t("Send SI to BlueWave", "shipment", SHIPMENT.exp0418, 17 * HOUR, { priority: "high", checklist: [["Container numbers", true], ["Seal numbers", false], ["HS codes per line", true]] }),
-    t("Confirm booking with CMA CGM", "shipment", SHIPMENT.exp0421, -4 * HOUR, { priority: "high", assignee_user_id: arjun.id }),
-    t("Courier original documents to Al Safa", "shipment", SHIPMENT.exp0402, -1 * DAY, { assignee_user_id: arjun.id }),
-    t("Present documents to bank under LC-BR-77120", "shipment", SHIPMENT.exp0397, 2 * DAY, { priority: "urgent", assignee_user_id: priya.id, remind_at: fromNow(1 * DAY) }),
-    t("Call Savannah Auto Parts about balance USD 21,400.00", "invoice", SUBJECT.inv0362, 3 * HOUR, { source: "ai", assignee_user_id: priya.id }),
-    t("Send quotation QT-26-114", "quotation", SUBJECT.qt0114, 1 * DAY, { assignee_user_id: lena.id }),
-    t("Issue proforma for SO-26-0231", "sales_order", SUBJECT.so0231, 2 * DAY + 4 * HOUR, { assignee_user_id: diego.id }),
-    t("Book survey for damp cumin claim", "sales_order", uid("so", 244), 5 * DAY, { assignee_user_id: diego.id, priority: "low" }),
+    t("Confirm booking with CMA CGM", "shipment", SHIPMENT.exp0421, -4 * HOUR, { priority: "high", assignee_user_id: priya.id }),
+    t("Courier original documents to Al Safa", "shipment", SHIPMENT.exp0402, -1 * DAY, { assignee_user_id: priya.id }),
+    t("Present documents to bank under LC-BR-77120", "shipment", SHIPMENT.exp0397, 2 * DAY, { priority: "urgent", assignee_user_id: asha.id, remind_at: fromNow(1 * DAY) }),
+    t("Call Savannah Auto Parts about balance USD 21,400.00", "invoice", SUBJECT.inv0362, 3 * HOUR, { source: "ai", assignee_user_id: asha.id }),
+    t("Send quotation QT-26-114", "quotation", SUBJECT.qt0114, 1 * DAY, { assignee_user_id: kiran.id }),
+    t("Issue proforma for SO-26-0231", "sales_order", SUBJECT.so0231, 2 * DAY + 4 * HOUR, { assignee_user_id: arjun.id }),
+    t("Book survey for damp cumin claim", "sales_order", uid("so", 244), 5 * DAY, { assignee_user_id: arjun.id, priority: "low" }),
     t("Update Nairobi Agro Imports KYC", "party", PARTY.nairobi, 9 * DAY, { assignee_user_id: null }),
-    t("Review Q1 volumes with Rhein Chemie", "party", PARTY.rhein, null, { assignee_user_id: lena.id, priority: "low" }),
+    t("Review Q1 volumes with Rhein Chemie", "party", PARTY.rhein, null, { assignee_user_id: kiran.id, priority: "low" }),
     t("Arrange pre-shipment inspection", "shipment", SHIPMENT.imp0012, 4 * DAY, { assignee_user_id: null, status: "open" }),
-    t("Old: re-weigh container", "shipment", SHIPMENT.exp0391, -10 * DAY, { status: "cancelled", assignee_user_id: arjun.id }),
+    t("Old: re-weigh container", "shipment", SHIPMENT.exp0391, -10 * DAY, { status: "cancelled", assignee_user_id: priya.id }),
     t("Archived: duplicate VGM task", "shipment", SHIPMENT.exp0418, 1 * DAY, { archived_at: fromNow(-1 * DAY) }),
     t("Track ETA Antwerp", "shipment", SHIPMENT.exp0391, 1 * DAY, { source: "tracking", assignee_type: "ai", assignee_user_id: null, status: "in_progress" }),
   ];
@@ -262,8 +262,8 @@ export function notificationsSeed(): Notification[] {
   return [
     x("cutoff_near", "Cut-offs coming up", "DG declaration cut-off for EXP-0418 in 14 h", "Hapag-Lloyd, Nhava Sheva", 20 * MIN, "shipment", SHIPMENT.exp0418),
     x("approval_waiting", "Approvals waiting for you", "Reply to Rhein Chemie is waiting for you", "Drafted by AI from the PO thread", 45 * MIN, "approval", uid("apr", 901)),
-    x("task_assigned", "Task assigned to you", "Arjun assigned you “Present documents to bank under LC-BR-77120”", null, 2 * HOUR, "task", uid("tsk", 8), false, arjun.id),
-    x("mention", "Mentions", "Nisha mentioned you on EXP-0409", "“@Priya can you approve the corrected BL today?”", 3 * HOUR, "shipment", SHIPMENT.exp0409, false, nisha.id),
+    x("task_assigned", "Task assigned to you", "Priya assigned you “Present documents to bank under LC-BR-77120”", null, 2 * HOUR, "task", uid("tsk", 8), false, priya.id),
+    x("mention", "Mentions", "Rahul mentioned you on EXP-0409", "“@Asha can you approve the corrected BL today?”", 3 * HOUR, "shipment", SHIPMENT.exp0409, false, rahul.id),
     x("payment_overdue", "Overdue payments", "INV-26-0362 is 3 days overdue", "Savannah Auto Parts · USD 21,400.00", 6 * HOUR, "invoice", SUBJECT.inv0362, true),
     x("shipment_alert", "Shipment alerts", "EXP-0402 arrived at Jebel Ali", null, 5 * HOUR, "shipment", SHIPMENT.exp0402, true),
     x("task_reminder", "Task reminders", "Reminder: Send SI to BlueWave", "Due tomorrow 10:00", 26 * HOUR, "task", uid("tsk", 5), true),
@@ -375,9 +375,9 @@ export function playbooksSeed(): Playbook[] {
 /** Known dates of the demo shipments, for applying playbooks. */
 export function shipmentDatesSeed(): Record<string, { dates: ShipmentDates; owner: string | null }> {
   return {
-    [SHIPMENT.exp0418]: { owner: priya.id, dates: { booking_confirmed: fromNow(-5 * DAY), si_cutoff: fromNow(18 * HOUR), vgm_cutoff: fromNow(26 * HOUR), cy_cutoff: fromNow(2 * DAY), etd: fromNow(10 * DAY), eta: fromNow(33 * DAY) } },
-    [SHIPMENT.exp0421]: { owner: arjun.id, dates: { si_cutoff: fromNow(28 * HOUR) } },
-    [SHIPMENT.exp0409]: { owner: nisha.id, dates: { booking_confirmed: fromNow(-8 * DAY), si_cutoff: fromNow(-1 * DAY), vgm_cutoff: fromNow(-12 * HOUR), cy_cutoff: fromNow(44 * HOUR), etd: fromNow(3 * DAY), eta: fromNow(12 * DAY) } },
+    [SHIPMENT.exp0418]: { owner: asha.id, dates: { booking_confirmed: fromNow(-5 * DAY), si_cutoff: fromNow(18 * HOUR), vgm_cutoff: fromNow(26 * HOUR), cy_cutoff: fromNow(2 * DAY), etd: fromNow(10 * DAY), eta: fromNow(33 * DAY) } },
+    [SHIPMENT.exp0421]: { owner: priya.id, dates: { si_cutoff: fromNow(28 * HOUR) } },
+    [SHIPMENT.exp0409]: { owner: rahul.id, dates: { booking_confirmed: fromNow(-8 * DAY), si_cutoff: fromNow(-1 * DAY), vgm_cutoff: fromNow(-12 * HOUR), cy_cutoff: fromNow(44 * HOUR), etd: fromNow(3 * DAY), eta: fromNow(12 * DAY) } },
     [SHIPMENT.imp0012]: { owner: null, dates: {} },
   };
 }

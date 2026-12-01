@@ -8,6 +8,10 @@
  * - Deterministic synthetic UUIDs so fixtures satisfy `format: uuid` fields and stay stable across reloads.
  */
 import { getApiMode, mockError, type ApiError } from "@/lib/api/core";
+import { mockAiFeatures } from "@/lib/api/me/mock";
+import type { AiFeatureKey } from "@/lib/api/me";
+import { DEMO_IDENTITIES, currentDemo } from "@/lib/auth/demo";
+import { ROLE_PERMISSIONS, type Permission, type Role } from "@/lib/permissions-map";
 
 /** An object whose methods run the mock or the http adapter, chosen when each method is called. */
 export function byMode<T extends object>(adapters: { mock: T; http: T }): T {
@@ -43,72 +47,76 @@ export function newUid(ns: string): string {
 
 /* ------------------------------------------------------------------ mock session */
 
-// F0-STANDIN: replace with the session from lib/auth + /me (permissions) and GET /ai/features once F0 core lands them.
-export type MockPermission =
-  | "trade:read"
-  | "trade:write"
-  | "documents:write"
-  | "approvals:decide"
-  | "finance:read"
-  | "settings:manage"
-  | "records:archived";
-
-export type MockAiFeature = "smart_inbox" | "follow_ups" | "collections";
+/*
+ * Who "I" am in mock mode comes from F0's demo sign-in (lib/auth/demo `currentDemo()`), my permissions from the
+ * role (lib/permissions-map, as `GET /me` answers) and AI switches from the mock `GET /ai/features`. Tests can
+ * override any of them with `mockSession.configure()`.
+ */
+export type MockPermission = Permission;
+export type MockAiFeature = AiFeatureKey;
 
 export interface MockMember {
   id: string;
   name: string;
   initials: string;
   email: string;
-  /** Members without trade:read can't be assigned conversations or tasks. */
+  role: Role;
+  /** Conversations and tasks can only go to members who can read trade records. */
   can_trade: boolean;
-  /** Office / country, for the synthetic team. */
-  office: string;
 }
 
-/** The synthetic team of Meridian Exports (the demo workspace). Offices in several countries. */
-export const MOCK_MEMBERS: readonly MockMember[] = [
-  { id: uid("usr", 1), name: "Priya Kapoor", initials: "PK", email: "priya@meridian.example", can_trade: true, office: "Mumbai" },
-  { id: uid("usr", 2), name: "Arjun Rao", initials: "AR", email: "arjun@meridian.example", can_trade: true, office: "Mumbai" },
-  { id: uid("usr", 3), name: "Nisha Shah", initials: "NS", email: "nisha@meridian.example", can_trade: true, office: "Chennai" },
-  { id: uid("usr", 4), name: "Lena Vogel", initials: "LV", email: "lena@meridian.example", can_trade: true, office: "Hamburg" },
-  { id: uid("usr", 5), name: "Diego Alvarez", initials: "DA", email: "diego@meridian.example", can_trade: true, office: "São Paulo" },
-  { id: uid("usr", 6), name: "Grace Wanjiru", initials: "GW", email: "grace@meridian.example", can_trade: false, office: "Nairobi (finance)" },
-];
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
+/** The demo workspace's people (F0 demo identities), owner first. */
+export const MOCK_MEMBERS: readonly MockMember[] = (["demo_owner", "demo_ops", "demo_ops2", "demo_sales", "demo_purchasing", "demo_finance", "demo_admin", "demo_viewer"] as const).map((k) => {
+  const d = DEMO_IDENTITIES[k];
+  return { id: d.userId, name: d.name, initials: initials(d.name), email: d.email, role: d.role, can_trade: ROLE_PERMISSIONS[d.role].includes("trade:read") };
+});
+
+/** "Me" when nobody is signed in (unit tests): the owner. */
 export const MOCK_ME_ID = MOCK_MEMBERS[0].id;
 
-const ALL_PERMISSIONS: MockPermission[] = ["trade:read", "trade:write", "documents:write", "approvals:decide", "finance:read", "settings:manage", "records:archived"];
-const ALL_AI: MockAiFeature[] = ["smart_inbox", "follow_ups", "collections"];
-
-interface SessionState {
-  meId: string;
-  permissions: Set<MockPermission>;
-  ai: Set<MockAiFeature>;
+interface Overrides {
+  meId?: string;
+  permissions?: ReadonlySet<Permission>;
+  ai?: ReadonlySet<AiFeatureKey>;
 }
 
-const session: SessionState = { meId: MOCK_ME_ID, permissions: new Set(ALL_PERMISSIONS), ai: new Set(ALL_AI) };
+let overrides: Overrides = {};
+
+function currentRole(): Role {
+  const id = mockSession.meId;
+  return MOCK_MEMBERS.find((m) => m.id === id)?.role ?? "owner";
+}
 
 export const mockSession = {
   get meId(): string {
-    return session.meId;
+    return overrides.meId ?? currentDemo()?.identity.userId ?? MOCK_ME_ID;
   },
-  can(p: MockPermission): boolean {
-    return session.permissions.has(p);
+  can(p: Permission): boolean {
+    return overrides.permissions ? overrides.permissions.has(p) : ROLE_PERMISSIONS[currentRole()].includes(p);
   },
-  aiOn(f: MockAiFeature): boolean {
-    return session.ai.has(f);
+  aiOn(f: AiFeatureKey): boolean {
+    if (overrides.ai) return overrides.ai.has(f);
+    return mockAiFeatures().features.find((x) => x.key === f)?.enabled ?? false;
   },
-  /** Tests and the dev catalogue: act as a role without some permissions, or with AI features off. */
-  configure(opts: { meId?: string; permissions?: MockPermission[]; ai?: MockAiFeature[] }): void {
-    if (opts.meId) session.meId = opts.meId;
-    if (opts.permissions) session.permissions = new Set(opts.permissions);
-    if (opts.ai) session.ai = new Set(opts.ai);
+  /** Tests and the dev catalogue: act as someone else, with other permissions, or with only some AI features on. */
+  configure(opts: { meId?: string; permissions?: Permission[]; ai?: AiFeatureKey[] }): void {
+    overrides = {
+      ...overrides,
+      ...(opts.meId ? { meId: opts.meId } : {}),
+      ...(opts.permissions ? { permissions: new Set(opts.permissions) } : {}),
+      ...(opts.ai ? { ai: new Set(opts.ai) } : {}),
+    };
   },
   reset(): void {
-    session.meId = MOCK_ME_ID;
-    session.permissions = new Set(ALL_PERMISSIONS);
-    session.ai = new Set(ALL_AI);
+    overrides = {};
   },
 };
 
