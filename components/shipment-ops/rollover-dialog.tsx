@@ -72,7 +72,7 @@ export function RolloverDialog({ facts, booking: b, onClose }: { facts: Shipment
         {serverIssue && <Callout tone="block">{serverIssue}</Callout>}
 
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="flex flex-col gap-1 rounded-control border border-hairline bg-subtle p-3">
+          <div className="flex flex-col gap-1 self-start rounded-control border border-hairline bg-subtle p-3">
             <span className="eyebrow text-ink-4">{t("rollover.from")}</span>
             <span className="text-[14px] font-medium">{[b.vessel_name, b.voyage_no].filter(Boolean).join(" ") || t("booking.noVessel")}</span>
             {b.etd && (
@@ -116,7 +116,7 @@ export function RolloverDialog({ facts, booking: b, onClose }: { facts: Shipment
               <tbody className="divide-y divide-hairline">
                 {CUTOFF_KINDS.filter((k) => preview.before[k] || preview.after[k]).map((k) => (
                   <tr key={k}>
-                    <th scope="row" className="px-4 py-2 text-start font-medium">{cutoffLabel(t, k, air)}</th>
+                    <th scope="row" className="whitespace-nowrap px-4 py-2 text-start font-medium">{cutoffLabel(t, k, air)}</th>
                     <td className="px-4 py-2 text-ink-4">{preview.before[k] ? <ZonedTime at={preview.before[k]!} zone={facts.pol.timezone} inline /> : "—"}</td>
                     <td className="px-4 py-2">{preview.after[k] ? <ZonedTime at={preview.after[k]!} zone={facts.pol.timezone} inline /> : "—"}</td>
                   </tr>
