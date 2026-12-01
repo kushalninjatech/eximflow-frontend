@@ -49,6 +49,9 @@ function registerStandin(): void {
 }
 /* end F0-STANDIN */
 
+// Register at load unless F0 patterns already did; if theirs loads later it replaces these.
+registerStandin();
+
 export const exportsMock: ExportsApi = {
   list: (query) => {
     registerStandin();
