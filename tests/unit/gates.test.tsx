@@ -4,7 +4,11 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { callOp } from "@/lib/api/core/ops";
 import { setApiMode } from "@/lib/api/core/config";
-import { resetMockGates, setMockWorkspaceAi, useAiFeature, useMe } from "@/lib/api/me";
+import { resetMockGates, setMockWorkspaceAi, useAiFeature, useMe, usePreferences } from "@/lib/api/me";
+import { act } from "@testing-library/react";
+import { vi } from "vitest";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }) }));
 import { setCurrentDemo } from "@/lib/auth/demo";
 import { Can, can, canRevealBank, canSeeCosts, PERMISSIONS, ROLE_PERMISSIONS, usePermission } from "@/lib/permissions";
 import { packCodeFor, packTerm, registrationFields } from "@/lib/packs";
@@ -135,5 +139,15 @@ describe("country packs", () => {
     expect(fields.find((f) => f.key === "AD_CODE")?.multiple).toBe(true);
     expect(fields.some((f) => f.key === "LUT.expires_on" && f.kind === "date")).toBe(true);
     expect(registrationFields(mockRegistrationTypes("DE")).map((f) => f.key)).toContain("EORI");
+  });
+});
+
+describe("preferences", () => {
+  it("combine theme, density, language and zones, and save the time zone to the profile", async () => {
+    const { result } = renderHook(() => usePreferences(), { wrapper });
+    await waitFor(() => expect(result.current.prefs.formatLocale).toBe("en-IN"));
+    expect(result.current.prefs).toMatchObject({ theme: "system", density: "comfortable", locale: "en", timeZone: "Asia/Kolkata", baseCurrency: "INR" });
+    act(() => result.current.setTimeZone("America/Sao_Paulo"));
+    await waitFor(() => expect(result.current.prefs.timeZone).toBe("America/Sao_Paulo"));
   });
 });
