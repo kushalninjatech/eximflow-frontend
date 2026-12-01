@@ -28,10 +28,8 @@ export function SignInScreen() {
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
   return (
-    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-canvas px-4 py-10">
-      {/* a quiet horizon: the only decoration, in hairline tones */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[42vh] border-b border-hairline bg-subtle" />
-      <div className="relative w-full max-w-[440px]">
+    <main className="flex min-h-dvh items-center justify-center bg-canvas px-4 py-10">
+      <div className="w-full max-w-[440px]">
         <div className="mb-7 flex items-center justify-center gap-2.5">
           <LogoMark width={40} height={26} id="signin" />
           <Wordmark className="text-[22px]" />
@@ -132,7 +130,7 @@ function DemoPicker({ next }: { next: string }) {
                   <span className="truncate text-body-strong text-ink">{id.name}</span>
                   <span className={cn("text-caption", on ? "text-action" : "text-ink-4")}>{t(`roles.${s}`)}</span>
                 </span>
-                <span className="block truncate text-small text-ink-4">{t(`roleHints.${s}`)}</span>
+                <span className="block text-small text-ink-4">{t(`roleHints.${s}`)}</span>
               </span>
               <span aria-hidden="true" className={cn("size-4 shrink-0 rounded-full border-[1.5px]", on ? "border-[5px] border-action" : "border-ink-6")} />
             </button>
