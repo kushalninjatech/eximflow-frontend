@@ -272,7 +272,7 @@ test.describe("access and states", () => {
     await page.getByRole("combobox", { name: "Country" }).click();
     await page.keyboard.type("Portugal");
     await page.getByRole("option", { name: /Portugal/ }).click();
-    await expect(page.getByRole("combobox", { name: "Base currency" })).toContainText(/Euro|EUR/);
+    await expect(page.getByRole("combobox", { name: "Base currency" })).toHaveValue(/Euro|EUR/);
     await expect(page.getByText(/Portugal country pack will be switched on/)).toBeVisible();
     await page.getByRole("button", { name: "Create Lisboa Trade Lda" }).click();
     await expect(page).toHaveURL(/\/onboarding/);
