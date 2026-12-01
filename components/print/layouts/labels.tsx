@@ -71,7 +71,7 @@ function Label({ d, ctx, n, l }: { d: LabelsData; ctx: DocContext; n: number; l:
       </div>
       <Bars value={`${d.orderRef}${n}`} />
       <div className="pr-label-row">
-        <span className="pr-mono pr-small">
+        <span className="pr-mono pr-small pr-label-code">
           {d.orderRef}-{String(n).padStart(4, "0")}
         </span>
         <span className="pr-handling">
@@ -87,12 +87,16 @@ function Label({ d, ctx, n, l }: { d: LabelsData; ctx: DocContext; n: number; l:
 export const Labels = makeLayout<"labels">((d, ctx) => {
   const all: ReactNode[] = [];
   for (const l of d.labels) for (let n = l.from; n <= l.to; n++) all.push(<Label key={n} d={d} ctx={ctx} n={n} l={l} />);
-  // Two labels per row; each row is an unbreakable block.
+  // The label stock sets the grid: 2-up prints one wide label per row, 4-up and 6-up two per row, each label as
+  // tall as its stock (see .pr-labels-N in print.css). Each row is an unbreakable block for the paginator.
+  const cols = d.perSheet === 2 ? 1 : 2;
   const rows: ReactNode[] = [];
-  for (let i = 0; i < all.length; i += 2)
+  for (let i = 0; i < all.length; i += cols)
     rows.push(
       <div key={i} className="pr-block">
-        <div className="pr-labels">{all.slice(i, i + 2)}</div>
+        <div className={`pr-labels pr-labels-${d.perSheet}`} data-per-sheet={d.perSheet}>
+          {all.slice(i, i + cols)}
+        </div>
       </div>,
     );
   return {

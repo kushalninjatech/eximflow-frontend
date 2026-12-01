@@ -4,7 +4,7 @@ import { ALL_SAMPLES, findSample } from "@/lib/print/samples";
 import { docContext } from "@/lib/print/i18n";
 import { registryEntry } from "@/lib/print/registry";
 import { commercialTotals } from "@/lib/print/totals";
-import type { CommercialInvoiceData } from "@/lib/print/types";
+import type { CommercialInvoiceData, LabelsData } from "@/lib/print/types";
 import { estimateHeights, paginateFlow } from "../paged";
 import { PrintDocument } from "../print-document";
 
@@ -120,6 +120,23 @@ describe("other layouts", () => {
     render(<PrintDocument data={s.data} lang="en" paper="A4" id={s.id} />);
     // Each label renders twice in the DOM: once off screen for measuring, once on the page.
     expect(screen.getAllByTestId("label").length).toBe(20);
+  });
+
+  it.each([
+    [2, 1],
+    [4, 2],
+    [6, 2],
+  ] as const)("labels on %i-up stock print %i per row", (perSheet, perRow) => {
+    const s = findSample("labels", "lbl-vn-0144")!;
+    const data = { ...(s.data as LabelsData), perSheet };
+    const { container } = render(<PrintDocument data={data} lang="en" paper="A4" id={s.id} />);
+    const rows = [...container.querySelectorAll("article.pr-sheet .pr-labels")];
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row).toHaveClass(`pr-labels-${perSheet}`);
+      expect(row.querySelectorAll('[data-testid="label"]').length).toBeLessThanOrEqual(perRow);
+    }
+    expect(rows[0].querySelectorAll('[data-testid="label"]').length).toBe(perRow);
   });
 
   it("certificate of analysis marks a result out of spec", () => {

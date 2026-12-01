@@ -204,7 +204,7 @@ export function PrintGalleryScreen() {
                 </span>
               )}
             </label>
-            <div className="max-w-full overflow-x-auto max-md:-mx-1 max-md:px-1">
+            <div className="max-w-full overflow-x-auto [scrollbar-width:none] max-md:-mx-4 max-md:max-w-[calc(100%+2rem)] max-md:px-4">
               <Segmented
                 label={t("ui.gallery.groupLabel")}
                 value={group}
