@@ -7,7 +7,8 @@
  * sheets: column headers repeat, "Carried forward" / "Brought forward" rows carry running totals, the page footer
  * numbers pages in the document's language.
  */
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { MARGIN_MM, PAPER_MM } from "@/lib/print/kinds";
 import type { DocContext } from "@/lib/print/i18n";
 import { paginate, type PageSlice } from "@/lib/print/paginate";
@@ -79,13 +80,18 @@ export function estimateHeights(flow: DocFlow): Heights {
   };
 }
 
+const SAFETY_MM = 3;
+
+const noopSubscribe = () => () => {};
+
 export function paginateFlow(flow: DocFlow, h: Heights, paper: Paper): PageSlice[] {
   const rows = [...h.rows];
   const t = flow.table;
   // An empty table still prints its header and the "no lines" row.
   if (t && rows.length === 0) rows.push(h.carry * 2);
   return paginate({
-    pageHeight: pageBox(paper).bodyHeight,
+    // A little slack below the measured height absorbs sub-pixel rounding and font hinting at small zoom.
+    pageHeight: pageBox(paper).bodyHeight - SAFETY_MM,
     firstHead: h.head,
     contHead: h.cont,
     tableHead: t ? h.tableHead : 0,
@@ -231,6 +237,8 @@ export function PagedDocument({ flow, ctx, paper, measureKey, firstPageOnly, onP
   const box = pageBox(paper);
   const ref = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState<{ key: string; h: Heights } | null>(null);
+  // The measuring copy is portalled to <body> so a zoomed canvas (phones, thumbnails) can't skew it.
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -247,7 +255,7 @@ export function PagedDocument({ flow, ctx, paper, measureKey, firstPageOnly, onP
     return () => {
       alive = false;
     };
-  }, [measureKey]);
+  }, [measureKey, mounted]);
 
   const heights = measured?.key === measureKey ? measured.h : estimateHeights(flow);
   const pages = useMemo(() => paginateFlow(flow, heights, paper), [flow, heights, paper]);
@@ -260,19 +268,23 @@ export function PagedDocument({ flow, ctx, paper, measureKey, firstPageOnly, onP
 
   return (
     <>
-      <div ref={ref} className="pr-measure pr-sheet" lang={ctx.lang} dir={ctx.dir} style={{ width: `${box.contentWidth}mm` }} aria-hidden="true">
-        <div data-m="ruler" style={{ height: "100mm" }} />
-        <div data-m="head">{flow.head}</div>
-        <div data-m="cont">
-          <ContHeader flow={flow} ctx={ctx} />
-        </div>
-        {t && <TableSlice spec={t} start={0} end={t.rows.length} brought={false} carried={false} ctx={ctx} measure />}
-        {flow.tail.map((node, i) => (
-          <div key={i} data-m="tail">
-            {node}
-          </div>
-        ))}
-      </div>
+      {mounted &&
+        createPortal(
+          <div ref={ref} className="pr-measure pr-sheet" lang={ctx.lang} dir={ctx.dir} style={{ width: `${box.contentWidth}mm` }} aria-hidden="true">
+            <div data-m="ruler" style={{ height: "100mm" }} />
+            <div data-m="head">{flow.head}</div>
+            <div data-m="cont">
+              <ContHeader flow={flow} ctx={ctx} />
+            </div>
+            {t && <TableSlice spec={t} start={0} end={t.rows.length} brought={false} carried={false} ctx={ctx} measure />}
+            {flow.tail.map((node, i) => (
+              <div key={i} data-m="tail">
+                {node}
+              </div>
+            ))}
+          </div>,
+          document.body,
+        )}
       {shown.map((p) => (
         <article
           key={p.index}
