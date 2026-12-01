@@ -219,7 +219,7 @@
       "risk_needs_comment": "Say why the risk is acceptable."
     },
     "save": "Save decisions",
-    "requestAmendment": "Ask the buyer to amend {count, plural, one {# clause} other {# clauses}}",
+    "requestAmendment": "Ask to amend {count, plural, one {# clause} other {# clauses}}",
     "aiSuggested": "Suggested by AI",
     "counts": "{ok} OK · {amend} to amend · {risk} risk accepted · {stale} changed since",
     "filter": "Show",
@@ -232,7 +232,8 @@
     "keys": {
       "move": "move",
       "decide": "decide",
-      "save": "save"
+      "save": "save",
+      "spoken": "Keyboard: J and K move between clauses, 1, 2 and 3 decide, Command or Control S saves."
     },
     "decisionFor": "Decision on {clause}",
     "useSuggestion": "Use suggestion",

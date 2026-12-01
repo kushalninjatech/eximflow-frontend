@@ -271,7 +271,24 @@ export function DeclarationsRegister() {
               groups={groups}
               sorting="client"
               rowHref={(r) => `/customs/${r.id}`}
-              rowMuted={(r) => r.status === "cancelled"}
+              renderCard={(r) => (
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="mono min-w-0 truncate text-[14px] font-medium text-ink">{r.number ?? t("register.noNumber")}</span>
+                    <MoneyText value={r.value} className="shrink-0 text-[13px]" />
+                  </span>
+                  <span className="flex min-w-0 items-center gap-1.5 text-[13px] text-ink-2">
+                    <Flag country={r.country} size={14} />
+                    <span className="truncate">{r.typeName}</span>
+                  </span>
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] text-ink-3">
+                    <StatusText tone={r.tone}>{t(`step.${r.step}`)}</StatusText>
+                    {r.shipmentRef && <span className="mono">{r.shipmentRef}</span>}
+                    {r.date && <DateText value={r.date} />}
+                    {r.stuck && <span className="font-medium text-warn-ink">{t("register.stuckChip")}</span>}
+                  </span>
+                </span>
+              )}
               rowActions={(r) => [
                 { id: "open", label: t("register.open"), href: `/customs/${r.id}` },
                 { id: "event", label: t("events.title"), href: `/customs/${r.id}?event=1`, disabled: !canWrite || r.status === "draft" || r.status === "cancelled" || r.status === "completed" },

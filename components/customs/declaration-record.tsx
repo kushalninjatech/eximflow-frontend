@@ -15,7 +15,7 @@ import { availableEvents, cancelRefusal, progress, useCancelDeclaration, useCust
 import { useShipmentInfo } from "@/lib/api/customs/lookup";
 import { DeclarationEditor } from "./declaration-editor";
 import { DeclarationEventDialog, DeclarationProgress } from "./event-dialog";
-import { Panel } from "./shared";
+import { Panel, filled } from "./shared";
 
 const FACT_KEYS = { rodtep_claimed: 1, drawback_claimed: 1, licence_claimed: 1, leo_granted: 1, egm_filed: 1, igst_status: 1, ooc_granted: 1 } as const;
 type FactKey = keyof typeof FACT_KEYS;
@@ -157,7 +157,7 @@ function Overview({ d, type }: { d: Declaration; type: DeclarationType | null | 
         )}
         <Panel title={t("form.sections.identity")} actions={<DeclarationProgress declaration={d} />}>
           <KeyValueList
-            items={[
+            items={filled([
               { key: "type", label: t("register.columns.type"), value: d.type_name },
               { key: "country", label: t("register.columns.country"), value: countryName(d.country) },
               { key: "number", label: type?.number_label ?? t("register.columns.number"), value: d.number, mono: true },
@@ -179,17 +179,17 @@ function Overview({ d, type }: { d: Declaration; type: DeclarationType | null | 
                     },
                   ]
                 : []),
-            ]}
+            ])}
           />
         </Panel>
         <Panel title={t("form.sections.values")}>
           <KeyValueList
-            items={[
+            items={filled([
               { key: "basis", label: t("record.valueBasis"), value: type?.value_basis_label ?? d.value_basis },
               { key: "value", label: t("register.columns.value"), value: d.value && d.currency ? <MoneyText value={{ amount: d.value, currency: d.currency }} /> : null },
               { key: "rate", label: t("form.rate"), value: d.exchange_rate, mono: true },
               { key: "base", label: t("form.baseValue", { currency: d.base_currency }), value: d.base_value ? <MoneyText value={{ amount: d.base_value, currency: d.base_currency }} /> : null },
-            ]}
+            ])}
           />
         </Panel>
       </div>
@@ -197,11 +197,11 @@ function Overview({ d, type }: { d: Declaration; type: DeclarationType | null | 
         {type && type.fields.length > 0 && (
           <Panel title={t("form.sections.pack", { country: countryName(d.country) })}>
             <KeyValueList
-              items={type.fields.map((f) => {
+              items={filled(type.fields.map((f) => {
                 const v = d.data[f.key];
                 const shown = v === true ? t("form.yes") : v === false ? t("form.no") : v === null || v === undefined ? null : (choiceLabel(f.key, v) ?? String(v));
                 return { key: f.key, label: fieldLabel(f.key), value: shown, mono: f.kind === "text" };
-              })}
+              }))}
             />
           </Panel>
         )}

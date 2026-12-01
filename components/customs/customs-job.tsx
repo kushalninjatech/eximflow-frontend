@@ -11,7 +11,7 @@ import { useErrorText } from "@/lib/i18n/errors";
 import { usePermission } from "@/lib/permissions";
 import { useAiFeature } from "@/lib/api/me";
 import { useBreadcrumb } from "@/components/shell/shell-context";
-import { Banner, Button, ButtonLink, Callout, Combobox, DateInput, FileDrop, IconButton, RefChip, Select, TextInput, Textarea, useToast } from "@/components/ui";
+import { Banner, Button, ButtonLink, Callout, Combobox, DateInput, DropdownMenu, FileDrop, IconButton, RefChip, Select, TextInput, Textarea, useToast } from "@/components/ui";
 import { AiLabel } from "@/components/ai";
 import { IconPlus, IconTrash } from "@/components/ui/icons";
 import { DateText, GridEditor, HistoryList, MoneyText, NotStated, RecordPage, StatusText, isBlankRow, type GridColumn, type GridRow } from "@/components/patterns";
@@ -60,7 +60,9 @@ const toDraft = (j: CustomsJob): Draft => ({
   broker_job_ref: j.broker_job_ref,
   notes: j.notes,
   documents_sent: j.documents_sent,
-  charges: j.charges.map((c) => ({ id: nextId(), description: c.description, currency: c.currency, amount: c.amount, tax_amount: c.tax_amount ?? "", invoice_ref: c.invoice_ref ?? "" })),
+  charges: j.charges.length
+    ? j.charges.map((c) => ({ id: nextId(), description: c.description, currency: c.currency, amount: c.amount, tax_amount: c.tax_amount ?? "", invoice_ref: c.invoice_ref ?? "" }))
+    : [{ id: nextId(), description: "", currency: "", amount: "", tax_amount: "", invoice_ref: "" }],
 });
 
 export function CustomsJobScreen({ shipmentId }: { shipmentId: string }) {
@@ -227,7 +229,7 @@ function JobEditor({ job, shipmentId, readOnly }: { job: CustomsJob; shipmentId:
               hint={t("job.brokerHint")}
             />
             <TextInput label={t("job.brokerRef")} value={draft.broker_job_ref ?? ""} onChange={(v) => set("broker_job_ref", v || null)} disabled={readOnly} />
-            <Textarea label={t("job.notes")} value={draft.notes ?? ""} onChange={(v) => set("notes", v || null)} rows={2} maxLength={1000} disabled={readOnly} className="md:col-span-2" />
+            <Textarea label={t("job.notes")} value={draft.notes ?? ""} onChange={(v) => set("notes", v || null)} rows={2} disabled={readOnly} className="md:col-span-2" />
           </div>
         </Panel>
         <Panel
@@ -235,17 +237,19 @@ function JobEditor({ job, shipmentId, readOnly }: { job: CustomsJob; shipmentId:
           id="job-docs"
           actions={
             !readOnly && unsent.length > 0 ? (
-              <Select
+              <DropdownMenu
                 label={t("job.sendDocument")}
-                labelHidden
-                size="sm"
-                value=""
-                placeholder={t("job.sendDocument")}
-                options={unsent.map((d) => ({ value: d.id, label: d.fileName, hint: d.documentTypeCode }))}
-                onChange={(id) => {
-                  const doc = unsent.find((d) => d.id === id);
-                  if (doc) set("documents_sent", [...draft.documents_sent, { document_id: doc.id, file_name: doc.fileName, sent_on: today, via: "email", note: null }]);
-                }}
+                trigger={
+                  <Button size="sm" variant="secondary" icon={<IconPlus size={14} />}>
+                    {t("job.sendDocument")}
+                  </Button>
+                }
+                items={unsent.map((d) => ({
+                  key: d.id,
+                  label: d.fileName,
+                  hint: d.documentTypeCode,
+                  onSelect: () => set("documents_sent", [...draft.documents_sent, { document_id: d.id, file_name: d.fileName, sent_on: today, via: "email", note: null }]),
+                }))}
               />
             ) : undefined
           }

@@ -241,7 +241,22 @@ export function LcRegister() {
               groups={groups}
               sorting="client"
               rowHref={(r) => `/letters-of-credit/${r.id}`}
-              rowMuted={(r) => r.ended}
+              renderCard={(r) => (
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="mono min-w-0 truncate text-[14px] font-medium text-ink">{r.number}</span>
+                    <MoneyText value={r.balance ?? r.amount} className="shrink-0 text-[13px]" />
+                  </span>
+                  <span className="truncate text-[13px] text-ink-2">{r.applicant}</span>
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] text-ink-3">
+                    <StatusText tone={LC_TONE[r.status]}>{t(`status.${r.status}`)}</StatusText>
+                    <span className="inline-flex items-center gap-1">
+                      {t("register.columns.expiry")} <DateText value={r.expiry.on} />
+                    </span>
+                    {!r.ended && <DayCount days={r.expiry.days} tone={r.expiry.tone} />}
+                  </span>
+                </span>
+              )}
               rowActions={(r) => [
                 { id: "open", label: t("register.open"), href: `/letters-of-credit/${r.id}` },
                 { id: "scrutiny", label: t("tabs.scrutiny"), href: `/letters-of-credit/${r.id}?tab=scrutiny` },

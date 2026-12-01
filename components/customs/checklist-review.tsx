@@ -129,7 +129,7 @@ export function ChecklistReview({ open, onClose, checklist, job, shipment }: { o
           {refusal && <Callout tone="warn">{refusal === "checklist_not_latest" ? t("checklist.notLatest") : t("checklist.alreadyDecided")}</Callout>}
           <div className="flex flex-wrap items-center justify-between gap-2">
             {manual ? <p className="m-0 text-[12.5px] text-ink-4">{t("checklist.manualHint")}</p> : <AiLabel>{t("checklist.aiCompare")}</AiLabel>}
-            <span className="flex items-center gap-1.5 text-[12px] text-ink-4 max-md:hidden">
+            <span aria-hidden="true" className="flex items-center gap-1.5 text-[12px] text-ink-4 max-md:hidden">
               <Kbd keys="j" /> <Kbd keys="k" /> {t("checklist.keysMove")} · <Kbd keys="space" /> {t("checklist.keysToggle")}
             </span>
           </div>
@@ -211,7 +211,7 @@ export function ChecklistReview({ open, onClose, checklist, job, shipment }: { o
             </table>
           </div>
           {reading.isLoading && ai.enabled && <p className="m-0 text-[12.5px] text-ink-4">{t("checklist.reading")}</p>}
-          {!refusal && <Textarea label={t("checklist.note")} value={note} onChange={setNote} rows={2} maxLength={1000} optional />}
+          {!refusal && <Textarea label={t("checklist.note")} value={note} onChange={setNote} rows={2} optional />}
           {error && <Callout tone="block">{error}</Callout>}
           {!refusal && corrections.length > 0 && <p className="m-0 text-[12.5px] text-ink-4">{t("checklist.composerHint")}</p>}
         </div>

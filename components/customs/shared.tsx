@@ -16,6 +16,7 @@ import { useMembers } from "@/lib/api/reference";
 import { useMe } from "@/lib/api/me";
 import type { Tone } from "@/lib/api/core/types";
 import { toneInk } from "@/lib/tone";
+import { NotStated } from "@/components/patterns/table/cells";
 
 /** Today (YYYY-MM-DD) in the workspace's zone; ticks once a minute so countdowns roll over at midnight. */
 export function useToday(): string {
@@ -151,8 +152,7 @@ export function ReasonDialog({
           setError(null);
         }}
         rows={3}
-        maxLength={500}
-        autoFocus
+                autoFocus
         onKeyDown={(e) => {
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void submit();
         }}
@@ -170,4 +170,9 @@ export function UsageBar({ pct, label, className }: { pct: number; label: string
       <span className={cn("block h-full rounded-full transition-[width] duration-300 ease-[var(--ease-out-expo)]", tone)} style={{ width: `${clamped}%` }} />
     </span>
   );
+}
+
+/** KeyValueList items with "Not stated" in the readable tone for missing values. */
+export function filled<T extends { value: ReactNode }>(items: T[]): T[] {
+  return items.map((it) => (it.value === null || it.value === undefined || it.value === "" ? { ...it, value: <NotStated /> } : it));
 }

@@ -121,7 +121,7 @@ export function DeclarationEventDialog({ open, onClose, declaration: d }: { open
                 />
               )}
             </div>
-            <Textarea label={t("events.note")} value={note} onChange={setNote} rows={2} maxLength={500} optional />
+            <Textarea label={t("events.note")} value={note} onChange={setNote} rows={2} optional />
             {attempted && refusalText && <Callout tone="block">{refusalText}</Callout>}
             {serverError && <Callout tone="block">{serverError}</Callout>}
             {kind?.effect === "cleared" && d.trade_direction === "export" && <p className="m-0 text-[12.5px] text-ink-4">{t("events.clearedHint")}</p>}

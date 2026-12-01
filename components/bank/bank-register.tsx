@@ -200,7 +200,22 @@ export function BankRegister() {
               groups={groups}
               sorting="client"
               rowHref={(r) => `/bank-submissions/${r.id}`}
-              rowMuted={(r) => r.bucket === "closed"}
+              renderCard={(r) => (
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="mono min-w-0 truncate text-[14px] font-medium text-ink">{r.ref}</span>
+                    <MoneyText value={r.amount} className="shrink-0 text-[13px]" />
+                  </span>
+                  <span className="truncate text-[13px] text-ink-2">
+                    {t(`bank.route.${r.route}`)} · {r.drawee ?? r.bank}
+                  </span>
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] text-ink-3">
+                    {r.bucket === "overdue" ? <StatusText tone="block">{t("bank.register.buckets.overdue")}</StatusText> : <StatusText tone={BILL_TONE[r.status]}>{t(`bank.status.${r.status}`)}</StatusText>}
+                    {r.shipments.length > 0 && <span className="mono">{r.shipments.join(", ")}</span>}
+                    {r.maturity && <DayCount days={r.maturity.days} tone={r.maturity.tone} />}
+                  </span>
+                </span>
+              )}
               rowActions={(r) => [{ id: "open", label: t("bank.register.open"), href: `/bank-submissions/${r.id}` }]}
               hasMore={bills.hasMore}
               loadingMore={bills.isLoadingMore}

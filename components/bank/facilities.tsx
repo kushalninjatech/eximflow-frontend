@@ -193,7 +193,7 @@ function FacilityCard({ f, canWrite }: { f: BankFacility; canWrite: boolean }) {
         )}
         {f.archived_at && <StatusText tone="neutral">{t("facilities.archived")}</StatusText>}
       </header>
-      <div className="grid grid-cols-3 gap-4 px-5 pt-4">
+      <div className="grid grid-cols-3 gap-4 px-5 pt-4 max-sm:grid-cols-1 max-sm:gap-2">
         <Figure label={t("facilities.limit")} value={<MoneyText value={m(f.limit_amount)} />} />
         <Figure label={t("facilities.drawn")} value={<MoneyText value={m(fig.drawn)} />} />
         <Figure label={t("facilities.available")} value={<MoneyText value={m(fig.available)} />} />
@@ -303,7 +303,7 @@ function FacilityCard({ f, canWrite }: { f: BankFacility; canWrite: boolean }) {
 
 function Figure({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5">
+    <div className="flex min-w-0 flex-col gap-0.5 max-sm:flex-row max-sm:items-baseline max-sm:justify-between">
       <span className="text-[12px] text-ink-4">{label}</span>
       <span className="truncate text-[14px] font-medium text-ink">{value}</span>
     </div>

@@ -44,7 +44,7 @@ import {
   type SubmissionTarget,
 } from "@/lib/api/bank-submissions";
 import { useShipmentInfo } from "@/lib/api/customs/lookup";
-import { DayCount, PaddedDialog, Panel, errorCode, useAnyPermission, useToday } from "@/components/customs/shared";
+import { DayCount, PaddedDialog, Panel, errorCode, filled, useAnyPermission, useToday } from "@/components/customs/shared";
 import { BILL_TONE, DOC_TYPES, isDocType } from "@/components/lc/labels";
 import type { Tone } from "@/lib/api/core/types";
 import { formatMoney } from "@/lib/format";
@@ -203,7 +203,7 @@ function Overview({ b, ro, write }: { b: BankSubmission; ro: boolean; write: Ret
       </Panel>
       <Panel title={t("bank.record.parties")}>
         <KeyValueList
-          items={[
+          items={filled([
             { key: "bank", label: t("bank.create.bank"), value: b.bank_name },
             { key: "drawee", label: t("bank.create.drawee"), value: b.drawee_name },
             { key: "account", label: t("bank.create.account"), value: b.credit_account_label },
@@ -212,7 +212,7 @@ function Overview({ b, ro, write }: { b: BankSubmission; ro: boolean; write: Ret
             { key: "accepted", label: t("bank.acceptance.date"), value: b.acceptance_date ? <DateText value={b.acceptance_date} /> : null },
             { key: "acceptanceRef", label: t("bank.acceptance.ref"), value: b.acceptance_ref, mono: true },
             { key: "settled", label: t("bank.record.settledOn"), value: b.settled_on ? <DateText value={b.settled_on} /> : null },
-          ]}
+          ])}
         />
       </Panel>
       <Panel

@@ -180,7 +180,7 @@ function DeclarationFormBody({ type, declaration, shipment, direction, onClose, 
     [t, type.line_fields],
   );
 
-  const [rows, setRows] = useState<LineRow[]>(() => linesToRows(initial.lines));
+  const [rows, setRows] = useState<LineRow[]>(() => (initial.lines.length ? linesToRows(initial.lines) : [{ id: rowId(), description: "", tariff_code: "", quantity: "", quantity_unit: "", value: "" }]));
   const [attempted, setAttempted] = useState(false);
   const [conflict, setConflict] = useState(false);
   const [summary, setSummary] = useState<string | null>(null);

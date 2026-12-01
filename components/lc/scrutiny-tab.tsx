@@ -120,16 +120,19 @@ export function ScrutinyTab({ lc, readOnly, onRequestAmendment }: { lc: LetterOf
           onChange={setView}
           size="sm"
           items={[
-            { key: "all", label: t("scrutiny.views.all"), count: merged.length },
-            { key: "flagged", label: t("scrutiny.views.flagged"), count: merged.filter((i) => i.flags.length).length },
-            { key: "undecided", label: t("scrutiny.views.undecided"), count: summary.pending },
-            { key: "stale", label: t("scrutiny.views.stale"), count: summary.stale },
+            { key: "all", label: `${t("scrutiny.views.all")} ${merged.length}` },
+            { key: "flagged", label: `${t("scrutiny.views.flagged")} ${merged.filter((i) => i.flags.length).length}` },
+            { key: "undecided", label: `${t("scrutiny.views.undecided")} ${summary.pending}` },
+            { key: "stale", label: `${t("scrutiny.views.stale")} ${summary.stale}` },
           ]}
         />
       </div>
       {!ro && (
         <p className="m-0 flex flex-wrap items-center gap-1.5 text-[12px] text-ink-4 max-md:hidden">
+          <span className="sr-only">{t("scrutiny.keys.spoken")}</span>
+          <span aria-hidden="true" className="contents">
           <Kbd keys="j" /> <Kbd keys="k" /> {t("scrutiny.keys.move")} · <Kbd keys="1" /> <Kbd keys="2" /> <Kbd keys="3" /> {t("scrutiny.keys.decide")} · <Kbd keys="mod+s" /> {t("scrutiny.keys.save")}
+          </span>
         </p>
       )}
       {shown.length === 0 ? (
@@ -175,7 +178,7 @@ export function ScrutinyTab({ lc, readOnly, onRequestAmendment }: { lc: LetterOf
                   <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
                     {item.flags.map((f, k) => (
                       <li key={f}>
-                        <Pill tone={f === "expiry_passed" || f === "latest_shipment_passed" ? "block" : "warn"}>{FLAGS.has(f) ? t(`scrutiny.flags.${f as Flag}`) : (item.flag_labels[k] ?? f)}</Pill>
+                        <span className={cn("inline-block rounded-chip px-2 py-0.5 text-[11.5px] font-medium leading-4", f === "expiry_passed" || f === "latest_shipment_passed" ? "bg-block-tint text-block-ink" : "bg-warn-tint text-warn-ink")}>{FLAGS.has(f) ? t(`scrutiny.flags.${f as Flag}`) : (item.flag_labels[k] ?? f)}</span>
                       </li>
                     ))}
                   </ul>

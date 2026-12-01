@@ -182,7 +182,7 @@ test.describe("letters of credit (LC-01…LC-06)", () => {
     test.skip(isPhone(page), "keyboard flow");
     await page.goto(`/letters-of-credit/${ID.lcBusan}/scrutiny`);
     await expect(page.getByText(/of \d+ clauses decided/)).toBeVisible({ timeout: 20_000 });
-    await page.getByRole("tab", { name: /Undecided/ }).click();
+    await page.getByRole("tab", { name: /^Undecided/ }).click();
     const first = page.locator("[data-scrutiny] ol > li").first();
     await first.focus();
     await page.keyboard.press("3");
