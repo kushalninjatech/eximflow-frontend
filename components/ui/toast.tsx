@@ -77,12 +77,12 @@ function ToastView({ t, onDismiss }: { t: ToastItem; onDismiss: (id: number) => 
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className={cn(m.toastIn, "pointer-events-auto relative flex w-[min(420px,calc(100vw-24px))] items-start gap-3 overflow-hidden rounded-[12px] bg-navy-ink px-4 py-3 text-[13px] text-white shadow-[0_16px_40px_-12px_rgb(15_21_32/0.45)] ring-1 ring-white/10")}
+      className={cn(m.toastIn, "pointer-events-auto relative flex w-[min(420px,calc(100vw-24px))] items-start gap-3 overflow-hidden rounded-[12px] bg-ink px-4 py-3 text-[13px] text-on-ink shadow-overlay")}
     >
       <span className="mt-0.5 shrink-0">{ICON[t.tone]}</span>
       <div className="min-w-0 flex-1">
         <div className="font-medium leading-5">{t.text}</div>
-        {t.description && <div className="mt-0.5 text-[12.5px] leading-[18px] text-white/65">{t.description}</div>}
+        {t.description && <div className="mt-0.5 text-[12.5px] leading-[18px] text-on-ink/70">{t.description}</div>}
       </div>
       {t.undo && (
         <button
@@ -91,7 +91,7 @@ function ToastView({ t, onDismiss }: { t: ToastItem; onDismiss: (id: number) => 
             t.undo?.();
             onDismiss(t.id);
           }}
-          className="shrink-0 rounded-md px-2 py-0.5 text-[13px] font-semibold text-ai-cyan hover:bg-white/10 max-md:min-h-11"
+          className="shrink-0 rounded-md px-2 py-0.5 text-[13px] font-semibold text-on-ink underline decoration-on-ink/40 underline-offset-2 hover:bg-on-ink/10 max-md:min-h-11"
         >
           {tr("toast.undo")}
         </button>
@@ -103,15 +103,15 @@ function ToastView({ t, onDismiss }: { t: ToastItem; onDismiss: (id: number) => 
             t.action?.onClick();
             onDismiss(t.id);
           }}
-          className="shrink-0 rounded-md px-2 py-0.5 text-[13px] font-semibold text-ai-cyan hover:bg-white/10 max-md:min-h-11"
+          className="shrink-0 rounded-md px-2 py-0.5 text-[13px] font-semibold text-on-ink underline decoration-on-ink/40 underline-offset-2 hover:bg-on-ink/10 max-md:min-h-11"
         >
           {t.action.label}
         </button>
       )}
-      <button type="button" aria-label={tr("toast.dismiss")} onClick={() => onDismiss(t.id)} className="-me-1.5 -mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md text-white/50 hover:bg-white/10 hover:text-white max-md:size-9">
+      <button type="button" aria-label={tr("toast.dismiss")} onClick={() => onDismiss(t.id)} className="-me-1.5 -mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md text-on-ink/55 hover:bg-on-ink/10 hover:text-on-ink max-md:size-9">
         <IconClose size={12} />
       </button>
-      {t.undo && <span aria-hidden="true" className={cn(m.toastBar, "absolute inset-x-0 bottom-0 h-0.5 bg-white/35")} style={{ animationDuration: `${t.duration}ms`, animationPlayState: paused ? "paused" : "running" }} />}
+      {t.undo && <span aria-hidden="true" className={cn(m.toastBar, "absolute inset-x-0 bottom-0 h-0.5 bg-on-ink/35")} style={{ animationDuration: `${t.duration}ms`, animationPlayState: paused ? "paused" : "running" }} />}
     </div>
   );
 }
