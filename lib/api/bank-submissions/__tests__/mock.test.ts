@@ -8,7 +8,7 @@ import { resetTradeFinanceDb } from "@/lib/api/lc/mock-db";
 import { setCurrentDemo } from "@/lib/auth/demo";
 import { SUBMISSION_IDS } from "../fixtures";
 import { bankSubmissionsMock as api } from "../mock";
-import type { BankSubmissionCreate } from "../types";
+import type { BankSubmissionCreateInput } from "../types";
 
 async function fails(p: Promise<unknown>): Promise<ApiError> {
   try {
@@ -23,7 +23,7 @@ async function fails(p: Promise<unknown>): Promise<ApiError> {
 const TODAY = todayIso();
 const USD = uid("acct:harbour:usd");
 
-function lcBill(o: Partial<BankSubmissionCreate> = {}): BankSubmissionCreate {
+function lcBill(o: Partial<BankSubmissionCreateInput> = {}): BankSubmissionCreateInput {
   return { route: "lc", lc_id: LC_IDS.alNoor, bank_id: PARTY["harbour-bank"], credit_account_id: USD, currency: "USD", amount: "10000.00", shipment_ids: [sid("sh", 2)], documents: [], ...o };
 }
 

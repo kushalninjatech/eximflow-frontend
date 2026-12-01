@@ -8,7 +8,7 @@ const path = (letter_of_credit_id: string) => ({ letter_of_credit_id });
 export const lcHttp: LettersOfCreditApi = {
   list: (query) => callOp("list_letters_of_credit", { query }),
   get: (id) => callOp("get_letter_of_credit", { path: path(id) }),
-  create: (body, opts) => callOp("create_letter_of_credit", { body, idempotencyKey: opts?.idempotencyKey }),
+  create: (body, opts) => callOp("create_letter_of_credit", { body: { ...body, status: body.status ?? "received" }, idempotencyKey: opts?.idempotencyKey }),
   update: (id, body, version) => callOp("update_letter_of_credit", { path: path(id), body, ifMatch: etagFor(version) }),
   transition: (id, body, version) => callOp("transition_letter_of_credit", { path: path(id), body, ifMatch: etagFor(version) }),
   amendments: (id) => callOp("list_lc_amendments", { path: path(id) }),

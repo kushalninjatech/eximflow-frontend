@@ -4,6 +4,8 @@ import type { Schema } from "@/lib/api/core/typed";
 
 export type BankSubmission = Schema<"BankSubmissionRead">;
 export type BankSubmissionCreate = Schema<"BankSubmissionCreate">;
+/** `BankSubmissionCreate` with its server defaults optional (`tenor_days` 0). */
+export type BankSubmissionCreateInput = Omit<BankSubmissionCreate, "tenor_days"> & { tenor_days?: number };
 export type BankSubmissionUpdate = Schema<"BankSubmissionUpdate">;
 export type BankSubmissionStatus = Schema<"BankSubmissionStatus">;
 export type BankRoute = Schema<"BankRoute">;

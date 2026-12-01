@@ -49,7 +49,7 @@ describe("letters of credit: reads", () => {
     expect(lc.amount).toBe("189675.00");
     expect(lc.utilised_amount).toBe("126450.00");
     expect(lc.balance).toBe("72708.75");
-    expect(lc.links.map((l) => l.ref)).toEqual(["SO-26-0038", "EXP-0418", "EXP-0431"]);
+    expect(lc.links!.map((l) => l.ref)).toEqual(["SO-26-0038", "EXP-0418", "EXP-0431"]);
     expect(lc.transitions).toContain("utilized");
     expect(lc.transitions).not.toContain("closed");
     expect(lc.days_to_expiry).toBe(35);
@@ -83,7 +83,7 @@ describe("letters of credit: create (LC-02)", () => {
       ["INSP", true],
     ]);
     expect(lc.conditions![0].kind).toBe("vessel_age");
-    expect(lc.links.map((l) => l.ref)).toEqual(["EXP-0435"]);
+    expect(lc.links!.map((l) => l.ref)).toEqual(["EXP-0435"]);
     expect(events.find((e) => e.type === "letter_of_credit.received")?.payload).toMatchObject({ risky_clauses: 2, source: "mt700" });
   });
 
@@ -207,9 +207,9 @@ describe("letters of credit: links (LC-06)", () => {
     expect(link.ref).toBe("SO-26-0047");
     expect((await fails(lcMock.link(LC_IDS.paulista, { subject_type: "sales_order", subject_id: sid("so", 9) }))).code).toBe("link_exists");
     await lcMock.unlink(LC_IDS.paulista, link.id!);
-    expect((await lcMock.get(LC_IDS.paulista)).links.map((l) => l.ref)).toEqual(["EXP-0435"]);
+    expect((await lcMock.get(LC_IDS.paulista)).links!.map((l) => l.ref)).toEqual(["EXP-0435"]);
     const alNoor = await lcMock.get(LC_IDS.alNoor);
-    const covered = alNoor.links.find((l) => l.ref === "EXP-0418")!;
+    const covered = alNoor.links!.find((l) => l.ref === "EXP-0418")!;
     const err = await fails(lcMock.unlink(LC_IDS.alNoor, covered.id!));
     expect(err.kind).toBe("has_dependents");
     expect(err.dependents[0].refs).toEqual(["BS-26-0011"]);

@@ -4,6 +4,8 @@ import type { Schema } from "@/lib/api/core/typed";
 
 export type LetterOfCredit = Schema<"LCRead">;
 export type LCCreate = Schema<"LCCreate">;
+/** `LCCreate` with its server default optional (`status` defaults to "received"). */
+export type LCCreateInput = Omit<LCCreate, "status"> & { status?: LCCreate["status"] };
 export type LCUpdate = Schema<"LCUpdate">;
 export type LCStatus = Schema<"LCStatus">;
 export type LCTransitionIn = Schema<"LCTransitionIn">;

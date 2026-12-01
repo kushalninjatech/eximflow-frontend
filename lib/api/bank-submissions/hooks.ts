@@ -14,7 +14,7 @@ import type {
   BankFacilityCreate,
   BankFacilityUpdate,
   BankSubmission,
-  BankSubmissionCreate,
+  BankSubmissionCreateInput,
   BankSubmissionPage,
   BankSubmissionQuery,
   BankSubmissionUpdate,
@@ -65,7 +65,7 @@ export function useCreateBankSubmission() {
   const client = useQueryClient();
   const idem = useIdempotencyKey();
   return useMutation({
-    mutationFn: (body: BankSubmissionCreate) => bankSubmissionsApi.create(body, { idempotencyKey: idem.key() }),
+    mutationFn: (body: BankSubmissionCreateInput) => bankSubmissionsApi.create(body, { idempotencyKey: idem.key() }),
     onSuccess: async (sub) => {
       idem.reset();
       client.setQueryData(bankKeys.detail(sub.id), sub);

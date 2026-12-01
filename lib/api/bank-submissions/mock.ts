@@ -36,7 +36,7 @@ import type {
   BankDiscrepancy,
   BankFacility,
   BankSubmission,
-  BankSubmissionCreate,
+  BankSubmissionCreateInput,
   BankSubmissionStatus,
   BankSubmissionUpdate,
   DiscrepancyUpdate,
@@ -185,7 +185,7 @@ function readFacility(f: FacilityRecord): BankFacility {
 /* writes                                                              */
 /* ------------------------------------------------------------------ */
 
-function create(body: BankSubmissionCreate): BankSubmission {
+function create(body: BankSubmissionCreateInput): BankSubmission {
   writer();
   if (body.route === "lc" && !body.lc_id) unprocessable("Choose the letter of credit this bill is drawn under.", "lc_required");
   checkParties(body.bank_id, body.drawee_id);

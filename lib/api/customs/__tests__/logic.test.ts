@@ -325,3 +325,32 @@ describe("broker job and checklist (CUS-02/03)", () => {
     expect(jobStage({ ...base, declarations: [{ id: "x", type_code: "SB", type_name: "SB", number: "1", declaration_date: TODAY, status: "cleared", cleared_on: TODAY, exited_on: null }] })).toBe("cleared");
   });
 });
+
+describe("declaration form fields (PackForm)", () => {
+  const labels = { date: "Date", currency: "Currency", rate: "Exchange rate", baseValue: "Value in customs currency", notes: "Notes" };
+
+  it("uses the pack's labels for India and the generic ones for the US", async () => {
+    const { declarationFieldSpecs } = await import("../logic");
+    const sbFields = declarationFieldSpecs(declarationTypes("IN").find((t) => t.code === "SHIPPING_BILL")!, { labels, locked: ["number"] });
+    expect(sbFields.slice(0, 4).map((f) => [f.name, f.label])).toEqual([
+      ["number", "Shipping bill number"],
+      ["declaration_date", "Date"],
+      ["customs_office", "Port code"],
+      ["value", "FOB value"],
+    ]);
+    expect(sbFields[0].readOnly).toBe(true);
+    expect(sbFields.find((f) => f.name === "data.igst_status")).toMatchObject({ type: "select", required: true });
+    const eei = declarationFieldSpecs(declarationTypes("US").find((t) => t.code === "EEI")!, { labels });
+    expect(eei.map((f) => f.name)).toEqual(["number", "declaration_date", "customs_office", "value", "exchange_rate", "base_value", "notes"]);
+  });
+
+  it("maps form state to flat values and back", async () => {
+    const { formValues, withFormValues } = await import("../logic");
+    const form = formFrom(declaration(), { type_code: "SHIPPING_BILL" });
+    const values = formValues(form);
+    expect(values).toMatchObject({ number: "4417823", "data.igst_status": "lut" });
+    const next = withFormValues(form, { ...values, "data.igst_status": "igst_paid", "data.sb_type": "", customs_office: "INNSA1" });
+    expect(next.data).toEqual({ sb_type: null, igst_status: "igst_paid" });
+    expect(next.customs_office).toBe("INNSA1");
+  });
+});

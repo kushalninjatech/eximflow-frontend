@@ -511,6 +511,69 @@ export function packFormFields(type: Pick<DeclarationType, "fields" | "line_fiel
   return specs.map((f) => ({ key: f.key, path: `${prefix}.${f.key}`, label: f.label, hint: f.hint, kind: f.kind, required: f.required, choices: f.choices }));
 }
 
+/**
+ * The declaration form as `RecordForm` / PackForm fields (structurally `FieldSpec` from `@/components/patterns`).
+ * Header fields take the pack's labels and hints (number, office, value basis); pack fields follow, then notes.
+ * Names are form paths: `number`, `data.igst_status`; line fields come from `packFormFields(type, n)`.
+ */
+// F0-STANDIN: replace with `FieldSpec` from @/components/patterns once fe/f0-patterns lands (same shape).
+export interface DeclarationFieldSpec {
+  name: string;
+  label: string;
+  type: "text" | "textarea" | "decimal" | "money" | "date" | "select" | "checkbox";
+  required?: boolean;
+  help?: string;
+  options?: { value: string; label: string }[];
+  section?: string;
+  span?: 1 | 2;
+  currencyField?: string;
+  readOnly?: boolean;
+}
+
+const KIND_TO_TYPE: Record<FieldSpec["kind"], DeclarationFieldSpec["type"]> = { text: "text", bool: "checkbox", date: "date", decimal: "decimal", choice: "select" };
+
+export function declarationFieldSpecs(
+  type: Pick<DeclarationType, "number_label" | "number_hint" | "office_label" | "office_hint" | "value_basis_label" | "base_currency" | "fields">,
+  o: { labels: { date: string; currency: string; rate: string; baseValue: string; notes: string }; locked?: readonly string[] },
+): DeclarationFieldSpec[] {
+  const locked = new Set(o.locked ?? []);
+  const head: DeclarationFieldSpec[] = [
+    { name: "number", label: type.number_label, type: "text", help: type.number_hint || undefined, section: "identity", readOnly: locked.has("number") },
+    { name: "declaration_date", label: o.labels.date, type: "date", section: "identity", readOnly: locked.has("declaration_date") },
+    { name: "customs_office", label: type.office_label, type: "text", help: type.office_hint || undefined, section: "identity" },
+    { name: "value", label: type.value_basis_label, type: "money", currencyField: "currency", section: "values" },
+    { name: "exchange_rate", label: o.labels.rate, type: "decimal", section: "values" },
+    { name: "base_value", label: o.labels.baseValue, type: "decimal", help: type.base_currency, section: "values" },
+  ];
+  const pack: DeclarationFieldSpec[] = type.fields.map((f) => ({
+    name: `data.${f.key}`,
+    label: f.label,
+    type: KIND_TO_TYPE[f.kind],
+    required: f.required,
+    help: f.hint || undefined,
+    options: f.kind === "choice" ? f.choices : undefined,
+    section: "pack",
+  }));
+  return [...head, ...pack, { name: "notes", label: o.labels.notes, type: "textarea", span: 2, section: "notes" }];
+}
+
+/** Flat form values (`data.<key>` paths) from the form state, and back. */
+export function formValues(form: DeclarationForm): Record<string, string | boolean | null> {
+  const out: Record<string, string | boolean | null> = {};
+  for (const f of ["number", "declaration_date", "customs_office", "value_basis", "currency", "value", "exchange_rate", "base_value", "notes"] as const) out[f] = form[f];
+  for (const [k, v] of Object.entries(form.data)) out[`data.${k}`] = typeof v === "number" ? String(v) : v;
+  return out;
+}
+
+export function withFormValues(form: DeclarationForm, values: Record<string, string | boolean | null | undefined>): DeclarationForm {
+  const next: DeclarationForm = { ...form, data: { ...form.data } };
+  for (const [name, v] of Object.entries(values)) {
+    if (name.startsWith("data.")) next.data[name.slice(5)] = v === undefined || v === "" ? null : v;
+    else if (name in next && name !== "data" && name !== "lines") (next as unknown as Record<string, unknown>)[name] = v ?? "";
+  }
+  return next;
+}
+
 /* ------------------------------------------------------------------ */
 /* register rows (CUS-01)                                              */
 /* ------------------------------------------------------------------ */

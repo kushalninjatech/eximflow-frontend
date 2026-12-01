@@ -7,7 +7,7 @@ import { useIdempotencyKey } from "@/lib/api/core/mutations";
 import { useCursorList } from "@/lib/api/core/pagination";
 import { lettersOfCreditApi } from "./adapter";
 import { invalidateAll, patchInPages, rollback, snapshot, type Snapshot } from "./query";
-import type { LCAmendment, LCCreate, LCLinkCreate, LCListQuery, LCPage, LCTransitionIn, LCUpdate, LetterOfCredit, Scrutiny, ScrutinyDecision, ScrutinyUpdate } from "./types";
+import type { LCAmendment, LCCreateInput, LCLinkCreate, LCListQuery, LCPage, LCTransitionIn, LCUpdate, LetterOfCredit, Scrutiny, ScrutinyDecision, ScrutinyUpdate } from "./types";
 
 export const LC_DOMAIN = ["letters-of-credit"] as const;
 const BANK_DOMAIN = ["bank-submissions"] as const;
@@ -63,7 +63,7 @@ export function useCreateLetterOfCredit() {
   const client = useQueryClient();
   const idem = useIdempotencyKey();
   return useMutation({
-    mutationFn: (body: LCCreate) => lettersOfCreditApi.create(body, { idempotencyKey: idem.key() }),
+    mutationFn: (body: LCCreateInput) => lettersOfCreditApi.create(body, { idempotencyKey: idem.key() }),
     onSuccess: async (lc) => {
       idem.reset();
       client.setQueryData(lcKeys.detail(lc.id), lc);

@@ -16,7 +16,7 @@ import { allowedTargets, amendmentChanges, amendmentTouchesClauses, applyAmendme
 import { buildLc, db, findLc, liveLinks, scrutinyStale, submissionsUnder, writeClauses, type LcRecord } from "./mock-db";
 import { MT700ParseError, parseMt707 } from "./mt700";
 import { TERM_FIELDS } from "./logic";
-import type { Drawing, LCAmendment, LCCreate, LCLink, LetterOfCredit, Scrutiny, ScrutinyItem, Utilisation } from "./types";
+import type { Drawing, LCAmendment, LCCreateInput, LCLink, LetterOfCredit, Scrutiny, ScrutinyItem, Utilisation } from "./types";
 
 const STATUS_LABELS: Record<string, string> = {
   draft_received: "Draft received",
@@ -193,7 +193,7 @@ function addLink(rec: LcRecord, type: "sales_order" | "shipment", subjectId: str
   return linksOf(rec.lc.id).find((l) => l.id === link.id)!;
 }
 
-function create(body: LCCreate): LetterOfCredit {
+function create(body: LCCreateInput): LetterOfCredit {
   requirePermission("trade:write");
   const { mt700, status = "received", sales_order_id, shipment_id, ...terms } = body;
   const given = Object.entries(terms).filter(([, v]) => v !== null && v !== undefined && v !== "");

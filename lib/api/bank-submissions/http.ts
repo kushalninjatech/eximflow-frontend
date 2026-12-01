@@ -11,7 +11,7 @@ const path = (bank_submission_id: string) => ({ bank_submission_id });
 export const bankSubmissionsHttp: BankSubmissionsApi = {
   list: (query) => callOp("list_bank_submissions", { query }),
   get: (id) => callOp("get_bank_submission", { path: path(id) }),
-  create: (body, opts) => callOp("create_bank_submission", { body, idempotencyKey: opts?.idempotencyKey }),
+  create: (body, opts) => callOp("create_bank_submission", { body: { ...body, tenor_days: body.tenor_days ?? 0 }, idempotencyKey: opts?.idempotencyKey }),
   update: (id, body, version) => callOp("update_bank_submission", { path: path(id), body, ifMatch: etagFor(version) }),
   transition: (id, body, version) => callOp("transition_bank_submission", { path: path(id), body, ifMatch: etagFor(version) }),
   accept: (id, body, version) => callOp("accept_bank_submission", { path: path(id), body, ifMatch: etagFor(version) }),

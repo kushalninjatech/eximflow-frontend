@@ -174,7 +174,7 @@ describe("broker job and checklist (CUS-02/03)", () => {
     const job = await api.job(sid("sh", 1));
     expect((await fails(api.saveJob(sid("sh", 1), { broker_id: PARTY["harbour-bank"] }, job.version))).code).toBe("broker_role");
     expect((await fails(api.saveJob(sid("sh", 1), { broker_id: PARTY["old-cha"] }, job.version))).code).toBe("broker_not_found");
-    expect((await fails(api.saveJob(sid("sh", 1), { documents_sent: [{ document_id: uid("x"), sent_on: TODAY }] }, job.version))).code).toBe("document_not_found");
+    expect((await fails(api.saveJob(sid("sh", 1), { documents_sent: [{ document_id: uid("x"), sent_on: TODAY, via: "email" }] }, job.version))).code).toBe("document_not_found");
     expect((await fails(api.saveJob(sid("sh", 4), {}, 0))).code).toBe("shipment_closed");
   });
 

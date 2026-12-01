@@ -7,7 +7,7 @@ import type {
   BankFacilityCreate,
   BankFacilityUpdate,
   BankSubmission,
-  BankSubmissionCreate,
+  BankSubmissionCreateInput,
   BankSubmissionPage,
   BankSubmissionQuery,
   BankSubmissionUpdate,
@@ -27,7 +27,7 @@ export interface BankSubmissionsApi {
   list(query?: BankSubmissionQuery): Promise<BankSubmissionPage>;
   get(id: string): Promise<BankSubmission>;
   /** BNK-02: a draft bill. `POST /bank-submissions`. */
-  create(body: BankSubmissionCreate, opts?: WriteOptions): Promise<BankSubmission>;
+  create(body: BankSubmissionCreateInput, opts?: WriteOptions): Promise<BankSubmission>;
   /** Drafts take every term; once submitted only the bank's reference, counterparty bank, notes and documents. */
   update(id: string, body: BankSubmissionUpdate, version: number): Promise<BankSubmission>;
   /** submitted (date, FBN), forwarded, settled (date, amount), refused / cancelled (reason). */

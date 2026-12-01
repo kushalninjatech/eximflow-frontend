@@ -12,7 +12,7 @@ import type {
   BankFacility,
   BankRoute,
   BankSubmission,
-  BankSubmissionCreate,
+  BankSubmissionCreateInput,
   BankSubmissionStatus,
   DiscrepancyResolution,
   DiscrepancyUpdate,
@@ -220,7 +220,7 @@ export type NewBillIssue =
  * What BNK-02 checks before creating: an LC for the LC route (and only then), a positive amount, at least one
  * shipment, each document once, a sane tenor, a drawee for collections, and under an LC its currency and balance.
  */
-export function newBillIssues(input: Partial<BankSubmissionCreate>, lc?: { status: Parameters<typeof drawingRefusal>[0]["status"]; currency: string; balance: string } | null): NewBillIssue[] {
+export function newBillIssues(input: Partial<BankSubmissionCreateInput>, lc?: { status: Parameters<typeof drawingRefusal>[0]["status"]; currency: string; balance: string } | null): NewBillIssue[] {
   const out: NewBillIssue[] = [];
   if (input.route === "lc" && !input.lc_id) out.push({ field: "lc_id", code: "lc_required" });
   if (input.route && input.route !== "lc" && input.lc_id) out.push({ field: "lc_id", code: "lc_not_for_route" });

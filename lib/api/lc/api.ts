@@ -2,7 +2,7 @@
 import type {
   LCAmendment,
   LCAmendmentCreate,
-  LCCreate,
+  LCCreateInput,
   LCLink,
   LCLinkCreate,
   LCListQuery,
@@ -22,7 +22,7 @@ export interface LettersOfCreditApi {
   /** LC-03 record with clauses and the moves it can make: `GET /letters-of-credit/{id}`. */
   get(id: string): Promise<LetterOfCredit>;
   /** LC-02: pasted MT700 (`mt700`) or terms by hand, never both: `POST /letters-of-credit`. */
-  create(body: LCCreate, opts?: WriteOptions): Promise<LetterOfCredit>;
+  create(body: LCCreateInput, opts?: WriteOptions): Promise<LetterOfCredit>;
   /** LC-03a edit terms (only the fields sent): `PATCH /letters-of-credit/{id}` with If-Match. */
   update(id: string, body: LCUpdate, version: number): Promise<LetterOfCredit>;
   /** Review moves, close, cancel (reason), expire: `POST …/transitions` with If-Match. */
