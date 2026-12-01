@@ -18,6 +18,10 @@ const S = (shipment_id: string) => ({ shipment_id });
 export const httpShipmentsApi: ShipmentsApi = {
   list: (query, opts = {}) => api.get("/shipments", { query: { ...query, cursor: opts.cursor ?? query.cursor ?? undefined, limit: opts.limit ?? query.limit ?? undefined }, signal: opts.signal }),
   get: (id, opts = {}) => api.get("/shipments/{shipment_id}", { path: S(id), signal: opts.signal }),
+  resolveRef: async (ref, opts = {}) => {
+    const r = await api.get("/lookup", { query: { ref }, signal: opts.signal });
+    return r.matches.find((m) => m.subject_type === "shipment")?.subject_id ?? null;
+  },
   summary: (id, opts = {}) => api.get("/shipments/{shipment_id}/summary", { path: S(id), signal: opts.signal }),
   create: (body, opts = {}) => api.post("/shipments", { body: { mode: "sea", is_fcl: true, trade_direction: "export", ...body }, idempotencyKey: opts.idempotencyKey }),
   createFromOrder: (salesOrderId, body, opts = {}) =>

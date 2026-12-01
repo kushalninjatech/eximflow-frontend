@@ -140,7 +140,7 @@ export function toCard(r: ShipmentRow, now: number = Date.now()): ShipmentCardVM
   return {
     id: r.id,
     ref: r.ref,
-    href: `/shipments/${r.id}`,
+    href: `/shipments/${r.ref}`,
     customer: r.customer_name ?? "Not stated",
     direction: r.trade_direction,
     route: routeLabel(r),

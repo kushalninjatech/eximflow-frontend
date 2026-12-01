@@ -84,6 +84,7 @@ import {
   phaseLabel,
   portName,
   recompute,
+  recordByRef,
   recordOf,
   requirePermission,
   shipmentsDb,
@@ -563,6 +564,7 @@ export const mockShipmentsApi: ShipmentsApi = {
     return ok({ items: page.items, next_cursor: page.next_cursor, group_by: by, groups: by === "none" ? null : groupsOf(rows, by, !!query.show_empty) });
   },
   get: (id) => ok(detailOf(recordOf(id))),
+  resolveRef: (ref) => ok(recordByRef(ref)?.row.id ?? null),
   summary: (id) => ok(summaryOf(recordOf(id))),
   create: (body) => {
     requirePermission("trade:write");

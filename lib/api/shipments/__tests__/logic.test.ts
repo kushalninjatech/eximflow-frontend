@@ -317,7 +317,7 @@ describe("view models", () => {
   it("maps a row to a card and a detail to the header", () => {
     const row = { id: "s1", ref: "EXP-0418", customer_id: "c", customer_name: null, trade_direction: "export", pol: "INNSA", pod: "DEHAM", phase: "in_transit", status: "open", tracks: tracks({ ops: "sailed" }), risk_level: "watch", risk_reasons: [{ code: "eta_delayed", severity: "watch", message: "Arrival is 30 h later than first planned" }], etd: new Date(NOW - 5 * 24 * HOUR).toISOString(), eta: new Date(NOW + 5 * 24 * HOUR).toISOString(), value_amount: "1.00", value_currency: "EUR", vessel_name: "Northern Lark", voyage_no: "0471W", version: 3 } as ShipmentRow;
     const card = toCard(row, NOW);
-    expect(card).toMatchObject({ href: "/shipments/s1", customer: "Not stated", route: "INNSA → DEHAM", vessel: "Northern Lark 0471W", phase: { label: "In transit", tone: "info" }, risk: { tone: "warn", reason: "Arrival is 30 h later than first planned" }, progress: 0.5 });
+    expect(card).toMatchObject({ href: "/shipments/EXP-0418", customer: "Not stated", route: "INNSA → DEHAM", vessel: "Northern Lark 0471W", phase: { label: "In transit", tone: "info" }, risk: { tone: "warn", reason: "Arrival is 30 h later than first planned" }, progress: 0.5 });
     const h = headerVM({ ...row, lines: [], bookings: [], containers: [], milestones: [], cutoffs: [], current_booking: null, open_tasks: [], phase_label: "In transit", transitions: [{ track: "money", to: "invoiced", label: "Invoiced", allowed: true, backward: false, needs_reason: false, missing: [], missing_labels: [] }] } as never);
     expect(h.nextMove?.to).toBe("invoiced");
     expect(h.readOnly).toBe(false);

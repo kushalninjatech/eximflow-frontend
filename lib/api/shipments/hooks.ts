@@ -104,6 +104,30 @@ export function useShipmentBoard(query: ShipmentListQuery, options: { enabled?: 
   });
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Whether a route param is a shipment id (UUID) rather than its reference. */
+export const isShipmentId = (key: string) => UUID.test(key);
+
+/**
+ * The shipment id for a route param: `/shipments/EXP-0418` (the reference, what people share) or
+ * `/shipments/<uuid>` (subject links). References resolve once through `GET /lookup` and stay cached.
+ * `notFound` is true when the reference matches no shipment.
+ */
+export function useShipmentKey(key: string): { id: string | null; isLoading: boolean; notFound: boolean; error: unknown } {
+  const direct = isShipmentId(key);
+  const ref = decodeURIComponent(key).trim().toUpperCase();
+  const q = useQuery({
+    queryKey: [...shipmentsKeys.all, "resolve", ref],
+    queryFn: ({ signal }) => shipmentsApi.resolveRef(ref, { signal }),
+    enabled: !direct && !!ref,
+    staleTime: Infinity,
+    gcTime: Infinity,
+  });
+  if (direct) return { id: key, isLoading: false, notFound: false, error: null };
+  return { id: q.data ?? null, isLoading: q.isLoading, notFound: q.isSuccess && !q.data, error: q.error };
+}
+
 export function useShipment(id: string | null | undefined, options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: shipmentsKeys.detail(id ?? ""),

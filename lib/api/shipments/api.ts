@@ -98,6 +98,8 @@ export interface ShipmentsApi {
   list(query: ShipmentListQuery, opts?: PageOpts): Promise<ShipmentList>;
   /** get_shipment: GET /shipments/{shipment_id} (with lines, bookings, containers, milestones, transitions). */
   get(id: string, opts?: ReadOpts): Promise<ShipmentDetail>;
+  /** lookup_record: GET /lookup?ref= → the shipment's id for a reference ("EXP-0418"), or null when none matches. */
+  resolveRef(ref: string, opts?: ReadOpts): Promise<string | null>;
   /** shipment_summary: GET /shipments/{shipment_id}/summary (header and plan tab; money only with finance:read). */
   summary(id: string, opts?: ReadOpts): Promise<ShipmentSummary>;
   /** create_shipment: POST /shipments (blank, export or import). */
