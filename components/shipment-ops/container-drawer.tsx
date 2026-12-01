@@ -24,7 +24,7 @@ import {
 import { DraftWithAiButton } from "@/components/ai";
 import { Button, Callout, Combobox, Drawer, NumberInput, Segmented, Switch, TextInput, useToast } from "@/components/ui";
 import { IconClose } from "@/components/ui/icons";
-import { errorCode, useOpsErrorText, useOpsT, useOpsWrite, type OpsT } from "./shared";
+import { errorCode, useOpsErrorText, useOpsT, useOpsWrite, type OpsT, trimZeros } from "./shared";
 
 type Values = Partial<ContainerCreateInput> & { seal_draft?: string };
 
@@ -67,7 +67,7 @@ export function ContainerDrawer({ facts, container, others, onClose }: { facts: 
           container_number: container.container_number ? formatContainerNumber(container.container_number) : "",
           size_type: container.size_type ?? "",
           seal_numbers: container.seal_numbers,
-          tare_weight: container.tare_weight?.replace(/\.?0+$/, "") ?? "",
+          tare_weight: trimZeros(container.tare_weight),
           weight_unit: container.weight_unit ?? "KGM",
           is_reefer: container.is_reefer,
           reefer_temp_c: container.reefer_temp_c ?? "",

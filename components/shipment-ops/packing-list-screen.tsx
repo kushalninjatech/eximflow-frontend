@@ -5,7 +5,6 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePermission } from "@/lib/permissions";
 import { ApiError } from "@/lib/api/core/errors";
-import { formatQuantity } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useShipmentFacts, type ShipmentFacts } from "@/lib/api/shipment-ops/facts";
 import { formatContainerNumber, useContainers } from "@/lib/api/containers";
@@ -36,7 +35,7 @@ import { DraftWithAiButton } from "@/components/ai";
 import { ErrorPanel, GridEditor, GridSkeleton, type GridColumn, type GridRow } from "@/components/patterns";
 import { Button, Callout, Dialog, DropdownMenu, IconButton, NumberInput, StatusLabel, TextInput, Textarea, useToast } from "@/components/ui";
 import { IconMore, IconPlus, IconSpark } from "@/components/ui/icons";
-import { errorCode, errorDetails, useOpsErrorText, useOpsT, useOpsWrite, type OpsT } from "./shared";
+import { errorCode, errorDetails, useOpsErrorText, useOpsT, useOpsWrite, type OpsT, qty, trimZeros } from "./shared";
 
 /* ------------------------------------------------------------------ grid rows */
 
@@ -429,9 +428,9 @@ function PackingList({ facts }: { facts: ShipmentFacts }) {
                   minRows={readOnly ? 0 : 3}
                   totals={() => [
                     { label: t("packingList.packages"), value: String(c.packages), emphasis: true },
-                    { label: t("packingForm.netKg"), value: c.net_weight_kg ? formatQuantity({ value: c.net_weight_kg, unit: "KGM" }, { decimals: 2 }) : "—" },
-                    { label: t("packingForm.grossKg"), value: c.gross_weight_kg ? formatQuantity({ value: c.gross_weight_kg, unit: "KGM" }, { decimals: 2 }) : "—", emphasis: true },
-                    { label: t("packingForm.m3"), value: c.volume_m3 ? formatQuantity({ value: c.volume_m3, unit: "MTQ" }, { decimals: 3 }) : "—" },
+                    { label: t("packingList.net"), value: c.net_weight_kg ? qty({ value: c.net_weight_kg, unit: "KGM" }) : "—" },
+                    { label: t("packingList.gross"), value: c.gross_weight_kg ? qty({ value: c.gross_weight_kg, unit: "KGM" }) : "—", emphasis: true },
+                    { label: t("packingForm.volume"), value: c.volume_m3 ? qty({ value: c.volume_m3, unit: "MTQ" }) : "—" },
                   ]}
                 />
 
@@ -441,9 +440,9 @@ function PackingList({ facts }: { facts: ShipmentFacts }) {
                   </h2>
                   <p className="m-0 mb-4 text-[12.5px] text-ink-4">{t("packingForm.declaredHelp")}</p>
                   <div className="grid gap-4 sm:grid-cols-3">
-                    <NumberInput label={t("packingForm.netKg")} value={draft.net} onChange={(x) => update({ net: x })} scale={4} min="0" placeholder={c.net_weight_kg ?? ""} disabled={readOnly} suffix="kg" optional />
-                    <NumberInput label={t("packingForm.grossKg")} value={draft.gross} onChange={(x) => update({ gross: x })} scale={4} min="0" placeholder={c.gross_weight_kg ?? ""} disabled={readOnly} suffix="kg" optional error={listIssues.some((i) => i.code === "gross_total_below_net") ? t("packingForm.list.gross_total_below_net") : undefined} />
-                    <NumberInput label={t("packingForm.m3")} value={draft.volume} onChange={(x) => update({ volume: x })} scale={4} min="0" placeholder={c.volume_m3 ?? ""} disabled={readOnly} suffix="m³" optional />
+                    <NumberInput label={t("packingForm.netKg")} value={draft.net} onChange={(x) => update({ net: x })} scale={4} min="0" placeholder={trimZeros(c.net_weight_kg)} disabled={readOnly} suffix="kg" optional />
+                    <NumberInput label={t("packingForm.grossKg")} value={draft.gross} onChange={(x) => update({ gross: x })} scale={4} min="0" placeholder={trimZeros(c.gross_weight_kg)} disabled={readOnly} suffix="kg" optional error={listIssues.some((i) => i.code === "gross_total_below_net") ? t("packingForm.list.gross_total_below_net") : undefined} />
+                    <NumberInput label={t("packingForm.m3")} value={draft.volume} onChange={(x) => update({ volume: x })} scale={4} min="0" placeholder={trimZeros(c.volume_m3)} disabled={readOnly} suffix="m³" optional />
                   </div>
                   {overridden && (
                     <div className="mt-4">
@@ -456,12 +455,12 @@ function PackingList({ facts }: { facts: ShipmentFacts }) {
                   <h2 id="pl-marks" className="sr-only">
                     {t("packingForm.marksNotes")}
                   </h2>
-                  <Textarea label={t("packingForm.shippingMarks")} value={draft.marks} onChange={(x) => update({ marks: x })} rows={4} disabled={readOnly} optional className="mono" />
+                  <Textarea label={t("packingForm.shippingMarks")} value={draft.marks} onChange={(x) => update({ marks: x })} rows={4} disabled={readOnly} optional />
                   <Textarea label={t("packingForm.notes")} value={draft.notes} onChange={(x) => update({ notes: x })} rows={4} disabled={readOnly} optional />
                 </section>
               </div>
 
-              <aside className="flex min-w-0 flex-col gap-4 xl:sticky xl:top-16">
+              <aside className="flex min-w-0 flex-col gap-4 max-xl:order-first xl:sticky xl:top-16">
                 <section aria-labelledby="pl-checks" className="rounded-card border border-hairline bg-panel shadow-raise" data-testid="packing-checks">
                   <button type="button" onClick={() => setChecksOpen((o) => !o)} aria-expanded={checksOpen} className="flex w-full items-center justify-between gap-2 px-4 py-3 text-start max-md:min-h-11">
                     <h2 id="pl-checks" className="m-0 text-heading font-semibold">
@@ -517,7 +516,7 @@ function PackingList({ facts }: { facts: ShipmentFacts }) {
                             <span className="min-w-0 text-[13px]">
                               <span className="mono me-1.5 text-ink-4">#{sg.line_no}</span>
                               {t("packingForm.suggestion", { packages: sg.packages, type: sg.package_type, name: sg.packing_name })}
-                              {sg.gross_weight && <span className="block text-[12px] text-ink-4">{formatQuantity({ value: sg.gross_weight.replace(/\.?0+$/, ""), unit: sg.weight_unit ?? "KGM" })}</span>}
+                              {sg.gross_weight && <span className="block text-[12px] text-ink-4">{qty({ value: sg.gross_weight, unit: sg.weight_unit ?? "KGM" })}</span>}
                             </span>
                             <Button size="sm" variant="secondary" icon={<IconPlus size={13} />} onClick={() => addSuggestion(sg)}>
                               {t("packingForm.add")}

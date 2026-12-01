@@ -2,7 +2,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { formatQuantity } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { ShipmentFacts } from "@/lib/api/shipment-ops/facts";
 import {
@@ -22,7 +21,7 @@ import {
 } from "@/lib/api/containers";
 import { Button, Callout, Dialog, DropdownMenu, IconButton, useToast } from "@/components/ui";
 import { IconArrowRight, IconSpark } from "@/components/ui/icons";
-import { LoadBar, errorCode, errorDetails, useOpsErrorText, useOpsT, useOpsWrite } from "./shared";
+import { LoadBar, errorCode, errorDetails, useOpsErrorText, useOpsT, useOpsWrite, qty } from "./shared";
 
 type Proposal = Map<string, number>; // `${containerId}:${lineId}` → packages to add
 
@@ -180,7 +179,7 @@ export function AllocateDialog({ facts, containers, onClose }: { facts: Shipment
                     </span>
                     <span className="text-[12px] text-ink-4">
                       {a.line.packages_count !== null ? t("allocate.linePackages", { count: a.line.packages_count, type: a.line.package_type ?? "" }) : t("allocate.noCount")}
-                      {a.line.gross_weight && ` · ${formatQuantity({ value: a.line.gross_weight.replace(/\.?0+$/, ""), unit: a.line.weight_unit ?? "KGM" })}`}
+                      {a.line.gross_weight && ` · ${qty({ value: a.line.gross_weight, unit: a.line.weight_unit ?? "KGM" })}`}
                     </span>
                   </th>
                   {containers.map((c) => {

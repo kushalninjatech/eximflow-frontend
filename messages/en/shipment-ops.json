@@ -161,7 +161,7 @@
     "marksAndClauses": "Marks and clauses",
     "marks": "Shipping marks",
     "lcClauses": "LC clauses",
-    "lcClausesFor": "LC {number} clauses",
+    "lcClausesFor": "Clauses of {number}",
     "special": "Special instructions",
     "checkLc": "Check against the LC",
     "lcClean": "The SI matches the letter of credit's wording.",
@@ -735,7 +735,7 @@
     "blocking": "Blocking",
     "warning": "Warning",
     "suggestions": "From product packings",
-    "suggestion": "{packages} × {type} · {name}",
+    "suggestion": "{packages} × {name}",
     "noSuggestions": "No product packings for these lines. Add ranges by hand or paste them.",
     "add": "Add",
     "added": "{count, plural, one {# range added} other {# ranges added}}",
@@ -784,7 +784,8 @@
       "gross_total_below_net": "The gross total can't be below the net total.",
       "ranges_overlap": "Package ranges {a} and {b} overlap.",
       "too_many_rows": "A packing list holds up to 2,000 ranges."
-    }
+    },
+    "volume": "Volume"
   },
   "dgForm": {
     "draft": "Draft",

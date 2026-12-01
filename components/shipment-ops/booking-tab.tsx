@@ -183,15 +183,15 @@ function BookingCard({ facts, booking: b, canWrite, primary, onEdit, onCancel }:
 
   return (
     <section aria-labelledby="booking-current" className="min-w-0 animate-up overflow-hidden rounded-card border border-hairline bg-panel shadow-raise">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-hairline px-4 py-3 md:px-5">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+      <div className="flex items-start justify-between gap-3 border-b border-hairline px-4 py-3 md:items-center md:px-5">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
           <h2 id="booking-current" className="m-0 text-heading font-semibold">
             {t("booking.current")}
           </h2>
           <StatusLabel tone={bookingStatusTone(b.status)}>{t(`bookingStatus.${b.status}`)}</StatusLabel>
           {b.booking_number ? <RefChip value={b.booking_number} size="sm" label={t("booking.number")} /> : <span className="text-[12.5px] text-ink-4">{t("booking.noNumber")}</span>}
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           {primary && (
             <Button variant="primary" size="sm" onClick={primary.run} className="max-md:hidden" aria-keyshortcuts={primary.key.toUpperCase()}>
               {primary.label}
@@ -242,10 +242,15 @@ function BookingCard({ facts, booking: b, canWrite, primary, onEdit, onCancel }:
             <div className="mt-1 text-[12px] text-ink-4">{t("booking.etd")}</div>
             {b.etd ? <ZonedTime at={b.etd} zone={facts.pol.timezone} className="text-[13.5px]" /> : <span className="text-[13.5px] text-ink-4">{t("cutoff.notSet")}</span>}
           </div>
-          <div className="flex items-center gap-2 text-[12px] text-ink-4 sm:flex-col sm:gap-1" aria-hidden={days === null}>
-            <span className="h-px flex-1 bg-line sm:h-px sm:w-16 sm:flex-none" />
+          <div className="flex items-center gap-2 text-[12px] text-ink-4 sm:min-w-[120px] sm:flex-col sm:gap-1.5">
+            <span className="flex w-full items-center gap-1.5 max-sm:flex-1" aria-hidden="true">
+              <span className="size-1.5 rounded-full border border-ink-5" />
+              <span className="h-px flex-1 border-t border-dashed border-ink-5" />
+              {air ? <IconShip size={13} className="text-ink-4 rtl:-scale-x-100" /> : <IconVessel size={13} className="text-ink-4" />}
+              <span className="h-px flex-1 border-t border-dashed border-ink-5" />
+              <span className="size-1.5 rounded-full bg-ink-4" />
+            </span>
             {days !== null && <span className="whitespace-nowrap tabular-nums">{t("booking.transit", { days })}</span>}
-            <span className="h-px flex-1 bg-line sm:hidden" />
           </div>
           <div className="min-w-0 sm:text-end">
             <div className="flex items-baseline gap-2 sm:justify-end">
@@ -290,7 +295,7 @@ function CutoffsPanel({ facts, booking, views, next, canWrite, dgOn, onEditAll }
       title={t("cutoffs.title")}
       meta={next ? t("cutoffs.next", { kind: cutoffLabel(t, next.kind, air) }) : views.length && views.every((v) => v.done) ? t("cutoffs.allDone") : undefined}
       actions={canWrite && <Button size="sm" variant="secondary" onClick={onEditAll} icon={<IconEdit size={14} />}>{t("cutoffs.edit")}</Button>}
-      bodyClassName="p-0 md:p-0"
+      bodyClassName="p-0"
       data-testid="cutoffs"
     >
       <p className="m-0 border-b border-hairline px-4 py-2 text-[12px] text-ink-4 md:px-5">{t("cutoffs.zoneNote", { port: facts.pol.name || facts.pol.code })}</p>
@@ -470,8 +475,8 @@ function TransportDocumentCard({ facts, doc, loading, canWrite, onOpen, hasBooki
   return (
     <OpsCard
       id="td"
-      eyebrow={air ? t("td.eyebrowAir") : t("td.eyebrow")}
-      title={doc ? documentCode(doc) : air ? t("td.awb") : t("td.bl")}
+      eyebrow={doc ? (air ? t("td.eyebrowAir") : t("td.eyebrow")) : undefined}
+      title={doc ? documentCode(doc) : air ? t("td.eyebrowAir") : t("td.eyebrow")}
       meta={doc?.number ? <span className="mono">{doc.number}</span> : undefined}
       actions={doc && <Button size="sm" variant="ghost" onClick={() => onOpen(doc.id)}>{t("td.open")}</Button>}
       data-testid="td-card"

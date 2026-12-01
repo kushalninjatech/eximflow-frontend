@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useAiFeature } from "@/lib/api/me";
 import { usePermission } from "@/lib/permissions";
-import { formatDate, formatQuantity, formatRelative } from "@/lib/format";
+import { formatDate, formatRelative } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/cn";
 import { useShipmentFacts, type ShipmentFacts } from "@/lib/api/shipment-ops/facts";
@@ -32,7 +32,7 @@ import { useShortcut } from "@/components/shell/shortcuts";
 import { ErrorPanel, FormSkeleton } from "@/components/patterns";
 import { Button, Callout, Checkbox, DateTimeInput, Dialog, Drawer, NumberInput, Segmented, Select, TextInput, Textarea, Tooltip, useToast } from "@/components/ui";
 import { IconLock, IconSend } from "@/components/ui/icons";
-import { ZonedTime, errorCode, errorDetails, useOpsErrorText, useOpsT, type OpsT } from "./shared";
+import { ZonedTime, errorCode, errorDetails, useOpsErrorText, useOpsT, type OpsT, qty, trimZeros } from "./shared";
 import { useCutoffs } from "./use-cutoffs";
 
 type Values = Pick<ShippingInstructions, SiEditableField>;
@@ -243,7 +243,7 @@ function Si({ facts }: { facts: ShipmentFacts }) {
                 <Section title={t("si.marksAndClauses")}>
                   <div className="grid gap-4 md:grid-cols-2">
                     <EditedField field="shipping_marks" si={si} v={v} set={set} readOnly={readOnly}>
-                      <Textarea label={t("si.marks")} value={v.shipping_marks ?? ""} onChange={(x) => set("shipping_marks", x || null)} rows={4} disabled={readOnly} className="mono" optional />
+                      <Textarea label={t("si.marks")} value={v.shipping_marks ?? ""} onChange={(x) => set("shipping_marks", x || null)} rows={4} disabled={readOnly} optional />
                     </EditedField>
                     <EditedField field="lc_clauses" si={si} v={v} set={set} readOnly={readOnly}>
                       <Textarea label={si.lc_number ? t("si.lcClausesFor", { number: si.lc_number }) : t("si.lcClauses")} value={v.lc_clauses ?? ""} onChange={(x) => set("lc_clauses", x || null)} rows={4} disabled={readOnly} optional />
@@ -419,7 +419,7 @@ function CargoTable({ si }: { si: ShippingInstructions }) {
               {c.hs_code && <span className="mono ms-2 text-[12px] text-ink-4">HS {c.hs_code}</span>}
             </span>
             <span className="tabular-nums text-ink-3">
-              {[c.packages_count !== null ? `${c.packages_count} ${c.package_type ?? ""}`.trim() : null, c.gross_weight ? formatQuantity({ value: c.gross_weight.replace(/\.?0+$/, ""), unit: c.weight_unit ?? "KGM" }) : null].filter(Boolean).join(" · ")}
+              {[c.packages_count !== null ? `${c.packages_count} ${c.package_type ?? ""}`.trim() : null, c.gross_weight ? qty({ value: c.gross_weight, unit: c.weight_unit ?? "KGM" }) : null].filter(Boolean).join(" · ")}
             </span>
           </li>
         ))}
@@ -430,7 +430,7 @@ function CargoTable({ si }: { si: ShippingInstructions }) {
             <li key={c.container_id} className="flex flex-col gap-0.5 rounded-control border border-hairline bg-subtle px-3 py-2 text-[12.5px]">
               <span className="mono text-[13px] text-ink">{c.container_number ? formatContainerNumber(c.container_number) : t("containers.unnumberedOne")}</span>
               <span className="text-ink-4">
-                {[c.size_type, c.seal_numbers.length ? t("si.seals", { seals: c.seal_numbers.join(", ") }) : t("containers.noSeal"), c.vgm_weight ? t("si.vgm", { vgm: formatQuantity({ value: c.vgm_weight.replace(/\.?0+$/, ""), unit: c.weight_unit ?? "KGM" }) }) : t("vgm.state.missing")].filter(Boolean).join(" · ")}
+                {[c.size_type, c.seal_numbers.length ? t("si.seals", { seals: c.seal_numbers.join(", ") }) : t("containers.noSeal"), c.vgm_weight ? t("si.vgm", { vgm: qty({ value: c.vgm_weight, unit: c.weight_unit ?? "KGM" }) }) : t("vgm.state.missing")].filter(Boolean).join(" · ")}
               </span>
             </li>
           ))}
@@ -497,7 +497,7 @@ function SiPaper({ si, facts }: { si: ShippingInstructions; facts: ShipmentFacts
                   {c.description}
                   {c.hs_code && <span className="block text-(--paper-ink-3)">HS {c.hs_code}</span>}
                 </td>
-                <td className="py-[0.5em] text-end tabular-nums">{c.gross_weight ? formatQuantity({ value: c.gross_weight.replace(/\.?0+$/, ""), unit: c.weight_unit ?? "KGM" }) : "—"}</td>
+                <td className="py-[0.5em] text-end tabular-nums">{c.gross_weight ? qty({ value: c.gross_weight, unit: c.weight_unit ?? "KGM" }) : "—"}</td>
               </tr>
             ))}
           </tbody>
@@ -506,7 +506,7 @@ function SiPaper({ si, facts }: { si: ShippingInstructions; facts: ShipmentFacts
           <div className="mt-[0.8em] border-t border-(--paper-line) pt-[0.6em] text-[0.9em]">
             {si.containers.map((c) => (
               <div key={c.container_id} className="mono">
-                {[c.container_number ? formatContainerNumber(c.container_number) : "—", c.size_type, c.seal_numbers.length ? `SEAL ${c.seal_numbers.join("/")}` : null, c.vgm_weight ? `VGM ${c.vgm_weight.replace(/\.?0+$/, "")} ${c.weight_unit === "LBR" ? "LB" : "KG"}` : null].filter(Boolean).join("  ")}
+                {[c.container_number ? formatContainerNumber(c.container_number) : "—", c.size_type, c.seal_numbers.length ? `SEAL ${c.seal_numbers.join("/")}` : null, c.vgm_weight ? `VGM ${trimZeros(c.vgm_weight)} ${c.weight_unit === "LBR" ? "LB" : "KG"}` : null].filter(Boolean).join("  ")}
               </div>
             ))}
           </div>

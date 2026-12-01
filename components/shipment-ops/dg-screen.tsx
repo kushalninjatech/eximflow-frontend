@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAiFeature } from "@/lib/api/me";
 import { usePermission } from "@/lib/permissions";
-import { formatQuantity } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useShipmentFacts, type ShipmentFacts } from "@/lib/api/shipment-ops/facts";
 import { formatContainerNumber, useContainers } from "@/lib/api/containers";
@@ -16,7 +15,7 @@ import { useShortcut } from "@/components/shell/shortcuts";
 import { ErrorPanel, FormSkeleton } from "@/components/patterns";
 import { AiLabel } from "@/components/ai";
 import { Button, Callout, Countdown, EmptyState, NumberInput, Select, Switch, TextInput, Textarea, useToast } from "@/components/ui";
-import { errorCode, errorDetails, useOpsErrorText, useOpsT, type OpsT } from "./shared";
+import { errorCode, errorDetails, useOpsErrorText, useOpsT, type OpsT, qty } from "./shared";
 import { ReviseDialog } from "./packing-list-screen";
 import { useCutoffs } from "./use-cutoffs";
 
@@ -169,7 +168,7 @@ function Dg({ facts }: { facts: ShipmentFacts }) {
                 </span>
                 {grossByClass(merged.lines).map((c) => (
                   <span key={c.imdg_class} className="text-ink-3">
-                    {t("dgForm.classTotal", { cls: c.imdg_class, gross: formatQuantity({ value: c.gross_kg.replace(/\.?0+$/, ""), unit: "KGM" }) })}
+                    {t("dgForm.classTotal", { cls: c.imdg_class, gross: qty({ value: c.gross_kg, unit: "KGM" }) })}
                   </span>
                 ))}
               </div>
@@ -201,7 +200,7 @@ function Dg({ facts }: { facts: ShipmentFacts }) {
                       </p>
                       <dl className="m-0 mb-4 grid grid-cols-2 gap-x-5 gap-y-3 text-[13px] sm:grid-cols-4">
                         <Item label={t("dgForm.packages")} value={`${l.packages_count} ${l.package_type ?? ""}`.trim()} />
-                        <Item label={t("dgForm.gross")} value={l.gross_weight_kg ? formatQuantity({ value: l.gross_weight_kg.replace(/\.?0+$/, ""), unit: "KGM" }) : null} />
+                        <Item label={t("dgForm.gross")} value={l.gross_weight_kg ? qty({ value: l.gross_weight_kg, unit: "KGM" }) : null} />
                         <Item label={t("dgForm.ems")} value={l.ems} mono />
                         <Item label={t("dgForm.containers")} value={l.container_ids.map((id) => numbers[id] ?? "").filter(Boolean).join(", ") || null} mono />
                       </dl>

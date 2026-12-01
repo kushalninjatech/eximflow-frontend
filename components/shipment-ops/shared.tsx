@@ -12,7 +12,8 @@ import { useT, type T } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { ApiError, isConflictError } from "@/lib/api/core/errors";
 import { etagFor, versionOf } from "@/lib/api/core/etag";
-import { formatInZones, formatZoneName } from "@/lib/format";
+import { formatInZones, formatQuantity, formatZoneName } from "@/lib/format";
+import { unitLabel } from "@/components/ui/lib/money";
 import { getLocaleContext } from "@/lib/locale-context";
 import { cn } from "@/lib/cn";
 import { useShipmentOpsEtag } from "@/lib/api/shipment-ops/hooks";
@@ -197,6 +198,19 @@ export function useOpsErrorText(): (err: unknown) => string {
   );
 }
 
+/* ------------------------------------------------------------------ quantities */
+
+/** "15600.0000" → "15600", "10.5000" → "10.5" (integers untouched). */
+export function trimZeros(v: string | null | undefined): string {
+  if (!v) return "";
+  return v.includes(".") ? v.replace(/\.?0+$/, "") : v;
+}
+
+/** A quantity with its unit as people write it ("15,600 kg", "17.6 m³"); the API's 4 places trimmed. */
+export function qty(q: { value: string; unit: string }, opts: { decimals?: number } = {}): string {
+  return formatQuantity({ value: opts.decimals === undefined ? trimZeros(q.value) || "0" : q.value, unit: unitLabel(q.unit) }, opts);
+}
+
 /* ------------------------------------------------------------------ times in the port's zone */
 
 /** "1 Dec, 18:00 IST" in the place's zone, with the viewer's time under it when the zones differ. */
@@ -241,7 +255,7 @@ export function OpsCard({ title, eyebrow, meta, actions, children, className, bo
         </div>
         {actions && <div className="flex flex-wrap items-center gap-1.5">{actions}</div>}
       </header>
-      <div className={cn("px-4 py-4 md:px-5", bodyClassName)}>{children}</div>
+      <div className={bodyClassName ?? "px-4 py-4 md:px-5"}>{children}</div>
     </section>
   );
 }
@@ -302,7 +316,7 @@ export function FactGrid({ items, className }: { items: { key: string; label: Re
         .map((i) => (
           <div key={i.key} className="flex min-w-0 flex-col gap-0.5">
             <dt className="text-[12px] text-ink-4">{i.label}</dt>
-            <dd className={cn("m-0 min-w-0 break-words text-[13.5px] text-ink", i.mono && "mono text-[13px]")}>{i.value === null || i.value === undefined || i.value === "" ? <span className="text-ink-4">{t("values.notStated")}</span> : i.value}</dd>
+            <dd className={cn("m-0 min-w-0 break-words text-[13.5px] text-ink", i.mono && i.value && "mono text-[13px]")}>{i.value === null || i.value === undefined || i.value === "" ? <span className="text-ink-4">{t("values.notStated")}</span> : i.value}</dd>
           </div>
         ))}
     </dl>

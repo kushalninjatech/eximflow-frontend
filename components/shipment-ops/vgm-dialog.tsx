@@ -3,7 +3,7 @@
 
 import { useMemo, useState } from "react";
 import { useMe } from "@/lib/api/me";
-import { formatPercent, formatQuantity } from "@/lib/format";
+import { formatPercent } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { ShipmentFacts } from "@/lib/api/shipment-ops/facts";
 import { formatContainerNumber, typicalSpecs, type Container } from "@/lib/api/containers";
@@ -12,7 +12,7 @@ import { convert } from "@/lib/api/shipment-ops/units";
 import { plain } from "@/lib/api/shipment-ops/decimal";
 import { DraftWithAiButton } from "@/components/ai";
 import { Button, Callout, DateTimeInput, Dialog, NumberInput, Segmented, TextInput, useToast } from "@/components/ui";
-import { errorCode, useOpsErrorText, useOpsT, useOpsWrite } from "./shared";
+import { errorCode, useOpsErrorText, useOpsT, useOpsWrite, qty } from "./shared";
 
 interface Form {
   method: VgmMethod;
@@ -32,7 +32,7 @@ interface Form {
   submitted_at: string | null;
 }
 
-const trim0 = (v: string | null | undefined) => (v ? (v.includes(".") ? v.replace(/\.?0+$/, "") : v) : "");
+const trim0 = (v: string | null | undefined) => (v ? (v.includes(".") ? v : v) : "");
 
 /** Declare a container's verified gross mass (SOLAS VI/2): method 1 (weighbridge) or method 2 (sum of parts). */
 export function VgmDialog({ facts, container: c, onClose, onEditContainer }: { facts: ShipmentFacts; container: Container; onClose: () => void; onEditContainer: () => void }) {
@@ -130,7 +130,7 @@ export function VgmDialog({ facts, container: c, onClose, onEditContainer }: { f
             {t("actions.cancel")}
           </Button>
           <Button variant="primary" onClick={submit} loading={declare.isPending} disabled={unnumbered}>
-            {calc.ok ? t("vgmForm.declare", { mass: formatQuantity({ value: trim0(calc.result.verified_gross_mass), unit: f.unit }) }) : t("vgmForm.declareShort")}
+            {calc.ok ? t("vgmForm.declare", { mass: qty({ value: trim0(calc.result.verified_gross_mass), unit: f.unit }) }) : t("vgmForm.declareShort")}
           </Button>
         </>
       }
@@ -208,12 +208,12 @@ export function VgmDialog({ facts, container: c, onClose, onEditContainer }: { f
           <div className="border-t border-line pt-3">
             <div className="text-[12px] text-ink-4">{t("vgmForm.vgm")}</div>
             <div aria-live="polite" className={cn("text-[22px] font-semibold tabular-nums tracking-[-0.01em]", !calc.ok && "text-ink-4")} data-testid="vgm-result">
-              {calc.ok ? formatQuantity({ value: calc.result.verified_gross_mass, unit: f.unit }, { decimals: 4 }) : "—"}
+              {calc.ok ? qty({ value: calc.result.verified_gross_mass, unit: f.unit }, { decimals: 4 }) : "—"}
             </div>
           </div>
           {calc.ok && f.method === "method_1" && calc.result.expected_gross_mass && (
             <p className="m-0 text-[12.5px] text-ink-3">
-              {t("vgmForm.expected", { mass: formatQuantity({ value: trim0(calc.result.expected_gross_mass), unit: f.unit }) })}
+              {t("vgmForm.expected", { mass: qty({ value: trim0(calc.result.expected_gross_mass), unit: f.unit }) })}
               {share !== null && Math.abs(share) >= 0.0005 && <span className="block text-warn-ink">{t("vgmForm.differs", { share: formatPercent(Math.abs(share), 1) })}</span>}
             </p>
           )}
@@ -222,7 +222,7 @@ export function VgmDialog({ facts, container: c, onClose, onEditContainer }: { f
               {calc.error.code === "vgm_sum_mismatch" ? t("vgm.error.vgm_sum_mismatch", { computed: calc.error.data.computed ?? "" }) : t(`vgm.error.${calc.error.code}`)}
             </p>
           )}
-          {f.max_gross_mass && <p className="m-0 text-[12px] text-ink-4">{t("vgmForm.maxIs", { mass: formatQuantity({ value: f.max_gross_mass, unit: f.unit }) })}</p>}
+          {f.max_gross_mass && <p className="m-0 text-[12px] text-ink-4">{t("vgmForm.maxIs", { mass: qty({ value: f.max_gross_mass, unit: f.unit }) })}</p>}
         </aside>
       </div>
       {write.dialog}
@@ -237,7 +237,7 @@ function Row({ label, value, unit, sign }: { label: string; value: string | null
         {sign && <span className="me-1 text-ink-4">{sign}</span>}
         {label}
       </dt>
-      <dd className="m-0 tabular-nums">{value ? formatQuantity({ value: value.includes(".") ? value.replace(/\.?0+$/, "") : value, unit }) : "—"}</dd>
+      <dd className="m-0 tabular-nums">{value ? qty({ value: value.includes(".") ? value : value, unit }) : "—"}</dd>
     </div>
   );
 }

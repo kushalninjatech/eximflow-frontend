@@ -4,7 +4,6 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePermission } from "@/lib/permissions";
-import { formatQuantity } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useShipmentFacts, type ShipmentFacts } from "@/lib/api/shipment-ops/facts";
 import { allocationByLine, allocationComplete, describeContainerType, formatContainerNumber, shortTypeLabel, toContainerView, totalTeu, useArchiveContainer, useContainers, vgmState, type Container } from "@/lib/api/containers";
@@ -19,7 +18,7 @@ import { IconAlert, IconBox, IconContainer, IconEdit, IconMore, IconPlus, IconRe
 import { AllocateDialog } from "./allocate-dialog";
 import { ContainerDrawer } from "./container-drawer";
 import { VgmDialog } from "./vgm-dialog";
-import { FactsGate, LoadBar, OpsCard, OpsTabHeader, TabSkeleton, useOpsErrorText, useOpsT, useOpsWrite } from "./shared";
+import { FactsGate, LoadBar, OpsCard, OpsTabHeader, TabSkeleton, useOpsErrorText, useOpsT, useOpsWrite, qty } from "./shared";
 import { useCutoffs } from "./use-cutoffs";
 
 export function ContainersPage({ refId }: { refId: string }) {
@@ -37,7 +36,7 @@ export function ContainersPage({ refId }: { refId: string }) {
 
 type Open = { kind: "container"; container: Container | null } | { kind: "vgm"; container: Container } | { kind: "allocate" } | { kind: "remove"; container: Container } | null;
 
-const kg = (v: string | null) => (v ? formatQuantity({ value: v.replace(/\.?0+$/, "") || "0", unit: "KGM" }) : null);
+const kg = (v: string | null) => (v ? qty({ value: v, unit: "KGM" }) : null);
 
 export function ContainersTab({ facts }: { facts: ShipmentFacts }) {
   const t = useOpsT();
@@ -113,7 +112,7 @@ export function ContainersTab({ facts }: { facts: ShipmentFacts }) {
                 meta={list.length ? t("containers.count", { count: list.length }) : undefined}
                 actions={
                   canWrite && (
-                    <>
+                    <div className="flex items-center gap-1.5 max-md:hidden">
                       {list.length > 0 && (
                         <Button size="sm" variant="secondary" icon={<IconBox size={14} />} onClick={() => setOpen({ kind: "allocate" })} aria-keyshortcuts="A">
                           {t("containers.allocate")}
@@ -122,7 +121,7 @@ export function ContainersTab({ facts }: { facts: ShipmentFacts }) {
                       <Button size="sm" variant="action" icon={<IconPlus size={14} />} onClick={() => setOpen({ kind: "container", container: null })} aria-keyshortcuts="N">
                         {t("containers.add")}
                       </Button>
-                    </>
+                    </div>
                   )
                 }
                 bodyClassName={list.length ? "p-3 md:p-4" : undefined}
@@ -264,7 +263,7 @@ function ContainerCard({ facts, container: c, index, canWrite, flash, onEdit, on
                 <span>{t("containers.typeUnknown")}</span>
               )}
               {c.is_reefer && <span>{t("containers.reeferAt", { temp: c.reefer_temp_c ?? "–" })}</span>}
-              {c.tare_weight && <span>{t("containers.tare", { weight: formatQuantity({ value: c.tare_weight.replace(/\.?0+$/, ""), unit: c.weight_unit ?? "KGM" }) })}</span>}
+              {c.tare_weight && <span>{t("containers.tare", { weight: qty({ value: c.tare_weight, unit: c.weight_unit ?? "KGM" }) })}</span>}
             </div>
           </div>
         </div>
@@ -328,7 +327,7 @@ function ContainerCard({ facts, container: c, index, canWrite, flash, onEdit, on
           <StatusLabel tone={state === "submitted" ? "ok" : state === "declared" ? "info" : "warn"}>{t(`vgm.state.${state}`)}</StatusLabel>
           {(decl || c.vgm_weight) && (
             <span className="text-[12px] tabular-nums text-ink-4">
-              {formatQuantity({ value: (decl?.verified_gross_mass ?? c.vgm_weight ?? "0").replace(/\.?0+$/, ""), unit: decl?.mass_unit ?? c.weight_unit ?? "KGM" })}
+              {qty({ value: (decl?.verified_gross_mass ?? c.vgm_weight ?? "0"), unit: decl?.mass_unit ?? c.weight_unit ?? "KGM" })}
               {(decl?.method ?? c.vgm_method) && ` · ${t(`vgm.methodShort.${(decl?.method ?? c.vgm_method)!}`)}`}
             </span>
           )}
@@ -346,7 +345,7 @@ function ContainerCard({ facts, container: c, index, canWrite, flash, onEdit, on
 function AllocationTable({ facts, rows, canWrite, onAllocate }: { facts: ShipmentFacts; rows: ReturnType<typeof allocationByLine>; canWrite: boolean; onAllocate: () => void }) {
   const t = useOpsT();
   return (
-    <OpsCard id="allocation" title={t("allocation.title")} meta={allocationComplete(rows) ? t("allocation.complete") : undefined} actions={canWrite && <Button size="sm" variant="secondary" onClick={onAllocate}>{t("containers.allocate")}</Button>} bodyClassName="p-0 md:p-0">
+    <OpsCard id="allocation" title={t("allocation.title")} meta={allocationComplete(rows) ? t("allocation.complete") : undefined} actions={canWrite && <Button size="sm" variant="secondary" onClick={onAllocate} className="max-md:hidden">{t("containers.allocate")}</Button>} bodyClassName="p-0">
       <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] border-collapse text-[13px] max-md:min-w-0">
           <caption className="sr-only">{t("allocation.title")}</caption>
@@ -376,7 +375,7 @@ function AllocationTable({ facts, rows, canWrite, onAllocate }: { facts: Shipmen
                 </td>
                 <td className="px-3 py-2.5 text-end tabular-nums text-ink-3 max-md:p-0 max-md:text-start">
                   <span className="md:hidden text-ink-4">{t("allocation.gross")}: </span>
-                  {r.grossAllocated ? formatQuantity({ value: r.grossAllocated.replace(/\.?0+$/, "") || "0", unit: r.line.weight_unit ?? "KGM" }) : "—"}
+                  {r.grossAllocated ? qty({ value: r.grossAllocated, unit: r.line.weight_unit ?? "KGM" }) : "—"}
                 </td>
                 <td className="px-4 py-2.5 max-md:p-0 md:pe-5">
                   {r.over ? (
