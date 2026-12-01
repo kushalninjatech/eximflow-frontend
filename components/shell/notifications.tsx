@@ -109,14 +109,10 @@ export function NotificationsDrawer() {
     <Drawer
       open={open}
       onClose={shell.close}
-      title={
-        <span className="flex items-center gap-2">
-          {t("notifications.title")}
-          {unread > 0 && <span className="rounded-full bg-action px-1.5 text-[11px] font-semibold leading-[18px] text-white tabular-nums">{unread}</span>}
-        </span>
-      }
-      labelledBy={undefined}
+      title={t("notifications.title")}
       headerExtra={
+        <>
+        {unread > 0 && <span className="me-1 rounded-full bg-action px-1.5 text-[11px] font-semibold leading-[18px] text-on-action tabular-nums">{t("notifications.unreadCount", { count: unread })}</span>}
         <button
           type="button"
           onClick={() => markAll.mutate({})}
@@ -125,6 +121,7 @@ export function NotificationsDrawer() {
         >
           {t("notifications.markAll")}
         </button>
+        </>
       }
       footer={
         <Link href="/settings/profile#notifications" onClick={shell.close} className="inline-flex min-h-9 items-center gap-1.5 text-[13px] font-medium text-ink-3 hover:text-ink">
@@ -141,7 +138,7 @@ export function NotificationsDrawer() {
             role="tab"
             aria-selected={filter === f}
             onClick={() => setFilter(f)}
-            className={cn("h-7 rounded-[7px] px-2.5 text-[12.5px] font-medium transition-colors max-md:h-10", filter === f ? "bg-ink text-white" : "text-ink-3 hover:bg-hover hover:text-ink")}
+            className={cn("h-7 rounded-[7px] px-2.5 text-[12.5px] font-medium transition-colors max-md:h-10", filter === f ? "bg-ink text-on-ink" : "text-ink-3 hover:bg-hover hover:text-ink")}
           >
             {t(`notifications.${f}`)}
           </button>

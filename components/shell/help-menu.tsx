@@ -1,15 +1,16 @@
 "use client";
 
 // Top bar help: shortcuts, ask Purser how to, contact support.
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useToast } from "@/components/ui/toast";
 import { useAiEnabled } from "./ai-state";
 import { Drawer } from "./drawer";
 import { ShellIcon } from "./nav-icons";
-import { Popover, menuKeyDown } from "./popover";
+import { Popover } from "@/components/ui/overlay";
+import { menuKeyDown } from "./menu-keys";
 import { useShell } from "./shell-context";
 import { Keys } from "./shortcuts";
-import { useSession } from "./standins/session";
+import { useShellSession as useSession } from "./session";
 import { useT } from "./i18n";
 
 export function HelpMenu() {
@@ -17,41 +18,39 @@ export function HelpMenu() {
   const shell = useShell();
   const ai = useAiEnabled();
   const [open, setOpen] = useState(false);
-  const btn = useRef<HTMLButtonElement>(null);
   const item = "flex min-h-9 w-full items-center gap-2.5 rounded-control px-2.5 text-start text-[13px] text-ink-2 hover:bg-hover hover:text-ink focus-visible:bg-hover";
   return (
-    <>
-      <button
-        ref={btn}
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={t("help.label")}
-        className="flex size-8 items-center justify-center rounded-control text-ink-3 transition-colors hover:bg-hover hover:text-ink max-shell:hidden"
-      >
-        <ShellIcon name="help" size={17} />
-      </button>
-      <Popover open={open} onClose={() => setOpen(false)} anchor={btn} label={t("help.label")} role="menu" className="w-[260px] p-1.5">
-        <div onKeyDown={menuKeyDown}>
-          <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), shell.openShortcuts())}>
-            <ShellIcon name="keyboard" size={15} className="text-ink-4" />
-            <span className="flex-1">{t("help.shortcuts")}</span>
-            <Keys keys="?" />
+    <Popover
+      open={open}
+      onOpenChange={setOpen}
+      side="bottom"
+      align="end"
+      label={t("help.label")}
+      className="w-[260px] p-1.5"
+      trigger={
+        <button type="button" aria-label={t("help.label")} className="flex size-8 items-center justify-center rounded-control text-ink-3 transition-colors hover:bg-hover hover:text-ink max-shell:hidden">
+          <ShellIcon name="help" size={17} />
+        </button>
+      }
+    >
+      <div role="menu" aria-label={t("help.label")} onKeyDown={menuKeyDown}>
+        <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), shell.openShortcuts())}>
+          <ShellIcon name="keyboard" size={15} className="text-ink-4" />
+          <span className="flex-1">{t("help.shortcuts")}</span>
+          <Keys keys="?" />
+        </button>
+        {ai && (
+          <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), shell.openAssist("purser"))}>
+            <span aria-hidden="true" className="ms-0.5 size-3.5 rounded-[4px] bg-gradient-to-br from-ai-cyan via-ai-blue to-ai-coral" />
+            <span className="flex-1">{t("help.askPurser")}</span>
           </button>
-          {ai && (
-            <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), shell.openAssist("purser"))}>
-              <span aria-hidden="true" className="ms-0.5 size-3.5 rounded-[4px] bg-gradient-to-br from-ai-cyan via-ai-blue to-ai-coral" />
-              <span className="flex-1">{t("help.askPurser")}</span>
-            </button>
-          )}
-          <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), shell.open("support"))}>
-            <ShellIcon name="mail" size={15} className="text-ink-4" />
-            <span className="flex-1">{t("help.contact")}</span>
-          </button>
-        </div>
-      </Popover>
-    </>
+        )}
+        <button type="button" role="menuitem" className={item} onClick={() => (setOpen(false), shell.open("support"))}>
+          <ShellIcon name="mail" size={15} className="text-ink-4" />
+          <span className="flex-1">{t("help.contact")}</span>
+        </button>
+      </div>
+    </Popover>
   );
 }
 
@@ -84,7 +83,7 @@ export function SupportDrawer() {
           <button type="button" onClick={shell.close} className="press h-9 rounded-control px-3 text-[13px] font-medium text-ink-3 hover:bg-hover max-md:h-11">
             {t("common.cancel")}
           </button>
-          <button type="button" onClick={send} disabled={!text.trim() || sending} className="press h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-white hover:bg-navy disabled:opacity-40 max-md:h-11">
+          <button type="button" onClick={send} disabled={!text.trim() || sending} className="press h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink hover:bg-navy disabled:opacity-40 max-md:h-11">
             {sending ? t("support.sending") : t("support.send")}
           </button>
         </div>

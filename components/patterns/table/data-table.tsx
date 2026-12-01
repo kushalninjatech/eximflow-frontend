@@ -81,6 +81,8 @@ export interface DataTableProps<Row> {
   rowActions?: (row: Row) => MenuItem[];
   bulkActions?: BulkAction<Row>[];
   selectable?: boolean;
+  /** Total matching rows on the server (footer says "100 of 137"). */
+  totalCount?: number | null;
   hasMore?: boolean;
   loadingMore?: boolean;
   onLoadMore?: () => void;
@@ -116,7 +118,7 @@ const NO_PREFS: ColumnPrefs = { order: [], hidden: [], widths: {} };
 function defaultWidth<Row>(c: TableColumn<Row>): number {
   switch (c.kind) {
     case "ref":
-      return 132;
+      return 156;
     case "money":
       return 160;
     case "number":
@@ -350,11 +352,11 @@ export function BulkBar<Row>({ rows, actions, onClear }: { rows: Row[]; actions:
   if (rows.length === 0) return null;
   return (
     <div role="region" aria-label={t("table.bulkBar")} className="pointer-events-none fixed inset-x-0 bottom-[calc(80px+env(safe-area-inset-bottom))] z-[90] flex justify-center px-3 shell:bottom-6">
-      <div className="pointer-events-auto flex max-w-full animate-up items-center gap-1 overflow-x-auto rounded-[12px] border border-navy bg-ink py-1.5 pl-3.5 pr-1.5 text-[13px] text-panel shadow-lift [scrollbar-width:none]">
+      <div className="pointer-events-auto flex max-w-full animate-up items-center gap-1 overflow-x-auto rounded-[12px] border border-navy bg-ink py-1.5 pl-3.5 pr-1.5 text-[13px] text-on-ink shadow-lift [scrollbar-width:none]">
         <span className="whitespace-nowrap pr-2 font-medium" aria-live="polite">
           {t("table.selected", { count: rows.length })}
         </span>
-        <span className="mx-1 h-5 w-px shrink-0 bg-panel/20" />
+        <span className="mx-1 h-5 w-px shrink-0 bg-on-ink/20" />
         {actions.map((a) => {
           const reason = a.disabledReason?.(rows) ?? null;
           return (
@@ -365,8 +367,8 @@ export function BulkBar<Row>({ rows, actions, onClear }: { rows: Row[]; actions:
               title={reason ?? undefined}
               onClick={() => a.run(rows, onClear)}
               className={cn(
-                "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 hover:bg-panel/10 disabled:opacity-40 max-md:h-11",
-                a.tone === "danger" ? "text-[#fca5a5]" : "text-panel",
+                "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 hover:bg-on-ink/10 disabled:opacity-40 max-md:h-11",
+                a.tone === "danger" ? "text-block-line" : "text-on-ink",
               )}
             >
               {a.icon}
@@ -374,7 +376,7 @@ export function BulkBar<Row>({ rows, actions, onClear }: { rows: Row[]; actions:
             </button>
           );
         })}
-        <button type="button" onClick={onClear} className="ml-1 h-8 shrink-0 whitespace-nowrap rounded-control px-2.5 text-panel/70 hover:bg-panel/10 hover:text-panel max-md:h-11">
+        <button type="button" onClick={onClear} className="ml-1 h-8 shrink-0 whitespace-nowrap rounded-control px-2.5 text-on-ink/70 hover:bg-on-ink/10 hover:text-on-ink max-md:h-11">
           {t("table.clearSelection")}
         </button>
       </div>
@@ -386,27 +388,29 @@ export function BulkBar<Row>({ rows, actions, onClear }: { rows: Row[]; actions:
 
 function DefaultCard<Row>({ row, columns }: { row: Row; columns: TableColumn<Row>[] }) {
   const title = columns.find((c) => c.card === "title") ?? columns[0];
-  const badge = columns.filter((c) => c.card === "badge" || (!c.card && c.kind === "status"));
-  const meta = columns.filter((c) => c.card === "meta" || (!c.card && c.kind === "money"));
-  const taken = new Set([title, ...badge, ...meta].map((c) => c.id));
+  const badge = columns.find((c) => c.card === "badge" || (!c.card && c.kind === "status"));
+  const meta = columns.find((c) => c.card === "meta" || (!c.card && c.kind === "money"));
+  const taken = new Set([title, badge, meta].filter(Boolean).map((c) => c!.id));
   const subtitle = columns.filter((c) => !taken.has(c.id) && c.card !== "hidden" && (c.card === "subtitle" || !c.card)).slice(0, 3);
+  const [lead, ...rest] = subtitle;
   return (
-    <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-      <span className="flex items-start justify-between gap-3">
+    <span className="flex min-w-0 flex-1 flex-col gap-1">
+      <span className="flex items-center justify-between gap-3">
         <span className="min-w-0 text-[14px] font-medium text-ink">{defaultCell(title, row)}</span>
-        {badge[0] && <span className="shrink-0">{defaultCell(badge[0], row)}</span>}
+        {meta && <span className="shrink-0 text-right text-[13px]">{defaultCell(meta, row)}</span>}
       </span>
-      <span className="flex items-end justify-between gap-3">
-        <span className="flex min-w-0 flex-col gap-0.5 text-[12.5px] text-ink-3">
-          {subtitle.map((c) => (
-            <span key={c.id} className="flex min-w-0 gap-1.5">
-              <span className="shrink-0 text-ink-5">{c.header}</span>
+      {lead && <span className="min-w-0 truncate text-[13px] text-ink-2">{defaultCell(lead, row)}</span>}
+      {(badge || rest.length > 0) && (
+        <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] text-ink-3">
+          {badge && <span className="shrink-0">{defaultCell(badge, row)}</span>}
+          {rest.map((c) => (
+            <span key={c.id} className="flex min-w-0 items-center gap-1">
+              <span className="text-ink-5">{c.header}</span>
               <span className="min-w-0 truncate">{defaultCell(c, row)}</span>
             </span>
           ))}
         </span>
-        {meta[0] && <span className="shrink-0 text-right text-[13px]">{defaultCell(meta[0], row)}</span>}
-      </span>
+      )}
     </span>
   );
 }
@@ -429,6 +433,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     loadingMore,
     onLoadMore,
     loading,
+    totalCount,
     rowMuted,
     renderCard,
     persistKey,
@@ -723,13 +728,20 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                       <Checkbox checked={!!selection[it.row.id]} onChange={() => toggle(it.index, false)} />
                     </label>
                   )}
-                  <button
-                    type="button"
-                    onClick={(e) => open(it.row.original, e)}
-                    className={cn("flex min-h-14 min-w-0 flex-1 items-start gap-2 py-3 pr-3 text-left", !selectable && "pl-3.5")}
+                  <div
+                    role={rowHref || onRowOpen ? "link" : undefined}
+                    tabIndex={rowHref || onRowOpen ? 0 : undefined}
+                    aria-label={String(valueOf(columns[0], it.row.original) ?? "")}
+                    onClick={(e) => {
+                      if (!isInteractive(e.target, e.currentTarget)) open(it.row.original, e);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && e.target === e.currentTarget) open(it.row.original, e);
+                    }}
+                    className={cn("flex min-h-14 min-w-0 flex-1 cursor-pointer items-start gap-2 rounded-card py-3 pr-1 text-left outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-action)]", !selectable && "pl-3.5")}
                   >
                     {renderCard ? renderCard(it.row.original) : <DefaultCard row={it.row.original} columns={columns.filter((c) => !hidden.includes(c.id))} />}
-                  </button>
+                  </div>
                   {rowActions && (
                     <Menu
                       label={t("table.rowActions")}
@@ -1057,8 +1069,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                   <div key={col.id} role="cell" style={cellStyle(c.id, col.getSize())} className={cn(cellBase, "py-2", alignOf(c) === "end" && "justify-end", i === 0 && "sticky z-[6] bg-subtle")}>
                     {i === 0 ? (
                       <span className="flex flex-col leading-tight">
-                        <span className="font-medium text-ink-2">{t("table.rows", { count: rows.length })}</span>
-                        <span className="text-[11px] text-ink-4">{footerIsBase ? t("table.totalBase") : t("table.total")}</span>
+                        <span className="font-medium text-ink-2">{totalCount && totalCount > rows.length ? t("table.rowsOf", { count: rows.length, total: totalCount }) : t("table.rows", { count: rows.length })}</span>
+                        <span className="text-[11px] text-ink-4">{totalCount && totalCount > rows.length ? t("table.totalLoaded") : footerIsBase ? t("table.totalBase") : t("table.total")}</span>
                       </span>
                     ) : (
                       c.sum && <TotalText total={footerTotals[c.id] ?? totalFor(rows, c)} />

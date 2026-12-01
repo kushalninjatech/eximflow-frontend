@@ -4,12 +4,13 @@
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/ui/toast";
 import { ShellIcon } from "./nav-icons";
-import { Popover, menuKeyDown } from "./popover";
-import { switchWorkspace, useSession, type Workspace } from "./standins/session";
+import { Popover } from "@/components/ui/overlay";
+import { menuKeyDown } from "./menu-keys";
+import { useShellSession as useSession, useSwitchWorkspace, type ShellWorkspace as Workspace } from "./session";
 import { useT } from "./i18n";
 
 function regionName(code: string): string {
@@ -25,7 +26,7 @@ export function WorkspaceMark({ ws, size = 20 }: { ws: Pick<Workspace, "initial"
     <span
       aria-hidden="true"
       style={{ width: size, height: size, fontSize: Math.round(size * 0.5) }}
-      className="flex shrink-0 items-center justify-center rounded-[6px] bg-navy font-semibold text-white ring-1 ring-inset ring-white/10"
+      className="flex shrink-0 items-center justify-center rounded-[6px] bg-brand-navy font-semibold text-paper ring-1 ring-inset ring-paper/10"
     >
       {ws.initial}
     </span>
@@ -39,17 +40,18 @@ export function WorkspaceList({ onDone }: { onDone?: () => void }) {
   const client = useQueryClient();
   const router = useRouter();
   const toast = useToast();
+  const switchWorkspace = useSwitchWorkspace();
   const choose = (ws: Workspace) => {
     onDone?.();
     if (ws.id === session.workspace.id) return;
-    switchWorkspace(ws.id);
     // Everything cached belongs to the old workspace.
     client.removeQueries();
+    switchWorkspace(ws);
     router.push("/");
     toast(t("workspace.switched", { name: ws.name }));
   };
   return (
-    <div onKeyDown={menuKeyDown}>
+    <div role="menu" aria-label={t("workspace.switch")} onKeyDown={menuKeyDown}>
       <div className="px-3 pb-1.5 pt-2.5 text-[11.5px] font-medium text-ink-4">{t("workspace.yours")}</div>
       <ul className="m-0 flex list-none flex-col gap-px p-1 pt-0">
         {session.workspaces.map((ws) => {
@@ -78,7 +80,7 @@ export function WorkspaceList({ onDone }: { onDone?: () => void }) {
         })}
       </ul>
       <div className="border-t border-line p-1">
-        <Link href="/sign-up?new=1" onClick={onDone} data-menu-item className="flex min-h-11 items-center gap-2.5 rounded-control px-2 text-[13px] text-ink-2 hover:bg-hover hover:text-ink shell:min-h-9">
+        <Link href="/sign-up?new=1" onClick={onDone} role="menuitem" className="flex min-h-11 items-center gap-2.5 rounded-control px-2 text-[13px] text-ink-2 hover:bg-hover hover:text-ink shell:min-h-9">
           <span className="flex size-[26px] items-center justify-center rounded-[6px] border border-dashed border-ink-6 text-ink-4">
             <ShellIcon name="plus" size={13} />
           </span>
@@ -93,31 +95,35 @@ export function WorkspaceSwitcher({ variant = "sidebar", hideLabelClass }: { var
   const t = useT("shell");
   const session = useSession();
   const [open, setOpen] = useState(false);
-  const btn = useRef<HTMLButtonElement>(null);
   const ws = session.workspace;
   return (
-    <>
+    <Popover
+      open={open}
+      onOpenChange={setOpen}
+      side="bottom"
+      align="start"
+      label={t("workspace.switch")}
+      className="w-[280px] p-0"
+      trigger={
       <button
-        ref={btn}
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={t("workspace.label", { name: ws.name })}
-        data-tip={ws.name}
-        className={cn(
-          "press flex h-9 w-full items-center gap-2 rounded-control px-1.5 text-start transition-colors hover:bg-hover",
-          variant === "sidebar" && "group-data-[c=true]/sb:justify-center group-data-[c=true]/sb:px-0 max-[1279.98px]:group-data-[c=auto]/sb:justify-center max-[1279.98px]:group-data-[c=auto]/sb:px-0",
-          open && "bg-hover",
-        )}
-      >
-        <WorkspaceMark ws={ws} size={22} />
-        <span className={cn("min-w-0 flex-1 truncate text-[13.5px] font-medium text-ink", hideLabelClass)}>{ws.name}</span>
-        <ShellIcon name="chevronUpDown" size={14} className={cn("shrink-0 text-ink-4", hideLabelClass)} />
-      </button>
-      <Popover open={open} onClose={() => setOpen(false)} anchor={btn} placement="bottom-start" label={t("workspace.switch")} role="menu" className="w-[280px]">
-        <WorkspaceList onDone={() => setOpen(false)} />
-      </Popover>
-    </>
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-label={t("workspace.label", { name: ws.name })}
+          data-tip={ws.name}
+          className={cn(
+            "press flex h-9 w-full items-center gap-2 rounded-control px-1.5 text-start transition-colors hover:bg-hover",
+            variant === "sidebar" && "group-data-[c=true]/sb:justify-center group-data-[c=true]/sb:px-0 max-[1279.98px]:group-data-[c=auto]/sb:justify-center max-[1279.98px]:group-data-[c=auto]/sb:px-0",
+            open && "bg-hover",
+          )}
+        >
+          <WorkspaceMark ws={ws} size={22} />
+          <span className={cn("min-w-0 flex-1 truncate text-[13.5px] font-medium text-ink", hideLabelClass)}>{ws.name}</span>
+          <ShellIcon name="chevronUpDown" size={14} className={cn("shrink-0 text-ink-4", hideLabelClass)} />
+        </button>
+      }
+    >
+      <WorkspaceList onDone={() => setOpen(false)} />
+    </Popover>
   );
 }

@@ -12,7 +12,7 @@ import { ShellIcon } from "./nav-icons";
 import { RecordLookup } from "./record-lookup";
 import { useShell } from "./shell-context";
 import { Keys } from "./shortcuts";
-import { useSession } from "./standins/session";
+import { useShellSession as useSession } from "./session";
 import { useCounts } from "./use-counts";
 import { UserMenu } from "./user-menu";
 import { useT } from "./i18n";
@@ -39,7 +39,7 @@ export function ApprovalsCounter() {
       aria-label={t("topbar.waiting", { count: n })}
       className={cn(
         "group flex h-8 shrink-0 items-center gap-2 rounded-full ps-1 pe-2.5 text-[12.5px] font-medium transition-colors max-shell:h-11 max-shell:pe-1.5",
-        n > 0 ? "text-ink hover:bg-hover" : "text-ink-4 hover:bg-hover hover:text-ink",
+        n > 0 ? "text-ink hover:bg-hover" : "text-ink-3 hover:bg-hover hover:text-ink",
       )}
     >
       <span className={cn("flex h-6 min-w-6 items-center justify-center rounded-full px-1.5 text-[11.5px] font-semibold tabular-nums", n > 0 ? "bg-ai text-white" : "bg-subtle text-ink-4 ring-1 ring-inset ring-line")}>
@@ -58,7 +58,7 @@ function Bell() {
     <button type="button" onClick={shell.openNotifications} aria-label={n ? t("topbar.notificationsUnread", { count: n }) : t("topbar.notifications")} className={iconBtn} aria-haspopup="dialog">
       <ShellIcon name="bell" size={17} />
       {n > 0 && (
-        <span aria-hidden="true" className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-action px-1 text-[9.5px] font-semibold tabular-nums text-white ring-2 ring-canvas max-shell:end-2 max-shell:top-2">
+        <span aria-hidden="true" className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-action px-1 text-[9.5px] font-semibold tabular-nums text-on-action ring-2 ring-canvas max-shell:end-2 max-shell:top-2">
           {n > 9 ? "9+" : n}
         </span>
       )}

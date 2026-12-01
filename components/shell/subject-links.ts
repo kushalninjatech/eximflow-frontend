@@ -1,4 +1,5 @@
 import type { SubjectType } from "@/lib/api/core/keys";
+import type { ShellIconName } from "./nav-icons";
 
 /** Where a record opens. Record pages own their routes; this is the one map every shell surface uses. */
 const ROUTE: Record<SubjectType | "approval", (id: string) => string> = {
@@ -30,3 +31,23 @@ export function subjectHref(type: string | null | undefined, id: string | null |
   const fn = ROUTE[type as SubjectType | "approval"];
   return fn ? fn(encodeURIComponent(id)) : null;
 }
+
+/** The icon a record type shows in search results, the palette and lookups. */
+export const SUBJECT_ICON: Partial<Record<SubjectType, ShellIconName>> = {
+  shipment: "ship",
+  quotation: "quote",
+  sales_order: "order",
+  purchase_order: "po",
+  party: "parties",
+  product: "product",
+  document: "doc",
+  invoice: "invoice",
+  letter_of_credit: "lc",
+  price_list: "price",
+  customs_declaration: "customs",
+  requirement: "enquiry",
+  payment: "cash",
+  message_thread: "inbox",
+  task: "tasks",
+  bank_submission: "bank",
+};

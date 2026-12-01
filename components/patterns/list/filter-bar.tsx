@@ -253,7 +253,7 @@ function ClauseEditor<Row>({ fields, initial, onApply, onRemove, onCancel }: { f
             {t("common.cancel")}
           </button>
         )}
-        <button type="submit" disabled={!ready} className="h-8 rounded-control bg-ink px-3 text-[12.5px] font-medium text-panel disabled:opacity-40 max-md:h-11">
+        <button type="submit" disabled={!ready} className="h-8 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-40 max-md:h-11">
           {t("filter.apply")}
         </button>
       </div>
@@ -413,8 +413,8 @@ export function FilterBar<Row>({ list, searchPlaceholder, groupOptions = [], sor
   return (
     <div className={cn("flex flex-col gap-2", className)} role="search" aria-label={t("filter.barLabel")}>
       <div className="flex flex-wrap items-center gap-2">
-        <ListSearch value={list.q} onChange={(q) => list.set({ q }, { history: "replace" })} placeholder={searchPlaceholder ?? t("filter.search")} className="w-[260px] max-md:w-full max-md:flex-[1_1_100%]" />
-        <div className="-mx-4 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+        <ListSearch value={list.q} onChange={(q) => list.set({ q }, { history: "replace" })} placeholder={searchPlaceholder ?? t("filter.search")} className="w-[260px] max-md:order-1 max-md:w-auto max-md:min-w-0 max-md:flex-1" />
+        <div className="-mx-4 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] max-md:order-3 max-md:basis-full md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
           {list.quickFilters.map((qf) => {
             const on = list.quick.includes(qf.id);
             return (
@@ -423,10 +423,10 @@ export function FilterBar<Row>({ list, searchPlaceholder, groupOptions = [], sor
                 type="button"
                 aria-pressed={on}
                 onClick={() => list.toggleQuick(qf.id)}
-                className={cn(CHIP, on ? "border-ink bg-ink font-medium text-panel" : "border-control bg-panel text-ink-3 hover:bg-subtle hover:text-ink")}
+                className={cn(CHIP, on ? "border-ink bg-ink font-medium text-on-ink" : "border-control bg-panel text-ink-3 hover:bg-subtle hover:text-ink")}
               >
                 {qf.label}
-                {qf.count !== undefined && <span className={cn("mono text-[11.5px]", on ? "text-panel/70" : "text-ink-5")}>{qf.count}</span>}
+                {qf.count !== undefined && <span className={cn("mono text-[11.5px]", on ? "text-on-ink/70" : "text-ink-5")}>{qf.count}</span>}
               </button>
             );
           })}
@@ -472,7 +472,7 @@ export function FilterBar<Row>({ list, searchPlaceholder, groupOptions = [], sor
             </button>
           )}
         </div>
-        <div className="flex items-center gap-1.5 max-md:w-full max-md:justify-end">
+        <div className="flex items-center gap-1.5 max-md:order-2">
           {groupOptions.length > 0 && (
             <Menu
               label={t("filter.groupBy")}

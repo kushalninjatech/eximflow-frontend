@@ -12,7 +12,7 @@ import { useToast } from "@/components/ui/toast";
 import { itemForPath } from "./nav";
 import { ShellIcon, type ShellIconName } from "./nav-icons";
 import { useShell } from "./shell-context";
-import { adminsFor, useSession, type Permission } from "./standins/session";
+import { adminsFor, useShellSession as useSession, type Permission } from "./session";
 import { Avatar } from "./user-menu";
 import { useT } from "./i18n";
 
@@ -54,7 +54,7 @@ export function StateScreen({
   );
 }
 
-export const primaryBtn = "press inline-flex h-9 items-center justify-center gap-2 rounded-[9px] bg-ink px-4 text-[13.5px] font-medium text-white hover:bg-navy hover:text-white max-md:h-11";
+export const primaryBtn = "press inline-flex h-9 items-center justify-center gap-2 rounded-[9px] bg-ink px-4 text-[13.5px] font-medium text-on-ink hover:bg-navy hover:text-on-ink max-md:h-11";
 export const secondaryBtn = "press inline-flex h-9 items-center justify-center gap-2 rounded-[9px] border border-control bg-panel px-4 text-[13.5px] font-medium text-ink-2 hover:bg-subtle hover:text-ink max-md:h-11";
 
 /** ST-01 inside the shell; for nav routes whose screen isn't built yet it says so instead. */
@@ -162,7 +162,7 @@ export function NoAccess({ permission, what }: { permission: Permission; what?: 
   const session = useSession();
   const toast = useToast();
   const [asked, setAsked] = useState(false);
-  const admins = adminsFor().filter((a) => a.subject !== session.user.subject);
+  const admins = adminsFor().filter((a) => a.subject !== session.subject);
   return (
     <StateScreen
       icon="lock"

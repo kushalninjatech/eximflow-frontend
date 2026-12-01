@@ -6,7 +6,7 @@
  * `permission` hides the item (and guards the route) for roles without it. `ai` items show only when AI is on.
  */
 import type { ShellIconName } from "./nav-icons";
-import type { Permission } from "./standins/session";
+import type { Permission } from "./session";
 
 export type CountKey = "approvals" | "tasks" | "inbox" | "notifications";
 

@@ -1,9 +1,5 @@
 /* Shell-only motion and helpers (components/shell). Tokens live in app/globals.css. */
 
-@keyframes pop {
-  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
-  to { opacity: 1; transform: none; }
-}
 @keyframes sheet-in-right {
   from { transform: translateX(24px); opacity: 0; }
   to { transform: none; opacity: 1; }
@@ -11,10 +7,6 @@
 @keyframes sheet-in-up {
   from { transform: translateY(24px); opacity: 0; }
   to { transform: none; opacity: 1; }
-}
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
 }
 @keyframes banner-in {
   from { transform: translateY(-100%); }
@@ -30,4 +22,26 @@
 
 @media (prefers-reduced-motion: reduce) {
   .shell-sidebar { transition: none !important; }
+}
+
+/* Theme preview swatches (Profile › Appearance): fixed light and dark values, shown side by side. */
+.sw-canvas-light { background: #f4f4f1; }
+.sw-canvas-dark { background: #0f1520; }
+.sw-bar-light { background: #e4e4df; }
+.sw-bar-dark { background: #2c384c; }
+.sw-panel-light { background: #ffffff; }
+.sw-panel-dark { background: #161e2b; }
+
+/*
+ * TV zoom (app/globals.css zooms <body> from 2200 px) applies twice to floating UI: Radix positions poppers in
+ * viewport pixels, then the zoomed body scales the transform again and menus land off-screen. Undo the zoom on
+ * the positioned wrapper and restore it on the content, so position and size both come out right.
+ */
+@media (min-width: 2200px) {
+  [data-radix-popper-content-wrapper] { zoom: calc(1 / 1.35); }
+  [data-radix-popper-content-wrapper] > * { zoom: 1.35; }
+}
+@media (min-width: 3200px) {
+  [data-radix-popper-content-wrapper] { zoom: calc(1 / 1.8); }
+  [data-radix-popper-content-wrapper] > * { zoom: 1.8; }
 }

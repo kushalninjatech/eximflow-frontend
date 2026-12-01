@@ -29,7 +29,7 @@ export function exportFiltersFrom(query: Record<string, QueryValue>): ExportFilt
     else if (k === "include_inactive" || k === "is_dg") out[k] = v === true || v === "true";
     else out[k] = Array.isArray(v) ? String(v[0]) : String(v);
   }
-  if (query.include_archived === true) out.include_inactive = true;
+  out.include_inactive = query.include_archived === true || out.include_inactive === true;
   return out as ExportFilters;
 }
 
