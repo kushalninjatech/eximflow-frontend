@@ -1,0 +1,31 @@
+/**
+ * Who is looking and where: the UI language, the locale numbers and dates are formatted in, and the time zone.
+ * Set once by the session (user profile → workspace → defaults) and read by `lib/format.ts` and the request layer
+ * (`Accept-Language`). Plain module state so non-React code can use it; React re-renders come from the providers.
+ */
+export interface LocaleContext {
+  /** Catalogue locale, e.g. "en", "en-XA" (pseudo), "ar-XB" (RTL pseudo). */
+  uiLocale: string;
+  /** BCP 47 locale for Intl formatting, e.g. "en-IN" for an English-speaking user in an Indian workspace. */
+  formatLocale: string;
+  /** IANA zone, e.g. "Asia/Kolkata". User's own zone if set, else the workspace's. */
+  timeZone: string;
+}
+
+/** Before sign-in (and in unit tests): the demo workspace's defaults, so legacy mock screens read the same. */
+export const DEFAULT_LOCALE_CONTEXT: LocaleContext = { uiLocale: "en", formatLocale: "en-IN", timeZone: "Asia/Kolkata" };
+
+let current: LocaleContext = DEFAULT_LOCALE_CONTEXT;
+
+export function getLocaleContext(): LocaleContext {
+  return current;
+}
+
+export function setLocaleContext(next: Partial<LocaleContext>): LocaleContext {
+  current = { ...current, ...next };
+  return current;
+}
+
+export function resetLocaleContext(): void {
+  current = DEFAULT_LOCALE_CONTEXT;
+}

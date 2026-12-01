@@ -1,6 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ApiError, apiBaseUrl, mockLatencyMs, mockResponse, pickAdapter, request, type Problem } from "@/lib/api/core";
-import { getAccessToken, getTenantId } from "@/lib/auth/session";
+import { ApiError, mockLatencyMs, mockResponse, pickAdapter, request } from "@/lib/api/core";
 import { CANNED_HEADERS, countDuplicates, parseCsv, proposeMapping, targetsFor } from "./mapping";
 import type { ChannelConnection, ChannelProvider, ImportKind, ImportProposal, ImportResult, LaneSuggestion } from "./types";
 
@@ -15,24 +14,9 @@ export interface OnboardingApi {
   laneSuggestions(): Promise<LaneSuggestion[]>;
 }
 
-/** Multipart upload; `request()` only speaks JSON, so this one call builds its own fetch. */
-async function uploadMultipart<T>(path: string, form: FormData): Promise<T> {
-  const headers: Record<string, string> = { Accept: "application/json", "Idempotency-Key": crypto.randomUUID() };
-  const token = await getAccessToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
-  const tenant = getTenantId();
-  if (tenant) headers["X-Tenant-Id"] = tenant;
-  const res = await fetch(apiBaseUrl.replace(/\/$/, "") + path, { method: "POST", headers, body: form, credentials: "include" });
-  if (!res.ok) {
-    let problem: Problem = { title: res.statusText || "Upload failed", status: res.status };
-    try {
-      problem = { ...problem, ...((await res.json()) as Partial<Problem>) };
-    } catch {
-      // non-JSON error body
-    }
-    throw new ApiError(problem);
-  }
-  return (await res.json()) as T;
+/** Multipart upload through the shared request layer (auth, idempotency, problem+json). */
+function uploadMultipart<T>(path: string, form: FormData): Promise<T> {
+  return request<T>(path, { method: "POST", form });
 }
 
 const http: OnboardingApi = {

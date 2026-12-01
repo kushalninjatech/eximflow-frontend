@@ -1,54 +1,81 @@
-import { getAccessToken, getTenantId } from "@/lib/auth/session";
-import { apiBaseUrl } from "./config";
+import { emitUnauthenticated, getAccessToken } from "@/lib/auth/token";
+import { getLocaleContext } from "@/lib/locale-context";
+import { apiUrl, type Query } from "./config";
 import { ApiError, type Problem } from "./errors";
 
-type Query = Record<string, string | number | boolean | undefined | null>;
+export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export interface RequestOptions {
-  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  method?: Method;
   query?: Query;
+  /** JSON body. */
   body?: unknown;
+  /** Multipart body (file uploads). Mutually exclusive with `body`. */
+  form?: FormData;
   signal?: AbortSignal;
-  /** Sent as Idempotency-Key on mutations so retries never double-apply (outbox rule). */
-  idempotencyKey?: string;
+  /**
+   * Sent as `Idempotency-Key` so a retried create is applied once. POSTs get a fresh key unless you pass one
+   * (reuse the same key when retrying the same create — `useIdempotencyKey()` does that) or `false`.
+   */
+  idempotencyKey?: string | false;
+  /** Sent as `If-Match` on writes to versioned records (`etagOf(record)`); 412 = someone else changed it. */
+  ifMatch?: string;
 }
 
-function buildUrl(path: string, query?: Query): string {
-  const url = new URL(apiBaseUrl.replace(/\/$/, "") + path);
-  for (const [k, v] of Object.entries(query ?? {})) {
-    if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
+export interface ApiResponse<T> {
+  data: T;
+  status: number;
+  /** The record's version tag from the `ETag` header, if the API sent one. */
+  etag: string | null;
+  headers: Headers;
+}
+
+async function problemFrom(res: Response): Promise<Problem> {
+  const base: Problem = { title: res.statusText || "Request failed", status: res.status };
+  try {
+    const body = (await res.json()) as Partial<Problem>;
+    return { ...base, ...body, status: res.status };
+  } catch {
+    return base; // not JSON
   }
-  return url.toString();
 }
 
-/** Typed fetch against the EximFlow REST API (`/api/v1`). */
-export async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+/** One call to the EximFlow API (`/api/v1`), with auth, idempotency, preconditions and problem+json errors. */
+export async function send<T>(path: string, opts: RequestOptions = {}): Promise<ApiResponse<T>> {
   const method = opts.method ?? "GET";
-  const headers: Record<string, string> = { Accept: "application/json" };
+  const headers: Record<string, string> = { Accept: "application/json", "Accept-Language": getLocaleContext().uiLocale };
   const token = await getAccessToken();
   if (token) headers.Authorization = `Bearer ${token}`;
-  const tenant = getTenantId();
-  if (tenant) headers["X-Tenant-Id"] = tenant;
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
-  if (method !== "GET") headers["Idempotency-Key"] = opts.idempotencyKey ?? crypto.randomUUID();
+  if (method === "POST" && opts.idempotencyKey !== false) headers["Idempotency-Key"] = opts.idempotencyKey ?? crypto.randomUUID();
+  if (opts.ifMatch) headers["If-Match"] = opts.ifMatch;
 
-  const res = await fetch(buildUrl(path, opts.query), {
-    method,
-    headers,
-    body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
-    signal: opts.signal,
-    credentials: "include",
-  });
+  let res: Response;
+  try {
+    res = await fetch(apiUrl(path, opts.query), {
+      method,
+      headers,
+      body: opts.form ?? (opts.body === undefined ? undefined : JSON.stringify(opts.body)),
+      signal: opts.signal,
+    });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") throw err;
+    throw new ApiError({ title: "Network error", status: 0, detail: null });
+  }
 
   if (!res.ok) {
-    let problem: Problem = { title: res.statusText || "Request failed", status: res.status };
-    try {
-      problem = { ...problem, ...((await res.json()) as Partial<Problem>) };
-    } catch {
-      // non-JSON error body
-    }
+    const problem = await problemFrom(res);
+    if (res.status === 401) emitUnauthenticated(problem);
     throw new ApiError(problem);
   }
-  if (res.status === 204) return undefined as T;
-  return (await res.json()) as T;
+
+  const etag = res.headers.get("ETag");
+  const text = res.status === 204 ? "" : await res.text();
+  const data = (text ? JSON.parse(text) : undefined) as T;
+  return { data, status: res.status, etag, headers: res.headers };
+}
+
+/** `send()` without the envelope: the parsed body. */
+export async function request<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  return (await send<T>(path, opts)).data;
 }
