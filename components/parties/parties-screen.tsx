@@ -281,7 +281,6 @@ export function PartiesScreen() {
         label: boardGroup === "role" ? roleLabel(g.key) : boardGroup === "status" ? statusLabel(g.key) : countryName(g.key),
         items: g.items.filter((p) => matchesQuery(p, list.q) && matchAll(p, list.clauses, fields)),
         glyph: boardGroup === "country" ? <Flag country={g.key} size={14} /> : undefined,
-        meta: <span className="mono text-[12px] text-ink-4">{g.count}</span>,
       })),
     [board.data, boardGroup, roleLabel, statusLabel, list.q, list.clauses, fields],
   );
