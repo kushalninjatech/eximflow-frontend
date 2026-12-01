@@ -5,6 +5,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useT } from "@/lib/i18n";
+import { usePaletteAction } from "@/components/shell/palette-actions";
 import { usePermission } from "@/lib/permissions";
 import { Board, type BoardColumn } from "@/components/views";
 import { Button, Flag, RefChip, Tag, Tooltip } from "@/components/ui";
@@ -39,6 +40,7 @@ export function DeclarationsRegister() {
   const canWrite = usePermission("trade:write");
   const [picking, setPicking] = useState(false);
   const [creating, setCreating] = useState<ShipmentOption | null>(null);
+  usePaletteAction(canWrite ? { id: "customs-new-declaration", label: t("register.new"), keywords: t("register.paletteKeywords"), icon: "plus", run: () => setPicking(true) } : null);
 
   // Links from elsewhere: /customs?id=… opens the record; /customs?new=1&shipment=… starts a declaration.
   const legacyId = params.get("id");

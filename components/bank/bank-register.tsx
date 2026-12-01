@@ -5,6 +5,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo } from "react";
 import { useT } from "@/lib/i18n";
+import { usePaletteAction } from "@/components/shell/palette-actions";
 import { Board, type BoardColumn } from "@/components/views";
 import { RefChip, Tooltip } from "@/components/ui";
 import { IconAlert, IconDownload } from "@/components/ui/icons";
@@ -26,6 +27,7 @@ export function BankRegister() {
     if (legacyId) router.replace(`/bank-submissions/${legacyId}`);
   }, [legacyId, router]);
   const creating = params.get("new") === "1";
+  usePaletteAction(canWrite ? { id: "bank-new-bill", label: t("bank.register.new"), keywords: "bill lodge bank collection d/p d/a", icon: "plus", run: () => router.push("/bank-submissions?new=1") } : null);
 
   const fields = useMemo<FilterField<SubmissionRow>[]>(
     () => [

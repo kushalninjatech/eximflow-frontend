@@ -53,7 +53,8 @@
     "openShipment": "Open shipment",
     "groups": {
       "dates": "Dates"
-    }
+    },
+    "paletteKeywords": "customs declaration shipping bill EEI MRN export import"
   },
   "status": {
     "draft": "Draft",

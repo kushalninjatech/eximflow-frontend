@@ -4,6 +4,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { useT } from "@/lib/i18n";
+import { usePaletteAction } from "@/components/shell/palette-actions";
 import { usePermission } from "@/lib/permissions";
 import { Board, type BoardColumn } from "@/components/views";
 import { RefChip, Tooltip } from "@/components/ui";
@@ -42,6 +43,7 @@ export function LcRegister() {
   const today = useToday();
   const canWrite = usePermission("trade:write");
   const creating = params.get("new") === "1";
+  usePaletteAction(canWrite ? { id: "lc-new", label: t("register.new"), keywords: "mt700 lc letter of credit", icon: "plus", run: () => router.push("/letters-of-credit?new=1") } : null);
 
   const fields = useMemo<FilterField<LCRow>[]>(
     () => [
