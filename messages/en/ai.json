@@ -1,1 +1,374 @@
-{}
+{
+  "actions": {
+    "send_message": "Send a message",
+    "send_reminder": "Send a reminder",
+    "send_document": "Send a document",
+    "send_buyer_update": "Send a shipment update to the buyer",
+    "request_amendment": "Request a correction",
+    "send_payment_reminder": "Send a payment reminder",
+    "submit_shipping_instructions": "Submit shipping instructions",
+    "finalize_document": "Finalize a document",
+    "select_freight_quote": "Choose a freight quote",
+    "move_money": "Move money",
+    "change_bank_details": "Change bank details",
+    "government_filing": "File with a government system",
+    "accept_lc_amendment": "Accept an LC amendment",
+    "change_buyer_commitment": "Change price, quantity or dates agreed with the buyer",
+    "delete_data": "Delete data",
+    "confirm_memory": "Remember a fact learned by AI",
+    "adopt_rule": "Add a suggested document rule"
+  },
+  "recipientClasses": {
+    "regular_forwarder": "Forwarders and logistics partners",
+    "customer": "Customers",
+    "supplier": "Suppliers",
+    "bank": "Banks",
+    "government": "Government systems",
+    "new_recipient": "New recipients",
+    "other": "Internal"
+  },
+  "levels": {
+    "always_ask": "Always ask",
+    "ask_if_unsure": "Ask if unsure",
+    "act_then_tell": "Act, then tell me"
+  },
+  "levelHints": {
+    "always_ask": "A person approves every one.",
+    "ask_if_unsure": "Runs on its own when the AI is confident enough; otherwise it asks.",
+    "act_then_tell": "Runs on its own, with a short undo window, and tells you after.",
+    "never": "Always needs a person, whatever the settings."
+  },
+  "statuses": {
+    "pending": "Waiting for you",
+    "approved": "Approved",
+    "edited_and_approved": "Edited and approved",
+    "rejected": "Rejected",
+    "expired": "Expired",
+    "cancelled": "Undone"
+  },
+  "routeReasons": {
+    "never_automatic": "This always needs a person's approval.",
+    "first_contact": "This is the first message to this recipient.",
+    "sensitive_recipient": "Messages to this recipient always need approval.",
+    "risk_flags": "Suggested by AI, with something to check first.",
+    "no_policy": "You haven't allowed this to run on its own.",
+    "policy_mismatch": "You haven't allowed this to run on its own.",
+    "always_ask": "You asked to approve these yourself.",
+    "low_confidence": "The AI isn't sure enough to do this on its own.",
+    "conditions_not_met": "This falls outside what you allowed to run on its own.",
+    "policy_allows": "Done for you, as you allowed.",
+    "sent_by_person": "Written and sent by a person."
+  },
+  "automations": {
+    "title": "Automations",
+    "pause": "Pause",
+    "resume": "Resume",
+    "paused": "Paused",
+    "manualWay": "The manual way: {manual}",
+    "today": "{count, plural, one {# today} other {# today}}",
+    "pending": "{count} waiting",
+    "automatic": "{count} done automatically"
+  },
+  "desks": {
+    "title": "Desks",
+    "workingOn": "Working on",
+    "waiting": "Waiting for you",
+    "recent": "What it did recently",
+    "autonomy": "Autonomy",
+    "accuracy": "Accuracy",
+    "pause": "Pause",
+    "resume": "Resume",
+    "runNow": "Run now",
+    "paused": "Paused by {name}",
+    "budget": "{spent} of {budget} this month",
+    "itemStates": {
+      "done": "Done",
+      "waiting_for_you": "Waiting for you",
+      "scheduled": "Scheduled",
+      "in_progress": "In progress",
+      "blocked": "Blocked",
+      "open": "Open"
+    },
+    "wakeRefusals": {
+      "desk_off": "This desk is off.",
+      "paused": "This plan is paused. Resume it first.",
+      "closed": "This plan is closed.",
+      "turn_cap": "This plan already ran 12 times today."
+    },
+    "turnKinds": {
+      "acted": "Acted",
+      "proposed": "Proposed",
+      "waited": "Waited",
+      "stale": "Re-planned: the record changed",
+      "failed": "Failed",
+      "skipped": "Nothing to do",
+      "dry_run": "Would have (shadow mode)"
+    },
+    "nextSteps": "Next steps",
+    "nextStepsManual": "Checklist (AI is off for this desk)"
+  },
+  "risks": {
+    "first_contact": "First message to this recipient",
+    "scan_blocked": "Blocked by the outbound check",
+    "chat_draft": "Drafted in Purser at your request",
+    "untrusted_context": "Drafted after reading outside messages or documents: check it closely",
+    "untrusted_trigger": "Triggered by an outside message",
+    "ai_free_text": "Worded by AI, not from a template",
+    "above_limit": "Above your approval limit",
+    "owner_required": "Needs the owner: at or above the payment threshold",
+    "limit_currency": "Your approval limit is in another currency",
+    "large_payment": "At or above your payment threshold",
+    "bank_detail_change": "Changes bank details",
+    "payee_unverified": "The payee's bank account isn't verified",
+    "lookalike_domain": "Sender's address looks like a known contact's",
+    "urgency_pressure": "Pressure to act fast",
+    "voice_origin": "Drafted from a voice note",
+    "translated": "Translated by AI",
+    "other_customer_price": "Mentions a price quoted to another customer",
+    "bank_details_to_non_bank": "Contains bank details, and the recipient isn't a bank",
+    "unexpected_link": "Contains a link to an unknown website",
+    "injected_instructions": "Contains text that reads like instructions to the AI",
+    "blocking_discrepancy": "The document check found a blocking discrepancy"
+  },
+  "tabs": {
+    "all": "All",
+    "deadline_risk": "Deadline risk",
+    "money": "Money",
+    "decisions": "Decisions"
+  },
+  "urgency": {
+    "expired": "Expired",
+    "now": "Due now",
+    "today": "Due today",
+    "soon": "Due soon",
+    "later": "Later",
+    "none": "No deadline"
+  },
+  "modes": {
+    "off": "Off",
+    "shadow": "Shadow mode",
+    "on": "On"
+  },
+  "modeHints": {
+    "off": "Nothing runs. The Next steps checklist still works by hand.",
+    "shadow": "Runs without showing or sending anything, to measure accuracy.",
+    "on": "Plans and proposes; anything outward waits for approval unless you allowed it."
+  },
+  "approvals": {
+    "title": "Waiting for you",
+    "empty": "Nothing is waiting for you.",
+    "emptyHint": "New suggestions from AI appear here as they come in.",
+    "count": "{count, plural, one {# waiting} other {# waiting}}",
+    "groupBy": {
+      "desk": "By desk",
+      "urgency": "By urgency"
+    },
+    "approve": {
+      "send": "Approve & send",
+      "sendWhatsapp": "Approve & send on WhatsApp",
+      "chooseQuote": "Book this quote",
+      "finalize": "Approve & finalize",
+      "pay": "Approve payment",
+      "bankDetails": "Approve bank details",
+      "file": "Approve & file",
+      "acceptAmendment": "Accept amendment",
+      "commitment": "Approve change",
+      "delete": "Approve deletion",
+      "remember": "Remember this",
+      "addRule": "Add rule",
+      "submitSi": "Approve & submit"
+    },
+    "edit": "Edit",
+    "reject": "Reject",
+    "rejectReason": "Why are you rejecting it?",
+    "rejectReasonHint": "The AI learns from your reason.",
+    "reasonCodes": {
+      "wrong_recipient": "Wrong recipient",
+      "wrong_record": "Wrong shipment or record",
+      "wrong_fact": "A fact is wrong",
+      "wrong_language": "Wrong language",
+      "duplicate": "Already done",
+      "not_needed": "Not needed",
+      "tone": "Tone or wording"
+    },
+    "allowSimilar": "Allow similar to run on its own",
+    "allowSimilarHint": "Next time, messages like this to {name} go out without asking.",
+    "undo": {
+      "sending": "Sending in {time}",
+      "undo": "Undo",
+      "sent": "Sent for you",
+      "undone": "Undone",
+      "tooLate": "Too late to undo: it has already gone."
+    },
+    "batch": {
+      "action": "Approve {count, plural, one {# low-risk item} other {# low-risk items}}",
+      "confirm": "Approve {count, plural, one {# item} other {# items}} as they are?",
+      "excluded": "{count, plural, one {# item needs its own look} other {# items need their own look}}",
+      "result": "{ok, plural, one {# approved} other {# approved}}{failed, plural, =0 {} other {, # not approved}}"
+    },
+    "swipe": {
+      "approve": "Swipe to approve",
+      "confirm": "Approve this? It has something to check.",
+      "open": "Open to decide"
+    },
+    "blocks": {
+      "decided": "Someone already decided this one.",
+      "expired": "This expired before it was decided.",
+      "scan_findings": "Edit the message first: the outbound check found a problem.",
+      "permission": "Your role can't approve this.",
+      "over_limit": "Above your approval limit.",
+      "limit_currency": "Your approval limit is in another currency.",
+      "owner_required": "Needs the owner's approval."
+    },
+    "keyboard": {
+      "next": "Next",
+      "previous": "Previous",
+      "approve": "Approve",
+      "edit": "Edit",
+      "reject": "Reject"
+    },
+    "routedBy": "Why it's here",
+    "ifApproved": "If you approve",
+    "trigger": "What started it",
+    "evidence": "Evidence",
+    "doneForYou": "Done for you",
+    "decidedBy": "{action} by {name}",
+    "proposedBy": "Proposed by {desk} · approved by {name}"
+  },
+  "runs": {
+    "title": "AI runs",
+    "detail": "Run",
+    "steps": "Steps",
+    "tools": "Tools used",
+    "calls": "Model calls",
+    "cost": "Cost",
+    "timing": "Timing",
+    "provenance": "Model, prompt version and run id",
+    "outcomes": {
+      "waiting": "Waiting for you",
+      "approved": "Approved",
+      "edited": "Edited and approved",
+      "done_for_you": "Done for you",
+      "rejected": "Rejected",
+      "undone": "Undone",
+      "expired": "Expired",
+      "wrote_data": "Wrote data",
+      "no_action": "No action",
+      "needs_review": "Needs review",
+      "failed": "Failed",
+      "shadow": "Shadow mode"
+    },
+    "statuses": {
+      "running": "Running",
+      "succeeded": "Finished",
+      "needs_review": "Needs review",
+      "deferred": "Deferred",
+      "failed": "Failed"
+    },
+    "stepKinds": {
+      "read": "Read",
+      "check": "Checked",
+      "decide": "Decided",
+      "tool": "Looked up",
+      "propose": "Proposed",
+      "write": "Wrote",
+      "wait": "Waited"
+    },
+    "activity": "AI activity",
+    "activityEmpty": "No AI activity on this record yet."
+  },
+  "accuracy": {
+    "title": "Accuracy",
+    "shadow": "Shadow mode",
+    "disagreements": "Disagreements",
+    "aiWould": "AI would have",
+    "personDid": "What you did",
+    "interval": "{value} ({lower}–{upper}, {n} items)",
+    "early": "Early: fewer than 30 items",
+    "promote": "Change level",
+    "reviewed": "Reviewed",
+    "verdicts": {
+      "match": "Same",
+      "partial": "Partly the same",
+      "miss": "Missed",
+      "false_positive": "Not needed",
+      "no_human_action": "Nobody acted"
+    },
+    "metrics": {
+      "approve_as_is": "Approved as is",
+      "shadow_match": "Matches what staff did",
+      "precision_blocking": "Precision on blocking findings",
+      "field_accuracy": "Fields read right",
+      "coverage": "Coverage"
+    }
+  },
+  "autonomy": {
+    "title": "Autonomy",
+    "matrix": "What runs on its own",
+    "never": "Never automatic",
+    "neverHint": "These always need a person, whatever anyone sets.",
+    "setBy": "Set by {name} {when}",
+    "demoted": "Lowered to Always ask after a mistake",
+    "proposals": "Suggested changes",
+    "accept": "Apply",
+    "dismiss": "Not now",
+    "gate": {
+      "samples": "{value}/{need} samples",
+      "lower_bound": "Lower bound {value} (needs {need})",
+      "critical": "{value, plural, =0 {No critical errors} one {# critical error} other {# critical errors}}",
+      "golden": "Golden set {value} (needs {need})",
+      "none": "Can't run on its own: no gate for this"
+    },
+    "refusals": {
+      "never_automatic": "This always needs a person's approval.",
+      "sensitive_recipient": "Messages to this recipient always need approval.",
+      "no_gate": "There is no measured way to let this run on its own yet.",
+      "above_gate": "This can't go higher than its gate allows.",
+      "gate_not_met": "Not enough measured evidence yet."
+    },
+    "locks": {
+      "never_automatic": "Never automatic",
+      "sensitive_recipient": "Always asks",
+      "no_gate": "No gate yet"
+    }
+  },
+  "memory": {
+    "title": "Learned facts",
+    "waiting": "{count, plural, one {# fact to check} other {# facts to check}}",
+    "confirm": "Confirm",
+    "reject": "Reject",
+    "note": "Note (optional)",
+    "conflict": "Disagrees with what you confirmed before",
+    "lowConfidence": "Check this",
+    "validUntil": "Valid until {date}",
+    "empty": "Nothing to check.",
+    "scopes": {
+      "tenant": "Your company",
+      "party": "Party",
+      "product": "Product",
+      "lane": "Lane",
+      "user": "You"
+    },
+    "kinds": {
+      "fact": "Fact",
+      "preference": "Preference",
+      "procedure": "How you work"
+    },
+    "sources": {
+      "purser": "From a Purser conversation",
+      "learning": "Learned from your decisions",
+      "manual": "Added by a person"
+    },
+    "statuses": {
+      "proposed": "To check",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected",
+      "expired": "Expired"
+    }
+  },
+  "off": {
+    "title": "AI is off",
+    "body": "{feature} is off for this workspace. Everything works by hand.",
+    "manual": "Do it by hand"
+  }
+}
