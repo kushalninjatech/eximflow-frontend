@@ -101,5 +101,86 @@
       "expires": "expires {when}",
       "step3": "Choose the Tally company. The bridge shows Online here within a minute."
     }
+  },
+  "title": "Import and export",
+  "intro": "Bring data in from the sheets you already use, and take it out whenever you want. Every list also has its own Export.",
+  "importButton": "Import from Excel",
+  "show": "Show",
+  "more": "Show older",
+  "cancel": "Cancel",
+  "imports": {
+    "title": "Imports",
+    "meta": "Nothing is created until you confirm the checked rows",
+    "rows": "{count, plural, one {# row} other {# rows}}",
+    "kinds": {
+      "parties": "Parties",
+      "products": "Products",
+      "contacts": "Contacts"
+    },
+    "status": {
+      "mapping_proposed": "Columns to match",
+      "validated": "Rows checked",
+      "completed": "Imported",
+      "failed": "Failed"
+    },
+    "summaryDone": "{created} imported, {invalid} to fix, {duplicate} already exist",
+    "summaryOpen": "{valid} ready, {invalid} to fix, {duplicate} already exist",
+    "continue": "Continue",
+    "fixRows": "{count, plural, one {Fix # row} other {Fix # rows}}",
+    "empty": {
+      "title": "No imports yet",
+      "body": "Bring in parties and products from the sheets you already use. Download a template or upload your own file."
+    }
+  },
+  "exports": {
+    "title": "Exports",
+    "meta": "Lists you exported; links work for a day",
+    "formats": {
+      "csv": "CSV",
+      "xlsx": "Excel"
+    },
+    "status": {
+      "queued": "Queued",
+      "running": "Preparing",
+      "ready": "Ready",
+      "failed": "Failed",
+      "expired": "Expired"
+    },
+    "size": "{rows} rows · {size}",
+    "preparing": "Preparing the file…",
+    "download": "Download",
+    "linkExpired": "Link expired; export again",
+    "empty": {
+      "title": "No exports yet",
+      "body": "Use Export on any list (parties, shipments, invoices) to download it. Exports show here."
+    }
+  },
+  "workspace": {
+    "button": "Export everything",
+    "title": "Full workspace exports",
+    "meta": "Every record, file and the audit trail",
+    "requested": "Requested {when}",
+    "status": {
+      "queued": "Queued",
+      "scheduled": "Scheduled",
+      "running": "Preparing",
+      "ready": "Ready",
+      "retaining": "Kept for records",
+      "completed": "Done",
+      "cancelled": "Cancelled",
+      "failed": "Failed",
+      "expired": "Expired"
+    },
+    "download": "Download ({size})",
+    "dialogTitle": "Export the whole workspace",
+    "dialogBody": "A zip of everything, emailed to you when it's ready.",
+    "point1": "Records as CSV and JSON, files in their original format, and the full audit log.",
+    "point2": "The download link is emailed to owners and works for 7 days.",
+    "point3": "Large workspaces can take up to an hour.",
+    "confirm": "Start full export",
+    "started": "Export started. We'll email the link when it's ready.",
+    "running": "An export is already being prepared. Wait for it to finish.",
+    "listsNote": "Need just one list?",
+    "listsLink": "Use Export on that list."
   }
 }

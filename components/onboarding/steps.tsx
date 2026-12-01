@@ -10,7 +10,8 @@ import { useRegistrations } from "@/lib/api/registrations/hooks";
 import { useBankAccounts, useCreateBankAccount } from "@/lib/api/bank-accounts/hooks";
 import { useInvitations, useMembers } from "@/lib/api/members/hooks";
 import { useImports } from "@/lib/api/data-imports/hooks";
-import { KIND_LABELS, PLANNED_KINDS, summaryText } from "@/lib/api/data-imports";
+import { KIND_LABELS, PLANNED_KINDS } from "@/lib/api/data-imports";
+import { useImportSummary } from "@/components/data/data-screen";
 import { useIntegrations } from "@/lib/api/integrations/hooks";
 import { CATALOGUE } from "@/lib/api/integrations";
 import { laneErrors, laneFacts, packsForLanes, type OnboardingState, type TradeLane } from "@/lib/api/onboarding";
@@ -299,6 +300,7 @@ export function TeamStep() {
 export function ImportStep() {
   const { t, tx } = useOnbT();
   const imports = useImports();
+  const summary = useImportSummary();
   const back = encodeURIComponent("/onboarding?step=import");
   return (
     <div className="flex flex-col gap-5">
@@ -326,7 +328,7 @@ export function ImportStep() {
             {imports.items.slice(0, 5).map((i) => (
               <li key={i.id} className="flex flex-wrap items-center justify-between gap-2">
                 <span className="truncate text-ink-2">{i.filename}</span>
-                <span className="text-ink-4">{summaryText(i.summary, i.status)}</span>
+                <span className="text-ink-4">{summary(i)}</span>
               </li>
             ))}
           </ul>
