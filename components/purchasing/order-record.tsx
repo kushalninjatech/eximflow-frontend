@@ -89,11 +89,13 @@ export function PurchaseOrderScreen({ id }: { id: string }) {
           : { label: lt(`actions.${next.primary}`), onClick: () => setDialog({ move: next.primary as PurchaseOrderStatus }) };
 
   const secondary: RecordAction[] = [
-    ...next.others.filter((s) => s !== "cancelled").map((s) => ({ label: lt(`actions.${s}`), onClick: () => setDialog({ move: s }), hidden: !write_ })),
     { label: t("record.receive"), onClick: () => setDialog("receive"), hidden: !write_ || !["issued", "acknowledged", "in_production", "ready", "dispatched"].includes(d.status) },
     { label: t("record.preview"), icon: <IconPrint size={14} />, href: `/purchasing/orders/${id}/preview` },
-    { label: t("record.history"), icon: <IconHistory size={14} />, onClick: () => setDialog("history") },
     { label: lt("actions.cancelled"), tone: "danger", onClick: () => setDialog("cancel"), hidden: !g.canCancel },
+  ];
+  const more = [
+    ...(write_ ? next.others.filter((s) => s !== "cancelled").map((s) => ({ id: `move-${s}`, label: lt(`actions.${s}`), onSelect: () => setDialog({ move: s }) })) : []),
+    { id: "history", label: t("record.history"), icon: <IconHistory size={14} />, onSelect: () => setDialog("history"), separator: write_ && next.others.length > 1 },
   ];
 
   const rules = chargeRules(d.incoterm);
@@ -119,7 +121,7 @@ export function PurchaseOrderScreen({ id }: { id: string }) {
         back={{ label: t("list.title"), href: "/purchasing/orders" }}
         header={{
           ref: d.ref,
-          title: d.supplier_name ?? t("record.noun"),
+          title: d.lines.length ? (d.lines.length > 1 ? t("record.titleMore", { first: d.lines[0].description, count: d.lines.length - 1 }) : d.lines[0].description) : (d.supplier_name ?? t("record.nounTitle")),
           party: { name: d.supplier_name ?? "", role: t("record.supplier"), href: `/parties/${d.supplier_id}` },
           status: (
             <span className="inline-flex flex-wrap items-center gap-2">
@@ -136,6 +138,7 @@ export function PurchaseOrderScreen({ id }: { id: string }) {
           ],
           primary,
           secondary,
+          more,
         }}
         archive={
           g.canArchive
@@ -163,8 +166,10 @@ export function PurchaseOrderScreen({ id }: { id: string }) {
             count: d.lines.length,
             content: (
               <div className="flex flex-col gap-5">
-                {d.status === "draft" && write_ && (
-                  <div className="flex justify-end">
+                {(linkedSo || (d.status === "draft" && write_)) && (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="m-0 text-[12.5px] text-ink-3">{linkedSo ? t("lines.linkedTo", { ref: linkedSo.ref, buyer: linkedSo.buyer }) : null}</p>
+                    {d.status === "draft" && write_ && (
                     <DraftWithAiButton
                       formKind="purchase_order_from_sales_order"
                       feature="document_drafting"
@@ -180,6 +185,7 @@ export function PurchaseOrderScreen({ id }: { id: string }) {
                         if (Object.keys(patch).length) await save(patch).catch((e: Error) => toast(e.message, { tone: "block" }));
                       }}
                     />
+                    )}
                   </div>
                 )}
                 <PoLines po={d} readOnly={!g.canEditLines} costsVisible={d.costs_visible} />

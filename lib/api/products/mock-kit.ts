@@ -5,6 +5,7 @@
 import { apiErrorFrom, type ApiError, type Dependent, type ValidationIssue } from "@/lib/api/core/errors";
 import { versionOf } from "@/lib/api/core/etag";
 import { currentDemo } from "@/lib/auth/demo";
+import { dayKey } from "@/lib/dates";
 import { ROLE_PERMISSIONS } from "@/lib/permissions-map";
 
 /** A stable UUID-shaped id for fixtures: `fixtureId(0x11, 3)` → "00000011-0000-7000-8000-000000000003". */
@@ -77,9 +78,10 @@ export function nowIso(): string {
   return new Date().toISOString();
 }
 
-/** Today as YYYY-MM-DD (UTC), the date the backend uses for `order_date` defaults and validity checks. */
+/** Today as YYYY-MM-DD in the workspace's time zone (the backend's "workspace day" for `order_date` defaults,
+ * validity and "not in the future" checks), so the mock and the screens agree around midnight UTC. */
 export function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+  return dayKey(Date.now());
 }
 
 /** Opaque cursor = offset, like `mockPage`, for lists the mock filters itself. */

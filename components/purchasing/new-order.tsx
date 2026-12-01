@@ -2,7 +2,7 @@
 
 // PO-01 create flow: New purchase order (page-style create, plan §5.3)
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { GridEditor } from "@/components/patterns";
 import { Button, CurrencyPicker, DateInput, IncotermPicker, NumberInput, PartyPicker, Select, TextInput, Textarea, useToast } from "@/components/ui";
 import { PageBody, PageHeader } from "@/components/shell/panel";
@@ -92,7 +92,6 @@ export function NewPurchaseOrderScreen() {
   const set = <K extends keyof Header>(k: K, v: Header[K]) => setH((x) => ({ ...x, [k]: v }));
   const errs: Record<string, string> = { ...(submitted && !h.supplier_id ? { supplier_id: t("create.supplierRequired") } : {}), ...(submitted && !live.length ? { lines: t("create.linesRequired") } : {}), ...server };
 
-  if (ready && !perms.has("trade:write")) return <NoAccess permission="trade:write" what={t("create.what")} />;
 
   const submit = async () => {
     setSubmitted(true);
@@ -132,6 +131,22 @@ export function NewPurchaseOrderScreen() {
     }
   };
 
+  // ⌘Enter creates the draft from anywhere on the page (capture: the grid handles Enter itself).
+  const submitRef = useRef(submit);
+  useEffect(() => {
+    submitRef.current = submit;
+  });
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => {
+      if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.shiftKey) {
+        e.preventDefault();
+        void submitRef.current();
+      }
+    };
+    window.addEventListener("keydown", on, true);
+    return () => window.removeEventListener("keydown", on, true);
+  }, []);
+
   const discard = () => {
     try {
       window.localStorage.removeItem(DRAFT_KEY);
@@ -143,6 +158,7 @@ export function NewPurchaseOrderScreen() {
     setRestored(false);
   };
 
+  if (ready && !perms.has("trade:write")) return <NoAccess permission="trade:write" what={t("create.what")} />;
   return (
     <div data-screen="PO-01" className="flex min-w-0 flex-col">
       <PageHeader title={t("create.title")} meta={t("create.meta")} />
@@ -152,12 +168,6 @@ export function NewPurchaseOrderScreen() {
           onSubmit={(e) => {
             e.preventDefault();
             void submit();
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.shiftKey) {
-              e.preventDefault();
-              void submit();
-            }
           }}
           className="flex flex-col gap-5 pb-24"
         >

@@ -10,10 +10,12 @@ import { formatDate } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { coaRows, type CoaResult, type LotDetail } from "@/lib/api/stock";
 import { useLot, useUpdateLot } from "@/lib/api/stock/hooks";
+import { useMe } from "@/lib/api/me";
 import { useProductSpecs } from "@/lib/api/products/hooks";
 import { useApiErrorText, useLooseT, usePermSet, useToday } from "@/components/products/shared";
 import type { ProductSpec } from "@/lib/api/products";
 import { limitText } from "@/components/products/tabs/specs-tab";
+import paper from "@/components/ui/documents/paper.module.css";
 
 const VERDICT_TONE = { pass: "ok", fail: "block", missing: "warn", check: "info" } as const;
 
@@ -38,6 +40,7 @@ function CoaBody({ lot: l }: { lot: LotDetail }) {
   const phone = usePhone();
   const errorText = useApiErrorText("purchasing");
   const { perms } = usePermSet();
+  const me = useMe();
   const canWrite = perms.has("trade:write");
   const specs = useProductSpecs(l.product_id);
   const update = useUpdateLot(l.id);
@@ -125,14 +128,14 @@ function CoaBody({ lot: l }: { lot: LotDetail }) {
 
   const preview = (
     <section aria-label={t("coaScreen.preview")} className="flex min-w-0 justify-center bg-sunken p-4 md:p-8">
-      <article className="w-full max-w-[680px] rounded-[4px] bg-paper p-8 text-(--paper-ink) shadow-lift ring-1 ring-black/5">
+      <article className={`${paper.paper} w-full max-w-[680px] rounded-[4px] bg-paper p-8 text-(--paper-ink) shadow-lift ring-1 ring-black/5`}>
         <header className="flex items-start justify-between gap-4 border-b border-(--paper-line) pb-4">
           <div>
             <div className="text-[20px] font-semibold tracking-[-0.01em]">{t("coaScreen.paperTitle")}</div>
             <div className="mono mt-1 text-[12px] text-(--paper-ink-3)">{l.lot_no}</div>
           </div>
           <div className="text-end text-[12px] leading-5 text-(--paper-ink-3)">
-            <div className="text-[14px] font-semibold text-(--paper-ink)">Meridian Exports</div>
+            <div className="text-[14px] font-semibold text-(--paper-ink)">{me.data?.tenant.legal_name ?? me.data?.tenant.name ?? ""}</div>
             <div>{formatDate(`${today}T00:00:00Z`, { day: "numeric", month: "short", year: "numeric" }, "UTC")}</div>
           </div>
         </header>
@@ -164,7 +167,7 @@ function CoaBody({ lot: l }: { lot: LotDetail }) {
                 <td className="py-1.5">{r.parameter}</td>
                 <td className="py-1.5 text-(--paper-ink-3)">{r.method ?? "—"}</td>
                 <td className="py-1.5">{r.limit.min && r.limit.max ? `${r.limit.min} – ${r.limit.max}` : r.limit.min ? `≥ ${r.limit.min}` : r.limit.max ? `≤ ${r.limit.max}` : r.limit.text}{r.unit ? ` ${r.unit}` : ""}</td>
-                <td className={`py-1.5 text-end font-medium ${r.verdict === "fail" ? "text-block-ink" : ""}`}>{r.result ?? "—"}</td>
+                <td className={`py-1.5 text-end font-medium ${r.verdict === "fail" ? "underline decoration-2 underline-offset-2" : ""}`}>{r.result ?? "—"}</td>
               </tr>
             ))}
           </tbody>

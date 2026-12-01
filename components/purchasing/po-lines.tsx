@@ -11,7 +11,6 @@ import { minorUnits, priceLine, runningTotals, toPoGridRows, toPoLinesIn, valida
 import { useUpdatePurchaseOrder } from "@/lib/api/purchasing/hooks";
 import { productsApi, type ProductRead } from "@/lib/api/products";
 import { useProducts } from "@/lib/api/products/hooks";
-import { SALES_ORDERS } from "@/lib/api/purchasing";
 import { useUnsavedWork } from "@/components/shell/system-banners";
 import { useApiErrorText, useIssueText, useLooseT } from "@/components/products/shared";
 
@@ -158,7 +157,6 @@ export function PoLines({ po, readOnly, costsVisible }: { po: PurchaseOrderDetai
   const columns = usePoColumns(po.currency, costsVisible, cell, issueByCell);
 
   const totals = usePoTotals(po, costsVisible);
-  const linkedSo = SALES_ORDERS.find((s) => s.id === po.sales_order_id);
 
   const save = async () => {
     setError(null);
@@ -182,17 +180,12 @@ export function PoLines({ po, readOnly, costsVisible }: { po: PurchaseOrderDetai
         void save();
       }
     };
-    window.addEventListener("keydown", on);
-    return () => window.removeEventListener("keydown", on);
+    window.addEventListener("keydown", on, true);
+    return () => window.removeEventListener("keydown", on, true);
   });
 
   return (
     <div className="flex flex-col gap-3">
-      {linkedSo && (
-        <p className="m-0 text-[12.5px] text-ink-3">
-          {t("lines.linkedTo", { ref: linkedSo.ref, buyer: linkedSo.buyer })}
-        </p>
-      )}
       <GridEditor label={t("lines.label")} columns={columns} rows={rows} onChange={setRows} newRow={blankPoRow} totals={totals} rowNoun={t("lines.line")} readOnly={readOnly} minRows={readOnly ? 0 : 2} />
       {error && (
         <p role="alert" className="m-0 rounded-control border border-block-line bg-block-tint px-3 py-2 text-[13px] text-block-ink">

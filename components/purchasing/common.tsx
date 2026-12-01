@@ -45,7 +45,7 @@ export function CargoReady({ date, days }: { date: string | null; days: number |
   return (
     <span className={`whitespace-nowrap ${cls}`} title={date}>
       {label}
-      {days !== null && <span className="ms-1.5 text-[12px] opacity-80">{days < 0 ? t("common.overdueDays", { count: -days }) : days === 0 ? t("common.today") : t("common.inDays", { count: days })}</span>}
+      {days !== null && <span className="ms-1.5 text-[12px]">{days < 0 ? t("common.overdueDays", { count: -days }) : days === 0 ? t("common.today") : t("common.inDays", { count: days })}</span>}
     </span>
   );
 }

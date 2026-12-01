@@ -291,8 +291,8 @@ function SaveShortcut({ enabled, onSave }: { enabled: boolean; onSave: () => voi
         onSave();
       }
     };
-    window.addEventListener("keydown", on);
-    return () => window.removeEventListener("keydown", on);
+    window.addEventListener("keydown", on, true);
+    return () => window.removeEventListener("keydown", on, true);
   }, [enabled, onSave]);
   return null;
 }

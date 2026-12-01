@@ -211,7 +211,8 @@
     "reasonBuyerCancelled": "Buyer cancelled the sales order",
     "reasonSupplierCantSupply": "Supplier can't supply",
     "reasonDuplicate": "Duplicate order",
-    "reasonMistake": "Created by mistake"
+    "reasonMistake": "Created by mistake",
+    "titleMore": "{first} + {count, plural, one {# more line} other {# more lines}}"
   },
   "tabs": {
     "lines": "Lines",
