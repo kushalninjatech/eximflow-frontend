@@ -1,4 +1,7 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { samplesOf } from "../../lib/print/samples";
+import { PRINT_KINDS } from "../../lib/print/types";
 
 /**
  * Group U print layouts (PRN-01…PRN-20): the preview route for every kind, documents in seven languages, paper
@@ -46,6 +49,27 @@ async function ready(page: Page) {
   await expect(page.locator('[data-testid="print-stack"] article.pr-sheet[data-measured]').first()).toBeVisible({ timeout: 20_000 });
 }
 
+/** Serious and critical axe violations (WCAG 2.2 AA tags, as in routes.spec.ts). The paper itself is a printed
+ * artefact at its own scale, so it is excluded; the chrome, controls and states around it are checked. */
+async function axeBlocking(page: Page) {
+  const res = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .exclude(".pr-sheet")
+    .exclude(".pr-measure")
+    .exclude("nextjs-portal")
+    .analyze();
+  return res.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
+}
+
+/** No page body overflows its sheet and the page never scrolls sideways. */
+async function fits(page: Page) {
+  const overflow = await page.evaluate(() =>
+    [...document.querySelectorAll('[data-testid="print-stack"] .pr-body')].some((b) => b.scrollHeight > b.clientHeight + 2),
+  );
+  expect(overflow, "a page body overflows its sheet").toBe(false);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), "horizontal page scroll").toBe(true);
+}
+
 function sheets(page: Page) {
   return page.locator('[data-testid="print-stack"] article.pr-sheet');
 }
@@ -78,6 +102,26 @@ test.describe("preview of every kind", () => {
   }
 });
 
+test.describe("every sample", () => {
+  // All synthetic samples (seven issuer packs, buyers in 15+ countries), in their own language and paper.
+  for (const kind of PRINT_KINDS) {
+    test(`${kind}: every sample fits its pages`, async ({ page }) => {
+      const errors: string[] = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      for (const sample of samplesOf(kind)) {
+        await page.goto(`/print/${kind}/${sample.id}`);
+        await ready(page);
+        await expect(page.getByTestId("print-stack")).toHaveAttribute("data-lang", sample.data.lang);
+        // Every sheet carries its number, and the toolbar's page count matches the sheets.
+        const n = await sheets(page).count();
+        await expect(page.getByTestId("page-number")).toHaveCount(n);
+        await fits(page);
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+});
+
 test.describe("documents in the buyer's language", () => {
   const titles: Record<string, string> = {
     en: "Commercial invoice",
@@ -97,6 +141,8 @@ test.describe("documents in the buyer's language", () => {
       await expect(sheet).toHaveAttribute("lang", lang);
       await expect(sheet).toHaveAttribute("dir", lang === "ar" ? "rtl" : "ltr");
       await expect(page.getByTestId("amount-in-words").first()).not.toBeEmpty();
+      // A right-to-left document must not widen the (left-to-right) page.
+      await fits(page);
     });
   }
 
@@ -174,6 +220,9 @@ test.describe("states", () => {
   test("hidden for the role", async ({ page }) => {
     await page.goto("/print/commercial-invoice/demo-forbidden");
     await expect(page.getByRole("heading", { name: "Hidden for your role" })).toBeVisible();
+    // Nothing to switch, zoom or print: the toolbar keeps only the way back.
+    await expect(page.getByTestId("preview-controls")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Print or save PDF" })).toHaveCount(0);
   });
 
   test("document not found", async ({ page }) => {
@@ -215,6 +264,34 @@ test.describe("gallery", () => {
     await page.goto("/print/gallery");
     await expect(page.locator('[data-kind="quotation"] .pr-thumb article.pr-sheet')).toBeVisible({ timeout: 20_000 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
+  });
+});
+
+test.describe("accessibility", () => {
+  test("preview chrome, gallery and states pass axe", async ({ page }) => {
+    await page.goto("/print/commercial-invoice/ci-in-sa-0047");
+    await ready(page);
+    expect(await axeBlocking(page)).toEqual([]);
+    await page.goto("/print/gallery");
+    await expect(page.locator('[data-kind="quotation"] .pr-thumb article.pr-sheet')).toBeVisible({ timeout: 20_000 });
+    expect(await axeBlocking(page)).toEqual([]);
+    await page.goto("/print/commercial-invoice/does-not-exist");
+    await expect(page.getByRole("heading", { name: "This document doesn't exist" })).toBeVisible();
+    expect(await axeBlocking(page)).toEqual([]);
+  });
+
+  test("the sample and language pickers work from the keyboard", async ({ page, isMobile }) => {
+    test.skip(isMobile, "keyboard path");
+    await page.goto("/print/proforma-invoice/pi-in-pe-0093");
+    await ready(page);
+    await page.getByRole("combobox", { name: "Sample" }).focus();
+    await page.keyboard.press("Enter");
+    await page.getByRole("option").nth(1).click();
+    await expect(page).toHaveURL(/\/print\/proforma-invoice\/(?!pi-in-pe-0093)/);
+    await ready(page);
+    await page.getByRole("tab", { name: "Letter" }).focus();
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/paper=Letter/);
   });
 });
 

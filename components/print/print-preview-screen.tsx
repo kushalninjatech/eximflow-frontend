@@ -158,9 +158,9 @@ function Preview({ kind, id, langParam, paperParam }: { kind: PrintKind; id: str
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <span className="mono shrink-0 rounded-md border border-line bg-panel px-1.5 py-0.5 text-[11.5px] text-ink-3">{meta.screen}</span>
             <h1 className="m-0 truncate text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</h1>
-            {data && <span className="mono truncate text-[12.5px] text-ink-4 max-sm:hidden">{data.number}</span>}
+            {data && <span className="mono truncate text-[12.5px] text-ink-3 max-sm:hidden">{data.number}</span>}
             {pages !== null && data && (
-              <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] text-ink-4 max-md:hidden" data-testid="page-count">
+              <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] text-ink-3 max-md:hidden" data-testid="page-count">
                 <IconPages size={14} />
                 {t("ui.preview.pages", { count: pages })}
               </span>
