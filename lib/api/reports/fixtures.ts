@@ -123,7 +123,7 @@ export function fxRate(from: string, to: string): string | null {
   const b = INR_PER[to] ? toDec(INR_PER[to]) : null;
   if (!a || !b) return null;
   const r = divDec(a, b, 6);
-  return r ? decToString(r) : null;
+  return r ? decToString(r).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "") : null;
 }
 
 /** Ports by country (UN/LOCODE) and their names. */
@@ -342,7 +342,7 @@ export function buildDataset(now: number = Date.now()): FxDataset {
     const lots: string[] = age > 120 ? (i % 2 ? ["1"] : ["0.6", "0.4"]) : age > 40 ? ["0.5"] : age > 20 ? ["0.5"] : [];
     lots.forEach((share, lot) => {
       const n = shipments.length + 1;
-      const etdOffset = age > 40 ? -age + 30 + lot * 25 : 6 + (i % 5) * 3; // past for old orders, upcoming for new
+      const etdOffset = age > 40 ? -age + 30 + lot * 25 : 2 + (i % 3) * 6; // past for old orders, upcoming for new
       const transit = 18 + (i % 4) * 6;
       const etaOffset = etdOffset + transit;
       const qty = lines.map((ln) => scaleQty(ln.qty, share, ln.product.unit));

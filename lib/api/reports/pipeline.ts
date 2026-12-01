@@ -86,7 +86,9 @@ export function runPipeline(def: ReportDefinition, input: readonly EngineRow[], 
   const sort = canSort(query.sort) ? query.sort! : canSort(def.default_sort) ? def.default_sort : "";
   rows = sortRows(rows, sort || null);
 
-  const groupBy = query.group_by && def.group_by.some((g) => g.key === query.group_by) ? query.group_by : null;
+  // Omitted = the report's default grouping; null = no grouping.
+  const requested = query.group_by === undefined ? def.default_group_by : query.group_by;
+  const groupBy = requested && def.group_by.some((g) => g.key === requested) ? requested : null;
   let groups: ReportResult["groups"] = [];
   if (groupBy) {
     rows = rows.map((r) => ({ ...r, group_key: r.dims[groupBy] === null || r.dims[groupBy] === undefined ? "" : String(r.dims[groupBy]) }));
