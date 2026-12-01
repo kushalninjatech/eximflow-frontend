@@ -379,3 +379,20 @@ of the component; responsive matrix (phone cards / sheets full screen / sticky b
 | PTY-12 | Learned facts | `learned-facts.tsx` |
 
 Shared: `shared.tsx` (labels, `Section`, `FormDrawer` used by every PTY dialog), `tabs.ts` (server-safe tab list).
+
+## 5. Completion audit (2 Dec 2026)
+
+Every id above was clicked through in mock mode at 390, 768, 1024, 1440, 1920 and 2560, light and dark, as owner,
+operations, finance and viewer. Changes from the audit:
+
+- Files (PTY-03i) and History (PTY-03k) show party-shaped demo data: KYC form, registration certificate for the
+  party's first id, licences for service providers; history of real party fields (payment terms, Incoterm, contact
+  phone, website proposed by AI, bank verification with the masked tail only). Seeded through
+  `seedFilesMockFor` / `seedAuditMockFor` (`lib/api/parties/mock/subject-seeds.ts`).
+- Orders and shipments / Money (PTY-03g/h): an operation without demo data is not called; the section links to
+  its list straight away with the summary count (no skeleton, no retries).
+- Merge (PTY-09) offers the likely duplicates of this record (same registration, name or email domain) above the
+  search.
+- List columns fit 1440 and widen from 1700 px; Import goes to the IMX-02 route (`/settings/data/import?kind=parties`).
+- New quotation / New purchase order show only with `trade:write`.
+- e2e adds merge, screening, credit limit and the linked tabs (`PTY-09/10/11 and linked tabs`).
