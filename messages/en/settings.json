@@ -808,5 +808,66 @@
       "title": "No payment terms yet",
       "body": "Start from a common term like 30% advance or LC at sight."
     }
+  },
+  "fx": {
+    "intro": "Rates used to show amounts in your base currency and to settle payments. Money screens use the latest rate within 7 days of a date.",
+    "readOnly": "Finance and the owner record exchange rates.",
+    "add": "Add rate",
+    "import": "Paste rates",
+    "latest": "Latest rate per pair",
+    "asOf": "as of {date}",
+    "col": {
+      "date": "Date",
+      "pair": "Pair",
+      "rate": "Rate",
+      "inverse": "Inverse",
+      "source": "Source"
+    },
+    "sources": {
+      "manual": "Entered by hand",
+      "bank": "Bank rate",
+      "reference": "Reference rate"
+    },
+    "filterBase": "From",
+    "filterQuote": "To",
+    "any": "Any",
+    "clear": "Clear",
+    "empty": "No exchange rates yet. Add the rates your bank gives you.",
+    "noneForPair": "No rates for this pair.",
+    "correct": "Correct rate",
+    "correctTitle": "Correct {pair} rate",
+    "drawerBody": "One rate per pair, date and source. Recording the same pair, date and source again replaces it.",
+    "fields": {
+      "base": "From",
+      "quote": "To",
+      "rate": "1 {base} = ? {quote}",
+      "date": "Rate date",
+      "source": "Source"
+    },
+    "rateHint": "Up to 8 decimals, exactly as quoted.",
+    "inverseHint": "1 {quote} = {rate} {base}",
+    "errors": {
+      "same": "Choose two different currencies.",
+      "quote": "Choose the currency you convert to.",
+      "rate": "Enter a rate above zero, like 84.62.",
+      "date": "Choose the date the rate is for."
+    },
+    "jumpTitle": "Check this number",
+    "jumpConfirm": "Saving a rate this different can misstate converted amounts. Save it only if it's right.",
+    "save": "Save rate",
+    "saveCorrection": "Save correction",
+    "saveAnyway": "Save anyway",
+    "inUse": "A payment was matched with this rate, so it can't change. Record a new rate instead.",
+    "archiveTitle": "Archive the {pair} rate of {date}?",
+    "archiveConfirm": "Archive rate",
+    "archiveBody": "Conversions stop using it. Payments already matched keep their rate.",
+    "archived": "Rate archived",
+    "importTitle": "Paste rates",
+    "importBody": "One rate per line: date, from, to, rate. Copy columns from a spreadsheet or your bank's email.",
+    "pasteLabel": "Rates",
+    "parsed": "{count, plural, =0 {No rates read yet} one {# rate ready} other {# rates ready}}",
+    "lineError": "Line {line}: {message}",
+    "importN": "{count, plural, =0 {Save rates} one {Save # rate} other {Save # rates}}",
+    "imported": "{count, plural, one {# rate saved} other {# rates saved}}"
   }
 }
