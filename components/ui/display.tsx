@@ -248,6 +248,7 @@ export function Countdown({ to, placeTimeZone, placeLabel, variant = "relative",
   return (
     <Tooltip content={<span className="whitespace-pre-line">{tip}</span>}>
       <time
+        suppressHydrationWarning
         dateTime={to}
         tabIndex={0}
         aria-label={`${text}. ${tip}`}
@@ -386,7 +387,7 @@ export function Timeline({ events, className, ascending }: { events: TimelineEve
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
               <div className="text-[13.5px] font-medium text-ink">{e.title}</div>
               <Tooltip content={absoluteTime(e.at, timeZone, locale, true)}>
-                <time dateTime={e.at} tabIndex={0} className="shrink-0 rounded-sm text-[12px] tabular-nums text-ink-4">
+                <time suppressHydrationWarning dateTime={e.at} tabIndex={0} className="shrink-0 rounded-sm text-[12px] tabular-nums text-ink-4">
                   {relativeTime(e.at, now, locale)}
                 </time>
               </Tooltip>
