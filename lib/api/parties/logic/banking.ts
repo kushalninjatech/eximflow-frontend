@@ -12,7 +12,7 @@
  *    verification can carry out.
  */
 import { mod97 } from "./checksums";
-import type { BankVerificationMethod, PartyBankAccount, PartyBankAccountCreate, PartyBankAccountUpdate } from "../types";
+import type { BankVerificationMethod, PartyBankAccount, PartyBankAccountUpdate } from "../types";
 
 export const COOLING_HOURS = 72;
 const HOUR_MS = 3_600_000;
@@ -158,7 +158,15 @@ export interface BankIssue {
   params?: Record<string, string | number>;
 }
 
-type BankValues = Partial<Pick<PartyBankAccountCreate, "iban" | "swift_bic" | "intermediary_swift" | "account_number" | "routing_code" | "routing_type" | "country">>;
+type BankValues = {
+  iban?: string | null;
+  swift_bic?: string | null;
+  intermediary_swift?: string | null;
+  account_number?: string | null;
+  routing_code?: string | null;
+  routing_type?: string | null;
+  country?: string | null;
+};
 
 /**
  * Validate and normalise the identifying fields present (backend `normalise_bank_values`). The account's own
