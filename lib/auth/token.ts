@@ -40,8 +40,12 @@ export function onUnauthenticated(fn: (problem: Problem) => void): () => void {
   return () => unauthenticated.delete(fn);
 }
 
+/** Window event fired with every session expiry, for code that can't import this module. */
+export const SESSION_EXPIRED_EVENT = "ef:session-expired";
+
 export function emitUnauthenticated(problem: Problem): void {
   for (const fn of unauthenticated) fn(problem);
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT, { detail: problem }));
 }
 
 /**

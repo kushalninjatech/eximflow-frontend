@@ -28,7 +28,7 @@ export function ListView({ groups, groupBy, onNew }: { groups: Group<ShipmentSum
         const panelId = `grp-${groupBy}-${g.key.replace(/\W+/g, "-")}`;
         return (
           <div key={g.key} className="flex flex-col">
-            <div className="flex h-[38px] items-center rounded-control bg-[#f6f6f3] hover:bg-line-soft">
+            <div className="flex h-[38px] items-center rounded-control bg-canvas hover:bg-line-soft">
               <button
                 type="button"
                 aria-expanded={open}
@@ -56,7 +56,7 @@ export function ListView({ groups, groupBy, onNew }: { groups: Group<ShipmentSum
                     <Link
                       key={r.id}
                       href={`/shipments/${r.id}`}
-                      className="flex min-h-11 w-full items-center gap-3 border-b border-[#f2f2ef] py-2 pl-5 pr-3.5 text-[13.5px] text-ink transition-colors hover:bg-subtle hover:text-ink"
+                      className="flex min-h-11 w-full items-center gap-3 border-b border-line-soft py-2 pl-5 pr-3.5 text-[13.5px] text-ink transition-colors hover:bg-subtle hover:text-ink"
                     >
                       <PriorityMark risk={r.risk} />
                       <span className="mono w-[76px] shrink-0 whitespace-nowrap text-[12.5px] text-ink-4 max-md:hidden">{r.ref}</span>
