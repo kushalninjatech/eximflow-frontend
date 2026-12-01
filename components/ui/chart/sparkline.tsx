@@ -52,7 +52,7 @@ export function Sparkline({ data, width = 96, height = 28, label, format = (v) =
         <circle cx={x(at)} cy={y(data[at])} r="3" fill="var(--color-action)" stroke="var(--color-panel)" strokeWidth="2" />
       </svg>
       {hover !== null && (
-        <span className="pointer-events-none absolute -top-6 z-10 -translate-x-1/2 whitespace-nowrap rounded bg-navy-ink px-1.5 py-0.5 text-[11px] tabular-nums text-white" style={{ left: x(hover) }}>
+        <span className="pointer-events-none absolute -top-6 z-10 -translate-x-1/2 whitespace-nowrap rounded bg-ink px-1.5 py-0.5 text-[11px] tabular-nums text-on-ink" style={{ left: x(hover) }}>
           {format(data[hover])}
         </span>
       )}

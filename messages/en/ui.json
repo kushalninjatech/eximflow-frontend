@@ -157,5 +157,8 @@
     "CEN": "{count, plural, one {hundred} other {hundreds}}",
     "MIL": "{count, plural, one {thousand} other {thousands}}",
     "SET": "{count, plural, one {set} other {sets}}"
+  },
+  "kbd": {
+    "then": ", then "
   }
 }
