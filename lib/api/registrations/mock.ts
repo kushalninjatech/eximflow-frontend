@@ -1,5 +1,6 @@
 import { defineMockOp } from "@/lib/api/core/ops";
 import { act, audit, checkIfMatch, checkIncludeArchived, diffOf, invalidField, mockHome, mockTable, mockUuid, nowIso, pageOf, problem, requirePermission, respond, todayIso } from "@/lib/api/setup/mock-kit";
+import { mockRegistrationTypes } from "@/lib/api/me/packs-fixtures";
 import type { RegistrationsApi } from "./api";
 import { REGISTRATION_TYPES, registrationFixtures } from "./fixtures";
 import { checkRegistrationNumber, packFor, registrationStatus, type Registration, type RegistrationType } from "./logic";
@@ -8,8 +9,10 @@ type Row = Omit<Registration, "status" | "days_to_expiry">;
 export const registrationsTable = mockTable<Row>(registrationFixtures, "Registration");
 const SUBJECT = "company_registration";
 
+/** Our detailed pack types; for packs we don't detail, F0 core's pack fixtures (same as the shell shows). */
 function typesOf(country: string): RegistrationType[] {
-  return REGISTRATION_TYPES[packFor(country)] ?? REGISTRATION_TYPES._global;
+  const pack = packFor(country);
+  return pack !== "_global" ? REGISTRATION_TYPES[pack] : mockRegistrationTypes(country.toUpperCase());
 }
 
 function typeOf(country: string, code: string): RegistrationType {
