@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 import type { Money } from "@/lib/api/core/types";
 import { cn } from "@/lib/cn";
 import { getLocaleContext } from "@/lib/locale-context";
+import { useNow } from "@/lib/use-now";
 import { formatDecimal, minorUnits } from "../decimal";
 import { LockGlyph } from "../_standin/display";
 import { usePatternsT, type PatternsT } from "../i18n";
@@ -66,14 +67,16 @@ export function formatAbsolute(iso: string, withTime = true): string {
 }
 
 /** A date or instant: "in 6 h" / "3 d ago" (relative) or "12 Dec 2026", with the absolute on hover. */
-export function DateText({ value, mode = "absolute", now = Date.now(), className }: { value: string | null | undefined; mode?: "relative" | "absolute"; now?: number; className?: string }) {
+export function DateText({ value, mode = "absolute", now, className }: { value: string | null | undefined; mode?: "relative" | "absolute"; now?: number; className?: string }) {
   const t = usePatternsT();
+  const live = useNow(60_000);
+  const current = now ?? live;
   if (!value) return <NotStated />;
   const abs = formatAbsolute(value);
   const at = /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(`${value}T00:00:00Z`) : Date.parse(value);
   return (
     <time dateTime={value} title={abs} className={cn("whitespace-nowrap tabular-nums", className)}>
-      {mode === "relative" ? relative(t, at, now) : formatAbsolute(value, false)}
+      {mode === "relative" ? relative(t, at, current) : formatAbsolute(value, false)}
     </time>
   );
 }

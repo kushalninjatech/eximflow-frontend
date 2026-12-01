@@ -38,7 +38,7 @@ export { ArchiveDialog, ArchivedBanner, DependentsList, type ArchiveDialogProps 
 // forms and create flows (W-03), PackForm
 export { RecordForm, FormField, useForm, validateField, type FieldSpec, type FieldType, type FormState, type FormValues, type CustomFieldProps } from "./form/form";
 export { CreateDrawer, CreatePage, useCreateFlow, useDraft, DraftBanner, SaveState, clearDraft, type CreateDrawerProps, type CreateFlowOptions, type CreateResult } from "./form/create";
-// PENDING: export { PackForm, packFields, usePackSchema, type PackFieldSchema, type PackSection } from "./form/pack-form";
+export { PackForm, packFields, usePackSchema, KNOWN_FORMATS, type PackFieldSchema, type PackSection, type PackFormProps } from "./form/pack-form";
 
 // sub-resources (W-06, W-07, W-08, tasks)
 export { HistoryDrawer, HistoryList } from "./panels/history";
@@ -49,15 +49,16 @@ export { TasksPanel } from "./panels/tasks";
 // bulk edit (W-14), export, import
 export { BulkEditDialog, type BulkEditDialogProps, type BulkField } from "./bulk/bulk-edit-dialog";
 export { ExportDialog, useExportWithToasts, downloadExport, type ExportColumn, type ExportDialogProps } from "./export/export-dialog";
-// PENDING: export { ImportWizard, type ImportWizardProps } from "./import/import-wizard";
+export { ImportWizard, type ImportWizardProps } from "./import/import-wizard";
 
 // grid editor (§5.6)
 export { GridEditor, type GridEditorProps, type TotalItem } from "./grid/grid-editor";
 export { parseTSV, toTSV, guessMapping, applyPaste, lineAmount, allErrors, isBlankRow, type GridColumn, type GridColumnType, type GridPicker, type GridRow, type PickerOption } from "./grid/model";
 
 // document surfaces (§5.7)
-// PENDING: export { GeneratedDocumentSurface, type GeneratedDocumentSurfaceProps } from "./documents/generated";
-// PENDING: export { ReceivedDocumentReview, type ReceivedDocumentReviewProps } from "./documents/received";
+export { GeneratedDocumentSurface, type GeneratedDocumentSurfaceProps } from "./documents/generated";
+export { ReceivedDocumentReview, type ReceivedDocumentReviewProps } from "./documents/received";
+export { useDocumentPreview, useDocumentVersions, useDocumentDiff, useDocumentFields, useFinalizeDocument, useReviseDocument, useConfirmField, useCorrectField, useDocumentFileUrl, mockPreview } from "./documents/data";
 
 // system states (W-11, W-12, §5.10)
 export { ListEmpty, ErrorPanel, NoAccess, RateLimitPage, MaintenancePage, Banner, ActionButton, permissionText, ListPageSkeleton, RecordPageSkeleton, GridSkeleton, FormSkeleton, type ActionLink } from "./states/states";

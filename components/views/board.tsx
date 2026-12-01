@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { errorMessage } from "@/lib/api/core";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/ui/toast";
+import { usePatternsT } from "@/components/patterns/i18n";
 
 export interface BoardColumn<T> {
   key: string;
@@ -53,7 +54,7 @@ interface Drag<T> {
 }
 
 const CARD =
-  "relative flex select-none flex-col gap-[9px] rounded-[10px] border border-hairline bg-white px-[13px] py-3 text-left text-ink shadow-[0_1px_2px_rgb(24_24_27/0.04)] transition-[border-color,box-shadow,transform,opacity] duration-200 [-webkit-touch-callout:none] hover:border-ink-6 hover:text-ink hover:shadow-[0_8px_20px_-10px_rgb(24_24_27/0.18)]";
+  "relative flex select-none flex-col gap-[9px] rounded-[10px] border border-hairline bg-panel px-[13px] py-3 text-left text-ink shadow-[0_1px_2px_rgb(24_24_27/0.04)] transition-[border-color,box-shadow,transform,opacity] duration-200 [-webkit-touch-callout:none] hover:border-ink-6 hover:text-ink hover:shadow-[0_8px_20px_-10px_rgb(24_24_27/0.18)]";
 
 const START_PX = 5;
 const LONG_PRESS_MS = 220;
@@ -72,7 +73,8 @@ function verticalScroller(el: HTMLElement | null): HTMLElement {
  * Kanban board shared by every list page. Cards can be dragged between columns with a mouse,
  * a long press on touch, or the keyboard (Space to pick up, ←/→ to choose a column, Space to drop, Esc to cancel).
  */
-export function Board<T>({ label, columns, getId, getLabel, renderCard, href, onOpen, move, lockedReason, selectedId, onAdd, addLabel, emptyText = "Nothing here", className }: BoardProps<T>) {
+export function Board<T>({ label, columns, getId, getLabel, renderCard, href, onOpen, move, lockedReason, selectedId, onAdd, addLabel, emptyText, className }: BoardProps<T>) {
+  const t = usePatternsT();
   const toast = useToast();
   const helpId = useId();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -131,7 +133,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
       setGhost(null);
       const to = d.over;
       if (!to || to === d.from || !move) {
-        setAnnounce(`${getLabel(d.item)} stays in ${colLabel(d.from)}.`);
+        setAnnounce(t("viewsUi.board.stays", { item: getLabel(d.item), column: colLabel(d.from) }));
         return;
       }
       const reason = refusal(d, to);
@@ -141,7 +143,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
         return;
       }
       setPlaced((p) => ({ ...p, [d.id]: { to } }));
-      setAnnounce(`${getLabel(d.item)} moved to ${colLabel(to)}.`);
+      setAnnounce(t("viewsUi.board.moved", { item: getLabel(d.item), column: colLabel(to) }));
       try {
         await move.onMove(d.item, d.from, to);
         setPlaced((p) => (p[d.id] ? { ...p, [d.id]: { to, settledOn: columnsRef.current } } : p));
@@ -152,11 +154,11 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
           return next;
         });
         const msg = errorMessage(err);
-        setAnnounce(`Couldn't move ${getLabel(d.item)}: ${msg}`);
+        setAnnounce(t("viewsUi.board.moveFailed", { item: getLabel(d.item), error: msg }));
         toast(msg, { tone: "block" });
       }
     },
-    [move, refusal, getLabel, colLabel, toast],
+    [move, refusal, getLabel, colLabel, toast, t],
   );
 
   // ---------- pointer (mouse, pen, touch long-press) ----------
@@ -229,7 +231,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
       pointer.current = { x, y };
       setGhost({ width: r.width, dx: x - r.left, dy: y - r.top, x, y });
       setDrag({ id: getId(item), item, from, over: from, mode: "pointer" });
-      setAnnounce(`Picked up ${getLabel(item)}.`);
+      setAnnounce(t("viewsUi.board.pickedUp", { item: getLabel(item) }));
       if (touch) navigator.vibrate?.(10);
     };
     const onMove = (ev: PointerEvent) => {
@@ -259,7 +261,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
       if (e.key === " ") {
         e.preventDefault();
         setDrag({ id: getId(item), item, from, over: from, mode: "keyboard" });
-        setAnnounce(`Picked up ${getLabel(item)} in ${colLabel(from)}. Left and right arrows choose a column, Space drops, Escape cancels.`);
+        setAnnounce(t("viewsUi.board.pickedUpKeys", { item: getLabel(item), column: colLabel(from) }));
       }
       return;
     }
@@ -270,7 +272,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
       const over = keys[Math.min(keys.length - 1, Math.max(0, i + (e.key === "ArrowRight" ? 1 : -1)))];
       setDrag({ ...d, over });
       const reason = refusal(d, over);
-      setAnnounce(reason ? `${colLabel(over)}: ${reason}` : `Over ${colLabel(over)}.`);
+      setAnnounce(reason ? t("viewsUi.board.overRefused", { column: colLabel(over), reason }) : t("viewsUi.board.over", { column: colLabel(over) }));
       document.querySelector(`[data-board-col="${CSS.escape(over)}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
     } else if (e.key === " " || e.key === "Enter") {
       e.preventDefault();
@@ -278,7 +280,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
     } else if (e.key === "Escape") {
       e.preventDefault();
       setDrag(null);
-      setAnnounce(`${getLabel(item)} stays in ${colLabel(from)}.`);
+      setAnnounce(t("viewsUi.board.stays", { item: getLabel(item), column: colLabel(from) }));
     }
   };
 
@@ -289,7 +291,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
     <section aria-label={label} className={cn("flex flex-col gap-2", className)}>
       {!move && lockedReason && <p className="m-0 text-[12.5px] text-ink-4">{lockedReason}</p>}
       <p id={helpId} className="sr-only">
-        {move ? "Press Space to pick this card up and move it to another column." : ""}
+        {move ? t("viewsUi.board.help") : ""}
       </p>
       <div ref={scrollRef} className="-mx-4 overflow-x-auto px-4 pb-2.5 md:mx-0 md:px-0">
         <div className="flex items-start gap-3 max-md:w-max">
@@ -316,22 +318,22 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
                       <button
                         type="button"
                         onClick={() => onAdd(c.key)}
-                        aria-label={addLabel ? addLabel(c) : `Add to ${c.label}`}
-                        className="flex size-7 items-center justify-center rounded-md text-[16px] leading-none text-ink-4 hover:bg-white hover:text-ink max-md:size-11"
+                        aria-label={addLabel ? addLabel(c) : t("viewsUi.board.addTo", { column: c.label })}
+                        className="flex size-7 items-center justify-center rounded-md text-[16px] leading-none text-ink-4 hover:bg-panel hover:text-ink max-md:size-11"
                       >
                         +
                       </button>
                     )}
                   </span>
                 </div>
-                {isTarget && targetReason && <p className="m-0 rounded-md bg-white/70 px-2 py-1.5 text-[12px] text-block-ink">{targetReason}</p>}
+                {isTarget && targetReason && <p className="m-0 rounded-md bg-panel/70 px-2 py-1.5 text-[12px] text-block-ink">{targetReason}</p>}
                 {c.items.map((it) => {
                   const id = getId(it);
                   const dragging = drag?.id === id;
                   const common = {
                     "aria-current": selectedId === id ? ("true" as const) : undefined,
                     "aria-describedby": move ? helpId : undefined,
-                    "aria-roledescription": move ? "Draggable card" : undefined,
+                    "aria-roledescription": move ? t("viewsUi.board.draggable") : undefined,
                     onPointerDown: (e: ReactPointerEvent<HTMLElement>) => onPointerDown(e, it, c.key),
                     onKeyDown: (e: KeyboardEvent<HTMLElement>) => onKeyDown(e, it, c.key),
                     onClickCapture: (e: ReactMouseEvent) => {
@@ -348,7 +350,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
                       move && "cursor-grab active:cursor-grabbing",
                       dragging && drag?.mode === "pointer" && "border-dashed opacity-40 shadow-none",
                       dragging && drag?.mode === "keyboard" && "outline outline-2 outline-action",
-                      selectedId === id && !dragging && "border-action shadow-[0_0_0_1px_#1673c8]",
+                      selectedId === id && !dragging && "border-action shadow-[0_0_0_1px_var(--color-action)]",
                     ),
                   };
                   const body = renderCard(it);
@@ -372,7 +374,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
                 })}
                 {c.items.length === 0 && (
                   <div className={cn("rounded-[10px] border border-dashed py-4 text-center text-[12px] text-ink-4", isTarget && !targetReason ? "border-action text-action" : "border-control")}>
-                    {isTarget && !targetReason ? "Drop here" : emptyText}
+                    {isTarget && !targetReason ? t("viewsUi.board.dropHere") : (emptyText ?? t("viewsUi.board.empty"))}
                   </div>
                 )}
               </div>

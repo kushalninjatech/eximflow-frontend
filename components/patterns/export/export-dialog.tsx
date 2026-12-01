@@ -68,7 +68,7 @@ export function ExportDialog({ open, onClose, resource, noun, columns, query = {
 
   return (
     <Dialog open={open} onClose={onClose} title={t("export.title", { noun })}>
-      <form
+      <form noValidate
         className="flex flex-col gap-5 p-5"
         onSubmit={(e) => {
           e.preventDefault();

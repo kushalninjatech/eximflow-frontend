@@ -148,12 +148,12 @@ export function CommandPalette() {
   const headers = rows.map((r, i) => (i === 0 || rows[i - 1].section !== r.section ? r.section : null));
   return (
     <div className="fixed inset-0 z-[100] flex items-start justify-center px-3 pt-[min(12vh,120px)] max-md:p-0" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div aria-hidden="true" className="fixed inset-0 bg-scrim backdrop-blur-[2px] motion-safe:animate-[fade-in_160ms_ease-out]" onMouseDown={close} />
+      <div aria-hidden="true" className="fixed inset-0 bg-scrim backdrop-blur-[2px] motion-safe:animate-fade" onMouseDown={close} />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={t("palette.title")}
-        className="relative flex max-h-[min(640px,76vh)] w-full max-w-[640px] flex-col overflow-hidden rounded-panel border border-line bg-panel shadow-[0_24px_64px_-16px_rgb(15_21_32/0.38)] motion-safe:animate-[pop_180ms_var(--ease-out-expo)] max-md:h-dvh max-md:max-h-none max-md:max-w-none max-md:rounded-none max-md:border-0"
+        className="relative flex max-h-[min(640px,76vh)] w-full max-w-[640px] flex-col overflow-hidden rounded-panel border border-line bg-panel shadow-[0_24px_64px_-16px_rgb(15_21_32/0.38)] md:motion-safe:animate-pop max-md:h-dvh max-md:max-h-none max-md:max-w-none max-md:rounded-none max-md:border-0"
         onKeyDown={(e) => {
           if (e.key === "Escape") {
             e.preventDefault();
@@ -166,7 +166,7 @@ export function CommandPalette() {
             setActive((i) => Math.max(i - 1, 0));
           } else if (e.key === "Enter") {
             e.preventDefault();
-            if ((e.metaKey || e.ctrlKey) && aiEnabled && q) rows.find((r) => r.key === "ask")?.run();
+            if ((e.metaKey || e.ctrlKey) && aiEnabled && query.trim()) nav(`/purser?q=${encodeURIComponent(query.trim())}`)();
             else rows[safeActive]?.run();
           }
         }}
