@@ -35,6 +35,7 @@ import {
 import { useActivity, useOperationsSummary, useTasks, useToggleTaskDone, useWorkspacePeople } from "@/lib/api/operations/hooks";
 import { TaskRow } from "@/components/tasks/task-row";
 import { ActivityRow } from "./activity-row";
+import { useHomeAttention } from "./attention";
 import { Tile, TileSkeleton, When, tracksToLanes } from "./shared";
 
 export function HomeScreen() {
@@ -42,6 +43,7 @@ export function HomeScreen() {
   const qc = useQueryClient();
   const router = useRouter();
   const summary = useOperationsSummary();
+  useHomeAttention();
   const ai = useAiEnabled();
   const me = useMe();
   const s = summary.data;
@@ -201,7 +203,7 @@ function CutoffTile({ s }: { s: OperationsSummary }) {
             <ul className="m-0 mt-3 flex list-none flex-col gap-1.5 border-t border-line-soft p-0 pt-3">
               {rest.map((c) => (
                 <li key={`${c.kind}-${c.ref}-${c.at}`} className="flex items-center justify-between gap-3 text-[12.5px]">
-                  <Link href={`/shipments/${encodeURIComponent(c.shipment_id)}`} className="inline-flex min-h-6 min-w-0 items-center truncate text-ink-2 hover:text-action max-md:min-h-10">
+                  <Link href={`/shipments/${encodeURIComponent(c.shipment_id)}`} className="inline-flex min-h-6 min-w-0 items-center gap-1.5 truncate text-ink-2 hover:text-action max-md:min-h-10">
                     {c.label} <span className="mono text-ink-4">{c.ref}</span>
                   </Link>
                   <Tooltip content={formatDateTime(c.at, { zone: true })}>

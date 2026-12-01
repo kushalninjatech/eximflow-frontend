@@ -191,5 +191,10 @@
       "certificate_expiry": "Certificate expiry",
       "task_due": "Tasks"
     }
+  },
+  "attention": {
+    "held": "A suspicious message was held for you to check",
+    "reminder": "Reminder: {title}",
+    "promiseLate": "A promise in a conversation is late; a follow-up is drafted"
   }
 }

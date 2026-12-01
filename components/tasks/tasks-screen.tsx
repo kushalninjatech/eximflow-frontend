@@ -37,6 +37,7 @@ import { personName, useArchiveTask, useBulkUpdateTasks, useMeId, useRestoreTask
 import { CreateTaskDrawer, TaskDrawer, type TaskDrawerFocus } from "./task-drawer";
 import { TaskRow, dueTone } from "./task-row";
 import { ApplyPlaybookDialog } from "./apply-playbook-dialog";
+import { useHomeAttention } from "@/components/operations/attention";
 
 const SCOPES: TaskScope[] = ["mine", "team", "unassigned", "overdue", "done"];
 const PRIORITIES: TaskPriority[] = ["urgent", "high", "normal", "low"];
@@ -54,6 +55,7 @@ export function TasksScreen() {
   const meId = useMeId();
   const tz = (getLocaleContext().workspaceTimeZone ?? getLocaleContext().timeZone);
   const people = useWorkspacePeople();
+  useHomeAttention();
   const canWrite = usePermission("trade:write");
   const canArchived = usePermission("records:archived");
 

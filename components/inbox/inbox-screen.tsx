@@ -23,6 +23,7 @@ import { ThreadRow, ThreadRowSkeleton } from "./thread-row";
 import { ThreadPane } from "./thread-pane";
 import { AssignDialog } from "./assign-dialog";
 import { LinkDialog } from "./link-dialog";
+import { useHomeAttention } from "@/components/operations/attention";
 
 const FILTERS: InboxFilter[] = ["all", "needs_linking", "risk", "mine", "unread", "archived"];
 
@@ -42,6 +43,7 @@ export function InboxScreen() {
   const now = useNow(30_000);
   const canWrite = usePermission("trade:write");
   const people = useWorkspacePeople();
+  useHomeAttention();
   const filter = (FILTERS as string[]).includes(params.get("filter") ?? "") ? (params.get("filter") as InboxFilter) : "all";
   const channel = params.get("channel") === "email" || params.get("channel") === "whatsapp" ? (params.get("channel") as ThreadChannel) : null;
   const threadId = params.get("thread");
