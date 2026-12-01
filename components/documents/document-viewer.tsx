@@ -351,7 +351,7 @@ function Viewer({ doc }: { doc: DocumentDetail }) {
           ]}
         />
       </div>
-      <main className="grid min-h-0 flex-1 gap-3 bg-canvas p-3 max-lg:min-h-[70dvh] lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] ultra:grid-cols-[minmax(0,1fr)_540px]">
+      <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-3 bg-canvas p-3 max-lg:min-h-[70dvh] lg:grid-cols-[minmax(0,1fr)_minmax(380px,460px)] ultra:grid-cols-[minmax(0,1fr)_540px]">
         <div className={cn("flex min-h-0 min-w-0", pane !== "pages" && "max-lg:hidden")}>{pages}</div>
         <div className={cn("flex min-h-0 min-w-0 flex-col", pane !== "details" && "max-lg:hidden")}>{detailPanel}</div>
       </main>

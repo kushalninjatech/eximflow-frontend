@@ -197,7 +197,7 @@ function Review({ doc }: { doc: DocumentDetail }) {
         />
       </div>
 
-      <main className="grid min-h-0 flex-1 gap-3 bg-canvas p-3 max-lg:min-h-[70dvh] lg:grid-cols-[minmax(0,1fr)_minmax(400px,480px)] ultra:grid-cols-[minmax(0,1fr)_560px]">
+      <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-3 bg-canvas p-3 max-lg:min-h-[70dvh] lg:grid-cols-[minmax(0,1fr)_minmax(400px,480px)] ultra:grid-cols-[minmax(0,1fr)_560px]">
         <div className={cn("flex min-h-0 min-w-0", pane !== "pages" && "max-lg:hidden")}>
           <PageViewer
             title={t("viewer.pagesOf", { title })}

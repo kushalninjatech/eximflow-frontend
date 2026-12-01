@@ -104,7 +104,7 @@ function Matrix({ shipmentId, m }: { shipmentId: string; m: ConsistencyMatrix })
         </div>
         <RowState row={row} />
       </header>
-      <dl className="m-0 flex flex-col divide-y divide-line-soft rounded-control border border-line-soft">
+      <dl className={cn("m-0 flex flex-col divide-y divide-line-soft rounded-control border border-line-soft", phone && "hidden")}>
         {m.columns.map((c) => {
           const cell = row.cells[c.source];
           if (!cell || cell.state === "not_applicable") return null;
@@ -162,35 +162,35 @@ function Matrix({ shipmentId, m }: { shipmentId: string; m: ConsistencyMatrix })
         </span>
       </div>
 
-      <main className="grid min-h-0 flex-1 gap-3 bg-canvas p-3 md:p-4 xl:grid-cols-[minmax(0,1fr)_380px] ultra:grid-cols-[minmax(0,1fr)_440px]">
+      <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-3 bg-canvas p-3 md:p-4 xl:grid-cols-[minmax(0,1fr)_380px] ultra:grid-cols-[minmax(0,1fr)_440px]">
         {rows.length === 0 ? (
           <p className="m-0 flex items-center justify-center gap-2 rounded-card border border-ok-line bg-ok-tint p-8 text-[14px] text-ok-ink">
             <IconCheckCircle size={16} />
             {t("consistency.allAgree")}
           </p>
         ) : phone ? (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label={t("consistency.matrix")}>
+          <ul className="m-0 flex min-w-0 list-none flex-col gap-2 p-0" aria-label={t("consistency.matrix")}>
             {rows.map((r) => (
               <li key={r.field_key}>
-                <button type="button" onClick={() => setSelected(r.field_key === selected ? null : r.field_key)} aria-expanded={selected === r.field_key} className="flex w-full flex-col gap-2 rounded-card border border-hairline bg-panel p-3 text-start shadow-raise">
+                <button type="button" onClick={() => setSelected(r.field_key === selected ? null : r.field_key)} aria-expanded={selected === r.field_key} className="flex w-full min-w-0 flex-col gap-2 rounded-card border border-hairline bg-panel p-3 text-start shadow-raise">
                   <span className="flex items-center justify-between gap-2">
                     <span className="text-[14px] font-medium text-ink">{r.label}</span>
                     <RowState row={r} />
                   </span>
                   {r.state !== "match" && (
-                    <span className="flex flex-col gap-1">
+                    <span className="flex min-w-0 flex-col gap-1">
                       {m.columns
                         .filter((c) => r.cells[c.source] && r.cells[c.source].state !== "not_applicable")
                         .map((c) => (
                           <span key={c.source} className={cn("flex justify-between gap-3 rounded px-1.5 py-0.5 text-[12.5px]", cellClass(r, r.cells[c.source].state))}>
                             <span className="shrink-0 text-ink-4">{colLabel(c)}</span>
-                            <span className="mono min-w-0 truncate">{r.cells[c.source].value ?? t("findings.notStated")}</span>
+                            <span className={cn("min-w-0 truncate", looksCoded(r.cells[c.source].value) && "mono")}>{r.cells[c.source].value ?? t("findings.notStated")}</span>
                           </span>
                         ))}
                     </span>
                   )}
                 </button>
-                {selected === r.field_key && <div className="mt-2">{detail}</div>}
+                {selected === r.field_key && <div className="mt-2 min-w-0">{detail}</div>}
               </li>
             ))}
           </ul>

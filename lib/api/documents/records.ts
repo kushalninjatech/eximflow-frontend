@@ -67,7 +67,7 @@ function mockRecords(kind: RecordKind): RecordBrief[] {
 const partyBrief = (p: PartySpec): PartyBrief => ({ id: partyIdOf(p), name: p.name, country: p.country, language: p.language });
 
 /** Banks the demo presents documents to: not parties of their own in the world, but recipients of sets. */
-const MOCK_BANKS: PartyBrief[] = SHIPMENTS.filter((s) => s.lc).map((s) => ({ id: uid(`party:bank:${s.lc!.bank}`), name: s.lc!.bank, country: s.buyer.country, language: "en" }));
+const MOCK_BANKS: PartyBrief[] = [...new Map(SHIPMENTS.filter((s) => s.lc).map((s) => [s.lc!.bank, { id: uid(`party:bank:${s.lc!.bank}`), name: s.lc!.bank, country: s.buyer.country, language: "en" }])).values()];
 
 const FIRST = ["Anna", "Omar", "Beatriz", "Wanjiru", "Linh", "Megan", "Diego", "Haruto", "Priya", "Jonas", "Lucía"];
 const LAST = ["Vogt", "Haddad", "Carvalho", "Mwangi", "Nguyen", "Brooks", "Quispe", "Tanaka", "Shah", "Keller", "Rojas"];

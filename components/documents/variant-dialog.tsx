@@ -111,7 +111,7 @@ export function VariantDialog({ type, variantId, templates, builtins, onClose }:
             void save();
           }}
         >
-          <Combobox label={t("variants.party")} value={party} onChange={(v) => setParty(v)} options={partyOptions} onQueryChange={setQ} serverFiltered disabled={!!existing || readOnly} selectedOption={existing ? { value: existing.party_id, label: existing.party_name } : undefined} placeholder={t("variants.partyPlaceholder")} />
+          <Combobox label={t("variants.party")} value={party} onChange={(v) => setParty(v)} options={partyOptions} onQueryChange={setQ} serverFiltered disabled={!!existing || readOnly} selectedOption={existing && !partyOptions.some((o) => o.value === existing.party_id) ? { value: existing.party_id, label: existing.party_name } : undefined} placeholder={t("variants.partyPlaceholder")} />
           <div className="grid gap-4 md:grid-cols-2">
             <Select label={t("variants.language")} value={locale} onChange={setLocale} options={langOptions} disabled={readOnly} hint={languageAvailable ? t("variants.languageHint") : t("variants.languageMissing", { language: languageName(effectiveLocale) })} />
             <Select label={t("variants.template")} value={templateId} onChange={setTemplateId} options={templateOptions} disabled={readOnly} />

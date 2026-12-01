@@ -481,7 +481,7 @@ function Editor({ doc, data }: { doc: DocumentDetail; data: DocumentData }) {
           ]}
         />
       </div>
-      <main className="grid min-h-0 flex-1 gap-3 bg-canvas p-3 max-xl:min-h-[70dvh] xl:grid-cols-[minmax(420px,0.85fr)_minmax(0,1.15fr)]">
+      <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] gap-3 bg-canvas p-3 max-xl:min-h-[70dvh] xl:grid-cols-[minmax(420px,0.85fr)_minmax(0,1.15fr)]">
         <div className={cn("flex min-h-0 min-w-0 flex-col", pane !== "data" && "max-xl:hidden")}>{dataPane}</div>
         <div className={cn("flex min-h-0 min-w-0 flex-col", pane !== "preview" && "max-xl:hidden")}>{previewPane}</div>
       </main>
