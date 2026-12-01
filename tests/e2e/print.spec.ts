@@ -280,8 +280,8 @@ test.describe("accessibility", () => {
     expect(await axeBlocking(page)).toEqual([]);
   });
 
-  test("the sample and language pickers work from the keyboard", async ({ page, isMobile }) => {
-    test.skip(isMobile, "keyboard path");
+  test("the sample and language pickers work from the keyboard", async ({ page, isMobile, viewport }) => {
+    test.skip(isMobile || (viewport?.width ?? 0) < 1024, "keyboard path; the sample switcher (a demo aid) shows from 1024 px");
     await page.goto("/print/proforma-invoice/pi-in-pe-0093");
     await ready(page);
     await page.getByRole("combobox", { name: "Sample" }).focus();
