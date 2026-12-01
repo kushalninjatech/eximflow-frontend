@@ -26,7 +26,7 @@ export function parseDecimal(input: string | number): Scaled {
 }
 
 function pow10(n: number): bigint {
-  return 10n ** BigInt(n);
+  return BigInt(10) ** BigInt(n);
 }
 
 function rescale(v: Scaled, scale: number): bigint {
@@ -35,12 +35,12 @@ function rescale(v: Scaled, scale: number): bigint {
 }
 
 export function toDecimalString(v: Scaled): string {
-  const neg = v.units < 0n;
+  const neg = v.units < BigInt(0);
   const abs = (neg ? -v.units : v.units).toString().padStart(v.scale + 1, "0");
   const int = v.scale ? abs.slice(0, abs.length - v.scale) : abs;
   const frac = v.scale ? abs.slice(abs.length - v.scale) : "";
   const body = frac ? `${int}.${frac}` : int;
-  return neg && v.units !== 0n ? `-${body}` : body;
+  return neg && v.units !== BigInt(0) ? `-${body}` : body;
 }
 
 export function add(a: string, b: string): string {
@@ -74,7 +74,7 @@ export function mul(a: string, b: string): string {
 export function div(a: string, b: string, digits: number): string {
   const x = parseDecimal(a);
   const y = parseDecimal(b);
-  if (y.units === 0n) throw new Error("Division by zero");
+  if (y.units === BigInt(0)) throw new Error("Division by zero");
   // a/b = (xu / 10^xs) / (yu / 10^ys); scale numerator so the quotient has digits+1 places, then round.
   const extra = digits + 1;
   const num = x.units * pow10(y.scale + extra);
@@ -88,20 +88,20 @@ export function round(a: string, digits: number): string {
   const x = parseDecimal(a);
   if (x.scale <= digits) return toDecimalString({ units: rescale(x, digits), scale: digits });
   const drop = pow10(x.scale - digits);
-  const neg = x.units < 0n;
+  const neg = x.units < BigInt(0);
   const abs = neg ? -x.units : x.units;
   let q = abs / drop;
-  if ((abs % drop) * 2n >= drop) q += 1n;
+  if ((abs % drop) * BigInt(2) >= drop) q += BigInt(1);
   return toDecimalString({ units: neg ? -q : q, scale: digits });
 }
 
 export function compare(a: string, b: string): -1 | 0 | 1 {
   const d = parseDecimal(sub(a, b)).units;
-  return d < 0n ? -1 : d > 0n ? 1 : 0;
+  return d < BigInt(0) ? -1 : d > BigInt(0) ? 1 : 0;
 }
 
 export function isZero(a: string): boolean {
-  return parseDecimal(a).units === 0n;
+  return parseDecimal(a).units === BigInt(0);
 }
 
 /** ISO 4217 minor units. Everything not listed has 2. */
@@ -119,7 +119,7 @@ export function minorUnits(currency: string): number {
 export function splitMoney(amount: string, currency: string): { negative: boolean; major: bigint; minor: bigint; digits: number } {
   const digits = minorUnits(currency);
   const r = parseDecimal(round(amount, digits));
-  const negative = r.units < 0n;
+  const negative = r.units < BigInt(0);
   const abs = negative ? -r.units : r.units;
   const base = pow10(digits);
   return { negative, major: abs / base, minor: abs % base, digits };
@@ -147,7 +147,7 @@ function separators(locale: string): Separators {
  */
 export function formatDecimal(amount: string, digits: number, locale: string, opts: { parens?: boolean } = {}): string {
   const r = parseDecimal(round(amount, digits));
-  const neg = r.units < 0n;
+  const neg = r.units < BigInt(0);
   const abs = neg ? -r.units : r.units;
   const base = pow10(digits);
   const int = new Intl.NumberFormat(locale, { useGrouping: true }).format(abs / base);

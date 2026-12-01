@@ -13,18 +13,18 @@ import {
 
 describe("English", () => {
   it("spells numbers", () => {
-    expect(numberToWordsEn(0n)).toBe("zero");
-    expect(numberToWordsEn(15n)).toBe("fifteen");
-    expect(numberToWordsEn(42n)).toBe("forty-two");
-    expect(numberToWordsEn(100n)).toBe("one hundred");
-    expect(numberToWordsEn(12450n)).toBe("twelve thousand four hundred fifty");
-    expect(numberToWordsEn(1_000_001n)).toBe("one million one");
-    expect(numberToWordsEn(2_500_000_000n)).toBe("two billion five hundred million");
+    expect(numberToWordsEn(BigInt(0))).toBe("zero");
+    expect(numberToWordsEn(BigInt(15))).toBe("fifteen");
+    expect(numberToWordsEn(BigInt(42))).toBe("forty-two");
+    expect(numberToWordsEn(BigInt(100))).toBe("one hundred");
+    expect(numberToWordsEn(BigInt(12450))).toBe("twelve thousand four hundred fifty");
+    expect(numberToWordsEn(BigInt(1_000_001))).toBe("one million one");
+    expect(numberToWordsEn(BigInt(2_500_000_000))).toBe("two billion five hundred million");
   });
 
   it("uses lakh and crore in the Indian system", () => {
-    expect(numberToWordsEn(1_037_420n, "indian")).toBe("ten lakh thirty-seven thousand four hundred twenty");
-    expect(numberToWordsEn(125_000_000n, "indian")).toBe("twelve crore fifty lakh");
+    expect(numberToWordsEn(BigInt(1_037_420), "indian")).toBe("ten lakh thirty-seven thousand four hundred twenty");
+    expect(numberToWordsEn(BigInt(125_000_000), "indian")).toBe("twelve crore fifty lakh");
   });
 
   it("writes amounts in the trade style", () => {
@@ -46,16 +46,16 @@ describe("English", () => {
 
 describe("Spanish", () => {
   it("applies apocope and agreement", () => {
-    expect(numberToWordsEs(1n)).toBe("un");
-    expect(numberToWordsEs(21n)).toBe("veintiún");
-    expect(numberToWordsEs(21_000n)).toBe("veintiún mil");
-    expect(numberToWordsEs(100n)).toBe("cien");
-    expect(numberToWordsEs(101n)).toBe("ciento un");
-    expect(numberToWordsEs(500n)).toBe("quinientos");
-    expect(numberToWordsEs(1_000_000n)).toBe("un millón");
-    expect(numberToWordsEs(2_300_000n)).toBe("dos millones trescientos mil");
-    expect(numberToWordsEs(200n, "f")).toBe("doscientas");
-    expect(numberToWordsEs(31n, "f")).toBe("treinta y una");
+    expect(numberToWordsEs(BigInt(1))).toBe("un");
+    expect(numberToWordsEs(BigInt(21))).toBe("veintiún");
+    expect(numberToWordsEs(BigInt(21_000))).toBe("veintiún mil");
+    expect(numberToWordsEs(BigInt(100))).toBe("cien");
+    expect(numberToWordsEs(BigInt(101))).toBe("ciento un");
+    expect(numberToWordsEs(BigInt(500))).toBe("quinientos");
+    expect(numberToWordsEs(BigInt(1_000_000))).toBe("un millón");
+    expect(numberToWordsEs(BigInt(2_300_000))).toBe("dos millones trescientos mil");
+    expect(numberToWordsEs(BigInt(200), "f")).toBe("doscientas");
+    expect(numberToWordsEs(BigInt(31), "f")).toBe("treinta y una");
   });
 
   it("writes amounts", () => {
@@ -67,16 +67,16 @@ describe("Spanish", () => {
 
 describe("French", () => {
   it("follows the vingt / cent plural rules", () => {
-    expect(numberToWordsFr(21n)).toBe("vingt et un");
-    expect(numberToWordsFr(71n)).toBe("soixante et onze");
-    expect(numberToWordsFr(80n)).toBe("quatre-vingts");
-    expect(numberToWordsFr(81n)).toBe("quatre-vingt-un");
-    expect(numberToWordsFr(99n)).toBe("quatre-vingt-dix-neuf");
-    expect(numberToWordsFr(200n)).toBe("deux cents");
-    expect(numberToWordsFr(201n)).toBe("deux cent un");
-    expect(numberToWordsFr(80_000n)).toBe("quatre-vingt mille");
-    expect(numberToWordsFr(1000n)).toBe("mille");
-    expect(numberToWordsFr(200_000_000n)).toBe("deux cents millions");
+    expect(numberToWordsFr(BigInt(21))).toBe("vingt et un");
+    expect(numberToWordsFr(BigInt(71))).toBe("soixante et onze");
+    expect(numberToWordsFr(BigInt(80))).toBe("quatre-vingts");
+    expect(numberToWordsFr(BigInt(81))).toBe("quatre-vingt-un");
+    expect(numberToWordsFr(BigInt(99))).toBe("quatre-vingt-dix-neuf");
+    expect(numberToWordsFr(BigInt(200))).toBe("deux cents");
+    expect(numberToWordsFr(BigInt(201))).toBe("deux cent un");
+    expect(numberToWordsFr(BigInt(80_000))).toBe("quatre-vingt mille");
+    expect(numberToWordsFr(BigInt(1000))).toBe("mille");
+    expect(numberToWordsFr(BigInt(200_000_000))).toBe("deux cents millions");
   });
 
   it("writes amounts", () => {
@@ -87,14 +87,14 @@ describe("French", () => {
 
 describe("German", () => {
   it("compounds below a million", () => {
-    expect(numberToWordsDe(1n)).toBe("ein");
-    expect(numberToWordsDe(16n)).toBe("sechzehn");
-    expect(numberToWordsDe(17n)).toBe("siebzehn");
-    expect(numberToWordsDe(21n)).toBe("einundzwanzig");
-    expect(numberToWordsDe(101n)).toBe("einhunderteins");
-    expect(numberToWordsDe(12450n)).toBe("zwölftausendvierhundertfünfzig");
-    expect(numberToWordsDe(1_000_000n)).toBe("eine Million");
-    expect(numberToWordsDe(2_001_000n)).toBe("zwei Millionen eintausend");
+    expect(numberToWordsDe(BigInt(1))).toBe("ein");
+    expect(numberToWordsDe(BigInt(16))).toBe("sechzehn");
+    expect(numberToWordsDe(BigInt(17))).toBe("siebzehn");
+    expect(numberToWordsDe(BigInt(21))).toBe("einundzwanzig");
+    expect(numberToWordsDe(BigInt(101))).toBe("einhunderteins");
+    expect(numberToWordsDe(BigInt(12450))).toBe("zwölftausendvierhundertfünfzig");
+    expect(numberToWordsDe(BigInt(1_000_000))).toBe("eine Million");
+    expect(numberToWordsDe(BigInt(2_001_000))).toBe("zwei Millionen eintausend");
   });
 
   it("writes amounts", () => {
@@ -104,13 +104,13 @@ describe("German", () => {
 
 describe("Portuguese", () => {
   it("joins with e", () => {
-    expect(numberToWordsPt(100n)).toBe("cem");
-    expect(numberToWordsPt(105n)).toBe("cento e cinco");
-    expect(numberToWordsPt(1100n)).toBe("mil e cem");
-    expect(numberToWordsPt(2005n)).toBe("dois mil e cinco");
-    expect(numberToWordsPt(12450n)).toBe("doze mil quatrocentos e cinquenta");
-    expect(numberToWordsPt(1_000_500n)).toBe("um milhão e quinhentos");
-    expect(numberToWordsPt(2n, "f")).toBe("duas");
+    expect(numberToWordsPt(BigInt(100))).toBe("cem");
+    expect(numberToWordsPt(BigInt(105))).toBe("cento e cinco");
+    expect(numberToWordsPt(BigInt(1100))).toBe("mil e cem");
+    expect(numberToWordsPt(BigInt(2005))).toBe("dois mil e cinco");
+    expect(numberToWordsPt(BigInt(12450))).toBe("doze mil quatrocentos e cinquenta");
+    expect(numberToWordsPt(BigInt(1_000_500))).toBe("um milhão e quinhentos");
+    expect(numberToWordsPt(BigInt(2), "f")).toBe("duas");
   });
 
   it("writes amounts", () => {
@@ -121,20 +121,20 @@ describe("Portuguese", () => {
 
 describe("Arabic", () => {
   it("spells numbers with counted forms", () => {
-    expect(numberToWordsAr(12n)).toBe("اثنا عشر");
-    expect(numberToWordsAr(21n)).toBe("واحد وعشرون");
-    expect(numberToWordsAr(1000n)).toBe("ألف");
-    expect(numberToWordsAr(2000n)).toBe("ألفان");
-    expect(numberToWordsAr(3000n)).toBe("ثلاثة آلاف");
-    expect(numberToWordsAr(12450n)).toBe("اثنا عشر ألفًا وأربعمائة وخمسون");
+    expect(numberToWordsAr(BigInt(12))).toBe("اثنا عشر");
+    expect(numberToWordsAr(BigInt(21))).toBe("واحد وعشرون");
+    expect(numberToWordsAr(BigInt(1000))).toBe("ألف");
+    expect(numberToWordsAr(BigInt(2000))).toBe("ألفان");
+    expect(numberToWordsAr(BigInt(3000))).toBe("ثلاثة آلاف");
+    expect(numberToWordsAr(BigInt(12450))).toBe("اثنا عشر ألفًا وأربعمائة وخمسون");
   });
 
   it("chooses the counted-noun form from the last two digits", () => {
-    expect(arabicForm(2n)).toBe("dual");
-    expect(arabicForm(7n)).toBe("plural");
-    expect(arabicForm(50n)).toBe("acc");
-    expect(arabicForm(100n)).toBe("sing");
-    expect(arabicForm(12000n)).toBe("sing");
+    expect(arabicForm(BigInt(2))).toBe("dual");
+    expect(arabicForm(BigInt(7))).toBe("plural");
+    expect(arabicForm(BigInt(50))).toBe("acc");
+    expect(arabicForm(BigInt(100))).toBe("sing");
+    expect(arabicForm(BigInt(12000))).toBe("sing");
   });
 
   it("writes amounts between فقط and لا غير", () => {
@@ -146,11 +146,11 @@ describe("Arabic", () => {
 
 describe("Chinese financial numerals", () => {
   it("inserts 零 for gaps", () => {
-    expect(numberToWordsZh(12450n)).toBe("壹万贰仟肆佰伍拾");
-    expect(numberToWordsZh(10005n)).toBe("壹万零伍");
-    expect(numberToWordsZh(1010n)).toBe("壹仟零壹拾");
-    expect(numberToWordsZh(100_000_000n)).toBe("壹亿");
-    expect(numberToWordsZh(100_010_000n)).toBe("壹亿零壹万");
+    expect(numberToWordsZh(BigInt(12450))).toBe("壹万贰仟肆佰伍拾");
+    expect(numberToWordsZh(BigInt(10005))).toBe("壹万零伍");
+    expect(numberToWordsZh(BigInt(1010))).toBe("壹仟零壹拾");
+    expect(numberToWordsZh(BigInt(100_000_000))).toBe("壹亿");
+    expect(numberToWordsZh(BigInt(100_010_000))).toBe("壹亿零壹万");
   });
 
   it("writes amounts with 元角分 and 整", () => {

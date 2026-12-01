@@ -53,9 +53,9 @@ describe("exact decimals", () => {
   });
 
   it("splits money into major and minor parts", () => {
-    expect(splitMoney("12450.5", "USD")).toEqual({ negative: false, major: 12450n, minor: 50n, digits: 2 });
-    expect(splitMoney("1234.5678", "KWD")).toEqual({ negative: false, major: 1234n, minor: 568n, digits: 3 });
-    expect(splitMoney("-99.995", "EUR")).toEqual({ negative: true, major: 100n, minor: 0n, digits: 2 });
+    expect(splitMoney("12450.5", "USD")).toEqual({ negative: false, major: BigInt(12450), minor: BigInt(50), digits: 2 });
+    expect(splitMoney("1234.5678", "KWD")).toEqual({ negative: false, major: BigInt(1234), minor: BigInt(568), digits: 3 });
+    expect(splitMoney("-99.995", "EUR")).toEqual({ negative: true, major: BigInt(100), minor: BigInt(0), digits: 2 });
   });
 });
 

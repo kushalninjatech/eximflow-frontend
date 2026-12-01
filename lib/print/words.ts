@@ -176,10 +176,10 @@ function titleCase(s: string): string {
   return s.replace(/(^|[\s-])([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());
 }
 
-function groupsOf(n: bigint, size = 1000n): number[] {
+function groupsOf(n: bigint, size = BigInt(1000)): number[] {
   const out: number[] = [];
-  if (n === 0n) return [0];
-  while (n > 0n) {
+  if (n === BigInt(0)) return [0];
+  while (n > BigInt(0)) {
     out.push(Number(n % size));
     n /= size;
   }
@@ -209,12 +209,12 @@ function en999(n: number): string {
 }
 
 export function numberToWordsEn(n: bigint, system: "international" | "indian" = "international"): string {
-  if (n === 0n) return "zero";
+  if (n === BigInt(0)) return "zero";
   if (system === "indian") {
-    const crore = n / 10_000_000n;
-    const lakh = Number((n / 100_000n) % 100n);
-    const thousand = Number((n / 1000n) % 100n);
-    const rest = Number(n % 1000n);
+    const crore = n / BigInt(10_000_000);
+    const lakh = Number((n / BigInt(100_000)) % BigInt(100));
+    const thousand = Number((n / BigInt(1000)) % BigInt(100));
+    const rest = Number(n % BigInt(1000));
     const parts: string[] = [];
     if (crore) parts.push(`${numberToWordsEn(crore, "indian")} crore`);
     if (lakh) parts.push(`${en99(lakh)} lakh`);
@@ -264,12 +264,12 @@ function es999(n: number, gender: Gender, apocope: boolean): string {
 }
 
 export function numberToWordsEs(n: bigint, gender: Gender = "m", beforeNoun = true): string {
-  if (n === 0n) return "cero";
-  const millions = n / 1_000_000n;
-  const below = Number(n % 1_000_000n);
+  if (n === BigInt(0)) return "cero";
+  const millions = n / BigInt(1_000_000);
+  const below = Number(n % BigInt(1_000_000));
   const parts: string[] = [];
   if (millions) {
-    parts.push(millions === 1n ? "un millón" : `${numberToWordsEs(millions, "m", true)} millones`);
+    parts.push(millions === BigInt(1) ? "un millón" : `${numberToWordsEs(millions, "m", true)} millones`);
   }
   const th = Math.floor(below / 1000);
   const rest = below % 1000;
@@ -314,7 +314,7 @@ function fr999(n: number, final: boolean, gender: Gender): string {
 }
 
 export function numberToWordsFr(n: bigint, gender: Gender = "m"): string {
-  if (n === 0n) return "zéro";
+  if (n === BigInt(0)) return "zéro";
   const g = groupsOf(n);
   const parts: string[] = [];
   for (let i = g.length - 1; i >= 0; i--) {
@@ -350,7 +350,7 @@ function de999(n: number, unitForm: "eins" | "ein"): string {
 }
 
 export function numberToWordsDe(n: bigint): string {
-  if (n === 0n) return "null";
+  if (n === BigInt(0)) return "null";
   const g = groupsOf(n);
   const parts: string[] = [];
   let compound = "";
@@ -361,7 +361,7 @@ export function numberToWordsDe(n: bigint): string {
       const noun = i === 2 ? ["Million", "Millionen"] : i === 3 ? ["Milliarde", "Milliarden"] : ["Billion", "Billionen"];
       parts.push(v === 1 ? `eine ${noun[0]}` : `${de999(v, "ein")} ${noun[1]}`);
     } else if (i === 1) compound += `${de999(v, "ein")}tausend`;
-    else compound += de999(v, n === 1n ? "ein" : "eins");
+    else compound += de999(v, n === BigInt(1) ? "ein" : "eins");
   }
   if (compound) parts.push(compound);
   return parts.join(" ");
@@ -399,7 +399,7 @@ function pt999(n: number, gender: Gender): string {
 }
 
 export function numberToWordsPt(n: bigint, gender: Gender = "m"): string {
-  if (n === 0n) return "zero";
+  if (n === BigInt(0)) return "zero";
   const g = groupsOf(n);
   const chunks: { text: string; value: number }[] = [];
   for (let i = g.length - 1; i >= 0; i--) {
@@ -450,8 +450,8 @@ function ar999(n: number): string {
 
 /** Which counted-noun form follows a number: by its last two digits (Arabic tamyeez rules). */
 export function arabicForm(n: bigint): "sing" | "dual" | "plural" | "acc" {
-  const last2 = Number(n % 100n);
-  if (n === 2n) return "dual";
+  const last2 = Number(n % BigInt(100));
+  if (n === BigInt(2)) return "dual";
   if (last2 >= 3 && last2 <= 10) return "plural";
   if (last2 >= 11 && last2 <= 99) return "acc";
   return "sing";
@@ -470,7 +470,7 @@ function arScale(v: number, forms: [string, string, string, string]): string {
 }
 
 export function numberToWordsAr(n: bigint): string {
-  if (n === 0n) return "صفر";
+  if (n === BigInt(0)) return "صفر";
   const g = groupsOf(n);
   const scales: [string, string, string, string][] = [
     ["", "", "", ""],
@@ -512,8 +512,8 @@ function zh4(n: number): string {
 
 /** Financial (大写) numerals: 12450 → 壹万贰仟肆佰伍拾, 10005 → 壹万零伍. */
 export function numberToWordsZh(n: bigint): string {
-  if (n === 0n) return "零";
-  const g = groupsOf(n, 10000n);
+  if (n === BigInt(0)) return "零";
+  const g = groupsOf(n, BigInt(10000));
   let out = "";
   let pendingZero = false;
   for (let i = g.length - 1; i >= 0; i--) {
@@ -553,11 +553,11 @@ function amountBody(major: bigint, minor: bigint, digits: number, cur: string, l
     case "en": {
       const names = EN[cur];
       const system = opts.system ?? "international";
-      const majorName = names ? (major === 1n ? names.one : names.many) : cur;
+      const majorName = names ? (major === BigInt(1) ? names.one : names.many) : cur;
       let s = `${majorName} ${titleCase(numberToWordsEn(major, system))}`;
-      if (minor > 0n) {
+      if (minor > BigInt(0)) {
         s += names?.minorMany
-          ? ` and ${minor === 1n ? names.minorOne : names.minorMany} ${titleCase(numberToWordsEn(minor))}`
+          ? ` and ${minor === BigInt(1) ? names.minorOne : names.minorMany} ${titleCase(numberToWordsEn(minor))}`
           : ` and ${fallbackMinor(minor, digits)}`;
       }
       return `${s} Only`;
@@ -570,47 +570,47 @@ function amountBody(major: bigint, minor: bigint, digits: number, cur: string, l
       const g = names?.gender ?? "m";
       const words = lang === "es" ? numberToWordsEs(major, g) : lang === "pt" ? numberToWordsPt(major, g) : numberToWordsFr(major, g);
       // "un millón de dólares", "deux millions d'euros": exact millions take "de".
-      const exactMillions = major >= 1_000_000n && major % 1_000_000n === 0n;
-      const noun = names ? (major === 1n ? names.one : names.many) : cur;
+      const exactMillions = major >= BigInt(1_000_000) && major % BigInt(1_000_000) === BigInt(0);
+      const noun = names ? (major === BigInt(1) ? names.one : names.many) : cur;
       const de = exactMillions && names ? (lang === "fr" && /^[aeiouéh]/i.test(noun) ? " d'" : " de ") : " ";
       let s = `${words}${de}${noun}`.replace("d' ", "d'");
-      if (minor > 0n) {
+      if (minor > BigInt(0)) {
         const join = lang === "es" ? "con" : "e";
         const joinFr = "et";
         const mg = names?.minorGender ?? "m";
         const mw = lang === "es" ? numberToWordsEs(minor, mg) : lang === "pt" ? numberToWordsPt(minor, mg) : numberToWordsFr(minor, mg);
         s += names?.minorMany
-          ? ` ${lang === "fr" ? joinFr : join} ${mw} ${minor === 1n ? names.minorOne : names.minorMany}`
+          ? ` ${lang === "fr" ? joinFr : join} ${mw} ${minor === BigInt(1) ? names.minorOne : names.minorMany}`
           : ` ${lang === "fr" ? joinFr : join} ${fallbackMinor(minor, digits)}`;
       }
       return capitalize(s);
     }
     case "de": {
       const names = DE[cur];
-      let s = `${numberToWordsDe(major)} ${names ? (major === 1n ? names.one : names.many) : cur}`;
-      if (minor > 0n) s += names?.minorMany ? ` und ${numberToWordsDe(minor)} ${minor === 1n ? names.minorOne : names.minorMany}` : ` und ${fallbackMinor(minor, digits)}`;
+      let s = `${numberToWordsDe(major)} ${names ? (major === BigInt(1) ? names.one : names.many) : cur}`;
+      if (minor > BigInt(0)) s += names?.minorMany ? ` und ${numberToWordsDe(minor)} ${minor === BigInt(1) ? names.minorOne : names.minorMany}` : ` und ${fallbackMinor(minor, digits)}`;
       return capitalize(s);
     }
     case "ar": {
       const names = AR[cur];
       const noun = (n: bigint, f: { sing: string; dual: string; plural: string; acc: string }) => {
-        if (n === 1n) return `${f.sing} واحد`;
-        if (n === 2n) return f.dual;
+        if (n === BigInt(1)) return `${f.sing} واحد`;
+        if (n === BigInt(2)) return f.dual;
         return `${numberToWordsAr(n)} ${f[arabicForm(n)]}`;
       };
       let s = names ? noun(major, names) : `${numberToWordsAr(major)} ${cur}`;
-      if (minor > 0n) s += names?.minor ? ` و${noun(minor, names.minor)}` : ` و${fallbackMinor(minor, digits)}`;
+      if (minor > BigInt(0)) s += names?.minor ? ` و${noun(minor, names.minor)}` : ` و${fallbackMinor(minor, digits)}`;
       return `فقط ${s} لا غير`;
     }
     case "zh": {
       const name = ZH[cur] ?? cur;
       let s = `${name}${numberToWordsZh(major)}元`;
-      if (digits === 0 || minor === 0n) return `${s}整`;
+      if (digits === 0 || minor === BigInt(0)) return `${s}整`;
       const scaled = digits === 2 ? Number(minor) : Math.round(Number(minor) / 10 ** (digits - 2));
       const jiao = Math.floor(scaled / 10);
       const fen = scaled % 10;
       if (jiao) s += `${ZH_DIGITS[jiao]}角`;
-      else if (major > 0n) s += "零";
+      else if (major > BigInt(0)) s += "零";
       if (fen) s += `${ZH_DIGITS[fen]}分`;
       else s += "整";
       return s;
