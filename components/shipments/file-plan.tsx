@@ -9,7 +9,7 @@ import {
   useShipmentTasks,
   type ShipmentDetail,
   type TimelineStep,
-} from "@/lib/api/shipments";
+} from "@/lib/api/shipments/legacy";
 import { formatDate, formatDuration, formatTime } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/cn";

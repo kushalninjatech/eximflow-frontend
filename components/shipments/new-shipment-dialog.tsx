@@ -14,7 +14,7 @@ import {
   transitDays,
   useCreateShipment,
   useShipments,
-} from "@/lib/api/shipments";
+} from "@/lib/api/shipments/legacy";
 import { errorMessage } from "@/lib/api/core/errors";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";

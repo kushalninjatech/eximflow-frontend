@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { ApiError } from "@/lib/api/core/errors";
-import { useShipment, useShipmentAction, type ActionResult, type CheckResult, type ShipmentDetail } from "@/lib/api/shipments";
+import { useShipment, useShipmentAction, type ActionResult, type CheckResult, type ShipmentDetail } from "@/lib/api/shipments/legacy";
 import { formatDate, formatTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { toneSoft } from "@/lib/tone";

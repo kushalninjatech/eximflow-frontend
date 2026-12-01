@@ -1,6 +1,6 @@
 "use client";
 
-import type { ShipmentEvents, ShipmentTimeline } from "@/lib/api/shipments";
+import type { ShipmentEvents, ShipmentTimeline } from "@/lib/api/shipments/legacy";
 import { formatDate } from "@/lib/format";
 import { Calendar, Timeline, type TimelineRow } from "@/components/views";
 

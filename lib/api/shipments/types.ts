@@ -1,334 +1,283 @@
-import type { Grouped, Money, Quantity, Tone } from "@/lib/api/core/types";
+/**
+ * Shipments (Group H) types. Everything the backend publishes comes from the generated contract
+ * (`lib/api/schema.d.ts`); only the P1 endpoints that aren't in openapi.json yet (split, merge, duplicate, inland
+ * trips, share links, shipment costs) have hand-written shapes, each marked `MOCK:` with the endpoint it stands for.
+ */
+import type { OpInit, OpResult } from "@/lib/api/core/ops";
+import type { Schema } from "@/lib/api/core/typed";
 
-/** Backend state machine (brief §4): planning → booking → docs → customs → at_sea → arrived → payment → closed. */
-export type ShipmentStage = "planning" | "booking" | "docs" | "customs" | "at_sea" | "arrived" | "payment";
+/* ---------------- shipment record ---------------- */
 
-/** Computed by the backend from discrepancies, cut-off proximity, overdue payments and tracking delays. */
-export type ShipmentRisk = "blocking" | "watch" | "on_track";
+export type Shipment = Schema<"ShipmentRead">;
+export type ShipmentDetail = Schema<"ShipmentDetail">;
+export type ShipmentCreate = Schema<"ShipmentCreate">;
+export type ShipmentUpdate = Schema<"ShipmentUpdate">;
+export type ShipmentFromOrder = Schema<"ShipmentFromOrder">;
+export type ShipmentRow = Schema<"ShipmentRow">;
+export type ShipmentList = Schema<"ShipmentList">;
+export type ShipmentGroup = Schema<"ShipmentGroup">;
+export type ShipmentGroupBy = Schema<"ShipmentGroupBy">;
+export type ShipmentSummary = Schema<"ShipmentSummary">;
+export type ShipmentListQuery = NonNullable<OpInit<"list_shipments">["query"]>;
 
-export type ShipmentLayout = "list" | "board" | "timeline" | "calendar" | "map";
-export type ShipmentGroupBy = "stage" | "risk" | "customer";
-/** Built-in saved views; custom ones are `custom:<id>`. */
-export type BuiltInView = "all" | "attention" | "dg" | "at_sea" | "mine";
+export type ShipmentPhase = Schema<"ShipmentPhase">;
+export type ShipmentStage = Schema<"ShipmentStage">;
+export type ShipmentStatus = Schema<"ShipmentStatus">;
+export type TradeDirection = Schema<"TradeDirection">;
+export type TransportMode = Schema<"TransportMode">;
+export type Incoterm = Schema<"app__core__shipment_constants__IncotermCode">;
+export type PaymentMethod = Schema<"app__core__shipment_constants__PaymentMethod">;
+export type PackingMaterial = Schema<"app__core__shipment_constants__PackingMaterial">;
+export type FreightTerms = Schema<"FreightTerms">;
+export type InsuranceResponsibility = Schema<"InsuranceResponsibility">;
+export type RiskLevel = Schema<"RiskLevel">;
+export type RiskReason = Schema<"RiskReasonRead">;
+export type MoneyAmount = Schema<"MoneyAmount">;
+export type MoneyTotal = Schema<"app__schemas__shipment__MoneyTotal">;
+export type DeadlineRead = Schema<"DeadlineRead">;
+export type DeadlineKind = Schema<"DeadlineKind">;
+export type ProductCategory = Schema<"ProductCategory">;
 
-export interface Person {
-  initials: string;
-  name: string;
+/* ---------------- status tracks (ADR 0071) ---------------- */
+
+export type Track = Schema<"Track">;
+/** The four parallel tracks (not `shipment`, the record's own status). */
+export type ParallelTrack = Exclude<Track, "shipment">;
+export type ShipmentTracks = Schema<"ShipmentTracks">;
+export type OpsState = Schema<"OpsState">;
+export type DocumentsState = Schema<"DocumentsState">;
+export type MoneyState = Schema<"MoneyState">;
+export type RegulatoryState = Schema<"RegulatoryState">;
+export type TransitionRequest = Schema<"TransitionRequest">;
+export type TransitionOption = Schema<"TransitionOptionRead">;
+export type TrackChange = Schema<"TrackChangeRead">;
+export type TrackChangePage = Schema<"TrackChangePage">;
+export type TrackChangeSource = Schema<"TrackChangeSource">;
+export type ActorType = Schema<"ActorType">;
+
+/* ---------------- views ---------------- */
+
+export type ShipmentGantt = Schema<"ShipmentGantt">;
+export type GanttBar = Schema<"GanttBar">;
+export type ShipmentCalendar = Schema<"ShipmentCalendar">;
+export type CalendarDay = Schema<"CalendarDay">;
+export type CalendarItem = Schema<"CalendarItem">;
+export type ShipmentMap = Schema<"ShipmentMap">;
+export type MapLane = Schema<"MapLane">;
+export type MapPort = Schema<"MapPort">;
+export type MapShipment = Schema<"MapShipment">;
+export type ShipmentTimeline = Schema<"ShipmentTimeline">;
+export type TimelineItem = Schema<"TimelineItem">;
+export type ViewPreference = Schema<"ViewPreferenceRead">;
+export type ViewPreferenceWrite = Schema<"ViewPreferenceWrite">;
+
+/* ---------------- parts of the record ---------------- */
+
+export type Booking = Schema<"BookingRead">;
+export type Container = Schema<"ContainerRead">;
+export type Cutoff = Schema<"CutoffRead">;
+export type CutoffKind = Schema<"CutoffKind">;
+
+export type ShipmentLine = Schema<"ShipmentLineRead">;
+export type ShipmentLineCreate = Schema<"ShipmentLineCreate">;
+export type ShipmentLineUpdate = Schema<"ShipmentLineUpdate">;
+
+export type Milestone = Schema<"MilestoneRead">;
+export type MilestoneCode = Schema<"MilestoneCode">;
+export type MilestoneSource = Schema<"MilestoneSource">;
+export type MilestoneRecord = Schema<"MilestoneRecord">;
+export type MilestoneUpdate = Schema<"MilestoneUpdate">;
+export type MilestoneRevision = Schema<"MilestoneRevisionRead">;
+
+export type ShipmentTracking = Schema<"ShipmentTracking">;
+export type TrackingEvent = Schema<"TrackingEventRead">;
+export type TrackingSubscription = Schema<"TrackingSubscriptionRead">;
+export type TrackingSubscribe = Schema<"TrackingSubscribe">;
+export type VesselPosition = Schema<"VesselPositionRead">;
+export type FreeTime = Schema<"FreeTimeRead">;
+
+export type ShipmentException = Schema<"ShipmentExceptionRead">;
+export type ExceptionKind = Schema<"ExceptionKind">;
+export type RecoveryOption = Schema<"RecoveryOptionRead">;
+export type RecoveryOptionKey = Schema<"RecoveryOptionKey">;
+export type BuyerImpact = Schema<"BuyerImpact">;
+
+export type ShipmentRequirements = Schema<"ShipmentRequirements">;
+export type RequiredDocument = Schema<"app__schemas__shipment_requirement__RequiredDocumentRead">;
+export type RequiredDocStatus = Schema<"RequiredDocStatus">;
+export type RequirementStage = Schema<"RequirementStage">;
+export type DocumentProvider = Schema<"Provider">;
+
+/** Generic tasks (`/tasks?subject_type=shipment&subject_id=`, ADR 0081). */
+export type Task = Schema<"app__schemas__records__TaskRead">;
+export type TaskPage = Schema<"Page_TaskRead_">;
+export type TaskCreate = Schema<"TaskCreate">;
+export type TaskUpdate = Schema<"TaskUpdate">;
+export type TaskStatus = Schema<"TaskStatus">;
+export type TaskPriority = Schema<"TaskPriority">;
+export type ChecklistItem = Schema<"ChecklistItemRead">;
+
+export type CommunicationLog = Schema<"CommunicationLog">;
+export type CommunicationEntry = Schema<"CommunicationEntry">;
+
+/* ---------------- freight quotes (SHP-19) ---------------- */
+
+export type FreightQuote = Schema<"FreightQuoteRead">;
+export type FreightQuotePage = Schema<"FreightQuotePage">;
+export type FreightQuoteCreate = Schema<"FreightQuoteCreate">;
+export type FreightQuoteStatus = Schema<"FreightQuoteStatus">;
+export type FreightCharge = Schema<"FreightChargeIn">;
+export type FreightLine = Schema<"FreightLineRead">;
+export type FreightQuoteRequest = Schema<"FreightQuoteRequest">;
+export type FreightRequestResult = Schema<"FreightRequestResult">;
+export type FreightCompareRequest = Schema<"FreightCompareRequest">;
+export type FreightComparison = Schema<"FreightComparison">;
+export type ComparedQuote = Schema<"ComparedQuote">;
+export type QuoteSelectionResult = Schema<"QuoteSelectionResult">;
+export type BookingRequestResult = Schema<"BookingRequestResult">;
+export type ChargeCode = Schema<"ChargeCode">;
+export type ChargeSide = Schema<"ChargeSide">;
+export type ChargeBasis = Schema<"ChargeBasis">;
+export type MoneyOut = Schema<"MoneyOut">;
+export type ApprovalRoute = Schema<"ApprovalRoute">;
+
+/* ---------------- related reads (other modules own these records) ---------------- */
+
+export type CustomsDeclaration = Schema<"DeclarationRead">;
+export type CustomsJob = Schema<"CustomsJobRead">;
+export type Invoice = Schema<"InvoiceRead">;
+export type Realisation = Schema<"RealisationRead">;
+export type Incentive = Schema<"IncentiveRead">;
+export type ShipmentDocument = Schema<"DocumentRead">;
+
+/* ---------------- P1 endpoints not in openapi.json (MOCK) ---------------- */
+
+/** MOCK: body of POST /shipments/{id}/split — the lines (or part quantities) that move to a new shipment. */
+export interface ShipmentSplitRequest {
+  lines: { line_id: string; quantity: string; packages_count?: number | null }[];
+  /** Copy the parties, route and terms (default) and start the new shipment in planning. */
+  reason?: string | null;
 }
 
-export interface ShipmentSummary {
-  id: string;
-  ref: string;
-  customer: string;
-  cargo: string;
-  /** Industry / cargo class used by the cargo filter, e.g. "Chemicals". */
-  cargo_class: string;
-  dg: boolean;
-  pol: string;
-  pod: string;
-  stage: ShipmentStage;
-  /** Human status, e.g. "Booked", "Mismatch", "Arriving". */
-  stage_label: string;
-  risk: ShipmentRisk;
-  risk_reason: string;
-  next_deadline: { label: string; at: string; tone: Tone };
-  docs: { done: number; total: number };
-  waiting_on: string;
-  owner: Person;
-  /** "Hapag-Lloyd · Northern Star 0471W", or null before booking. */
-  carrier: string | null;
-  vessel: string | null;
-  /** 0..1 voyage progress. */
-  progress: number;
-  etd: string;
-  eta: string;
-  value: Money;
-  incoterm: string;
-  payment_terms: string;
-  /** What the stage guards look at, so the board can say why a move won't go through before asking. */
-  gates: ShipmentGates;
+/** MOCK: response of POST /shipments/{id}/split. */
+export interface ShipmentSplitResult {
+  source: Shipment;
+  created: Shipment;
 }
 
-// TODO(verify): `gates` is not in backend brief §5. The server re-checks every transition either way.
-export interface ShipmentGates {
-  /** Open blocking findings from document review (e.g. a BL draft that disagrees with the invoice). */
-  blocking_findings: number;
-  /** The document to open to resolve the first blocking finding. */
-  finding_document_id: string | null;
-  /** Let export order granted by customs. */
-  leo: boolean;
-  /** A "sailed" tracking event from the carrier. */
-  sailed: boolean;
-}
-
-/** Body of `POST /shipments/{id}/transitions` (backend brief §5). */
-export interface TransitionInput {
-  to: ShipmentStage;
+/** MOCK: body of POST /shipments/merge — `from` shipments are folded into `into` and cancelled. */
+export interface ShipmentMergeRequest {
+  into_shipment_id: string;
+  from_shipment_ids: string[];
   reason: string;
 }
 
-export interface ShipmentFilters {
-  view?: string;
-  stage?: ShipmentStage | "";
-  risk?: ShipmentRisk | "";
-  customer?: string;
-  cargo?: string;
-  port?: string;
-  q?: string;
+export interface ShipmentMergeResult {
+  shipment: Shipment;
+  merged: { id: string; ref: string }[];
 }
 
-export interface SavedView {
-  key: string;
-  label: string;
-  count: number;
-  custom?: boolean;
+/** MOCK: body of POST /shipments/{id}/duplicate (SHP-22). */
+export interface ShipmentDuplicateRequest {
+  copy_parties?: boolean;
+  copy_route?: boolean;
+  copy_lines?: boolean;
+  etd?: string | null;
 }
 
-export interface ShipmentList extends Grouped<ShipmentSummary> {
-  /** Saved views with counts over all active shipments. */
-  views: SavedView[];
-  facets: { cargo: string[]; ports: string[]; customers: string[] };
-  /** Counts over all active shipments (header line). */
-  totals: { active: number; attention: number; at_sea: number };
-}
+export type InlandTripStatus = "planned" | "dispatched" | "in_transit" | "delivered" | "cancelled";
+export type InlandTripLeg = "pre_carriage" | "on_carriage";
 
-export interface ViewPreference {
-  layout: ShipmentLayout;
-  group_by: ShipmentGroupBy;
-  show_empty: boolean;
-  /** Custom saved views (filters stored as query params). */
-  saved_views: { id: string; label: string; filters: ShipmentFilters }[];
-}
-
-// ---------- Timeline (Gantt) ----------
-
-export interface TimelineMark {
-  at: string;
-  label: string;
-  tone: Tone;
-}
-
-export interface TimelineRow {
+/** MOCK: GET /shipments/{id}/trips item (SHP-18). The vehicle document fields follow the country pack. */
+export interface InlandTrip {
   id: string;
-  ref: string;
-  customer: string;
-  prep_start: string;
-  etd: string;
-  eta: string;
-  payment_end: string;
-  marks: TimelineMark[];
-}
-
-export interface ShipmentTimeline {
-  from: string;
-  to: string;
-  rows: TimelineRow[];
-}
-
-// ---------- Calendar ----------
-
-export type CalendarEventKind = "cutoff" | "sailing" | "arrival" | "payment" | "task";
-
-export interface CalendarEvent {
-  id: string;
-  at: string;
-  /** "16:00" or "ETD" / "ETA". */
-  time_label: string;
-  label: string;
   shipment_id: string;
-  ref: string;
-  kind: CalendarEventKind;
-  tone: Tone;
-}
-
-export interface CalendarDay {
-  /** YYYY-MM-DD in the tenant time zone. */
-  date: string;
-  events: CalendarEvent[];
-}
-
-export interface ShipmentCalendar {
-  /** Monday, YYYY-MM-DD. */
-  week: string;
-  days: CalendarDay[];
-}
-
-/** Every cut-off, sailing, arrival and payment date between two instants (Calendar view). */
-export interface ShipmentEvents {
-  from: string;
-  to: string;
-  events: CalendarEvent[];
-}
-
-// ---------- Map ----------
-
-export interface Port {
-  code: string;
-  name: string;
-  lat: number;
-  lon: number;
-}
-
-export interface MapVessel {
-  id: string;
-  ref: string;
-  customer: string;
-  cargo: string;
-  stage_label: string;
-  risk: ShipmentRisk;
-  pol: string;
-  pod: string;
-  vessel: string;
-  progress: number;
-  next_deadline: { label: string; at: string; tone: Tone };
-}
-
-export interface ShipmentMap {
-  ports: Port[];
-  lanes: { pol: string; pod: string }[];
-  vessels: MapVessel[];
-}
-
-// ---------- Shipment file ----------
-
-export type StepState = "done" | "now" | "risk" | "next";
-
-export interface TimelineStep {
-  key: string;
-  title: string;
-  note: string;
-  who: string;
-  at: string;
-  state: StepState;
-  cutoff: boolean;
-}
-
-export type DocStatus = "verified" | "awaited" | "mismatch" | "todo";
-
-export interface RequiredDocument {
-  key: string;
-  name: string;
-  owner: string;
-  status: DocStatus;
-  /** Set when a document exists (links to Document review). */
-  document_id: string | null;
-  note?: string;
-}
-
-export interface ShipmentRequirements {
-  rule_pack: string;
-  verified: number;
-  total: number;
-  groups: { name: string; docs: RequiredDocument[] }[];
-}
-
-export interface ShipmentMessage {
-  id: string;
-  thread_id: string;
-  channel: "email" | "whatsapp";
-  from: string;
-  subject: string;
-  snippet: string;
-  at: string;
-  unread: boolean;
-}
-
-export interface ShipmentTask {
-  id: string;
-  title: string;
-  assignee: Person;
-  due_at: string;
-  done: boolean;
-  suggested_by_ai: boolean;
-}
-
-export interface Party {
-  role: string;
-  name: string;
-  contact: string;
-  id: string;
-}
-
-export interface Container {
-  number: string;
-  type: string;
-  seal: string | null;
-  vgm: Quantity | null;
-  status: string;
-}
-
-export interface Cutoff {
-  key: string;
-  what: string;
-  at: string;
-  done: boolean;
-}
-
-export interface ShipmentApproval {
-  id: string;
-  title: string;
-  summary: string;
+  leg: InlandTripLeg;
+  transporter_party_id: string | null;
+  transporter_name: string | null;
+  vehicle_number: string | null;
+  driver_name: string | null;
+  driver_phone: string | null;
+  /** Consignment note / lorry receipt number (LR in India, CMR in Europe). */
+  consignment_note_no: string | null;
+  /** Pack-specific transport permit, e.g. India's e-way bill; null where the pack has none. */
+  transport_permit_no: string | null;
+  transport_permit_valid_until: string | null;
+  container_ids: string[];
+  from_place: string;
+  to_place: string;
+  planned_departure_at: string | null;
+  departed_at: string | null;
+  arrived_at: string | null;
+  status: InlandTripStatus;
+  notes: string | null;
+  version: number;
   created_at: string;
+  updated_at: string;
 }
 
-export interface Phase {
-  name: string;
-  status: string;
-  /** 0..1 */
-  pct: number;
-  tone: "action" | "warn" | "ok" | "idle";
+export type InlandTripCreate = Omit<InlandTrip, "id" | "shipment_id" | "status" | "version" | "created_at" | "updated_at" | "departed_at" | "arrived_at"> & {
+  status?: InlandTripStatus;
+};
+export type InlandTripUpdate = Partial<Omit<InlandTrip, "id" | "shipment_id" | "version" | "created_at" | "updated_at">>;
+
+export type ShareScope = "shipment" | "document_set";
+
+/** MOCK: POST /share-links body (SHP-21). Read-only; the person decides who gets the link. */
+export interface ShareLinkCreate {
+  subject_type: "shipment";
+  subject_id: string;
+  scope: ShareScope;
+  /** Document ids when `scope` is `document_set`. */
+  document_ids?: string[];
+  /** What the viewer sees: tracks and milestones always; amounts only when allowed. */
+  show_amounts?: boolean;
+  expires_at: string;
+  label?: string | null;
 }
 
-export interface CheckResult {
-  at: string;
-  documents: number;
-  mismatches: number;
-  summary: string;
-  document_id: string | null;
+export interface ShareLink {
+  id: string;
+  subject_type: "shipment";
+  subject_id: string;
+  scope: ShareScope;
+  document_ids: string[];
+  show_amounts: boolean;
+  url: string;
+  token_hint: string;
+  label: string | null;
+  expires_at: string;
+  revoked_at: string | null;
+  created_at: string;
+  created_by: string | null;
+  view_count: number;
 }
 
-export interface ShipmentDetail extends ShipmentSummary {
-  pol_name: string;
-  pod_name: string;
-  dg_info: { un: string; class: string; packing_group: string } | null;
-  pills: { label: string; tone: Tone }[];
-  /** Customer · cargo · incoterm place · terms */
-  headline: string;
-  people: (Person & { role: string })[];
-  people_note: string;
-  ai_summary: { headline: string; text: string; action: { label: string; href: string } | null };
-  voyage: { carrier: string; vessel: string; transit_days: number } | null;
-  phases: Phase[];
-  parties: Party[];
-  cargo_details: {
-    description: string;
-    hs_code: string;
-    packages: string;
-    net_weight: Quantity;
-    gross_weight: Quantity;
-  };
-  booking: { number: string; carrier: string; vessel: string; confirmed_at: string } | null;
-  containers: Container[];
-  cutoffs: Cutoff[];
-  approvals: ShipmentApproval[];
-  counts: { messages: number; tasks_open: number };
-  last_check: CheckResult | null;
+export type CostCategory = "freight" | "origin_charges" | "destination_charges" | "customs_broker" | "inland_transport" | "insurance" | "inspection" | "bank_charges" | "other";
+
+/** MOCK: GET /shipments/{id}/costs item (SHP-03i): what the shipment cost, costed (from the cost sheet) and actual. */
+export interface ShipmentCost {
+  id: string;
+  category: CostCategory;
+  description: string;
+  /** From the quotation's cost sheet; null when it wasn't costed. */
+  costed: MoneyAmount | null;
+  /** From supplier bills and charges recorded; null until billed. */
+  actual: MoneyAmount | null;
+  /** Rate to the base currency, for the margin. */
+  fx_rate: string | null;
+  party_name: string | null;
+  source_ref: string | null;
 }
 
-export interface NewShipmentInput {
-  customer: string;
-  cargo: string;
-  cargo_class: string;
-  pol: string;
-  pod: string;
-  incoterm: string;
-  payment_terms: string;
-  value?: Money;
-  /** Dangerous goods: UN number (4 digits) and IMDG class, e.g. { un: "1173", class: "3" }. */
-  dg?: { un: string; class: string } | null;
+/** MOCK: GET /shipments/{id}/costs (amounts only with `finance:read`; `visible: false` hides them). */
+export interface ShipmentCosts {
+  shipment_id: string;
+  visible: boolean;
+  base_currency: string;
+  items: ShipmentCost[];
 }
 
-export interface ActionResult {
-  message: string;
-  approval_id: string | null;
-}
+/* ---------------- operation results (for callers that want the exact op type) ---------------- */
+
+export type ListShipmentsResult = OpResult<"list_shipments">;

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { useShipmentRequirements, type DocStatus, type ShipmentDetail } from "@/lib/api/shipments";
+import { useShipmentRequirements, type DocStatus, type ShipmentDetail } from "@/lib/api/shipments/legacy";
 import { formatClock, formatDate, formatDuration, formatMoney, formatTime } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/cn";

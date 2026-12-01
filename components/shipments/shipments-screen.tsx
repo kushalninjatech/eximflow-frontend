@@ -22,7 +22,7 @@ import {
   type ShipmentRisk,
   type ShipmentStage,
   type ViewPreference,
-} from "@/lib/api/shipments";
+} from "@/lib/api/shipments/legacy";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/cn";
 import { PageBody, PageHeader } from "@/components/shell/panel";

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { PORTS, type MapVessel, type ShipmentMap } from "@/lib/api/shipments";
+import { PORTS, type MapVessel, type ShipmentMap } from "@/lib/api/shipments/legacy";
 import { formatDuration } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/cn";

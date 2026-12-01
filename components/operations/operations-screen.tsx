@@ -13,7 +13,7 @@ import {
   type OperationsView,
   type ShipmentRow,
 } from "@/lib/api/operations";
-import { groupShipments, useShipmentTimeline, useShipments, type ShipmentStage, type ShipmentSummary } from "@/lib/api/shipments";
+import { groupShipments, useShipmentTimeline, useShipments, type ShipmentStage, type ShipmentSummary } from "@/lib/api/shipments/legacy";
 import type { Tone } from "@/lib/api/core/types";
 import { useNow } from "@/lib/use-now";
 import { demoUser } from "@/lib/auth/session";
