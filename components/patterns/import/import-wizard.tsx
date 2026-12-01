@@ -124,6 +124,7 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
   };
 
   // Grid of invalid rows: one column per mapped field; errors from the server per cell.
+  const mappedKey = mappedFields.join("|");
   const fixColumns = useMemo<GridColumn<FixRow>[]>(
     () => [
       { key: "__row", header: t("import.row"), type: "computed", width: 64, compute: (r) => String(r.__row) },
@@ -136,7 +137,7 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
       })),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mappedFields.join("|"), t],
+    [mappedKey, t],
   );
   const toFix = (r: ImportRow): FixRow => ({ id: String(r.row_number), __row: r.row_number, __version: r.version, __errors: Object.fromEntries(r.errors.filter((e) => e.field).map((e) => [e.field!, e.message])), ...(r.values as Record<string, string>) });
   const rows = fixRows ?? invalid.items.map(toFix);

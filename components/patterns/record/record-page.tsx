@@ -4,7 +4,7 @@
 // actions, more menu), URL-addressable tabs with counts, a collapsible right rail (deadlines, AI activity,
 // related, comments), archived banner with Restore.
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { IconArrowLeft } from "@/components/ui/icons";
@@ -238,6 +238,25 @@ export function RecordPage(p: RecordPageProps) {
   const showRail = !!rail && (ultra || railOpen);
   const [archiving, setArchiving] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // ⌘Enter runs the next step (the primary action) when no field or dialog has focus.
+  const primaryRef = useRef<RecordAction | null>(null);
+  const runnable = p.header.primary && !p.header.primary.hidden && !p.header.primary.disabledReason && !p.archived ? p.header.primary : null;
+  useEffect(() => {
+    primaryRef.current = runnable;
+  });
+  const router = useRouter();
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      const a = primaryRef.current;
+      if (!a || e.key !== "Enter" || !(e.metaKey || e.ctrlKey) || isTyping(e) || document.querySelector("dialog[open], [role=dialog]")) return;
+      e.preventDefault();
+      if (a.href) router.push(a.href);
+      else a.onClick?.();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [router]);
 
   // ] toggles the rail; [ and ] are free while not typing.
   useEffect(() => {

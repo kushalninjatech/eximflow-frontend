@@ -93,10 +93,21 @@ export function ReceivedDocumentReview({ screen = "DOC-05", documentId, title, r
       el?.focus();
       if (ordered[j]) setActive(ordered[j].key);
     };
-    if (e.key === "ArrowDown" || e.key === "j") (e.preventDefault(), go(Math.min(ordered.length - 1, i + 1)));
-    else if (e.key === "ArrowUp" || e.key === "k") (e.preventDefault(), go(Math.max(0, i - 1)));
-    else if (e.key === "Enter" && !readOnly && f.status === "needs_review") (e.preventDefault(), doConfirm(f));
-    else if (e.key.toLowerCase() === "e" && !readOnly) (e.preventDefault(), setDraft(f.value ?? ""), setReason(""), setEditing(f.key));
+    if (e.key === "ArrowDown" || e.key === "j") {
+      e.preventDefault();
+      go(Math.min(ordered.length - 1, i + 1));
+    } else if (e.key === "ArrowUp" || e.key === "k") {
+      e.preventDefault();
+      go(Math.max(0, i - 1));
+    } else if (e.key === "Enter" && !readOnly && f.status === "needs_review") {
+      e.preventDefault();
+      doConfirm(f);
+    } else if (e.key.toLowerCase() === "e" && !readOnly) {
+      e.preventDefault();
+      setDraft(f.value ?? "");
+      setReason("");
+      setEditing(f.key);
+    }
   };
 
   if (fields.isLoading) return <RecordPageSkeleton />;
@@ -158,7 +169,7 @@ export function ReceivedDocumentReview({ screen = "DOC-05", documentId, title, r
                       </span>
                     </div>
                     {editing === f.key ? (
-                      <form
+                      <form noValidate
                         className="flex flex-col gap-2"
                         onSubmit={(e) => {
                           e.preventDefault();

@@ -79,7 +79,7 @@ export function BulkEditDialog<Row>({ open, onClose, rows, fields, rowLabel, app
 
   return (
     <Dialog open={open} onClose={running ? () => undefined : onClose} title={t("bulk.title", { count: rows.length, noun })}>
-      <form
+      <form noValidate
         className="flex flex-col gap-4 p-5"
         onSubmit={(e) => {
           e.preventDefault();

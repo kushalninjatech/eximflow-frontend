@@ -218,7 +218,7 @@ export function SectionDrawer({ open, onClose, title, fields, initial, onSave, s
 
   return (
     <Sheet open={open} onClose={close} title={title} width={width}>
-      <form
+      <form noValidate
         className="flex min-h-full flex-col"
         onSubmit={(e) => {
           e.preventDefault();

@@ -2,7 +2,7 @@
 
 // §5.7 Generated documents — data form left, live preview right (POST /documents/generate/preview), Finalize locks
 // it, Revise with a reason creates the next version, Versions and Diff tabs. DOC-04/06/07/08 build on this.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { errorMessage } from "@/lib/api/core/errors";
 import { Dialog } from "@/components/ui/overlay";
@@ -76,10 +76,6 @@ export function GeneratedDocumentSurface({ screen = "DOC-04", title, documentId,
   const versions = useDocumentVersions(tab === "versions" || tab === "diff" ? (documentId ?? null) : null);
   const [against, setAgainst] = useState<string | null>(null);
   const diff = useDocumentDiff(tab === "diff" ? (documentId ?? null) : null, against);
-
-  useEffect(() => {
-    if (!phone) setPane("form");
-  }, [phone]);
 
   const tabs: { id: Tab; label: string; disabled?: boolean }[] = [
     { id: "edit", label: locked ? t("doc.view") : t("doc.edit") },
@@ -284,7 +280,7 @@ export function GeneratedDocumentSurface({ screen = "DOC-04", title, documentId,
       )}
       {revising && documentId && (
         <Dialog open onClose={() => setRevising(false)} title={t("doc.reviseTitle", { number: docNumber ?? title, n: version + 1 })}>
-          <form
+          <form noValidate
             className="flex flex-col gap-4 p-5"
             onSubmit={(e) => {
               e.preventDefault();

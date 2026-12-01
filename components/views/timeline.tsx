@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { DAY_MS, addDays, dayKey, frac, formatDay } from "@/lib/dates";
 import { cn } from "@/lib/cn";
 import { EmptyState } from "@/components/ui/primitives";
+import { usePatternsT } from "@/components/patterns/i18n";
 
 export type BarTone = "neutral" | "action" | "soft" | "ok" | "warn" | "block";
 export interface TimelineBar {
@@ -34,15 +35,15 @@ export interface TimelineRow {
 const BAR: Record<BarTone, string> = {
   neutral: "bg-control",
   action: "bg-action shadow-[0_1px_3px_rgb(22_115_200/0.3)]",
-  soft: "bg-[#b9ddf4]",
+  soft: "bg-action-line",
   ok: "bg-ok",
   warn: "bg-warn",
   block: "bg-block",
 };
 const MARK: Record<TimelineMark["tone"], string> = {
-  block: "bg-block shadow-[0_0_0_1px_#dc2626]",
-  warn: "bg-warn shadow-[0_0_0_1px_#d97706]",
-  info: "bg-action shadow-[0_0_0_1px_#1673c8]",
+  block: "bg-block shadow-[0_0_0_1px_var(--color-block)]",
+  warn: "bg-warn shadow-[0_0_0_1px_var(--color-warn)]",
+  info: "bg-action shadow-[0_0_0_1px_var(--color-action)]",
 };
 
 const ZOOMS = [
@@ -66,8 +67,8 @@ export function Timeline({
   now,
   legend,
   defaultZoom = "6w",
-  empty = { title: "Nothing in this window", body: "Move the window or zoom out to see more." },
-  rowLabel = "Item",
+  empty,
+  rowLabel,
 }: {
   label: string;
   rows: TimelineRow[];
@@ -77,6 +78,9 @@ export function Timeline({
   empty?: { title: string; body?: string };
   rowLabel?: string;
 }) {
+  const t = usePatternsT();
+  const emptyText = empty ?? { title: t("viewsUi.timeline.emptyTitle"), body: t("viewsUi.timeline.emptyBody") };
+  const rowName = rowLabel ?? t("viewsUi.timeline.item");
   const [zoom, setZoom] = useState<Zoom>(defaultZoom);
   const [shift, setShift] = useState(0);
   const z = ZOOMS.find((x) => x.key === zoom)!;
@@ -91,32 +95,32 @@ export function Timeline({
 
   const visible = rows.filter((r) => r.bars.some((b) => ms(b.start) <= to && ms(b.end) >= from) || (r.marks ?? []).some((m) => ms(m.at) >= from && ms(m.at) <= to));
 
-  const navBtn = "press flex h-[30px] min-w-[30px] items-center justify-center rounded-control border border-control bg-white px-2 text-[13px] text-ink-2 hover:bg-subtle max-md:h-11 max-md:min-w-11";
+  const navBtn = "press flex h-[30px] min-w-[30px] items-center justify-center rounded-control border border-control bg-panel px-2 text-[13px] text-ink-2 hover:bg-subtle max-md:h-11 max-md:min-w-11";
 
   return (
-    <section aria-label={label} className="overflow-hidden rounded-card border border-hairline bg-white">
+    <section aria-label={label} className="overflow-hidden rounded-card border border-hairline bg-panel">
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-line-soft px-4 py-2.5 text-[12px] text-ink-3">
         <div className="flex items-center gap-1.5">
-          <button type="button" aria-label="Earlier" onClick={() => setShift((s) => s - Math.round(z.days / 2))} className={navBtn}>
+          <button type="button" aria-label={t("viewsUi.timeline.earlier")} onClick={() => setShift((s) => s - Math.round(z.days / 2))} className={navBtn}>
             ‹
           </button>
           <button type="button" onClick={() => setShift(0)} className={navBtn} disabled={shift === 0}>
-            Today
+            {t("viewsUi.today")}
           </button>
-          <button type="button" aria-label="Later" onClick={() => setShift((s) => s + Math.round(z.days / 2))} className={navBtn}>
+          <button type="button" aria-label={t("viewsUi.timeline.later")} onClick={() => setShift((s) => s + Math.round(z.days / 2))} className={navBtn}>
             ›
           </button>
         </div>
-        <div role="group" aria-label="Zoom" className="flex gap-0.5 rounded-control bg-canvas p-[3px]">
+        <div role="group" aria-label={t("viewsUi.timeline.zoom")} className="flex gap-0.5 rounded-control bg-canvas p-[3px]">
           {ZOOMS.map((o) => (
             <button
               key={o.key}
               type="button"
               aria-pressed={zoom === o.key}
               onClick={() => setZoom(o.key)}
-              className={cn("relative h-6 rounded-md px-2 text-[12px] max-md:after:absolute max-md:after:-inset-y-2.5 max-md:after:inset-x-0", zoom === o.key ? "bg-white font-medium text-ink shadow-tab" : "text-ink-3 hover:text-ink")}
+              className={cn("relative h-6 rounded-md px-2 text-[12px] max-md:after:absolute max-md:after:-inset-y-2.5 max-md:after:inset-x-0", zoom === o.key ? "bg-panel font-medium text-ink shadow-tab" : "text-ink-3 hover:text-ink")}
             >
-              {o.label}
+              {t(`viewsUi.timeline.zooms.${o.key}`)}
             </button>
           ))}
         </div>
@@ -132,13 +136,13 @@ export function Timeline({
       </div>
 
       {visible.length === 0 ? (
-        <EmptyState title={empty.title}>{empty.body}</EmptyState>
+        <EmptyState title={emptyText.title}>{emptyText.body}</EmptyState>
       ) : (
         <>
           <div className="overflow-x-auto max-md:hidden">
             <div className="relative min-w-[1040px]">
               <div className="grid border-b border-line-soft bg-subtle" style={{ gridTemplateColumns: `${LEFT}px 1fr` }}>
-                <span className="px-4 py-2 text-[12px] text-ink-4">{rowLabel}</span>
+                <span className="px-4 py-2 text-[12px] text-ink-4">{rowName}</span>
                 <span className="relative h-8" aria-hidden="true">
                   {ticks.map((t, i) => (
                     <span key={t} className={cn("mono absolute top-[9px] whitespace-nowrap text-[11px] text-ink-4", i > 0 && "-translate-x-1/2")} style={{ left: pct(i * step) }}>
@@ -156,7 +160,7 @@ export function Timeline({
                     </span>
                     <span
                       className="relative h-11"
-                      style={{ backgroundImage: `repeating-linear-gradient(90deg, transparent 0, transparent calc(${pct(step)} - 1px), #f4f4f1 calc(${pct(step)} - 1px), #f4f4f1 ${pct(step)})` }}
+                      style={{ backgroundImage: `repeating-linear-gradient(90deg, transparent 0, transparent calc(${pct(step)} - 1px), var(--color-canvas) calc(${pct(step)} - 1px), var(--color-canvas) ${pct(step)})` }}
                     >
                       {r.bars.map((b, i) => {
                         const a = frac(b.start, from, to);
@@ -191,8 +195,8 @@ export function Timeline({
               {todayIn && (
                 <>
                   <span aria-hidden="true" className="pointer-events-none absolute bottom-0 top-8 border-l-2 border-dashed border-action" style={{ left: `calc(${LEFT}px + (100% - ${LEFT}px) * ${today})` }} />
-                  <span aria-hidden="true" className="mono absolute top-0.5 -translate-x-1/2 rounded bg-action px-1.5 py-px text-[10.5px] font-semibold text-white" style={{ left: `calc(${LEFT}px + (100% - ${LEFT}px) * ${today})` }}>
-                    Today
+                  <span aria-hidden="true" className="mono absolute top-0.5 -translate-x-1/2 rounded bg-action px-1.5 py-px text-[10.5px] font-semibold text-on-action" style={{ left: `calc(${LEFT}px + (100% - ${LEFT}px) * ${today})` }}>
+                    {t("viewsUi.today")}
                   </span>
                 </>
               )}
