@@ -3,7 +3,9 @@
 // W-01 List page (plan §5.1): header (title, count, view tabs, primary action, more menu Import / Export /
 // Archived), filter bar, saved views, and the body for the current view with loading / empty / error states.
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { isTyping } from "../hooks";
 import type { QueryValue } from "@/lib/api/core/config";
 import { cn } from "@/lib/cn";
 import { IconPlus } from "@/components/ui/icons";
@@ -78,7 +80,24 @@ export function ListPage<Row>(p: ListPageProps<Row>) {
   const t = usePatternsT();
   const packs = useWorkspacePacks();
   const [exporting, setExporting] = useState(false);
+  const router = useRouter();
   useRememberedView(list, p.rememberView ?? true);
+
+  // The primary action's one-key shortcut ("C" for New…), outside text fields and dialogs.
+  useEffect(() => {
+    const a = primaryAction;
+    if (!a?.shortcut || a.disabledReason) return;
+    const key = a.shortcut.toLowerCase();
+    const onKey = (e: KeyboardEvent) => {
+      if (isTyping(e) || e.metaKey || e.ctrlKey || e.altKey || e.key.toLowerCase() !== key) return;
+      if (document.querySelector("dialog[open], [role=dialog], [role=menu]")) return;
+      e.preventDefault();
+      if (a.href) router.push(a.href);
+      else a.onClick?.();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [primaryAction, router]);
 
   const viewLabels = useMemo(
     () => ({ list: t("views.table"), split: t("views.split"), board: t("views.board"), timeline: t("views.timeline"), calendar: t("views.calendar"), map: t("views.map") }),

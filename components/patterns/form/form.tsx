@@ -1,7 +1,7 @@
 "use client";
 
 // W-03 Record form — schema-driven fields, grouped sections, inline validation, server (422) errors on fields.
-import { useCallback, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ApiError } from "@/lib/api/core/errors";
 import { cn } from "@/lib/cn";
 import { isDecimal, minorUnits, parseDecimalInput, toDec } from "../decimal";
@@ -120,7 +120,9 @@ export function useForm(fields: FieldSpec[], initial: FormValues = {}): FormStat
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const fieldsRef = useRef(fields);
-  fieldsRef.current = fields;
+  useLayoutEffect(() => {
+    fieldsRef.current = fields;
+  });
 
   const setValue = useCallback(
     (name: string, v: string | boolean | null) => {
