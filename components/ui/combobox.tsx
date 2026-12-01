@@ -138,7 +138,7 @@ function ListBox({
               className={cn("flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13.5px] max-md:min-h-11", i === active && "bg-subtle", o.disabled && "cursor-not-allowed opacity-50")}
             >
               {multi && (
-                <span aria-hidden="true" className={cn("flex size-4 shrink-0 items-center justify-center rounded-[5px] border", sel ? "border-action bg-action text-white" : "border-ink-6 bg-panel")}>
+                <span aria-hidden="true" className={cn("flex size-4 shrink-0 items-center justify-center rounded-[5px] border", sel ? "border-action bg-action text-on-action" : "border-ink-6 bg-panel")}>
                   {sel && <IconCheck size={11} strokeWidth={3.4} />}
                 </span>
               )}

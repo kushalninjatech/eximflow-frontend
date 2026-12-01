@@ -248,6 +248,7 @@ export function Countdown({ to, placeTimeZone, placeLabel, variant = "relative",
   return (
     <Tooltip content={<span className="whitespace-pre-line">{tip}</span>}>
       <time
+        suppressHydrationWarning
         dateTime={to}
         tabIndex={0}
         aria-label={`${text}. ${tip}`}
@@ -371,7 +372,7 @@ export function Timeline({ events, className, ascending }: { events: TimelineEve
           {i < list.length - 1 && <span aria-hidden="true" className="absolute start-[11px] top-6 bottom-0 w-px bg-line" />}
           <span className="relative z-[1] flex size-6 shrink-0 items-center justify-center rounded-full bg-panel">
             {e.ai ? (
-              <span className="flex size-5 items-center justify-center rounded-full bg-ai-full text-white">
+              <span className="flex size-5 items-center justify-center rounded-full bg-ai-full text-paper">
                 <svg width="10" height="10" viewBox="0 0 16 16" aria-hidden="true">
                   <path d="M8 1.5c.4 3 1.6 4.2 4.6 4.6-3 .4-4.2 1.6-4.6 4.6-.4-3-1.6-4.2-4.6-4.6 3-.4 4.2-1.6 4.6-4.6Z" fill="currentColor" transform="translate(0 2)" />
                 </svg>
@@ -386,7 +387,7 @@ export function Timeline({ events, className, ascending }: { events: TimelineEve
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
               <div className="text-[13.5px] font-medium text-ink">{e.title}</div>
               <Tooltip content={absoluteTime(e.at, timeZone, locale, true)}>
-                <time dateTime={e.at} tabIndex={0} className="shrink-0 rounded-sm text-[12px] tabular-nums text-ink-4">
+                <time suppressHydrationWarning dateTime={e.at} tabIndex={0} className="shrink-0 rounded-sm text-[12px] tabular-nums text-ink-4">
                   {relativeTime(e.at, now, locale)}
                 </time>
               </Tooltip>
