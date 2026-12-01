@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { IN_PACK } from "@/lib/api/payments/fixtures";
-import * as m from "@/lib/api/payments/mock";
+import { IN_PACK } from "@/lib/api/payments/legacy/fixtures";
+import * as m from "@/lib/api/payments/legacy/mock";
 import { addDays, dayKey } from "@/lib/dates";
 import { invoiceCalendarEvents, invoiceTimelineRows, matchesInvoice, searchGroups } from "../invoice-views";
 

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { DAY } from "@/lib/api/core/mock";
 import { bucketFor, dueLabel } from "../ageing";
 import * as m from "../mock";
-import { sumMoney } from "../money";
+import { sumMoney } from "../../money";
 
 beforeEach(() => m.resetPaymentsMock());
 

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { errorMessage } from "@/lib/api/core/errors";
-import { useRecordPayment, type InvoiceRow } from "@/lib/api/payments";
-import { dueLabel } from "@/lib/api/payments/ageing";
+import { useRecordPayment, type InvoiceRow } from "@/lib/api/payments/legacy";
+import { dueLabel } from "@/lib/api/payments/legacy/ageing";
 import { compareMoney, isPositiveAmount } from "@/lib/api/payments/money";
 import { formatDate, formatMoney } from "@/lib/format";
 import { cn } from "@/lib/cn";

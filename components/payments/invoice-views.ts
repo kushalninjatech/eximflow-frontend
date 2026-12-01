@@ -1,6 +1,6 @@
 import type { Group, Tone } from "@/lib/api/core/types";
-import type { CountryPackCopy, InvoiceRow, PaymentReminder, RealisationRow } from "@/lib/api/payments";
-import { dueLabel } from "@/lib/api/payments/ageing";
+import type { CountryPackCopy, InvoiceRow, PaymentReminder, RealisationRow } from "@/lib/api/payments/legacy";
+import { dueLabel } from "@/lib/api/payments/legacy/ageing";
 import { sumMoney } from "@/lib/api/payments/money";
 import { addDays, dayKey, formatDay } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";

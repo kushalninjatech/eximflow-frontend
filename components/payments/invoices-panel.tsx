@@ -15,8 +15,8 @@ import {
   type InvoicesView,
   type PaymentTerms,
   type ViewPreference,
-} from "@/lib/api/payments";
-import { BUCKETS, GROUP_LABEL, dueLabel } from "@/lib/api/payments/ageing";
+} from "@/lib/api/payments/legacy";
+import { BUCKETS, GROUP_LABEL, dueLabel } from "@/lib/api/payments/legacy/ageing";
 import { formatDate, formatMoney, formatMoneyCompact } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/cn";

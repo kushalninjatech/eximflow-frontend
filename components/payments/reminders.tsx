@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { errorMessage } from "@/lib/api/core/errors";
-import { useApproveReminder, useReminders, useSnoozeReminder, type PaymentReminder } from "@/lib/api/payments";
+import { useApproveReminder, useReminders, useSnoozeReminder, type PaymentReminder } from "@/lib/api/payments/legacy";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";

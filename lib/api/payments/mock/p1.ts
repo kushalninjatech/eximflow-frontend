@@ -1,0 +1,900 @@
+/**
+ * Mock state for the P1 money resources that aren't in openapi.json yet (`// MOCK:` endpoints): forward contracts
+ * (FX-02), vendor bills (CST-01/02), shipment margin (MRG-01), realisation requests (RLS-05), duty-credit scrips
+ * (INC-03), licences (LIC-01…03) and the compliance calendar (CMP-01). Same rules as the contract resources:
+ * versions (412), state checks (409), input checks (422), role checks (403), live events.
+ */
+import { dayFromNow, mockPage } from "@/lib/api/core/mock";
+import * as D from "../decimal";
+import { addDays, compareDates } from "../dates";
+import { conflict, notFound, unprocessable } from "../adapter";
+import {
+  FORWARD_STATUS_LABELS,
+  VENDOR_BILL_STATUS_LABELS,
+  forwardCancelProblem,
+  forwardCreateProblem,
+  forwardGainLoss,
+  forwardRolloverProblem,
+  forwardStatus,
+  forwardUtiliseProblem,
+  marginTotals,
+  vendorBillProblem,
+  vendorBillStatus,
+  vendorBillTotals,
+  type RuleProblem,
+} from "../logic";
+import type {
+  ForwardCancel,
+  ForwardContract,
+  ForwardCreate,
+  ForwardQuery,
+  ForwardRolloverRequest,
+  ForwardUtilise,
+  MarginLine,
+  Page,
+  ShipmentMargin,
+  VendorBill,
+  VendorBillCreate,
+  VendorBillQuery,
+  VendorBillUpdate,
+} from "../types";
+import type { RealisationRequest, RealisationRequestCreate, RealisationRequestUpdate } from "@/lib/api/proceeds/api";
+import { REQUEST_KIND_LABELS, REQUEST_STATUS_LABELS, realisationRequestProblem, requestTransitionProblem } from "@/lib/api/proceeds/logic";
+import type { ComplianceItem, ComplianceQuery, Licence, LicenceCreate, LicenceLinkCreate, Scrip, ScripCreate, ScripTransfer, ScripUtilise } from "@/lib/api/incentives/api";
+import {
+  COMPLIANCE_KIND_LABELS,
+  LICENCE_SCHEME_LABELS,
+  LICENCE_STATUS_LABELS,
+  SCRIP_STATUS_LABELS,
+  licenceLinkProblem,
+  licenceStatus,
+  programmeFor,
+  scripBalance,
+  scripProblem,
+  scripStatus,
+} from "@/lib/api/incentives/logic";
+import { amountsVisible, checkVersion, db, emit, invoiceRecs, incentiveRecs, newId, realisationRecs, requireRead, requireWrite, today } from "./db";
+import { KIND, SHIPMENTS, VENDORS, WORKSPACE, shipment, uid } from "./directory";
+
+const day = (n: number) => dayFromNow(n);
+const at = (n: number) => `${day(n)}T10:00:00.000Z`;
+const now = () => new Date().toISOString();
+
+interface P1State {
+  forwards: ForwardContract[];
+  bills: VendorBill[];
+  requests: RealisationRequest[];
+  scrips: Scrip[];
+  licences: Licence[];
+}
+
+let p1: P1State | null = null;
+
+export function resetMoneyP1Mock(): void {
+  p1 = null;
+}
+
+function s(): P1State {
+  if (!p1) p1 = seedP1();
+  return p1;
+}
+
+function raise(p: RuleProblem): never {
+  if (p.status === 409) throw conflict(p.key, p.params);
+  throw unprocessable(p.key, p.params, p.field);
+}
+
+// ---------------------------------------------------------------- FX-02 forward contracts
+
+function refreshForward(c: ForwardContract): ForwardContract {
+  c.balance_amount = D.roundMoney(D.sub(c.amount, c.utilised_amount), c.base);
+  c.status = forwardStatus(c, today());
+  c.status_label = FORWARD_STATUS_LABELS[c.status];
+  return c;
+}
+
+function forwardRead(c: ForwardContract): ForwardContract {
+  const r = structuredClone(refreshForward(c));
+  if (amountsVisible()) return { ...r, amounts_visible: true };
+  return { ...r, amounts_visible: false, gain_loss: "0", utilisations: r.utilisations.map((u) => ({ ...u, gain_loss: "0" })) };
+}
+
+function findForward(id: string): ForwardContract {
+  const c = s().forwards.find((x) => x.id === id);
+  if (!c) throw notFound("forward_not_found");
+  return c;
+}
+
+export function listForwards(q: ForwardQuery = {}): Page<ForwardContract> {
+  requireRead();
+  const rows = s()
+    .forwards.map(forwardRead)
+    .filter((c) => (!q.status?.length || q.status.includes(c.status)) && (!q.base || c.base === q.base))
+    .sort((a, b) => compareDates(a.maturity_date, b.maturity_date));
+  return mockPage(rows, { cursor: q.cursor, limit: q.limit ?? 50 });
+}
+
+export function getForward(id: string): ForwardContract {
+  requireRead();
+  return forwardRead(findForward(id));
+}
+
+export function bookForward(body: ForwardCreate): ForwardContract {
+  requireWrite();
+  const p = forwardCreateProblem(body, today());
+  if (p) raise(p);
+  const c: ForwardContract = {
+    id: newId(KIND.forward),
+    ref: body.ref ?? `FWD-2026-${String(s().forwards.length + 1).padStart(3, "0")}`,
+    bank_name: body.bank_name,
+    base: body.base,
+    quote: body.quote,
+    amount: D.roundMoney(body.amount, body.base),
+    rate: D.normalize(body.rate),
+    booked_on: body.booked_on ?? today(),
+    maturity_date: body.maturity_date,
+    utilised_amount: D.roundMoney("0", body.base),
+    balance_amount: D.roundMoney(body.amount, body.base),
+    status: "booked",
+    status_label: FORWARD_STATUS_LABELS.booked,
+    utilisations: [],
+    rollovers: [],
+    cancelled_on: null,
+    cancel_reason: null,
+    gain_loss: D.roundMoney("0", body.quote),
+    notes: body.notes ?? null,
+    amounts_visible: true,
+    version: 1,
+    created_at: now(),
+  };
+  s().forwards.unshift(c);
+  emit("fx_contract.booked", "fx_contract", c.id);
+  return forwardRead(c);
+}
+
+export function utiliseForward(id: string, body: ForwardUtilise, ifMatch?: string | number | null): ForwardContract {
+  requireWrite();
+  const c = refreshForward(findForward(id));
+  checkVersion(c.version, ifMatch, true);
+  const payment = body.payment_id ? db().payments.find((p) => p.id === body.payment_id) : null;
+  if (body.payment_id && !payment) throw notFound("payment_not_found");
+  const p = forwardUtiliseProblem(c, body, today(), payment?.currency);
+  if (p) raise(p);
+  const gl = forwardGainLoss(body.amount, c.rate, body.spot_rate, c.quote);
+  c.utilisations.push({
+    id: newId(KIND.forward),
+    payment_id: body.payment_id ?? null,
+    reference: body.reference ?? payment?.bank_reference ?? null,
+    amount: D.roundMoney(body.amount, c.base),
+    utilised_on: body.utilised_on ?? today(),
+    spot_rate: D.normalize(body.spot_rate),
+    gain_loss: gl,
+  });
+  c.utilised_amount = D.roundMoney(D.add(c.utilised_amount, body.amount), c.base);
+  c.gain_loss = D.roundMoney(D.add(c.gain_loss, gl), c.quote);
+  c.version += 1;
+  emit("fx_contract.utilised", "fx_contract", c.id);
+  return forwardRead(c);
+}
+
+export function rolloverForward(id: string, body: ForwardRolloverRequest, ifMatch?: string | number | null): ForwardContract {
+  requireWrite();
+  const c = refreshForward(findForward(id));
+  checkVersion(c.version, ifMatch, true);
+  const p = forwardRolloverProblem(c, body, today());
+  if (p) raise(p);
+  c.rollovers.push({ id: newId(KIND.forward), from_maturity: c.maturity_date, to_maturity: body.to_maturity, from_rate: c.rate, to_rate: D.normalize(body.to_rate), rolled_on: today(), amount: c.balance_amount });
+  c.maturity_date = body.to_maturity;
+  c.rate = D.normalize(body.to_rate);
+  c.status = "rolled_over";
+  c.version += 1;
+  emit("fx_contract.rolled_over", "fx_contract", c.id);
+  return forwardRead(c);
+}
+
+export function cancelForward(id: string, body: ForwardCancel, ifMatch?: string | number | null): ForwardContract {
+  requireWrite();
+  const c = refreshForward(findForward(id));
+  checkVersion(c.version, ifMatch, true);
+  const p = forwardCancelProblem(c, body, today());
+  if (p) raise(p);
+  // Cancelling the balance settles the difference to spot: the opposite of delivering it.
+  c.gain_loss = D.roundMoney(D.add(c.gain_loss, forwardGainLoss(c.balance_amount, c.rate, body.spot_rate, c.quote)), c.quote);
+  c.status = "cancelled";
+  c.cancelled_on = today();
+  c.cancel_reason = body.reason;
+  c.version += 1;
+  emit("fx_contract.cancelled", "fx_contract", c.id);
+  return forwardRead(c);
+}
+
+// ---------------------------------------------------------------- CST-01/02 vendor bills
+
+function billRead(b: VendorBill): VendorBill {
+  const r = structuredClone(b);
+  if (amountsVisible()) return r;
+  const z = "0";
+  return { ...r, amounts_visible: false, subtotal: z, tax_total: z, total: z, paid_amount: z, outstanding_amount: z, allocated_amount: z, lines: r.lines.map((l) => ({ ...l, amount: z, tax_amount: z })), allocations: r.allocations.map((a) => ({ ...a, amount: z })) };
+}
+
+function findBill(id: string): VendorBill {
+  const b = s().bills.find((x) => x.id === id);
+  if (!b) throw notFound("vendor_bill_not_found");
+  return b;
+}
+
+function materialise(b: Omit<VendorBillCreate, "vendor_id"> & { currency: string }, existing?: VendorBill) {
+  const totals = vendorBillTotals(b.lines, b.currency);
+  const allocations = (b.allocations ?? []).map((a) => ({ id: newId(KIND.vendorBill), shipment_id: a.shipment_id, shipment_ref: shipment(a.shipment_id)?.ref ?? null, amount: D.roundMoney(a.amount, b.currency) }));
+  return {
+    lines: b.lines.map((l) => ({ id: newId(KIND.vendorBill), category: l.category, description: l.description, amount: D.roundMoney(l.amount, b.currency), tax_amount: D.roundMoney(l.tax_amount ?? "0", b.currency) })),
+    ...totals,
+    allocations: b.allocations ? allocations : (existing?.allocations ?? []),
+    allocated_amount: D.roundMoney(D.sum((b.allocations ? allocations : (existing?.allocations ?? [])).map((a) => a.amount)), b.currency),
+  };
+}
+
+export function listVendorBills(q: VendorBillQuery = {}): Page<VendorBill> {
+  requireRead();
+  const rows = s()
+    .bills.filter(
+      (b) =>
+        (q.include_archived || !b.archived_at) &&
+        (!q.vendor_id || b.vendor_id === q.vendor_id) &&
+        (!q.shipment_id || b.allocations.some((a) => a.shipment_id === q.shipment_id)) &&
+        (!q.category || b.lines.some((l) => l.category === q.category)) &&
+        (!q.status?.length || q.status.includes(b.status)) &&
+        (!q.q || `${b.bill_no} ${b.vendor_name ?? ""}`.toLowerCase().includes(q.q.toLowerCase())),
+    )
+    .sort((a, b) => compareDates(b.bill_date, a.bill_date))
+    .map(billRead);
+  return mockPage(rows, { cursor: q.cursor, limit: q.limit ?? 50 });
+}
+
+export function getVendorBill(id: string): VendorBill {
+  requireRead();
+  return billRead(findBill(id));
+}
+
+export function createVendorBill(body: VendorBillCreate, created = now()): VendorBill {
+  requireWrite();
+  const vendor = VENDORS.find((v) => v.id === body.vendor_id);
+  if (!vendor) throw unprocessable("payer_not_found", undefined, "vendor_id");
+  const p = vendorBillProblem(body);
+  if (p) raise(p);
+  if (s().bills.some((b) => b.vendor_id === body.vendor_id && b.bill_no.toUpperCase() === body.bill_no.toUpperCase() && !b.archived_at)) throw conflict("vendor_bill_duplicate", { bill_no: body.bill_no });
+  for (const a of body.allocations ?? []) if (!shipment(a.shipment_id)) throw notFound("shipment_not_found");
+  const m = materialise(body);
+  const b: VendorBill = {
+    id: newId(KIND.vendorBill),
+    vendor_id: vendor.id,
+    vendor_name: vendor.name,
+    bill_no: body.bill_no,
+    bill_date: body.bill_date,
+    due_date: body.due_date ?? null,
+    currency: body.currency,
+    ...m,
+    paid_amount: D.roundMoney("0", body.currency),
+    outstanding_amount: m.total,
+    status: "unpaid",
+    status_label: VENDOR_BILL_STATUS_LABELS.unpaid,
+    notes: body.notes ?? null,
+    archived_at: null,
+    amounts_visible: true,
+    version: 1,
+    created_at: created,
+  };
+  s().bills.unshift(b);
+  emit("vendor_bill.recorded", "vendor_bill", b.id);
+  return billRead(b);
+}
+
+export function updateVendorBill(id: string, body: VendorBillUpdate, ifMatch?: string | number | null): VendorBill {
+  requireWrite();
+  const b = findBill(id);
+  checkVersion(b.version, ifMatch, true);
+  if (b.archived_at) throw conflict("vendor_bill_not_found");
+  const currency = body.currency ?? b.currency;
+  const lines = body.lines ?? b.lines;
+  const allocations = body.allocations ?? b.allocations.map((a) => ({ shipment_id: a.shipment_id, amount: a.amount }));
+  const p = vendorBillProblem({ currency, lines, allocations });
+  if (p) raise(p);
+  const m = materialise({ ...b, ...body, currency, lines, allocations: body.allocations ?? undefined }, b);
+  const paid = body.paid_amount !== undefined ? D.roundMoney(body.paid_amount, currency) : b.paid_amount;
+  if (D.gt(paid, m.total)) throw unprocessable("vendor_bill_paid_exceeds", { total: m.total }, "paid_amount");
+  if (body.bill_no && body.bill_no !== b.bill_no && s().bills.some((x) => x.id !== b.id && x.vendor_id === b.vendor_id && x.bill_no.toUpperCase() === body.bill_no!.toUpperCase()))
+    throw conflict("vendor_bill_duplicate", { bill_no: body.bill_no });
+  Object.assign(b, {
+    bill_no: body.bill_no ?? b.bill_no,
+    bill_date: body.bill_date ?? b.bill_date,
+    due_date: body.due_date !== undefined ? body.due_date : b.due_date,
+    notes: body.notes !== undefined ? body.notes : b.notes,
+    currency,
+    ...m,
+    paid_amount: paid,
+    outstanding_amount: D.roundMoney(D.sub(m.total, paid), currency),
+  });
+  b.status = vendorBillStatus(b.total, b.paid_amount, body.status === "disputed");
+  b.status_label = VENDOR_BILL_STATUS_LABELS[b.status];
+  b.version += 1;
+  emit("vendor_bill.updated", "vendor_bill", b.id);
+  return billRead(b);
+}
+
+/** Archive (DELETE). Refused with dependents while it is allocated to shipments that are closed. */
+export function archiveVendorBill(id: string, ifMatch?: string | number | null): VendorBill {
+  requireWrite();
+  const b = findBill(id);
+  checkVersion(b.version, ifMatch, true);
+  const closed = b.allocations.filter((a) => CLOSED_SHIPMENTS.has(a.shipment_id));
+  if (closed.length) {
+    throw conflict("vendor_bill_has_allocations", undefined, {
+      code: "has_dependents",
+      dependents: [{ subject_type: "shipment", label: "Closed shipments", count: closed.length, refs: closed.map((a) => a.shipment_ref ?? a.shipment_id) }],
+    });
+  }
+  b.archived_at = now();
+  b.version += 1;
+  emit("vendor_bill.archived", "vendor_bill", b.id);
+  return billRead(b);
+}
+
+/** Shipments whose books are closed (synthetic): a bill allocated to them can't be archived. */
+const CLOSED_SHIPMENTS = new Set([SHIPMENTS[10].id]);
+
+// ---------------------------------------------------------------- MRG-01 shipment margin
+
+const MARGIN_LABELS: Record<MarginLine["key"], string> = {
+  revenue: "Revenue",
+  product_cost: "Product cost",
+  freight: "Freight",
+  customs_broker: "Customs broker and terminal",
+  inland: "Inland transport",
+  insurance: "Insurance",
+  inspection: "Inspection",
+  bank_charges: "Bank charges",
+  fx: "Exchange gain or loss",
+  incentives: "Incentives",
+  other: "Other costs",
+};
+
+const CATEGORY_TO_LINE: Record<string, MarginLine["key"]> = {
+  freight: "freight",
+  customs_broker: "customs_broker",
+  port: "customs_broker",
+  transport: "inland",
+  insurance: "insurance",
+  inspection: "inspection",
+  bank: "bank_charges",
+  other: "other",
+};
+
+/** Rate to the base currency on the latest recorded date (the margin view is indicative). */
+function toBase(amount: string, currency: string): string | null {
+  if (currency === WORKSPACE.baseCurrency) return amount;
+  const r = [...db().rates].filter((x) => x.base === currency && x.quote === WORKSPACE.baseCurrency).sort((a, b) => compareDates(b.rate_date, a.rate_date))[0];
+  return r ? D.convert(amount, r.rate, WORKSPACE.baseCurrency) : null;
+}
+
+export function shipmentMargin(shipmentId: string): ShipmentMargin {
+  requireRead();
+  const ship = shipment(shipmentId);
+  if (!ship) throw notFound("shipment_not_found");
+  const base = WORKSPACE.baseCurrency;
+  const invoices = invoiceRecs().filter((i) => i.shipment_id === shipmentId && i.kind === "commercial" && i.status !== "cancelled");
+  const revenueActual = D.sum(invoices.map((i) => toBase(D.sub(D.add(i.total, i.debited), i.credited), i.currency) ?? "0"));
+  const costedRevenue = D.sum(invoices.map((i) => toBase(i.total, i.currency) ?? "0"));
+  // Costed figures: the quotation's cost sheet (synthetic shares of revenue for the demo).
+  const share = (pct: string) => D.roundMoney(D.percentOf(costedRevenue, pct), base);
+  const actualByLine = new Map<MarginLine["key"], string>();
+  for (const b of s().bills.filter((x) => !x.archived_at)) {
+    const mine = b.allocations.filter((a) => a.shipment_id === shipmentId);
+    if (!mine.length) continue;
+    const allocated = D.sum(mine.map((a) => a.amount));
+    for (const l of b.lines) {
+      const part = D.isZero(b.subtotal) ? "0" : D.div(D.mul(l.amount, allocated), b.total, 6);
+      const key = CATEGORY_TO_LINE[l.category] ?? "other";
+      actualByLine.set(key, D.add(actualByLine.get(key) ?? "0", toBase(part, b.currency) ?? "0"));
+    }
+  }
+  const allocations = db().allocations.filter((a) => !a.reversed_at && invoices.some((i) => i.id === a.invoice_id));
+  const charges = D.sum(allocations.map((a) => toBase(a.bank_charges, a.invoice_currency ?? a.currency) ?? "0"));
+  const received = D.sum(
+    db()
+      .payments.filter((p) => allocations.some((a) => a.payment_id === p.id) && p.converted_currency === base && p.converted_amount)
+      .map((p) => p.converted_amount!),
+  );
+  const bookedAtInvoice = D.sum(
+    allocations.map((a) => {
+      const p = db().payments.find((x) => x.id === a.payment_id);
+      return p?.converted_currency === base ? (toBase(a.amount, a.currency) ?? "0") : "0";
+    }),
+  );
+  const fx = D.sub(received, bookedAtInvoice);
+  const incentives = D.sum(incentiveRecs().filter((c) => c.shipment_id === shipmentId && c.currency === base).map((c) => c.received_amount ?? c.expected_amount ?? "0"));
+  const line = (key: MarginLine["key"], kind: MarginLine["kind"], costed: string | null, actual: string | null): MarginLine => ({
+    key,
+    label: MARGIN_LABELS[key],
+    kind,
+    costed: costed === null ? null : D.roundMoney(costed, base),
+    actual: actual === null ? null : D.roundMoney(actual, base),
+  });
+  const fxKind: MarginLine["kind"] = D.isNegative(fx) ? "cost" : "income";
+  const lines: MarginLine[] = [
+    line("revenue", "income", costedRevenue, revenueActual),
+    line("product_cost", "cost", share("72"), share("72")),
+    line("freight", "cost", share("6"), actualByLine.get("freight") ?? "0"),
+    line("customs_broker", "cost", share("1.2"), actualByLine.get("customs_broker") ?? "0"),
+    line("inland", "cost", share("0.8"), actualByLine.get("inland") ?? "0"),
+    line("insurance", "cost", share("0.3"), actualByLine.get("insurance") ?? "0"),
+    line("inspection", "cost", share("0.2"), actualByLine.get("inspection") ?? "0"),
+    line("bank_charges", "cost", share("0.15"), charges),
+    line("fx", fxKind, "0", D.abs(fx)),
+    line("incentives", "income", share("1.8"), incentives),
+  ];
+  const t = marginTotals(lines, base);
+  const visible = amountsVisible();
+  const open = invoices.some((i) => i.status === "open" || i.status === "partially_paid");
+  return {
+    shipment_id: shipmentId,
+    currency: base,
+    lines: visible ? lines : lines.map((l) => ({ ...l, costed: null, actual: null })),
+    costed_margin: visible ? t.costed : null,
+    actual_margin: visible ? t.actual : null,
+    costed_margin_pct: visible ? t.costedPct : null,
+    actual_margin_pct: visible ? t.actualPct : null,
+    amounts_visible: visible,
+    provisional: open || !invoices.length,
+  };
+}
+
+// ---------------------------------------------------------------- RLS-05 realisation requests
+
+function findRequest(id: string): RealisationRequest {
+  const r = s().requests.find((x) => x.id === id);
+  if (!r) throw notFound("request_not_found");
+  return r;
+}
+
+export function listRequests(): { items: RealisationRequest[]; next_cursor: string | null } {
+  requireRead();
+  return mockPage(s().requests, { limit: 200 });
+}
+
+export function createRequest(body: RealisationRequestCreate): RealisationRequest {
+  requireWrite();
+  const targets = realisationRecs().filter((r) => body.realisation_ids.includes(r.id));
+  if (targets.length !== body.realisation_ids.length) throw notFound("realisation_not_found");
+  const p = realisationRequestProblem(body, targets);
+  if (p) raise(p);
+  const req: RealisationRequest = {
+    id: newId(KIND.request),
+    ref: `RRQ-2026-${String(s().requests.length + 1).padStart(3, "0")}`,
+    kind: body.kind,
+    kind_label: REQUEST_KIND_LABELS[body.kind],
+    status: "draft",
+    status_label: REQUEST_STATUS_LABELS.draft,
+    realisation_ids: body.realisation_ids,
+    declaration_refs: targets.map((t) => t.declaration_ref ?? "").filter(Boolean),
+    reason: body.reason,
+    requested_date: body.kind === "extension" ? (body.requested_date ?? null) : null,
+    amount: body.kind === "extension" ? null : D.roundMoney(body.amount!, targets[0].currency),
+    currency: body.kind === "extension" ? null : targets[0].currency,
+    letter_document_id: uid(KIND.document, 100 + s().requests.length),
+    approval_id: newId(KIND.approval),
+    bank_reference: null,
+    decided_on: null,
+    version: 1,
+    created_at: now(),
+  };
+  s().requests.unshift(req);
+  emit("realisation_request.drafted", "realisation_request", req.id, { approval_id: req.approval_id });
+  emit("approval.created", "realisation_request", req.id, { approval_id: req.approval_id, action_type: "bank_letter" });
+  return structuredClone(req);
+}
+
+export function updateRequest(id: string, body: RealisationRequestUpdate, ifMatch?: string | number | null): RealisationRequest {
+  requireWrite();
+  const r = findRequest(id);
+  checkVersion(r.version, ifMatch, true);
+  if (body.status) {
+    const p = requestTransitionProblem(r, body.status);
+    if (p) raise(p);
+  }
+  if (r.status !== "draft" && (body.reason || body.amount !== undefined || body.requested_date !== undefined)) throw conflict("request_closed", { status: r.status_label.toLowerCase() });
+  Object.assign(r, {
+    reason: body.reason ?? r.reason,
+    requested_date: body.requested_date !== undefined ? body.requested_date : r.requested_date,
+    amount: body.amount !== undefined ? body.amount : r.amount,
+    bank_reference: body.bank_reference !== undefined ? body.bank_reference : r.bank_reference,
+    decided_on: body.decided_on !== undefined ? body.decided_on : r.decided_on,
+  });
+  if (body.status && body.status !== r.status) {
+    r.status = body.status;
+    r.status_label = REQUEST_STATUS_LABELS[body.status];
+    if ((body.status === "approved" || body.status === "rejected") && !r.decided_on) r.decided_on = today();
+    // An approved extension moves the realisation deadline.
+    if (body.status === "approved" && r.kind === "extension" && r.requested_date) {
+      for (const rec of db().realisations.filter((x) => r.realisation_ids.includes(x.id))) {
+        rec.deadline = r.requested_date;
+        rec.version += 1;
+      }
+    }
+  }
+  r.version += 1;
+  emit("realisation_request.updated", "realisation_request", r.id, { status: r.status });
+  return structuredClone(r);
+}
+
+// ---------------------------------------------------------------- INC-03 scrips
+
+function scripRead(x: Scrip): Scrip {
+  const r = structuredClone(x);
+  r.balance_amount = D.roundMoney(scripBalance(r), r.currency);
+  r.status = scripStatus(r, today());
+  r.status_label = SCRIP_STATUS_LABELS[r.status];
+  if (amountsVisible()) return r;
+  return { ...r, amounts_visible: false, face_value: "0", utilised_amount: "0", transferred_amount: "0", balance_amount: "0", movements: r.movements.map((m) => ({ ...m, amount: "0", price: null })) };
+}
+
+function findScrip(id: string): Scrip {
+  const x = s().scrips.find((y) => y.id === id);
+  if (!x) throw notFound("scrip_not_found");
+  return x;
+}
+
+export function listScrips(): { items: Scrip[]; next_cursor: string | null } {
+  requireRead();
+  return mockPage(s().scrips.map(scripRead).sort((a, b) => compareDates(a.expires_on, b.expires_on)), { limit: 200 });
+}
+
+export function createScrip(body: ScripCreate): Scrip {
+  requireWrite();
+  const prog = programmeFor(WORKSPACE.pack, body.programme_code);
+  if (!prog) throw unprocessable("programme_unknown", { programme: body.programme_code }, "programme_code");
+  if (!D.isPositiveAmount(body.face_value)) throw unprocessable("amount_not_positive", undefined, "face_value");
+  if (!D.fitsMinorUnit(body.face_value, body.currency)) throw unprocessable("amount_precision", { currency: body.currency }, "face_value");
+  const x: Scrip = {
+    id: newId(KIND.scrip),
+    number: body.number,
+    pack_code: WORKSPACE.pack,
+    programme_code: prog.code,
+    programme_name: prog.name,
+    currency: body.currency,
+    face_value: D.roundMoney(body.face_value, body.currency),
+    issued_on: body.issued_on,
+    expires_on: body.expires_on,
+    utilised_amount: D.roundMoney("0", body.currency),
+    transferred_amount: D.roundMoney("0", body.currency),
+    balance_amount: D.roundMoney(body.face_value, body.currency),
+    status: "active",
+    status_label: SCRIP_STATUS_LABELS.active,
+    incentive_ids: body.incentive_ids ?? [],
+    movements: [],
+    amounts_visible: true,
+    version: 1,
+    created_at: now(),
+  };
+  s().scrips.unshift(x);
+  emit("scrip.recorded", "scrip", x.id);
+  return scripRead(x);
+}
+
+function move(id: string, kind: "utilise" | "transfer", body: ScripUtilise | ScripTransfer, ifMatch?: string | number | null): Scrip {
+  requireWrite();
+  const x = findScrip(id);
+  checkVersion(x.version, ifMatch, true);
+  const p = scripProblem(x, body, today());
+  if (p) raise(p);
+  x.movements.push({
+    id: newId(KIND.scrip),
+    kind,
+    amount: D.roundMoney(body.amount, x.currency),
+    on: body.on ?? today(),
+    reference: "reference" in body ? body.reference : null,
+    counterparty: "counterparty" in body ? body.counterparty : null,
+    price: "price" in body ? D.roundMoney(body.price, x.currency) : null,
+  });
+  if (kind === "utilise") x.utilised_amount = D.roundMoney(D.add(x.utilised_amount, body.amount), x.currency);
+  else x.transferred_amount = D.roundMoney(D.add(x.transferred_amount, body.amount), x.currency);
+  x.version += 1;
+  emit(`scrip.${kind === "utilise" ? "utilised" : "transferred"}`, "scrip", x.id);
+  return scripRead(x);
+}
+
+export const utiliseScrip = (id: string, body: ScripUtilise, ifMatch?: string | number | null) => move(id, "utilise", body, ifMatch);
+export const transferScrip = (id: string, body: ScripTransfer, ifMatch?: string | number | null) => move(id, "transfer", body, ifMatch);
+
+// ---------------------------------------------------------------- LIC-01…03 licences
+
+function licenceRead(l: Licence): Licence {
+  const r = structuredClone(l);
+  r.status = licenceStatus(r, today());
+  r.status_label = LICENCE_STATUS_LABELS[r.status];
+  if (amountsVisible()) return r;
+  return { ...r, amounts_visible: false, duty_saved: "0", eo_required_value: "0", eo_fulfilled_value: "0", items: r.items.map((i) => ({ ...i, allowed_value: "0", used_value: "0" })), links: r.links.map((k) => ({ ...k, value: "0" })) };
+}
+
+function findLicence(id: string): Licence {
+  const l = s().licences.find((x) => x.id === id);
+  if (!l) throw notFound("licence_not_found");
+  return l;
+}
+
+export function listLicences(): { items: Licence[]; next_cursor: string | null } {
+  requireRead(true);
+  return mockPage(s().licences.map(licenceRead), { limit: 200 });
+}
+
+export function getLicence(id: string): Licence {
+  requireRead(true);
+  return licenceRead(findLicence(id));
+}
+
+export function createLicence(body: LicenceCreate): Licence {
+  requireWrite();
+  if (s().licences.some((l) => l.number === body.number)) throw conflict("licence_link_duplicate");
+  for (const v of [body.duty_saved, body.eo_required_value, ...body.items.map((i) => i.allowed_value)]) {
+    if (!D.isDecimal(v) || D.isNegative(v)) throw unprocessable("amount_not_positive");
+    if (!D.fitsMinorUnit(v, body.currency)) throw unprocessable("amount_precision", { currency: body.currency });
+  }
+  const l: Licence = {
+    id: newId(KIND.licence),
+    number: body.number,
+    pack_code: WORKSPACE.pack,
+    scheme: body.scheme,
+    scheme_label: LICENCE_SCHEME_LABELS[body.scheme],
+    issued_on: body.issued_on,
+    import_valid_until: body.import_valid_until,
+    eo_due_on: body.eo_due_on,
+    currency: body.currency,
+    duty_saved: D.roundMoney(body.duty_saved, body.currency),
+    eo_required_value: D.roundMoney(body.eo_required_value, body.currency),
+    eo_fulfilled_value: D.roundMoney("0", body.currency),
+    items: body.items.map((i) => ({ ...i, id: newId(KIND.licence), allowed_value: D.roundMoney(i.allowed_value, body.currency), used_quantity: "0", used_value: D.roundMoney("0", body.currency) })),
+    links: [],
+    status: "active",
+    status_label: LICENCE_STATUS_LABELS.active,
+    eodc_ref: null,
+    amounts_visible: true,
+    version: 1,
+    created_at: now(),
+  };
+  s().licences.unshift(l);
+  emit("licence.recorded", "licence", l.id);
+  return licenceRead(l);
+}
+
+export function linkLicence(id: string, body: LicenceLinkCreate, ifMatch?: string | number | null): Licence {
+  requireWrite();
+  const l = findLicence(id);
+  checkVersion(l.version, ifMatch, true);
+  const p = licenceLinkProblem(l, body);
+  if (p) {
+    if (p.key === "licence_not_found") throw unprocessable("licence_not_found", undefined, "item_id");
+    raise(p);
+  }
+  l.links.push({ id: newId(KIND.licence), kind: body.kind, document_ref: body.document_ref, document_date: body.document_date, line_no: body.line_no, item_id: body.item_id ?? null, quantity: body.quantity ?? null, value: D.roundMoney(body.value, l.currency), created_at: now() });
+  if (body.kind === "import") {
+    const item = l.items.find((i) => i.id === body.item_id)!;
+    item.used_value = D.roundMoney(D.add(item.used_value, body.value), l.currency);
+    if (body.quantity) item.used_quantity = D.add(item.used_quantity, body.quantity);
+  } else {
+    l.eo_fulfilled_value = D.roundMoney(D.add(l.eo_fulfilled_value, body.value), l.currency);
+  }
+  l.version += 1;
+  emit("licence.linked", "licence", l.id, { kind: body.kind });
+  return licenceRead(l);
+}
+
+// ---------------------------------------------------------------- CMP-01 compliance calendar
+
+/** Registrations the calendar tracks (synthetic: renewals the workspace's pack asks for). */
+const REGISTRATIONS = [
+  { id: uid(KIND.document, 1), title: "LUT for FY 2027-28 (export without IGST)", due: 119 },
+  { id: uid(KIND.document, 2), title: "IEC annual update", due: 16 },
+  { id: uid(KIND.document, 3), title: "RCMC renewal (CHEMEXCIL)", due: 54 },
+  { id: uid(KIND.document, 4), title: "AEO certificate renewal", due: -3 },
+];
+
+export function complianceCalendar(q: ComplianceQuery = {}): { items: ComplianceItem[] } {
+  requireRead(true);
+  const t = today();
+  const item = (kind: ComplianceItem["kind"], id: string, title: string, due_on: string, subject_type: string, href: string, done = false): ComplianceItem => ({
+    id: `${kind}:${id}`,
+    kind,
+    kind_label: COMPLIANCE_KIND_LABELS[kind],
+    title,
+    due_on,
+    subject_type,
+    subject_id: id,
+    href,
+    pack_code: WORKSPACE.pack,
+    done,
+  });
+  const items: ComplianceItem[] = [
+    ...REGISTRATIONS.map((r) => item("registration_renewal", r.id, r.title, addDays(t, r.due), "company_registration", "/settings/registrations")),
+    ...realisationRecs()
+      .filter((r) => r.deadline && r.status !== "cancelled")
+      .map((r) => item("realisation_deadline", r.id, `Realise ${r.invoice_ref ?? "invoice"} (${r.declaration_ref ?? "no declaration"})`, r.deadline!, "realisation", "/payments/realisation", r.status === "complete")),
+    ...incentiveRecs()
+      .filter((c) => c.claim_deadline)
+      .map((c) => item("claim_deadline", c.id, `${c.programme_name} claim · ${c.declaration_ref ?? ""}`.trim(), c.claim_deadline!, "incentive_claim", "/payments/incentives", !["eligible", "blocked"].includes(c.status))),
+    ...s().scrips.map((x) => item("scrip_expiry", x.id, `Scrip ${x.number} expires`, x.expires_on, "scrip", "/payments/incentives/scrips", !D.isPositive(scripBalance(x)))),
+    ...s().licences.flatMap((l) => [
+      item("licence_expiry", l.id, `${l.scheme_label} ${l.number}: import validity ends`, l.import_valid_until, "licence", `/licences/${l.id}`),
+      item("eo_due", l.id, `${l.scheme_label} ${l.number}: export obligation due`, l.eo_due_on, "licence", `/licences/${l.id}`, D.gte(l.eo_fulfilled_value, l.eo_required_value)),
+    ]),
+  ];
+  const filtered = items
+    .filter((i) => (!q.from || compareDates(i.due_on, q.from) >= 0) && (!q.to || compareDates(i.due_on, q.to) <= 0) && (!q.kind?.length || q.kind.includes(i.kind)))
+    .sort((a, b) => compareDates(a.due_on, b.due_on));
+  return { items: filtered };
+}
+
+// ---------------------------------------------------------------- seed
+
+function seedP1(): P1State {
+  const st: P1State = { forwards: [], bills: [], requests: [], scrips: [], licences: [] };
+  const fwd = (n: number, bank: string, base: string, amount: string, rate: string, booked: number, maturity: number, used: { amount: string; spot: string; on: number }[] = [], status?: "cancelled"): ForwardContract => {
+    const utilisations = used.map((u, i) => ({
+      id: uid(KIND.forward, n * 10 + i),
+      payment_id: null,
+      reference: null,
+      amount: D.roundMoney(u.amount, base),
+      utilised_on: day(u.on),
+      spot_rate: u.spot,
+      gain_loss: forwardGainLoss(u.amount, rate, u.spot, "INR"),
+    }));
+    const utilised = D.roundMoney(D.sum(utilisations.map((u) => u.amount)), base);
+    return {
+      id: uid(KIND.forward, n),
+      ref: `FWD-2026-${String(n).padStart(3, "0")}`,
+      bank_name: bank,
+      base,
+      quote: "INR",
+      amount: D.roundMoney(amount, base),
+      rate,
+      booked_on: day(booked),
+      maturity_date: day(maturity),
+      utilised_amount: utilised,
+      balance_amount: D.roundMoney(D.sub(amount, utilised), base),
+      status: status ?? "booked",
+      status_label: "",
+      utilisations,
+      rollovers: [],
+      cancelled_on: status ? day(-15) : null,
+      cancel_reason: status ? "Order cancelled by the buyer" : null,
+      gain_loss: D.roundMoney(D.sum(utilisations.map((u) => u.gain_loss)), "INR"),
+      notes: null,
+      amounts_visible: true,
+      version: 1,
+      created_at: at(booked),
+    };
+  };
+  st.forwards = [
+    fwd(1, "HDFC Bank", "USD", "100000.00", "84.6500", -60, 30, [{ amount: "40000.00", spot: "84.0100", on: -3 }]),
+    fwd(2, "ICICI Bank", "EUR", "50000.00", "90.1200", -45, 45),
+    fwd(3, "HDFC Bank", "USD", "25000.00", "84.2000", -90, -5),
+    fwd(4, "Axis Bank", "GBP", "20000.00", "107.4000", -40, 60, [], "cancelled"),
+  ];
+  for (const f of st.forwards) {
+    f.status = forwardStatus(f, today());
+    f.status_label = FORWARD_STATUS_LABELS[f.status];
+  }
+  const bill = (n: number, vendor: number, billNo: string, date: number, due: number, currency: string, lines: VendorBillCreate["lines"], allocations: { ship: number; amount: string }[], paid = "0", disputed = false): VendorBill => {
+    const totals = vendorBillTotals(lines, currency);
+    const v = VENDORS[vendor - 1];
+    return {
+      id: uid(KIND.vendorBill, n),
+      vendor_id: v.id,
+      vendor_name: v.name,
+      bill_no: billNo,
+      bill_date: day(date),
+      due_date: day(due),
+      currency,
+      lines: lines.map((l, i) => ({ id: uid(KIND.vendorBill, n * 100 + i), category: l.category, description: l.description, amount: D.roundMoney(l.amount, currency), tax_amount: D.roundMoney(l.tax_amount ?? "0", currency) })),
+      ...totals,
+      paid_amount: D.roundMoney(paid, currency),
+      outstanding_amount: D.roundMoney(D.sub(totals.total, paid), currency),
+      allocations: allocations.map((a, i) => ({ id: uid(KIND.vendorBill, n * 1000 + i), shipment_id: SHIPMENTS[a.ship - 1].id, shipment_ref: SHIPMENTS[a.ship - 1].ref, amount: D.roundMoney(a.amount, currency) })),
+      allocated_amount: D.roundMoney(D.sum(allocations.map((a) => a.amount)), currency),
+      status: vendorBillStatus(totals.total, paid, disputed),
+      status_label: VENDOR_BILL_STATUS_LABELS[vendorBillStatus(totals.total, paid, disputed)],
+      notes: null,
+      archived_at: null,
+      amounts_visible: true,
+      version: 1,
+      created_at: at(date),
+    };
+  };
+  st.bills = [
+    bill(1, 1, "BWF/26/1187", -30, 0, "USD", [{ category: "freight", description: "Ocean freight Nhava Sheva → Hamburg, 2×20'", amount: "2800.00", tax_amount: "0" }], [{ ship: 1, amount: "2800.00" }], "2800.00"),
+    bill(2, 2, "HCB-2611-042", -28, 2, "INR", [
+      { category: "customs_broker", description: "Customs clearance and documentation", amount: "8500.00", tax_amount: "1530.00" },
+      { category: "port", description: "Terminal handling charges", amount: "14200.00", tax_amount: "2556.00" },
+    ], [{ ship: 1, amount: "13393.00" }, { ship: 9, amount: "13393.00" }]),
+    bill(3, 3, "KRC/1104", -12, 18, "INR", [{ category: "transport", description: "Factory to ICD Tughlakabad, 40' trailer", amount: "38000.00", tax_amount: "1900.00" }], [{ ship: 6, amount: "39900.00" }], "20000.00"),
+    bill(4, 4, "VIS-26-3381", -8, 22, "INR", [{ category: "inspection", description: "Pre-shipment inspection and sampling", amount: "12500.00", tax_amount: "2250.00" }], [{ ship: 3, amount: "14750.00" }], "0", true),
+    bill(5, 5, "HDFC-TS-77812", -170, -140, "INR", [{ category: "bank", description: "Collection charges and courier, documents against payment", amount: "4200.00", tax_amount: "756.00" }], [{ ship: 11, amount: "4956.00" }], "4956.00"),
+  ];
+  const scrip = (n: number, number: string, face: string, issued: number, expires: number, used: string, transferred: string): Scrip => ({
+    id: uid(KIND.scrip, n),
+    number,
+    pack_code: "IN",
+    programme_code: "RODTEP",
+    programme_name: "RoDTEP",
+    currency: "INR",
+    face_value: face,
+    issued_on: day(issued),
+    expires_on: day(expires),
+    utilised_amount: used,
+    transferred_amount: transferred,
+    balance_amount: D.roundMoney(D.sub(D.sub(face, used), transferred), "INR"),
+    status: "active",
+    status_label: "",
+    incentive_ids: [],
+    movements: [
+      ...(D.isPositive(used) ? [{ id: uid(KIND.scrip, n * 10 + 1), kind: "utilise" as const, amount: used, on: day(issued + 30), reference: "BE 4471893", counterparty: null, price: null }] : []),
+      ...(D.isPositive(transferred) ? [{ id: uid(KIND.scrip, n * 10 + 2), kind: "transfer" as const, amount: transferred, on: day(issued + 45), reference: null, counterparty: "Coastal Polymers Pvt Ltd", price: D.roundMoney(D.percentOf(transferred, "97.5"), "INR") }] : []),
+    ],
+    amounts_visible: true,
+    version: 1,
+    created_at: at(issued),
+  });
+  st.scrips = [scrip(1, "RODTEP-SCRIP-2026-000814", "26850.00", -140, 225, "12000.00", "0"), scrip(2, "RODTEP-SCRIP-2026-000655", "41200.00", -330, 35, "0", "41200.00"), scrip(3, "RODTEP-SCRIP-2025-009120", "8800.00", -400, -35, "5000.00", "0")];
+  st.licences = [
+    {
+      id: uid(KIND.licence, 1),
+      number: "0310876543",
+      pack_code: "IN",
+      scheme: "advance_authorisation",
+      scheme_label: LICENCE_SCHEME_LABELS.advance_authorisation,
+      issued_on: day(-210),
+      import_valid_until: day(155),
+      eo_due_on: day(330),
+      currency: "INR",
+      duty_saved: "1840000.00",
+      eo_required_value: "21500000.00",
+      eo_fulfilled_value: "9875000.00",
+      items: [
+        { id: uid(KIND.licence, 11), description: "Titanium dioxide (rutile grade)", hs_code: "32061110", unit: "MT", allowed_quantity: "120.000", allowed_value: "16800000.00", used_quantity: "74.500", used_value: "10430000.00" },
+        { id: uid(KIND.licence, 12), description: "Alkyd resin", hs_code: "39075000", unit: "MT", allowed_quantity: "40.000", allowed_value: "3600000.00", used_quantity: "12.000", used_value: "1080000.00" },
+      ],
+      links: [
+        { id: uid(KIND.licence, 21), kind: "import", document_ref: "BE 4471893", document_date: day(-180), line_no: 1, item_id: uid(KIND.licence, 11), quantity: "74.500", value: "10430000.00", created_at: at(-180) },
+        { id: uid(KIND.licence, 22), kind: "import", document_ref: "BE 4519022", document_date: day(-150), line_no: 2, item_id: uid(KIND.licence, 12), quantity: "12.000", value: "1080000.00", created_at: at(-150) },
+        { id: uid(KIND.licence, 23), kind: "export", document_ref: "SB 7338701", document_date: day(-74), line_no: 1, item_id: null, quantity: null, value: "9875000.00", created_at: at(-74) },
+      ],
+      status: "active",
+      status_label: "",
+      eodc_ref: null,
+      amounts_visible: true,
+      version: 1,
+      created_at: at(-210),
+    },
+    {
+      id: uid(KIND.licence, 2),
+      number: "0330112244",
+      pack_code: "IN",
+      scheme: "epcg",
+      scheme_label: LICENCE_SCHEME_LABELS.epcg,
+      issued_on: day(-900),
+      import_valid_until: day(-535),
+      eo_due_on: day(1290),
+      currency: "INR",
+      duty_saved: "2450000.00",
+      eo_required_value: "14700000.00",
+      eo_fulfilled_value: "6120000.00",
+      items: [{ id: uid(KIND.licence, 31), description: "Bead mill with chiller (capital goods)", hs_code: "84742090", unit: "set", allowed_quantity: "1", allowed_value: "13600000.00", used_quantity: "1", used_value: "13600000.00" }],
+      links: [],
+      status: "active",
+      status_label: "",
+      eodc_ref: null,
+      amounts_visible: true,
+      version: 1,
+      created_at: at(-900),
+    },
+  ];
+  return st;
+}

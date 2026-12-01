@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { errorMessage } from "@/lib/api/core/errors";
-import { useExportInvoices, useInvoices, usePaymentsSummary, type AgeingBucket, type InvoiceRow } from "@/lib/api/payments";
+import { useExportInvoices, useInvoices, usePaymentsSummary, type AgeingBucket, type InvoiceRow } from "@/lib/api/payments/legacy";
 import { PageBody, PageHeader } from "@/components/shell/panel";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/primitives";

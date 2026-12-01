@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { Money } from "@/lib/api/core/types";
-import { useIncentives, type IncentiveProgram } from "@/lib/api/payments";
+import { useIncentives, type IncentiveProgram } from "@/lib/api/payments/legacy";
 import { sumMoney } from "@/lib/api/payments/money";
 import { formatMoneyCompact } from "@/lib/format";
 import { AiMark, EmptyState, ErrorState, Skeleton } from "@/components/ui/primitives";

@@ -1,6 +1,6 @@
 "use client";
 
-import type { AgeingBucket, PaymentsSummary } from "@/lib/api/payments";
+import type { AgeingBucket, PaymentsSummary } from "@/lib/api/payments/legacy";
 import { formatMoneyCompact } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/ui/primitives";

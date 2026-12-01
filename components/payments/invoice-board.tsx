@@ -2,8 +2,8 @@
 
 import { useRef, useState } from "react";
 import type { Group } from "@/lib/api/core/types";
-import { COLLECTION, COLLECTION_LABEL, collectionMoveRefusal, promisedDateProblem, useSetCollectionStatus, type CollectionStatus, type InvoiceGroupBy, type InvoiceRow } from "@/lib/api/payments";
-import { dueLabel } from "@/lib/api/payments/ageing";
+import { COLLECTION, COLLECTION_LABEL, collectionMoveRefusal, promisedDateProblem, useSetCollectionStatus, type CollectionStatus, type InvoiceGroupBy, type InvoiceRow } from "@/lib/api/payments/legacy";
+import { dueLabel } from "@/lib/api/payments/legacy/ageing";
 import { sumMoney } from "@/lib/api/payments/money";
 import { addDays, dayKey, formatDay } from "@/lib/dates";
 import { formatDate, formatMoney, formatMoneyCompact } from "@/lib/format";

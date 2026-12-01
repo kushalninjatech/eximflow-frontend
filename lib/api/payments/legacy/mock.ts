@@ -6,7 +6,7 @@ import { addDays, dayKey } from "@/lib/dates";
 import { BUCKETS, TERMS_ORDER, bucketFor, daysOverdue } from "./ageing";
 import { COLLECTION, collectionInputProblem, collectionMoveRefusal } from "./collection";
 import { BUYER_PATTERNS, INVOICE_SEEDS, IN_PACK, REPORTING_CURRENCY, incentivesFixture, realisationFixture, remindersFixture } from "./fixtures";
-import { compareMoney, convertMoney, isZero, subtractMoney, sumMoney } from "./money";
+import { compareMoney, convertMoney, isZero, subtractMoney, sumMoney } from "../money";
 import type {
   CollectionInput,
   IncentivesResponse,

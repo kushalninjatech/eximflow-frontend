@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Tone } from "@/lib/api/core/types";
 import { errorMessage } from "@/lib/api/core/errors";
-import { useFileCertificate, useRealisation, type CountryPackCopy, type RealisationRow } from "@/lib/api/payments";
+import { useFileCertificate, useRealisation, type CountryPackCopy, type RealisationRow } from "@/lib/api/payments/legacy";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";

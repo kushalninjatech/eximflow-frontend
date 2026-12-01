@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type { AgeingBucket } from "@/lib/api/payments";
+import type { AgeingBucket } from "@/lib/api/payments/legacy";
 import { cn } from "@/lib/cn";
 
 /** Visual language per ageing bucket. Colour = meaning: green on time, amber late, red very late. */
