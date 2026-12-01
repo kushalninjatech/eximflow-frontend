@@ -10,7 +10,8 @@ import { useShell } from "./shell-context";
 import { patchShell } from "./shell-state";
 import { resolvedCollapsed } from "./sidebar";
 import { useShortcut } from "./shortcuts";
-import { signOutDemo, useSession } from "./standins/session";
+import { useSession as useAuth } from "@/lib/auth";
+import { useShellSession as useSession } from "./session";
 import { useT } from "./i18n";
 
 const GO: { keys: string; href: string; id: string }[] = [
@@ -40,6 +41,7 @@ export function ShellActions({ focus = false }: { focus?: boolean }) {
   const session = useSession();
   const client = useQueryClient();
   const ai = useAiEnabled();
+  const auth = useAuth();
 
   // ---- shortcuts ----
   useShortcut({ id: "palette", keys: "mod+k", group: "general", label: t("shortcuts.palette"), allowInInput: true, run: () => (shell.surface === "palette" ? shell.close() : shell.openPalette()) });
@@ -86,7 +88,7 @@ export function ShellActions({ focus = false }: { focus?: boolean }) {
     label: t("actions.signOut"),
     icon: "signOut",
     run: () => {
-      signOutDemo();
+      void auth.signOut();
       client.clear();
       router.push("/sign-in?signedOut=1");
     },

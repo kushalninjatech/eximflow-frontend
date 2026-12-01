@@ -13,7 +13,7 @@ import { HitText } from "./record-lookup";
 import { useShell } from "./shell-context";
 import { pushRecent, useShellState } from "./shell-state";
 import { Keys } from "./shortcuts";
-import { useSession } from "./standins/session";
+import { useShellSession as useSession } from "./session";
 import { SUBJECT_ICON, subjectHref } from "./subject-links";
 import { useT } from "./i18n";
 

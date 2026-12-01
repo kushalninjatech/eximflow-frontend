@@ -11,7 +11,7 @@ import { Drawer } from "./drawer";
 import { MOBILE_TABS, currentItemId, isActive, visibleNav, type NavItem } from "./nav";
 import { ShellIcon } from "./nav-icons";
 import { useShell } from "./shell-context";
-import { useSession } from "./standins/session";
+import { useShellSession as useSession } from "./session";
 import { useCounts } from "./use-counts";
 import { WorkspaceList } from "./workspace-switcher";
 import { useT } from "./i18n";

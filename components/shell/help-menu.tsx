@@ -9,7 +9,7 @@ import { ShellIcon } from "./nav-icons";
 import { Popover, menuKeyDown } from "./popover";
 import { useShell } from "./shell-context";
 import { Keys } from "./shortcuts";
-import { useSession } from "./standins/session";
+import { useShellSession as useSession } from "./session";
 import { useT } from "./i18n";
 
 export function HelpMenu() {

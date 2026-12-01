@@ -13,7 +13,8 @@ import { ShellIcon, type ShellIconName } from "./nav-icons";
 import { Popover, menuKeyDown } from "./popover";
 import { useShell } from "./shell-context";
 import { Keys } from "./shortcuts";
-import { signOutDemo, useSession } from "./standins/session";
+import { useSession as useAuth } from "@/lib/auth";
+import { useShellSession as useSession } from "./session";
 import { useT } from "./i18n";
 
 export function Avatar({ initials, size = 28, className }: { initials: string; size?: number; className?: string }) {
@@ -82,10 +83,11 @@ export function UserMenuBody({ onDone }: { onDone: () => void }) {
   const locale = useLocale();
   const setLocale = useSetLocale();
   const zone = session.user.timeZone;
+  const auth = useAuth();
 
   const signOut = () => {
     onDone();
-    signOutDemo();
+    void auth.signOut();
     client.clear();
     router.push("/sign-in?signedOut=1");
   };

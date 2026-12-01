@@ -511,6 +511,16 @@
       "expiredTitle": "This reset link has expired",
       "expiredBody": "Reset links work for 30 minutes. Request a new one and use it straight away.",
       "newLink": "Send a new link"
+    },
+    "demoTitles": {
+      "demo_owner": "Director",
+      "demo_admin": "Office manager",
+      "demo_ops": "Documentation lead",
+      "demo_ops2": "Logistics executive",
+      "demo_sales": "Export sales",
+      "demo_purchasing": "Purchase executive",
+      "demo_finance": "Accountant",
+      "demo_viewer": "External auditor"
     }
   },
   "search": {

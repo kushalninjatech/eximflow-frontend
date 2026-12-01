@@ -5,17 +5,11 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { errorMessage } from "@/lib/api/core";
 import { formatTime, formatZoneName } from "@/lib/format";
-import { LOCALES, LOCALE_NAMES, useLocale, useSetLocale, type Locale } from "@/lib/i18n";
+import { LOCALES, LOCALE_NAMES, type Locale } from "@/lib/i18n";
 import { useTheme, type Density, type ThemePreference } from "@/lib/theme";
 import { useNow } from "@/lib/use-now";
-import {
-  useNotificationPreferences,
-  useProfile,
-  useSaveNotificationPreferences,
-  useUpdateProfile,
-  useUploadSignature,
-  type NotificationPreferences,
-} from "@/lib/api/profile";
+import { useMe, usePreferences, useUpdateMe } from "@/lib/api/me";
+import { useNotificationPreferences, useSaveNotificationPreferences, useSignaturePreview, useUploadSignature, type NotificationPreferences } from "@/lib/api/profile";
 import { useToast } from "@/components/ui/toast";
 import { timeZones } from "./access/geo";
 import { ShellIcon, type ShellIconName } from "./nav-icons";
@@ -65,8 +59,8 @@ const ghostBtn = "press inline-flex h-9 items-center gap-2 rounded-[9px] border 
 function PersonalSection() {
   const t = useT("shell");
   const toast = useToast();
-  const q = useProfile();
-  const save = useUpdateProfile();
+  const q = useMe();
+  const save = useUpdateMe();
   const [form, setForm] = useState<{ full_name: string; phone: string } | null>(null);
   const p = q.data;
   const value = form ?? { full_name: p?.full_name ?? "", phone: p?.phone ?? "" };
@@ -92,7 +86,7 @@ function PersonalSection() {
         e.preventDefault();
         if (!dirty || nameError || phoneError || !form) return;
         save.mutate(
-          { full_name: form.full_name.trim(), phone: form.phone.trim() || null },
+          { body: { full_name: form.full_name.trim(), phone: form.phone.trim() || null } },
           { onSuccess: () => (setForm(null), toast(t("profile.saved"))), onError: (err) => toast(errorMessage(err), { tone: "block" }) },
         );
       }}
@@ -125,11 +119,12 @@ function PersonalSection() {
 function SignatureSection() {
   const t = useT("shell");
   const toast = useToast();
-  const q = useProfile();
+  const q = useMe();
   const upload = useUploadSignature();
+  const sig = useSignaturePreview();
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
-  const preview = q.data?.signature_preview;
+  const preview = sig.data;
   const pick = (f: File | undefined) => {
     if (!f) return;
     if (!["image/png", "image/jpeg"].includes(f.type)) return setError(t("profile.signatureType"));
@@ -181,10 +176,8 @@ function SignatureSection() {
 function RegionSection() {
   const t = useT("shell");
   const toast = useToast();
-  const locale = useLocale();
-  const setLocale = useSetLocale();
-  const q = useProfile();
-  const save = useUpdateProfile();
+  const { prefs, setLocale, setTimeZone } = usePreferences();
+  const locale = prefs.locale;
   const zones = useMemo(() => timeZones(), []);
   const now = useNow(30_000);
   const device = useMemo(() => {
@@ -194,18 +187,18 @@ function RegionSection() {
       return "UTC";
     }
   }, []);
-  const zone = q.data?.timezone ?? device;
-  const changeZone = (z: string) => save.mutate({ timezone: z }, { onSuccess: () => toast(t("profile.zoneSaved", { zone: formatZoneName(z) })) });
+  const zone = prefs.timeZone || device;
+  const changeZone = (z: string) => {
+    setTimeZone(z);
+    toast(t("profile.zoneSaved", { zone: formatZoneName(z) }));
+  };
   return (
     <div className="flex max-w-[520px] flex-col gap-5">
       <label className="flex flex-col gap-1.5">
         <span className="text-[13px] font-medium text-ink-2">{t("userMenu.language")}</span>
         <select
           value={locale}
-          onChange={(e) => {
-            setLocale(e.target.value as Locale);
-            save.mutate({ language: e.target.value });
-          }}
+          onChange={(e) => setLocale(e.target.value as Locale)}
           className="h-10 rounded-control border border-control bg-panel px-3 text-[14px] text-ink outline-none focus:border-action max-md:h-11"
         >
           {LOCALES.map((l) => (

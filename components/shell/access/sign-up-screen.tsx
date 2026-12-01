@@ -8,7 +8,8 @@ import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
 import { useLocale } from "@/lib/i18n";
 import { ShellIcon } from "../nav-icons";
-import { DEMO_USERS, DEMO_WORKSPACES, signInDemo, useSession } from "../standins/session";
+import { DEMO_WORKSPACES, useSession as useAuth } from "@/lib/auth";
+import { useShellSession as useSession } from "../session";
 import { useT } from "../i18n";
 import { ClerkWidget, clerkEnabled } from "./clerk";
 import { AuthCard, AuthFrame, AuthHeading, Notice, SelectField, TextField, authPrimary, authSecondary, emailValid } from "./frame";
@@ -31,6 +32,7 @@ export function SignUpScreen() {
   const locale = useLocale();
   const client = useQueryClient();
   const session = useSession();
+  const auth = useAuth();
   const adding = params.get("new") === "1" && session.signedIn;
   const [step, setStep] = useState<1 | 2>(adding ? 2 : 1);
   const [name, setName] = useState("");
@@ -69,7 +71,7 @@ export function SignUpScreen() {
     // Clerk webhook (POST /webhooks/clerk) provisions the tenant, then PATCH /workspace sets country and currency.
     await new Promise((r) => setTimeout(r, 600));
     client.clear();
-    signInDemo(adding ? session.user.subject : DEMO_USERS[0].subject, DEMO_WORKSPACES[0].id);
+    auth.signInDemo(adding && session.subject ? session.subject : "demo_owner", DEMO_WORKSPACES[0].org);
     router.push("/onboarding");
   };
 

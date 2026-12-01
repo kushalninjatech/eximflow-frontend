@@ -7,7 +7,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { mockResponse } from "@/lib/api/core";
 import { formatDate } from "@/lib/format";
-import { DEMO_USERS, DEMO_WORKSPACES, signInDemo, type Role } from "../standins/session";
+import { DEMO_IDENTITIES, DEMO_SUBJECTS, DEMO_WORKSPACES, useSession } from "@/lib/auth";
+import type { Role } from "@/lib/permissions";
+import { initialsOf } from "../session";
 import { Avatar } from "../user-menu";
 import { WorkspaceMark } from "../workspace-switcher";
 import { useT } from "../i18n";
@@ -16,7 +18,7 @@ import { AuthCard, AuthFrame, AuthHeading, Notice, TextField, authPrimary, authS
 interface Invitation {
   token: string;
   status: "pending" | "expired" | "accepted";
-  workspace: { id: string; name: string; initial: string; country: string };
+  workspace: { id: string; org: string; name: string; initial: string; country: string };
   role: Role;
   email: string;
   invitedBy: { name: string; initials: string };
@@ -29,10 +31,10 @@ async function fetchInvitation(token: string): Promise<Invitation | null> {
   const ws = DEMO_WORKSPACES[0];
   const base = {
     token,
-    workspace: { id: ws.id, name: ws.name, initial: ws.initial, country: ws.country },
+    workspace: { id: ws.tenantId, org: ws.org, name: ws.name, initial: ws.name[0], country: ws.country },
     role: "operations" as Role,
     email: "new.colleague@meridian.example",
-    invitedBy: { name: DEMO_USERS[0].name, initials: DEMO_USERS[0].initials },
+    invitedBy: { name: DEMO_IDENTITIES.demo_owner.name, initials: initialsOf(DEMO_IDENTITIES.demo_owner.name) },
     expiresAt: new Date(Date.now() + 6 * 86_400_000).toISOString(),
   };
   if (token === "missing" || token.length < 3) return mockResponse(null);
@@ -45,6 +47,7 @@ export function InviteScreen({ token }: { token: string }) {
   const t = useT("shell");
   const router = useRouter();
   const client = useQueryClient();
+  const auth = useSession();
   const q = useQuery({ queryKey: ["invitations", token], queryFn: () => fetchInvitation(token) });
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
@@ -62,8 +65,8 @@ export function InviteScreen({ token }: { token: string }) {
     setBusy(true);
     await new Promise((r) => setTimeout(r, 500));
     client.clear();
-    const person = DEMO_USERS.find((u) => u.role === inv.role) ?? DEMO_USERS[0];
-    signInDemo(person.subject, inv.workspace.id);
+    const person = DEMO_SUBJECTS.find((s) => DEMO_IDENTITIES[s].role === inv.role) ?? "demo_owner";
+    auth.signInDemo(person, inv.workspace.org);
     router.push("/");
   };
 

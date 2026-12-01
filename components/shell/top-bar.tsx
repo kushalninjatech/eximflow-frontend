@@ -12,7 +12,7 @@ import { ShellIcon } from "./nav-icons";
 import { RecordLookup } from "./record-lookup";
 import { useShell } from "./shell-context";
 import { Keys } from "./shortcuts";
-import { useSession } from "./standins/session";
+import { useShellSession as useSession } from "./session";
 import { useCounts } from "./use-counts";
 import { UserMenu } from "./user-menu";
 import { useT } from "./i18n";

@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import { useToast } from "@/components/ui/toast";
 import { ShellIcon } from "./nav-icons";
 import { Popover, menuKeyDown } from "./popover";
-import { switchWorkspace, useSession, type Workspace } from "./standins/session";
+import { useShellSession as useSession, useSwitchWorkspace, type ShellWorkspace as Workspace } from "./session";
 import { useT } from "./i18n";
 
 function regionName(code: string): string {
@@ -39,12 +39,13 @@ export function WorkspaceList({ onDone }: { onDone?: () => void }) {
   const client = useQueryClient();
   const router = useRouter();
   const toast = useToast();
+  const switchWorkspace = useSwitchWorkspace();
   const choose = (ws: Workspace) => {
     onDone?.();
     if (ws.id === session.workspace.id) return;
-    switchWorkspace(ws.id);
     // Everything cached belongs to the old workspace.
     client.removeQueries();
+    switchWorkspace(ws);
     router.push("/");
     toast(t("workspace.switched", { name: ws.name }));
   };

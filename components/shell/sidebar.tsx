@@ -12,7 +12,7 @@ import { ShellIcon } from "./nav-icons";
 import { useShell } from "./shell-context";
 import { patchShell, useShellState } from "./shell-state";
 import { useShortcut } from "./shortcuts";
-import { useSession } from "./standins/session";
+import { useShellSession as useSession } from "./session";
 import { useT } from "./i18n";
 import { useCounts } from "./use-counts";
 import { WorkspaceSwitcher } from "./workspace-switcher";
