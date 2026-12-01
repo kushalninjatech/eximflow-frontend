@@ -16,13 +16,14 @@ import { formatInZones, formatQuantity, formatZoneName } from "@/lib/format";
 import { unitLabel } from "@/components/ui/lib/money";
 import { getLocaleContext } from "@/lib/locale-context";
 import { cn } from "@/lib/cn";
+import { usePermission } from "@/lib/permissions";
 import { useShipmentOpsEtag } from "@/lib/api/shipment-ops/hooks";
 import { useShipmentFacts, type ShipmentFacts } from "@/lib/api/shipment-ops/facts";
 import type { CutoffKind } from "@/lib/api/bookings";
 import { PageBody, PageHeader } from "@/components/shell/panel";
 import { useBreadcrumb } from "@/components/shell/shell-context";
 import { ErrorPanel } from "@/components/patterns";
-import { Button, Dialog, Skeleton, type MenuEntry } from "@/components/ui";
+import { Button, Callout, Dialog, Skeleton, type MenuEntry } from "@/components/ui";
 import { IconArrowLeft } from "@/components/ui/icons";
 
 export type OpsT = T<"shipment-ops">;
@@ -278,7 +279,40 @@ export function LoadBar({ ratio, label, value, className }: { ratio: number | nu
 }
 
 /** A step indicator (transport document Draft → Approved → Issued → Released). */
-export function Stepper({ steps, current, label }: { steps: string[]; current: number; label: string }) {
+function StepDot({ i, done, on }: { i: number; done: boolean; on: boolean }) {
+  return (
+    <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums", done ? "bg-ok text-on-status" : on ? "bg-action text-on-action" : "border border-line bg-panel text-ink-4")}>
+      {done ? (
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      ) : (
+        i + 1
+      )}
+    </span>
+  );
+}
+
+/** Numbered steps with done ticks. `vertical` suits narrow rails, where horizontal labels would wrap. */
+export function Stepper({ steps, current, label, vertical }: { steps: string[]; current: number; label: string; vertical?: boolean }) {
+  if (vertical)
+    return (
+      <ol aria-label={label} className="m-0 flex list-none flex-col p-0">
+        {steps.map((s, i) => {
+          const done = i < current;
+          const on = i === current;
+          return (
+            <li key={s} aria-current={on ? "step" : undefined} className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-3">
+              <div className="flex flex-col items-center">
+                <StepDot i={i} done={done} on={on} />
+                {i < steps.length - 1 && <span className={cn("my-1 min-h-3 w-px flex-1", done ? "bg-ok" : "bg-line")} />}
+              </div>
+              <span className={cn("pb-3 text-[13px] leading-5", on ? "font-medium text-ink" : done ? "text-ink-3" : "text-ink-4", i === steps.length - 1 && "pb-0")}>{s}</span>
+            </li>
+          );
+        })}
+      </ol>
+    );
   return (
     <ol aria-label={label} className="m-0 flex list-none items-start gap-0 p-0">
       {steps.map((s, i) => {
@@ -287,15 +321,7 @@ export function Stepper({ steps, current, label }: { steps: string[]; current: n
         return (
           <li key={s} aria-current={on ? "step" : undefined} className="flex min-w-0 flex-1 flex-col gap-1.5">
             <div className="flex items-center">
-              <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tabular-nums", done ? "bg-ok text-on-status" : on ? "bg-action text-on-action" : "border border-line bg-panel text-ink-4")}>
-                {done ? (
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" aria-hidden="true">
-                    <path d="M20 6 9 17l-5-5" />
-                  </svg>
-                ) : (
-                  i + 1
-                )}
-              </span>
+              <StepDot i={i} done={done} on={on} />
               {i < steps.length - 1 && <span className={cn("mx-1.5 h-px flex-1", done ? "bg-ok" : "bg-line")} />}
             </div>
             <span className={cn("pe-2 text-[12px] leading-4", on ? "font-medium text-ink" : done ? "text-ink-3" : "text-ink-4")}>{s}</span>
@@ -412,4 +438,26 @@ export type { MenuEntry };
 export function cutoffLabel(t: OpsT, kind: CutoffKind, air: boolean): string {
   if (air && (kind === "cy" || kind === "doc")) return t(`cutoffAir.${kind}`);
   return t(`cutoff.${kind}`);
+}
+
+/** Closed or cancelled shipments are history: everything here turns read-only. */
+export function isShipmentClosed(facts: Pick<ShipmentFacts, "status"> | null | undefined): boolean {
+  return facts?.status === "closed" || facts?.status === "cancelled";
+}
+
+/** `trade:write` on a shipment that is still open. */
+export function useOpsCanWrite(facts: Pick<ShipmentFacts, "status"> | null | undefined): boolean {
+  const can = usePermission("trade:write");
+  return can && !isShipmentClosed(facts);
+}
+
+/** Says why nothing is editable on a closed or cancelled shipment. */
+export function ClosedNotice({ facts, className }: { facts: Pick<ShipmentFacts, "status"> | null | undefined; className?: string }) {
+  const t = useOpsT();
+  if (!isShipmentClosed(facts)) return null;
+  return (
+    <Callout tone="info" title={t(`closed.title.${facts!.status as "closed" | "cancelled"}`)} className={className}>
+      {t("closed.body")}
+    </Callout>
+  );
 }

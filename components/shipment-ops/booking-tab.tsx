@@ -3,7 +3,6 @@
 
 import { StatusText } from "@/components/patterns";
 import { useState } from "react";
-import { usePermission } from "@/lib/permissions";
 import { useToast } from "@/components/ui";
 import { formatDate, formatRelative } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
@@ -34,7 +33,7 @@ import { BookingDrawer, CancelBookingDialog, type BookingDrawerMode } from "./bo
 import { CutoffsDialog } from "./cutoffs-dialog";
 import { RolloverDialog } from "./rollover-dialog";
 import { TransportDocumentDrawer } from "./transport-document-drawer";
-import { FactGrid, FactsGate, OpsCard, OpsTabHeader, Stepper, TabSkeleton, ZonedTime, cutoffLabel, useOpsErrorText, useOpsT, useOpsWrite } from "./shared";
+import { FactGrid, FactsGate, OpsCard, OpsTabHeader, Stepper, TabSkeleton, ZonedTime, cutoffLabel, useOpsErrorText, useOpsT, useOpsWrite, useOpsCanWrite, ClosedNotice } from "./shared";
 import { useCutoffs } from "./use-cutoffs";
 
 /** The page: header + tab content. */
@@ -55,7 +54,7 @@ type Open = { kind: "booking"; mode: BookingDrawerMode } | { kind: "cutoffs" } |
 
 export function BookingTab({ facts }: { facts: ShipmentFacts }) {
   const t = useOpsT();
-  const canWrite = usePermission("trade:write");
+  const canWrite = useOpsCanWrite(facts);
   const { bookings, booking, views, next, dgOn } = useCutoffs(facts);
   const tds = useTransportDocuments(facts.id);
   const [open, setOpen] = useState<Open>(null);
@@ -98,6 +97,7 @@ export function BookingTab({ facts }: { facts: ShipmentFacts }) {
 
   return (
     <PageBody className="pb-28 md:pb-10">
+      <ClosedNotice facts={facts} className="mb-5" />
       <div data-screen="SHP-03d" className="grid items-start gap-5 wide:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]">
         <div className="flex min-w-0 flex-col gap-5">
           {booking ? (
@@ -488,7 +488,7 @@ function TransportDocumentCard({ facts, doc, loading, canWrite, onOpen, hasBooki
         <div className="h-16 animate-pulse rounded-control bg-subtle" />
       ) : doc ? (
         <div className="flex flex-col gap-4">
-          <Stepper steps={steps} current={doc.status === "released" ? STATUS_ORDER.length : statusStep(doc.status) + 1} label={t("td.progress")} />
+          <Stepper vertical steps={steps} current={doc.status === "released" ? STATUS_ORDER.length : statusStep(doc.status) + 1} label={t("td.progress")} />
           {canWrite && action && (
             <Button variant="secondary" onClick={() => onOpen(doc.id)}>
               {t(`transportDocument.action.${action}`)}

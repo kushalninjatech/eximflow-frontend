@@ -7,6 +7,7 @@
  * - container_release (document_reading): the release order / CY receipt → number, size/type, seals, tare
  * - weighbridge_ticket (document_reading): the ticket → weighed VGM, time, place, ticket number
  * - packing_list (document_drafting): ranges from the product packings of each cargo line
+ * - bl_draft (document_reading): the carrier's BL / AWB draft → type, number, BL form, freight terms, originals, copies
  */
 import { registerDraftFixture, type DraftField } from "@/lib/api/ai-drafts";
 import type { Evidence } from "@/lib/api/core/types";
@@ -101,4 +102,28 @@ registerDraftFixture("packing_list", ({ subject }) => {
     reasoning: "From the product's packing master and the quantity on the cargo line.",
   }));
   return { fields, missing: [] };
+});
+
+registerDraftFixture("bl_draft", ({ subject }) => {
+  const s = shipmentOf(subject);
+  if (!s) return { fields: [], missing: [] };
+  const b = currentBooking(opsOf(s.id).bookings);
+  const air = s.mode === "air";
+  const doc = `doc_bl_${s.ref.toLowerCase()}`;
+  const label = `${s.carrier?.name ?? "Carrier"} ${air ? "air waybill" : "bill of lading"} draft`;
+  const number = air ? "17644712032" : (b?.booking_number ? `${(s.carrier?.name ?? "CARR").replace(/[^A-Z]/gi, "").slice(0, 4).toUpperCase()}${b.booking_number.replace(/\W/g, "")}` : null);
+  const toOrder = !!s.lc && /to the order/i.test(s.lc.consignee_wording);
+  const freight = s.freight_terms ?? (["CIF", "CFR", "CPT", "CIP", "DAP", "DPU", "DDP"].includes(s.incoterm) ? "prepaid" : "collect");
+  const fields: DraftField[] = [
+    { path: "document_type_code", label: "Document", value: air ? "AWB" : "BL", confidence: 0.99, evidence: [ev(label, air ? "AIR WAYBILL" : "BILL OF LADING", doc, 1, [0.3, 0.05, 0.7, 0.08])] },
+    ...(number ? [{ path: "number", label: air ? "AWB number" : "BL number", value: number, confidence: 0.96, evidence: [ev(label, `${air ? "AWB" : "B/L"} No. ${number}`, doc, 1, [0.62, 0.1, 0.92, 0.13])] }] : []),
+    ...(air
+      ? []
+      : [
+          { path: "bl_form", label: "BL form", value: toOrder ? "order" : "straight", display: toOrder ? "To order" : "Straight", confidence: 0.92, evidence: [ev(label, toOrder ? `Consignee: ${s.lc?.consignee_wording}` : `Consignee: ${s.consignee?.name ?? ""}`, doc, 1, [0.08, 0.2, 0.5, 0.26])] },
+          { path: "originals_count", label: "Originals", value: String(s.lc?.originals_required ?? 3), confidence: 0.9, evidence: [ev(label, `Number of original B(s)/L: ${s.lc?.originals_required ?? 3}`, doc, 1, [0.55, 0.72, 0.9, 0.75])] },
+        ]),
+    { path: "freight_terms", label: "Freight", value: freight, display: freight === "prepaid" ? "Prepaid" : "Collect", confidence: 0.94, evidence: [ev(label, `FREIGHT ${freight.toUpperCase()}`, doc, 1, [0.08, 0.66, 0.4, 0.69])] },
+  ];
+  return { fields, missing: air ? [] : [{ path: "copies_count", label: "Copies" }] };
 });

@@ -195,7 +195,7 @@
     "recipients": "Recipients",
     "noEmail": "No email address",
     "noWhatsapp": "No WhatsApp number",
-    "noContactFor": "The forwarder has no contact with {channel}.",
+    "noContactFor": "No contact at the forwarder has {channel, select, email {an email address} other {a WhatsApp number}}.",
     "subject": "Subject",
     "message": "Message",
     "messagePlaceholder": "A short note to {name}; the SI document is attached.",
@@ -506,7 +506,8 @@
       "containers": "Containers",
       "packed": "Packages packed",
       "vgm": "VGM sent",
-      "packing": "Packing list"
+      "packing": "Packing list",
+      "cargo": "Cargo"
     },
     "countTeu": "{count, plural, =0 {None yet} one {# container · {teu} TEU} other {# containers · {teu} TEU}}",
     "lcl": "Packed by the carrier",
@@ -521,7 +522,7 @@
     "add": "Add container",
     "emptyTitle": "No containers yet",
     "emptyBody": "Add the containers from the booking as the carrier releases them.",
-    "airNote": "Air cargo is packed and weighed by the airline's handling agent. Keep the packing list current.",
+    "airNote": "Air cargo is packed and weighed by the airline's ground handler. Keep the packing list current.",
     "lclNote": "LCL cargo is packed by the carrier or consolidator. Keep the packing list current.",
     "numberNeeded": "Number needed for VGM",
     "typeUnknown": "Size/type not stated",
@@ -544,7 +545,8 @@
     "nothingPacked": "Nothing allocated yet.",
     "unknownLine": "Cargo line not found",
     "unnumberedOne": "Unnumbered container",
-    "toSi": "Shipping instructions →"
+    "toSi": "Shipping instructions →",
+    "packagesTotal": "{count, plural, =0 {No packages} one {# package} other {# packages}}"
   },
   "allocation": {
     "title": "Cargo allocation",
@@ -699,7 +701,9 @@
   "ai": {
     "readConfirmation": "Fill from confirmation",
     "readContainer": "Read release order",
-    "readTicket": "Read weighbridge ticket"
+    "readTicket": "Read weighbridge ticket",
+    "readBlDraft": "Read BL draft",
+    "readAwbDraft": "Read AWB draft"
   },
   "packingForm": {
     "gridLabel": "Package ranges",
@@ -854,6 +858,14 @@
     "sdsResult": "Checked against the safety data sheet",
     "sdsMatch": "UN {un}, class {cls}, PG {pg} match SDS section 14.",
     "noDgBody": "None of the cargo lines' products carry dangerous goods data. If one should, add it on the product.",
-    "productsLink": "Open products"
+    "productsLink": "Open products",
+    "sdsHelp": "Compares the UN number, class and packing group with each product's safety data sheet."
+  },
+  "closed": {
+    "title": {
+      "closed": "This shipment is closed",
+      "cancelled": "This shipment was cancelled"
+    },
+    "body": "Bookings, containers and documents stay as they were and can't be changed here."
   }
 }

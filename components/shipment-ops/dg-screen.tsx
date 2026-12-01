@@ -1,7 +1,7 @@
 // SHP-20 DG declaration
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAiFeature } from "@/lib/api/me";
@@ -15,7 +15,7 @@ import { useShortcut } from "@/components/shell/shortcuts";
 import { ErrorPanel, FormSkeleton } from "@/components/patterns";
 import { AiLabel } from "@/components/ai";
 import { Button, Callout, Countdown, EmptyState, NumberInput, Select, Switch, TextInput, Textarea, useToast } from "@/components/ui";
-import { errorCode, errorDetails, useOpsErrorText, useOpsT, type OpsT, qty } from "./shared";
+import { errorCode, errorDetails, useOpsErrorText, useOpsT, type OpsT, qty, useOpsCanWrite, isShipmentClosed, ClosedNotice } from "./shared";
 import { ReviseDialog } from "./packing-list-screen";
 import { useCutoffs } from "./use-cutoffs";
 
@@ -45,8 +45,8 @@ function Dg({ facts }: { facts: ShipmentFacts }) {
   const toast = useToast();
   const router = useRouter();
   const errorText = useOpsErrorText();
-  const canWrite = usePermission("trade:write");
-  const canDraft = usePermission("documents:write");
+  const canWrite = useOpsCanWrite(facts);
+  const canDraft = usePermission("documents:write") && !isShipmentClosed(facts);
   const ai = useAiFeature("document_check");
   const q = useDgDeclaration(facts.id);
   const containers = useContainers(facts.id);
@@ -150,6 +150,7 @@ function Dg({ facts }: { facts: ShipmentFacts }) {
         }
       />
       <main data-screen="SHP-20" className="mx-auto flex w-full max-w-[1280px] flex-col gap-5 px-4 pb-32 pt-5 md:px-6 md:pb-10">
+        <ClosedNotice facts={facts} />
         {!d || !merged ? (
           q.error ? <ErrorPanel error={q.error} onRetry={() => q.refetch()} /> : <FormSkeleton />
         ) : d.lines.length === 0 ? (
@@ -202,7 +203,21 @@ function Dg({ facts }: { facts: ShipmentFacts }) {
                         <Item label={t("dgForm.packages")} value={`${l.packages_count} ${l.package_type ?? ""}`.trim()} />
                         <Item label={t("dgForm.gross")} value={l.gross_weight_kg ? qty({ value: l.gross_weight_kg, unit: "KGM" }) : null} />
                         <Item label={t("dgForm.ems")} value={l.ems} mono />
-                        <Item label={t("dgForm.containers")} value={l.container_ids.map((id) => numbers[id] ?? "").filter(Boolean).join(", ") || null} mono />
+                        <Item
+                          label={t("dgForm.containers")}
+                          value={
+                            l.container_ids.some((id) => numbers[id]) ? (
+                              <span className="flex flex-col gap-0.5">
+                                {l.container_ids.filter((id) => numbers[id]).map((id) => (
+                                  <span key={id} className="whitespace-nowrap">
+                                    {numbers[id]}
+                                  </span>
+                                ))}
+                              </span>
+                            ) : null
+                          }
+                          mono
+                        />
                       </dl>
                       <div className="grid gap-4 sm:grid-cols-2">
                         {/N\.?O\.?S\.?/i.test(l.proper_shipping_name) || l.technical_name ? (
@@ -244,7 +259,7 @@ function Dg({ facts }: { facts: ShipmentFacts }) {
                 </section>
               </div>
 
-              <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-16">
+              <aside className="flex min-w-0 flex-col gap-4 max-lg:order-first lg:sticky lg:top-16">
                 <section aria-labelledby="dg-issues" className="rounded-card border border-hairline bg-panel p-4 shadow-raise" data-testid="dg-issues">
                   <h2 id="dg-issues" className="m-0 mb-3 text-heading font-semibold">
                     {t("dgForm.issuesTitle")}
@@ -265,9 +280,12 @@ function Dg({ facts }: { facts: ShipmentFacts }) {
                 {ai.enabled && (
                   <section className="rounded-card border border-hairline bg-panel p-4 shadow-raise">
                     {sds === null ? (
+                      <div className="flex flex-col items-start gap-2.5">
+                      <p className="m-0 text-[12.5px] leading-5 text-ink-3">{t("dgForm.sdsHelp")}</p>
                       <Button size="sm" variant="ai" onClick={() => setSds(merged.lines.map((l) => t("dgForm.sdsMatch", { un: l.un_number, cls: l.imdg_class, pg: l.packing_group ?? "–" })))}>
                         {t("dgForm.checkSds")}
                       </Button>
+                      </div>
                     ) : (
                       <div className="flex flex-col gap-2" role="status">
                         <AiLabel>{t("dgForm.sdsResult")}</AiLabel>
@@ -311,7 +329,7 @@ function Dg({ facts }: { facts: ShipmentFacts }) {
   );
 }
 
-function Item({ label, value, mono }: { label: string; value: string | null | undefined; mono?: boolean }) {
+function Item({ label, value, mono }: { label: string; value: ReactNode; mono?: boolean }) {
   const t = useOpsT();
   return (
     <div className="flex min-w-0 flex-col gap-0.5">

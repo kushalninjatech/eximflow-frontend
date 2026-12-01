@@ -155,6 +155,7 @@ export const SHIPMENT_IDS = {
   s0397: uid("shipment", 397),
   s0431: uid("shipment", 431),
   s0433: uid("shipment", 433),
+  s0379: uid("shipment", 379),
 } as const;
 
 export function SHIPMENT_FIXTURES(): OpsShipment[] {
@@ -233,6 +234,16 @@ export function SHIPMENT_FIXTURES(): OpsShipment[] {
         { n: 1, product: 108, description: "Viscose filament yarn 120D, raw white", hs: "5403.31", qty: "9000", qtyUnit: "KGM", packages: 360, pkgType: "CT", net: "9000.0000", gross: "9540.0000", volume: "28.8000", value: "41400.00", currency: "USD" },
         { n: 2, product: 110, description: "Polyester DTY 150/48, dope-dyed black", hs: "5402.33", qty: "6000", qtyUnit: "KGM", packages: 240, pkgType: "CT", net: "6000.0000", gross: "6360.0000", volume: "19.2000", value: "10800.00", currency: "USD" },
       ]),
+    },
+    {
+      // Delivered and closed: everything on the ops screens is read-only.
+      ...base,
+      id: SHIPMENT_IDS.s0379, ref: "EXP-0379", version: 34, mode: "sea", is_fcl: true, ops_state: "arrived", status: "closed",
+      incoterm: "CFR", incoterm_place: "Busan", freight_terms: "prepaid",
+      pol: PORTS.INNSA, pod: PORTS.KRPUS, customer_name: P.busan.name,
+      consignee: P.busan, notify: P.busan, forwarder: P.atlas, carrier: P.one,
+      gated_in_at: new Date(Date.now() - 40 * DAY).toISOString(),
+      lines: lines(379, [{ n: 1, product: 112, description: "Basmati rice, 1121 sella, in 25 kg PP bags", hs: "1006.30", qty: "24000", qtyUnit: "KGM", packages: 960, pkgType: "BG", net: "24000.0000", gross: "24192.0000", volume: "36.0000", value: "26400.00", currency: "USD", marks: "BSN/PUS\n1-960" }]),
     },
   ];
 }

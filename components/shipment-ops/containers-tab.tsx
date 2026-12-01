@@ -3,7 +3,6 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { usePermission } from "@/lib/permissions";
 import { cn } from "@/lib/cn";
 import { useShipmentFacts, type ShipmentFacts } from "@/lib/api/shipment-ops/facts";
 import { allocationByLine, allocationComplete, describeContainerType, formatContainerNumber, shortTypeLabel, toContainerView, totalTeu, useArchiveContainer, useContainers, vgmState, type Container } from "@/lib/api/containers";
@@ -18,7 +17,7 @@ import { IconAlert, IconBox, IconContainer, IconEdit, IconMore, IconPlus, IconRe
 import { AllocateDialog } from "./allocate-dialog";
 import { ContainerDrawer } from "./container-drawer";
 import { VgmDialog } from "./vgm-dialog";
-import { FactsGate, LoadBar, OpsCard, OpsTabHeader, TabSkeleton, useOpsErrorText, useOpsT, useOpsWrite, qty } from "./shared";
+import { FactsGate, LoadBar, OpsCard, OpsTabHeader, TabSkeleton, useOpsErrorText, useOpsT, useOpsWrite, qty, useOpsCanWrite, ClosedNotice } from "./shared";
 import { useCutoffs } from "./use-cutoffs";
 
 export function ContainersPage({ refId }: { refId: string }) {
@@ -41,7 +40,7 @@ const kg = (v: string | null) => (v ? qty({ value: v, unit: "KGM" }) : null);
 export function ContainersTab({ facts }: { facts: ShipmentFacts }) {
   const t = useOpsT();
   const toast = useToast();
-  const canWrite = usePermission("trade:write");
+  const canWrite = useOpsCanWrite(facts);
   const containers = useContainers(facts.id);
   const packing = usePackingList(facts.id);
   const { views } = useCutoffs(facts);
@@ -85,10 +84,15 @@ export function ContainersTab({ facts }: { facts: ShipmentFacts }) {
   return (
     <PageBody className="pb-28 md:pb-10">
       <div data-screen="SHP-03e" className="flex flex-col gap-5">
+        <ClosedNotice facts={facts} />
         {/* summary */}
         <section aria-label={t("containers.summary")} className="grid grid-cols-2 gap-3 wide:grid-cols-4">
           <SummaryTile label={t("containers.tile.containers")} value={fcl ? t("containers.countTeu", { count: list.length, teu: totalTeu(list) }) : t("containers.lcl")} />
-          <SummaryTile label={t("containers.tile.packed")} value={total ? t("containers.packedOf", { packed, total }) : t("containers.noPackages")} tone={allocation.some((a) => a.over) ? "block" : allocationComplete(allocation) ? "ok" : undefined} />
+          {fcl ? (
+            <SummaryTile label={t("containers.tile.packed")} value={total ? t("containers.packedOf", { packed, total }) : t("containers.noPackages")} tone={allocation.some((a) => a.over) ? "block" : allocationComplete(allocation) ? "ok" : undefined} />
+          ) : (
+            <SummaryTile label={t("containers.tile.cargo")} value={t("containers.packagesTotal", { count: total })} />
+          )}
           <SummaryTile
             label={t("containers.tile.vgm")}
             value={fcl ? t("containers.vgmOf", { submitted: vgm.submitted, total: vgm.containers }) : t("containers.notNeeded")}
@@ -127,7 +131,7 @@ export function ContainersTab({ facts }: { facts: ShipmentFacts }) {
                 bodyClassName={list.length ? "p-3 md:p-4" : undefined}
               >
                 {list.length ? (
-                  <ul className="m-0 grid list-none gap-3 p-0 lg:grid-cols-2 ultra:grid-cols-3">
+                  <ul className={cn("m-0 grid list-none gap-3 p-0 lg:grid-cols-2", list.length > 2 && "ultra:grid-cols-3")}>
                     {list.map((c, i) => (
                       <ContainerCard
                         key={c.id}
@@ -409,7 +413,6 @@ function PackingCard({ refId, data, loading, canWrite, finalizing, onFinalize }:
   return (
     <OpsCard
       id="packing"
-      eyebrow={t("packingList.eyebrow")}
       title={t("packingList.title")}
       meta={data?.exists ? (data.status === "final" ? t("packingList.finalRev", { revision: data.revision }) : t("packingList.state.draft")) : undefined}
       data-testid="packing-card"

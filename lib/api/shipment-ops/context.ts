@@ -88,6 +88,8 @@ export interface OpsShipment {
   dg: Record<string, DGInfo>;
   /** Gate-in at the CY happened (the CY cut-off is done). */
   gated_in_at: string | null;
+  /** The shipment as a whole (`ShipmentDetail.status`). Closed or cancelled shipments are read-only here. */
+  status?: "open" | "on_hold" | "closed" | "cancelled";
 }
 
 export interface ShipmentContextSource {

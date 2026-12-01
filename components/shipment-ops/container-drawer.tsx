@@ -249,7 +249,7 @@ export function ContainerDrawer({ facts, container, others, onClose }: { facts: 
           )}
         </div>
 
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
           <NumberInput
             label={t("containerForm.tare")}
             value={String(v.tare_weight ?? "")}
@@ -260,7 +260,7 @@ export function ContainerDrawer({ facts, container, others, onClose }: { facts: 
             error={tried && result.errors.tare_weight ? t("containerForm.notWeight") : undefined}
             optional
           />
-          <Segmented label={t("containerForm.unit")} value={(v.weight_unit ?? "KGM") as "KGM" | "LBR"} onChange={(x) => set("weight_unit", x)} items={[{ key: "KGM", label: "kg" }, { key: "LBR", label: "lb" }]} className="mb-0.5" />
+          <Segmented label={t("containerForm.unit")} value={(v.weight_unit ?? "KGM") as "KGM" | "LBR"} onChange={(x) => set("weight_unit", x)} items={[{ key: "KGM", label: "kg" }, { key: "LBR", label: "lb" }]} className="mt-[26px]" />
         </div>
 
         <div className="flex flex-col gap-3 rounded-control border border-hairline p-3">

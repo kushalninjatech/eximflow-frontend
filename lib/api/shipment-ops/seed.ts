@@ -551,6 +551,12 @@ export function seedFor(s: OpsShipment): OpsData | null {
         prefix: "MSMU802217", size: "45G1", tare: "3900.0000", seal: "MSC2260871", packages: 24, net: "21600.0000", gross: "23400.0000", volume: "52.0000", vgmWeight: "27350.0000", pkgType: "CR", perNet: "900", perGross: "975",
         bl: { status: "issued", number: "MEDUNH771204", issue_date: day(-11 * DAY), issued_at: at(-11 * DAY), on_board_date: day(-11 * DAY), place_of_issue: "Nhava Sheva", document_id: uid("document", 397 * 100 + 60) },
       });
+    case SHIPMENT_IDS.s0379:
+      return sailed(379, {
+        carrier: PARTIES.one.id, forwarder: PARTIES.atlas, vessel: "ONE Harmony", imo: "937710", voyage: "0218E", bookingNo: "ONEYBOMF05521", etdDays: -38, etaDays: -24,
+        prefix: "ONEU417702", size: "22G1", tare: "2190.0000", seal: "ONE7730216", packages: 960, net: "24000.0000", gross: "24192.0000", volume: "36.0000", vgmWeight: "26420.0000", pkgType: "BG", perNet: "25", perGross: "25.2",
+        bl: { status: "released", number: "ONEYBOMF05521", issue_date: day(-38 * DAY), issued_at: at(-38 * DAY), on_board_date: day(-38 * DAY), place_of_issue: "Nhava Sheva", document_id: uid("document", 379 * 100 + 60), release_method: "telex_release", release_reference: "TLX-40917", released_at: at(-26 * DAY), released_to_id: PARTIES.busan.id },
+      });
     case SHIPMENT_IDS.s0431:
       return s0431();
     default:

@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
 import type { ShipmentFacts } from "@/lib/api/shipment-ops/facts";
 import { CUTOFF_KINDS, rolloverPreview, useRollOverBooking, validateRollover, type Booking, type BookingRolloverRequest, type RolloverIssue } from "@/lib/api/bookings";
-import { Button, Callout, DateTimeInput, Dialog, Switch, TextInput, Textarea, useToast } from "@/components/ui";
+import { Button, Callout, DateTimeInput, Dialog, IconArrowRight, Switch, TextInput, Textarea, useToast } from "@/components/ui";
 import { cutoffLabel, errorCode, useOpsErrorText, useOpsT, useOpsWrite, ZonedTime } from "./shared";
 
 const GUARDS: readonly RolloverIssue[] = ["booking_not_current", "booking_dead", "already_sailed"];
@@ -71,24 +71,18 @@ export function RolloverDialog({ facts, booking: b, onClose }: { facts: Shipment
         {guard && <Callout tone="block">{t(`rollover.issue.${guard}`)}</Callout>}
         {serverIssue && <Callout tone="block">{serverIssue}</Callout>}
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="flex flex-col gap-1 self-start rounded-control border border-hairline bg-subtle p-3">
-            <span className="eyebrow text-ink-4">{t("rollover.from")}</span>
-            <span className="text-[14px] font-medium">{[b.vessel_name, b.voyage_no].filter(Boolean).join(" ") || t("booking.noVessel")}</span>
-            {b.etd && (
-              <span className="text-[12.5px] text-ink-3">
-                {t("booking.etd")} <ZonedTime at={b.etd} zone={facts.pol.timezone} inline />
-              </span>
-            )}
-          </div>
-          <div className="flex flex-col gap-3">
-            <span className="eyebrow text-ink-4">{t("rollover.to")}</span>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <TextInput label={air ? t("bookingForm.airline") : t("bookingForm.vessel")} value={v.vessel_name ?? ""} onChange={(x) => setV((p) => ({ ...p, vessel_name: x }))} error={err("vessel_required")} required />
-              <TextInput label={air ? t("bookingForm.flightNo") : t("bookingForm.voyage")} value={v.voyage_no ?? ""} onChange={(x) => setV((p) => ({ ...p, voyage_no: x }))} mono error={err("voyage_required")} required />
-            </div>
-            {!air && <TextInput label={t("bookingForm.imo")} value={v.vessel_imo ?? ""} onChange={(x) => setV((p) => ({ ...p, vessel_imo: x.replace(/\s+/g, "") || null }))} mono inputMode="numeric" optional error={err("imo_format")} />}
-          </div>
+        <div className="grid items-stretch gap-2 sm:grid-cols-[minmax(0,1fr)_28px_minmax(0,1fr)]" data-testid="rollover-sailings">
+          <SailingBox label={t("rollover.from")} name={[b.vessel_name, b.voyage_no].filter(Boolean).join(" ") || t("booking.noVessel")} etd={b.etd} zone={facts.pol.timezone} etdLabel={t("booking.etd")} muted />
+          <span className="flex items-center justify-center text-ink-4 max-sm:h-5 max-sm:rotate-90" aria-hidden="true">
+            <IconArrowRight size={16} className="rtl:-scale-x-100" />
+          </span>
+          <SailingBox label={t("rollover.to")} name={[v.vessel_name, v.voyage_no].filter(Boolean).join(" ") || "—"} etd={v.etd ?? null} zone={facts.pol.timezone} etdLabel={t("booking.etd")} />
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
+          <TextInput label={air ? t("bookingForm.airline") : t("bookingForm.vessel")} value={v.vessel_name ?? ""} onChange={(x) => setV((p) => ({ ...p, vessel_name: x }))} error={err("vessel_required")} required />
+          <TextInput label={air ? t("bookingForm.flightNo") : t("bookingForm.voyage")} value={v.voyage_no ?? ""} onChange={(x) => setV((p) => ({ ...p, voyage_no: x }))} mono error={err("voyage_required")} required />
+          {!air && <TextInput label={t("bookingForm.imo")} value={v.vessel_imo ?? ""} onChange={(x) => setV((p) => ({ ...p, vessel_imo: x.replace(/\s+/g, "") || null }))} mono inputMode="numeric" optional error={err("imo_format")} />}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -118,7 +112,7 @@ export function RolloverDialog({ facts, booking: b, onClose }: { facts: Shipment
                   <tr key={k}>
                     <th scope="row" className="whitespace-nowrap px-4 py-2 text-start font-medium">{cutoffLabel(t, k, air)}</th>
                     <td className="px-4 py-2 text-ink-4">{preview.before[k] ? <ZonedTime at={preview.before[k]!} zone={facts.pol.timezone} inline /> : "—"}</td>
-                    <td className="px-4 py-2">{preview.after[k] ? <ZonedTime at={preview.after[k]!} zone={facts.pol.timezone} inline /> : "—"}</td>
+                    <td className={cn("px-4 py-2", preview.after[k] !== preview.before[k] ? "font-medium text-ink" : "text-ink-3")}>{preview.after[k] ? <ZonedTime at={preview.after[k]!} zone={facts.pol.timezone} inline /> : "—"}</td>
                   </tr>
                 ))}
                 {preview.eta && (
@@ -139,5 +133,17 @@ export function RolloverDialog({ facts, booking: b, onClose }: { facts: Shipment
       </div>
       {write.dialog}
     </Dialog>
+  );
+}
+
+function SailingBox({ label, name, etd, zone, etdLabel, muted }: { label: string; name: string; etd: string | null | undefined; zone: string; etdLabel: string; muted?: boolean }) {
+  return (
+    <div className={cn("flex min-w-0 flex-col gap-1 rounded-control border p-3", muted ? "border-hairline bg-subtle" : "border-action/30 bg-action-tint/40")}>
+      <span className="eyebrow text-ink-4">{label}</span>
+      <span className={cn("truncate text-[14px] font-medium", muted && "text-ink-2")}>{name}</span>
+      <span className="text-[12.5px] text-ink-3">
+        {etdLabel} {etd ? <ZonedTime at={etd} zone={zone} inline /> : "—"}
+      </span>
+    </div>
   );
 }

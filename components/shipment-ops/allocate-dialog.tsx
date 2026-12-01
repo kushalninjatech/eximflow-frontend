@@ -116,6 +116,35 @@ export function AllocateDialog({ facts, containers, onClose }: { facts: Shipment
     }
   };
 
+  const cellControls = (c: (typeof containers)[number], line: (typeof allocation)[number]["line"]) => {
+    const cur = contentOf(c.id, line.id);
+    const cell = key(c.id, line.id);
+    const proposed = proposal?.get(cell);
+    return (
+    <div className="flex items-center gap-1">
+      <CellInput
+        label={t("allocate.cellLabel", { line: line.line_no, number: c.container_number ?? t("containers.unnumberedOne") })}
+        value={cur?.packages_count ?? 0}
+        invalid={cellError?.cell === cell}
+        onCommit={(n) => setCell(c, line, n)}
+        draggable={!!cur?.packages_count}
+        onDragStart={() => setDrag({ from: c.id, line: line.id })}
+        onDragEnd={() => setDrag(null)}
+      />
+      {proposed !== undefined && <span className="whitespace-nowrap rounded-chip bg-action-tint px-1.5 py-0.5 text-[12px] font-medium tabular-nums text-action">+{proposed}</span>}
+      {!!cur?.packages_count && containers.length > 1 && (
+        <DropdownMenu
+          label={t("allocate.moveTo")}
+          trigger={<IconButton size="sm" label={t("allocate.moveFrom", { line: line.line_no })} icon={<IconArrowRight size={13} className="rtl:-scale-x-100" />} />}
+          items={containers
+            .filter((x) => x.id !== c.id)
+            .map((x) => ({ key: x.id, label: t("allocate.moveToOne", { number: x.container_number ? formatContainerNumber(x.container_number) : t("containers.unnumberedOne") }), onSelect: () => void move(c.id, x.id, line) }))}
+        />
+      )}
+    </div>
+    );
+  };
+
   return (
     <Dialog
       open
@@ -152,7 +181,7 @@ export function AllocateDialog({ facts, containers, onClose }: { facts: Shipment
             {cellError.text}
           </p>
         )}
-        <div className="overflow-x-auto rounded-card border border-hairline">
+        <div className="overflow-x-auto rounded-card border border-hairline max-md:hidden">
           <table className="w-full border-collapse text-[13px]" style={{ minWidth: 260 + containers.length * 150 }}>
             <caption className="sr-only">{t("allocate.title")}</caption>
             <thead>
@@ -183,9 +212,7 @@ export function AllocateDialog({ facts, containers, onClose }: { facts: Shipment
                     </span>
                   </th>
                   {containers.map((c) => {
-                    const cur = contentOf(c.id, a.line.id);
                     const cell = key(c.id, a.line.id);
-                    const proposed = proposal?.get(cell);
                     return (
                       <td
                         key={c.id}
@@ -199,27 +226,7 @@ export function AllocateDialog({ facts, containers, onClose }: { facts: Shipment
                           setDrag(null);
                         }}
                       >
-                        <div className="flex items-center gap-1">
-                          <CellInput
-                            label={t("allocate.cellLabel", { line: a.line.line_no, number: c.container_number ?? t("containers.unnumberedOne") })}
-                            value={cur?.packages_count ?? 0}
-                            invalid={cellError?.cell === cell}
-                            onCommit={(n) => setCell(c, a.line, n)}
-                            draggable={!!cur?.packages_count}
-                            onDragStart={() => setDrag({ from: c.id, line: a.line.id })}
-                            onDragEnd={() => setDrag(null)}
-                          />
-                          {proposed !== undefined && <span className="whitespace-nowrap rounded-chip bg-action-tint px-1.5 py-0.5 text-[12px] font-medium tabular-nums text-action">+{proposed}</span>}
-                          {!!cur?.packages_count && containers.length > 1 && (
-                            <DropdownMenu
-                              label={t("allocate.moveTo")}
-                              trigger={<IconButton size="sm" label={t("allocate.moveFrom", { line: a.line.line_no })} icon={<IconArrowRight size={13} className="rtl:-scale-x-100" />} />}
-                              items={containers
-                                .filter((x) => x.id !== c.id)
-                                .map((x) => ({ key: x.id, label: t("allocate.moveToOne", { number: x.container_number ? formatContainerNumber(x.container_number) : t("containers.unnumberedOne") }), onSelect: () => void move(c.id, x.id, a.line) }))}
-                            />
-                          )}
-                        </div>
+                        {cellControls(c, a.line)}
                       </td>
                     );
                   })}
@@ -245,6 +252,37 @@ export function AllocateDialog({ facts, containers, onClose }: { facts: Shipment
             </tfoot>
           </table>
         </div>
+        <ul className="m-0 flex list-none flex-col gap-3 p-0 md:hidden" aria-label={t("allocate.title")}>
+          {allocation.map((a) => (
+            <li key={a.line.id} className="overflow-hidden rounded-card border border-hairline">
+              <div className="flex items-start justify-between gap-3 border-b border-hairline bg-subtle px-3 py-2.5">
+                <span className="min-w-0">
+                  <span className="flex items-baseline gap-2 text-[13px]">
+                    <span className="mono text-ink-4">#{a.line.line_no}</span>
+                    <span className="line-clamp-2 text-ink">{a.line.description}</span>
+                  </span>
+                  <span className="text-[12px] text-ink-4">
+                    {a.line.packages_count !== null ? t("allocate.linePackages", { count: a.line.packages_count, type: a.line.package_type ?? "" }) : t("allocate.noCount")}
+                  </span>
+                </span>
+                <span className={cn("shrink-0 text-[12.5px] tabular-nums", a.over ? "font-medium text-block-ink" : a.remaining ? "text-warn-ink" : "text-ok-ink")}>
+                  {t("allocation.remaining")}: {a.over ? t("allocation.over") : (a.remaining ?? "—")}
+                </span>
+              </div>
+              <ul className="m-0 list-none divide-y divide-hairline p-0">
+                {containers.map((c) => (
+                  <li key={c.id} className={cn("flex items-center justify-between gap-3 px-3 py-2", cellError?.cell === key(c.id, a.line.id) && "bg-block-tint/50")}>
+                    <span className="min-w-0 text-[12.5px]">
+                      <span className="mono block text-ink">{c.container_number ? formatContainerNumber(c.container_number) : t("containers.unnumberedOne")}</span>
+                      <span className="block text-ink-4">{shortTypeLabel(c.size_type)}</span>
+                    </span>
+                    {cellControls(c, a.line)}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
         <p className="m-0 text-[12px] text-ink-4">{t("allocate.help")}</p>
       </div>
       {write.dialog}

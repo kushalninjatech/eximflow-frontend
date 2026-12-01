@@ -5,7 +5,6 @@ import { StatusText } from "@/components/patterns";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useAiFeature } from "@/lib/api/me";
-import { usePermission } from "@/lib/permissions";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { ShipmentFacts } from "@/lib/api/shipment-ops/facts";
@@ -42,10 +41,10 @@ import {
   type TransportDocumentType,
   type TransportDocumentUpdate,
 } from "@/lib/api/transport-documents";
-import { AiLabel, AiMark } from "@/components/ai";
+import { AiLabel, AiMark, DraftWithAiButton } from "@/components/ai";
 import { Button, Callout, DateInput, DateTimeInput, Drawer, NumberInput, Segmented, Select, TextInput, Textarea, useToast } from "@/components/ui";
 import { IconExternal, IconLock } from "@/components/ui/icons";
-import { Stepper, errorCode, useOpsErrorText, useOpsT, useOpsWrite, type OpsT } from "./shared";
+import { Stepper, errorCode, useOpsErrorText, useOpsT, useOpsWrite, type OpsT, useOpsCanWrite } from "./shared";
 
 const TYPES: TransportDocumentType[] = ["BL", "AWB", "CMR", "CIM"];
 const today = () => new Date().toISOString().slice(0, 10);
@@ -118,7 +117,28 @@ function CreateForm({ facts, booking, onCreated, onCancel }: { facts: ShipmentFa
   };
   return (
     <div className="flex flex-col gap-5 px-5 py-5">
-      <p className="m-0 text-[13px] text-ink-3">{t("td.createHelp")}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <p className="m-0 min-w-0 flex-1 text-[13px] text-ink-3">{t("td.createHelp")}</p>
+        <DraftWithAiButton
+          formKind="bl_draft"
+          feature="document_reading"
+          subject={{ type: "shipment", id: facts.id }}
+          current={{ number, bl_form: blForm, freight_terms: freight, originals_count: originals, copies_count: copies }}
+          size="sm"
+          label={type === "AWB" ? t("ai.readAwbDraft") : t("ai.readBlDraft")}
+          onApply={(vals) => {
+            for (const [k, x] of Object.entries(vals)) {
+              const val = x === null || x === undefined ? "" : String(x);
+              if (k === "document_type_code" && TYPES.includes(val as TransportDocumentType)) setType(val as TransportDocumentType);
+              else if (k === "number") setNumber(val);
+              else if (k === "bl_form") setBlForm(val as BlForm);
+              else if (k === "freight_terms") setFreight(val as FreightTerms);
+              else if (k === "originals_count") setOriginals(val);
+              else if (k === "copies_count") setCopies(val);
+            }
+          }}
+        />
+      </div>
       <Segmented label={t("td.type")} value={type} onChange={(x) => setType(x)} items={TYPES.map((k) => ({ key: k, label: k }))} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Select label={t("td.level")} value={level} onChange={(x) => setLevel(x as TransportDocumentLevel)} options={[{ value: "master", label: t("td.levelMaster") }, { value: "house", label: t("td.levelHouse") }]} />
@@ -146,7 +166,7 @@ function CreateForm({ facts, booking, onCreated, onCancel }: { facts: ShipmentFa
 
 function Existing({ facts, doc }: { facts: ShipmentFacts; doc: TransportDocument }) {
   const t = useOpsT();
-  const canWrite = usePermission("trade:write");
+  const canWrite = useOpsCanWrite(facts);
   const action = nextAction(doc.status);
   const steps = STATUS_ORDER.map((s) => t(`transportDocument.status.${s}`));
   const lc = facts.lc ? { originals_required: facts.lc.originals_required, to_order: /to the order/i.test(facts.lc.consignee_wording) } : null;

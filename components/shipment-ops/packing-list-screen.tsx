@@ -3,7 +3,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { usePermission } from "@/lib/permissions";
 import { ApiError } from "@/lib/api/core/errors";
 import { cn } from "@/lib/cn";
 import { useShipmentFacts, type ShipmentFacts } from "@/lib/api/shipment-ops/facts";
@@ -35,7 +34,7 @@ import { DraftWithAiButton } from "@/components/ai";
 import { ErrorPanel, GridEditor, GridSkeleton, type GridColumn, type GridRow, StatusText } from "@/components/patterns";
 import { Button, Callout, Dialog, DropdownMenu, IconButton, NumberInput, TextInput, Textarea, useToast } from "@/components/ui";
 import { IconMore, IconPlus, IconSpark } from "@/components/ui/icons";
-import { errorCode, errorDetails, useOpsErrorText, useOpsT, useOpsWrite, type OpsT, qty, trimZeros } from "./shared";
+import { errorCode, errorDetails, useOpsErrorText, useOpsT, useOpsWrite, type OpsT, qty, trimZeros, useOpsCanWrite, ClosedNotice } from "./shared";
 
 /* ------------------------------------------------------------------ grid rows */
 
@@ -189,7 +188,7 @@ function PackingList({ facts }: { facts: ShipmentFacts }) {
   const toast = useToast();
   const router = useRouter();
   const errorText = useOpsErrorText();
-  const canWrite = usePermission("trade:write");
+  const canWrite = useOpsCanWrite(facts);
   const pl = usePackingList(facts.id);
   const containers = useContainers(facts.id);
   const save = useSavePackingList(facts.id);
@@ -398,6 +397,7 @@ function PackingList({ facts }: { facts: ShipmentFacts }) {
         }
       />
       <main data-screen="SHP-11" className="mx-auto flex w-full max-w-[1680px] flex-col gap-5 px-4 pb-32 pt-5 md:px-6 md:pb-10">
+        <ClosedNotice facts={facts} />
         {!pl.data || !draft ? (
           pl.error ? <ErrorPanel error={pl.error} onRetry={() => pl.refetch()} /> : <GridSkeleton />
         ) : (

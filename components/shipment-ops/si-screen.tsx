@@ -32,7 +32,7 @@ import { useShortcut } from "@/components/shell/shortcuts";
 import { ErrorPanel, FormSkeleton } from "@/components/patterns";
 import { Button, Callout, Checkbox, DateTimeInput, Drawer, NumberInput, Segmented, Select, TextInput, Textarea, Tooltip, useToast } from "@/components/ui";
 import { IconLock, IconSend } from "@/components/ui/icons";
-import { ZonedTime, errorCode, errorDetails, useOpsErrorText, useOpsT, type OpsT, qty, trimZeros } from "./shared";
+import { ZonedTime, errorCode, errorDetails, useOpsErrorText, useOpsT, type OpsT, qty, trimZeros, useOpsCanWrite, isShipmentClosed, ClosedNotice } from "./shared";
 import { useCutoffs } from "./use-cutoffs";
 
 type Values = Pick<ShippingInstructions, SiEditableField>;
@@ -61,9 +61,9 @@ function Si({ facts }: { facts: ShipmentFacts }) {
   const t = useOpsT();
   const toast = useToast();
   const errorText = useOpsErrorText();
-  const canWrite = usePermission("trade:write");
-  const canSend = usePermission(["trade:write", "approvals:decide"]);
-  const canDraft = usePermission("documents:write");
+  const canWrite = useOpsCanWrite(facts);
+  const canSend = usePermission(["trade:write", "approvals:decide"]) && !isShipmentClosed(facts);
+  const canDraft = usePermission("documents:write") && !isShipmentClosed(facts);
   const aiDraft = useAiFeature("document_drafting");
   const aiCheck = useAiFeature("document_check");
   const q = useShippingInstructions(facts.id);
@@ -172,6 +172,7 @@ function Si({ facts }: { facts: ShipmentFacts }) {
         }
       />
       <main data-screen="SHP-13" className="mx-auto flex w-full max-w-[1480px] flex-col gap-4 px-4 pb-32 pt-5 md:px-6 md:pb-10">
+        <ClosedNotice facts={facts} />
         {!si || !v ? (
           q.error ? <ErrorPanel error={q.error} onRetry={() => q.refetch()} /> : <FormSkeleton />
         ) : (
@@ -569,7 +570,7 @@ function SendDrawer({ facts, si, blocking, onClose, onDraft, drafting }: { facts
     } catch (e) {
       const code = errorCode(e);
       if (code === "first_contact_unconfirmed") setFirstContact((errorDetails(e).contacts as { id: string; name: string }[]) ?? []);
-      else if (code === "no_forwarder_contact") setError(t("si.noContactFor", { channel: channel === "email" ? t("si.email") : t("si.whatsapp") }));
+      else if (code === "no_forwarder_contact") setError(t("si.noContactFor", { channel }));
       else setError(errorText(e));
     }
   };
@@ -657,7 +658,7 @@ function SendDrawer({ facts, si, blocking, onClose, onDraft, drafting }: { facts
                 />
               );
             })}
-            {!reachable.length && <p className="m-0 text-[12.5px] text-block-ink">{t("si.noContactFor", { channel: channel === "email" ? t("si.email") : t("si.whatsapp") })}</p>}
+            {!reachable.length && <p className="m-0 text-[12.5px] text-block-ink">{t("si.noContactFor", { channel })}</p>}
           </fieldset>
           {channel === "email" && <TextInput label={t("si.subject")} value={subject} onChange={setSubject} />}
           <Textarea label={t("si.message")} value={body} onChange={setBody} rows={5} placeholder={t("si.messagePlaceholder", { name: fwd?.name ?? "" })} optional />

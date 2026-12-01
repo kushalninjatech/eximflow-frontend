@@ -2,12 +2,9 @@
 "use client";
 
 import { useState } from "react";
-import { useNow } from "@/lib/use-now";
-import { formatCountdown } from "@/lib/format";
-import { cn } from "@/lib/cn";
 import type { ShipmentFacts } from "@/lib/api/shipment-ops/facts";
 import { CUTOFF_KINDS, cutoffColumn, useSetCutoff, type Booking, type CutoffKind } from "@/lib/api/bookings";
-import { Button, Callout, DateTimeInput, Dialog, useToast } from "@/components/ui";
+import { Button, Callout, Countdown, DateTimeInput, Dialog, useToast } from "@/components/ui";
 import { cutoffLabel, useOpsErrorText, useOpsT, useOpsWrite } from "./shared";
 
 /** Set or clear the five cut-offs in the port's time. One PUT per changed row; unchanged rows aren't sent. */
@@ -17,7 +14,6 @@ export function CutoffsDialog({ facts, booking, dgOn, onClose }: { facts: Shipme
   const errorText = useOpsErrorText();
   const write = useOpsWrite(facts);
   const setCutoff = useSetCutoff(facts.id);
-  const now = useNow(30_000);
   const air = facts.mode === "air";
   const kinds = CUTOFF_KINDS.filter((k) => k !== "dg" || dgOn || booking.dg_cutoff);
   const [values, setValues] = useState<Record<CutoffKind, string | null>>(() => Object.fromEntries(CUTOFF_KINDS.map((k) => [k, booking[cutoffColumn(k)] ?? null])) as Record<CutoffKind, string | null>);
@@ -48,7 +44,7 @@ export function CutoffsDialog({ facts, booking, dgOn, onClose }: { facts: Shipme
     <Dialog
       open
       onClose={() => !saving && onClose()}
-      size="lg"
+      size="md"
       dismissible={!saving}
       title={t("cutoffs.dialogTitle")}
       description={t("cutoffs.dialogBody", { port: facts.pol.name || facts.pol.code, zone: facts.pol.timezone.replace(/_/g, " ") })}
@@ -66,28 +62,24 @@ export function CutoffsDialog({ facts, booking, dgOn, onClose }: { facts: Shipme
       <div className="flex flex-col divide-y divide-hairline px-5">
         {kinds.map((k) => {
           const at = values[k];
-          const cd = at ? formatCountdown(at, now) : null;
           const after = at && etd !== null && new Date(at).getTime() > etd;
           const dirty = changed.includes(k);
           return (
-            <div key={k} className="grid gap-2 py-4 sm:grid-cols-[minmax(0,1fr)_120px] sm:items-start" data-testid={`cutoff-edit-${k}`}>
-              <div className="flex min-w-0 flex-col gap-1.5">
-                <DateTimeInput label={cutoffLabel(t, k, air)} value={at} onChange={(x) => setValues((p) => ({ ...p, [k]: x }))} timeZone={facts.pol.timezone} />
-                {after && <span className="text-[12.5px] text-warn-ink">{t("cutoff.afterEtd")}</span>}
+            <div key={k} className="flex flex-col gap-2 py-4" data-testid={`cutoff-edit-${k}`}>
+              <div className="flex min-h-5 items-center justify-between gap-3">
+                <span className="flex items-center gap-2 text-[13px] font-medium text-ink" aria-hidden="true">
+                  {cutoffLabel(t, k, air)}
+                  {dirty && <span className="size-1.5 rounded-full bg-action" title={t("cutoffs.changed")} />}
+                </span>
+                {at ? <Countdown to={at} placeTimeZone={facts.pol.timezone} placeLabel={facts.pol.name} /> : <span className="text-[12.5px] text-ink-4">{t("cutoff.notSet")}</span>}
               </div>
-              <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-end sm:pt-6">
-                {cd ? (
-                  <span className={cn("text-[12.5px] font-medium tabular-nums", cd.tone === "block" ? "text-block-ink" : cd.tone === "warn" ? "text-warn-ink" : "text-ink-3")}>{cd.missed ? t("cutoff.missed") : cd.text}</span>
-                ) : (
-                  <span className="text-[12.5px] text-ink-4">{t("cutoff.notSet")}</span>
-                )}
-                <div className="flex items-center gap-2">
-                  {dirty && <span className="size-1.5 rounded-full bg-action" aria-label={t("cutoffs.changed")} />}
-                  <Button size="sm" variant="ghost" disabled={!at} onClick={() => setValues((p) => ({ ...p, [k]: null }))}>
-                    {t("cutoffs.clear")}
-                  </Button>
-                </div>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+                <DateTimeInput label={cutoffLabel(t, k, air)} labelHidden value={at} onChange={(x) => setValues((p) => ({ ...p, [k]: x }))} timeZone={facts.pol.timezone} />
+                <Button variant="ghost" className="max-md:h-11" disabled={!at} onClick={() => setValues((p) => ({ ...p, [k]: null }))} aria-label={`${t("cutoffs.clear")} · ${cutoffLabel(t, k, air)}`}>
+                  {t("cutoffs.clear")}
+                </Button>
               </div>
+              {after && <span className="text-[12.5px] text-warn-ink">{t("cutoff.afterEtd")}</span>}
             </div>
           );
         })}

@@ -118,6 +118,7 @@ async function httpFacts(idOrRef: string, signal?: AbortSignal): Promise<Shipmen
     mode: d.mode,
     is_fcl: d.is_fcl,
     ops_state: d.tracks.ops.state as OpsShipment["ops_state"],
+    status: d.status,
     incoterm: d.incoterm,
     incoterm_place: d.incoterm_place,
     freight_terms: d.freight_terms ?? null,
