@@ -1,0 +1,151 @@
+// Synthetic demo data only (CLAUDE.md rule 5). Times are relative to now.
+import { DAY, HOUR, MIN, fromNow } from "@/lib/api/core/mock";
+import type { Approval } from "./types";
+
+export const AUTO_APPROVED_TODAY = 41;
+
+export function approvalsFixture(): Approval[] {
+  return [
+    {
+      id: "apr-bl-0409",
+      status: "pending",
+      action_type: "send_message",
+      title: "Request BL corrections",
+      automation: "Document check",
+      confidence: 0.97,
+      created_at: fromNow(-48 * MIN),
+      expires_at: fromNow(2 * HOUR + 10 * MIN),
+      deadline_label: "BL draft approval with Evergreen",
+      tone: "block",
+      filter: "deadline",
+      target: { name: "BlueWave Logistics", short_name: "BlueWave Logistics", channel: "email", recipient_class: "forwarder" },
+      shipment_ref: "EXP-0409",
+      document_id: "doc-bl-0409",
+      reasoning: {
+        trigger: "BL draft v2 arrived from Evergreen via BlueWave at 09:12.",
+        reasoning: "2 blocking mismatches against invoice + buyer master: consignee suffix, HS code. 1 notify-party issue.",
+        if_approved: "Email goes out, follow-up set for 3 h. BL stays unapproved until v3 passes the cross-check.",
+      },
+      payload: {
+        kind: "message",
+        subject: "EXP-0409 · BL draft v2 · 3 corrections",
+        body:
+          "Hi team,\n\nPlease amend BL draft EGLV 0904 1187 2215 and share v3:\n\n1. Consignee: BUSAN TEXTILE CO., LTD.\n2. HS code: 5205.23 (not 5205.24)\n3. Notify party: HANJIN CUSTOMS SERVICE, BUSAN\n\nEverything else matches. Thanks,\nPriya · Meridian Exports",
+      },
+      risk_flags: [],
+      cta: "Approve & send",
+    },
+    {
+      id: "apr-dg-0418",
+      status: "pending",
+      action_type: "send_message",
+      title: "Chase DG declaration",
+      automation: "Follow-ups",
+      confidence: 0.99,
+      created_at: fromNow(-35 * MIN),
+      expires_at: fromNow(4 * HOUR),
+      deadline_label: "Hapag-Lloyd DG cut-off",
+      tone: "block",
+      filter: "deadline",
+      target: { name: "Ravi · BlueWave", short_name: "BlueWave Logistics", channel: "whatsapp", recipient_class: "forwarder" },
+      shipment_ref: "EXP-0418",
+      reasoning: {
+        trigger: "Hapag-Lloyd DG cut-off in 14 h; no confirmation since the 07:52 reminder.",
+        reasoning: "Missing it means the 80 drums of Class 3 cargo are refused for this sailing.",
+        if_approved: "Message sent. No reply in 2 h → escalates to you by call notification.",
+      },
+      payload: {
+        kind: "message",
+        body: "Hi Ravi — DG declaration for HLCU booking 26NSA0418 (UN 1173, 80 drums) is due to Hapag-Lloyd tonight. SDS and packing certificate are attached. Can you confirm submission?",
+      },
+      risk_flags: [],
+      cta: "Approve & send",
+    },
+    {
+      id: "apr-coa-0415",
+      status: "pending",
+      action_type: "send_message",
+      title: "Chase COA + certificate of origin",
+      automation: "Follow-ups",
+      confidence: 0.94,
+      created_at: fromNow(-2 * HOUR),
+      expires_at: fromNow(1 * DAY),
+      deadline_label: "loading on 4 Dec",
+      tone: "warn",
+      filter: "deadline",
+      target: { name: "Suvidha Pharmachem · QA", short_name: "Suvidha Pharmachem", channel: "email", recipient_class: "supplier" },
+      shipment_ref: "EXP-0415",
+      reasoning: {
+        trigger: "Batch PCM-2611 dispatched; COA and CoO not received after 2 days.",
+        reasoning: "Buyer’s import permit needs both before vessel loading on 4 Dec.",
+        if_approved: "Email sent; task moves to “waiting on supplier”.",
+      },
+      payload: {
+        kind: "message",
+        subject: "PCM-2611 · COA and CoO needed by 2 Dec",
+        body:
+          "Dear QA team,\n\nPlease share the certificate of analysis and certificate of origin for batch PCM-2611 (12 MT paracetamol API) by 2 Dec. Our buyer needs both before loading.\n\nRegards,\nMeridian Exports",
+      },
+      risk_flags: [],
+      cta: "Approve & send",
+    },
+    {
+      id: "apr-frt-0421",
+      status: "pending",
+      action_type: "book_freight",
+      title: "Choose freight for Savannah",
+      automation: "Freight quotes",
+      confidence: 0.91,
+      created_at: fromNow(-3 * HOUR),
+      expires_at: fromNow(2 * DAY),
+      deadline_label: "quote validity",
+      tone: "info",
+      filter: "decision",
+      target: { name: "3 quotes · INMUN → USSAV", short_name: "freight providers", channel: "decision", recipient_class: "carrier" },
+      shipment_ref: "EXP-0421",
+      reasoning: {
+        trigger: "3 of 4 requested quotes received for 2 × 40′ HC.",
+        reasoning: "Line B has the lowest landed cost; Line A is 3 days faster but $380/box more. Buyer deadline allows either.",
+        if_approved: "Booking request sent to Line B; confirmation tracked.",
+      },
+      payload: {
+        kind: "quotes",
+        options: [
+          { name: "Line B · via forwarder", price: { amount: "3140.0000", currency: "USD" }, per: "40′", transit_days: 29, free_days: 14, recommended: true },
+          { name: "Line A · direct", price: { amount: "3520.0000", currency: "USD" }, per: "40′", transit_days: 26, free_days: 10, recommended: false },
+          { name: "Line C · direct", price: { amount: "3410.0000", currency: "USD" }, per: "40′", transit_days: 31, free_days: 7, recommended: false },
+        ],
+      },
+      risk_flags: ["money"],
+      cta: "Book recommended",
+    },
+    {
+      id: "apr-pay-0384",
+      status: "pending",
+      action_type: "payment_reminder",
+      title: "Balance payment reminder",
+      automation: "Collections",
+      confidence: 0.96,
+      created_at: fromNow(-4 * HOUR),
+      expires_at: fromNow(9 * HOUR),
+      deadline_label: "end of the buyer’s business day",
+      tone: "info",
+      filter: "money",
+      target: { name: "Jeddah Home Décor · accounts", short_name: "Jeddah Home Décor", channel: "email", recipient_class: "customer" },
+      shipment_ref: "EXP-0384",
+      reasoning: {
+        trigger: "70% balance of $86,450 is 3 days overdue.",
+        reasoning: "Bank confirms documents were accepted on 24 Nov. Firm but polite second reminder.",
+        if_approved: "Email sent; you’re reminded to call in 2 days if unpaid.",
+      },
+      payload: {
+        kind: "message",
+        subject: "EXP-0384 · balance payment overdue",
+        body:
+          "Dear team,\n\nThe balance of USD 86,450 against invoice CI-0384 was due on 28 Nov. Please share remittance details at the earliest.\n\nKind regards,\nMeridian Exports",
+      },
+      risk_flags: ["money"],
+      cta: "Approve & send",
+    },
+  ];
+}
