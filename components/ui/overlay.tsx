@@ -25,7 +25,7 @@ export function Dialog({ open, onClose, title, children, className }: { open: bo
         <div className="flex flex-col">
           <div className="flex items-center justify-between border-b border-line-soft px-5 py-3">
             <h2 className="m-0 text-[15px] font-semibold">{title}</h2>
-            <button type="button" aria-label="Close" onClick={onClose} className="flex size-8 items-center justify-center rounded-control text-ink-4 hover:bg-canvas">
+            <button type="button" aria-label="Close" onClick={onClose} className="flex size-8 items-center justify-center rounded-control text-ink-4 hover:bg-canvas max-md:size-11">
               <IconClose size={14} />
             </button>
           </div>
@@ -51,7 +51,7 @@ export function Sheet({ open, onClose, title, children, width = 520 }: { open: b
       <aside role="dialog" aria-modal="true" className="absolute inset-y-0 right-0 flex w-full animate-up flex-col bg-white shadow-lift md:inset-y-2 md:right-2 md:rounded-panel" style={{ maxWidth: width }}>
         <div className="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-3">
           <div className="min-w-0 text-[15px] font-semibold">{title}</div>
-          <button type="button" aria-label="Close" onClick={onClose} className="flex size-8 items-center justify-center rounded-control text-ink-4 hover:bg-canvas">
+          <button type="button" aria-label="Close" onClick={onClose} className="flex size-8 items-center justify-center rounded-control text-ink-4 hover:bg-canvas max-md:size-11">
             <IconClose size={14} />
           </button>
         </div>

@@ -1,0 +1,39 @@
+/* Document review: effects the shared tokens don't cover (design "3 · Document review"). */
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 2px rgb(239 68 68 / 0.9), 0 0 0 6px rgb(239 68 68 / 0.12); }
+  50% { box-shadow: 0 0 0 2px rgb(239 68 68 / 0.9), 0 0 0 10px rgb(239 68 68 / 0); }
+}
+
+@keyframes scan {
+  from { top: -60px; }
+  to { top: 100%; }
+}
+
+@keyframes flash {
+  0% { box-shadow: 0 0 0 0 rgb(22 115 200 / 0.7); }
+  100% { box-shadow: 0 0 0 12px rgb(22 115 200 / 0); }
+}
+
+.glow {
+  animation: glow 2s ease-in-out infinite;
+}
+
+.flash {
+  animation: flash 0.9s ease-out 2;
+}
+
+/* AI reading sweep over the page. */
+.scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: linear-gradient(180deg, rgb(18 200 230 / 0), rgb(21 134 210 / 0.1), rgb(21 134 210 / 0));
+  animation: scan 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow, .scan, .flash { animation: none; }
+}

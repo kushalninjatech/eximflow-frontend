@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { pickAdapter, request, mockResponse } from "@/lib/api/core";
+import { listApprovalsMock } from "@/lib/api/approvals/mock-state";
 
 /** Sidebar badges. Served by `GET /v1/me` (nav_counts). */
 export interface NavCounts {
@@ -18,7 +19,7 @@ const http: MeApi = {
 };
 
 const mock: MeApi = {
-  navCounts: () => mockResponse({ approvals: 5, shipments: 38, orders: 9, inbox: 14 }),
+  navCounts: () => mockResponse({ approvals: listApprovalsMock("pending").items.length, shipments: 38, orders: 9, inbox: 14 }),
 };
 
 export const meApi = pickAdapter({ mock, http });
