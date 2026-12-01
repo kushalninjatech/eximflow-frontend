@@ -91,7 +91,7 @@ export function ComplianceScreen() {
         {!q.isLoading && !q.error && items.length > 0 && (
           <div className={cn("grid items-start gap-4 lg:grid-cols-2", view === "calendar" && "md:hidden")}>
             {BUCKETS.map((b) => (
-              <Card key={b} className="flex flex-col p-0">
+              <Card key={b} className="flex min-w-0 flex-col p-0">
                 <h2 className={cn("m-0 flex items-center justify-between border-b border-line-soft px-4 py-3 text-[14px] font-semibold", b === "overdue" && buckets[b].length > 0 && "text-block-ink")}>
                   {t(`compliance.${BUCKET_KEY[b]}`)}
                   <span className="mono rounded-full bg-canvas px-2 py-0.5 text-[12px] font-normal text-ink-3">{buckets[b].length}</span>

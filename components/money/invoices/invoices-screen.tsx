@@ -80,7 +80,7 @@ export function InvoicesScreen() {
 
   const columns = useMemo<TableColumn<Invoice>[]>(
     () => [
-      { id: "ref", header: t("invoice.ref"), kind: "ref", width: 150, hideable: false, value: (r) => r.ref, cell: (r) => <RefChip value={r.ref ?? t("invoice.draft")} href={`/payments/invoices/${r.id}`} size="sm" />, card: "title" },
+      { id: "ref", header: t("invoice.ref"), kind: "ref", width: 150, hideable: false, value: (r) => r.ref, cell: (r) => <RefChip value={r.ref ?? t("invoice.draft")} href={`/payments/invoices/${r.id}`} />, card: "title" },
       { id: "customer", header: t("invoice.customer"), kind: "party", width: 210, value: (r) => r.customer_name, cell: (r) => <PartyChip name={r.customer_name ?? ""} size="sm" />, card: "subtitle" },
       { id: "kind", header: t("invoice.kindLabel"), value: (r) => r.kind, cell: (r) => <span className="text-ink-3">{t(`invoice.kindShort.${r.kind}`)}</span>, hidden: true, card: "hidden" },
       { id: "issue_date", header: t("invoice.issueDate"), kind: "date", value: (r) => r.issue_date, cell: (r) => <DateText value={r.issue_date} />, card: "hidden" },

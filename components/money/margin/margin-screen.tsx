@@ -94,7 +94,7 @@ function MarginTile({ label, amount, money, currency, compare }: { label: string
 function MarginTable({ m }: { m: ShipmentMargin }) {
   const t = useMoneyT();
   return (
-    <div className="overflow-x-auto rounded-card border border-line-soft bg-panel shadow-raise">
+    <div role="region" tabIndex={0} aria-label={t("margin.title")} className="overflow-x-auto rounded-card border border-line-soft bg-panel shadow-raise focus-visible:outline-2 focus-visible:outline-action">
       <table className="w-full min-w-[520px] border-collapse text-[13px] tabular-nums">
         <caption className="sr-only">{t("margin.title")}</caption>
         <thead className="bg-subtle text-[12px] text-ink-4">

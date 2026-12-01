@@ -92,7 +92,7 @@ function Register() {
           ),
         card: "title",
       },
-      { id: "invoice", header: t("realisation.invoice"), kind: "ref", width: 150, value: (r) => r.invoice_ref, cell: (r) => <RefChip value={r.invoice_ref ?? ""} href={`/payments/invoices/${r.invoice_id}`} size="sm" />, card: "subtitle" },
+      { id: "invoice", header: t("realisation.invoice"), kind: "ref", width: 150, value: (r) => r.invoice_ref, cell: (r) => <RefChip value={r.invoice_ref ?? ""} href={`/payments/invoices/${r.invoice_id}`} />, card: "subtitle" },
       { id: "amount", width: 150, header: t("realisation.amount"), kind: "money", money: (r) => (r.amount ? { amount: r.amount, currency: r.currency } : null), cell: (r) => <TableMoney amount={r.amount} currency={r.currency} visible={r.amounts_visible} />, sum: true, card: "meta" },
       { id: "realised_on", hidden: true, header: t("realisation.realisedOn"), kind: "date", value: (r) => r.realised_on, cell: (r) => <DateText value={r.realised_on} />, card: "hidden" },
       {
@@ -158,7 +158,7 @@ function Register() {
       >
         <div className="flex flex-col gap-3">
           {invoiceId && (
-            <Callout tone="info" action={<Link href="/payments/realisation" className="text-[13px] font-medium text-action hover:underline">{t("realisation.showAll")}</Link>}>
+            <Callout tone="info" action={<Link href="/payments/realisation" className="text-[13px] font-medium text-ink underline underline-offset-2 hover:text-action">{t("realisation.showAll")}</Link>}>
               {t("realisation.forOneInvoice")}
             </Callout>
           )}

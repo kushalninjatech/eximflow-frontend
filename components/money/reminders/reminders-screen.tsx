@@ -70,7 +70,7 @@ export function RemindersScreen() {
 
   const columns = useMemo<TableColumn<ReminderListItem>[]>(
     () => [
-      { id: "ref", header: t("invoice.ref"), kind: "ref", width: 156, hideable: false, value: (r) => r.invoice.ref, cell: (r) => <RefChip value={r.invoice.ref ?? ""} href={`/payments/invoices/${r.invoice.id}`} size="sm" />, card: "title" },
+      { id: "ref", header: t("invoice.ref"), kind: "ref", width: 156, hideable: false, value: (r) => r.invoice.ref, cell: (r) => <RefChip value={r.invoice.ref ?? ""} href={`/payments/invoices/${r.invoice.id}`} />, card: "title" },
       { id: "customer", header: t("invoice.customer"), kind: "party", minWidth: 180, value: (r) => r.invoice.customer_name, cell: (r) => <PartyChip name={r.invoice.customer_name ?? ""} size="sm" />, card: "subtitle" },
       {
         id: "days",

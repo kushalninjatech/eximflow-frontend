@@ -111,7 +111,7 @@ function ReceiptBody({ p, canWrite, onUndo }: { p: PaymentDetail; canWrite: bool
               <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="flex items-center gap-2">
-                    <RefChip value={a.invoice_ref ?? a.invoice_id} href={`/payments/invoices/${a.invoice_id}`} size="sm" />
+                    <RefChip value={a.invoice_ref ?? a.invoice_id} href={`/payments/invoices/${a.invoice_id}`} />
                     {a.method === "auto" && <AiLabel size="xs">{t("receipt.matchedForYou")}</AiLabel>}
                   </span>
                   <span className="text-[12px] text-ink-4">

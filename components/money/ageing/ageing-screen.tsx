@@ -63,7 +63,7 @@ export function AgeingScreen() {
         </div>
 
         {r && r.missing_rates.length > 0 && (
-          <Banner tone="warn" className="mb-4" action={<Link href="/settings/fx-rates?new=1" className="text-[13px] font-medium text-action hover:underline">{t("ageing.addRate")}</Link>}>
+          <Banner tone="warn" className="mb-4" action={<Link href="/settings/fx-rates?new=1" className="text-[13px] font-medium text-ink underline underline-offset-2 hover:text-action">{t("ageing.addRate")}</Link>}>
             {t("ageing.missingRates", { currencies: r.missing_rates.join(", "), base: r.base_currency })}
           </Banner>
         )}
@@ -145,7 +145,7 @@ function AgeingTable({ report, rows }: { report: AgeingReport; rows: Rows }) {
   const visible = report.amounts_visible;
   const grouped = !!report.group_by;
   return (
-    <div className="overflow-x-auto rounded-card border border-line-soft bg-panel shadow-raise max-md:hidden">
+    <div role="region" tabIndex={0} aria-label={t("ageing.title")} className="overflow-x-auto rounded-card border border-line-soft bg-panel shadow-raise focus-visible:outline-2 focus-visible:outline-action max-md:hidden">
       <table className="w-full min-w-[960px] border-collapse text-[12.5px] tabular-nums">
         <caption className="sr-only">{t("ageing.title")}</caption>
         <thead className="sticky top-0 bg-subtle text-[12px] text-ink-4">

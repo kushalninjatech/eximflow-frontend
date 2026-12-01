@@ -145,7 +145,7 @@ export function InvoiceScreen({ id }: { id: string }) {
           ) : inv?.status === "cancelled" ? (
             <Banner tone="warn">{t("invoice.cancelledBanner", { reason: inv.cancel_reason ?? t("common.notStated") })}</Banner>
           ) : pendingReminder ? (
-            <Banner tone="info" action={<Link href="/approvals" className="text-[13px] font-medium text-action hover:underline">{t("invoice.openApprovals")}</Link>}>
+            <Banner tone="info" action={<Link href="/approvals" className="text-[13px] font-medium text-ink underline underline-offset-2 hover:text-action">{t("invoice.openApprovals")}</Link>}>
               {t("invoice.reminderWaiting")}
             </Banner>
           ) : null
@@ -457,7 +457,7 @@ function NotesTab({
               <li key={n.id} className={cn("flex flex-wrap items-center justify-between gap-3 px-4 py-3", off && "text-ink-4")}>
                 <span className="flex min-w-0 flex-col gap-0.5">
                   <span className="flex items-center gap-2">
-                    <RefChip value={n.ref} size="sm" />
+                    <RefChip value={n.ref} />
                     <span className="text-[13px] font-medium">{n.kind_label}</span>
                     {off && <StatusPill tone="muted">{n.status_label}</StatusPill>}
                   </span>

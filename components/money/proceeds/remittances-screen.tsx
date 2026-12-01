@@ -289,7 +289,7 @@ function RemittanceDrawer({ id, onClose, canWrite }: { id: string | null; onClos
                 { key: "bank", label: remittanceSchemeFor(pack.code)?.bank_code_label ?? pack.remittance?.bank_code_label ?? t("remittance.bankCode"), value: r.bank_code ?? <NotStated />, mono: true },
                 { key: "branch", label: remittanceSchemeFor(pack.code)?.branch_code_label ?? pack.remittance?.branch_code_label ?? t("remittance.branchCode"), value: r.branch_code ?? <NotStated />, mono: true },
                 { key: "eligible", label: t("remittance.eligible"), value: r.certificate_eligible ? t("common.yes") : t("common.no") },
-                ...(r.payment_id ? [{ key: "payment", label: t("remittance.payment"), value: <RefChip value={t("remittance.openPayment")} href={`/payments/receipts?id=${r.payment_id}`} size="sm" /> }] : []),
+                ...(r.payment_id ? [{ key: "payment", label: t("remittance.payment"), value: <RefChip value={t("remittance.openPayment")} href={`/payments/receipts?id=${r.payment_id}`} /> }] : []),
               ]}
             />
             <section aria-labelledby="irm-maps">
@@ -303,7 +303,7 @@ function RemittanceDrawer({ id, onClose, canWrite }: { id: string | null; onClos
                   {r.allocations.map((a) => (
                     <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 text-[13px]">
                       <span className="flex flex-col gap-0.5">
-                        {a.invoice_id ? <RefChip value={a.invoice_ref ?? ""} href={`/payments/invoices/${a.invoice_id}`} size="sm" /> : <span className="mono font-medium">{a.declaration_ref}</span>}
+                        {a.invoice_id ? <RefChip value={a.invoice_ref ?? ""} href={`/payments/invoices/${a.invoice_id}`} /> : <span className="mono font-medium">{a.declaration_ref}</span>}
                         <span className="text-[12px] text-ink-4">
                           {a.declaration_ref ? `${declaration} ${a.declaration_ref}${a.declaration_date ? ` · ${formatDate(a.declaration_date)}` : ""}` : formatDate(a.created_at)}
                         </span>
