@@ -12,7 +12,7 @@ import { useTasks } from "@/lib/api/tasks";
 import { AiMark } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
 import { usePatternsT } from "../i18n";
-import { IconHistory, IconEdit } from "../icons";
+import { IconHistory, IconEdit } from "@/components/ui/icons";
 import { CommentsPanel } from "../panels/comments";
 import { FilesPanel } from "../panels/files";
 import { HistoryDrawer, HistoryList } from "../panels/history";

@@ -7,7 +7,7 @@ import { ApiError, isApiError } from "@/lib/api/core/errors";
 import { cn } from "@/lib/cn";
 import { IconAlert, IconPlus, IconUpload } from "@/components/ui/icons";
 import { usePatternsT, type PatternsT } from "../i18n";
-import { IconLock, IconRefresh, IconWrench } from "../icons";
+import { IconLock, IconRefresh, IconWrench } from "@/components/ui/icons";
 
 export interface ActionLink {
   label: string;

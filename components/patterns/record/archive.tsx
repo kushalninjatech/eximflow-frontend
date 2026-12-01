@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 import { Dialog } from "@/components/ui/overlay";
 import { useToast } from "@/components/ui/toast";
 import { usePatternsT } from "../i18n";
-import { IconArchive, IconRestore } from "../icons";
+import { IconArchive, IconRestore } from "@/components/ui/icons";
 import { Banner } from "../states/states";
 import { formatAbsolute } from "../table/cells";
 
