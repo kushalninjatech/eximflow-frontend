@@ -249,7 +249,11 @@ export function useExtraction(id: string | null | undefined, options: { enabled?
     queryFn: async ({ signal }) => {
       const run = await documentsApi.extraction(id as string, { signal });
       const prev = qc.getQueryData<{ status: string }>(documentsKeys.part(id as string, "extraction"));
-      if (prev && READING.has(prev.status) && !READING.has(run.status)) void invalidate(qc, documentsKeys.part(id as string, "fields"), documentsKeys.detail(id as string));
+      // Exact keys: the extraction query itself lives under the detail prefix, so a prefix refetch would loop.
+      if (prev && READING.has(prev.status) && !READING.has(run.status)) {
+        void qc.invalidateQueries({ queryKey: documentsKeys.part(id as string, "fields") });
+        void qc.invalidateQueries({ queryKey: documentsKeys.detail(id as string), exact: true });
+      }
       return run;
     },
     enabled: !!id && options.enabled !== false,
