@@ -206,7 +206,7 @@ describe("quotations mock: convert to sales order (QUO-09)", () => {
   it("refuses expired, unsent or unpriced conversions", async () => {
     expect((await fails(quotationsApi.accept(Q(9), null))).message).toBe("A quotation can't move from Expired to Accepted.");
     expect((await fails(quotationsApi.accept(Q(5), null))).message).toBe("A quotation can't move from Draft to Accepted.");
-    expect((await fails(quotationsApi.accept(Q(12), { advance_pct: "10", advance_amount: "100" }))).code).toBe("advance_both");
+    expect((await fails(quotationsApi.accept(Q(12), { advance_pct: "10", advance_amount: "100", issue_pi: false }))).code).toBe("advance_both");
   });
 });
 
@@ -215,7 +215,7 @@ describe("quotations mock: cost sheet (QUO-03)", () => {
     const blank = await quotationsApi.costSheet(Q(5));
     expect(blank).toMatchObject({ exists: false, version: 0, result: null });
     expect(blank.lines[0].unit_cost).toBe(salesDb().quotations.get(Q(5)).lines[0].unit_cost);
-    const body = { lines: blank.lines.map((l) => ({ quotation_line_id: l.quotation_line_id, unit_cost: l.unit_cost })), margin_pct: "20", elements: [{ code: "main_freight" as const, basis: "per_lot" as const, amount: "1850" }] };
+    const body = { apply_to_quotation: false, lines: blank.lines.map((l) => ({ quotation_line_id: l.quotation_line_id, unit_cost: l.unit_cost, packing_cost: "0" })), margin_pct: "20", elements: [{ code: "main_freight" as const, basis: "per_lot" as const, amount: "1850" }] };
     expect((await fails(quotationsApi.saveCostSheet(Q(5), body, 3))).status).toBe(412);
     const saved = await quotationsApi.saveCostSheet(Q(5), body, 0);
     expect(saved).toMatchObject({ exists: true, version: 1, margin_pct: "20" });
@@ -224,7 +224,7 @@ describe("quotations mock: cost sheet (QUO-03)", () => {
 
   it("applies the ladder to a draft: prices, costs and the freight charge", async () => {
     const blank = await quotationsApi.costSheet(Q(5));
-    await quotationsApi.saveCostSheet(Q(5), { apply_to_quotation: true, margin_pct: "20", lines: blank.lines.map((l) => ({ quotation_line_id: l.quotation_line_id, unit_cost: "6.20" })), elements: [{ code: "main_freight", basis: "per_lot", amount: "1850" }] }, 0);
+    await quotationsApi.saveCostSheet(Q(5), { apply_to_quotation: true, margin_pct: "20", lines: blank.lines.map((l) => ({ quotation_line_id: l.quotation_line_id, unit_cost: "6.20", packing_cost: "0" })), elements: [{ code: "main_freight", basis: "per_lot", amount: "1850" }] }, 0);
     const q = await quotationsApi.get(Q(5));
     expect(q.lines[0].cost_source_ref).toBe("Cost sheet");
     expect(q.freight_amount).toBe("1850.00");
@@ -234,9 +234,9 @@ describe("quotations mock: cost sheet (QUO-03)", () => {
   });
 
   it("calculates a ladder statelessly and returns 422 on bad input", async () => {
-    const r = await quotationsApi.calculate({ currency: "USD", margin_pct: "10", lines: [{ quantity: "100", unit: "pcs", unit_cost: "9" }] });
+    const r = await quotationsApi.calculate({ currency: "USD", margin_pct: "10", lines: [{ quantity: "100", unit: "pcs", unit_cost: "9", packing_cost: "0" }] });
     expect(r.ladder.find((t) => t.incoterm === "EXW")!.price_total).toBe("1000.00");
-    expect((await fails(quotationsApi.calculate({ currency: "USD", lines: [{ quantity: "1", unit: "pcs" }] }))).code).toBe("margin_required");
+    expect((await fails(quotationsApi.calculate({ currency: "USD", lines: [{ quantity: "1", unit: "pcs", unit_cost: "0", packing_cost: "0" }] }))).code).toBe("margin_required");
   });
 });
 
@@ -315,7 +315,7 @@ describe("quotations http adapter", () => {
         return new Response("{}", { status: 200, headers: { "Content-Type": "application/json" } });
       }),
     );
-    await quotationsApi.saveCostSheet("q1", { lines: [] }, 0);
+    await quotationsApi.saveCostSheet("q1", { apply_to_quotation: false, lines: [] }, 0);
     expect(calls[0].init.method).toBe("PUT");
     expect(new Headers(calls[0].init.headers).get("If-Match")).toBe('W/"0"');
   });
