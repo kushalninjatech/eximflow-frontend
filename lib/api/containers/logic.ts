@@ -6,7 +6,7 @@
 import { add, cmp, dec, decOrNull, div, fixed, gt, isDecimalString, lt, mul, ratio, sub, sum, ZERO, type Dec } from "@/lib/api/shipment-ops/decimal";
 import { convert, isMassUnit, isVolumeUnit, normalizeUnit, toKg } from "@/lib/api/shipment-ops/units";
 import { describeContainerType, formatContainerNumber, typicalSpecs, validateContainerNumber, validateContainerType } from "./iso6346";
-import type { Container, ContainerContent, ContainerContentCreate, ContainerContentUpdate, ContainerCreate, ShipmentLine } from "./types";
+import type { Container, ContainerContent, ContainerContentCreate, ContainerContentUpdate, ContainerCreate, ContainerCreateInput, ShipmentLine } from "./types";
 
 export * from "./iso6346";
 
@@ -30,7 +30,7 @@ export interface ContainerFormResult {
  * Check the container dialog. `others` are the shipment's other live containers (a number can be on a shipment
  * once: the API answers 409 `container_exists`).
  */
-export function validateContainerForm(v: Partial<ContainerCreate>, others: readonly Pick<Container, "id" | "container_number">[] = []): ContainerFormResult {
+export function validateContainerForm(v: Partial<ContainerCreateInput>, others: readonly Pick<Container, "id" | "container_number">[] = []): ContainerFormResult {
   const errors: ContainerFormErrors = {};
   const warnings: ContainerFormResult["warnings"] = [];
   let expectedCheckDigit: number | null = null;
@@ -90,7 +90,7 @@ export function parseSeals(text: string): string[] {
 }
 
 /** The body for POST /containers: normalised number, ISO type, seals trimmed, empty strings → null. */
-export function toContainerCreate(v: Partial<ContainerCreate>): ContainerCreate {
+export function toContainerCreate(v: Partial<ContainerCreateInput>): ContainerCreate {
   const number = v.container_number ? validateContainerNumber(v.container_number) : null;
   const type = v.size_type ? describeContainerType(v.size_type) : null;
   const blank = (x: unknown) => (x === "" || x === undefined ? null : x);

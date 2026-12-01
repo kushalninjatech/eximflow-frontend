@@ -7,7 +7,7 @@ import type { WriteOpts } from "@/lib/api/shipment-ops/adapter";
 import { patchById, useOpsMutation } from "@/lib/api/shipment-ops/hooks";
 import { transportDocumentsApi } from "./adapter";
 import { nextStatus, updateResetsApproval } from "./logic";
-import type { TransportDocument, TransportDocumentCreate, TransportDocumentIssue, TransportDocumentRelease, TransportDocumentUpdate } from "./types";
+import type { TransportDocument, TransportDocumentCreateInput as TransportDocumentCreate, TransportDocumentIssue, TransportDocumentRelease, TransportDocumentUpdate } from "./types";
 
 export const transportDocumentsKey = (shipmentId: string) => opKey("list_transport_documents", { path: { shipment_id: shipmentId } });
 export const transportDocumentKey = (shipmentId: string, id: string) => opKey("get_transport_document", { path: { shipment_id: shipmentId, transport_document_id: id } });

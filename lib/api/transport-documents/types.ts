@@ -2,6 +2,8 @@ import type { Schema } from "@/lib/api/core/typed";
 
 export type TransportDocument = Schema<"TransportDocumentRead">;
 export type TransportDocumentCreate = Schema<"TransportDocumentCreate">;
+/** TransportDocumentCreate with `document_type_code` optional (defaults to BL). */
+export type TransportDocumentCreateInput = Omit<TransportDocumentCreate, "document_type_code"> & Partial<Pick<TransportDocumentCreate, "document_type_code">>;
 export type TransportDocumentUpdate = Schema<"TransportDocumentUpdate">;
 export type TransportDocumentIssue = Schema<"TransportDocumentIssue">;
 export type TransportDocumentRelease = Schema<"TransportDocumentRelease">;

@@ -1,6 +1,8 @@
 import type { Schema } from "@/lib/api/core/typed";
 
 export type ShippingInstructionsSend = Schema<"ShippingInstructionsSend">;
+/** ShippingInstructionsSend with `channel` (email) and `confirm_first_contact` (false) optional. */
+export type ShippingInstructionsSendInput = Omit<ShippingInstructionsSend, "channel" | "confirm_first_contact"> & Partial<Pick<ShippingInstructionsSend, "channel" | "confirm_first_contact">>;
 export type OutboundMessage = Schema<"OutboundMessageRead">;
 export type MessageChannel = Schema<"MessageChannel">;
 export type GeneratedDocument = Schema<"GeneratedDocumentRead">;

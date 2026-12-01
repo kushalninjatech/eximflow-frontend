@@ -12,7 +12,7 @@ import { applied, containerRead, containersRead, currentVgm, opsOf, precondition
 import { describeContainerType, validateContainerNumber, validateContainerType } from "./iso6346";
 import { overAllocation, validateContent } from "./logic";
 import type { ContainersApi } from "./api";
-import type { Container, ContainerContent, ContainerContentCreate, ContainerContentUpdate, ContainerCreate, ContainerUpdate } from "./types";
+import type { Container, ContainerContent, ContainerContentCreate, ContainerContentUpdate, ContainerCreateInput as ContainerCreate, ContainerUpdate } from "./types";
 
 const NUMBER_COPY: Record<string, (c: { expected?: number; actual?: number }) => string> = {
   required: () => "Give the container number.",

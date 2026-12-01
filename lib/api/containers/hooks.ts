@@ -10,7 +10,7 @@ import type { WriteOpts } from "@/lib/api/shipment-ops/adapter";
 import { patchById, useOpsMutation } from "@/lib/api/shipment-ops/hooks";
 import { containersApi } from "./adapter";
 import { packingListKey } from "@/lib/api/packing-lists/keys";
-import type { Container, ContainerContentCreate, ContainerContentUpdate, ContainerCreate, ContainerUpdate } from "./types";
+import type { Container, ContainerContentCreate, ContainerContentUpdate, ContainerCreateInput as ContainerCreate, ContainerUpdate } from "./types";
 
 export const containersKey = (shipmentId: string) => opKey("list_containers", { path: { shipment_id: shipmentId } });
 

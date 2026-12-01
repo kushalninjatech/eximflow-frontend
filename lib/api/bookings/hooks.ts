@@ -10,7 +10,7 @@ import type { WriteOpts } from "@/lib/api/shipment-ops/adapter";
 import { patchById, useOpsMutation } from "@/lib/api/shipment-ops/hooks";
 import { bookingsApi } from "./adapter";
 import { cutoffColumn, rolloverPreview } from "./logic";
-import type { Booking, BookingCancel, BookingConfirm, BookingCreate, BookingRolloverRequest, BookingUpdate, CutoffKind } from "./types";
+import type { Booking, BookingCancel, BookingConfirm, BookingCreateInput as BookingCreate, BookingRolloverInput as BookingRolloverRequest, BookingUpdate, CutoffKind } from "./types";
 
 export const bookingsKey = (shipmentId: string) => opKey("list_bookings", { path: { shipment_id: shipmentId } });
 

@@ -4,13 +4,13 @@
  */
 import { callOp } from "@/lib/api/core/ops";
 import { extra, withEtag, type Versioned, type WriteOpts } from "@/lib/api/shipment-ops/adapter";
-import type { Container, ContainerContentCreate, ContainerContentUpdate, ContainerCreate, ContainerUpdate } from "./types";
+import type { Container, ContainerContentCreate, ContainerContentUpdate, ContainerCreateInput, ContainerUpdate } from "./types";
 
 export interface ContainersApi {
   /** list_containers: GET /shipments/{shipment_id}/containers (live ones, with contents and current VGM). */
   list(shipmentId: string, signal?: AbortSignal): Promise<Container[]>;
   /** add_container: POST /shipments/{shipment_id}/containers (number checked against ISO 6346). */
-  create(shipmentId: string, body: ContainerCreate, opts?: WriteOpts): Promise<Versioned<Container>>;
+  create(shipmentId: string, body: ContainerCreateInput, opts?: WriteOpts): Promise<Versioned<Container>>;
   /** update_container: PATCH …/containers/{container_id}. */
   update(shipmentId: string, containerId: string, body: ContainerUpdate, opts?: WriteOpts): Promise<Versioned<Container>>;
   /** archive_container: DELETE …/containers/{container_id} — 409 has_dependents while it holds cargo. */
@@ -25,7 +25,7 @@ export interface ContainersApi {
 
 export const httpContainersApi: ContainersApi = {
   list: (shipment_id, signal) => callOp("list_containers", { path: { shipment_id }, signal }),
-  create: (shipment_id, body, opts) => withEtag("add_container", { path: { shipment_id }, body, ...extra(opts) }),
+  create: (shipment_id, body, opts) => withEtag("add_container", { path: { shipment_id }, body: { is_reefer: false, ...body }, ...extra(opts) }),
   update: (shipment_id, container_id, body, opts) => withEtag("update_container", { path: { shipment_id, container_id }, body, ...extra(opts) }),
   archive: async (shipment_id, container_id, opts) => {
     const r = await withEtag("archive_container", { path: { shipment_id, container_id }, ...extra(opts) });

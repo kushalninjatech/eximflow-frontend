@@ -4,7 +4,7 @@
  */
 import { callOp } from "@/lib/api/core/ops";
 import { extra, withEtag, type Versioned, type WriteOpts } from "@/lib/api/shipment-ops/adapter";
-import type { TransportDocument, TransportDocumentCreate, TransportDocumentIssue, TransportDocumentRelease, TransportDocumentUpdate } from "./types";
+import type { TransportDocument, TransportDocumentCreateInput, TransportDocumentIssue, TransportDocumentRelease, TransportDocumentUpdate } from "./types";
 
 export interface TransportDocumentsApi {
   /** list_transport_documents: GET /shipments/{shipment_id}/transport-documents. */
@@ -12,7 +12,7 @@ export interface TransportDocumentsApi {
   /** get_transport_document: GET …/transport-documents/{transport_document_id}. */
   get(shipmentId: string, id: string, signal?: AbortSignal): Promise<TransportDocument>;
   /** create_transport_document: POST …/transport-documents — record it when the draft arrives. */
-  create(shipmentId: string, body: TransportDocumentCreate, opts?: WriteOpts): Promise<Versioned<TransportDocument>>;
+  create(shipmentId: string, body: TransportDocumentCreateInput, opts?: WriteOpts): Promise<Versioned<TransportDocument>>;
   /** update_transport_document: PATCH …/{id} — a printed-field change sends an approved draft back to draft. */
   update(shipmentId: string, id: string, body: TransportDocumentUpdate, opts?: WriteOpts): Promise<Versioned<TransportDocument>>;
   /** approve_transport_document_draft: POST …/{id}/approve-draft. */
@@ -26,7 +26,7 @@ export interface TransportDocumentsApi {
 export const httpTransportDocumentsApi: TransportDocumentsApi = {
   list: (shipment_id, signal) => callOp("list_transport_documents", { path: { shipment_id }, signal }),
   get: (shipment_id, transport_document_id, signal) => callOp("get_transport_document", { path: { shipment_id, transport_document_id }, signal }),
-  create: (shipment_id, body, opts) => withEtag("create_transport_document", { path: { shipment_id }, body, ...extra(opts) }),
+  create: (shipment_id, body, opts) => withEtag("create_transport_document", { path: { shipment_id }, body: { document_type_code: "BL", ...body }, ...extra(opts) }),
   update: (shipment_id, transport_document_id, body, opts) => withEtag("update_transport_document", { path: { shipment_id, transport_document_id }, body, ...extra(opts) }),
   approveDraft: (shipment_id, transport_document_id, opts) => withEtag("approve_transport_document_draft", { path: { shipment_id, transport_document_id }, ...extra(opts) }),
   issue: (shipment_id, transport_document_id, body, opts) => withEtag("issue_transport_document", { path: { shipment_id, transport_document_id }, body, ...extra(opts) }),

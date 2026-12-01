@@ -6,7 +6,7 @@ import { patchById, useOpsMutation } from "@/lib/api/shipment-ops/hooks";
 import { containersKey } from "@/lib/api/containers/hooks";
 import type { Container } from "@/lib/api/containers/types";
 import { vgmApi } from "./adapter";
-import type { VgmDeclarationResult, VgmDeclare } from "./types";
+import type { VgmDeclarationResult, VgmDeclareInput as VgmDeclare } from "./types";
 
 export function useDeclareVgm(shipmentId: string) {
   return useOpsMutation<{ containerId: string; body: VgmDeclare; opts?: WriteOpts }, VgmDeclarationResult>({

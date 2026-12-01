@@ -10,7 +10,7 @@ import { useIdempotencyKey } from "@/lib/api/core/mutations";
 import { SHIPMENTS_DOMAIN } from "@/lib/api/shipment-ops/hooks";
 import { shippingInstructionsApi } from "./adapter";
 import { applySiWrite } from "./logic";
-import type { ShippingInstructions, ShippingInstructionsSend, ShippingInstructionsWrite } from "./types";
+import type { ShippingInstructions, ShippingInstructionsSendInput as ShippingInstructionsSend, ShippingInstructionsWrite } from "./types";
 
 export const shippingInstructionsKey = (shipmentId: string) => ["shipments", "shipping-instructions", { path: { shipment_id: shipmentId } }] as const;
 

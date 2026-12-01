@@ -13,7 +13,7 @@
 import type { Schema } from "@/lib/api/core/typed";
 import { mockError } from "@/lib/api/core/mock";
 import { versionOf } from "@/lib/api/core/etag";
-import { SHIPMENT_FIXTURES } from "./fixtures";
+import { MERIDIAN, PARTIES, SHIPMENT_FIXTURES } from "./fixtures";
 
 export type ShipmentLine = Schema<"ShipmentLineRead">;
 export type DGInfo = Schema<"DGInfoRead">;
@@ -173,4 +173,10 @@ export function resetShipmentContext(): void {
 export function partyById(s: OpsShipment, id: string | null | undefined): OpsParty | null {
   if (!id) return null;
   return [s.shipper, s.consignee, s.notify, s.forwarder, s.carrier].find((p) => p?.id === id) ?? null;
+}
+
+/** A party in master data (backend `_check_parties`): the shipments' parties, banks, carriers and forwarders. */
+export function isKnownParty(id: string): boolean {
+  if (id === MERIDIAN.id || Object.values(PARTIES).some((p) => p.id === id)) return true;
+  return listShipmentContexts().some((s) => [s.shipper, s.consignee, s.notify, s.forwarder, s.carrier].some((p) => p?.id === id));
 }

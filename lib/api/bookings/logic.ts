@@ -2,7 +2,7 @@
  * Booking, cut-off and roll-over rules (SHP-03d, SHP-06/07/08), ported from the backend's coordinator and
  * execution handlers so the dialogs explain a refusal before the API has to. Pure, no I/O.
  */
-import type { Booking, BookingConfirm, BookingCreate, BookingRolloverRequest, BookingStatus, BookingUpdate, CutoffKind } from "./types";
+import type { Booking, BookingConfirm, BookingCreateInput as BookingCreate, BookingRolloverInput as BookingRolloverRequest, BookingStatus, BookingUpdate, CutoffKind } from "./types";
 
 type OpsState = "planning" | "booked" | "cargo_ready" | "gated_in" | "sailed" | "arrived" | "delivered";
 

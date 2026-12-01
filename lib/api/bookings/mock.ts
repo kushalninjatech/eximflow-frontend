@@ -6,12 +6,12 @@
 import { defineMockOp } from "@/lib/api/core/ops";
 import { mockDelay as delay, versioned, type Versioned, type WriteOpts } from "@/lib/api/shipment-ops/adapter";
 import { actorId, badRequest, conflict, invalid, notFound, requirePermission, unprocessable } from "@/lib/api/shipment-ops/errors";
-import { listShipmentContexts, partyById, shipmentVersion, type OpsShipment } from "@/lib/api/shipment-ops/context";
+import { isKnownParty, shipmentVersion } from "@/lib/api/shipment-ops/context";
 import { newId } from "@/lib/api/shipment-ops/ids";
 import { applied, opsOf, precondition } from "@/lib/api/shipment-ops/state";
 import { CUTOFF_KINDS, DEAD_STATUSES, ROLL_BLOCKED_STATUSES, cutoffColumn, hasSailed, rolloverPreview } from "./logic";
 import type { BookingsApi } from "./api";
-import type { Booking, BookingCreate, BookingUpdate, CutoffKind } from "./types";
+import type { Booking, BookingCreateInput as BookingCreate, BookingUpdate, CutoffKind } from "./types";
 
 function find(shipmentId: string, bookingId: string): Booking {
   const b = opsOf(shipmentId).bookings.find((x) => x.id === bookingId);
@@ -20,9 +20,8 @@ function find(shipmentId: string, bookingId: string): Booking {
 }
 
 /** Known parties only (backend `_check_parties`). */
-function checkParties(s: OpsShipment, ...ids: (string | null | undefined)[]) {
-  const known = new Set(listShipmentContexts().flatMap((x) => [x.shipper, x.consignee, x.notify, x.forwarder, x.carrier].filter(Boolean).map((p) => p!.id)));
-  for (const id of ids) if (id && !known.has(id) && !partyById(s, id)) throw badRequest("Choose a party from master data.", "party_id");
+function checkParties(...ids: (string | null | undefined)[]) {
+  for (const id of ids) if (id && !isKnownParty(id)) throw badRequest("Choose a party from master data.", "party_id");
 }
 
 function schemaChecks(v: Partial<BookingCreate>) {
@@ -72,7 +71,7 @@ export const mockBookingsApi: BookingsApi = {
     requirePermission("trade:write");
     const s = precondition(shipmentId, opts?.ifMatch);
     schemaChecks(body);
-    checkParties(s, body.carrier_id, body.forwarder_id);
+    checkParties(body.carrier_id, body.forwarder_id);
     checkDates({ etd: null, eta: null }, body);
     clearCurrent(s.id);
     const now = new Date().toISOString();
@@ -118,7 +117,7 @@ export const mockBookingsApi: BookingsApi = {
     schemaChecks(body as Partial<BookingCreate>);
     const b = find(s.id, bookingId);
     const values = definedOnly(body);
-    checkParties(s, values.carrier_id, values.forwarder_id);
+    checkParties(values.carrier_id, values.forwarder_id);
     checkDates(b, values);
     const next = { ...b, ...values } as Booking;
     if (!next.carrier_id && !next.forwarder_id) throw badRequest("Choose the carrier or the forwarder.");
@@ -139,7 +138,7 @@ export const mockBookingsApi: BookingsApi = {
     const b = find(s.id, bookingId);
     if (DEAD_STATUSES.has(b.status)) throw conflict("booking_cancelled", "This booking was cancelled or rejected. Record a new booking instead.");
     const values = definedOnly(body);
-    checkParties(s, values.carrier_id, values.forwarder_id);
+    checkParties(values.carrier_id, values.forwarder_id);
     checkDates(b, values);
     Object.assign(b, values, { status: "confirmed", confirmed_at: new Date().toISOString() });
     if (!b.is_current) {

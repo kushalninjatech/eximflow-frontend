@@ -3,7 +3,7 @@
  * carrier → released (backend ADR 0090). Ported guards from `execution.py` so the dialog only offers what the
  * API accepts, plus AWB number check digits and the letter-of-credit consistency hints. Pure, no I/O.
  */
-import type { BlForm, FreightTerms, ReleaseMethod, TransportDocument, TransportDocumentCreate, TransportDocumentStatus, TransportDocumentType, TransportDocumentUpdate } from "./types";
+import type { BlForm, FreightTerms, ReleaseMethod, TransportDocument, TransportDocumentCreateInput as TransportDocumentCreate, TransportDocumentStatus, TransportDocumentType, TransportDocumentUpdate } from "./types";
 
 export const STATUS_ORDER: readonly TransportDocumentStatus[] = ["draft", "draft_approved", "issued", "released"];
 export const ISSUED: ReadonlySet<TransportDocumentStatus> = new Set(["issued", "released"]);

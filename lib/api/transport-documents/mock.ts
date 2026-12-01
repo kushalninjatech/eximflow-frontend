@@ -7,7 +7,7 @@
 import { defineMockOp } from "@/lib/api/core/ops";
 import { mockDelay as delay, versioned, type Versioned } from "@/lib/api/shipment-ops/adapter";
 import { actorId, badRequest, conflict, invalid, notFound, requirePermission, unprocessable } from "@/lib/api/shipment-ops/errors";
-import { listShipmentContexts, shipmentVersion } from "@/lib/api/shipment-ops/context";
+import { isKnownParty, shipmentVersion } from "@/lib/api/shipment-ops/context";
 import { newId } from "@/lib/api/shipment-ops/ids";
 import { applied, opsOf, precondition, type OpsData } from "@/lib/api/shipment-ops/state";
 import { AFTER_ISSUE_FIELDS, ISSUED, NON_CONTENT_FIELDS, STATUS_ORDER } from "./logic";
@@ -36,8 +36,7 @@ function checkNumber(d: OpsData, type: TransportDocumentType, number: string | n
 
 function checkParty(id: string | null | undefined) {
   if (!id) return;
-  const known = listShipmentContexts().some((s) => [s.shipper, s.consignee, s.notify, s.forwarder, s.carrier].some((p) => p?.id === id));
-  if (!known) throw badRequest("Choose a party from master data.", "party_id");
+  if (!isKnownParty(id)) throw badRequest("Choose a party from master data.", "party_id");
 }
 
 function counts(b: { originals_count?: number | null; copies_count?: number | null; number?: string | null; place_of_issue?: string | null }) {

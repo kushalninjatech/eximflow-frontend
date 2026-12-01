@@ -4,13 +4,13 @@
  * container. The container's current declaration is on `ContainerRead.vgm_declaration`.
  */
 import { extra, withEtag, type Versioned, type WriteOpts } from "@/lib/api/shipment-ops/adapter";
-import type { VgmDeclarationResult, VgmDeclare } from "./types";
+import type { VgmDeclarationResult, VgmDeclareInput } from "./types";
 
 export interface VgmApi {
   /** declare_vgm: POST /shipments/{shipment_id}/containers/{container_id}/vgm. */
-  declare(shipmentId: string, containerId: string, body: VgmDeclare, opts?: WriteOpts): Promise<Versioned<VgmDeclarationResult>>;
+  declare(shipmentId: string, containerId: string, body: VgmDeclareInput, opts?: WriteOpts): Promise<Versioned<VgmDeclarationResult>>;
 }
 
 export const httpVgmApi: VgmApi = {
-  declare: (shipment_id, container_id, body, opts) => withEtag("declare_vgm", { path: { shipment_id, container_id }, body, ...extra(opts) }),
+  declare: (shipment_id, container_id, body, opts) => withEtag("declare_vgm", { path: { shipment_id, container_id }, body: { mass_unit: "KGM", ...body }, ...extra(opts) }),
 };
