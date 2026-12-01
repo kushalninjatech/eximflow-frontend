@@ -603,5 +603,153 @@
     "linesHint": "{count, plural, =0 {No lines to copy.} one {# line, with quantities and values.} other {# lines, with quantities and values.}}",
     "etd": "New ETD",
     "never": "Dates, the letter of credit, the sales order, bookings and statuses are never copied."
+  },
+  "plan": {
+    "edit": "Edit",
+    "digest": {
+      "label": "Status",
+      "blocked": "Blocked.",
+      "watch": "{count, plural, one {On track, with one risk.} other {Needs attention: # risks.}}",
+      "onTrack": "On track. Nothing is at risk right now.",
+      "fix": {
+        "booking": "Open Booking",
+        "tracking": "Open Tracking",
+        "money": "Open Money",
+        "tasks": "Open Tasks",
+        "documents": "Open Documents"
+      },
+      "recoveryTitle": "Recovery options ready.",
+      "recoveryBody": "{count, plural, one {# option} other {# options}} prepared by AI: {summary}",
+      "recoveryAction": "Review options"
+    },
+    "cutoffs": {
+      "title": "Cut-offs",
+      "where": "At {port}, in the port's time",
+      "manage": "Manage in Booking",
+      "none": "No cut-offs yet. They come with the booking.",
+      "done": "Done",
+      "passed": "Passed"
+    },
+    "next": {
+      "title": "Next steps",
+      "none": "Nothing to move right now.",
+      "needs": "still needs"
+    },
+    "docs": {
+      "title": "Required documents",
+      "open": "Open Documents",
+      "percent": "{pct}% of required documents settled",
+      "approved": "{count} approved",
+      "inReview": "{count} in review",
+      "missing": "{count} missing",
+      "overdue": "{count} overdue",
+      "blocksCustoms": "Blocks customs",
+      "allSet": "Every mandatory document is approved or waived."
+    }
+  },
+  "documents": {
+    "required": "Required documents",
+    "rules": "From {source}",
+    "computed": "worked out {when}",
+    "refresh": "Refresh",
+    "refreshed": "Requirements worked out again",
+    "runCheck": "Run document check",
+    "aiChecks": "AI checks documents as they arrive",
+    "checkClean": "Document check: nothing to fix",
+    "checkFound": "Document check: {blocking} blocking, {warnings} to look at",
+    "openCheck": "Open check",
+    "forCustoms": "{count, plural, one {# document still blocks customs.} other {# documents still block customs.}}",
+    "noneRequired": "No documents are required yet. Add cargo and terms, then refresh.",
+    "conditional": "If it applies",
+    "why": "{count, plural, one {Why required} other {Why required (#)}}",
+    "waivedBecause": "Waived: {reason}",
+    "actions": "Actions for {name}",
+    "open": "Open document",
+    "generate": "Generate",
+    "upload": "Upload received",
+    "waive": "Waive…",
+    "unwaive": "Withdraw waiver",
+    "unwaived": "{name} is required again",
+    "waiveTitle": "Waive {name}?",
+    "waiveDescription": "The documents track treats it as settled. The reason stays in the history.",
+    "waiveReason": "Reason",
+    "waiveHint": "For example: the buyer confirmed in writing that it isn't needed.",
+    "waiveReasonNeeded": "Give a reason of a few words.",
+    "waiveAction": "Waive document",
+    "waived": "{name} waived",
+    "generated": "Made by you",
+    "received": "Received",
+    "generatedEmpty": "Nothing generated yet.",
+    "receivedEmpty": "Nothing received yet.",
+    "provider": {
+      "us": "We provide",
+      "supplier": "From the supplier",
+      "buyer": "From the buyer",
+      "forwarder": "From the forwarder",
+      "carrier": "From the carrier",
+      "broker": "From the customs broker",
+      "authority": "From an authority",
+      "inspection_agency": "From the inspection agency",
+      "insurer": "From the insurer",
+      "bank": "From the bank"
+    },
+    "stage": {
+      "planning": "Planning",
+      "booking": "Booking",
+      "docs": "Documents",
+      "customs": "Customs",
+      "at_sea": "At sea",
+      "arrived": "On arrival",
+      "payment": "Payment"
+    },
+    "docStatus": {
+      "not_started": "Not started",
+      "requested": "Requested",
+      "draft": "Draft",
+      "in_review": "In review",
+      "discrepancy": "Discrepancy",
+      "approved": "Approved",
+      "issued": "Issued",
+      "submitted": "Submitted",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "not_required": "Not required"
+    }
+  },
+  "customs": {
+    "openJob": "Open customs job",
+    "newDeclaration": "New declaration",
+    "none": "No {declaration} yet",
+    "noneBody": "The customs broker files it once the documents for customs are ready.",
+    "notFiled": "Not filed yet",
+    "regulatory": "Regulatory: {state}",
+    "type": "Type",
+    "office": "Customs office",
+    "date": "Declared on",
+    "cleared": "Cleared on",
+    "exited": "Left the country",
+    "released": "Released",
+    "value": "Declared value",
+    "job": "Customs broker's job",
+    "broker": "With {name}",
+    "noJob": "No job with a customs broker yet.",
+    "jobRef": "Broker's reference",
+    "checklist": "Checklist",
+    "checklistFile": "Checklist",
+    "charges": "Charges",
+    "all": "All declarations",
+    "status": {
+      "draft": "Draft",
+      "filed": "Filed",
+      "cleared": "Cleared",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "checklistStatus": {
+      "pending": "Waiting for approval",
+      "approved": "Approved",
+      "returned": "Sent back",
+      "superseded": "Replaced"
+    }
   }
 }
