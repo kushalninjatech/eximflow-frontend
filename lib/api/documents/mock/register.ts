@@ -6,6 +6,7 @@
  * The HTML operations (`preview_document`, `preview_template`, `generated_document_html`) answer a string; their
  * generated result type is `undefined` (text/html isn't JSON), hence the casts.
  */
+import { registerDraftFixture } from "@/lib/api/ai-drafts";
 import { defineMockOp, hasMockOp, type MockOpHandler, type OperationId } from "@/lib/api/core/ops";
 import type { ComposeDocType, DocumentSource, SubjectType, UploadDocumentInput } from "../types";
 import { mockDocumentsApi as m } from "./adapter";
@@ -137,5 +138,25 @@ export function registerDocumentsMockOps(): void {
   def("put_letterhead", ({ form }) => {
     const f = form?.get("file");
     return ok(m.uploadLetterhead(f instanceof Blob ? f : new Blob(), f instanceof File ? f.name : undefined));
+  });
+
+  // DOC-04 "Draft with AI": the goods description in the letter of credit's own words (45A), quoted from the LC.
+  registerDraftFixture("document_data", (req) => {
+    const cur = (req.current ?? {}) as { goods_description?: string; lc_goods_description?: string };
+    const lc = cur.lc_goods_description?.trim();
+    if (!lc || lc === cur.goods_description?.trim()) return { fields: [], missing: [{ path: "goods_description", label: "Goods description" }] };
+    return {
+      fields: [
+        {
+          path: "goods_description",
+          label: "Goods description (as printed)",
+          value: lc,
+          confidence: 0.97,
+          evidence: [{ quote: lc, source_label: "Letter of credit, field 45A" }],
+          reasoning: "Banks compare the invoice's goods description with field 45A word for word; this is the LC's wording.",
+        },
+      ],
+      missing: [],
+    };
   });
 }
