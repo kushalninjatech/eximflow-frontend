@@ -166,12 +166,12 @@ export function PartyOverview({ party: p, readOnly }: { party: PartyDetail; read
                     </span>
                     {contact.title && <span className="text-ink-4">{contact.title}</span>}
                     {contact.email && (
-                      <a href={`mailto:${contact.email}`} className="truncate text-action hover:underline">
+                      <a href={`mailto:${contact.email}`} className="block min-h-6 truncate leading-6 text-action hover:underline">
                         {contact.email}
                       </a>
                     )}
                     {contact.phone && (
-                      <a href={`tel:${contact.phone}`} className="mono text-ink-3" dir="ltr">
+                      <a href={`tel:${contact.phone}`} className="mono inline-flex min-h-6 items-center text-ink-3" dir="ltr">
                         {contact.phone}
                       </a>
                     )}

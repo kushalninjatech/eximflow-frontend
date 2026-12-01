@@ -76,7 +76,7 @@ export function PartyContacts({ party, readOnly }: { party: PartyDetail; readOnl
                     <span className="truncate text-[14px] font-medium text-ink" dir="auto">
                       {c.name}
                     </span>
-                    {c.is_primary && <span className="shrink-0 rounded-full bg-action-tint px-2 py-px text-[11px] font-semibold text-action">{t("contacts.primary")}</span>}
+                    {c.is_primary && <span className="shrink-0 rounded-full border border-action-line bg-action-tint px-2 py-px text-[11px] font-semibold text-ink-2">{t("contacts.primary")}</span>}
                   </span>
                   <span className="truncate text-[12.5px] text-ink-4">{[c.title, c.language ? languageName(c.language) : null].filter(Boolean).join(" · ") || t("contacts.noTitle")}</span>
                 </div>
@@ -96,21 +96,21 @@ export function PartyContacts({ party, readOnly }: { party: PartyDetail; readOnl
               <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-[13px]">
                 {c.email && (
                   <ChannelLine icon={<IconMail size={14} />} preferred={c.preferred_channel === "email"} label={t("channels.email")}>
-                    <a href={`mailto:${c.email}`} className="truncate text-action hover:underline">
+                    <a href={`mailto:${c.email}`} className="block min-h-6 truncate leading-6 text-action hover:underline">
                       {c.email}
                     </a>
                   </ChannelLine>
                 )}
                 {c.phone && (
                   <ChannelLine icon={<IconPhone size={14} />} preferred={c.preferred_channel === "phone"} label={t("channels.phone")}>
-                    <a href={`tel:${c.phone}`} className="mono text-ink-2" dir="ltr">
+                    <a href={`tel:${c.phone}`} className="mono inline-flex min-h-6 items-center text-ink-2" dir="ltr">
                       {c.phone}
                     </a>
                   </ChannelLine>
                 )}
                 {c.whatsapp && (
                   <ChannelLine icon={<IconChat size={14} />} preferred={c.preferred_channel === "whatsapp"} label={t("channels.whatsapp")}>
-                    <span className="mono text-ink-2" dir="ltr">
+                    <span className="mono inline-flex min-h-6 items-center text-ink-2" dir="ltr">
                       {c.whatsapp}
                     </span>
                   </ChannelLine>
