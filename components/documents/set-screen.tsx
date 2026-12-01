@@ -1,0 +1,532 @@
+"use client";
+
+// DOC-10 Document set
+// Put a shipment's documents together for a bank, a buyer, a broker or an insurer: pick them, order them (drag,
+// ⌥↑/⌥↓, or the bank's usual order), originals and copies for each, see what the letter of credit still asks for,
+// merge into one PDF once every document is final, and send through Approvals (never directly). A set waiting for
+// approval or sent can't change; one whose originals are with a courier can't be archived.
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useMemo, useState } from "react";
+import { cn } from "@/lib/cn";
+import { formatDateTime } from "@/lib/format";
+import { isApiError } from "@/lib/api/core/errors";
+import { usePermission } from "@/lib/permissions";
+import { FocusBar, type SaveState } from "@/components/shell/focus-shell";
+import { useBreadcrumb } from "@/components/shell/shell-context";
+import { ArchiveDialog, ErrorPanel, StatusText } from "@/components/patterns";
+import { Button, ButtonLink, Checkbox, Combobox, Dialog, IconButton, NumberInput, Select, TextInput, Textarea, type Option } from "@/components/ui";
+import { IconAlert, IconArrowDown, IconArrowUp, IconCheckCircle, IconClose, IconDownload, IconDrag, IconFile, IconLock, IconSend } from "@/components/ui/icons";
+import { useToast } from "@/components/ui/toast";
+import {
+  useArchiveDocumentSet,
+  useContacts,
+  useCreateDocumentSet,
+  useDocument,
+  useDocumentSet,
+  useDocuments,
+  useDownloadDocument,
+  useMergeDocumentSet,
+  useParties,
+  useRecordBrief,
+  useSendDocumentSet,
+  useUpdateDocumentSet,
+  type DocumentRead,
+  type DocumentSet,
+  type DocumentSetItem,
+  type DocumentSetPurpose,
+} from "@/lib/api/documents";
+import { lcCoverage, moveItem, notFinal, renumber, setActions, setTotals, suggestedOrder, validateItems } from "@/lib/api/documents/logic";
+import { docTitle, useDocT, useErrorCopy, useTypeNames } from "./shared";
+
+const PURPOSES: DocumentSetPurpose[] = ["bank_presentation", "buyer", "customs_broker", "insurer", "other"];
+const SET_TONE = { draft: "neutral", merged: "info", awaiting_approval: "warn", sent: "ok" } as const;
+
+export function DocumentSetScreen({ id }: { id: string }) {
+  const t = useDocT();
+  const search = useSearchParams();
+  const isNew = id === "new";
+  const set = useDocumentSet(isNew ? null : id);
+  const shipmentParam = isNew ? search.get("shipment") : (set.data?.shipment_id ?? null);
+  const brief = useRecordBrief("shipment", shipmentParam);
+
+  if (!isNew && set.error)
+    return (
+      <div className="flex min-h-dvh flex-col">
+        <FocusBar title={t("sets.screen.title")} doneHref="/documents" />
+        <div className="mx-auto w-full max-w-xl p-6">
+          <ErrorPanel error={set.error} onRetry={() => set.refetch()} />
+        </div>
+      </div>
+    );
+  if ((!isNew && !set.data) || (shipmentParam && !brief.data && !brief.error))
+    return (
+      <div className="flex min-h-dvh flex-col" aria-busy="true">
+        <div className="h-12 border-b border-line bg-panel" />
+        <div className="grid flex-1 gap-3 p-3 xl:grid-cols-[320px_minmax(0,1fr)_340px]">
+          <span className="skeleton rounded-card" />
+          <span className="skeleton min-h-[400px] rounded-card" />
+          <span className="skeleton rounded-card max-xl:hidden" />
+        </div>
+      </div>
+    );
+  if (!shipmentParam || !brief.data)
+    return (
+      <div className="flex min-h-dvh flex-col">
+        <FocusBar title={t("sets.screen.title")} doneHref="/documents" />
+        <p className="m-auto max-w-sm p-6 text-center text-[14px] text-ink-3">{t("sets.screen.needShipment")}</p>
+      </div>
+    );
+  return <SetEditor key={set.data?.id ?? "new"} set={set.data ?? null} shipmentId={brief.data.id} shipmentRef={brief.data.ref} partyName={brief.data.party_name} lcRequired={brief.data.lc_required} />;
+}
+
+type Item = DocumentSetItem;
+
+function SetEditor({ set, shipmentId, shipmentRef, partyName, lcRequired }: { set: DocumentSet | null; shipmentId: string; shipmentRef: string; partyName: string | null; lcRequired: string[] | null }) {
+  const t = useDocT();
+  const router = useRouter();
+  const toast = useToast();
+  const errorText = useErrorCopy();
+  const typeName = useTypeNames();
+  const canWrite = usePermission("documents:write");
+  const docs = useDocuments({ shipment_id: shipmentId }, { limit: 100 });
+  const create = useCreateDocumentSet();
+  const update = useUpdateDocumentSet(set?.id ?? "");
+  const merge = useMergeDocumentSet(set?.id ?? "");
+  const archiveSet = useArchiveDocumentSet();
+  const [partyQ, setPartyQ] = useState("");
+  const parties = useParties(partyQ);
+
+  const [name, setName] = useState(set?.name ?? t("sets.screen.defaultName", { ref: shipmentRef }));
+  const [purpose, setPurpose] = useState<DocumentSetPurpose>(set?.purpose ?? (lcRequired ? "bank_presentation" : "buyer"));
+  const [recipient, setRecipient] = useState(set?.recipient_party_id ?? "");
+  const [note, setNote] = useState(set?.note ?? "");
+  const [items, setItems] = useState<Item[]>(set?.items ?? []);
+  const [dirty, setDirty] = useState(false);
+  const [dragging, setDragging] = useState<number | null>(null);
+  const [sending, setSending] = useState(false);
+  const [archiving, setArchiving] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [savedAt, setSavedAt] = useState<number | null>(null);
+
+  const title = name || t("sets.screen.title");
+  useBreadcrumb(title);
+  const actions = set ? setActions({ ...set, items }) : { edit: true, merge: false, send: false, archive: false };
+  const editable = canWrite && actions.edit;
+  const current = docs.items.filter((d) => d.is_current && !d.archived_at && d.document_type_code !== "OTHER");
+  const docById = useMemo(() => new Map(docs.items.map((d) => [d.id, d])), [docs.items]);
+  const pending = notFinal(items);
+  const totals = setTotals(items);
+  const coverage = lcRequired ? lcCoverage(items, lcRequired) : null;
+  const problems = validateItems(items, docs.items, shipmentId);
+  const problemOf = (docId: string) => problems.items.find((p) => p.document_id === docId)?.problem;
+
+  const change = (next: Item[]) => {
+    setItems(renumber(next));
+    setDirty(true);
+  };
+  const toggle = (d: DocumentRead) => {
+    if (!editable) return;
+    if (items.some((i) => i.document_id === d.id)) change(items.filter((i) => i.document_id !== d.id));
+    else change([...items, { document_id: d.id, document_type_code: d.document_type_code, doc_number: d.doc_number, position: items.length + 1, originals: 1, copies: 0, page_count: d.page_count, final: !!d.locked_at }]);
+  };
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= items.length || from === to) return;
+    change(moveItem(items, from, to));
+  };
+  const setCount = (i: number, key: "originals" | "copies", v: string) => change(items.map((x, j) => (j === i ? { ...x, [key]: Math.max(0, Number(v) || 0) } : x)));
+
+  const save = async (): Promise<DocumentSet | null> => {
+    setProblem(null);
+    if (!name.trim()) {
+      setProblem(t("sets.screen.nameRequired"));
+      return null;
+    }
+    const body = { name: name.trim(), purpose, recipient_party_id: recipient || null, note: note.trim() || null, items: items.map((i) => ({ document_id: i.document_id, originals: i.originals, copies: i.copies })) };
+    try {
+      if (set) {
+        const s = await update.mutateAsync({ body, version: set.version });
+        setDirty(false);
+        setSavedAt(Date.now());
+        return s;
+      }
+      const s = await create.mutateAsync({ ...body, shipment_id: shipmentId });
+      toast(t("sets.screen.created", { name: s.name }), { tone: "ok" });
+      router.replace(`/document-sets/${s.id}`);
+      return s;
+    } catch (e) {
+      setProblem(errorText(e));
+      return null;
+    }
+  };
+
+  const doMerge = async () => {
+    if (dirty && !(await save())) return;
+    try {
+      await merge.mutateAsync();
+      toast(t("sets.screen.merged", { name }), { tone: "ok" });
+    } catch (e) {
+      const ids = isApiError(e) ? ((e.problem.details?.document_ids as string[] | undefined) ?? []) : [];
+      setProblem(ids.length ? t("sets.screen.notFinal", { list: ids.map((x) => docTitle(typeName(docById.get(x)?.document_type_code), docById.get(x) ?? { doc_number: null, original_filename: "" })).join(", ") }) : errorText(e));
+    }
+  };
+
+  const saveState: SaveState = create.isPending || update.isPending ? { status: "saving" } : dirty ? { status: "dirty" } : savedAt ? { status: "saved", at: savedAt } : { status: "idle" };
+  const partyOptions = useMemo<Option[]>(() => (parties.data ?? []).map((p) => ({ value: p.id, label: p.name, hint: p.country ?? undefined })), [parties.data]);
+  const selectedParty = set?.recipient_party_id === recipient && set?.recipient_name ? { value: recipient, label: set.recipient_name } : undefined;
+
+  return (
+    <div data-screen="DOC-10" className="flex min-h-dvh flex-col xl:h-dvh">
+      <FocusBar
+        title={title}
+        subtitle={[shipmentRef, partyName].filter(Boolean).join(" · ")}
+        save={editable ? saveState : undefined}
+        doneHref={`/documents?shipment=${shipmentId}`}
+        actions={
+          editable ? (
+            <Button variant="secondary" onClick={() => void save()} loading={create.isPending || update.isPending} disabled={!dirty && !!set} className="max-md:hidden">
+              {set ? t("sets.screen.save") : t("sets.screen.create")}
+            </Button>
+          ) : null
+        }
+      />
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line-soft bg-panel px-4 py-2.5 md:px-5">
+        {set ? <StatusText tone={SET_TONE[set.status]}>{t(`sets.status.${set.status}`)}</StatusText> : <StatusText tone="neutral">{t("sets.screen.new")}</StatusText>}
+        <span className="text-[13px] text-ink-3 tabular">{t("sets.screen.totals", { documents: totals.documents, originals: totals.originals, copies: totals.copies, pages: totals.pages })}</span>
+        {set?.merged_at && <span className="text-[12.5px] text-ink-4">{t("sets.screen.mergedAt", { when: formatDateTime(set.merged_at) })}</span>}
+        <span className="ms-auto flex flex-wrap items-center gap-2">
+          {set && canWrite && actions.archive && (
+            <Button variant="ghost" onClick={() => setArchiving(true)}>
+              {t("sets.screen.archive")}
+            </Button>
+          )}
+          {set && canWrite && (set.status === "draft" || set.status === "merged") && (
+            <Button variant={set.status === "merged" && !dirty ? "secondary" : "primary"} onClick={doMerge} loading={merge.isPending} disabled={!items.length || pending.length > 0} title={pending.length ? t("sets.screen.mergeBlocked", { count: pending.length }) : undefined}>
+              {set.status === "merged" && !dirty ? t("sets.screen.mergeAgain") : t("sets.screen.merge")}
+            </Button>
+          )}
+          {set && canWrite && actions.send && !dirty && (
+            <Button variant="primary" icon={<IconSend size={14} />} onClick={() => setSending(true)}>
+              {t("sets.screen.send")}
+            </Button>
+          )}
+          {set?.status === "awaiting_approval" && (
+            <ButtonLink href="/approvals" variant="secondary">
+              {t("sets.screen.openApproval")}
+            </ButtonLink>
+          )}
+        </span>
+      </div>
+      {set && !actions.edit && (
+        <p role="status" className="m-0 flex items-center gap-2 border-b border-warn-line bg-warn-tint px-4 py-2 text-[13px] text-warn-ink md:px-5">
+          <IconLock size={13} />
+          {set.archived_at ? t("guards.archived") : t("sets.screen.locked")}
+        </p>
+      )}
+      {problem && (
+        <p role="alert" className="m-0 flex items-center gap-2 border-b border-block-line bg-block-tint px-4 py-2 text-[13px] text-block-ink md:px-5">
+          <IconAlert size={13} />
+          {problem}
+        </p>
+      )}
+
+      <main className="grid min-h-0 flex-1 gap-3 bg-canvas p-3 xl:grid-cols-[minmax(280px,340px)_minmax(0,1fr)_minmax(300px,360px)]">
+        <section aria-label={t("sets.screen.available")} className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card border border-hairline bg-panel shadow-raise">
+          <header className="border-b border-line-soft px-4 py-2.5">
+            <h2 className="m-0 text-[13.5px] font-semibold">{t("sets.screen.available")}</h2>
+            <p className="m-0 text-[12px] text-ink-4">{t("sets.screen.availableHint", { ref: shipmentRef })}</p>
+          </header>
+          <ul className="m-0 min-h-0 flex-1 list-none overflow-y-auto p-1.5">
+            {docs.query.isLoading && [0, 1, 2, 3].map((i) => <li key={i} className="skeleton m-1 h-11 rounded-control" aria-hidden="true" />)}
+            {current.map((d) => {
+              const on = items.some((i) => i.document_id === d.id);
+              return (
+                <li key={d.id}>
+                  <label className={cn("flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control px-2.5 py-1.5 hover:bg-hover", !editable && "cursor-default opacity-80")}>
+                    <Checkbox checked={on} onChange={() => toggle(d)} disabled={!editable} ariaLabel={docTitle(typeName(d.document_type_code), d)} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-medium text-ink">{typeName(d.document_type_code)}</span>
+                      <span className="mono block truncate text-[11.5px] text-ink-4">{d.doc_number ?? d.original_filename}</span>
+                    </span>
+                    {d.locked_at ? (
+                      <span className="inline-flex shrink-0 items-center gap-1 text-[11.5px] text-ok-ink">
+                        <IconLock size={11} />
+                        {t("sets.screen.final")}
+                      </span>
+                    ) : (
+                      <span className="shrink-0 text-[11.5px] text-warn-ink">{t("sets.screen.draftDoc")}</span>
+                    )}
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+
+        <section aria-label={t("sets.screen.inSet")} className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-card border border-hairline bg-panel shadow-raise">
+          <div className="grid gap-3 border-b border-line-soft p-4 md:grid-cols-2">
+            <TextInput label={t("sets.screen.name")} value={name} onChange={(v) => (setName(v), setDirty(true))} disabled={!editable} />
+            <Select label={t("sets.screen.purpose")} value={purpose} onChange={(v) => (setPurpose(v as DocumentSetPurpose), setDirty(true))} options={PURPOSES.map((p) => ({ value: p, label: t(`sets.purpose.${p}`) }))} disabled={!editable} />
+            <Combobox
+              label={t("sets.screen.recipient")}
+              value={recipient}
+              onChange={(v) => (setRecipient(v), setDirty(true))}
+              options={partyOptions}
+              onQueryChange={setPartyQ}
+              serverFiltered
+              selectedOption={selectedParty}
+              placeholder={t("sets.screen.recipientPlaceholder")}
+              disabled={!editable}
+              clearable
+              className="md:col-span-2"
+            />
+          </div>
+          <div className="flex items-center justify-between gap-2 px-4 pb-1 pt-3">
+            <h2 className="m-0 text-[13.5px] font-semibold">{t("sets.screen.inSet")}</h2>
+            {editable && items.length > 1 && (
+              <Button size="sm" variant="ghost" onClick={() => change(suggestedOrder(items))}>
+                {t("sets.screen.bankOrder")}
+              </Button>
+            )}
+          </div>
+          {items.length === 0 ? (
+            <p className="m-4 rounded-card border border-dashed border-line px-4 py-10 text-center text-[13px] text-ink-4">{t("sets.screen.emptySet")}</p>
+          ) : (
+            <ol className="m-0 min-h-0 flex-1 list-none overflow-y-auto px-3 pb-3 pt-1" aria-label={t("sets.screen.order")}>
+              {items.map((it, i) => {
+                const d = docById.get(it.document_id);
+                const label = docTitle(typeName(it.document_type_code), { doc_number: it.doc_number, original_filename: d?.original_filename ?? "" });
+                const p = problemOf(it.document_id);
+                return (
+                  <li
+                    key={it.document_id}
+                    draggable={editable}
+                    onDragStart={() => setDragging(i)}
+                    onDragOver={(e) => {
+                      if (dragging === null) return;
+                      e.preventDefault();
+                      if (dragging !== i) {
+                        move(dragging, i);
+                        setDragging(i);
+                      }
+                    }}
+                    onDragEnd={() => setDragging(null)}
+                    className={cn("mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border bg-panel px-2.5 py-2 transition-shadow", dragging === i ? "border-action shadow-lift" : "border-hairline", p && "border-block-line")}
+                  >
+                    {editable && <IconDrag size={14} className="shrink-0 cursor-grab text-ink-5 max-md:hidden" aria-hidden="true" />}
+                    <span className="mono w-5 shrink-0 text-center text-[12px] text-ink-4 tabular">{it.position}</span>
+                    <span
+                      className="min-w-0 flex-1 rounded focus-visible:outline-2 focus-visible:outline-action"
+                      tabIndex={editable ? 0 : -1}
+                      aria-label={t("sets.screen.itemLabel", { label, position: it.position })}
+                      onKeyDown={(e) => {
+                        if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+                        e.preventDefault();
+                        const to = e.key === "ArrowUp" ? i - 1 : i + 1;
+                        move(i, to);
+                        requestAnimationFrame(() => (document.querySelectorAll<HTMLElement>("[data-set-item]")[to] as HTMLElement | undefined)?.focus());
+                      }}
+                      data-set-item
+                    >
+                      <span className="block truncate text-[13px] font-medium text-ink">{label}</span>
+                      <span className={cn("block text-[11.5px]", p ? "text-block-ink" : it.final ? "text-ok-ink" : "text-warn-ink")}>{p ? t(`sets.problems.${p}`) : it.final ? t("sets.screen.final") : t("sets.screen.notFinalYet")}</span>
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <NumberInput label={t("sets.screen.originals")} value={String(it.originals)} onChange={(v) => setCount(i, "originals", v)} min="0" max="10" steppers disabled={!editable} className="w-[112px]" />
+                      <NumberInput label={t("sets.screen.copies")} value={String(it.copies)} onChange={(v) => setCount(i, "copies", v)} min="0" max="20" steppers disabled={!editable} className="w-[112px]" />
+                    </span>
+                    {editable && (
+                      <span className="flex items-center">
+                        <IconButton size="sm" label={t("sets.screen.moveUp")} icon={<IconArrowUp size={13} />} onClick={() => move(i, i - 1)} disabled={i === 0} />
+                        <IconButton size="sm" label={t("sets.screen.moveDown")} icon={<IconArrowDown size={13} />} onClick={() => move(i, i + 1)} disabled={i === items.length - 1} />
+                        <IconButton size="sm" label={t("sets.screen.remove", { label })} icon={<IconClose size={13} />} onClick={() => change(items.filter((x) => x.document_id !== it.document_id))} />
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+          {editable && (
+            <div className="border-t border-line-soft p-3">
+              <Textarea label={t("sets.screen.note")} value={note} onChange={(v) => (setNote(v), setDirty(true))} rows={2} optional />
+            </div>
+          )}
+          {editable && (
+            <div className="flex justify-end border-t border-line-soft p-3 md:hidden">
+              <Button variant="primary" onClick={() => void save()} loading={create.isPending || update.isPending} disabled={!dirty && !!set}>
+                {set ? t("sets.screen.save") : t("sets.screen.create")}
+              </Button>
+            </div>
+          )}
+        </section>
+
+        <aside className="flex min-w-0 flex-col gap-3">
+          {coverage && (
+            <section aria-label={t("sets.screen.coverage")} className="rounded-card border border-hairline bg-panel p-4 shadow-raise">
+              <h2 className="m-0 text-[13.5px] font-semibold">{t("sets.screen.coverage")}</h2>
+              <p className="m-0 mb-2 text-[12px] text-ink-4">{t("sets.screen.coverageHint")}</p>
+              <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                {lcRequired!.map((code) => {
+                  const ok = coverage.covered.includes(code);
+                  return (
+                    <li key={code} className="flex items-center gap-2 text-[13px]">
+                      {ok ? <IconCheckCircle size={14} className="text-ok" /> : <IconAlert size={14} className="text-warn" />}
+                      <span className={ok ? "text-ink-2" : "text-warn-ink"}>{typeName(code)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
+          <MergedPanel set={set} pending={pending.map((x) => docTitle(typeName(docById.get(x)?.document_type_code), docById.get(x) ?? { doc_number: null, original_filename: "" }))} dirty={dirty} />
+        </aside>
+      </main>
+
+      {sending && set && <SendSetDialog set={set} defaultParty={recipient} onClose={() => setSending(false)} />}
+      {archiving && set && (
+        <ArchiveDialog
+          open
+          onClose={() => setArchiving(false)}
+          label={set.name}
+          noun={t("sets.screen.noun")}
+          onConfirm={async () => {
+            await archiveSet.mutateAsync({ id: set.id, version: set.version });
+            toast(t("sets.screen.archived", { name: set.name }));
+          }}
+          onDone={() => router.push(`/documents?shipment=${shipmentId}`)}
+          dependentHref={() => `/documents?shipment=${shipmentId}`}
+        />
+      )}
+    </div>
+  );
+}
+
+function MergedPanel({ set, pending, dirty }: { set: DocumentSet | null; pending: string[]; dirty: boolean }) {
+  const t = useDocT();
+  const toast = useToast();
+  const errorText = useErrorCopy();
+  const merged = useDocument(set?.merged_document_id);
+  const download = useDownloadDocument();
+  return (
+    <section aria-label={t("sets.screen.mergedTitle")} className="flex flex-col gap-3 rounded-card border border-hairline bg-panel p-4 shadow-raise">
+      <h2 className="m-0 text-[13.5px] font-semibold">{t("sets.screen.mergedTitle")}</h2>
+      {set?.merged_document_id && !dirty ? (
+        merged.data ? (
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-3 rounded-control border border-line-soft bg-subtle p-3">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-paper text-ink-3 ring-1 ring-hairline">
+                <IconFile size={18} />
+              </span>
+              <span className="min-w-0">
+                <span className="mono block truncate text-[12.5px] text-ink">{merged.data.original_filename}</span>
+                <span className="block text-[12px] text-ink-4">{t("sets.screen.mergedPages", { count: merged.data.page_count ?? 0 })}</span>
+              </span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <ButtonLink size="sm" variant="secondary" href={`/documents/${merged.data.id}`}>
+                {t("sets.screen.openMerged")}
+              </ButtonLink>
+              <Button size="sm" variant="ghost" icon={<IconDownload size={13} />} loading={download.isPending} onClick={() => download.mutate(merged.data!.id, { onSuccess: (s) => window.open(s.url, "_blank", "noopener"), onError: (e) => toast(errorText(e), { tone: "block" }) })}>
+                {t("viewer.download")}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <span className="skeleton h-16 rounded-control" aria-hidden="true" />
+        )
+      ) : pending.length ? (
+        <div className="flex flex-col gap-1.5 text-[12.5px]">
+          <p className="m-0 text-ink-3">{t("sets.screen.finaliseFirst")}</p>
+          <ul className="m-0 flex list-disc flex-col gap-0.5 ps-5 text-warn-ink">
+            {pending.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <p className="m-0 text-[12.5px] text-ink-4">{set ? t("sets.screen.mergeToSee") : t("sets.screen.saveFirst")}</p>
+      )}
+      <p className="m-0 text-[12px] leading-[17px] text-ink-4">
+        {t("sets.screen.sendNote")}{" "}
+        <Link href="/approvals" className="font-medium text-action hover:underline">
+          {t("findings.openApprovals")}
+        </Link>
+      </p>
+    </section>
+  );
+}
+
+function SendSetDialog({ set, defaultParty, onClose }: { set: DocumentSet; defaultParty: string; onClose: () => void }) {
+  const t = useDocT();
+  const toast = useToast();
+  const router = useRouter();
+  const errorText = useErrorCopy();
+  const send = useSendDocumentSet(set.id);
+  const [q, setQ] = useState("");
+  const parties = useParties(q);
+  const [party, setParty] = useState(defaultParty);
+  const contacts = useContacts(party || null);
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const [channel, setChannel] = useState<"email" | "portal">("email");
+  const [note, setNote] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const chosen = picked ?? (contacts.data ?? []).filter((c) => c.is_primary).map((c) => c.id);
+  const options = useMemo<Option[]>(() => (parties.data ?? []).map((p) => ({ value: p.id, label: p.name, hint: p.country ?? undefined })), [parties.data]);
+  const run = async () => {
+    if (!party) return setError(t("findings.recipientRequired"));
+    try {
+      await send.mutateAsync({ recipient_party_id: party, recipient_contact_ids: chosen, channel, note: note.trim() || null });
+      toast(t("sets.screen.sentForApproval", { name: set.name }), { tone: "ok", action: { label: t("findings.openApprovals"), onClick: () => router.push("/approvals") } });
+      onClose();
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      size="md"
+      title={t("sets.screen.sendTitle", { name: set.name })}
+      description={t("sets.screen.sendDescription")}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button variant="primary" onClick={run} loading={send.isPending}>
+            {t("sets.screen.sendConfirm")}
+          </Button>
+        </>
+      }
+    >
+      <form
+        noValidate
+        className="flex flex-col gap-4 px-5 py-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void run();
+        }}
+      >
+        <Combobox label={t("sets.screen.recipient")} value={party} onChange={(v) => (setParty(v), setPicked(null))} options={options} onQueryChange={setQ} serverFiltered placeholder={t("sets.screen.recipientPlaceholder")} />
+        {party && (
+          <fieldset className="m-0 flex flex-col gap-1.5 border-0 p-0">
+            <legend className="mb-1 p-0 text-[13px] font-medium text-ink-2">{t("findings.contacts")}</legend>
+            {(contacts.data ?? []).map((c) => (
+              <Checkbox key={c.id} checked={chosen.includes(c.id)} onChange={(on) => setPicked(on ? [...chosen, c.id] : chosen.filter((x) => x !== c.id))} label={c.name} description={c.email ?? undefined} />
+            ))}
+            {!contacts.isLoading && (contacts.data ?? []).length === 0 && <p className="m-0 text-[12.5px] text-ink-4">{t("findings.noContacts")}</p>}
+          </fieldset>
+        )}
+        <Select label={t("sets.screen.channel")} value={channel} onChange={(v) => setChannel(v as "email" | "portal")} options={[{ value: "email", label: t("sets.screen.channels.email") }, { value: "portal", label: t("sets.screen.channels.portal") }]} />
+        <Textarea label={t("findings.message")} value={note} onChange={setNote} rows={3} optional />
+        {error && (
+          <p role="alert" className="m-0 text-[13px] text-block-ink">
+            {error}
+          </p>
+        )}
+      </form>
+    </Dialog>
+  );
+}
