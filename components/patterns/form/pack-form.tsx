@@ -110,7 +110,7 @@ function PackFormInner({ fields, initial, onSave, saveLabel, readOnly }: { field
   const [summary, setSummary] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   return (
-    <form
+    <form noValidate
       className="flex flex-col gap-5"
       onSubmit={async (e) => {
         e.preventDefault();

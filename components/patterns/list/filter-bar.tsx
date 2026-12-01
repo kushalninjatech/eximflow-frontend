@@ -108,7 +108,7 @@ function OptionList({ field, selected, onChange }: { field: FilterField<unknown>
             <label key={o.value} className="flex min-h-8 cursor-pointer items-center gap-2.5 rounded-control px-2 text-[13px] text-ink-2 hover:bg-hover max-md:min-h-11">
               <Checkbox checked={on} onChange={() => onChange(on ? selected.filter((x) => x !== o.value) : [...selected, o.value], withMe)} />
               <span className="min-w-0 flex-1 truncate">{o.label}</span>
-              {o.hint && <span className="mono text-[11px] text-ink-5">{o.hint}</span>}
+              {o.hint && <span className="mono text-[11px] text-ink-4">{o.hint}</span>}
             </label>
           );
         })}
@@ -177,7 +177,7 @@ function ClauseEditor<Row>({ fields, initial, onApply, onRemove, onCancel }: { f
         <div className="flex max-h-[300px] flex-col overflow-auto">
           {groups.map((g) => (
             <div key={g || "_"} className="flex flex-col">
-              {g && <div className="px-2 pb-1 pt-2 text-[11px] font-medium uppercase tracking-[0.06em] text-ink-5">{g}</div>}
+              {g && <div className="px-2 pb-1 pt-2 text-[11px] font-medium uppercase tracking-[0.06em] text-ink-4">{g}</div>}
               {shown
                 .filter((f) => (f.group ?? "") === g)
                 .map((f) => (
@@ -188,7 +188,7 @@ function ClauseEditor<Row>({ fields, initial, onApply, onRemove, onCancel }: { f
                     className="flex min-h-8 items-center justify-between gap-2 rounded-control px-2 text-left text-[13px] text-ink-2 hover:bg-hover focus-visible:bg-hover max-md:min-h-11"
                   >
                     <span className="truncate">{fieldLabel(f, packs)}</span>
-                    <span className="text-[11px] text-ink-5">{t(`filter.type.${f.type}`)}</span>
+                    <span className="text-[11px] text-ink-4">{t(`filter.type.${f.type}`)}</span>
                   </button>
                 ))}
             </div>
@@ -202,7 +202,7 @@ function ClauseEditor<Row>({ fields, initial, onApply, onRemove, onCancel }: { f
   const ops = operatorsFor(field);
   const ready = isComplete(clause);
   return (
-    <form
+    <form noValidate
       className="flex w-[min(320px,calc(100vw-32px))] flex-col gap-2.5 p-3"
       onSubmit={(e) => {
         e.preventDefault();
@@ -348,9 +348,9 @@ export function ListSearch({ value, onChange, placeholder, className }: { value:
         }}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-8 w-full rounded-control border border-control bg-panel pl-8 pr-7 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-5 focus:border-action max-md:h-11 [&::-webkit-search-cancel-button]:hidden"
+        className="h-8 w-full rounded-control border border-control bg-panel pl-8 pr-7 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-4 focus:border-action max-md:h-11 [&::-webkit-search-cancel-button]:hidden"
       />
-      {!draft && <kbd className="mono pointer-events-none absolute right-2 rounded border border-control px-1 text-[10.5px] text-ink-5 max-md:hidden">/</kbd>}
+      {!draft && <kbd className="mono pointer-events-none absolute right-2 rounded border border-control px-1 text-[10.5px] text-ink-4 max-md:hidden">/</kbd>}
       {draft && (
         <button
           type="button"
@@ -388,7 +388,7 @@ function ToolButton({ icon, label, value, ...rest }: { icon: ReactNode; label: s
       <span className="text-ink-4">{icon}</span>
       <span className="max-lg:sr-only">{label}</span>
       {value && <span className="font-medium text-ink max-lg:hidden">{value}</span>}
-      <IconChevronDown size={12} className="text-ink-5 max-lg:hidden" />
+      <IconChevronDown size={12} className="text-ink-4 max-lg:hidden" />
     </button>
   );
 }
@@ -426,7 +426,7 @@ export function FilterBar<Row>({ list, searchPlaceholder, groupOptions = [], sor
                 className={cn(CHIP, on ? "border-ink bg-ink font-medium text-on-ink" : "border-control bg-panel text-ink-3 hover:bg-subtle hover:text-ink")}
               >
                 {qf.label}
-                {qf.count !== undefined && <span className={cn("mono text-[11.5px]", on ? "text-on-ink/70" : "text-ink-5")}>{qf.count}</span>}
+                {qf.count !== undefined && <span className={cn("mono text-[11.5px]", on ? "text-on-ink/70" : "text-ink-4")}>{qf.count}</span>}
               </button>
             );
           })}

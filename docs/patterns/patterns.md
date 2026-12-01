@@ -227,7 +227,29 @@ Keyboard: arrows, Shift+arrows (range), Tab / Shift+Tab (Tab at the end adds a r
 
 ## 5. Document surfaces (§5.7)
 
-*Lands in this wave (see §9 below for status).* Generated documents: `GeneratedDocumentSurface` — data form left, live preview right (`POST /documents/generate/preview`, debounced), Finalize (locks), Revise with a reason (new version), Versions and Diff tabs. Received documents: `ReceivedDocumentReview` — page images with evidence boxes left, fields right with their source (typed by a person, or read by AI with confidence and an evidence box), confirm / correct per field.
+**Generated documents** (DOC-04/06/07/08, QUO-04, PI-02, PO-03): a data form on the left, the live preview on the right (`POST /documents/generate/preview`, which answers HTML — the surface fetches it as text in http mode), **Finalize** (locks), **Revise** with a reason (next version), **Versions** and **Compare** tabs. Phones switch between Data and Preview.
+
+```tsx
+const form = useForm(FIELDS, initialFrom(documentData));
+// Save the draft data as the person edits (debounced), then bump previewKey so the preview refreshes.
+<GeneratedDocumentSurface
+  screen="DOC-04" title={t("pi")} documentId={doc.id} docNumber={doc.doc_number} version={doc.version}
+  locked={!!doc.locked_at} lockedAt={doc.locked_at}
+  request={{ type: "PI", sales_order_id: so.id }}
+  previewKey={dataVersion}
+  form={(locked) => <RecordForm fields={FIELDS} form={form} disabled={locked} />}
+  actions={<Button onClick={sendForApproval}>{t("sendForApproval")}</Button>}
+  onFinalized={refetch} onRevised={refetch}
+/>
+```
+
+**Received documents** (DOC-05): the PDF (F0 ui `PdfViewer`) with an evidence box per field, and the fields ordered for review (needs review first, lowest confidence first). Each field says where it came from — *Read by AI · 71% confident* with the quote, or *Typed by / Confirmed by* a person — and is confirmed or corrected with a reason (`If-Match` on the field). Keys: ↑/↓ (or J/K), Enter confirms, E corrects.
+
+```tsx
+<ReceivedDocumentReview screen="DOC-05" documentId={doc.id} title={doc.original_filename} readOnly={!can("documents:write")} onAllReviewed={next} />
+```
+
+Hooks for custom layouts: `useDocumentPreview`, `useFinalizeDocument`, `useReviseDocument`, `useDocumentVersions`, `useDocumentDiff`, `useDocumentFields`, `useConfirmField`, `useCorrectField`, `useDocumentFileUrl`.
 
 ## 6. Sub-resources on any record
 
@@ -244,20 +266,28 @@ All take `subject={{ type, id }}` (`SubjectType` from the contract) and `readOnl
 
 - `BulkEditDialog` (W-14): `fields` (select/text/date/number), `apply(row, field, value)` per row (4 at a time), shows failures with reasons; others still change.
 - `ExportDialog` / `useExportWithToasts()`: `POST /exports` → toast → `GET /exports/{id}` until ready → toast with **Download**. ListPage wires it from `exportResource`.
-- `ImportWizard` (IMX-02, focus layout): template → upload → mapping (by hand or Suggested by AI) → fix invalid rows in a grid → confirm.
+- `ImportWizard` (IMX-02, focus layout): template (download XLSX/CSV) → upload → match columns (by name, or *Suggested by AI* with confidence; AI off → by name only) → fix invalid rows in a GridEditor (each edit is re-checked on the server) → confirm. Mount it in `app/(focus)/import/…`: `<ImportWizard kind="parties" closeHref="/parties" resultHref={() => "/parties"} />`.
 
 ## 8. System states
 
 `ListPageSkeleton`, `RecordPageSkeleton`, `GridSkeleton`, `FormSkeleton` (match the final layout; no spinners on pages) · `ErrorPanel` (403 → `NoAccess` naming the permission, 429 → countdown, else what happened + Try again + reference id) · `RateLimitPage`, `MaintenancePage` · `Banner` · `useOptimisticMutation({ queryKey, mutationFn, apply })` — instant cache change, rollback + toast with **Try again** on failure.
 
-## 9. Status and stand-ins
+## 9. PackForm (plan §7)
 
-Built and demoed: everything in §1–4, §6–8 except where marked. Stand-ins (`// F0-STANDIN:`) until F0 core / ui land, then swapped inside `components/patterns` without changing these recipes:
+Registrations and tax ids render from the country pack (`useRegistrationTypes`, `useCountryPack`): the pack's labels, its hint as help, format checks (pack `pattern`, or `KNOWN_FORMATS` for IEC, GSTIN, EORI, VAT, EIN, TRN, KRA PIN, MST, CNPJ, USCC, RFC), "one per line" for multiple values, an expiry date for registrations that lapse. Identifiers are saved upper-case without spaces.
 
-| Stand-in | Replaced by |
-|---|---|
-| `usePatternsT` (`components/patterns/i18n.ts`) | `useT("patterns")` from `lib/i18n` |
-| `_standin/menu.tsx` Menu, Popover | `components/ui` DropdownMenu, Popover |
-| `_standin/display.tsx` RefChip, PartyChip, Checkbox, DiffView, Avatar | `components/ui` equivalents |
-| `packs.ts` (`packTerm`, `useWorkspacePacks`) | `lib/packs.ts` |
-| `icons.tsx` (extra icons) | `components/ui/icons.tsx` |
+```tsx
+<PackForm country={company.country} section="registrations" required={["IEC"]} initial={values} onSave={save} />
+const { fields } = usePackSchema(party.country, "tax_ids");   // FieldSpec[] to mix into your own RecordForm
+```
+
+## 10. Accessibility and status text
+
+- Status in tables and rails: `StatusText` (dot in the status colour, label in the `-ink` tone, ≥ 4.5:1 in both themes). `StatusLabel` from components/ui uses the lighter tone; prefer `StatusText` on white panels until that is aligned.
+- Secondary text: `text-ink-4` or darker; `text-ink-5` only on icons and decoration.
+- Forms set `noValidate`: our messages replace the browser's bubbles. Every field has a label; errors are `role="alert"` and linked with `aria-describedby`.
+- The e2e spec `tests/e2e/patterns.spec.ts` runs axe on the list and record pages; copy its `axe()` helper for your module spec.
+
+## 11. What the patterns use from F0 core and ui
+
+`useT` (`components/patterns/i18n.ts` wraps it as `usePatternsT`), `lib/packs` + `/country-packs`, `useAiFeature`, `lib/api/core` (typed ops, mock store, errors, ETag, Idempotency-Key, cursor lists), `components/ui` (RefChip, PartyChip, Avatar, DiffView, Dialog, Sheet, DropdownMenu, PdfViewer, toast with undo). `components/patterns/_standin/` now only adapts those to the patterns' call sites (render-prop menu triggers, native table checkbox).

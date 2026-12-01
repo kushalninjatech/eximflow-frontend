@@ -834,5 +834,49 @@
     "recordSkeleton": "Record skeleton",
     "gridSkeleton": "Grid and form skeletons",
     "back": "Back to states"
+  },
+  "viewsUi": {
+    "today": "Today",
+    "board": {
+      "stays": "{item} stays in {column}.",
+      "moved": "{item} moved to {column}.",
+      "moveFailed": "Couldn't move {item}: {error}",
+      "pickedUp": "Picked up {item}.",
+      "pickedUpKeys": "Picked up {item} in {column}. Left and right arrows choose a column, Space drops, Escape cancels.",
+      "over": "Over {column}.",
+      "overRefused": "{column}: {reason}",
+      "help": "Press Space to pick this card up and move it to another column.",
+      "addTo": "Add to {column}",
+      "draggable": "Draggable card",
+      "dropHere": "Drop here",
+      "empty": "Nothing here"
+    },
+    "calendar": {
+      "allDay": "All day",
+      "prevWeek": "Previous week",
+      "prevMonth": "Previous month",
+      "nextWeek": "Next week",
+      "nextMonth": "Next month",
+      "range": "Calendar range",
+      "week": "Week",
+      "month": "Month",
+      "dayLabel": "{day}{today, select, yes {, today} other {}}, {count, plural, one {# item} other {# items}}",
+      "nothingDue": "Nothing due",
+      "more": "+{count} more",
+      "itemsOn": "Items on {day}"
+    },
+    "timeline": {
+      "emptyTitle": "Nothing in this window",
+      "emptyBody": "Move the window or zoom out to see more.",
+      "item": "Item",
+      "earlier": "Earlier",
+      "later": "Later",
+      "zoom": "Zoom",
+      "zooms": {
+        "2w": "2 weeks",
+        "6w": "6 weeks",
+        "3m": "3 months"
+      }
+    }
   }
 }

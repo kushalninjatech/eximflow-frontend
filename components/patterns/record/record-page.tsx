@@ -4,7 +4,7 @@
 // actions, more menu), URL-addressable tabs with counts, a collapsible right rail (deadlines, AI activity,
 // related, comments), archived banner with Restore.
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { IconArrowLeft } from "@/components/ui/icons";
@@ -147,7 +147,7 @@ function RailSection({ title, children, count }: { title: string; children: Reac
     <section className="flex flex-col gap-2.5 border-b border-line-soft px-4 py-4 last:border-b-0">
       <h2 className="m-0 flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-4">
         {title}
-        {count !== undefined && <span className="mono font-normal normal-case text-ink-5">{count}</span>}
+        {count !== undefined && <span className="mono font-normal normal-case text-ink-4">{count}</span>}
       </h2>
       {children}
     </section>
@@ -239,6 +239,25 @@ export function RecordPage(p: RecordPageProps) {
   const [archiving, setArchiving] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
+  // ⌘Enter runs the next step (the primary action) when no field or dialog has focus.
+  const primaryRef = useRef<RecordAction | null>(null);
+  const runnable = p.header.primary && !p.header.primary.hidden && !p.header.primary.disabledReason && !p.archived ? p.header.primary : null;
+  useEffect(() => {
+    primaryRef.current = runnable;
+  });
+  const router = useRouter();
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      const a = primaryRef.current;
+      if (!a || e.key !== "Enter" || !(e.metaKey || e.ctrlKey) || isTyping(e) || document.querySelector("dialog[open], [role=dialog]")) return;
+      e.preventDefault();
+      if (a.href) router.push(a.href);
+      else a.onClick?.();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [router]);
+
   // ] toggles the rail; [ and ] are free while not typing.
   useEffect(() => {
     if (!rail) return;
@@ -273,8 +292,22 @@ export function RecordPage(p: RecordPageProps) {
   };
 
   const isArchived = !!archived;
+  const secondaryAll = (h.secondary ?? []).filter((a) => !a.hidden);
+  const secondaryShown = secondaryAll.slice(0, wide ? 3 : 1);
+  // Secondary actions that don't fit move to the top of the more menu.
+  const overflow: MenuItem[] = secondaryAll.slice(secondaryShown.length).map((a, i) => ({
+    id: `secondary-${i}`,
+    label: a.label,
+    icon: a.icon,
+    href: a.disabledReason ? undefined : a.href,
+    onSelect: a.onClick,
+    disabled: !!a.disabledReason,
+    disabledReason: a.disabledReason ?? undefined,
+    tone: a.tone === "danger" ? "danger" : undefined,
+  }));
   const more: MenuItem[] = [
-    ...(h.more ?? []),
+    ...overflow,
+    ...(h.more ?? []).map((m, i) => (i === 0 && overflow.length ? { ...m, separator: true } : m)),
     h.onDuplicate && { id: "duplicate", label: t("record.duplicate"), icon: <IconCopy size={14} />, onSelect: h.onDuplicate, separator: (h.more?.length ?? 0) > 0 },
     { id: "copy", label: t("record.copyLink"), icon: <IconLink size={14} />, onSelect: copyLink, separator: !h.onDuplicate && (h.more?.length ?? 0) > 0 },
     h.printHref ? { id: "print", label: t("record.print"), icon: <IconPrint size={14} />, href: h.printHref } : { id: "print", label: t("record.print"), icon: <IconPrint size={14} />, onSelect: () => window.print() },
@@ -291,7 +324,6 @@ export function RecordPage(p: RecordPageProps) {
     tabRefs.current[next]?.focus();
   };
 
-  const secondary = (h.secondary ?? []).filter((a) => !a.hidden);
   const primary = h.primary && !h.primary.hidden && !isArchived ? h.primary : null;
 
   return (
@@ -342,9 +374,9 @@ export function RecordPage(p: RecordPageProps) {
             <h1 className="m-0 text-[20px] font-semibold leading-7 tracking-[-0.01em] md:text-[22px]">{h.title}</h1>
             {h.party && <PartyChip name={h.party.name} country={h.party.country ?? undefined} role={h.party.role ?? undefined} href={h.party.href} />}
           </div>
-          {(primary || secondary.length > 0) && (
+          {(primary || secondaryShown.length > 0) && (
             <div className="flex flex-wrap items-center gap-2 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(64px+env(safe-area-inset-bottom))] max-md:z-[60] max-md:flex-nowrap max-md:border-t max-md:border-line max-md:bg-panel/95 max-md:px-4 max-md:py-2 max-md:backdrop-blur">
-              {secondary.slice(0, wide ? 3 : 1).map((a) => (
+              {secondaryShown.map((a) => (
                 <ActionButton key={a.label} action={a} variant="secondary" />
               ))}
               {primary && (

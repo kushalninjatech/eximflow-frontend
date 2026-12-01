@@ -124,6 +124,7 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
   };
 
   // Grid of invalid rows: one column per mapped field; errors from the server per cell.
+  const mappedKey = mappedFields.join("|");
   const fixColumns = useMemo<GridColumn<FixRow>[]>(
     () => [
       { key: "__row", header: t("import.row"), type: "computed", width: 64, compute: (r) => String(r.__row) },
@@ -136,7 +137,7 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
       })),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [mappedFields.join("|"), t],
+    [mappedKey, t],
   );
   const toFix = (r: ImportRow): FixRow => ({ id: String(r.row_number), __row: r.row_number, __version: r.version, __errors: Object.fromEntries(r.errors.filter((e) => e.field).map((e) => [e.field!, e.message])), ...(r.values as Record<string, string>) });
   const rows = fixRows ?? invalid.items.map(toFix);
@@ -305,7 +306,7 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
                       <span className="truncate text-[13.5px] font-medium">{h}</span>
                       <span className="truncate text-[12px] text-ink-4">{(p?.examples ?? []).filter(Boolean).join(" · ") || t("import.emptyColumn")}</span>
                     </div>
-                    <span aria-hidden="true" className="text-ink-5 max-md:hidden">
+                    <span aria-hidden="true" className="text-ink-4 max-md:hidden">
                       →
                     </span>
                     <div className="flex min-w-0 flex-col gap-1">

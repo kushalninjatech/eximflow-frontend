@@ -93,10 +93,21 @@ export function ReceivedDocumentReview({ screen = "DOC-05", documentId, title, r
       el?.focus();
       if (ordered[j]) setActive(ordered[j].key);
     };
-    if (e.key === "ArrowDown" || e.key === "j") (e.preventDefault(), go(Math.min(ordered.length - 1, i + 1)));
-    else if (e.key === "ArrowUp" || e.key === "k") (e.preventDefault(), go(Math.max(0, i - 1)));
-    else if (e.key === "Enter" && !readOnly && f.status === "needs_review") (e.preventDefault(), doConfirm(f));
-    else if (e.key.toLowerCase() === "e" && !readOnly) (e.preventDefault(), setDraft(f.value ?? ""), setReason(""), setEditing(f.key));
+    if (e.key === "ArrowDown" || e.key === "j") {
+      e.preventDefault();
+      go(Math.min(ordered.length - 1, i + 1));
+    } else if (e.key === "ArrowUp" || e.key === "k") {
+      e.preventDefault();
+      go(Math.max(0, i - 1));
+    } else if (e.key === "Enter" && !readOnly && f.status === "needs_review") {
+      e.preventDefault();
+      doConfirm(f);
+    } else if (e.key.toLowerCase() === "e" && !readOnly) {
+      e.preventDefault();
+      setDraft(f.value ?? "");
+      setReason("");
+      setEditing(f.key);
+    }
   };
 
   if (fields.isLoading) return <RecordPageSkeleton />;
@@ -158,7 +169,7 @@ export function ReceivedDocumentReview({ screen = "DOC-05", documentId, title, r
                       </span>
                     </div>
                     {editing === f.key ? (
-                      <form
+                      <form noValidate
                         className="flex flex-col gap-2"
                         onSubmit={(e) => {
                           e.preventDefault();
@@ -177,18 +188,18 @@ export function ReceivedDocumentReview({ screen = "DOC-05", documentId, title, r
                         </span>
                       </form>
                     ) : (
-                      <span className={cn("break-words text-[14px] text-ink", (f.data_type === "code" || f.data_type === "money") && "mono")}>{f.value ?? <span className="text-ink-5">{t("common.notStated")}</span>}</span>
+                      <span className={cn("break-words text-[14px] text-ink", (f.data_type === "code" || f.data_type === "money") && "mono")}>{f.value ?? <span className="text-ink-4">{t("common.notStated")}</span>}</span>
                     )}
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                       {ai ? (
                         <span className="inline-flex items-center gap-1.5 text-ink-3">
                           <AiMark size={11} />
                           {t("review.readByAi", { pct: Math.round((f.confidence ?? 0) * 100) })}
-                          {f.evidence[0] && <span className="truncate text-ink-5">· “{f.evidence[0].quote}”</span>}
+                          {f.evidence[0] && <span className="truncate text-ink-4">· “{f.evidence[0].quote}”</span>}
                         </span>
                       ) : (
                         <span className="text-ink-3">
-                          {f.status === "corrected" ? t("review.typedBy", { who: who ?? t("history.someone") }) : t("review.confirmedBy", { who: who ?? t("history.someone") })} {f.reviewed_at && <DateText value={f.reviewed_at} mode="relative" className="text-ink-5" />}
+                          {f.status === "corrected" ? t("review.typedBy", { who: who ?? t("history.someone") }) : t("review.confirmedBy", { who: who ?? t("history.someone") })} {f.reviewed_at && <DateText value={f.reviewed_at} mode="relative" className="text-ink-4" />}
                         </span>
                       )}
                       {!readOnly && editing !== f.key && (
@@ -215,7 +226,7 @@ export function ReceivedDocumentReview({ screen = "DOC-05", documentId, title, r
                 {t("review.missing", { fields: fields.data.missing.map((m) => m.label).join(", ") })}
               </div>
             )}
-            <p className="m-0 border-t border-line-soft px-4 py-2.5 text-[11.5px] text-ink-5 max-md:hidden">{t("review.keys")}</p>
+            <p className="m-0 border-t border-line-soft px-4 py-2.5 text-[11.5px] text-ink-4 max-md:hidden">{t("review.keys")}</p>
           </section>
         )}
       </div>
