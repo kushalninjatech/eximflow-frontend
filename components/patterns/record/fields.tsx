@@ -8,7 +8,7 @@ import { Sheet } from "@/components/ui/overlay";
 import { useToast } from "@/components/ui/toast";
 import { RecordForm, useForm, validateField, type FieldSpec, type FormValues } from "../form/form";
 import { usePatternsT } from "../i18n";
-import { IconEdit } from "../icons";
+import { IconEdit } from "@/components/ui/icons";
 import { HiddenForRole, NotStated } from "../table/cells";
 
 export interface InlineFieldProps {

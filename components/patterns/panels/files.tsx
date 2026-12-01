@@ -11,9 +11,9 @@ import { useToast } from "@/components/ui/toast";
 import { IconUpload } from "@/components/ui/icons";
 import { ACCEPTED_TYPES, MAX_FILE_BYTES, fileObjectUrl, formatBytes, uploadForm, useFilePreview, useFiles, useUnlinkFile, useUpdateFileLink, useUploadFile, type FileItem } from "@/lib/api/files";
 import { useMembers, memberName } from "@/lib/api/comments";
-import { Menu } from "../_standin/menu";
+import { Menu } from "../_adapters/menu";
 import { usePatternsT } from "../i18n";
-import { IconDownload, IconEdit, IconFile, IconImage, IconMore, IconSpreadsheet, IconTrash } from "../icons";
+import { IconDownload, IconEdit, IconFile, IconImage, IconMore, IconSpreadsheet, IconTrash } from "@/components/ui/icons";
 import { ErrorPanel } from "../states/states";
 import { DateText } from "../table/cells";
 

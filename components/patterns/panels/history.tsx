@@ -10,7 +10,7 @@ import { AiMark } from "@/components/ui/primitives";
 import { Sheet } from "@/components/ui/overlay";
 import { useAudit, type AuditEntry } from "@/lib/api/audit";
 import { useMembers, memberName } from "@/lib/api/comments";
-import { Avatar, DiffView } from "../_standin/display";
+import { Avatar, DiffView } from "../_adapters/display";
 import { usePatternsT } from "../i18n";
 import { ErrorPanel } from "../states/states";
 import { DateText, formatAbsolute } from "../table/cells";

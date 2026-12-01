@@ -28,7 +28,7 @@ import {
 import { GridEditor } from "../grid/grid-editor";
 import type { GridColumn, GridRow } from "../grid/model";
 import { usePatternsT } from "../i18n";
-import { IconDownload, IconSpreadsheet } from "../icons";
+import { IconDownload, IconSpreadsheet } from "@/components/ui/icons";
 import { ErrorPanel } from "../states/states";
 
 export interface ImportWizardProps {

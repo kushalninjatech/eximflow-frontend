@@ -8,7 +8,7 @@ import { Dialog } from "@/components/ui/overlay";
 import { useToast } from "@/components/ui/toast";
 import { exportFiltersFrom, useExportResources, useStartExport, type ExportFormat, type ExportJob, type ExportResource } from "@/lib/api/exports";
 import { usePatternsT } from "../i18n";
-import { IconDownload } from "../icons";
+import { IconDownload } from "@/components/ui/icons";
 
 export interface ExportColumn {
   key: string;
