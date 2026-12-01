@@ -114,7 +114,7 @@ export function ArchiveDialog({ open, onClose, mode = "archive", label, noun, re
           </div>
         </div>
       ) : (
-        <form
+        <form noValidate
           className="flex flex-col gap-4 p-5"
           onSubmit={(e) => {
             e.preventDefault();

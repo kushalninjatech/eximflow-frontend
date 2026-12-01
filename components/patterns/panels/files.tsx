@@ -158,7 +158,7 @@ export function FilesPanel({ subject, readOnly, className }: { subject: Subject;
                 <TypeIcon mime={f.mime_type} />
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                   {editing === f.link_id ? (
-                    <form
+                    <form noValidate
                       className="flex gap-1.5"
                       onSubmit={(e) => {
                         e.preventDefault();
