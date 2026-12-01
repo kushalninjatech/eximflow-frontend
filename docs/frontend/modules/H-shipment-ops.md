@@ -297,3 +297,28 @@ Ownership: `app/(app)/shipments/[id]/booking/**` and `/containers/**` page conte
 | shared | `lib/api/shipment-ops/{decimal,units,context,fixtures,seed,state,errors,adapter,hooks,stream,ids,index}.ts` | — | — |
 
 SHIP-CORE-STANDIN: `lib/api/shipment-ops/context.ts` serves 8 synthetic shipments (Germany, USA, Netherlands, Korea, UAE, Brazil, Kenya by air, Vietnam) until ship-core plugs its store in with `setShipmentContextSource()`; `shipmentOpsSnapshot(id)` gives ship-core the bookings, containers and cut-offs for its `GET /shipments/{id}` mock, and `onShipmentVersion()` keeps the shipment ETag in step.
+
+---
+
+## Stage 2 (screens built, 2 Dec 2026)
+
+| Id | Implemented in | Route |
+|---|---|---|
+| SHP-03d Booking | `components/shipment-ops/booking-tab.tsx` (`BookingPage` = header + `BookingTab`) | `app/(app)/shipments/[id]/booking/page.tsx` |
+| SHP-03e Containers and packing | `components/shipment-ops/containers-tab.tsx` (`ContainersPage` = header + `ContainersTab`) | `app/(app)/shipments/[id]/containers/page.tsx` |
+| SHP-06 Booking | `components/shipment-ops/booking-drawer.tsx` (`BookingDrawer`, `CancelBookingDialog`, `OpsPartyField`) | from SHP-03d (B, E) |
+| SHP-07 Cut-offs | `components/shipment-ops/cutoffs-dialog.tsx` + inline per-row edit in `booking-tab.tsx` | from SHP-03d |
+| SHP-08 Roll-over | `components/shipment-ops/rollover-dialog.tsx` | from SHP-03d (R) |
+| SHP-09 Container | `components/shipment-ops/container-drawer.tsx` | from SHP-03e (N) |
+| SHP-10 Allocate | `components/shipment-ops/allocate-dialog.tsx` | from SHP-03e (A) |
+| SHP-11 Packing list builder | `components/shipment-ops/packing-list-screen.tsx` | `app/(focus)/shipments/[id]/packing-list/page.tsx` |
+| SHP-12 VGM | `components/shipment-ops/vgm-dialog.tsx` | from SHP-03e |
+| SHP-13 Shipping instructions | `components/shipment-ops/si-screen.tsx` | `app/(focus)/shipments/[id]/si/page.tsx` |
+| SHP-14 Transport document | `components/shipment-ops/transport-document-drawer.tsx` | from SHP-03d |
+| SHP-20 DG declaration | `components/shipment-ops/dg-screen.tsx` | `app/(focus)/shipments/[id]/dg-declaration/page.tsx` |
+
+Shared: `components/shipment-ops/shared.tsx` (If-Match + 412 re-apply flow `useOpsWrite`, error copy by code, port-zone times, `qty`), `use-cutoffs.ts`. Screens resolve the route's ref with `useShipmentFacts(ref)` (`lib/api/shipment-ops/facts.ts`: mock stand-in, http `lookup_record` + `get_shipment` + ports/parties/LC). AI twins use `DraftWithAiButton` with fixtures in `lib/api/shipment-ops/ai-drafts.ts` (`booking_confirmation`, `container_release`, `weighbridge_ticket`, `packing_list`); BL draft, LC and SDS checks are gated by `document_check`.
+
+**For ship-core.** The tab pages render their own `PageHeader` (one `<h1>`) with a Booking/Containers switch until the record page's layout owns the header and tab bar. When it does, render `<BookingTab facts={…} />` / `<ContainersTab facts={…} />` inside it and drop `OpsTabHeader`.
+
+Tests: `components/shipment-ops/__tests__`, `lib/api/shipment-ops/__tests__/facts.test.tsx`, `lib/api/shipping-instructions/__tests__/undo.test.ts`, e2e `tests/e2e/ship-ops.spec.ts` (samples `tests/e2e/samples/ship-ops.json`).

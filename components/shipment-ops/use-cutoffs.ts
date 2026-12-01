@@ -43,8 +43,9 @@ export function useCutoffs(facts: ShipmentFacts | undefined) {
   );
   const views: CutoffView[] = useMemo(() => {
     if (!booking) return [];
-    return cutoffsOf(booking, cutoffFacts, now).filter((v) => v.kind !== "dg" || dgOn || v.at !== null);
-  }, [booking, cutoffFacts, now, dgOn]);
+    const vgmApplies = !!facts && facts.mode === "sea" && facts.is_fcl;
+    return cutoffsOf(booking, cutoffFacts, now).filter((v) => (v.kind !== "dg" || dgOn || v.at !== null) && (v.kind !== "vgm" || vgmApplies || v.at !== null));
+  }, [booking, cutoffFacts, now, dgOn, facts]);
 
   return { bookings, booking, views, next: nextCutoff(views), facts: cutoffFacts, dgOn };
 }

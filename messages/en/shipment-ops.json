@@ -209,7 +209,10 @@
     "undone": "Sending withdrawn",
     "firstContactTitle": "First message to these contacts",
     "firstContactBody": "EximFlow hasn't written to them before. Check the addresses, then send.",
-    "confirmAndSend": "Confirm and send"
+    "confirmAndSend": "Confirm and send",
+    "hs": "HS {code}",
+    "paperSeal": "SEAL {seals}",
+    "paperVgm": "VGM {vgm} {unit}"
   },
   "dg": {
     "noDangerousGoods": "No dangerous goods on this shipment.",
@@ -327,7 +330,7 @@
     "eta": "ETA",
     "etdAt": "ETD at {port}",
     "etaAt": "ETA at {port}",
-    "transit": "{days, plural, one {# day} other {# days}}",
+    "transit": "{days, plural, =0 {Same day} one {# day} other {# days}}",
     "service": "Service",
     "contract": "Service contract",
     "requestRef": "Booking request ref",
@@ -339,7 +342,8 @@
     "earlier": "Earlier bookings",
     "earlierCount": "{count, plural, one {# booking} other {# bookings}}",
     "emptyTitle": "No booking yet",
-    "emptyBody": "Record the carrier's booking to start the cut-off clock."
+    "emptyBody": "Record the carrier's booking to start the cut-off clock.",
+    "imo": "IMO {imo}"
   },
   "bookingForm": {
     "titleCreate": "Record booking",
@@ -613,7 +617,8 @@
     "tempRequired": "Give the set temperature.",
     "tempRange": "Between −70 and 40 °C.",
     "reeferMismatch": "This size/type isn't a reefer. Check the type.",
-    "onBooking": "On booking {number}."
+    "onBooking": "On booking {number}.",
+    "numberPlaceholder": "ABCU 123456 5"
   },
   "vgmForm": {
     "title": "VGM for {number}",

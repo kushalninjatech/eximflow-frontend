@@ -416,7 +416,7 @@ function CargoTable({ si }: { si: ShippingInstructions }) {
             <span className="min-w-0">
               <span className="mono me-2 text-ink-4">#{c.line_no}</span>
               {c.description}
-              {c.hs_code && <span className="mono ms-2 text-[12px] text-ink-4">HS {c.hs_code}</span>}
+              {c.hs_code && <span className="mono ms-2 text-[12px] text-ink-4">{t("si.hs", { code: c.hs_code })}</span>}
             </span>
             <span className="tabular-nums text-ink-3">
               {[c.packages_count !== null ? `${c.packages_count} ${c.package_type ?? ""}`.trim() : null, c.gross_weight ? qty({ value: c.gross_weight, unit: c.weight_unit ?? "KGM" }) : null].filter(Boolean).join(" · ")}
@@ -495,7 +495,7 @@ function SiPaper({ si, facts }: { si: ShippingInstructions; facts: ShipmentFacts
                 <td className="py-[0.5em] pe-3">
                   {c.packages_count !== null && <span className="font-semibold">{`${c.packages_count} ${c.package_type ?? ""} `}</span>}
                   {c.description}
-                  {c.hs_code && <span className="block text-(--paper-ink-3)">HS {c.hs_code}</span>}
+                  {c.hs_code && <span className="block text-(--paper-ink-3)">{t("si.hs", { code: c.hs_code })}</span>}
                 </td>
                 <td className="py-[0.5em] text-end tabular-nums">{c.gross_weight ? qty({ value: c.gross_weight, unit: c.weight_unit ?? "KGM" }) : "—"}</td>
               </tr>
@@ -506,7 +506,7 @@ function SiPaper({ si, facts }: { si: ShippingInstructions; facts: ShipmentFacts
           <div className="mt-[0.8em] border-t border-(--paper-line) pt-[0.6em] text-[0.9em]">
             {si.containers.map((c) => (
               <div key={c.container_id} className="mono">
-                {[c.container_number ? formatContainerNumber(c.container_number) : "—", c.size_type, c.seal_numbers.length ? `SEAL ${c.seal_numbers.join("/")}` : null, c.vgm_weight ? `VGM ${trimZeros(c.vgm_weight)} ${c.weight_unit === "LBR" ? "LB" : "KG"}` : null].filter(Boolean).join("  ")}
+                {[c.container_number ? formatContainerNumber(c.container_number) : "—", c.size_type, c.seal_numbers.length ? t("si.paperSeal", { seals: c.seal_numbers.join("/") }) : null, c.vgm_weight ? t("si.paperVgm", { vgm: trimZeros(c.vgm_weight), unit: c.weight_unit === "LBR" ? "LB" : "KG" }) : null].filter(Boolean).join("  ")}
               </div>
             ))}
           </div>

@@ -183,7 +183,7 @@ export function ContainerDrawer({ facts, container, others, onClose }: { facts: 
             mono
             autoComplete="off"
             spellCheck={false}
-            placeholder="ABCU 123456 5"
+            placeholder={t("containerForm.numberPlaceholder")}
             error={numberError ?? server.fields.container_number}
             hint={!numberError && result.warnings.includes("check_digit_ten") ? <span className="text-warn-ink">{t("container.number.check_digit_ten")}</span> : !numberError && showNumber && rawNumber.length === 11 ? <span className="text-ok-ink">{t("containerForm.numberOk")}</span> : t("containerForm.numberHint")}
             optional

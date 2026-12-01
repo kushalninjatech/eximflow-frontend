@@ -24,7 +24,7 @@ import {
   type CutoffKind,
   type CutoffView,
 } from "@/lib/api/bookings";
-import { currentDocument, documentCode, nextAction, statusStep, STATUS_ORDER, useTransportDocuments, type TransportDocument } from "@/lib/api/transport-documents";
+import { currentDocument, documentCode, formatAwbNumber, nextAction, statusStep, STATUS_ORDER, useTransportDocuments, type TransportDocument } from "@/lib/api/transport-documents";
 import { PageBody } from "@/components/shell/panel";
 import { useShortcut } from "@/components/shell/shortcuts";
 import { usePaletteAction } from "@/components/shell/palette-actions";
@@ -216,7 +216,7 @@ function BookingCard({ facts, booking: b, canWrite, primary, onEdit, onCancel }:
               </div>
               {!air && b.vessel_imo && (
                 <div className="mono flex items-center gap-1.5 text-[12.5px] text-ink-4">
-                  IMO {b.vessel_imo}
+                  {t("booking.imo", { imo: b.vessel_imo })}
                   {imo && !imo.ok && (
                     <Tooltip content={t("booking.imoWarn")}>
                       <span tabIndex={0} className="inline-flex items-center text-warn-ink" aria-label={t("booking.imoWarn")}>
@@ -289,7 +289,9 @@ function CutoffsPanel({ facts, booking, views, next, canWrite, dgOn, onEditAll }
   const after = new Set(cutoffsAfterEtd(booking));
   const missed = views.filter((v) => v.missed);
   const ordered = [...missed, ...views.filter((v) => !v.missed)];
-  const unset = ["si", "vgm", "cy", "doc", ...(dgOn ? ["dg"] : [])].filter((k) => !views.some((v) => v.kind === k)) as CutoffKind[];
+  // VGM is a sea-container rule (SOLAS); air and LCL shipments don't need it unless the carrier set one.
+  const vgmApplies = facts.mode === "sea" && facts.is_fcl;
+  const unset = ["si", ...(vgmApplies ? ["vgm"] : []), "cy", "doc", ...(dgOn ? ["dg"] : [])].filter((k) => !views.some((v) => v.kind === k)) as CutoffKind[];
   return (
     <OpsCard
       id="cutoffs"
@@ -478,7 +480,7 @@ function TransportDocumentCard({ facts, doc, loading, canWrite, onOpen, hasBooki
       id="td"
       eyebrow={doc ? (air ? t("td.eyebrowAir") : t("td.eyebrow")) : undefined}
       title={doc ? documentCode(doc) : air ? t("td.eyebrowAir") : t("td.eyebrow")}
-      meta={doc?.number ? <span className="mono">{doc.number}</span> : undefined}
+      meta={doc?.number ? <span className="mono">{doc.document_type_code === "AWB" ? formatAwbNumber(doc.number) : doc.number}</span> : undefined}
       actions={doc && <Button size="sm" variant="ghost" onClick={() => onOpen(doc.id)}>{t("td.open")}</Button>}
       data-testid="td-card"
     >
