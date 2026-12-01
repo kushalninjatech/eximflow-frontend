@@ -1,1 +1,196 @@
-{}
+{
+  "register": {
+    "title": "Customs declarations",
+    "noun": "{count, plural, one {# declaration} other {# declarations}}",
+    "new": "Record declaration",
+    "empty": {
+      "title": "No declarations yet",
+      "body": "Record each declaration your customs broker files, then its clearance and exit, so incentives and the shipment's track follow."
+    },
+    "filters": {
+      "all": "All",
+      "awaiting_clearance": "Awaiting clearance",
+      "awaiting_exit": "Awaiting exit",
+      "drafts": "Drafts",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "columns": {
+      "number": "Number",
+      "type": "Type",
+      "date": "Date",
+      "office": "Office",
+      "shipment": "Shipment",
+      "value": "Value",
+      "baseValue": "Customs value",
+      "rate": "Rate",
+      "cleared": "Cleared",
+      "exited": "Exited",
+      "flags": "Schemes",
+      "status": "Status"
+    },
+    "stuck": "Filed {days, plural, one {# day} other {# days}} ago and not cleared yet",
+    "total": "Customs value of live declarations"
+  },
+  "status": {
+    "draft": "Draft",
+    "filed": "Filed",
+    "cleared": "Cleared",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "step": {
+    "draft": "Draft",
+    "filed": "Filed",
+    "cleared": "Cleared",
+    "exited": "Goods exited",
+    "cancelled": "Cancelled"
+  },
+  "effect": {
+    "cleared": "Clearance",
+    "exited": "Exit",
+    "amended": "Amendment"
+  },
+  "flags": {
+    "rodtep_claimed": "RoDTEP",
+    "drawback_claimed": "Drawback",
+    "licence_claimed": "Licence",
+    "igst_status": "IGST: {value}"
+  },
+  "form": {
+    "titleNew": "Record {name}",
+    "titleEdit": "{name} {number}",
+    "date": "Date",
+    "currency": "Currency",
+    "rate": "Exchange rate",
+    "baseValue": "Value in {currency}",
+    "notes": "Notes",
+    "lines": "Lines",
+    "addLine": "Add line",
+    "line": {
+      "description": "Description",
+      "tariff": "Tariff code",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "value": "Value"
+    },
+    "sections": {
+      "identity": "Declaration",
+      "values": "Values",
+      "pack": "Required by {country}",
+      "notes": "Notes"
+    },
+    "draftHint": "Save without a number and date to keep it as a draft; it is filed once both are known.",
+    "lockedHint": "Cleared: the number and date can't change. Record an amendment instead.",
+    "prefill": "Filled from the commercial invoice",
+    "issues": "{count, plural, one {# field needs} other {# fields need}} attention",
+    "warnings": "{count, plural, one {# thing} other {# things}} to check against the filed copy",
+    "save": "Save declaration",
+    "saveDraft": "Save as draft"
+  },
+  "events": {
+    "title": "Record what customs did",
+    "kind": "Event",
+    "date": "Date",
+    "ref": "Reference",
+    "note": "Note",
+    "save": "Record event",
+    "none": "Nothing to record until the declaration is filed."
+  },
+  "cancel": {
+    "title": "Cancel this declaration?",
+    "body": "Only before clearance. The shipment's customs step goes back to waiting.",
+    "reason": "Reason",
+    "confirm": "Cancel declaration"
+  },
+  "guards": {
+    "declaration_cancelled": "This declaration is cancelled and can't be changed.",
+    "declaration_cleared": "This declaration is cleared: its number and date can't change.",
+    "declaration_not_filed": "Record the number and date before its events.",
+    "already_cleared": "Clearance is already recorded.",
+    "not_cleared": "Record the clearance before the exit.",
+    "already_exited": "The exit is already recorded.",
+    "event_kind_unknown": "That isn't an event of this declaration.",
+    "event_ref_required": "Give the {label}.",
+    "event_before_declaration": "The event can't be dated before the declaration.",
+    "event_before_clearance": "The goods can't exit before customs cleared them.",
+    "event_in_future": "The event can't be dated in the future.",
+    "shipment_closed": "This shipment is closed; its customs records can't change."
+  },
+  "job": {
+    "title": "Customs broker",
+    "broker": "Customs broker",
+    "brokerRef": "Broker's job reference",
+    "documentsSent": "Documents sent",
+    "sendDocument": "Add document sent",
+    "sentOn": "Sent on",
+    "via": "Via",
+    "charges": "Charges",
+    "addCharge": "Add charge",
+    "charge": {
+      "description": "Description",
+      "amount": "Amount",
+      "tax": "Tax",
+      "invoice": "Invoice"
+    },
+    "totals": "Total charges",
+    "notes": "Notes",
+    "save": "Save broker job",
+    "empty": "No broker job yet. Choose the customs broker and record the documents you sent them.",
+    "declarations": "Declarations on this shipment",
+    "stage": {
+      "no_job": "No broker job yet",
+      "no_broker": "Choose the customs broker",
+      "documents_pending": "Send the documents to the broker",
+      "awaiting_checklist": "Waiting for the broker's checklist",
+      "checklist_review": "Checklist to review",
+      "checklist_returned": "Checklist returned with corrections",
+      "approved": "Checklist approved; waiting for filing",
+      "filed": "Filed; waiting for clearance",
+      "cleared": "Cleared"
+    },
+    "chargeIssues": {
+      "required": "Required",
+      "not_a_number": "Enter a number",
+      "negative": "Can't be negative"
+    }
+  },
+  "via": {
+    "email": "Email",
+    "courier": "Courier",
+    "hand": "By hand",
+    "portal": "Portal",
+    "other": "Other"
+  },
+  "checklist": {
+    "title": "Review the broker's checklist",
+    "version": "Version {n}",
+    "upload": "Upload checklist",
+    "fromDocument": "Use a document we hold",
+    "compare": "Compared with the invoice",
+    "expected": "Our data",
+    "found": "Checklist",
+    "match": "Matches",
+    "mismatch": "Differs",
+    "approve": "Approve checklist",
+    "return": "Return with {count, plural, one {# correction} other {# corrections}}",
+    "note": "Note to the broker",
+    "status": {
+      "pending": "To review",
+      "approved": "Approved",
+      "returned": "Returned",
+      "superseded": "Superseded"
+    },
+    "notLatest": "A newer version exists; review that one.",
+    "aiCompare": "Compared by AI"
+  },
+  "errors": {
+    "declaration_invalid": "Some fields need attention.",
+    "declaration_number_taken": "A declaration with this number and date is already recorded.",
+    "declaration_type_unknown": "This country doesn't use that declaration type.",
+    "declaration_direction": "This declaration type isn't used for this shipment's direction.",
+    "broker_role": "That party isn't marked as a customs broker; add the role to it first.",
+    "checklist_duplicate": "This file is already a checklist version.",
+    "checklist_source": "Upload a file or choose a document, not both."
+  }
+}

@@ -1,1 +1,367 @@
-{}
+{
+  "register": {
+    "title": "Letters of credit",
+    "noun": "{count, plural, one {# letter of credit} other {# letters of credit}}",
+    "new": "Add letter of credit",
+    "empty": {
+      "title": "No letters of credit yet",
+      "body": "Paste a buyer's MT700 to read its terms, scrutinise every clause and track drawings against the balance."
+    },
+    "filters": {
+      "active": "Active",
+      "expiring": "Expiring soon",
+      "under_review": "Under review",
+      "ended": "Ended",
+      "all": "All"
+    },
+    "columns": {
+      "number": "LC number",
+      "applicant": "Applicant",
+      "issuingBank": "Issuing bank",
+      "amount": "Amount",
+      "utilised": "Utilised",
+      "balance": "Balance",
+      "latestShipment": "Latest shipment",
+      "expiry": "Expiry",
+      "status": "Status"
+    },
+    "attention": {
+      "expiring": "Expires soon",
+      "shipment_date_passed": "Latest shipment date has passed",
+      "parse_warnings": "Some MT700 fields need checking"
+    },
+    "total": "Totals by currency"
+  },
+  "status": {
+    "draft_received": "Draft received",
+    "received": "Received",
+    "under_review": "Under review",
+    "amendment_requested": "Amendment requested",
+    "accepted": "Accepted",
+    "utilized": "Utilised",
+    "expired": "Expired",
+    "closed": "Closed",
+    "cancelled": "Cancelled"
+  },
+  "countdown": {
+    "latest_shipment": "Latest shipment",
+    "presentation": "Present documents by",
+    "expiry": "Expiry",
+    "days": "{days, plural, =0 {today} one {in # day} other {in # days}}",
+    "missed": "{days, plural, one {# day ago} other {# days ago}}"
+  },
+  "create": {
+    "title": "New letter of credit",
+    "paste": "Paste MT700",
+    "pasteHint": "Paste the SWIFT text as the bank sent it; we read the terms and split the documents and conditions.",
+    "manual": "Enter by hand",
+    "preview": "Read from the MT700",
+    "unreadable": "We couldn't read this MT700: {reason}",
+    "riskyFound": "{count, plural, one {# clause is} other {# clauses are}} controlled by the buyer",
+    "link": "Link to an order or shipment",
+    "save": "Add letter of credit"
+  },
+  "tabs": {
+    "terms": "Terms",
+    "documents": "Required documents",
+    "scrutiny": "Scrutiny",
+    "amendments": "Amendments",
+    "utilisation": "Utilisation",
+    "presentations": "Presentations"
+  },
+  "terms": {
+    "groups": {
+      "parties": "Parties",
+      "amount": "Amount and tolerance",
+      "dates": "Dates",
+      "shipment": "Shipment",
+      "goods": "Goods",
+      "documents": "Documents required",
+      "conditions": "Additional conditions",
+      "charges": "Charges and instructions"
+    },
+    "staleWarning": "Changing documents or conditions re-reads the clauses; decisions on changed clauses need a fresh look.",
+    "issues": {
+      "required": "Required",
+      "lc_dates": "Can't be after the expiry date",
+      "not_a_number": "Enter an amount",
+      "tolerance_range": "Between 0 and 99",
+      "presentation_range": "Between 1 and 999 days"
+    }
+  },
+  "documents": {
+    "originals": "{n, plural, one {# original} other {# originals}}",
+    "copies": "{n, plural, one {# copy} other {# copies}}",
+    "fullSet": "Full set",
+    "issuer": "Issued by {issuer}",
+    "conditions": "Conditions that apply",
+    "softClause": "Controlled by the buyer",
+    "pushToChecklist": "Add to shipment checklists"
+  },
+  "scrutiny": {
+    "progress": "{done} of {total} clauses decided",
+    "decision": {
+      "ok": "OK",
+      "amend": "Ask to amend",
+      "accept_risk": "Accept the risk"
+    },
+    "proposed": "Wording to ask for",
+    "comment": "Why",
+    "stale": "The clause changed since this decision",
+    "flags": {
+      "soft_clause": "Controlled by the buyer (a soft clause): consider an amendment",
+      "presentation_period_short": "Presentation period shorter than 21 days",
+      "presentation_window_short": "Less time between latest shipment and expiry than the presentation period",
+      "expiry_passed": "The expiry date has passed",
+      "latest_shipment_passed": "The latest shipment date has passed",
+      "transhipment_prohibited": "Transhipment not allowed: check the routing with the carrier"
+    },
+    "issues": {
+      "clause_unknown": "This clause isn't on the LC.",
+      "clause_twice": "Each clause can be decided once.",
+      "amend_needs_wording": "Say what the clause should say, or why.",
+      "risk_needs_comment": "Say why the risk is acceptable."
+    },
+    "save": "Save decisions",
+    "requestAmendment": "Ask the buyer to amend {count, plural, one {# clause} other {# clauses}}",
+    "aiSuggested": "Suggested by AI"
+  },
+  "amendments": {
+    "title": "Amendments",
+    "record": "Record amendment",
+    "pasteMt707": "Paste the MT707",
+    "number": "Amendment {n}",
+    "changes": "Changes",
+    "from": "From",
+    "to": "To",
+    "unsupported": "Apply these by hand: {tags}",
+    "accept": "Accept amendment",
+    "reject": "Reject amendment",
+    "note": "Note",
+    "status": {
+      "pending": "Waiting for decision",
+      "accepted": "Accepted",
+      "rejected": "Rejected"
+    },
+    "empty": "No amendments recorded."
+  },
+  "links": {
+    "title": "Linked orders and shipments",
+    "add": "Link order or shipment",
+    "remove": "Unlink",
+    "salesOrder": "Sales order",
+    "shipment": "Shipment",
+    "inUse": "A bill under this LC covers that shipment; cancel or refuse it first."
+  },
+  "utilisation": {
+    "maximum": "Maximum with tolerance",
+    "minimumFull": "Least full drawing",
+    "drawn": "Drawn",
+    "settled": "Settled",
+    "balance": "Balance",
+    "utilised": "{pct}% utilised",
+    "drawings": "Drawings"
+  },
+  "transitions": {
+    "to": {
+      "received": "Mark received",
+      "under_review": "Start review",
+      "amendment_requested": "Mark amendment requested",
+      "accepted": "Accept the LC",
+      "utilized": "Mark utilised",
+      "expired": "Mark expired",
+      "closed": "Close",
+      "cancelled": "Cancel LC"
+    },
+    "reason": "Reason",
+    "refusals": {
+      "illegal_transition": "This LC can't make that move now.",
+      "reason_required": "Give a reason to cancel the LC.",
+      "has_drawings": "Bills are drawn under this LC; cancel or refuse them first.",
+      "open_drawings": "Bills under this LC are still with the bank; settle or refuse them first.",
+      "not_expired": "This LC hasn't reached its expiry date yet."
+    }
+  },
+  "presentation": {
+    "title": "Check before presenting",
+    "clean": "No discrepancies found in dates, amount or documents.",
+    "issues": {
+      "lc_closed": "The LC has ended.",
+      "lc_currency": "Bills under this LC are drawn in {currency}.",
+      "lc_amount_exceeded": "Only {available} {currency} is left to draw.",
+      "below_minimum_full_drawing": "Less than the least full drawing ({minimum} {currency}); partial shipments aren't allowed.",
+      "late_shipment": "Shipped after the latest shipment date ({latest}).",
+      "presented_after_expiry": "Presented after expiry ({expiry}).",
+      "late_presentation": "Presented later than {days} days after shipment ({deadline}).",
+      "document_missing": "Missing: {document_type_code} (46A item {position}).",
+      "originals_short": "{document_type_code}: {given} of {required} originals.",
+      "soft_clause_open": "{count, plural, one {# buyer-controlled clause} other {# buyer-controlled clauses}} still open.",
+      "scrutiny_incomplete": "{count, plural, one {# clause} other {# clauses}} not reviewed yet."
+    }
+  },
+  "bank": {
+    "register": {
+      "title": "Bank submissions",
+      "noun": "{count, plural, one {# bill} other {# bills}}",
+      "new": "New bank submission",
+      "empty": {
+        "title": "No bills with banks yet",
+        "body": "Record each set of documents you lodge with a bank, under an LC or for collection, and follow it to payment."
+      },
+      "buckets": {
+        "draft": "Drafts",
+        "with_bank": "With the bank",
+        "accepted": "Accepted",
+        "overdue": "Overdue",
+        "settled": "Settled",
+        "closed": "Refused or cancelled"
+      },
+      "columns": {
+        "ref": "Reference",
+        "route": "Route",
+        "bank": "Bank",
+        "drawee": "Drawee",
+        "lc": "LC",
+        "shipments": "Shipments",
+        "amount": "Amount",
+        "submitted": "Submitted",
+        "bankRef": "Bank reference",
+        "maturity": "Maturity",
+        "status": "Status"
+      },
+      "outstanding": "Outstanding",
+      "overdueTotal": "Overdue"
+    },
+    "route": {
+      "lc": "Under LC",
+      "dp": "D/P",
+      "da": "D/A",
+      "direct": "Direct to buyer"
+    },
+    "routeLong": {
+      "lc": "Under a letter of credit",
+      "dp": "Documents against payment",
+      "da": "Documents against acceptance",
+      "direct": "Direct to the buyer"
+    },
+    "status": {
+      "draft": "Draft",
+      "submitted": "Submitted to bank",
+      "forwarded": "Forwarded by bank",
+      "accepted": "Accepted",
+      "settled": "Settled",
+      "refused": "Refused",
+      "cancelled": "Cancelled"
+    },
+    "moves": {
+      "submitted": "Lodge with the bank",
+      "forwarded": "Mark forwarded",
+      "accepted": "Record acceptance",
+      "settled": "Record payment",
+      "refused": "Mark refused",
+      "cancelled": "Cancel bill",
+      "date": "Date",
+      "reference": "Bank's reference",
+      "amount": "Amount received",
+      "reason": "Reason"
+    },
+    "acceptance": {
+      "title": "Acceptance and maturity",
+      "date": "Accepted on",
+      "maturity": "Matures on",
+      "ref": "Acceptance reference",
+      "suggested": "From the tenor: {tenor}"
+    },
+    "discrepancy": {
+      "title": "Bank discrepancy",
+      "add": "Record discrepancy",
+      "description": "What the bank found",
+      "document": "Document",
+      "fee": "Discrepancy fee",
+      "raisedOn": "Raised on",
+      "resolution": "Resolution",
+      "resolvedOn": "Resolved on",
+      "status": {
+        "open": "Open",
+        "waiver_sought": "Waiver sought",
+        "corrected": "Corrected",
+        "waived": "Waived",
+        "refused": "Refused"
+      },
+      "openCount": "{count, plural, one {# discrepancy open} other {# discrepancies open}}"
+    },
+    "create": {
+      "title": "New bank submission",
+      "lc": "Letter of credit",
+      "bank": "Our bank",
+      "account": "Credit to",
+      "drawee": "Drawee",
+      "counterpartyBank": "Collecting or issuing bank",
+      "shipments": "Shipments",
+      "documents": "Documents",
+      "amount": "Amount",
+      "tenor": "Tenor",
+      "tenorDays": "Days",
+      "coveringLetter": "Covering letter",
+      "save": "Save draft"
+    },
+    "issues": {
+      "lc_required": "Choose the letter of credit.",
+      "lc_not_for_route": "Only bills under an LC name one.",
+      "amount_positive": "Enter an amount above zero.",
+      "lc_amount_exceeded": "Only {available} is left on this LC.",
+      "lc_currency": "Bills under this LC are drawn in {currency}.",
+      "lc_closed": "This LC has ended.",
+      "shipments_required": "Choose at least one shipment.",
+      "document_twice": "Each document once.",
+      "tenor_range": "Between 0 and 720 days.",
+      "drawee_required": "Choose the drawee for a collection.",
+      "submission_locked": "This bill is with the bank: only its reference, the counterparty bank, notes and documents can change.",
+      "open_discrepancies": "Resolve the open discrepancies first."
+    },
+    "instructions": {
+      "negotiate_under_lc": "Negotiate the documents under the letter of credit and credit the proceeds to us.",
+      "send_by_courier": "Send the documents to the issuing or collecting bank by courier.",
+      "deliver_against_payment": "Deliver the documents against payment only.",
+      "deliver_against_acceptance": "Deliver the documents against acceptance of the draft.",
+      "advise_acceptance_and_maturity": "Advise us of the acceptance and the maturity date.",
+      "charges_for_drawee": "Your charges are for the drawee's account.",
+      "protest_waived": "Do not protest in case of non-payment or non-acceptance.",
+      "credit_account": "Credit the proceeds to our account with you."
+    },
+    "warnings": {
+      "presented_after_expiry": "Presented after the LC expired.",
+      "late_presentation": "Presented later than the presentation period."
+    }
+  },
+  "facilities": {
+    "title": "Bank facilities",
+    "new": "Add facility",
+    "kind": {
+      "packing_credit": "Packing credit",
+      "pcfc": "Packing credit in foreign currency (PCFC)",
+      "bill_discounting": "Bill discounting",
+      "bill_negotiation": "Bill negotiation",
+      "overdraft": "Overdraft"
+    },
+    "limit": "Limit",
+    "drawn": "Drawn",
+    "available": "Available",
+    "utilised": "{pct}% used",
+    "review": "Review due {date}",
+    "drawdowns": "Drawdowns",
+    "draw": "Record drawdown",
+    "repay": "Mark repaid",
+    "drawdownStatus": {
+      "outstanding": "Outstanding",
+      "repaid": "Repaid",
+      "overdue": "Overdue"
+    },
+    "issues": {
+      "limit_exceeded": "More than what's available on this facility.",
+      "amount_positive": "Enter an amount above zero.",
+      "due_before_drawn": "The due date can't be before the drawdown.",
+      "facility_archived": "This facility is archived."
+    }
+  }
+}
