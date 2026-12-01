@@ -26,7 +26,7 @@ export interface SiSources {
   containers: readonly Container[];
 }
 
-export type SiPrefill = Omit<ShippingInstructions, "version" | "status" | "edited_fields" | "document_id" | "generated_document_id" | "doc_number" | "sent_message_id" | "sent_at" | "updated_at">;
+export type SiPrefill = Omit<ShippingInstructions, "version" | "status" | "edited_fields" | "document_id" | "drafted_version" | "generated_document_id" | "doc_number" | "sent_message_id" | "sent_at" | "updated_at">;
 
 /** The SI as master data fills it in. Under an LC the consignee, notify and BL wording follow the credit. */
 export function buildSiPrefill({ shipment: s, booking, containers }: SiSources): SiPrefill {
@@ -158,7 +158,7 @@ export function siIssues(si: ShippingInstructions, s: Pick<OpsShipment, "forward
   if (!si.consignee.trim()) out.push({ code: "consignee_required", blocking: true });
   if (/to (the )?order/i.test(si.consignee) && !si.notify?.trim()) out.push({ code: "notify_required", blocking: true });
   if (!s.forwarder) out.push({ code: "no_forwarder", blocking: true });
-  if (!si.document_id) out.push({ code: "not_drafted", blocking: true });
+  if (!si.document_id || siDocumentStale(si)) out.push({ code: "not_drafted", blocking: true });
   if (si.transport_document_type === "BL" && !si.bl_form) out.push({ code: "bl_form_required", blocking: true });
   if (!si.booking_number) out.push({ code: "booking_missing", blocking: false });
   if (s.mode === "sea" && s.is_fcl) {
@@ -186,4 +186,9 @@ export function canSendSi(issues: readonly SiIssue[]): boolean {
 /** The default email subject the backend writes when no template is chosen. */
 export function defaultSubject(ref: string, bookingNumber: string | null): string {
   return `Shipping instructions: ${ref}${bookingNumber ? ` / booking ${bookingNumber}` : ""}`;
+}
+
+/** The drafted document predates the latest edits (draft it again before sending). */
+export function siDocumentStale(si: Pick<ShippingInstructions, "document_id" | "drafted_version" | "version">): boolean {
+  return !!si.document_id && si.drafted_version !== si.version;
 }

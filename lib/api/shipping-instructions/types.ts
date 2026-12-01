@@ -41,6 +41,7 @@ export interface SiContainerRow {
   weight_unit: string | null;
 }
 
+/** draft: edited since the last document; drafted: the document matches; sent: sent to the forwarder. */
 export type SiStatus = "draft" | "drafted" | "sent";
 
 export interface ShippingInstructions {
@@ -74,6 +75,8 @@ export interface ShippingInstructions {
   edited_fields: string[];
   /** The current SI document (compose) and its generated version, once drafted. */
   document_id: string | null;
+  /** The SI `version` the document was drafted from: older than `version` means edits since — draft again. */
+  drafted_version: number | null;
   generated_document_id: string | null;
   doc_number: string | null;
   sent_message_id: string | null;

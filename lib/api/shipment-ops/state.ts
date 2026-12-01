@@ -204,3 +204,40 @@ export function draftDocument(shipmentId: string, type: DocType, containerId: st
 export function currentDocument(d: OpsData, type: DocType, containerId: string | null = null): DocRecord | null {
   return [...d.documents].reverse().find((x) => x.type === type && x.container_id === containerId) ?? null;
 }
+
+const DOC_NAMES: Record<DocType, string> = { SI: "Shipping instructions", PL: "Packing list", VGM: "VGM declaration", DGD: "Dangerous goods declaration" };
+
+/** The `GeneratedDocumentRead` compose answers for a drafted document (status proposed, its approval pending). */
+export function generatedDocumentRead(shipmentId: string, rec: DocRecord): import("@/lib/api/core/typed").Schema<"GeneratedDocumentRead"> {
+  return {
+    id: rec.generated_document_id,
+    document_id: rec.document_id,
+    lineage_id: rec.document_id,
+    document_type_code: rec.type,
+    document_type_name: DOC_NAMES[rec.type],
+    document_version: rec.version,
+    doc_number: rec.doc_number,
+    doc_date: rec.created_at.slice(0, 10),
+    filename: `${rec.doc_number.replace(/\//g, "-")}.pdf`,
+    mime_type: "application/pdf",
+    locale: "en",
+    status: "proposed",
+    approval_id: rec.approval_id,
+    approval_status: rec.approval_id ? "pending" : null,
+    blocking_count: 0,
+    findings: [],
+    check_run_id: null,
+    ai_explanation: null,
+    ai_run_id: null,
+    context_sha256: rec.generated_document_id.replace(/-/g, "").padEnd(64, "0").slice(0, 64),
+    template_id: null,
+    template_ref: `builtin:${rec.type.toLowerCase()}`,
+    variant: "default",
+    shipment_id: shipmentId,
+    sales_order_id: null,
+    purchase_order_id: null,
+    quotation_id: null,
+    issued_at: null,
+    created_at: rec.created_at,
+  };
+}

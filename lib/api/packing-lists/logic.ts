@@ -5,7 +5,7 @@
  * null where a row lacks the value) and the checks that keep it consistent with the cargo lines and the
  * container contents. Blocking checks stop finalize. Exact decimals; pure, no I/O.
  */
-import { abs, add, cmp, dec, decOrNull, fixed, gte, isDecimalString, lt, lte, mul, plain, quantize, sumOrNull, type Dec } from "@/lib/api/shipment-ops/decimal";
+import { abs, add, cmp, dec, sub, decOrNull, fixed, gte, isDecimalString, lt, mul, plain, quantize, sumOrNull, type Dec } from "@/lib/api/shipment-ops/decimal";
 import { convert, IncompatibleUnitsError, isLengthUnit, isMassUnit, normalizeUnit, unitInfo } from "@/lib/api/shipment-ops/units";
 import type { ShipmentLine } from "@/lib/api/containers/types";
 import type { PackageRow, PackageRowWrite, PackingCheck, PackingCheckCode, PackingList, PackingListWrite, PackingSuggestion, PackingTotals } from "./types";
@@ -105,7 +105,7 @@ export interface Assessment {
 }
 
 function differs(a: Dec, b: Dec): boolean {
-  return gte(abs(add(a, { u: -b.u, s: b.s })), WEIGHT_TOLERANCE);
+  return gte(abs(sub(a, b)), WEIGHT_TOLERANCE);
 }
 
 function check(code: PackingCheckCode, message: string, data: Record<string, unknown> = {}): PackingCheck {
@@ -191,9 +191,9 @@ function lineQuantity(line: ShipmentLine, rows: readonly PackageRowWrite[]): Dec
     if (!qpp || !r.quantity_unit) return null;
     let each: Dec;
     try {
-      each = r.quantity_unit === line.quantity_unit ? qpp : unitInfo(r.quantity_unit) && unitInfo(line.quantity_unit) ? convert(qpp, r.quantity_unit, line.quantity_unit) : (() => {
-        throw new IncompatibleUnitsError(r.quantity_unit!, line.quantity_unit);
-      })();
+      if (r.quantity_unit === line.quantity_unit) each = qpp;
+      else if (unitInfo(r.quantity_unit) && unitInfo(line.quantity_unit)) each = convert(qpp, r.quantity_unit, line.quantity_unit);
+      else throw new IncompatibleUnitsError(r.quantity_unit, line.quantity_unit);
     } catch {
       return null;
     }
@@ -369,7 +369,7 @@ export function nextPackageNumber(rows: readonly Pick<PackageRowWrite, "package_
  * package holds less, a second range of one. Numbers continue after `start - 1`.
  */
 export function rowsFromSuggestion(s: PackingSuggestion, start: number, containerId: string | null = null): PackageRowWrite[] {
-  const perPackage = s.full_packages > 0 ? plain(quantize(dec(s.quantity).u === BigInt(0) ? dec(0) : divExact(s.quantity, s.packages, s.last_package_quantity), PLACES)) : null;
+  const perPackage = s.full_packages > 0 ? plain(quantize(divExact(s.quantity, s.packages, s.last_package_quantity), PLACES)) : null;
   const common = {
     shipment_line_id: s.shipment_line_id,
     product_packing_id: s.product_packing_id,
@@ -389,7 +389,7 @@ export function rowsFromSuggestion(s: PackingSuggestion, start: number, containe
 /** Quantity per full package: (total − last) ÷ full packages, or total ÷ packages when they're all full. */
 function divExact(quantity: string, packages: number, last: string | null): Dec {
   const full = last ? packages - 1 : packages;
-  const rest = last ? add(quantity, { u: -dec(last).u, s: dec(last).s }) : dec(quantity);
+  const rest = last ? sub(quantity, last) : dec(quantity);
   // exact to 8 places is plenty for per-package quantities
   const scaled = (rest.u * BigInt(10 ** 8)) / BigInt(full);
   return { u: scaled, s: rest.s + 8 };
@@ -519,4 +519,3 @@ export function hasOverride(w: Pick<PackingListWrite, "total_net_weight_kg" | "t
   return [w.total_net_weight_kg, w.total_gross_weight_kg, w.total_volume_m3].some((v) => !blank(v));
 }
 
-export { lte as _lte };

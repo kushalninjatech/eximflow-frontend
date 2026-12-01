@@ -75,9 +75,8 @@ export type DgDeclarationWrite = Partial<
   revision_reason?: string | null;
 };
 
+/** Finalizing drafts the DGD document through compose; its approval sends it on. */
 export interface DgDeclarationFinalized {
   declaration: DgDeclaration;
-  document_id: string;
-  generated_document_id: string;
-  approval_id: string | null;
+  generated: GeneratedDocument;
 }

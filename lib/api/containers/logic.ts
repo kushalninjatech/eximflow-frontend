@@ -3,7 +3,7 @@
  * cargo line has left to allocate, the backend's over-allocation rule, per-container load against typical
  * capacity, an allocation planner, and the archive pre-check. Exact decimals throughout. Pure, no I/O.
  */
-import { add, cmp, dec, decOrNull, fixed, gt, isDecimalString, lt, ratio, sub, sum, ZERO, type Dec } from "@/lib/api/shipment-ops/decimal";
+import { add, cmp, dec, decOrNull, div, fixed, gt, isDecimalString, lt, mul, ratio, sub, sum, ZERO, type Dec } from "@/lib/api/shipment-ops/decimal";
 import { convert, isMassUnit, isVolumeUnit, normalizeUnit, toKg } from "@/lib/api/shipment-ops/units";
 import { describeContainerType, formatContainerNumber, typicalSpecs, validateContainerNumber, validateContainerType } from "./iso6346";
 import type { Container, ContainerContent, ContainerContentCreate, ContainerContentUpdate, ContainerCreate, ShipmentLine } from "./types";
@@ -323,7 +323,7 @@ export function validateContent(v: Partial<ContainerContentCreate & ContainerCon
 /** Weights for `packages` of a line, pro rata to its packages (exact, 4 places). */
 export function proRata(line: ShipmentLine, packages: number): Pick<ContainerContentCreate, "gross_weight" | "net_weight" | "weight_unit" | "volume" | "volume_unit"> {
   const count = line.packages_count;
-  const share = (v: string | null) => (v && count ? fixed(dec(v).u === BigInt(0) ? "0" : mulDiv(v, packages, count), 4) : null);
+  const share = (v: string | null) => (v && count ? mulDiv(v, packages, count) : null);
   return {
     gross_weight: share(line.gross_weight),
     net_weight: share(line.net_weight),
@@ -333,13 +333,9 @@ export function proRata(line: ShipmentLine, packages: number): Pick<ContainerCon
   };
 }
 
+/** v × n ÷ d, rounded half-up to 4 places. */
 function mulDiv(v: string, n: number, d: number): string {
-  // v × n ÷ d exactly enough for 4 places.
-  const x = dec(v);
-  const num = x.u * BigInt(n) * BigInt(100_000);
-  const q = num / BigInt(d);
-  const scaled = { u: q, s: x.s + 5 };
-  return fixed(scaled, 4);
+  return fixed(div(mul(v, n), d, 8), 4);
 }
 
 export interface PlanInput {
