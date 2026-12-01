@@ -349,12 +349,33 @@ of the component; responsive matrix (phone cards / sheets full screen / sticky b
 - Phones in E.164; names, cities in any script (Vietnamese, Japanese fixtures).
 - RTL: Arabic contacts render with `dir="auto"` on names; numbers and references stay LTR.
 
-## 3. Stage-2 checklist
+## 3. Stage-2 checklist (done)
 
-- [ ] Replace `components/parties/*` and `app/(app)/parties/page.tsx` with screens on the new hooks; delete
-      `lib/api/parties/legacy` and its tests.
-- [ ] Routes: `/parties`, `/parties/[id]` + tab segments (contacts, addresses, bank, terms, documents, activity,
-      money, files, messages, history).
-- [ ] Playwright `tests/e2e/parties.spec.ts`: list search/filter/board, create with duplicate warning, record tabs,
-      contact primary, bank edit → unverified → verify as finance (role switch), document rule 409, confirm fact →
-      rule; desktop + phone; keyboard path for Add party; axe.
+- [x] `components/parties/*` and `app/(app)/parties/**` rebuilt on the new hooks; `lib/api/parties/legacy` deleted.
+- [x] Routes: `/parties` (`?new=1` opens PTY-02), `/parties/[id]` (tabs in `?tab=`), `/parties/[id]/[tab]` redirects to
+      the tab (contacts, addresses, bank, terms, documents, activity, money, files, messages, history).
+- [x] Playwright `tests/e2e/parties.spec.ts` (desktop + phone, keyboard, axe); samples in `tests/e2e/samples/parties.json`.
+
+## 4. Where each screen lives
+
+| Id | Screen | File |
+|---|---|---|
+| PTY-01 | Parties list + board | `components/parties/parties-screen.tsx` |
+| PTY-02 | New party | `components/parties/new-party-drawer.tsx` (registrations: `registrations.tsx`) |
+| PTY-03 | Party record (+ Edit details) | `components/parties/party-record.tsx`, `edit-party-drawer.tsx`, `use-party-write.tsx` |
+| PTY-03a | Overview | `party-overview.tsx` |
+| PTY-03b / PTY-04 | Contacts / Contact | `party-contacts.tsx` |
+| PTY-03c / PTY-05 | Addresses / Address | `party-addresses.tsx` |
+| PTY-03d / PTY-06 / PTY-07 | Bank / Bank account / Verify | `party-bank.tsx` |
+| PTY-03e / PTY-11 | Terms and credit / Credit limit | `party-terms.tsx` |
+| PTY-03f / PTY-08 | Document rules / Rule | `party-documents.tsx` |
+| PTY-03g | Orders and shipments | `party-activity.tsx` (+ `linked-records.tsx`) |
+| PTY-03h | Money | `party-money.tsx` |
+| PTY-03i | Files and KYC | `party-files.tsx` |
+| PTY-03j | Messages | `party-messages.tsx` (mock stand-in for `list_communication_log`: `lib/api/parties/mock/communication.ts`) |
+| PTY-03k | History | `party-history.tsx` (mock party updates write to the audit mock) |
+| PTY-09 | Merge duplicates | `merge-dialog.tsx` |
+| PTY-10 | Screening | `screening.tsx` |
+| PTY-12 | Learned facts | `learned-facts.tsx` |
+
+Shared: `shared.tsx` (labels, `Section`, `FormDrawer` used by every PTY dialog), `tabs.ts` (server-safe tab list).

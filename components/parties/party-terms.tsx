@@ -8,7 +8,7 @@ import { IconPlus } from "@/components/ui/icons";
 import { DateText, ErrorPanel, FieldList, HiddenForRole, InlineField, MoneyText, NotStated, StatusText, type FieldSpec, type FormValues } from "@/components/patterns";
 import { usePermission } from "@/lib/permissions";
 import { useCurrencies, useIncoterms } from "@/lib/api/reference";
-import { useCreateCreditLimit, useCreditLimits, usePartyExposure, type Channel, type CreditLimitSource, type Incoterm, type PartyCreditLimit, type PartyDetail } from "@/lib/api/parties";
+import { useCreateCreditLimit, useCreditLimits, useUpdateCreditLimit, usePartyExposure, type Channel, type CreditLimitSource, type Incoterm, type PartyCreditLimit, type PartyDetail } from "@/lib/api/parties";
 import { compareDecimal, isPositive, today, validateCreditLimit } from "@/lib/api/parties/logic";
 import { usePartyWrite } from "./use-party-write";
 import { FormDrawer, Section, issuesToErrors, languageName, languageOptions, orNull, usePartiesT } from "./shared";
@@ -113,6 +113,7 @@ function CreditSection({ party: p, readOnly }: { party: PartyDetail; readOnly: b
   const limits = useCreditLimits(canSee ? p.id : null);
   const exposure = usePartyExposure(canSee ? p.id : null);
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<PartyCreditLimit | null>(null);
   const e = exposure.data;
   const pct = e?.utilisation_pct ? Math.min(100, Number(e.utilisation_pct)) : 0;
   const tone = e?.status === "over" ? "block" : e?.status === "near" ? "warn" : "ok";
@@ -191,7 +192,7 @@ function CreditSection({ party: p, readOnly }: { party: PartyDetail; readOnly: b
             ) : (
               <ul className="m-0 flex list-none flex-col divide-y divide-line-soft rounded-card border border-hairline p-0">
                 {limits.data.map((l) => (
-                  <LimitRow key={l.id} limit={l} />
+                  <LimitRow key={l.id} limit={l} onEdit={canSet && !readOnly && (l.status === "active" || l.status === "scheduled") ? () => setEditing(l) : undefined} />
                 ))}
               </ul>
             )}
@@ -199,11 +200,12 @@ function CreditSection({ party: p, readOnly }: { party: PartyDetail; readOnly: b
         </div>
       )}
       {adding && <CreditLimitDrawer party={p} open onClose={() => setAdding(false)} />}
+      {editing && <CreditLimitDrawer party={p} limit={editing} open onClose={() => setEditing(null)} />}
     </Section>
   );
 }
 
-function LimitRow({ limit: l }: { limit: PartyCreditLimit }) {
+function LimitRow({ limit: l, onEdit }: { limit: PartyCreditLimit; onEdit?: () => void }) {
   const t = usePartiesT();
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3.5 py-2.5 text-[13px]">
@@ -217,15 +219,21 @@ function LimitRow({ limit: l }: { limit: PartyCreditLimit }) {
         <DateText value={l.valid_from} /> – {l.valid_to ? <DateText value={l.valid_to} /> : t("credit.openEnded")}
       </span>
       <StatusText tone={STATUS_TONE[l.status]}>{t(`credit.statuses.${l.status}`)}</StatusText>
+      {onEdit && (
+        <Button size="sm" variant="ghost" onClick={onEdit} aria-label={t("credit.editLabel", { amount: `${l.amount} ${l.currency}` })}>
+          {t("actions.edit")}
+        </Button>
+      )}
     </li>
   );
 }
 
 /** PTY-11 Credit limit — amount and currency, who set it (you, an insurer, an export credit agency, a bank). */
-export function CreditLimitDrawer({ party, open, onClose }: { party: PartyDetail; open: boolean; onClose: () => void }) {
+export function CreditLimitDrawer({ party, limit, open, onClose }: { party: PartyDetail; limit?: PartyCreditLimit; open: boolean; onClose: () => void }) {
   const t = usePartiesT();
   const toast = useToast();
   const create = useCreateCreditLimit(party.id);
+  const update = useUpdateCreditLimit(party.id);
   const fields = useMemo<FieldSpec[]>(
     () => [
       { name: "amount", label: t("credit.fields.amount"), type: "money", required: true, currencyField: "currency", currencies: [...new Set([party.credit_limit_currency, party.default_currency, "USD", "EUR", "GBP", "AED", "INR", "JPY", "CNY", "BRL"].filter((x): x is string => !!x))] },
@@ -238,7 +246,13 @@ export function CreditLimitDrawer({ party, open, onClose }: { party: PartyDetail
     ],
     [t, party.credit_limit_currency, party.default_currency],
   );
-  const initial = useMemo<FormValues>(() => ({ currency: party.credit_limit_currency ?? party.default_currency ?? "USD", source: "internal", valid_from: today() }), [party]);
+  const initial = useMemo<FormValues>(
+    () =>
+      limit
+        ? { amount: limit.amount, currency: limit.currency, source: limit.source, provider: limit.provider ?? "", policy_ref: limit.policy_ref ?? "", valid_from: limit.valid_from, valid_to: limit.valid_to ?? "", conditions: limit.conditions ?? "" }
+        : { currency: party.credit_limit_currency ?? party.default_currency ?? "USD", source: "internal", valid_from: today() },
+    [party, limit],
+  );
   const body = (v: FormValues) => ({
     amount: String(v.amount ?? ""),
     currency: String(v.currency ?? ""),
@@ -254,15 +268,16 @@ export function CreditLimitDrawer({ party, open, onClose }: { party: PartyDetail
       open={open}
       onClose={onClose}
       screen="PTY-11"
-      title={t("credit.setTitle")}
-      description={t("credit.setDescription")}
+      title={limit ? t("credit.editTitle") : t("credit.setTitle")}
+      description={limit ? t("credit.editDescription") : t("credit.setDescription")}
       fields={fields}
       initial={initial}
-      submitLabel={t("credit.set")}
+      submitLabel={limit ? t("form.saveChanges") : t("credit.set")}
       check={(v) => issuesToErrors(validateCreditLimit(body(v)), (i) => t(`credit.issues.${i.code}`))}
       onSubmit={async (v) => {
         const b = body(v);
-        await create.mutateAsync(b);
+        if (limit) await update.mutateAsync({ limit, patch: b });
+        else await create.mutateAsync(b);
         toast(t("credit.saved"), { tone: "ok" });
       }}
     />

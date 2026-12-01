@@ -5,7 +5,7 @@
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Flag, countryName, IconEdit, IconHistory, IconShield, IconSpark, useToast } from "@/components/ui";
-import { CommentsPanel, FilesPanel, HistoryDrawer, HistoryList, MoneyText, NotStated, RecordPage, type RecordTab } from "@/components/patterns";
+import { CommentsPanel, HistoryDrawer, MoneyText, NotStated, RecordPage, type RecordTab } from "@/components/patterns";
 import { useBreadcrumb, useShell } from "@/components/shell/shell-context";
 import { useShortcut } from "@/components/shell/shortcuts";
 import { useAiFeature } from "@/lib/api/me";
@@ -31,6 +31,8 @@ import { PartyDocuments } from "./party-documents";
 import { PartyActivity } from "./party-activity";
 import { PartyMoney } from "./party-money";
 import { PartyMessages } from "./party-messages";
+import { PartyFiles } from "./party-files";
+import { PartyHistory } from "./party-history";
 import { LearnedFacts } from "./learned-facts";
 import { ScreeningCard, ScreeningDialog } from "./screening";
 import { EditPartyDrawer } from "./edit-party-drawer";
@@ -91,13 +93,11 @@ export function PartyRecordScreen({ id }: { id: string }) {
       { id: "documents", label: t("tabs.documents"), count: rules.data?.filter((r) => !r.archived_at).length || null, hidden: !canHaveDocumentRules(p), content: <PartyDocuments party={p} readOnly={readOnly} /> },
       { id: "activity", label: t("tabs.activity"), content: <PartyActivity party={p} /> },
       { id: "money", label: t("tabs.money"), content: <PartyMoney party={p} /> },
-      { id: "files", label: t("tabs.files"), content: <FilesPanel subject={subject} readOnly={readOnly} /> },
+      { id: "files", label: t("tabs.files"), content: <PartyFiles party={p} readOnly={readOnly} /> },
       { id: "messages", label: t("tabs.messages"), content: <PartyMessages party={p} /> },
-      { id: "history", label: t("tabs.history"), content: <HistoryList subject={subject} /> },
+      { id: "history", label: t("tabs.history"), content: <PartyHistory party={p} /> },
     ];
-    // subject is derived from id
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p, t, readOnly, unverified, bank.data, rules.data, id]);
+  }, [p, t, readOnly, unverified, bank.data, rules.data]);
 
   const primary = useMemo(() => {
     if (!p) return null;

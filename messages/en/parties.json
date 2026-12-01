@@ -525,7 +525,10 @@
       "validFrom": "Valid from",
       "validTo": "Valid until",
       "conditions": "Conditions"
-    }
+    },
+    "editTitle": "Change credit limit",
+    "editDescription": "Correct the limit's details, or end it with a date.",
+    "editLabel": "Change the {amount} limit"
   },
   "list": {
     "title": "Parties",
@@ -701,7 +704,7 @@
     "contacts": "Contacts",
     "addresses": "Addresses",
     "bank": "Bank",
-    "bankUnverified": "Bank · needs verifying",
+    "bankUnverified": "Bank · to verify",
     "terms": "Terms",
     "documents": "Documents",
     "activity": "Orders & shipments",
@@ -741,7 +744,7 @@
     "maskedNote": "Full numbers are hidden for your role; check them with someone who can see them.",
     "method": "How you checked",
     "note": "What you checked and with whom",
-    "notePlaceholder": "Called Jonas Albrecht on +49 40 3090 1122 (number from the 2024 contract); he confirmed the IBAN.",
+    "notePlaceholder": "Called their accounts team on the number in our 2024 contract; they confirmed the holder and account number.",
     "noteIssues": {
       "too_short": "Write at least 3 characters.",
       "too_long": "Keep it under 500 characters."
@@ -837,5 +840,11 @@
   },
   "palette": {
     "addKeywords": "new party customer supplier buyer forwarder broker"
+  },
+  "files": {
+    "description": "Registration certificates, licences and KYC documents for this party."
+  },
+  "history": {
+    "description": "Every change to the party, its contacts, addresses, bank accounts and document rules, and who made it."
   }
 }

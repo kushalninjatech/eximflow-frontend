@@ -3,7 +3,7 @@
 // PTY-03d Bank accounts — payee and refund accounts held safely: nothing is paid to details that changed without
 // a second person confirming them. PTY-06 Bank account (add/edit) and PTY-07 Verify bank change.
 import { useMemo, useState, type ReactNode } from "react";
-import { AiLabel, AiMark, Confidence } from "@/components/ai";
+import { AiLabel, Confidence } from "@/components/ai";
 import { Button, Callout, CountryPicker, CurrencyPicker, Dialog, DialogBody, DropdownMenu, EmptyState, IconButton, Skeleton, Tooltip, countryName, useToast } from "@/components/ui";
 import { IconCheckCircle, IconLock, IconMore, IconPlus, IconShield } from "@/components/ui/icons";
 import { DateText, ErrorPanel, RecordForm, StatusText, useForm, type FieldSpec, type FormValues } from "@/components/patterns";
@@ -266,7 +266,6 @@ function BankProposals({ partyId }: { partyId: string }) {
     <div className="flex flex-col gap-2">
       {bankFacts.map((f) => (
         <div key={f.id} role="note" className="flex items-start gap-3 rounded-card border border-warn-line bg-warn-tint px-3.5 py-3 text-[13px]">
-          <AiMark size={16} className="mt-0.5 shrink-0" />
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <AiLabel>{t("facts.suggested")}</AiLabel>
