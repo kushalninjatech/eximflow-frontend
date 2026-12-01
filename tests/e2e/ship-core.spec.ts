@@ -84,6 +84,7 @@ test.describe("SHP-01 Shipments list", () => {
 
 test.describe("SHP-03 Shipment file", () => {
   test("header shows the phase and four lanes; every tab deep-links", async ({ page }) => {
+    test.setTimeout(90_000); // twelve routes, each compiled on first visit in dev
     await openRecord(page, "EXP-0418");
     const lanes = page.getByRole("group", { name: "Status tracks" }).first();
     for (const track of isPhone(page) ? ["Ops", "Docs", "Money", "Reg."] : ["Operations", "Documents", "Money", "Regulatory"]) await expect(lanes.getByText(track, { exact: true })).toBeVisible();
