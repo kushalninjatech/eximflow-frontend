@@ -1,19 +1,19 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { DEFAULT_ACTOR, fixtureId, resetSetupMocks, setMockActor } from "@/lib/api/setup/mock-kit";
+import { DEFAULT_ACTOR, memberMembershipId, resetSetupMocks, setMockActor } from "@/lib/api/setup/mock-kit";
 import { fails } from "@/lib/api/setup/__tests__/helpers";
 import { countByRole, initials, matchesMember, membersMock as m, parseInviteList, shownInvitationStatus } from "@/lib/api/members";
 import { assignableRoles, roleChangeDiff } from "@/lib/api/roles";
 
 beforeEach(() => resetSetupMocks());
 
-const ARJUN = fixtureId(2, 3);
+const ARJUN = memberMembershipId(3);
 
 describe("members logic", () => {
   it("parses a pasted invite list", async () => {
     const members = await m.list();
     const invitations = (await m.invitations()).items;
-    const r = parseInviteList("New.Person@meridian.example, priya@meridian.example; chen.wei@meridian.example\nnot-an-email new.person@meridian.example", { members, invitations });
-    expect(r).toEqual({ valid: ["new.person@meridian.example"], invalid: ["not-an-email"], members: ["priya@meridian.example"], invited: ["chen.wei@meridian.example"] });
+    const r = parseInviteList("New.Person@meridian.example, asha@meridian-exports.example; chen.wei@meridian.example\nnot-an-email new.person@meridian.example", { members, invitations });
+    expect(r).toEqual({ valid: ["new.person@meridian.example"], invalid: ["not-an-email"], members: ["asha@meridian-exports.example"], invited: ["chen.wei@meridian.example"] });
   });
   it("shows lapsed invitations as expired, makes initials, searches", () => {
     expect(shownInvitationStatus({ status: "sent", expires_at: "2000-01-01T00:00:00Z" })).toBe("expired");
@@ -23,7 +23,7 @@ describe("members logic", () => {
   });
   it("counts active people per role and explains role changes", async () => {
     const c = countByRole(await m.list());
-    expect(c).toMatchObject({ owner: 1, sales: 1, viewer: 1 });
+    expect(c).toMatchObject({ owner: 1, sales: 2, viewer: 1 });
     expect(assignableRoles("admin")).not.toContain("owner");
     expect(assignableRoles("sales")).toEqual([]);
     const d = roleChangeDiff("sales", "finance");
@@ -42,7 +42,7 @@ describe("members mock adapter", () => {
   it("keeps one owner and reserves owner changes for owners", async () => {
     expect((await fails(m.update(DEFAULT_ACTOR.membership_id, { role: "admin" }))).code).toBe("last_owner");
     expect((await fails(m.update(DEFAULT_ACTOR.membership_id, { status: "disabled" }))).code).toBe("last_owner");
-    setMockActor({ role: "admin", membership_id: fixtureId(2, 2) });
+    setMockActor({ role: "admin", membership_id: memberMembershipId(2) });
     expect((await fails(m.update(ARJUN, { role: "owner" }))).status).toBe(403);
     expect((await fails(m.remove(DEFAULT_ACTOR.membership_id))).status).toBe(403);
     setMockActor({ role: "sales" });
@@ -57,7 +57,7 @@ describe("members mock adapter", () => {
     const i = await m.invite({ email: " Kwame.Mensah@Meridian.example ", role: "operations" });
     expect(i).toMatchObject({ email: "kwame.mensah@meridian.example", status: "sent" });
     expect((await fails(m.invite({ email: "kwame.mensah@meridian.example", role: "sales" }))).code).toBe("invitation_open");
-    expect((await fails(m.invite({ email: "rahul@meridian.example", role: "sales" }))).code).toBe("already_member");
+    expect((await fails(m.invite({ email: "rahul@meridian-exports.example", role: "sales" }))).code).toBe("already_member");
     setMockActor({ role: "admin" });
     expect((await fails(m.invite({ email: "x@y.example", role: "owner" }))).status).toBe(403);
     setMockActor(null);

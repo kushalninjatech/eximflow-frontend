@@ -8,9 +8,9 @@ beforeEach(() => resetSetupMocks());
 describe("billing", () => {
   it("meters seats and usage", async () => {
     const b = await m.overview();
-    expect(b.seats.used).toBe(7);
-    expect(extraSeats(b)).toBe(2);
-    expect(extraSeatCost(b)).toEqual({ amount: "58.00", currency: "USD" });
+    expect(b.seats.used).toBe(11);
+    expect(extraSeats(b)).toBe(1);
+    expect(extraSeatCost(b)).toEqual({ amount: "29.00", currency: "USD" });
     expect(usagePct(b.usage.shipments_used, b.usage.shipments_included)).toBe(76);
     expect(usageTone(84)).toBe("warn");
     expect(usageTone(100)).toBe("block");

@@ -1,5 +1,5 @@
 import { bankAccountsTable } from "@/lib/api/bank-accounts/mock";
-import { importsTable } from "@/lib/api/imports/mock";
+import { importsTable } from "@/lib/api/data-imports/mock";
 import { providersTable } from "@/lib/api/integrations/mock";
 import { invitationsTable, membersTable } from "@/lib/api/members/mock";
 import { act, audit, checkIfMatch, invalidField, nowIso, onMockReset, problem, requirePermission, respond } from "@/lib/api/setup/mock-kit";

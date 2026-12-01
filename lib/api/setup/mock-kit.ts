@@ -6,6 +6,9 @@
 import { apiErrorFrom, type ApiError, type Dependent, type ValidationIssue } from "@/lib/api/core/errors";
 import { versionOf } from "@/lib/api/core/etag";
 import type { Schema } from "@/lib/api/core/typed";
+import { recordAuditMock, resetAuditMock } from "@/lib/api/audit";
+import type { Subject } from "@/lib/api/core/keys";
+import { currentDemo, DEMO_IDENTITIES } from "@/lib/auth/demo";
 import { missingPermissionText, permissionsFor, type Permission, type Role } from "@/lib/api/roles/logic";
 
 /* ---------------------------------------------------------------- ids and time */
@@ -41,28 +44,40 @@ export interface MockActor {
   role: Role;
 }
 
-/** Priya, the demo owner of Meridian Exports (synthetic). */
-export const DEFAULT_ACTOR: MockActor = {
-  user_id: fixtureId(1, 1),
-  membership_id: fixtureId(2, 1),
-  full_name: "Priya Kapoor",
-  email: "priya@meridian.example",
-  role: "owner",
-};
-
-let actor: MockActor = { ...DEFAULT_ACTOR };
-
-export function mockActor(): MockActor {
-  return actor;
+/** Membership id paired with a demo user id (same tail, `…-7000-a000-…`). */
+export function membershipIdFor(userId: string): string {
+  return userId.replace("-7000-8000-", "-7000-a000-");
 }
 
-/** Act as someone else in mock mode (tests, the dev catalogue's role switcher). `null` restores Priya. */
+const TEAM = ["demo_owner", "demo_admin", "demo_ops", "demo_ops2", "demo_sales", "demo_purchasing", "demo_finance", "demo_viewer"] as const;
+/** Fixture person n (1–8 are the demo sign-in people in F0 core's order; 9+ are extra colleagues). */
+export function memberUserId(n: number): string {
+  return n >= 1 && n <= TEAM.length ? DEMO_IDENTITIES[TEAM[n - 1]].userId : fixtureId(1, n);
+}
+export function memberMembershipId(n: number): string {
+  return membershipIdFor(memberUserId(n));
+}
+
+const owner = DEMO_IDENTITIES.demo_owner;
+/** Asha, the demo owner of Meridian Exports (synthetic; F0 core's `demo_owner`). */
+export const DEFAULT_ACTOR: MockActor = { user_id: owner.userId, membership_id: membershipIdFor(owner.userId), full_name: owner.name, email: owner.email, role: owner.role };
+
+let override: Partial<MockActor> | null = null;
+
+/** Who is acting: an explicit `setMockActor` override, else whoever is signed in to the demo, else the owner. */
+export function mockActor(): MockActor {
+  const demo = currentDemo()?.identity;
+  const base: MockActor = demo ? { user_id: demo.userId, membership_id: membershipIdFor(demo.userId), full_name: demo.name, email: demo.email, role: demo.role } : DEFAULT_ACTOR;
+  return override ? { ...base, ...override } : base;
+}
+
+/** Act as someone else in mock mode (tests, the dev catalogue's role switcher). `null` follows the demo sign-in again. */
 export function setMockActor(next: Partial<MockActor> | null): void {
-  actor = next ? { ...actor, ...next } : { ...DEFAULT_ACTOR };
+  override = next ? { ...(override ?? {}), ...next } : null;
 }
 
 export function actorCan(permission: Permission): boolean {
-  return permissionsFor(actor.role).has(permission);
+  return permissionsFor(mockActor().role).has(permission);
 }
 
 /* ---------------------------------------------------------------- errors */
@@ -187,7 +202,7 @@ export function audit(entry: { subject_type: string; subject_id: string | null; 
   const row: AuditEntry = {
     id: mockUuid(),
     action: entry.action,
-    actor_id: entry.actor_type && entry.actor_type !== "human" ? null : actor.user_id,
+    actor_id: entry.actor_type && entry.actor_type !== "human" ? null : mockActor().user_id,
     actor_type: entry.actor_type ?? "human",
     ai_run_id: null,
     changes: Object.fromEntries((entry.diffs ?? []).map((d) => [d.field, d.masked ? "***" : d.new])),
@@ -199,6 +214,8 @@ export function audit(entry: { subject_type: string; subject_id: string | null; 
   };
   auditRows = [row, ...auditRows];
   auditListeners.forEach((fn) => fn(row));
+  // The record's History drawer (F0 patterns, W-06) reads its own trail: put the change there too.
+  if (entry.subject_id) recordAuditMock({ type: entry.subject_type as Subject["type"], id: entry.subject_id }, row.diffs, { actor: row.actor_id ?? undefined, actor_type: row.actor_type, summary: entry.summary, action: entry.action });
   return row;
 }
 
@@ -210,6 +227,7 @@ const resetters = new Set<() => void>();
 export function resetSetupMocks(): void {
   resetters.forEach((fn) => fn());
   resetMockAudit();
+  resetAuditMock();
   setMockActor(null);
 }
 

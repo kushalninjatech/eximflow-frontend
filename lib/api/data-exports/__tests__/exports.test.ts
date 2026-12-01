@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { setApiMode } from "@/lib/api/core";
+import { mockExportTiming } from "@/lib/api/exports";
 import { resetSetupMocks, setMockActor } from "@/lib/api/setup/mock-kit";
 import { fails } from "@/lib/api/setup/__tests__/helpers";
 import { allowedFilters, defaultColumns, exportFileName, exportsMock as m, formatBytes, isDownloadable, isRunning, statusTone } from "@/lib/api/data-exports";
 
 beforeEach(() => {
   resetSetupMocks();
+  mockExportTiming.runMs = 0;
   setApiMode("mock");
 });
 afterEach(() => setApiMode(null));

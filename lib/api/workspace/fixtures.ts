@@ -1,5 +1,5 @@
 import { fromNow, DAY } from "@/lib/api/core/mock";
-import { fixtureId } from "@/lib/api/setup/mock-kit";
+import { fixtureId, memberMembershipId, memberUserId } from "@/lib/api/setup/mock-kit";
 import type { DataRequest, Tenant } from "./logic";
 
 export const WORKSPACE_ID = fixtureId(3, 1);
@@ -21,8 +21,8 @@ export function tenantFixture(): Tenant {
     trade_roles: ["exporter", "importer"],
     registered_address: { line1: "Unit 402, Trade Centre", line2: "Bandra Kurla Complex", city: "Mumbai", region: "Maharashtra", postal_code: "400051", country: "IN" },
     signatories: [
-      { id: fixtureId(3, 11), name: "Priya Kapoor", designation: "Director", is_default: true, has_signature: true, membership_id: fixtureId(2, 1) },
-      { id: fixtureId(3, 12), name: "Arjun Mehta", designation: "Export Manager", is_default: false, has_signature: false, membership_id: fixtureId(2, 3) },
+      { id: fixtureId(3, 11), name: "Asha Mehta", designation: "Director", is_default: true, has_signature: true, membership_id: memberMembershipId(1) },
+      { id: fixtureId(3, 12), name: "Priya Nair", designation: "Export Manager", is_default: false, has_signature: false, membership_id: memberMembershipId(3) },
     ],
     has_logo: true,
     has_letterhead: false,
@@ -36,7 +36,7 @@ export function dataRequestFixtures(): DataRequest[] {
       id: fixtureId(3, 21),
       kind: "export",
       status: "expired",
-      requested_by: fixtureId(1, 1),
+      requested_by: memberUserId(1),
       created_at: fromNow(-40 * DAY),
       started_at: fromNow(-40 * DAY + 60_000),
       finished_at: fromNow(-40 * DAY + 600_000),

@@ -1,10 +1,11 @@
 import { DAY, fromNow } from "@/lib/api/core/mock";
-import { fixtureId } from "@/lib/api/setup/mock-kit";
+import { fixtureId, memberUserId, membershipIdFor } from "@/lib/api/setup/mock-kit";
+import { DEMO_IDENTITIES, type DemoSubject } from "@/lib/auth/demo";
 import type { Invitation, Member } from "./logic";
 
-const m = (n: number, full_name: string, email: string, role: Member["role"], status: Member["status"] = "active", limit: [string, string] | null = null): Member => ({
-  membership_id: fixtureId(2, n),
-  user_id: fixtureId(1, n),
+const m = (user_id: string, full_name: string, email: string, role: Member["role"], status: Member["status"] = "active", limit: [string, string] | null = null): Member => ({
+  membership_id: membershipIdFor(user_id),
+  user_id,
   full_name,
   email,
   role,
@@ -13,17 +14,26 @@ const m = (n: number, full_name: string, email: string, role: Member["role"], st
   approval_limit_currency: limit?.[1] ?? null,
 });
 
-/** Meridian's team (synthetic people across offices in India, Brazil, the UAE, Vietnam and Germany). */
+const demo = (s: DemoSubject, limit: [string, string] | null = null): Member => {
+  const d = DEMO_IDENTITIES[s];
+  return m(d.userId, d.name, d.email, d.role, "active", limit);
+};
+
+/** Meridian's team: the demo sign-in people (F0 core) plus colleagues in Brazil, the UAE, Vietnam and Germany. */
 export function memberFixtures(): Member[] {
   return [
-    m(1, "Priya Kapoor", "priya@meridian.example", "owner"),
-    m(2, "Rahul Sharma", "rahul@meridian.example", "admin"),
-    m(3, "Arjun Mehta", "arjun@meridian.example", "operations", "active", ["50000.00", "USD"]),
-    m(4, "Sofia Almeida", "sofia.almeida@meridian.example", "sales", "active", ["25000.00", "USD"]),
-    m(5, "Fatima Al-Hashimi", "fatima@meridian.example", "finance", "active", ["150000.00", "USD"]),
-    m(6, "Nguyen Thi Lan", "lan.nguyen@meridian.example", "purchasing"),
-    m(7, "Daniel Okafor", "daniel.okafor@auditpartners.example", "viewer"),
-    m(8, "Lena Fischer", "lena.fischer@meridian.example", "sales", "disabled"),
+    demo("demo_owner"),
+    demo("demo_admin"),
+    demo("demo_ops", ["50000.00", "USD"]),
+    demo("demo_ops2"),
+    demo("demo_sales", ["25000.00", "USD"]),
+    demo("demo_purchasing"),
+    demo("demo_finance", ["150000.00", "USD"]),
+    demo("demo_viewer"),
+    m(memberUserId(9), "Sofia Almeida", "sofia.almeida@meridian-exports.example", "sales", "active", ["25000.00", "USD"]),
+    m(memberUserId(10), "Fatima Al-Hashimi", "fatima@meridian-exports.example", "finance"),
+    m(memberUserId(11), "Nguyen Thi Lan", "lan.nguyen@meridian-exports.example", "purchasing"),
+    m(memberUserId(12), "Lena Fischer", "lena.fischer@meridian-exports.example", "sales", "disabled"),
   ];
 }
 
@@ -32,7 +42,7 @@ const inv = (n: number, email: string, role: Invitation["role"], status: Invitat
   email,
   role,
   status,
-  invited_by: fixtureId(1, 1),
+  invited_by: DEMO_IDENTITIES.demo_owner.userId,
   created_at: fromNow(-createdDaysAgo * DAY),
   expires_at: fromNow((7 - createdDaysAgo) * DAY),
   accepted_at: null,

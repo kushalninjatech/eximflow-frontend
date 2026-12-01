@@ -27,7 +27,7 @@ describe("roles mock adapter", () => {
   it("lists fixed roles with member counts", async () => {
     const roles = await m.list();
     expect(roles.map((r) => r.role)).toEqual(["owner", "admin", "sales", "operations", "purchasing", "finance", "viewer"]);
-    expect(roles.find((r) => r.role === "finance")).toMatchObject({ member_count: 1, sees_full_bank_details: true });
+    expect(roles.find((r) => r.role === "finance")).toMatchObject({ member_count: 2, sees_full_bank_details: true });
   });
   it("manages custom roles with names, versions and owner-only data rights", async () => {
     const r = await m.createCustomRole({ label: "Customs desk", description: "Filing", based_on: "operations", permissions: ["trade:read"], hidden_fields: ["costs"] });

@@ -1,5 +1,5 @@
 import { DAY, fromNow } from "@/lib/api/core/mock";
-import { fixtureId } from "@/lib/api/setup/mock-kit";
+import { fixtureId, memberUserId } from "@/lib/api/setup/mock-kit";
 import type { CheckRule, RulePackVersion, RuleSuggestion, StoredDependency as DependencySpec, StoredRule as RuleSpec } from "./logic";
 
 const rule = (rule_key: string, name: string, document_type_code: string, needed_by_stage: RuleSpec["needed_by_stage"], provider: RuleSpec["provider"], o: Partial<RuleSpec> = {}): RuleSpec => ({ rule_key, name, document_type_code, needed_by_stage, provider, conditions: {}, is_active: true, level: "mandatory", priority: 100, side: "any", lead_time_days: null, note: null, source_citation: null, ...o });
@@ -143,7 +143,7 @@ export function suggestionFixtures(): RuleSuggestion[] {
       proposed_rule: rule("ke_pvoc", "PVoC certificate of conformity", "COC", "customs", "inspection_agency", { conditions: { destination_countries: ["KE"] } }),
       evidence: [{ kind: "document", ref: "DOC-7781", summary: "Mentioned in a Mombasa buyer's PO terms." }],
       decided_at: fromNow(-10 * DAY),
-      decided_by: fixtureId(1, 1),
+      decided_by: memberUserId(1),
       decision_note: "Our products are exempt; the buyer confirmed.",
       version: 2,
       created_at: fromNow(-12 * DAY),
