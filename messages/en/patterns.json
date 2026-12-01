@@ -174,7 +174,9 @@
     "mixedCurrencies": "Totals per currency (no base amount for some rows)",
     "moreCurrencies": "+{count} more",
     "loadMore": "Load more",
-    "loadingMore": "Loading more…"
+    "loadingMore": "Loading more…",
+    "rowsOf": "{count} of {total} rows",
+    "totalLoaded": "Total of loaded rows"
   },
   "export": {
     "title": "Export {noun}",
@@ -219,5 +221,77 @@
     "maintenanceSafe": "Nothing is lost: drafts and approvals are kept as they were.",
     "statusPage": "Status page",
     "rolledBack": "That change didn't save and was undone: {error}"
+  },
+  "bulk": {
+    "title": "Change {count, plural, one {# {noun}} other {# {noun}}}",
+    "field": "Field",
+    "newValue": "New value",
+    "choose": "Choose…",
+    "clear": "Clear {field} (Not stated)",
+    "historyNote": "Each change is recorded in the record's History, with you as the author.",
+    "progress": "Changing {done} of {count}…",
+    "finished": "Changed {changed} of {count}",
+    "failures": "{count, plural, one {# couldn't change} other {# couldn't change}}",
+    "apply": "Change {count, plural, one {# {noun}} other {# {noun}}}",
+    "changed": "Changed {field} on {count, plural, one {# record} other {# records}}"
+  },
+  "archive": {
+    "title": "Archive {label}?",
+    "cancelTitle": "Cancel {label}?",
+    "body": "Archived {noun}s leave lists and searches but keep their history. Owners and admins can restore them.",
+    "cancelBody": "Cancelling ends this {noun}. It stays visible with its history; nothing is deleted.",
+    "commonReasons": "Common reasons",
+    "reason": "Reason",
+    "reasonPlaceholder": "What happened? Colleagues see this on the record.",
+    "reasonNeeded": "Say why, so colleagues know what happened.",
+    "linkedStay": "Linked records stay as they are:",
+    "keep": "Keep the {noun}",
+    "confirm": "Archive {label}",
+    "cancelConfirm": "Cancel {label}",
+    "archived": "Archived {label}",
+    "cancelled": "Cancelled {label}",
+    "dependentsTitle": "{label} is still in use",
+    "dependentsBody": "Open work still uses this {noun}. Close or move it first, then archive.",
+    "gotIt": "Got it",
+    "bannerTitle": "This {noun} is archived.",
+    "bannerWhen": "Archived {when}",
+    "bannerBy": "Archived {when} by {by}",
+    "askToRestore": "Ask an owner or admin to restore it",
+    "restore": "Restore",
+    "restored": "Restored the {noun}"
+  },
+  "demo": {
+    "title": "Sales orders",
+    "noun": "orders",
+    "nounOne": "order",
+    "new": "New order",
+    "setField": "Set field…",
+    "exportSelected": "Export",
+    "archive": "Archive",
+    "open": "Open",
+    "alreadyArchived": "Some of these are already archived",
+    "illegalMove": "{from} orders can't move to {to}",
+    "emptyTitle": "No sales orders yet",
+    "emptyBody": "Sales orders turn accepted quotations into work: production, shipping and invoicing follow from here.",
+    "calendarCaption": "Due dates, in the workspace time zone",
+    "marginInvalid": "Use a percentage like 18.5",
+    "reasonDuplicate": "Created twice",
+    "reasonBuyerCancelled": "Buyer cancelled",
+    "reasonTest": "Test record"
+  },
+  "catalogue": {
+    "nav": "Pattern demos",
+    "title": "Patterns",
+    "items": {
+      "list": "List page",
+      "record": "Record page",
+      "create": "Create",
+      "grid": "Grid editor",
+      "documents": "Documents",
+      "import": "Import",
+      "panels": "History · Files · Comments · Tasks",
+      "forms": "PackForm",
+      "states": "System states"
+    }
   }
 }

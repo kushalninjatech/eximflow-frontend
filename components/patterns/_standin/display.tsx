@@ -23,11 +23,11 @@ export function RefChip({ value, href, className, size = "md" }: { value: string
     }
   };
   const chip = cn(
-    "mono inline-flex items-center rounded-[6px] border border-line bg-subtle font-medium text-ink-2",
+    "mono inline-flex items-center whitespace-nowrap rounded-[6px] border border-line bg-subtle font-medium text-ink-2",
     size === "sm" ? "h-5 px-1.5 text-[11.5px]" : "h-6 px-2 text-[12.5px]",
   );
   return (
-    <span className={cn("group/ref inline-flex items-center gap-0.5", className)}>
+    <span className={cn("group/ref inline-flex shrink-0 items-center gap-0.5", className)}>
       {href ? (
         <Link href={href} className={cn(chip, "hover:border-ink-6 hover:text-ink")}>
           {value}
