@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "check:wording": "node scripts/check-wording.mjs",
+    "check:strings": "node scripts/check-strings.mjs",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:wording",
     "api:types": "openapi-typescript ${OPENAPI_URL:-../eximflow-backend/openapi.json} -o lib/api/schema.d.ts"
   },
