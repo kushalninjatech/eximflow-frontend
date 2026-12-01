@@ -7,6 +7,7 @@
 import { DAY, dayFromNow, fromNow } from "@/lib/api/core/mock";
 import { DEMO_IDENTITIES } from "@/lib/auth/demo";
 import { declarationFigures, policyStatus } from "../logic/insurance";
+import { omit } from "../mock-kit";
 import type {
   InsuranceDeclaration,
   InsurancePolicy,
@@ -70,7 +71,7 @@ export const ENTRIES: EntrySeed[] = [
 
 export function entryFor(seed: EntrySeed, nameIndex = 0, versionLabel?: string): ListEntry {
   const n = seed.names[nameIndex] ?? seed.names[0];
-  const { names: _names, ...rest } = seed;
+  const rest = omit(seed, ["names"]);
   return { ...rest, list_version_label: versionLabel ?? LIST_META[seed.list_code as Exclude<ScreeningListCode, "fake">].label, matched_name: n.name, name_kind: n.kind, alias_strength: n.strength ?? "strong" };
 }
 

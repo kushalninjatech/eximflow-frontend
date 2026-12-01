@@ -155,3 +155,10 @@ export function matches(q: string | null | undefined, ...fields: (string | null 
   const needle = q.trim().toLowerCase();
   return fields.some((f) => (f ?? "").toLowerCase().includes(needle));
 }
+
+/** A copy of `obj` without `keys`. */
+export function omit<T extends object, K extends keyof T>(obj: T, keys: readonly K[]): Omit<T, K> {
+  const out = { ...obj };
+  for (const k of keys) delete out[k];
+  return out;
+}

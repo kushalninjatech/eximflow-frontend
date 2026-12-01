@@ -7,7 +7,7 @@
  */
 import type { Dependent } from "@/lib/api/core/errors";
 import { add, convert, money } from "@/lib/api/risk/decimal";
-import { actingAs, archivedRefusal, checkVersion, createIdempotency, emit, hasDependents, invalid, matches as textMatches, need, newId, notFound, nowIso, pageOf, refuse, todayIso } from "@/lib/api/risk/mock-kit";
+import { actingAs, archivedRefusal, checkVersion, createIdempotency, emit, hasDependents, invalid, matches as textMatches, need, newId, notFound, nowIso, omit, pageOf, refuse, todayIso } from "@/lib/api/risk/mock-kit";
 import { policySnapshot, registerPolicyClaimsCounter } from "@/lib/api/risk/mock/state";
 import {
   APPROVAL_REFUSAL_TEXT,
@@ -103,8 +103,7 @@ function row(id: string): ClaimDetail {
 }
 
 function summary(c: ClaimDetail): Claim {
-  const { description: _d, quantity_affected: _q, root_cause: _r, corrective_action: _ca, survey: _s, settlement: _st, recoveries: _rc, evidence: _e, rejection_reason: _rr, withdrawal_reason: _wr, due_date: _dd, events: _ev, ...rest } = c;
-  return rest;
+  return omit(c, ["description", "quantity_affected", "root_cause", "corrective_action", "survey", "settlement", "recoveries", "evidence", "rejection_reason", "withdrawal_reason", "due_date", "events"]);
 }
 
 function save(next: ClaimDetail, event: string, payload: Record<string, unknown> = {}): ClaimDetail {

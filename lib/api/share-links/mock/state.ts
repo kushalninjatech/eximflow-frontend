@@ -6,7 +6,7 @@
  */
 import { DAY, fromNow } from "@/lib/api/core/mock";
 import { DEMO_IDENTITIES } from "@/lib/auth/demo";
-import { actingAs, createIdempotency, emit, fail, invalid, need, newId, notFound, nowIso, pageOf, refuse } from "@/lib/api/risk/mock-kit";
+import { actingAs, createIdempotency, emit, fail, invalid, need, newId, notFound, nowIso, omit, pageOf, refuse } from "@/lib/api/risk/mock-kit";
 import { documentById, PUBLIC_MILESTONES, shipmentDocuments, shipmentMilestones, resetRecords } from "@/lib/api/risk/mock/records";
 import { PARTIES, shipmentById, SHIPMENTS, WORKSPACE } from "@/lib/api/risk/mock/world";
 import { linkStatus, MAX_ACTIVE_LINKS, newToken, SHARE_ISSUE_TEXT, shareUrl, tokenHint, validateShareLink, visibleDocuments } from "../logic";
@@ -74,8 +74,7 @@ export function resetShareLinksMock(): void {
 }
 
 function publicRow(r: Row): ShareLink {
-  const { token: _t, ...rest } = r;
-  return { ...rest, status: linkStatus(r) };
+  return { ...omit(r, ["token"]), status: linkStatus(r) };
 }
 
 export function listShareLinks(filters: ShareLinkFilters = {}, opts: { cursor?: string | null; limit?: number } = {}): Page<ShareLink> {
