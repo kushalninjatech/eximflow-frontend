@@ -181,6 +181,8 @@
 
 /* --- signature and seal ------------------------------------------------- */
 .pr-sign { display: grid; grid-template-columns: 1fr 74mm; gap: 6mm; align-items: end; }
+/* A second signatory on the left lines up with the main one (label, signing rule, name); notes stay at the foot. */
+.pr-sign > div:first-child:has(> .pr-sign-box) { align-self: start; }
 .pr-sign-box { text-align: start; }
 .pr-sign-for { font-size: 7.6pt; color: var(--pp-ink-2); font-weight: 600; }
 .pr-sign-area { position: relative; height: 18mm; border-bottom: 0.7pt solid var(--pp-ink-2); margin-top: 1.5mm; }
@@ -243,7 +245,9 @@
 .pr-stamp { display: inline-block; border: 0.9pt solid var(--pp-navy); color: var(--pp-navy); border-radius: 1mm; padding: 0.6mm 2mm; font-size: 7pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 
 /* --- measuring container: same width as a sheet's content, off screen ---- */
-.pr-measure { position: absolute; inset-inline-start: -10000px; top: 0; visibility: hidden; pointer-events: none; contain: layout style; }
+/* Fixed at the viewport origin, invisible: a fixed box never widens the page, whatever the document's or the UI's
+   direction (an inline-start offset flips to the right in RTL and adds a horizontal scrollbar). */
+.pr-measure { position: fixed; left: 0; top: 0; z-index: -1; visibility: hidden; pointer-events: none; contain: layout style; }
 
 /* --- print ------------------------------------------------------------- */
 @media print {

@@ -105,7 +105,10 @@ function Preview({ kind, id, langParam, paperParam }: { kind: PrintKind; id: str
     [zoom, fit],
   );
 
-  const print = useCallback(() => window.print(), []);
+  // Nothing to print until the document is here (P on a state screen would print a blank page).
+  const print = useCallback(() => {
+    if (data) window.print();
+  }, [data]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -140,6 +143,10 @@ function Preview({ kind, id, langParam, paperParam }: { kind: PrintKind; id: str
   const roleHides = perms.ready && !perms.permissions.includes("trade:read");
   const forbidden = roleHides || (err instanceof ApiError && err.kind === "forbidden");
   const notFound = err instanceof ApiError && err.kind === "not_found";
+  // A document that can't be shown has nothing to switch, zoom or print: the toolbar keeps only the way back.
+  const failed = forbidden || notFound || (!!err && !query.isPending);
+  // The sample switcher is a demo aid: only when this id is one of the samples (real ids come from records).
+  const isSample = samples.some((s) => s.id === id);
 
   return (
     <>
@@ -159,41 +166,43 @@ function Preview({ kind, id, langParam, paperParam }: { kind: PrintKind; id: str
               </span>
             )}
           </div>
-          <div className="flex w-full flex-wrap items-center gap-2 xl:w-auto">
-            {samples.length > 1 && (
-              <Select
-                label={t("ui.preview.sample")}
-                labelHidden
+          {!failed && (
+            <div className="flex w-full flex-wrap items-center gap-2 xl:w-auto" data-testid="preview-controls">
+              {isSample && samples.length > 1 && (
+                <Select
+                  label={t("ui.preview.sample")}
+                  labelHidden
+                  size="sm"
+                  value={id}
+                  options={sampleOptions}
+                  onChange={(v) => router.push(`/print/${kind}/${v}${search.toString() ? `?${search.toString()}` : ""}`)}
+                  className="w-[156px] max-md:flex-1 max-lg:hidden"
+                />
+              )}
+              <Select label={t("ui.preview.language")} labelHidden size="sm" value={lang} options={langOptions} onChange={(v) => setParam("lang", v)} className="w-[150px] max-md:min-w-0 max-md:flex-1" />
+              <Segmented
+                label={t("ui.preview.paper")}
                 size="sm"
-                value={id}
-                options={sampleOptions}
-                onChange={(v) => router.push(`/print/${kind}/${v}${search.toString() ? `?${search.toString()}` : ""}`)}
-                className="w-[156px] max-md:flex-1 max-lg:hidden"
+                value={paper}
+                onChange={(p) => setParam("paper", p)}
+                items={[
+                  { key: "A4", label: "A4" },
+                  { key: "Letter", label: "Letter" },
+                ]}
               />
-            )}
-            <Select label={t("ui.preview.language")} labelHidden size="sm" value={lang} options={langOptions} onChange={(v) => setParam("lang", v)} className="w-[150px] max-md:min-w-0 max-md:flex-1" />
-            <Segmented
-              label={t("ui.preview.paper")}
-              size="sm"
-              value={paper}
-              onChange={(p) => setParam("paper", p)}
-              items={[
-                { key: "A4", label: "A4" },
-                { key: "Letter", label: "Letter" },
-              ]}
-            />
-            <div className="flex items-center rounded-control border border-line bg-panel max-md:hidden" role="group" aria-label={t("ui.preview.zoom")}>
-              <IconButton label={t("ui.preview.zoomOut")} icon={<IconZoomOut size={15} />} size="sm" onClick={() => stepZoom(-1)} shortcut="-" />
-              <span className="mono w-11 text-center text-[11.5px] tabular-nums text-ink-3" aria-live="polite">
-                {Math.round(scale * 100)}%
-              </span>
-              <IconButton label={t("ui.preview.zoomIn")} icon={<IconZoomIn size={15} />} size="sm" onClick={() => stepZoom(1)} shortcut="+" />
-              <IconButton label={t("ui.preview.fit")} icon={<IconFit size={15} />} size="sm" onClick={() => setZoom("fit")} shortcut="0" className={cn(zoom === "fit" && "text-action")} />
+              <div className="flex items-center rounded-control border border-line bg-panel max-md:hidden" role="group" aria-label={t("ui.preview.zoom")}>
+                <IconButton label={t("ui.preview.zoomOut")} icon={<IconZoomOut size={15} />} size="sm" onClick={() => stepZoom(-1)} shortcut="-" />
+                <span className="mono w-11 text-center text-[11.5px] tabular-nums text-ink-3" aria-live="polite">
+                  {Math.round(scale * 100)}%
+                </span>
+                <IconButton label={t("ui.preview.zoomIn")} icon={<IconZoomIn size={15} />} size="sm" onClick={() => stepZoom(1)} shortcut="+" />
+                <IconButton label={t("ui.preview.fit")} icon={<IconFit size={15} />} size="sm" onClick={() => setZoom("fit")} shortcut="0" className={cn(zoom === "fit" && "text-action")} />
+              </div>
+              <Button variant="primary" size="sm" icon={<IconPrinter size={15} />} onClick={print} disabled={!data} className="max-md:hidden xl:ms-0 md:ms-auto" title={t("ui.preview.shortcuts")}>
+                {t("ui.preview.print")}
+              </Button>
             </div>
-            <Button variant="primary" size="sm" icon={<IconPrinter size={15} />} onClick={print} disabled={!data} className="max-md:hidden xl:ms-0 md:ms-auto" title={t("ui.preview.shortcuts")}>
-              {t("ui.preview.print")}
-            </Button>
-          </div>
+          )}
         </div>
       </header>
 
