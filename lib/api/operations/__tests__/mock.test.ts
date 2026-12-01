@@ -3,8 +3,10 @@ import { ApiError, ConflictError, etagFor } from "@/lib/api/core";
 import { MOCK_MEMBERS, mockSession, notificationsApi, operationsApi, resetOperationsMock, tasksApi } from "..";
 import { uid } from "../mock-kit";
 import { SHIPMENT } from "../seed";
+import type { TaskCreate } from "../types";
 
 const me = MOCK_MEMBERS[0];
+const newTask = (o: Omit<TaskCreate, "priority"> & Partial<Pick<TaskCreate, "priority">>): TaskCreate => ({ priority: "normal", ...o });
 const finance = MOCK_MEMBERS.find((m) => m.role === "finance")!;
 
 async function rejects(p: Promise<unknown>): Promise<ApiError> {
@@ -43,13 +45,13 @@ describe("tasks (mock adapter)", () => {
   });
 
   it("creates a task with a checklist, refusing a reminder in the past, a non-member and tasks on tasks", async () => {
-    const t = await tasksApi.create({ subject_type: "shipment", subject_id: SHIPMENT.exp0418, title: "Book survey", checklist: ["Call surveyor", "Send photos"], priority: "high" });
+    const t = await tasksApi.create(newTask({ subject_type: "shipment", subject_id: SHIPMENT.exp0418, title: "Book survey", checklist: ["Call surveyor", "Send photos"], priority: "high" }));
     expect(t).toMatchObject({ status: "open", version: 1, checklist_total: 2, checklist_done: 0, subject: { label: "EXP-0418" } });
     expect((await tasksApi.get(t.id)).title).toBe("Book survey");
-    expect((await rejects(tasksApi.create({ subject_type: "shipment", subject_id: SHIPMENT.exp0418, title: "x", remind_at: new Date(Date.now() - 1000).toISOString() }))).status).toBe(400);
-    expect((await rejects(tasksApi.create({ subject_type: "shipment", subject_id: SHIPMENT.exp0418, title: "x", assignee_user_id: uid("usr", 99) }))).status).toBe(400);
-    expect((await rejects(tasksApi.create({ subject_type: "task", subject_id: t.id, title: "x" }))).status).toBe(400);
-    expect((await rejects(tasksApi.create({ subject_type: "shipment", subject_id: SHIPMENT.exp0418, title: " " }))).kind).toBe("validation");
+    expect((await rejects(tasksApi.create(newTask({ subject_type: "shipment", subject_id: SHIPMENT.exp0418, title: "x", remind_at: new Date(Date.now() - 1000).toISOString() })))).status).toBe(400);
+    expect((await rejects(tasksApi.create(newTask({ subject_type: "shipment", subject_id: SHIPMENT.exp0418, title: "x", assignee_user_id: uid("usr", 99) })))).status).toBe(400);
+    expect((await rejects(tasksApi.create(newTask({ subject_type: "task", subject_id: t.id, title: "x" })))).status).toBe(400);
+    expect((await rejects(tasksApi.create(newTask({ subject_type: "shipment", subject_id: SHIPMENT.exp0418, title: " " })))).kind).toBe("validation");
   });
 
   it("updates with If-Match: 428 without it, 412 when stale, version bump on change only", async () => {
@@ -80,7 +82,7 @@ describe("tasks (mock adapter)", () => {
   });
 
   it("keeps the checklist: add, tick, reorder, remove, each a new version", async () => {
-    const t = await tasksApi.create({ subject_type: "shipment", subject_id: SHIPMENT.exp0418, title: "Checklist", checklist: ["One"] });
+    const t = await tasksApi.create(newTask({ subject_type: "shipment", subject_id: SHIPMENT.exp0418, title: "Checklist", checklist: ["One"] }));
     const added = await tasksApi.addItem(t.id, { label: "Two" }, etagFor(t.version));
     expect(added.checklist.map((c) => c.label)).toEqual(["One", "Two"]);
     const ticked = await tasksApi.updateItem(t.id, added.checklist[0].id, { done: true }, etagFor(added.version));
@@ -116,7 +118,7 @@ describe("notifications (mock adapter)", () => {
 
   it("tells the new assignee when a task is handed to someone else", async () => {
     const other = MOCK_MEMBERS[1];
-    await tasksApi.create({ subject_type: "shipment", subject_id: SHIPMENT.exp0418, title: "Hand over", assignee_user_id: other.id });
+    await tasksApi.create(newTask({ subject_type: "shipment", subject_id: SHIPMENT.exp0418, title: "Hand over", assignee_user_id: other.id }));
     const n = (await notificationsApi.list()).items[0];
     expect(n).toMatchObject({ kind: "task_assigned", subject_type: "task" });
   });

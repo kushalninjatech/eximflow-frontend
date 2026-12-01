@@ -4,10 +4,12 @@ import { mockSession } from "@/lib/api/operations/mock-kit";
 import { messagesApi, resetMessagesMock } from "..";
 import { PARTY, SUBJECT, partiesSeed, templatesSeed } from "../seed";
 import { uid } from "@/lib/api/operations/mock-kit";
-import type { MessageCreate } from "../types";
+import type { InteractionCreate, MessageCreate, MessageTemplateCreate } from "../types";
 
 const parties = partiesSeed();
 const contact = (pid: string, i = 0) => parties.find((p) => p.id === pid)!.contacts[i];
+const newTemplate = (o: Partial<MessageTemplateCreate> & Pick<MessageTemplateCreate, "name" | "body_template">): MessageTemplateCreate => ({ channel: "email", locale: "en", purpose: "general", ...o });
+const interaction = (o: Omit<InteractionCreate, "direction"> & Partial<Pick<InteractionCreate, "direction">>): InteractionCreate => ({ direction: "outbound", ...o });
 const tpl = (name: string) => templatesSeed().find((t) => t.name === name)!;
 
 async function rejects(p: Promise<unknown>): Promise<ApiError> {
@@ -27,6 +29,7 @@ const email = (over: Partial<MessageCreate> = {}): MessageCreate => ({
   contact_ids: [contact(PARTY.rhein).id],
   subject: "Booking update",
   body: "Dear Jonas, booking confirmed.",
+  confirm_first_contact: false,
   ...over,
 });
 
@@ -93,13 +96,13 @@ describe("sending from a record (mock adapter)", () => {
 
   it("follows WhatsApp's window: free text inside, approved template outside, no files outside", async () => {
     const omar = contact(PARTY.alSafa);
-    const wa = (over: Partial<MessageCreate>): MessageCreate => ({ subject_type: "shipment", subject_id: SUBJECT.exp0402, channel: "whatsapp", party_id: PARTY.alSafa, contact_ids: [omar.id], body: "Hi Omar", ...over });
+    const wa = (over: Partial<MessageCreate>): MessageCreate => ({ subject_type: "shipment", subject_id: SUBJECT.exp0402, channel: "whatsapp", party_id: PARTY.alSafa, contact_ids: [omar.id], body: "Hi Omar", confirm_first_contact: false, ...over });
     expect((await messagesApi.send(wa({}))).channel).toBe("whatsapp");
     expect((await rejects(messagesApi.send(wa({ subject: "x" })))).kind).toBe("validation");
     expect((await rejects(messagesApi.send(wa({ document_ids: [uid("doc", 6)] })))).code).toBe("whatsapp_file_too_large");
 
     const marcus = contact(PARTY.savannah);
-    const inv = (over: Partial<MessageCreate>): MessageCreate => ({ subject_type: "invoice", subject_id: SUBJECT.inv0362, channel: "whatsapp", party_id: PARTY.savannah, contact_ids: [marcus.id], ...over });
+    const inv = (over: Partial<MessageCreate>): MessageCreate => ({ subject_type: "invoice", subject_id: SUBJECT.inv0362, channel: "whatsapp", party_id: PARTY.savannah, contact_ids: [marcus.id], confirm_first_contact: false, ...over });
     expect((await rejects(messagesApi.send(inv({ body: "Please pay" })))).code).toBe("whatsapp_window_closed");
     const viaTemplate = await messagesApi.send(inv({ template_id: tpl("Payment reminder (WhatsApp)").id }));
     expect(viaTemplate.whatsapp_template_name).toBe("payment_reminder_v2");
@@ -134,13 +137,13 @@ describe("message templates (mock adapter)", () => {
   });
 
   it("creates, edits with If-Match and archives, with the backend's checks", async () => {
-    const t = await messagesApi.createTemplate({ name: "Arrival notice", purpose: "shipment_advice", body_template: "{{ shipment.ref }} arrives {{ shipment.eta }}", subject_template: "Arrival · {{ shipment.ref }}" });
+    const t = await messagesApi.createTemplate(newTemplate({ name: "Arrival notice", purpose: "shipment_advice", body_template: "{{ shipment.ref }} arrives {{ shipment.eta }}", subject_template: "Arrival · {{ shipment.ref }}" }));
     expect(t).toMatchObject({ channel: "email", locale: "en", purpose_label: "Shipment advice", version: 1 });
-    expect((await rejects(messagesApi.createTemplate({ name: "arrival NOTICE", body_template: "x" }))).code).toBe("name_taken");
-    expect((await rejects(messagesApi.createTemplate({ name: "Bad", body_template: "{{ shipment.colour }}" }))).code).toBe("unknown_fields");
-    expect((await rejects(messagesApi.createTemplate({ name: "Bad2", body_template: "{% if party.name %}x" }))).code).toBe("syntax");
-    expect((await rejects(messagesApi.createTemplate({ name: "Bad3", channel: "whatsapp", body_template: "x", subject_template: "s" }))).kind).toBe("validation");
-    expect((await rejects(messagesApi.createTemplate({ name: "Bad4", body_template: "x", whatsapp_template_name: "only_name" }))).kind).toBe("validation");
+    expect((await rejects(messagesApi.createTemplate(newTemplate({ name: "arrival NOTICE", body_template: "x" })))).code).toBe("name_taken");
+    expect((await rejects(messagesApi.createTemplate(newTemplate({ name: "Bad", body_template: "{{ shipment.colour }}" })))).code).toBe("unknown_fields");
+    expect((await rejects(messagesApi.createTemplate(newTemplate({ name: "Bad2", body_template: "{% if party.name %}x" })))).code).toBe("syntax");
+    expect((await rejects(messagesApi.createTemplate(newTemplate({ name: "Bad3", channel: "whatsapp", body_template: "x", subject_template: "s" })))).kind).toBe("validation");
+    expect((await rejects(messagesApi.createTemplate(newTemplate({ name: "Bad4", body_template: "x", whatsapp_template_name: "only_name" })))).kind).toBe("validation");
 
     const edited = await messagesApi.updateTemplate(t.id, { description: "For buyers" }, etagFor(1));
     expect(edited.version).toBe(2);
@@ -151,7 +154,7 @@ describe("message templates (mock adapter)", () => {
     expect((await rejects(messagesApi.updateTemplate(t.id, { name: "Z" }, etagFor(3)))).kind).toBe("archived");
 
     mockSession.configure({ permissions: ["trade:read", "trade:write"] });
-    expect((await rejects(messagesApi.createTemplate({ name: "No rights", body_template: "x" }))).kind).toBe("forbidden");
+    expect((await rejects(messagesApi.createTemplate(newTemplate({ name: "No rights", body_template: "x" })))).kind).toBe("forbidden");
   });
 
   it("renders a template for a record and contact, listing what's missing", async () => {
@@ -167,12 +170,12 @@ describe("message templates (mock adapter)", () => {
 
 describe("interactions and composer pickers (mock adapter)", () => {
   it("logs a call and lists it newest first; refuses more than a day ahead", async () => {
-    const i = await messagesApi.logInteraction({ subject_type: "party", subject_id: PARTY.nairobi, kind: "call", summary: "Agreed lab report format", occurred_at: new Date().toISOString(), next_step: "Send sample", next_step_at: new Date(Date.now() + 86_400_000).toISOString() });
+    const i = await messagesApi.logInteraction(interaction({ subject_type: "party", subject_id: PARTY.nairobi, kind: "call", summary: "Agreed lab report format", occurred_at: new Date().toISOString(), next_step: "Send sample", next_step_at: new Date(Date.now() + 86_400_000).toISOString() }));
     expect(i.kind_label).toBe("Call");
     const list = await messagesApi.listInteractions({ subject_type: "party", subject_id: PARTY.nairobi });
     expect(list.items[0].id).toBe(i.id);
-    expect((await rejects(messagesApi.logInteraction({ subject_type: "party", subject_id: PARTY.nairobi, kind: "note", summary: "x", occurred_at: new Date(Date.now() + 3 * 86_400_000).toISOString() }))).status).toBe(400);
-    expect((await rejects(messagesApi.logInteraction({ subject_type: "party", subject_id: PARTY.nairobi, kind: "note", summary: " ", occurred_at: new Date().toISOString() }))).kind).toBe("validation");
+    expect((await rejects(messagesApi.logInteraction(interaction({ subject_type: "party", subject_id: PARTY.nairobi, kind: "note", summary: "x", occurred_at: new Date(Date.now() + 3 * 86_400_000).toISOString() })))).status).toBe(400);
+    expect((await rejects(messagesApi.logInteraction(interaction({ subject_type: "party", subject_id: PARTY.nairobi, kind: "note", summary: " ", occurred_at: new Date().toISOString() })))).kind).toBe("validation");
   });
 
   it("offers the party's contacts with first-contact and WhatsApp-window facts, and the record's documents", async () => {
