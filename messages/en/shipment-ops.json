@@ -1,1 +1,96 @@
-{}
+{
+  "bookingStatus": {
+    "requested": "Requested",
+    "received": "Received by carrier",
+    "confirmed": "Confirmed",
+    "pending_amendment": "Amendment pending",
+    "rejected": "Rejected",
+    "cancelled": "Cancelled",
+    "completed": "Completed"
+  },
+  "cutoff": {
+    "si": "SI cut-off",
+    "vgm": "VGM cut-off",
+    "dg": "DG cut-off",
+    "cy": "CY cut-off",
+    "doc": "Documents cut-off",
+    "done": "Done",
+    "missed": "Missed",
+    "notSet": "Not set",
+    "afterEtd": "This cut-off is after the ETD."
+  },
+  "vgm": {
+    "state": { "missing": "No VGM", "declared": "VGM declared, not sent", "submitted": "VGM sent" },
+    "method": { "method_1": "Method 1: weighed packed container", "method_2": "Method 2: sum of the parts" },
+    "error": {
+      "vgm_required": "Method 1: give the weighed verified gross mass.",
+      "vgm_tare_required": "Method 2 adds the container's tare: give it (it is marked on the container).",
+      "vgm_cargo_required": "Method 2 adds the weighed packages and cargo: give their mass, or allocate cargo with gross weights.",
+      "vgm_sum_mismatch": "The parts add up to {computed}, not the figure given.",
+      "vgm_not_above_tare": "A packed container weighs more than its tare.",
+      "vgm_exceeds_max_gross": "Above the container's maximum gross mass (CSC plate). It can't be loaded.",
+      "container_number_required": "Give the container its number before declaring its VGM."
+    }
+  },
+  "container": {
+    "number": {
+      "required": "Give the container number.",
+      "format": "A container number is 4 letters followed by 7 digits.",
+      "category": "The 4th letter must be U, J or Z.",
+      "check_digit": "The check digit should be {expected}, not {actual}.",
+      "check_digit_ten": "This serial gives check digit 10, which ISO 6346 advises against. Check the number.",
+      "container_exists": "This container is already on the shipment."
+    },
+    "type": {
+      "required": "Give the size/type.",
+      "type_format": "A size/type code has 4 characters, like 22G1 or 45R1.",
+      "type_unknown": "Size/type {code} isn't recognised."
+    },
+    "overAllocated": "Line {line} has {available} {what} left to put in containers; this would put {allocated} in."
+  },
+  "packingCheck": {
+    "no_packages": "The packing list has no packages yet.",
+    "line_packages_mismatch": "Cargo line {line_no}: {packed} packages on the packing list, {expected} on the line.",
+    "line_weight_mismatch": "Cargo line {line_no}: {weight} weight {packed_kg} kg on the packing list, {expected_kg} kg on the line.",
+    "container_contents_mismatch": "Cargo line {line_no}: {packed} packages on the packing list, {stuffed} allocated to the container.",
+    "package_unallocated": "Some package ranges aren't in a container.",
+    "package_number_gap": "Package numbers missing: {missing}.",
+    "line_quantity_differs": "Cargo line {line_no}: {packed} {unit} packed, {expected} {unit} on the line.",
+    "total_overridden": "The declared {total} is {declared}; the packages add up to {computed}."
+  },
+  "transportDocument": {
+    "status": { "draft": "Draft received", "draft_approved": "Draft approved", "issued": "Issued", "released": "Released" },
+    "action": { "approve_draft": "Approve draft", "issue": "Record issue", "release": "Record release" },
+    "releaseMethod": {
+      "originals_couriered": "Originals couriered",
+      "bank_presentation": "Presented to the bank",
+      "telex_release": "Telex release",
+      "sea_waybill": "Sea waybill",
+      "express_release": "Express release",
+      "electronic": "Electronic release"
+    },
+    "blForm": { "order": "To order", "straight": "Straight", "sea_waybill": "Sea waybill" }
+  },
+  "si": {
+    "status": { "draft": "Draft", "drafted": "Drafted", "sent": "Sent" },
+    "issue": {
+      "shipper_required": "Give the shipper.",
+      "consignee_required": "Give the consignee.",
+      "notify_required": "A to-order consignee needs a notify party.",
+      "no_forwarder": "Choose the shipment's forwarder first.",
+      "not_drafted": "Draft the SI document before sending.",
+      "bl_form_required": "Choose the bill of lading form.",
+      "booking_missing": "No booking number yet.",
+      "containers_missing": "No containers yet.",
+      "container_unnumbered": "A container has no number yet.",
+      "seals_missing": "Container {ref} has no seal number.",
+      "vgm_missing": "Container {ref} has no VGM.",
+      "lc_originals": "The letter of credit asks for a different number of originals.",
+      "lc_bl_form": "The letter of credit asks for a bill of lading made out to order.",
+      "cargo_weight_missing": "Cargo line {ref} has no gross weight."
+    }
+  },
+  "dg": {
+    "noDangerousGoods": "No dangerous goods on this shipment."
+  }
+}
