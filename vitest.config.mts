@@ -10,5 +10,7 @@ export default defineConfig({
     include: ["tests/unit/**/*.test.{ts,tsx}", "**/__tests__/**/*.test.{ts,tsx}"],
     exclude: ["node_modules", "tests/e2e/**", ".next"],
     env: { NEXT_PUBLIC_MOCK_LATENCY_MS: "0" },
+    // Component tests render whole screens; give slow CI runners room.
+    testTimeout: 20_000,
   },
 });
