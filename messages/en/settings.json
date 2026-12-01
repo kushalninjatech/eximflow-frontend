@@ -639,5 +639,73 @@
       "currency_mismatch": "their limit is in another currency.",
       "no_limit": "no limit is set for them or their role."
     }
+  },
+  "numbering": {
+    "series": {
+      "shipment": "Export shipments",
+      "import_shipment": "Import shipments",
+      "rfq": "Enquiries",
+      "quotation": "Quotations",
+      "proforma": "Proforma invoices",
+      "sales_order": "Sales orders",
+      "purchase_order": "Purchase orders",
+      "invoice": "Commercial invoices",
+      "credit_note": "Credit notes",
+      "debit_note": "Debit notes",
+      "packing_list": "Packing lists",
+      "shipping_instructions": "Shipping instructions",
+      "vgm_declaration": "VGM declarations",
+      "coo_application": "Certificate of origin applications",
+      "dg_declaration": "Dangerous goods declarations",
+      "insurance_declaration": "Insurance declarations",
+      "lc_presentation": "LC presentations",
+      "bill_of_exchange": "Bills of exchange",
+      "bank_submission": "Bank submissions",
+      "price_list": "Price lists"
+    },
+    "intro": "How references are built for each document. Numbers never repeat; a series can restart each calendar or financial year.",
+    "readOnly": "Owners and admins change numbering.",
+    "col": {
+      "document": "Document",
+      "template": "Template",
+      "reset": "Restarts",
+      "next": "Next number"
+    },
+    "reset": {
+      "never": "Never",
+      "calendar_year": "Every calendar year",
+      "fiscal_year": "Every financial year"
+    },
+    "edit": "Edit series",
+    "editTitle": "{name} numbering",
+    "drawerBody": "Change the pattern for new numbers. Numbers already issued stay as they are.",
+    "fields": {
+      "template": "Template",
+      "reset": "Restart the count",
+      "next": "Next number in the count"
+    },
+    "help": {
+      "template": "Text plus placeholders. Exactly one '{seq:N}', where N is the number of digits.",
+      "reset": "The count goes back to 1 when the period changes.",
+      "next": "Usually leave this. Raise it to continue from numbers issued in another system."
+    },
+    "insertToken": "Insert a placeholder",
+    "tokens": {
+      "seq": "Running number with 4 digits",
+      "fy": "Financial year, short (26-27)",
+      "fyyyy": "Financial year, long (2026-27)",
+      "yyyy": "Calendar year (2026)",
+      "yy": "Calendar year, short (26)"
+    },
+    "lowers": "Numbers {from} to {to} may already be in use. Lowering the counter can create duplicate references.",
+    "overflow": "The count has more digits than the template allows. Numbers still work but won't line up; consider a wider '{seq:N}'.",
+    "preview": "Preview",
+    "sampleNext": "next",
+    "sampleAfter": "after that",
+    "sampleNewPeriod": "first of the next period",
+    "fixTemplate": "Fix the template to see a preview.",
+    "save": "Save series",
+    "saved": "Numbering saved",
+    "conflict": "Someone else changed this series. Close and open it again to see their change."
   }
 }
