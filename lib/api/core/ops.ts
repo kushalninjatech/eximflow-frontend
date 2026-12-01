@@ -34,7 +34,9 @@ export type OpArgs<K extends OperationId> = Args<Op<K>>;
 export type OpResult<K extends OperationId> = ResponseOf<Op<K>>;
 
 export function opMeta(id: OperationId) {
-  const [method, path, domain, screens] = OPERATIONS[id];
+  const row = OPERATIONS[id];
+  if (!row) throw new Error(`Unknown operation "${String(id)}": not in openapi.json (run pnpm api:types)`);
+  const [method, path, domain, screens] = row;
   return { method, path, domain, screens: screens as readonly string[] };
 }
 

@@ -90,7 +90,7 @@ describe("callOp in mock mode", () => {
   });
 
   it("fails clearly for an operation without a mock", async () => {
-    const err = await callOp("list_ai_runs" as "me").catch((e) => e);
+    const err = await callOp("get_memory", { path: { memory_id: "mem_1" } }).catch((e) => e);
     expect(err.status).toBe(501);
     expect(err.code).toBe("mock_missing");
   });
