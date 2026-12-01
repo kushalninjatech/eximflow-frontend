@@ -184,7 +184,7 @@ export function ListPage<Row>(p: ListPageProps<Row>) {
               {title}
             </h1>
             {count !== undefined && count !== null && (
-              <span className="mono rounded-full bg-canvas px-2 py-0.5 text-[12px] text-ink-4" aria-label={t("list.countLabel", { count })}>
+              <span className="mono rounded-full bg-canvas px-2 py-0.5 text-[12px] text-ink-3" aria-label={t("list.countLabel", { count })}>
                 {count}
               </span>
             )}

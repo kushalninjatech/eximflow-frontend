@@ -147,7 +147,7 @@ function RailSection({ title, children, count }: { title: string; children: Reac
     <section className="flex flex-col gap-2.5 border-b border-line-soft px-4 py-4 last:border-b-0">
       <h2 className="m-0 flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-4">
         {title}
-        {count !== undefined && <span className="mono font-normal normal-case text-ink-5">{count}</span>}
+        {count !== undefined && <span className="mono font-normal normal-case text-ink-4">{count}</span>}
       </h2>
       {children}
     </section>

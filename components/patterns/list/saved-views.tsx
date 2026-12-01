@@ -192,7 +192,7 @@ export function SavedViewsMenu<Row>({ list, allLabel, canManageTeam = true, clas
             <IconBookmark size={14} className="text-ink-4" />
             <span className="truncate font-medium">{current ? current.name : l.isFiltered ? t("views.unsaved") : allLabel}</span>
             {modified && <span className="size-1.5 shrink-0 rounded-full bg-action" aria-label={t("views.modified")} />}
-            <IconChevronDown size={12} className="text-ink-5" />
+            <IconChevronDown size={12} className="text-ink-4" />
           </button>
         )}
         items={items}

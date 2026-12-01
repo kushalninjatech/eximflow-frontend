@@ -150,7 +150,7 @@ export function InlineField({ label, display, value, field = { type: "text" }, o
             className="-mx-2 flex min-h-8 w-[calc(100%+16px)] items-center justify-between gap-2 rounded-control px-2 text-left text-[14px] text-ink hover:bg-subtle max-md:min-h-11"
           >
             <span className={cn("min-w-0 break-words", pending !== null && "opacity-60")}>{pending !== null ? pending || <NotStated /> : display}</span>
-            <IconEdit size={13} className="shrink-0 text-ink-5 opacity-0 transition-opacity group-hover/field:opacity-100" />
+            <IconEdit size={13} className="shrink-0 text-ink-4 opacity-0 transition-opacity group-hover/field:opacity-100" />
           </button>
         ) : (
           <span className="block min-h-8 py-1.5 text-[14px] text-ink">{display}</span>
@@ -249,7 +249,7 @@ export function SectionDrawer({ open, onClose, title, fields, initial, onSave, s
             </div>
           )}
           <div className="flex items-center justify-end gap-2">
-            <span className="mr-auto text-[12px] text-ink-5 max-md:hidden">{t("record.saveHint")}</span>
+            <span className="mr-auto text-[12px] text-ink-4 max-md:hidden">{t("record.saveHint")}</span>
             <button type="button" onClick={close} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
               {t("common.cancel")}
             </button>

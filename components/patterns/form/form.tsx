@@ -229,7 +229,7 @@ export function useForm(fields: FieldSpec[], initial: FormValues = {}): FormStat
   };
 }
 
-const CONTROL = "h-9 w-full min-w-0 rounded-control border border-control bg-panel px-3 text-[14px] text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink-5 focus:border-action focus:shadow-[0_0_0_3px_var(--color-action-tint)] disabled:bg-subtle disabled:text-ink-4 aria-[invalid=true]:border-block max-md:h-11";
+const CONTROL = "h-9 w-full min-w-0 rounded-control border border-control bg-panel px-3 text-[14px] text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink-4 focus:border-action focus:shadow-[0_0_0_3px_var(--color-action-tint)] disabled:bg-subtle disabled:text-ink-4 aria-[invalid=true]:border-block max-md:h-11";
 
 export function FormField({ field: f, form, disabled }: { field: FieldSpec; form: FormState; disabled?: boolean }) {
   const t = usePatternsT();

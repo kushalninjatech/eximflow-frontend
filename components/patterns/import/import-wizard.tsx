@@ -306,7 +306,7 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
                       <span className="truncate text-[13.5px] font-medium">{h}</span>
                       <span className="truncate text-[12px] text-ink-4">{(p?.examples ?? []).filter(Boolean).join(" · ") || t("import.emptyColumn")}</span>
                     </div>
-                    <span aria-hidden="true" className="text-ink-5 max-md:hidden">
+                    <span aria-hidden="true" className="text-ink-4 max-md:hidden">
                       →
                     </span>
                     <div className="flex min-w-0 flex-col gap-1">
