@@ -7,6 +7,9 @@ import type { QueryOf, Schema } from "@/lib/api/core/typed";
 import type { Dependent } from "@/lib/api/core/errors";
 import type { Money } from "@/lib/api/core/types";
 
+/** A create body as callers write it: fields the API defaults are optional (the generated type marks them required). */
+type WithDefaults<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
+
 /* ---------------- parties ---------------- */
 
 export type Party = Schema<"PartyRead">;
@@ -32,18 +35,18 @@ export type PartyFilters = Omit<PartiesQuery, "cursor" | "limit" | "group_by" | 
 /* ---------------- contacts and addresses ---------------- */
 
 export type Contact = Schema<"ContactRead">;
-export type ContactCreate = Schema<"ContactCreate">;
+export type ContactCreate = WithDefaults<Schema<"ContactCreate">, "is_primary">;
 export type ContactUpdate = Schema<"ContactUpdate">;
 
 export type Address = Schema<"AddressRead">;
-export type AddressCreate = Schema<"AddressCreate">;
+export type AddressCreate = WithDefaults<Schema<"AddressCreate">, "is_default">;
 export type AddressUpdate = Schema<"AddressUpdate">;
 export type AddressKind = Schema<"AddressKind">;
 
 /* ---------------- bank accounts ---------------- */
 
 export type PartyBankAccount = Schema<"PartyBankAccountRead">;
-export type PartyBankAccountCreate = Schema<"PartyBankAccountCreate">;
+export type PartyBankAccountCreate = WithDefaults<Schema<"PartyBankAccountCreate">, "is_default">;
 export type PartyBankAccountUpdate = Schema<"PartyBankAccountUpdate">;
 export type BankVerify = Schema<"BankVerify">;
 export type BankVerificationMethod = Schema<"BankVerificationMethod">;
@@ -52,7 +55,7 @@ export type BankVerificationStatus = Schema<"BankVerificationStatus">;
 /* ---------------- document requirements ---------------- */
 
 export type DocumentRequirement = Schema<"PartyDocumentRequirementRead">;
-export type DocumentRequirementCreate = Schema<"PartyDocumentRequirementCreate">;
+export type DocumentRequirementCreate = WithDefaults<Schema<"PartyDocumentRequirementCreate">, "is_active" | "level" | "needed_by_stage" | "provider">;
 export type DocumentRequirementUpdate = Schema<"PartyDocumentRequirementUpdate">;
 export type DocumentRequirementWrite = Schema<"PartyDocumentRequirementWrite">;
 export type Legalisation = Schema<"Legalisation">;

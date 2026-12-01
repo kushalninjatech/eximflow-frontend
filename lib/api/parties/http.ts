@@ -24,7 +24,7 @@ export const httpPartiesApi: PartiesApi = {
 
   listContacts: (partyId, opts = {}) => api.get("/parties/{party_id}/contacts", { path: { party_id: partyId }, signal: opts.signal }),
   getContact: (partyId, contactId) => api.get("/parties/{party_id}/contacts/{contact_id}", { path: { party_id: partyId, contact_id: contactId } }),
-  addContact: (partyId, body, opts = {}) => api.post("/parties/{party_id}/contacts", { path: { party_id: partyId }, body, idempotencyKey: opts.idempotencyKey }),
+  addContact: (partyId, body, opts = {}) => api.post("/parties/{party_id}/contacts", { path: { party_id: partyId }, body: { is_primary: false, ...body }, idempotencyKey: opts.idempotencyKey }),
   updateContact: (partyId, contactId, body) => api.patch("/parties/{party_id}/contacts/{contact_id}", { path: { party_id: partyId, contact_id: contactId }, body }),
   archiveContact: async (partyId, contactId) => {
     await api.delete("/parties/{party_id}/contacts/{contact_id}", { path: { party_id: partyId, contact_id: contactId } });
@@ -33,7 +33,7 @@ export const httpPartiesApi: PartiesApi = {
 
   listAddresses: (partyId, opts = {}) => api.get("/parties/{party_id}/addresses", { path: { party_id: partyId }, signal: opts.signal }),
   getAddress: (partyId, addressId) => api.get("/parties/{party_id}/addresses/{address_id}", { path: { party_id: partyId, address_id: addressId } }),
-  addAddress: (partyId, body, opts = {}) => api.post("/parties/{party_id}/addresses", { path: { party_id: partyId }, body, idempotencyKey: opts.idempotencyKey }),
+  addAddress: (partyId, body, opts = {}) => api.post("/parties/{party_id}/addresses", { path: { party_id: partyId }, body: { is_default: false, ...body }, idempotencyKey: opts.idempotencyKey }),
   updateAddress: (partyId, addressId, body) => api.patch("/parties/{party_id}/addresses/{address_id}", { path: { party_id: partyId, address_id: addressId }, body }),
   archiveAddress: async (partyId, addressId) => {
     await api.delete("/parties/{party_id}/addresses/{address_id}", { path: { party_id: partyId, address_id: addressId } });
@@ -41,7 +41,7 @@ export const httpPartiesApi: PartiesApi = {
 
   listBankAccounts: (partyId, opts = {}) => api.get("/parties/{party_id}/bank-accounts", { path: { party_id: partyId }, signal: opts.signal }),
   getBankAccount: (partyId, accountId) => api.get("/parties/{party_id}/bank-accounts/{bank_account_id}", { path: { party_id: partyId, bank_account_id: accountId } }),
-  createBankAccount: (partyId, body, opts = {}) => api.post("/parties/{party_id}/bank-accounts", { path: { party_id: partyId }, body, idempotencyKey: opts.idempotencyKey }),
+  createBankAccount: (partyId, body, opts = {}) => api.post("/parties/{party_id}/bank-accounts", { path: { party_id: partyId }, body: { is_default: false, ...body }, idempotencyKey: opts.idempotencyKey }),
   updateBankAccount: (partyId, accountId, body, opts) =>
     api.patch("/parties/{party_id}/bank-accounts/{bank_account_id}", { path: { party_id: partyId, bank_account_id: accountId }, body, ifMatch: opts.ifMatch }),
   archiveBankAccount: async (partyId, accountId, opts) => {
@@ -52,7 +52,10 @@ export const httpPartiesApi: PartiesApi = {
   listDocumentRequirements: (partyId, opts = {}) =>
     api.get("/parties/{party_id}/document-requirements", { path: { party_id: partyId }, query: { include_archived: opts.includeArchived }, signal: opts.signal }),
   createDocumentRequirement: (partyId, body, opts = {}) =>
-    api.post("/parties/{party_id}/document-requirements", { path: { party_id: partyId }, body, idempotencyKey: opts.idempotencyKey }),
+    api.post("/parties/{party_id}/document-requirements", {
+      path: { party_id: partyId },
+      body: { is_active: true, level: "mandatory", needed_by_stage: "docs", provider: "seller", ...body },
+      idempotencyKey: opts.idempotencyKey }),
   updateDocumentRequirement: (partyId, ruleId, body, opts) =>
     api.patch("/parties/{party_id}/document-requirements/{document_requirement_id}", { path: { party_id: partyId, document_requirement_id: ruleId }, body, ifMatch: opts.ifMatch }),
   archiveDocumentRequirement: async (partyId, ruleId, opts) => {
