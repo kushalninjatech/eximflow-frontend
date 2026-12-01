@@ -1,0 +1,41 @@
+/* Shell-only motion and helpers (components/shell). Tokens live in app/globals.css. */
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sheet-in-right {
+  from { transform: translateX(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes sheet-in-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes banner-in {
+  from { transform: translateY(-100%); }
+  to { transform: none; }
+}
+
+[dir="rtl"] .sheet-right { --sheet-from: -24px; }
+
+/* Thin, quiet scrollbars for the sidebar and drawers. */
+.shell-scroll { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-ink-5) 45%, transparent) transparent; }
+.shell-scroll::-webkit-scrollbar { width: 8px; }
+.shell-scroll::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--color-ink-5) 40%, transparent); border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+
+@media (prefers-reduced-motion: reduce) {
+  .shell-sidebar { transition: none !important; }
+}
+
+/* Theme preview swatches (Profile › Appearance): fixed light and dark values, shown side by side. */
+.sw-canvas-light { background: #f4f4f1; }
+.sw-canvas-dark { background: #0f1520; }
+.sw-bar-light { background: #e4e4df; }
+.sw-bar-dark { background: #2c384c; }
+.sw-panel-light { background: #ffffff; }
+.sw-panel-dark { background: #161e2b; }
