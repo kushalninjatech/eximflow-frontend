@@ -521,7 +521,7 @@ export function useCompareQuotes(body: FreightCompareRequest | null) {
   return useQuery({ queryKey: shipmentsKeys.compare(body), queryFn: () => shipmentsApi.compareQuotes(body!), enabled: !!body });
 }
 
-function useQuoteMutation<V>(shipmentId: string | null, fn: (v: V, idem: string) => Promise<unknown>, opts: { optimistic?: (v: V) => Partial<FreightQuote> & { id: string } } = {}) {
+function useQuoteMutation<V, R>(shipmentId: string | null, fn: (v: V, idem: string) => Promise<R>, opts: { optimistic?: (v: V) => Partial<FreightQuote> & { id: string } } = {}) {
   const qc = useQueryClient();
   const idem = useIdempotencyKey();
   const listKey = shipmentId ? shipmentsKeys.quotes(shipmentId) : ["freight-quotes"];
