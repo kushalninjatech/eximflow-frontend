@@ -59,7 +59,6 @@ export function BookingTab({ facts }: { facts: ShipmentFacts }) {
   const tds = useTransportDocuments(facts.id);
   const [open, setOpen] = useState<Open>(null);
   const [pulse, setPulse] = useState(0);
-  const air = facts.mode === "air";
   const guards = booking ? bookingGuards(booking, facts.ops_state) : null;
   useStreamEvent("shipment.", (e) => {
     if (e.subject_id === facts.id) setPulse((n) => n + 1);

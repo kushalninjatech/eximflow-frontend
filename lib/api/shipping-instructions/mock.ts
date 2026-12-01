@@ -23,6 +23,28 @@ import type { OutboundMessage, ShippingInstructions, ShippingInstructionsWrite }
 
 const UNDO_WINDOW_MS = 30_000;
 
+/** outbox item → shipment, so the undo op (which only names the outbox item) finds the message. */
+const outboxShipment = new Map<string, string>();
+
+/**
+ * Undo a queued SI send inside its window (the messages domain's `undo` op, POST /outbox/{id}/undo): the message
+ * is withdrawn and the SI goes back to drafted.
+ */
+export async function undoSiSend(outboxItemId: string): Promise<OutboundMessage> {
+  await delay();
+  const shipmentId = outboxShipment.get(outboxItemId);
+  if (!shipmentId) throw mockError(404, "This message is no longer in the outbox.", undefined, "Not found");
+  const d = opsOf(shipmentId);
+  const msg = d.messages.find((m) => m.outbox_item_id === outboxItemId);
+  if (!msg) throw mockError(404, "This message is no longer in the outbox.", undefined, "Not found");
+  if (msg.undo_until && new Date(msg.undo_until).getTime() < Date.now()) throw conflict("undo_window_passed", "It has already been sent; the undo window has passed.");
+  d.messages = d.messages.filter((m) => m !== msg);
+  if (d.si && d.si.sent_message_id === msg.id) d.si = { ...d.si, status: "drafted", sent_message_id: null, sent_at: null };
+  outboxShipment.delete(outboxItemId);
+  emitMockStreamEvent({ type: "message.undone", subject_type: "shipment", subject_id: shipmentId, payload: { message_id: msg.id } });
+  return structuredClone({ ...msg, status: "cancelled" as OutboundMessage["status"], status_label: "Withdrawn" });
+}
+
 /** Contacts EximFlow has written to before (first contact needs confirming). Seeded with the usual forwarders. */
 const contacted = new Set<string>();
 function seedContacted() {
@@ -61,8 +83,11 @@ export function siRead(shipmentId: string): ShippingInstructions {
       updated_at: doc?.created_at ?? new Date().toISOString(),
     };
   }
-  d.si = refreshSi(d.si, prefill);
-  return structuredClone(d.si);
+  const { master_values: _stale, ...stored } = d.si;
+  void _stale;
+  d.si = refreshSi(stored, prefill);
+  const master = Object.fromEntries(d.si.edited_fields.map((k) => [k, ((prefill as unknown as Record<string, string | number | null>)[k] ?? null)]));
+  return structuredClone({ ...d.si, master_values: master });
 }
 
 function checkWrite(w: ShippingInstructionsWrite) {
@@ -140,7 +165,7 @@ export const mockShippingInstructionsApi: ShippingInstructionsApi = {
       updated_at: new Date().toISOString(),
     };
     emitMockStreamEvent({ type: "shipment.shipping_instructions_saved", subject_type: "shipment", subject_id: s.id, payload: { fields: changed } });
-    return { data: structuredClone(d.si), etag: etagFor(d.si.version) };
+    return { data: siRead(s.id), etag: etagFor(d.si.version) };
   },
 
   async draft(shipmentId) {
@@ -183,6 +208,7 @@ export const mockShippingInstructionsApi: ShippingInstructionsApi = {
     const msg = message(s, si, forwarder, contacts.map((c) => ({ id: c.id, name: c.name })), body);
     contacts.forEach((c) => contacted.add(c.id));
     d.messages.push(msg);
+    outboxShipment.set(msg.outbox_item_id, s.id);
     d.si = { ...si, status: "sent", sent_message_id: msg.id, sent_at: msg.send_at ?? msg.created_at };
     emitMockStreamEvent({ type: "message.queued", subject_type: "shipment", subject_id: s.id, payload: { message_id: msg.id, approval_id: msg.approval_id, document_type_code: "SI" } });
     return structuredClone(msg);
@@ -195,6 +221,8 @@ export function registerShippingInstructionsMocks(): void {
   if (registered) return;
   registered = true;
   defineMockOp("send_shipping_instructions", ({ path, body }) => mockShippingInstructionsApi.send(path!.shipment_id, body!));
+  // Undo belongs to the messages domain (outbox); serve it here only when nothing else does.
+  if (!hasMockOp("undo")) defineMockOp("undo", ({ path }) => undoSiSend(path!.outbox_item_id) as never);
   // Compose belongs to the documents domain; serve SI/DGD drafts here only when nothing else does.
   if (!hasMockOp("generate_document")) {
     defineMockOp("generate_document", async ({ body }) => {

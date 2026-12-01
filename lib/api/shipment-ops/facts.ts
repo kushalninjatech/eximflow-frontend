@@ -17,6 +17,7 @@ import { findShipmentContext, shipmentVersion, type OpsLetterOfCredit, type OpsP
 import { mockDelay } from "./adapter";
 import { notFound } from "./errors";
 import { PARTIES } from "./fixtures";
+import "./ai-drafts";
 
 export type ShipmentFacts = OpsShipment;
 

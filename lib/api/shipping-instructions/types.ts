@@ -84,6 +84,8 @@ export interface ShippingInstructions {
   sent_message_id: string | null;
   sent_at: string | null;
   updated_at: string;
+  /** What master data pre-fills for each edited field ("Reset to master data"). */
+  master_values?: Partial<Record<string, string | number | null>>;
 }
 
 /** What a person may change (PUT body). Cargo and containers come from the shipment and aren't edited here. */

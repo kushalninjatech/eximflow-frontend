@@ -7,6 +7,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { etagFor } from "@/lib/api/core/etag";
 import { useIdempotencyKey } from "@/lib/api/core/mutations";
+import { callOp } from "@/lib/api/core/ops";
 import { SHIPMENTS_DOMAIN } from "@/lib/api/shipment-ops/hooks";
 import { shippingInstructionsApi } from "./adapter";
 import { applySiWrite } from "./logic";
@@ -67,6 +68,17 @@ export function useSendShippingInstructions(shipmentId: string) {
     onSuccess: async () => {
       idem.reset();
       await Promise.all([SHIPMENTS_DOMAIN, ["messages"], ["outbox"], ["approvals"]].map((queryKey) => qc.invalidateQueries({ queryKey })));
+    },
+  });
+}
+
+/** Undo a queued send inside the outbox's undo window (`undo` POST /outbox/{outbox_item_id}/undo, messages domain). */
+export function useUndoShippingInstructionsSend(shipmentId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (outboxItemId: string) => callOp("undo", { path: { outbox_item_id: outboxItemId } }),
+    onSettled: async () => {
+      await Promise.all([SHIPMENTS_DOMAIN, ["messages"], ["outbox"], ["approvals"], shippingInstructionsKey(shipmentId)].map((queryKey) => qc.invalidateQueries({ queryKey })));
     },
   });
 }

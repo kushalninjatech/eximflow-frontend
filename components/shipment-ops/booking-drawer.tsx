@@ -78,8 +78,8 @@ export function BookingDrawer({ facts, booking, mode, onClose }: { facts: Shipme
   const initial: Values = useMemo(() => {
     if (mode === "create" || !booking) return { status: "requested", carrier_id: facts.carrier?.id ?? null, forwarder_id: facts.forwarder?.id ?? null };
     if (mode === "confirm") return { ...confirmDefaults(booking) } as Values;
-    const { id: _id, shipment_id: _s, created_at: _c, confirmed_at: _ca, is_current: _ic, rollovers: _r, cancel_reason: _cr, cancelled_at: _cat, ...rest } = booking;
-    return rest as Values;
+    const OMIT = new Set(["id", "shipment_id", "created_at", "confirmed_at", "is_current", "rollovers", "cancel_reason", "cancelled_at"]);
+    return Object.fromEntries(Object.entries(booking).filter(([k]) => !OMIT.has(k))) as Values;
   }, [mode, booking, facts.carrier, facts.forwarder]);
   const [v, setV] = useState<Values>(initial);
   const [touched, setTouched] = useState(false);
