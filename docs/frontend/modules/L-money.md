@@ -324,4 +324,4 @@ amounts; phone layout; keyboard path for Record payment; axe.
 | Hooks | `lib/api/{payments,invoices,receipts}/hooks.ts` (re-exported from each `index.ts`) |
 | Mock database (shared, seeded from the mock's own operations) | `lib/api/payments/mock/` (`resetAllMoneyMocks()` in tests) |
 | Live-update rules | `lib/api/payments/stream.ts` (`registerMoneyStream`, `moneyKeysFor`) |
-| Pre-contract screen layer kept compiling | `lib/api/payments/legacy/` (used by `components/payments/*` until stage 2 replaces them) |
+| Directory reads for forms (customers, vendors, orders, shipments, bank accounts) | `lib/api/payments/directory.ts` |

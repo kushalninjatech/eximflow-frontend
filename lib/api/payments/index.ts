@@ -1,7 +1,7 @@
 /**
  * Money: payments overview, ageing, settings, and the P1 resources (forward contracts, vendor bills, shipment
  * margin); shared exact decimals, dates and copy for the other money domains (invoices, receipts, proceeds,
- * incentives). The pre-contract screen layer lives in `./legacy` until stage 2 replaces its screens.
+ * incentives), and thin directory reads (customers, orders, shipments, bank accounts) for the money forms.
  */
 import { registerPaymentsMockOps } from "./adapters";
 import { registerMoneyStream } from "./stream";

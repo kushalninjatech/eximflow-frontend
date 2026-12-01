@@ -26,7 +26,7 @@ import {
   type InvoiceNote,
 } from "@/lib/api/invoices";
 import { useAiFeature } from "@/lib/api/me";
-import { dueTone } from "@/lib/api/payments";
+import { dueTone, useSalesOrdersToInvoice, useShipmentRefs } from "@/lib/api/payments";
 import * as D from "@/lib/api/payments/decimal";
 import { useReceipt, type PaymentDetail } from "@/lib/api/receipts";
 import { cn } from "@/lib/cn";
@@ -34,7 +34,7 @@ import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate } from "@/lib/format";
 import { AllocateDialog } from "../receipts/allocate-dialog";
 import { RecordReceiptDrawer } from "../receipts/record-receipt";
-import { Amount, StatusPill, useHomePack, useMoneyAccess, useMoneyT, useRuleText, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { moneyLabel, Amount, StatusPill, useHomePack, useMoneyAccess, useMoneyT, useRuleText, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
 import { CancelNoteDialog, NoteDialog } from "./note-dialog";
 
 export function InvoiceScreen({ id }: { id: string }) {
@@ -45,6 +45,8 @@ export function InvoiceScreen({ id }: { id: string }) {
   const { canWrite } = useMoneyAccess();
   const { today } = useWorkspaceDay();
   const pack = useHomePack();
+  const orders = useSalesOrdersToInvoice();
+  const shipments = useShipmentRefs();
   const qc = useQueryClient();
   const toast = useToast();
   const errorText = useErrorText();
@@ -228,23 +230,25 @@ export function InvoiceScreen({ id }: { id: string }) {
             ? {
                 deadlines: inv.status === "open" || inv.status === "partially_paid" ? [{ id: "due", label: t("invoice.paymentDue"), at: `${inv.due_date}T23:59:00Z` }] : [],
                 related: [
-                  ...(inv.sales_order_id ? [{ id: inv.sales_order_id, ref: t("invoice.salesOrderShort"), label: t("invoice.salesOrder"), href: subjectHref("sales_order", inv.sales_order_id) ?? undefined, type: "sales_order" }] : []),
-                  ...(inv.shipment_id ? [{ id: inv.shipment_id, ref: t("invoice.shipmentShort"), label: t("invoice.shipment"), href: `/shipments/${inv.shipment_id}`, type: "shipment" }] : []),
+                  ...(inv.sales_order_id ? [{ id: inv.sales_order_id, ref: orders.data?.find((o) => o.id === inv.sales_order_id)?.ref ?? t("invoice.salesOrderShort"), label: t("invoice.salesOrder"), href: subjectHref("sales_order", inv.sales_order_id) ?? undefined, type: "sales_order" }] : []),
+                  ...(inv.shipment_id ? [{ id: inv.shipment_id, ref: shipments.data?.find((x) => x.id === inv.shipment_id)?.ref ?? t("invoice.shipmentShort"), label: t("invoice.shipment"), href: `/shipments/${inv.shipment_id}`, type: "shipment" }] : []),
                 ],
                 extra: (
-                  <div className="flex flex-col gap-3">
-                    <section className="rounded-card border border-line-soft bg-panel p-3">
-                      <h3 className="eyebrow m-0 mb-1.5">{t("invoice.pattern")}</h3>
+                  <>
+                    <section className="flex flex-col gap-1.5 border-b border-line-soft px-4 py-4">
+                      <h2 className="m-0 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-4">{t("invoice.pattern")}</h2>
                       <p className="m-0 text-[13px] text-ink-2">{inv.payment_pattern.sample_size > 0 ? inv.payment_pattern.label : t("invoice.patternUnknown")}</p>
-                      {inv.expected_payment_date && <p className="m-0 mt-1 text-[12px] text-ink-4">{t("invoice.expectedOn", { date: formatDate(inv.expected_payment_date) })}</p>}
+                      {inv.expected_payment_date && <p className="m-0 text-[12px] text-ink-4">{t("invoice.expectedOn", { date: formatDate(inv.expected_payment_date) })}</p>}
                     </section>
                     {pack.realises && inv.status !== "draft" && inv.kind === "commercial" && (
-                      <Link href={`/payments/realisation?invoice=${inv.id}`} className="rounded-card border border-line-soft bg-panel p-3 text-[13px] transition-colors hover:border-line">
-                        <span className="eyebrow block">{pack.pack?.realisation?.name}</span>
-                        <span className="mt-1 block text-action">{t("invoice.openRealisation")}</span>
-                      </Link>
+                      <section className="flex flex-col gap-1.5 px-4 py-4">
+                        <h2 className="m-0 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-4">{pack.pack?.realisation?.name}</h2>
+                        <Link href={`/payments/realisation?invoice=${inv.id}`} className="text-[13px] font-medium text-action hover:underline">
+                          {t("invoice.openRealisation")}
+                        </Link>
+                      </section>
                     )}
-                  </div>
+                  </>
                 ),
               }
             : undefined
@@ -273,7 +277,7 @@ export function InvoiceScreen({ id }: { id: string }) {
           >
             <p className="m-0">{t("invoice.finalizeBody")}</p>
             <DateInput label={t("invoice.issueDate")} value={issueDate ?? inv.issue_date} onChange={setIssueDate} />
-            {balance && <p className="m-0 text-[12.5px] text-ink-4">{t("invoice.finalizeAmount", { amount: `${inv.total_amount ?? ""} ${inv.currency}` })}</p>}
+            {balance && <p className="m-0 text-[12.5px] text-ink-4">{t("invoice.finalizeAmount", { amount: moneyLabel(inv.total_amount, inv.currency) })}</p>}
           </ConfirmDialog>
         </>
       )}

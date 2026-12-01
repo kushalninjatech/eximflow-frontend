@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { DataTable, DateText, ListPage, NotStated, useListState, type FilterField, type TableColumn } from "@/components/patterns";
 import { subjectHref } from "@/components/shell/subject-links";
-import { Banner, Button, Callout, DateInput, Dialog, MoneyInput, MultiSelect, Segmented, TextInput, Textarea, useToast } from "@/components/ui";
+import { Banner, Button, Callout, DateInput, MoneyInput, MultiSelect, Segmented, TextInput, Textarea, useToast } from "@/components/ui";
 import {
   REQUEST_TRANSITIONS,
   realisationRequestProblem,
@@ -20,7 +20,7 @@ import {
 } from "@/lib/api/proceeds";
 import { packTerm } from "@/lib/packs";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Amount, ProceedsTabs, StatusPill, useHomePack, useMoneyAccess, useMoneyT, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { Dialog, Amount, ProceedsTabs, StatusPill, useHomePack, useMoneyAccess, useMoneyT, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
 import { NoScheme } from "./realisation-screen";
 
 const STATUSES: RealisationRequestStatus[] = ["draft", "sent", "approved", "rejected", "withdrawn"];

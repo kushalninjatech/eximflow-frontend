@@ -293,7 +293,8 @@
     "chargesHint": "Short-paid by the banks",
     "addLine": "Add invoice",
     "leftLabel": "Left on the payment",
-    "confirmCount": "{count, plural, =0 {Confirm match} one {Match # invoice} other {Match # invoices}}"
+    "confirmCount": "{count, plural, =0 {Confirm match} one {Match # invoice} other {Match # invoices}}",
+    "showMore": "{count, plural, one {Show # more suggestion} other {Show # more suggestions}}"
   },
   "statement": {
     "title": "Upload bank statement",

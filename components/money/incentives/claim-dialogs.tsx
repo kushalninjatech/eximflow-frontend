@@ -4,12 +4,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { subjectHref } from "@/components/shell/subject-links";
-import { Button, Callout, Checkbox, CurrencyPicker, DateInput, Dialog, MoneyInput, Select, TextInput, Textarea, useToast } from "@/components/ui";
+import { Button, Callout, Checkbox, CurrencyPicker, DateInput, MoneyInput, Select, TextInput, Textarea, useToast } from "@/components/ui";
 import { MANUAL_STATUSES, incentiveUpdateProblem, nextStatuses, useCreateIncentive, useUpdateIncentive, type Incentive, type IncentiveStatus } from "@/lib/api/incentives";
 import { useShipmentRefs } from "@/lib/api/payments";
 import { packTerm } from "@/lib/packs";
 import { useErrorText } from "@/lib/i18n/errors";
-import { StatusPill, useHomePack, useMoneyT, useProceedsT, useWorkspaceDay } from "../shared";
+import { Dialog, StatusPill, useHomePack, useMoneyT, useProceedsT, useWorkspaceDay } from "../shared";
 
 export const claimTone = (s: IncentiveStatus) => (s === "received" ? "ok" : s === "blocked" || s === "rejected" ? "block" : s === "expired" ? "neutral" : s === "eligible" ? "info" : "warn");
 

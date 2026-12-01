@@ -2,11 +2,11 @@
 
 // INV-03 Credit or debit note — correct an issued invoice; credit lowers what the buyer owes, debit raises it.
 import { useState } from "react";
-import { Button, Callout, DateInput, Dialog, MoneyInput, Segmented, Textarea } from "@/components/ui";
+import { Button, Callout, DateInput, MoneyInput, Segmented, Textarea } from "@/components/ui";
 import { balanceOf, noteProblem, notePreview, noteUpdateProblem, useCreateInvoiceNote, useUpdateInvoiceNote, type InvoiceDetail, type InvoiceNote } from "@/lib/api/invoices";
 import * as D from "@/lib/api/payments/decimal";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Amount, useMoneyT, useRuleText, useWorkspaceDay } from "../shared";
+import { Dialog, Amount, useMoneyT, useRuleText, useWorkspaceDay } from "../shared";
 
 type Kind = "credit" | "debit";
 

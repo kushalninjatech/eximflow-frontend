@@ -9,12 +9,13 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, type ReactNode } from "react";
 import { MoneyText as PatternsMoneyText } from "@/components/patterns";
-import { HiddenForRole, MoneyText, NotStated, StatusLabel } from "@/components/ui";
+import { Dialog as UiDialog, DialogBody, Drawer as UiDrawer, type DrawerProps, HiddenForRole, MoneyText, NotStated, StatusLabel, type DialogProps } from "@/components/ui";
 import type { Tone } from "@/lib/api/core/types";
 import { useCountryPack, useCountryPacks, useMe } from "@/lib/api/me";
 import type { RuleProblem } from "@/lib/api/payments/logic";
 import { todayIn } from "@/lib/api/payments/dates";
 import { cn } from "@/lib/cn";
+import { formatMoney } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { usePermission } from "@/lib/permissions";
 import { useNow } from "@/lib/use-now";
@@ -305,4 +306,28 @@ export function TableMoney({ amount, currency, visible = true, className }: { am
   if (!visible) return <HiddenForRole />;
   if (amount === null || amount === undefined || !currency) return <span className="text-ink-5">—</span>;
   return <PatternsMoneyText value={{ amount, currency }} className={className} />;
+}
+
+/** The ui Dialog with the standard body padding (every money dialog's content sits in a DialogBody). */
+export function Dialog({ children, ...props }: DialogProps) {
+  return (
+    <UiDialog {...props}>
+      <DialogBody>{children}</DialogBody>
+    </UiDialog>
+  );
+}
+
+/** The ui Drawer with the standard body padding. */
+export function Drawer({ children, ...props }: DrawerProps) {
+  return (
+    <UiDrawer {...props}>
+      <div className="px-5 py-4">{children}</div>
+    </UiDrawer>
+  );
+}
+
+/** "12,450.00 USD" for labels and hints (exact; locale grouping). */
+export function moneyLabel(amount: string | null | undefined, currency: string | null | undefined): string {
+  if (amount === null || amount === undefined || amount === "" || !currency) return "";
+  return formatMoney({ amount, currency }, { display: "code" });
 }

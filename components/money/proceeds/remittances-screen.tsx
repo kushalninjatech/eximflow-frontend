@@ -4,29 +4,7 @@
 import { useBreadcrumb } from "@/components/shell/shell-context";
 import { useMemo, useState } from "react";
 import { DataTable, DateText, ErrorPanel, ListPage, NotStated, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
-import {
-  Button,
-  Callout,
-  Combobox,
-  ConfirmDialog,
-  CountryPicker,
-  DateInput,
-  Dialog,
-  Drawer,
-  Flag,
-  IconButton,
-  IconClose,
-  IconPlus,
-  KeyValueList,
-  MoneyInput,
-  RefChip,
-  Segmented,
-  Select,
-  Skeleton,
-  TextInput,
-  Textarea,
-  useToast,
-} from "@/components/ui";
+import { Button, Callout, Combobox, ConfirmDialog, CountryPicker, DateInput, Flag, IconButton, IconClose, IconPlus, KeyValueList, MoneyInput, RefChip, Segmented, Select, Skeleton, TextInput, Textarea, useToast } from "@/components/ui";
 import { useInvoiceList } from "@/lib/api/invoices";
 import { useCustomers } from "@/lib/api/payments";
 import * as D from "@/lib/api/payments/decimal";
@@ -48,7 +26,7 @@ import { useReceipt } from "@/lib/api/receipts";
 import { packTerm } from "@/lib/packs";
 import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate } from "@/lib/format";
-import { Amount, Meter, ProceedsTabs, StatusPill, inValues, useHomePack, useMoneyAccess, useMoneyT, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { moneyLabel, Drawer, Dialog, Amount, Meter, ProceedsTabs, StatusPill, inValues, useHomePack, useMoneyAccess, useMoneyT, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
 import { NoScheme } from "./realisation-screen";
 
 const STATUSES: RemittanceStatus[] = ["unallocated", "partially_allocated", "allocated"];
@@ -448,7 +426,7 @@ function MapDialog({ remittance: r, onClose }: { remittance: RemittanceDetail; o
                   label={t("remittance.invoice")}
                   value={l.invoice_id}
                   onChange={(v) => set(l.key, { invoice_id: v })}
-                  options={sameCurrency.map((inv) => ({ value: inv.id, label: inv.ref ?? "", hint: `${inv.adjusted_total ?? inv.total_amount ?? ""} ${inv.currency}`, description: inv.customer_name ?? undefined }))}
+                  options={sameCurrency.map((inv) => ({ value: inv.id, label: inv.ref ?? "", hint: moneyLabel(inv.adjusted_total ?? inv.total_amount, inv.currency), description: inv.customer_name ?? undefined }))}
                   placeholder={invoices.query.isLoading ? t("common.loading") : t("remittance.chooseInvoice", { currency: r.currency })}
                 />
               ) : (

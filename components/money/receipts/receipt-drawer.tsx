@@ -4,13 +4,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { AiLabel } from "@/components/ai";
-import { Button, ConfirmDialog, Drawer, KeyValueList, RefChip, Skeleton, Textarea, useToast } from "@/components/ui";
+import { Button, ConfirmDialog, KeyValueList, RefChip, Skeleton, Textarea, useToast } from "@/components/ui";
 import { ErrorPanel, DateText } from "@/components/patterns";
 import { useReceipt, useUndoAllocation, type Allocation, type PaymentDetail } from "@/lib/api/receipts";
 import * as D from "@/lib/api/payments/decimal";
 import { useErrorText } from "@/lib/i18n/errors";
-import { formatDate } from "@/lib/format";
-import { Amount, Meter, StatusPill, useMoneyAccess, useMoneyT } from "../shared";
+import { formatDate, formatMoney } from "@/lib/format";
+import { Drawer, Amount, Meter, StatusPill, useMoneyAccess, useMoneyT } from "../shared";
 import { AllocateDialog } from "./allocate-dialog";
 
 export const receiptTone = (s: string) => (s === "allocated" ? "ok" : s === "partially_allocated" ? "warn" : "info");
@@ -35,7 +35,7 @@ export function ReceiptDrawer({ id, onClose }: { id: string | null; onClose: () 
           p && canWrite && D.isPositive(p.unallocated_amount) ? (
             <div className="flex w-full justify-end max-md:flex-col">
               <Button variant="primary" onClick={() => setMatching(true)}>
-                {t("receipt.matchLeft", { amount: `${p.unallocated_amount} ${p.currency}` })}
+                {t("receipt.matchLeft", { amount: formatMoney({ amount: p.unallocated_amount, currency: p.currency }, { display: "code" }) })}
               </Button>
             </div>
           ) : undefined

@@ -4,14 +4,14 @@
 import { useState } from "react";
 import { RecordPage } from "@/components/patterns";
 import { useBreadcrumb } from "@/components/shell/shell-context";
-import { Button, Callout, DateInput, Dialog, MoneyInput, NumberInput, Segmented, Select, TextInput, Timeline, useToast } from "@/components/ui";
+import { Button, Callout, DateInput, MoneyInput, NumberInput, Segmented, Select, TextInput, Timeline, useToast } from "@/components/ui";
 import { licenceLinkProblem, licenceProgress, useLicence, useLinkLicence, type Licence, type LicenceLink } from "@/lib/api/incentives";
 import * as D from "@/lib/api/payments/decimal";
 import { packTerm } from "@/lib/packs";
 import { cn } from "@/lib/cn";
 import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate } from "@/lib/format";
-import { Amount, Meter, StatusPill, useHomePack, useMoneyAccess, useMoneyT, useProceedsT, useWorkspaceDay } from "../shared";
+import { Dialog, Amount, Meter, StatusPill, useHomePack, useMoneyAccess, useMoneyT, useProceedsT, useWorkspaceDay } from "../shared";
 import { licenceTone } from "./licences-screen";
 
 export function LicenceScreen({ id }: { id: string }) {

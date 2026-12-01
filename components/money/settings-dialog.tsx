@@ -2,11 +2,11 @@
 
 // PAY-01 › Payment settings: reminder ladder on/off and spacing, auto-matching threshold, bank-charge tolerance.
 import { useState } from "react";
-import { Button, Callout, Dialog, MoneyInput, NumberInput, PercentInput, Skeleton, Switch } from "@/components/ui";
+import { Button, Callout, MoneyInput, NumberInput, PercentInput, Skeleton, Switch } from "@/components/ui";
 import { usePaymentSettings, useUpdatePaymentSettings } from "@/lib/api/payments";
 import * as D from "@/lib/api/payments/decimal";
 import { useErrorText } from "@/lib/i18n/errors";
-import { useMoneyT, useWorkspaceDay } from "./shared";
+import { Dialog, useMoneyT, useWorkspaceDay } from "./shared";
 
 export function PaymentSettingsDialog({ open, onClose, focus = "reminders" }: { open: boolean; onClose: () => void; focus?: "reminders" | "matching" }) {
   const t = useMoneyT();

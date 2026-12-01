@@ -2,10 +2,10 @@
 
 // RCP-01 › Upload statement: one receipt per incoming line; duplicates and debits skipped; issues per line.
 import { useState } from "react";
-import { Button, Callout, CurrencyPicker, Dialog, FileDrop, IconFile, formatBytes } from "@/components/ui";
+import { Button, Callout, CurrencyPicker, FileDrop, IconFile, formatBytes } from "@/components/ui";
 import { useImportStatement, type StatementImportResult } from "@/lib/api/receipts";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Amount, useMoneyT } from "../shared";
+import { Dialog, Amount, useMoneyT } from "../shared";
 
 export function StatementDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const t = useMoneyT();

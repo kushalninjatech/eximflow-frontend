@@ -2,12 +2,12 @@
 
 // CST-02 Vendor bill — vendor, bill number, charge lines with tax, and the split across shipments (must add up exactly).
 import { useState } from "react";
-import { Button, Callout, Combobox, CurrencyPicker, DateInput, Dialog, IconButton, IconClose, IconPlus, MoneyInput, Select, TextInput, Textarea } from "@/components/ui";
+import { Button, Callout, Combobox, CurrencyPicker, DateInput, IconButton, IconClose, IconPlus, MoneyInput, Select, TextInput, Textarea } from "@/components/ui";
 import { splitByWeights, useCreateVendorBill, useShipmentRefs, useUpdateVendorBill, useVendors, vendorBillProblem, vendorBillTotals, type VendorBill, type VendorBillCategory } from "@/lib/api/payments";
 import * as D from "@/lib/api/payments/decimal";
 import { cn } from "@/lib/cn";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Amount, useMoneyT, useRuleText, useWorkspaceDay } from "../shared";
+import { Dialog, Amount, useMoneyT, useRuleText, useWorkspaceDay } from "../shared";
 
 export const BILL_CATEGORIES: VendorBillCategory[] = ["freight", "customs_broker", "transport", "inspection", "bank", "insurance", "port", "other"];
 

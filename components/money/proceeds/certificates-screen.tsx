@@ -4,11 +4,11 @@
 import { useBreadcrumb } from "@/components/shell/shell-context";
 import { useMemo, useState } from "react";
 import { DataTable, DateText, ListPage, NotStated, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
-import { Button, Callout, DateInput, Dialog, FileDrop, IconFile, IconUpload, Select, TextInput, formatBytes, useToast } from "@/components/ui";
+import { Button, Callout, DateInput, FileDrop, IconFile, IconUpload, Select, TextInput, formatBytes, useToast } from "@/components/ui";
 import { useCertificates, useImportCertificates, useRealisations, useRecordRealisationStage, type Certificate, type CertificateImportResult, type CertificateMatch } from "@/lib/api/proceeds";
 import { packTerm } from "@/lib/packs";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Amount, ProceedsTabs, StatusPill, inValues, useHomePack, useMoneyAccess, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { moneyLabel, Dialog, Amount, ProceedsTabs, StatusPill, inValues, useHomePack, useMoneyAccess, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
 import { NoScheme } from "./realisation-screen";
 
 const MATCHES: CertificateMatch[] = ["matched", "unmatched", "ambiguous", "skipped"];
@@ -262,7 +262,7 @@ function EnterNumberDialog({ open, name, onClose }: { open: boolean; name: strin
           required
           value={rid}
           onChange={setRid}
-          options={ready.map((x) => ({ value: x.id, label: `${x.invoice_ref ?? ""}${x.declaration_ref ? ` · ${x.declaration_ref}` : ""}`, hint: x.amount ? `${x.amount} ${x.currency}` : undefined }))}
+          options={ready.map((x) => ({ value: x.id, label: `${x.invoice_ref ?? ""}${x.declaration_ref ? ` · ${x.declaration_ref}` : ""}`, hint: x.amount ? moneyLabel(x.amount, x.currency) : undefined }))}
           placeholder={ready.length ? t("certificate.choose") : t("certificate.noneReady")}
         />
         {r && (

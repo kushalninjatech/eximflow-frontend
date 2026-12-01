@@ -3,13 +3,13 @@
 // RCP-03 Allocate receipt — split a payment across the customer's open invoices, with bank-charge shortfalls.
 import { useMemo, useState } from "react";
 import { Confidence } from "@/components/ai";
-import { Button, Callout, Dialog, IconButton, IconCheck, IconClose, IconPlus, MoneyInput, Select, Skeleton, Tag } from "@/components/ui";
+import { Button, Callout, IconButton, IconCheck, IconClose, IconPlus, MoneyInput, Select, Skeleton, Tag } from "@/components/ui";
 import { useInvoiceList, type Invoice } from "@/lib/api/invoices";
 import * as D from "@/lib/api/payments/decimal";
 import { leftAfter, useAllocatePayment, usePaymentSuggestions, type PaymentDetail, type Suggestion } from "@/lib/api/receipts";
 import { cn } from "@/lib/cn";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Amount, Meter, useMoneyT } from "../shared";
+import { moneyLabel, Dialog, Amount, Meter, useMoneyT } from "../shared";
 
 interface Line {
   key: string;
@@ -26,6 +26,7 @@ export function AllocateDialog({ payment, open, onClose, onDone }: { payment: Pa
   const errorText = useErrorText();
   const [lines, setLines] = useState<Line[]>([newLine()]);
   const [chosen, setChosen] = useState<number | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
@@ -88,7 +89,7 @@ export function AllocateDialog({ payment, open, onClose, onDone }: { payment: Pa
     invoices.items.map((i) => ({
       value: i.id,
       label: i.ref ?? t("invoice.draft"),
-      hint: `${i.outstanding_amount ?? ""} ${i.currency}`,
+      hint: moneyLabel(i.outstanding_amount, i.currency),
       description: i.customer_name ?? undefined,
       disabled: i.id !== current && lines.some((l) => l.invoice_id === i.id),
     }));
@@ -126,7 +127,7 @@ export function AllocateDialog({ payment, open, onClose, onDone }: { payment: Pa
           ) : (suggestions.data?.suggestions.length ?? 0) === 0 ? (
             <p className="m-0 rounded-card border border-dashed border-line p-4 text-[13px] text-ink-4">{t("allocate.noSuggestions")}</p>
           ) : (
-            suggestions.data!.suggestions.map((s, i) => (
+            suggestions.data!.suggestions.slice(0, showAll ? undefined : 3).map((s, i) => (
               <article key={i} className={cn("rounded-card border p-3 transition-colors", chosen === i ? "border-action/50 bg-action-tint" : "border-line-soft bg-panel")}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -136,7 +137,7 @@ export function AllocateDialog({ payment, open, onClose, onDone }: { payment: Pa
                       {s.auto_apply_eligible && <Tag>{t("allocate.autoEligible")}</Tag>}
                     </div>
                   </div>
-                  <Button size="sm" variant={chosen === i ? "secondary" : "action"} icon={chosen === i ? <IconCheck size={14} /> : undefined} onClick={() => apply(s, i)} disabled={!s.allocatable}>
+                  <Button size="sm" variant={chosen === i ? "ghost" : i === 0 && chosen === null ? "action" : "secondary"} icon={chosen === i ? <IconCheck size={14} /> : undefined} onClick={() => apply(s, i)} disabled={!s.allocatable}>
                     {chosen === i ? t("allocate.applied") : t("allocate.apply")}
                   </Button>
                 </div>
@@ -164,6 +165,11 @@ export function AllocateDialog({ payment, open, onClose, onDone }: { payment: Pa
                 )}
               </article>
             ))
+          )}
+          {(suggestions.data?.suggestions.length ?? 0) > 3 && !showAll && (
+            <Button variant="link" size="sm" className="self-start" onClick={() => setShowAll(true)}>
+              {t("allocate.showMore", { count: suggestions.data!.suggestions.length - 3 })}
+            </Button>
           )}
         </section>
 

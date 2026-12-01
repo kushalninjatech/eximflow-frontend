@@ -4,14 +4,15 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { AiLabel, Confidence } from "@/components/ai";
-import { Button, Callout, Combobox, DateInput, Drawer, MoneyInput, Select, Switch, TextInput, useToast } from "@/components/ui";
+import { Button, Callout, Combobox, DateInput, MoneyInput, Select, Switch, TextInput, useToast } from "@/components/ui";
 import { isApiError } from "@/lib/api/core/errors";
 import { useAiFeature } from "@/lib/api/me";
 import { useBankAccounts, useCustomers } from "@/lib/api/payments";
 import * as D from "@/lib/api/payments/decimal";
 import { receiptProblem, suggestConverted, useAllocatePayment, usePaymentAdvice, useRecordReceipt, useUndoAllocation, type PaymentCreate, type PaymentDetail } from "@/lib/api/receipts";
 import { useErrorText } from "@/lib/i18n/errors";
-import { useHomePack, useMoneyT, useRuleText, useWorkspaceDay } from "../shared";
+import { formatMoney } from "@/lib/format";
+import { Drawer, useHomePack, useMoneyT, useRuleText, useWorkspaceDay } from "../shared";
 
 interface Draft {
   value_date: string | null;
@@ -193,7 +194,7 @@ export function RecordReceiptDrawer({
             {t("common.cancel")}
           </Button>
           <Button variant="primary" onClick={submit} loading={record.isPending}>
-            {draft.amount && D.isPositiveAmount(draft.amount) ? t("receipt.recordAmount", { amount: `${draft.amount} ${draft.currency}` }) : t("receipt.record")}
+            {draft.amount && D.isPositiveAmount(draft.amount) ? t("receipt.recordAmount", { amount: formatMoney({ amount: draft.amount, currency: draft.currency }, { display: "code" }) }) : t("receipt.record")}
           </Button>
         </div>
       }

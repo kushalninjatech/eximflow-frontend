@@ -4,13 +4,13 @@
 import { useBreadcrumb } from "@/components/shell/shell-context";
 import { useMemo, useState } from "react";
 import { DataTable, DateText, ListPage, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
-import { Button, Callout, DateInput, Dialog, MoneyInput, Select, TextInput, useToast } from "@/components/ui";
+import { Button, Callout, DateInput, MoneyInput, Select, TextInput, useToast } from "@/components/ui";
 import { realisedPct, scripProblem, useCreateScrip, useScrips, useTransferScrip, useUtiliseScrip, type Scrip, type ScripStatus } from "@/lib/api/incentives";
 import * as D from "@/lib/api/payments/decimal";
 import { cn } from "@/lib/cn";
 import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate } from "@/lib/format";
-import { Amount, IncentiveTabs, TableMoney, Meter, StatusPill, useHomePack, useMoneyAccess, useMoneyT, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { moneyLabel, Dialog, Amount, IncentiveTabs, TableMoney, Meter, StatusPill, useHomePack, useMoneyAccess, useMoneyT, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
 
 const STATUSES: ScripStatus[] = ["active", "partly_used", "used", "transferred", "expired"];
 const tone = (s: ScripStatus) => (s === "active" ? "ok" : s === "partly_used" ? "info" : s === "expired" ? "block" : "neutral");
@@ -169,7 +169,7 @@ function ScripActionDialog({ scrip: s, kind, onClose }: { scrip: Scrip; kind: "u
       onClose={onClose}
       size="sm"
       title={kind === "utilise" ? t("scrip.utiliseTitle", { number: s.number }) : t("scrip.transferTitle", { number: s.number })}
-      description={t("scrip.balanceLeft", { amount: `${s.balance_amount} ${s.currency}`, date: formatDate(s.expires_on, { day: "numeric", month: "short", year: "numeric" }) })}
+      description={t("scrip.balanceLeft", { amount: moneyLabel(s.balance_amount, s.currency), date: formatDate(s.expires_on, { day: "numeric", month: "short", year: "numeric" }) })}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>

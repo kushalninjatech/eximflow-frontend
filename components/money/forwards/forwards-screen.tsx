@@ -3,7 +3,7 @@
 // FX-02 Forward contracts — register forward cover; utilise against receipts, roll over or cancel; gain or loss vs spot.
 import { useMemo, useState } from "react";
 import { DataTable, DateText, ErrorPanel, ListPage, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
-import { Button, Callout, Countdown, CurrencyPicker, DateInput, Dialog, Drawer, KeyValueList, MoneyInput, Skeleton, TextInput, Textarea, Timeline } from "@/components/ui";
+import { Button, Callout, Countdown, CurrencyPicker, DateInput, KeyValueList, MoneyInput, Skeleton, TextInput, Textarea, Timeline } from "@/components/ui";
 import {
   forwardCancelProblem,
   forwardCreateProblem,
@@ -22,7 +22,7 @@ import * as D from "@/lib/api/payments/decimal";
 import { cn } from "@/lib/cn";
 import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate } from "@/lib/format";
-import { Amount, Meter, MoneyTabs, TableMoney, StatusPill, inValues, useMoneyAccess, useMoneyT, useRuleText, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { moneyLabel, Drawer, Dialog, Amount, Meter, MoneyTabs, TableMoney, StatusPill, inValues, useMoneyAccess, useMoneyT, useRuleText, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
 
 const STATUSES: ForwardStatus[] = ["booked", "partly_utilised", "utilised", "rolled_over", "cancelled", "expired"];
 const tone = (s: ForwardStatus) => (s === "utilised" ? "ok" : s === "cancelled" ? "neutral" : s === "expired" ? "block" : s === "partly_utilised" ? "info" : "neutral");
@@ -368,7 +368,7 @@ function ForwardActionDialog({ contract: c, action, onClose }: { contract: Forwa
       <form noValidate className="flex flex-col gap-3" onSubmit={(e) => (e.preventDefault(), void submit())}>
         {action === "utilise" && (
           <>
-            <MoneyInput label={t("forward.utiliseAmount")} required currencyLocked value={{ amount, currency: c.base }} onChange={(m) => setAmount(m.amount)} hint={t("forward.left", { amount: `${c.balance_amount} ${c.base}` })} />
+            <MoneyInput label={t("forward.utiliseAmount")} required currencyLocked value={{ amount, currency: c.base }} onChange={(m) => setAmount(m.amount)} hint={t("forward.left", { amount: moneyLabel(c.balance_amount, c.base) })} />
             {rateInput(t("forward.spotRate"), spot, setSpot, t("forward.rateHint", { base: c.base, quote: c.quote }))}
             <TextInput label={t("forward.utiliseRef")} optional value={reference} onChange={setReference} />
             {preview && (

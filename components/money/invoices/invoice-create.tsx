@@ -6,7 +6,7 @@ import { useMemo } from "react";
 import { CreateDrawer, type FieldSpec } from "@/components/patterns";
 import { useCreateInvoice } from "@/lib/api/invoices";
 import { useCustomers, useSalesOrdersToInvoice, useShipmentRefs } from "@/lib/api/payments";
-import { useMoneyT, useWorkspaceDay } from "../shared";
+import { moneyLabel, useMoneyT, useWorkspaceDay } from "../shared";
 
 export function NewInvoiceDrawer({ open, onClose, salesOrderId }: { open: boolean; onClose: () => void; salesOrderId?: string | null }) {
   const t = useMoneyT();
@@ -26,7 +26,7 @@ export function NewInvoiceDrawer({ open, onClose, salesOrderId }: { open: boolea
         type: "select",
         required: true,
         span: 2,
-        options: (orders.data ?? []).map((o) => ({ value: o.id, label: `${o.ref} · ${name(o.customer_id)} · ${o.total ?? ""} ${o.currency}` })),
+        options: (orders.data ?? []).map((o) => ({ value: o.id, label: `${o.ref} · ${name(o.customer_id)} · ${moneyLabel(o.total, o.currency)}` })),
       },
       {
         name: "kind",

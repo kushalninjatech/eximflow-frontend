@@ -4,11 +4,11 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArchiveDialog, DataTable, DateText, ErrorPanel, ListPage, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
-import { Button, Callout, Drawer, KeyValueList, MoneyInput, PartyChip, Skeleton, useToast } from "@/components/ui";
+import { Button, Callout, KeyValueList, MoneyInput, PartyChip, Skeleton, useToast } from "@/components/ui";
 import { useArchiveVendorBill, useUpdateVendorBill, useVendorBill, useVendorBills, useVendors, type VendorBill, type VendorBillStatus } from "@/lib/api/payments";
 import * as D from "@/lib/api/payments/decimal";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Amount, MoneyTabs, StatusPill, inValues, useMoneyAccess, useMoneyT, useSetParams, useUrlFlag } from "../shared";
+import { Drawer, Amount, MoneyTabs, StatusPill, inValues, useMoneyAccess, useMoneyT, useSetParams, useUrlFlag } from "../shared";
 import { BILL_CATEGORIES, VendorBillDialog } from "./vendor-bill-dialog";
 
 const STATUSES: VendorBillStatus[] = ["unpaid", "partly_paid", "paid", "disputed"];
