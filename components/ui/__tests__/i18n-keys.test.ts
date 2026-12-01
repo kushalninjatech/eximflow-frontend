@@ -38,7 +38,7 @@ describe("ui message catalogue", () => {
     for (const k of ["read", "checked", "decided", "proposed", "drafted", "acted"]) expect(has(`ai.activity.${k}`)).toBe(true);
     for (const k of ["pending", "approved", "edited", "rejected", "sent", "undone"]) expect(has(`ai.outcome.${k}`)).toBe(true);
   });
-  it("never says agent", () => {
+  it("uses the approved AI vocabulary (wording rule 1)", () => {
     expect(JSON.stringify(ui)).not.toMatch(/\bagents?\b/i);
   });
 });
