@@ -12,7 +12,7 @@ import {
   type OperationsLayout,
   type OperationsView,
   type ShipmentRow,
-} from "@/lib/api/operations";
+} from "@/lib/api/operations/legacy";
 import { groupShipments, useShipmentTimeline, useShipments, type ShipmentStage, type ShipmentSummary } from "@/lib/api/shipments";
 import type { Tone } from "@/lib/api/core/types";
 import { useNow } from "@/lib/use-now";

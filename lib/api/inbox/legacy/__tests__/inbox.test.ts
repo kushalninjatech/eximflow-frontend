@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/api/core";
-import { HELD_REASON, NO_REPLY_REASON, inboxApi, resetInboxMock, statusRefusal } from "@/lib/api/inbox";
-import { threadsFixture } from "@/lib/api/inbox/fixtures";
-import { draftReplyBody } from "@/lib/api/inbox/reply";
+import { HELD_REASON, NO_REPLY_REASON, inboxApi, resetInboxMock, statusRefusal } from "@/lib/api/inbox/legacy";
+import { threadsFixture } from "@/lib/api/inbox/legacy/fixtures";
+import { draftReplyBody } from "@/lib/api/inbox/legacy/reply";
 
 beforeEach(() => resetInboxMock());
 

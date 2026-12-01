@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { ShipmentRow } from "@/lib/api/operations";
+import type { ShipmentRow } from "@/lib/api/operations/legacy";
 import { formatDuration } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { toneText } from "@/lib/tone";

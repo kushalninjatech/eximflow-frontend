@@ -10,7 +10,7 @@ import {
   type InboxFilter,
   type InboxGroupBy,
   type InboxView,
-} from "@/lib/api/inbox";
+} from "@/lib/api/inbox/legacy";
 import { cn } from "@/lib/cn";
 import { useNow } from "@/lib/use-now";
 import { PageHeader } from "@/components/shell/panel";

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { OperationsSummary } from "@/lib/api/operations";
+import type { OperationsSummary } from "@/lib/api/operations/legacy";
 import { useAiLine } from "@/lib/api/stream";
 import { formatClock, formatDuration, formatMoneyCompact, formatTime } from "@/lib/format";
 import { useNow } from "@/lib/use-now";

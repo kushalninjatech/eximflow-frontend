@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ThreadRow } from "@/lib/api/inbox";
+import type { ThreadRow } from "@/lib/api/inbox/legacy";
 import { formatTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/primitives";

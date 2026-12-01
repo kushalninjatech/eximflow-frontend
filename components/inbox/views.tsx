@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo } from "react";
-import { THREAD_STATUSES, STATUS_LABEL, statusRefusal, useSetThreadStatus, type InboxChannel, type InboxGroupBy, type ThreadRow, type ThreadStatus } from "@/lib/api/inbox";
+import { THREAD_STATUSES, STATUS_LABEL, statusRefusal, useSetThreadStatus, type InboxChannel, type InboxGroupBy, type ThreadRow, type ThreadStatus } from "@/lib/api/inbox/legacy";
 import type { Tone } from "@/lib/api/core/types";
 import { dayKey } from "@/lib/dates";
 import { formatDate, formatTime } from "@/lib/format";

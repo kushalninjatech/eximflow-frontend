@@ -12,7 +12,7 @@ import {
   type InboxList,
   type SuggestedAction,
   type ThreadDetail,
-} from "@/lib/api/inbox";
+} from "@/lib/api/inbox/legacy";
 import { errorMessage } from "@/lib/api/core/errors";
 import { formatTime } from "@/lib/format";
 import { cn } from "@/lib/cn";

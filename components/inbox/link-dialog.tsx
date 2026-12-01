@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { useLinkTargets, useLinkThread, type LinkTarget, type ThreadDetail } from "@/lib/api/inbox";
+import { useLinkTargets, useLinkThread, type LinkTarget, type ThreadDetail } from "@/lib/api/inbox/legacy";
 import { cn } from "@/lib/cn";
 import { Dialog } from "@/components/ui/overlay";
 import { IconCheck, IconSearch } from "@/components/ui/icons";

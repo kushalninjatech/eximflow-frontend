@@ -1,4 +1,4 @@
-import type { ThreadRow } from "@/lib/api/inbox";
+import type { ThreadRow } from "@/lib/api/inbox/legacy";
 
 /** Text a thread is found by: sender, subject and what it is linked to. */
 function haystack(t: ThreadRow): string {

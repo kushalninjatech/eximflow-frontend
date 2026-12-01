@@ -1,4 +1,4 @@
-import type { InboxChannel, ThreadTagKind } from "@/lib/api/inbox";
+import type { InboxChannel, ThreadTagKind } from "@/lib/api/inbox/legacy";
 import { cn } from "@/lib/cn";
 
 export const CHANNEL_LABEL: Record<InboxChannel, string> = { email: "Email", whatsapp: "WhatsApp", portal: "Portal" };
