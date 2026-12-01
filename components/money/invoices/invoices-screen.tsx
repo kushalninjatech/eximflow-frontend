@@ -246,7 +246,6 @@ export function InvoicesScreen() {
               groups={groups}
               sorting="client"
               rowHref={(r) => `/payments/invoices/${r.id}`}
-              rowMuted={(r) => r.status === "cancelled"}
               rowActions={(r) => [
                 { id: "open", label: t("common.open"), href: `/payments/invoices/${r.id}` },
                 ...(canWrite && (r.status === "open" || r.status === "partially_paid") ? [{ id: "pay", label: t("invoice.recordPayment"), onSelect: () => router.push(`/payments/invoices/${r.id}?pay=1`) }] : []),

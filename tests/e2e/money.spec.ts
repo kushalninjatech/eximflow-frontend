@@ -188,8 +188,8 @@ test.describe("ageing and reminders (AGE-01, REM-01)", () => {
   test("ageing shows invoice currency with the base line and the rates used", async ({ page }) => {
     await page.goto("/payments/ageing");
     await expect(page.getByRole("heading", { level: 1, name: "Receivables ageing" })).toBeAttached();
-    await expect(page.getByText("Al Noor Trading LLC").first()).toBeVisible();
-    await expect(page.getByText("INR").first()).toBeVisible();
+    await expect(page.getByText("Al Noor Trading LLC").filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByText("INR").filter({ visible: true }).first()).toBeVisible();
     await expect(page.getByRole("heading", { name: "Rates used" })).toBeVisible();
     await noHorizontalScroll(page);
   });

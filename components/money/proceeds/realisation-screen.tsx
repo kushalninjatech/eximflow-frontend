@@ -169,7 +169,6 @@ function Register() {
             columns={columns}
             getRowId={(r) => r.id}
             sorting="client"
-            rowMuted={(r) => r.status === "cancelled"}
             onRowOpen={(r) => (r.filing_draft ? setFiling(r) : canWrite && r.status === "open" ? setRecording(r) : undefined)}
             rowActions={(r) => {
               const next = r.status === "open" ? r.stages.find((s) => !s.done) : null;

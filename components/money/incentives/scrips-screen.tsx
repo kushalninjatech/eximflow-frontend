@@ -115,7 +115,6 @@ export function ScripsScreen() {
           columns={columns}
           getRowId={(r) => r.id}
           sorting="client"
-          rowMuted={(r) => r.status === "expired" || r.status === "used" || r.status === "transferred"}
           rowActions={(r) =>
             canWrite && D.isPositive(r.balance_amount) && r.status !== "expired"
               ? [

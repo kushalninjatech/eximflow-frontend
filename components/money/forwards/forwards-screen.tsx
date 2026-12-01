@@ -114,7 +114,7 @@ export function ForwardsScreen() {
         isEmpty={rows.length === 0}
         empty={{ title: t("forward.emptyTitle"), body: t("forward.emptyBody"), primary: canWrite ? { label: t("forward.book"), onClick: () => setParams({ new: "1" }) } : null }}
       >
-        <DataTable label={t("forward.title")} list={list} rows={rows} columns={columns} getRowId={(r) => r.id} sorting="client" onRowOpen={(r) => setOpenId(r.id)} rowMuted={(r) => r.status === "cancelled"} persistKey="money-forwards" />
+        <DataTable label={t("forward.title")} list={list} rows={rows} columns={columns} getRowId={(r) => r.id} sorting="client" onRowOpen={(r) => setOpenId(r.id)} persistKey="money-forwards" />
       </ListPage>
       <ForwardDrawer id={openId} onClose={() => setOpenId(null)} canWrite={canWrite} />
       <BookDialog open={!!creating} onClose={() => setParams({ new: null })} onBooked={(c) => setParams({ new: null, id: c.id })} />
