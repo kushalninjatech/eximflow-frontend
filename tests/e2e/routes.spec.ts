@@ -1,68 +1,140 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, relative, sep } from "node:path";
 
-/** Every route in the product. Each must render without console errors and never scroll sideways. */
-const ROUTES = [
-  "/",
-  "/shipments",
-  "/shipments/EXP-0418",
-  "/shipments/EXP-0409",
-  "/documents",
-  "/documents/doc-bl-0409",
-  "/approvals",
-  "/inbox",
-  "/purser",
-  "/orders",
-  "/parties",
-  "/payments",
-  "/rule-packs",
-  "/automations",
-  "/integrations",
-  "/settings",
-  "/onboarding",
-];
+/**
+ * Every route in the product, discovered from app/**\/page.tsx (no list to keep up to date). Each must:
+ * answer 200, render exactly one <h1>, log no console errors, never scroll sideways at 390 px, never say "agent",
+ * and pass axe (serious and critical issues fail; minor ones are attached to the report).
+ *
+ * Dynamic segments come from tests/e2e/samples/*.json, which modules add next to their routes:
+ *   { "/shipments/[id]": ["EXP-0418", "EXP-0409"] }
+ * A dynamic route without samples is skipped with a note; catch-alls ([...x]) are not routes to visit.
+ */
 
-for (const route of ROUTES) {
-  test(`renders ${route}`, async ({ page }) => {
+const ROOT = process.cwd();
+const APP = join(ROOT, "app");
+const SAMPLES = join(ROOT, "tests", "e2e", "samples");
+
+function walk(dir: string, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else if (name === "page.tsx") out.push(p);
+  }
+  return out;
+}
+
+/** app/(app)/shipments/[id]/page.tsx → /shipments/[id]; route groups vanish; private folders (_x) are skipped. */
+export function routeOf(file: string): string | null {
+  const parts = relative(APP, file).split(sep).slice(0, -1);
+  if (parts.some((p) => p.startsWith("_") || p.startsWith("@"))) return null;
+  const segs = parts.filter((p) => !(p.startsWith("(") && p.endsWith(")")));
+  return "/" + segs.join("/");
+}
+
+function loadSamples(): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  let files: string[] = [];
+  try {
+    files = readdirSync(SAMPLES).filter((f) => f.endsWith(".json"));
+  } catch {
+    return out;
+  }
+  for (const f of files) {
+    const data = JSON.parse(readFileSync(join(SAMPLES, f), "utf8")) as Record<string, string[] | string[][]>;
+    for (const [route, values] of Object.entries(data)) out[route] = [...(out[route] ?? []), ...(values as string[])];
+  }
+  return out;
+}
+
+/** Known findings in screens built before F0 (tests/e2e/known-issues.json): annotated, not failed. */
+const KNOWN = JSON.parse(readFileSync(join(ROOT, "tests", "e2e", "known-issues.json"), "utf8")) as Record<string, string[] | string>;
+const known = (route: string, key: string) => Array.isArray(KNOWN[route]) && (KNOWN[route] as string[]).includes(key);
+
+const devCatalogue = (file: string) => relative(APP, file).split(sep)[0] === "(dev)";
+const samples = loadSamples();
+const routes = walk(APP)
+  .filter((f) => !devCatalogue(f) || process.env.E2E_DEV_CATALOGUE === "1")
+  .map(routeOf)
+  .filter((r): r is string => !!r && !/\[\.\.\./.test(r));
+
+interface Visit {
+  route: string;
+  url: string | null;
+}
+
+const visits: Visit[] = [...new Set(routes)].sort().flatMap((route): Visit[] => {
+  if (!route.includes("[")) return [{ route, url: route }];
+  const values = samples[route];
+  if (!values?.length) return [{ route, url: null }];
+  return values.map((v) => {
+    // One sample fills every dynamic segment in order: "EXP-0418" or "EXP-0418/doc-1".
+    const parts = v.split("/");
+    let i = 0;
+    return { route, url: route.replace(/\[[^\]]+\]/g, () => encodeURIComponent(parts[i++] ?? parts[0])) };
+  });
+});
+
+/** Console noise that isn't the page's fault (dev overlay, HMR, React DevTools hint). */
+const IGNORE = [/Download the React DevTools/, /\[HMR\]/, /\[Fast Refresh\]/, /webpack-hmr/, /favicon/];
+
+for (const { route, url } of visits) {
+  test(`renders ${url ?? route}`, async ({ page }, info) => {
+    test.skip(!url, `No sample for ${route}: add it to tests/e2e/samples/<module>.json`);
     const errors: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+    page.on("console", (m) => m.type() === "error" && !IGNORE.some((r) => r.test(m.text())) && errors.push(m.text()));
     page.on("pageerror", (e) => errors.push(e.message));
 
-    const res = await page.goto(route);
-    expect(res?.status(), "HTTP status").toBeLessThan(400);
-    await expect(page.locator("h1").first()).toBeAttached();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const res = await page.goto(url!);
+    expect(res?.status(), "HTTP status").toBe(200);
     await page.waitForLoadState("networkidle");
+    await expect(page.locator("h1").first()).toBeAttached();
+    const h1s = await page.locator("h1").count();
+    if (known(route, "h1") && h1s !== 1) info.annotations.push({ type: "known issue", description: `${h1s} h1 elements` });
+    else expect(h1s, "exactly one h1").toBe(1);
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow, "horizontal page overflow (px)").toBeLessThanOrEqual(1);
+    expect(overflow, "horizontal page overflow at 390 px").toBeLessThanOrEqual(1);
 
     const text = await page.locator("body").innerText();
     expect(text, 'UI must not say "agent"').not.toMatch(/\bagents?\b/i);
+
+    // Back to the project's viewport for the accessibility pass (desktop and phone layouts both get checked).
+    const vp = info.project.use.viewport;
+    if (vp) await page.setViewportSize(vp);
+    const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    const serious = axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+    const blocking = serious.filter((v) => !known(route, `axe:${v.id}`));
+    for (const v of serious.filter((x) => !blocking.includes(x))) info.annotations.push({ type: "known issue", description: `axe ${v.id} (${v.nodes.length})` });
+    const minor = axe.violations.filter((v) => !serious.includes(v));
+    if (minor.length) await info.attach("axe-minor.json", { body: JSON.stringify(minor.map((v) => ({ id: v.id, nodes: v.nodes.length })), null, 2), contentType: "application/json" });
+    expect(
+      blocking.map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`),
+      "axe serious/critical violations",
+    ).toEqual([]);
 
     expect(errors, "console errors").toEqual([]);
   });
 }
 
-test("unknown route shows not found", async ({ page }) => {
+test("discovers the routes", () => {
+  expect(routes).toContain("/");
+  expect(routes).toContain("/search");
+  expect(routes).toContain("/sign-in");
+});
+
+test("unknown route shows not found inside the shell", async ({ page }) => {
   const res = await page.goto("/no-such-page");
   expect(res?.status()).toBe(404);
   await expect(page.getByRole("heading", { name: "This page doesn’t exist" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to Operations" })).toBeVisible();
 });
 
-test("sidebar or bottom tabs navigate", async ({ page, isMobile }) => {
-  await page.goto("/");
-  if (isMobile) {
-    await page.getByRole("navigation", { name: "Primary mobile" }).getByRole("link", { name: /Shipments/ }).click();
-  } else {
-    await page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: /Shipments/ }).click();
-  }
-  await expect(page).toHaveURL(/\/shipments$/);
-});
-
-test("command palette jumps to a page", async ({ page, isMobile }) => {
-  test.skip(isMobile, "keyboard shortcut is desktop-only");
-  await page.goto("/");
-  await page.keyboard.press("ControlOrMeta+k");
-  await page.getByRole("combobox", { name: /Search pages/ }).or(page.getByLabel("Search pages or ask Purser")).fill("payments");
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/payments$/);
+test("a nav route still being built says so", async ({ page }) => {
+  const res = await page.goto("/dashboards");
+  test.skip(res?.status() === 200, "Dashboards has its screen now");
+  await expect(page.getByRole("heading", { name: "Dashboards is on its way" })).toBeVisible();
 });

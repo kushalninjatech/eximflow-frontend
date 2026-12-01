@@ -10,15 +10,18 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "playwright test",
+    "e2e": "playwright test --project=desktop --project=phone",
     "check:wording": "node scripts/check-wording.mjs",
     "check:strings": "node scripts/check-strings.mjs",
     "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:wording",
-    "api:types": "openapi-typescript ${OPENAPI_URL:-../eximflow-backend/openapi.json} -o lib/api/schema.d.ts"
+    "api:types": "openapi-typescript ${OPENAPI_URL:-../eximflow-backend/openapi.json} -o lib/api/schema.d.ts && node scripts/gen-operations.mjs ${OPENAPI_URL:-}",
+    "e2e:matrix": "playwright test --project=tablet-portrait --project=tablet-landscape --project=monitor --project=tv"
   },
   "dependencies": {
     "@clerk/nextjs": "7.10.11",
     "@tanstack/react-query": "5.108.4",
+    "@tanstack/react-table": "8.21.3",
+    "@tanstack/react-virtual": "3.14.26",
     "country-flag-icons": "1.6.20",
     "next": "16.4.6",
     "next-intl": "4.16.2",
@@ -29,6 +32,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
     "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",
     "@testing-library/jest-dom": "8.0.0",
