@@ -6,7 +6,10 @@
   "searchPlaceholder": "Search sender, subject or text",
   "loadMore": "Load more conversations",
   "templatesLink": "Message templates",
-  "common": { "cancel": "Cancel", "done": "Done" },
+  "common": {
+    "cancel": "Cancel",
+    "done": "Done"
+  },
   "filters": {
     "label": "Show conversations",
     "all": "All",
@@ -16,7 +19,12 @@
     "unread": "Unread",
     "archived": "Archived"
   },
-  "channels": { "label": "Channel", "all": "All", "email": "Email", "whatsapp": "WhatsApp" },
+  "channels": {
+    "label": "Channel",
+    "all": "All",
+    "email": "Email",
+    "whatsapp": "WhatsApp"
+  },
   "row": {
     "unread": "Unread",
     "held": "Held",
@@ -456,7 +464,10 @@
       "message_thread": "Conversation"
     },
     "errors": {
-      "required": { "name": "Name the template", "body_template": "Write the message" },
+      "required": {
+        "name": "Name the template",
+        "body_template": "Write the message"
+      },
       "nameTaken": "Another template already has this name",
       "emailOnlySubject": "Only email templates have a subject",
       "waLanguage": "Give the WhatsApp template name and its language together",
@@ -464,5 +475,6 @@
       "unknown": "Unknown merge fields: {fields}",
       "locale": "Use a code like en, de-DE or pt-BR"
     }
-  }
+  },
+  "searchShort": "Search"
 }

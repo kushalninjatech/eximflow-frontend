@@ -305,7 +305,7 @@ export function calendarSeed(): CalendarEvent[] {
     c("realisation_due", "Realisation due", 45 * DAY, "invoice", uid("inv", 384), "EXP-0384 · India pack: 9 months from export", { allDay: true, ref: "INV-26-0384" }),
     c("certificate_expiry", "Halal certificate expires", 20 * DAY, "party", PARTY.rhein, "Supplier certificate on file", { allDay: true, ref: "Rhein Chemie Handel GmbH" }),
     c("licence_expiry", "Export licence expires", 75 * DAY, "party", PARTY.nairobi, "Kenya import permit (buyer)", { allDay: true, ref: "Nairobi Agro Imports Ltd" }),
-    c("task_due", "Send SI to BlueWave", 17 * HOUR, "task", uid("tsk", 5), "EXP-0418"),
+    c("task_due", "Send SI to BlueWave", 17 * HOUR, "task", uid("tsk", 5), "Task on EXP-0418", { ref: "EXP-0418" }),
     c("cutoff", "SI cut-off", -2 * DAY, "shipment", SHIPMENT.exp0402, "MSC · Mundra", { done: true, tz: "Asia/Kolkata" }),
   ];
 }

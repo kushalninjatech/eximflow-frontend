@@ -40,9 +40,11 @@ export function ThreadRow({ row, active, focused, assignee, linkLabel, now, onOp
             </Tooltip>
           )}
         </span>
-        <span className={cn("truncate text-[13px]", row.unread ? "font-medium text-ink" : "text-ink-2")} dir="auto">
-          {row.subject || t("row.noSubject")}
-        </span>
+        {(row.subject || row.channel === "email") && (
+          <span className={cn("truncate text-[13px]", row.unread ? "font-medium text-ink" : "text-ink-2")} dir="auto">
+            {row.subject || t("row.noSubject")}
+          </span>
+        )}
         <span className="line-clamp-2 text-[12.5px] leading-[18px] text-ink-4" dir="auto">
           {row.preview}
         </span>

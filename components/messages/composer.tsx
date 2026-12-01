@@ -232,6 +232,8 @@ function ComposerForm({
     }
   };
   const busy = send.isPending || reply.isPending;
+  // "Write a message" only once the person has started; until then the disabled Send says enough.
+  const shown = blocking.filter((i) => !(i.code === "body_required" && body === null && !template));
 
   if (!partyId)
     return (
@@ -385,7 +387,7 @@ function ComposerForm({
           {scheduled && <DateTimeInput label={t("composer.sendAt")} value={sendAt} onChange={setSendAt} timeZone={tz} hint={t("composer.scheduleHint")} />}
         </div>
 
-        {(blocking.length > 0 || serverIssue) && (
+        {(shown.length > 0 || serverIssue) && (
           <ul role="alert" className="m-0 flex list-none flex-col gap-1 rounded-control border border-block-line bg-block-tint/50 p-3 text-[12.5px] text-block-ink">
             {serverIssue && (
               <li className="flex gap-1.5">
@@ -393,7 +395,7 @@ function ComposerForm({
                 {serverIssue}
               </li>
             )}
-            {blocking.map((i, n) => (
+            {shown.map((i, n) => (
               <li key={`${i.code}-${n}`} className="flex gap-1.5">
                 <IconAlert size={13} className="mt-0.5 shrink-0" />
                 {issueText(i)}

@@ -84,7 +84,7 @@ export function ActivityScreen() {
       <div className="mx-auto flex w-full max-w-[880px] flex-col gap-6">
         {days.map((d) => (
           <section key={d.day} aria-labelledby={`day-${d.day}`} className="flex flex-col gap-1">
-            <h2 id={`day-${d.day}`} className="eyebrow sticky top-14 z-[1] m-0 bg-canvas/90 py-1.5 backdrop-blur">
+            <h2 id={`day-${d.day}`} className="eyebrow sticky top-14 z-[1] m-0 bg-panel/90 py-1.5 backdrop-blur">
               {dayLabel(d.day, now, tz, t)}
             </h2>
             <ul className="m-0 flex list-none flex-col rounded-card border border-hairline bg-panel p-1.5 shadow-raise">

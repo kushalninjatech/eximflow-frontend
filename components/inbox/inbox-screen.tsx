@@ -11,7 +11,7 @@ import { usePermission } from "@/lib/permissions";
 import { useErrorText } from "@/lib/i18n/errors";
 import { ConflictError } from "@/lib/api/core";
 import { useShortcut } from "@/components/shell/shortcuts";
-import { Button, EmptyState, ErrorState, Segmented, TextInput, useToast } from "@/components/ui";
+import { Button, EmptyState, ErrorState, Segmented, TextInput, Tooltip, useToast } from "@/components/ui";
 import { IconPlug, IconSearch, IconSettings } from "@/components/ui/icons";
 import { OUR_DOMAINS, toRowView, type InboxFilter, type ThreadChannel, type ThreadSummary } from "@/lib/api/inbox";
 import { useInboxThreads, useLinkTargets, useUpdateThread } from "@/lib/api/inbox/hooks";
@@ -145,23 +145,15 @@ export function InboxScreen() {
                 </h1>
                 <p className="m-0 mt-0.5 text-[12.5px] text-ink-4">{t("subline", { unread: unreadCount, filed: linkedCount })}</p>
               </div>
-              <Link href="/settings/message-templates" className="inline-flex h-8 items-center gap-1.5 rounded-control px-2 text-[12.5px] text-ink-3 hover:bg-subtle hover:text-ink max-md:h-11" aria-label={t("templatesLink")}>
-                <IconSettings size={14} />
-                <span className="max-md:sr-only">{t("templatesLink")}</span>
-              </Link>
+              <Tooltip content={t("templatesLink")}>
+                <Link href="/settings/message-templates" className="inline-flex size-8 shrink-0 items-center justify-center rounded-control text-ink-3 hover:bg-subtle hover:text-ink max-md:size-11" aria-label={t("templatesLink")}>
+                  <IconSettings size={15} />
+                </Link>
+              </Tooltip>
             </div>
-            <div className="no-scrollbar -mx-4 overflow-x-auto px-4">
-              <Segmented
-                size="sm"
-                label={t("filters.label")}
-                value={filter}
-                onChange={(f) => set({ filter: f === "all" ? null : f, thread: null })}
-                items={FILTERS.map((f) => ({ key: f, label: t(`filters.${f}`), count: counts[f] || undefined }))}
-                className="flex-nowrap"
-              />
-            </div>
+            <FilterTabs value={filter} counts={counts} onChange={(f) => set({ filter: f === "all" ? null : f, thread: null })} />
             <div className="flex items-center gap-2">
-              <TextInput ref={searchRef} label={t("search")} labelHidden value={q} onChange={setQ} placeholder={t("searchPlaceholder")} leading={<IconSearch size={14} />} clearable className="min-w-0 flex-1" />
+              <TextInput ref={searchRef} label={t("search")} labelHidden value={q} onChange={setQ} placeholder={t("searchShort")} leading={<IconSearch size={14} />} clearable className="min-w-0 flex-1" />
               <Segmented
                 size="sm"
                 label={t("channels.label")}
@@ -172,7 +164,7 @@ export function InboxScreen() {
                   { key: "email", label: t("channels.email") },
                   { key: "whatsapp", label: t("channels.whatsapp") },
                 ]}
-                className="shrink-0 flex-nowrap"
+                className="shrink-0"
               />
             </div>
           </header>
@@ -274,6 +266,45 @@ export function InboxScreen() {
           }}
         />
       )}
+    </div>
+  );
+}
+
+/** The inbox filters as underlined tabs that scroll sideways on narrow panes (arrows move, Home/End jump). */
+function FilterTabs({ value, counts, onChange }: { value: InboxFilter; counts: Partial<Record<InboxFilter, number>>; onChange: (f: InboxFilter) => void }) {
+  const t = useT("inbox");
+  const move = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const i = FILTERS.indexOf(value);
+    const next = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? FILTERS.length - 1 : null;
+    if (next === null) return;
+    e.preventDefault();
+    const f = FILTERS[(next + FILTERS.length) % FILTERS.length];
+    onChange(f);
+    requestAnimationFrame(() => document.getElementById(`inbox-tab-${f}`)?.focus());
+  };
+  return (
+    <div role="tablist" aria-label={t("filters.label")} onKeyDown={move} className="no-scrollbar -mx-4 -mb-3 flex gap-4 overflow-x-auto px-4">
+      {FILTERS.map((f) => {
+        const on = f === value;
+        return (
+          <button
+            key={f}
+            id={`inbox-tab-${f}`}
+            role="tab"
+            type="button"
+            aria-selected={on}
+            tabIndex={on ? 0 : -1}
+            onClick={() => onChange(f)}
+            className={cn(
+              "relative flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap text-[13px] transition-colors max-md:h-11",
+              on ? "font-medium text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-ink" : "text-ink-4 hover:text-ink",
+            )}
+          >
+            {t(`filters.${f}`)}
+            {!!counts[f] && <span className={cn("tabular rounded-full px-1.5 text-[11px]", f === "risk" ? "bg-block-tint text-block-ink" : "bg-canvas text-ink-3")}>{counts[f]}</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }

@@ -212,7 +212,6 @@ function EventChip({ e, past }: { e: CalendarEvent; past: boolean }) {
   const body = (
     <span className={cn("flex min-w-0 items-center gap-1 rounded-[5px] border-s-2 px-1.5 py-[3px] text-[11.5px] leading-[14px]", CHIP[tone], (past || e.done) && "opacity-55", e.done && "line-through")}>
       <span className="truncate text-ink-2">{e.label}</span>
-      <span className="mono hidden shrink-0 text-[10.5px] text-ink-4 wide:inline">{e.ref}</span>
     </span>
   );
   return (

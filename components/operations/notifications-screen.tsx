@@ -107,6 +107,7 @@ export function NotificationsScreen() {
             { key: "all", label: t("notifications.tabs.all") },
             { key: "unread", label: t("notifications.tabs.unread"), count: unread },
           ]}
+          className="self-start"
         />
         {list.query.isLoading ? (
           <div className="flex flex-col gap-2 rounded-card border border-hairline bg-panel p-2 shadow-raise" aria-hidden="true">
