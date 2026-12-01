@@ -8,8 +8,8 @@ import { DEMO_ORG, demoToken } from "./token";
 
 export type Role = Schema<"Role">;
 
-export const DEMO_SUBJECTS = ["demo_owner", "demo_admin", "demo_ops", "demo_ops2", "demo_sales", "demo_purchasing", "demo_finance", "demo_viewer"] as const;
-export type DemoSubject = (typeof DEMO_SUBJECTS)[number];
+import { isDemoSubject, type DemoSubject } from "./demo-subjects";
+export { DEMO_SUBJECTS, DEMO_SUBJECT_COOKIE, DEMO_ORG_COOKIE, isDemoSubject, type DemoSubject } from "./demo-subjects";
 
 export interface DemoIdentity {
   subject: DemoSubject;
@@ -37,12 +37,6 @@ export const DEMO_WORKSPACES = [
   { tenantId: "0190f0d4-7c1a-7000-9000-000000000002", org: "org_demo_nordhafen", name: "Nordhafen Handel", slug: "nordhafen-handel-demo", country: "DE", timezone: "Europe/Berlin", currency: "EUR", locale: "de-DE" },
 ] as const;
 
-export const DEMO_SUBJECT_COOKIE = "ef_demo_subject";
-export const DEMO_ORG_COOKIE = "ef_demo_org";
-
-export function isDemoSubject(v: unknown): v is DemoSubject {
-  return typeof v === "string" && (DEMO_SUBJECTS as readonly string[]).includes(v);
-}
 
 /** The subject in a demo token, or null. */
 export function subjectOfToken(token: string | null | undefined): DemoSubject | null {

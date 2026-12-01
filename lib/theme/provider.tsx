@@ -80,12 +80,17 @@ function initialDensity(): Density {
 export function ThemeProvider({
   children,
   onChange,
+  initialTheme: serverTheme,
+  initialDensity: serverDensity,
 }: {
   children: ReactNode;
   onChange?: (change: { theme?: ThemePreference; density?: Density }) => void;
+  /** The preference the server read from cookies (keeps the first render identical on both sides). */
+  initialTheme?: ThemePreference;
+  initialDensity?: Density;
 }) {
-  const [theme, setThemeState] = useState<ThemePreference>(initialTheme);
-  const [density, setDensityState] = useState<Density>(initialDensity);
+  const [theme, setThemeState] = useState<ThemePreference>(() => serverTheme ?? initialTheme());
+  const [density, setDensityState] = useState<Density>(() => serverDensity ?? initialDensity());
   const osDark = useSyncExternalStore(subscribeOs, systemDark, () => false);
   const resolvedTheme = resolveTheme(theme, osDark);
 
