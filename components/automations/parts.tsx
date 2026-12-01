@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type KeyboardEvent, type SVGProps } from "react";
-import { LEVELS, LEVEL_LABEL, type AutomationStatus, type AutonomyLevel } from "@/lib/api/automations";
+import { LEVELS, LEVEL_LABEL, type AutomationStatus, type AutonomyLevel } from "@/lib/api/automations/legacy";
 import type { Tone } from "@/lib/api/core/types";
 import { cn } from "@/lib/cn";
 import { toneDot, toneInk } from "@/lib/tone";

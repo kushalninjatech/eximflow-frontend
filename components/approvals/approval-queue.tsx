@@ -1,6 +1,6 @@
 "use client";
 
-import type { Approval } from "@/lib/api/approvals";
+import type { Approval } from "@/lib/api/approvals/legacy";
 import { cn } from "@/lib/cn";
 import { toneDot } from "@/lib/tone";
 import { Skeleton } from "@/components/ui/primitives";

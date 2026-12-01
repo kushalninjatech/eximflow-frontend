@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/api/core/errors";
-import { applyPolicy, automationsApi, effectiveLevel, resetAutomationsMock } from "@/lib/api/automations";
-import { overviewFixture } from "@/lib/api/automations/fixtures";
+import { applyPolicy, automationsApi, effectiveLevel, resetAutomationsMock } from "@/lib/api/automations/legacy";
+import { overviewFixture } from "@/lib/api/automations/legacy/fixtures";
 
 const byKey = (key: string) => overviewFixture().automations.find((a) => a.key === key)!;
 

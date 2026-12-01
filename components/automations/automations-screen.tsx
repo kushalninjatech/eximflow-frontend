@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { usePauseAll, useAutomations, type Automation, type AutomationsKpis } from "@/lib/api/automations";
+import { usePauseAll, useAutomations, type Automation, type AutomationsKpis } from "@/lib/api/automations/legacy";
 import { errorMessage } from "@/lib/api/core/errors";
 import { formatNumber } from "@/lib/format";
 import { PageBody, PageHeader } from "@/components/shell/panel";

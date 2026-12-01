@@ -3,8 +3,8 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/core";
-import { approvalsApi, approvalsKeys, useAssignApproval, type Approval, type ApprovalQueue } from "@/lib/api/approvals";
-import { listApprovalsMock, resetApprovalsMock } from "@/lib/api/approvals/mock-state";
+import { approvalsApi, approvalsKeys, useAssignApproval, type Approval, type ApprovalQueue } from "@/lib/api/approvals/legacy";
+import { listApprovalsMock, resetApprovalsMock } from "@/lib/api/approvals/legacy/mock-state";
 
 function setup() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } } });

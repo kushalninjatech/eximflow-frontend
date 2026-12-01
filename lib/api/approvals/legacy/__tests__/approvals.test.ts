@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/api/core";
-import { approvalsApi } from "@/lib/api/approvals";
-import { autonomyEligibility, matchesFilter, nextAfter } from "@/lib/api/approvals/policy";
-import { approveMock, autonomyPoliciesMock, createCorrectionRequestMock, getApprovalMock, listApprovalsMock, rejectMock, resetApprovalsMock } from "@/lib/api/approvals/mock-state";
-import type { CorrectionRequestInput } from "@/lib/api/approvals/types";
+import { approvalsApi } from "@/lib/api/approvals/legacy";
+import { autonomyEligibility, matchesFilter, nextAfter } from "@/lib/api/approvals/legacy/policy";
+import { approveMock, autonomyPoliciesMock, createCorrectionRequestMock, getApprovalMock, listApprovalsMock, rejectMock, resetApprovalsMock } from "@/lib/api/approvals/legacy/mock-state";
+import type { CorrectionRequestInput } from "@/lib/api/approvals/legacy/types";
 
 beforeEach(() => resetApprovalsMock());
 

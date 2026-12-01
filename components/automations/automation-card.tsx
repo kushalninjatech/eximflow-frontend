@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { LEVEL_LABEL, LEVEL_NOTE, effectiveLevel, useSetPolicy, type Automation, type AutonomyLevel, type PolicyChange } from "@/lib/api/automations";
+import { LEVEL_LABEL, LEVEL_NOTE, effectiveLevel, useSetPolicy, type Automation, type AutonomyLevel, type PolicyChange } from "@/lib/api/automations/legacy";
 import { errorMessage } from "@/lib/api/core/errors";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";

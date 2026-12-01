@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useId, type Ref } from "react";
-import { autonomyEligibility, type Approval, type ApprovalEdits, type QuoteOption } from "@/lib/api/approvals";
+import { autonomyEligibility, type Approval, type ApprovalEdits, type QuoteOption } from "@/lib/api/approvals/legacy";
 import { demoUser } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
 import { formatDate, formatMoney, formatTime } from "@/lib/format";

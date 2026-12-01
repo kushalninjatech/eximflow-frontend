@@ -19,7 +19,7 @@ import {
   type ApprovalEdits,
   type ApprovalFilter,
   type ApprovalsView,
-} from "@/lib/api/approvals";
+} from "@/lib/api/approvals/legacy";
 import { useApprovalLimits, useUsers } from "@/lib/api/settings";
 import { cn } from "@/lib/cn";
 import { useNow } from "@/lib/use-now";

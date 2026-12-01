@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { overviewFixture } from "@/lib/api/automations/fixtures";
+import { overviewFixture } from "@/lib/api/automations/legacy/fixtures";
 import { matchesAutomation } from "../automations-screen";
 
 const names = (q: string) => overviewFixture().automations.filter((a) => matchesAutomation(a, q)).map((a) => a.name);

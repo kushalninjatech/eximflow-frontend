@@ -9,7 +9,7 @@ import {
   type Approval,
   type ApprovalsBoardGroup,
   type AssignCandidate,
-} from "@/lib/api/approvals";
+} from "@/lib/api/approvals/legacy";
 import type { Tone } from "@/lib/api/core/types";
 import type { ApprovalLimit, TeamUser } from "@/lib/api/settings/types";
 import { cn } from "@/lib/cn";

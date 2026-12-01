@@ -1,6 +1,6 @@
 "use client";
 
-import { useDecideLearned, type LearnedFact } from "@/lib/api/automations";
+import { useDecideLearned, type LearnedFact } from "@/lib/api/automations/legacy";
 import { errorMessage } from "@/lib/api/core/errors";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";

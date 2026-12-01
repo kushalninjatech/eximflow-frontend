@@ -1,4 +1,4 @@
-import type { NeverAutomaticAction } from "@/lib/api/automations";
+import type { NeverAutomaticAction } from "@/lib/api/automations/legacy";
 import { IconLock } from "./parts";
 
 /** Brief §10: actions that always wait for a person, whatever the policy. Read-only by design. */

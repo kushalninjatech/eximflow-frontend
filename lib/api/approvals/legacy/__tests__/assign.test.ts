@@ -2,9 +2,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/api/core";
 import { HOUR, DAY } from "@/lib/api/core/mock";
 import { approvalLimitsFixture } from "@/lib/api/settings/fixtures";
-import { approvalKind, assignmentRefusal, deadlineBucket, matchesSearch } from "@/lib/api/approvals/policy";
-import { approveMock, assignMock, getApprovalMock, getViewPreferenceMock, resetApprovalsMock, saveViewPreferenceMock } from "@/lib/api/approvals/mock-state";
-import { approvalsFixture } from "@/lib/api/approvals/fixtures";
+import { approvalKind, assignmentRefusal, deadlineBucket, matchesSearch } from "@/lib/api/approvals/legacy/policy";
+import { approveMock, assignMock, getApprovalMock, getViewPreferenceMock, resetApprovalsMock, saveViewPreferenceMock } from "@/lib/api/approvals/legacy/mock-state";
+import { approvalsFixture } from "@/lib/api/approvals/legacy/fixtures";
 
 beforeEach(() => {
   resetApprovalsMock();

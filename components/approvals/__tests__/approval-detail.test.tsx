@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { approvalsFixture } from "@/lib/api/approvals/fixtures";
+import { approvalsFixture } from "@/lib/api/approvals/legacy/fixtures";
 import { chosenOption, ctaLabel } from "../approval-detail";
 import { shortDuration } from "../format";
 
