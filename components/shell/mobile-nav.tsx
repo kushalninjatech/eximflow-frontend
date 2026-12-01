@@ -11,7 +11,7 @@ import { Drawer } from "./drawer";
 import { MOBILE_TABS, currentItemId, isActive, visibleNav, type NavItem } from "./nav";
 import { ShellIcon } from "./nav-icons";
 import { useShell } from "./shell-context";
-import { useSession } from "./standins/session";
+import { useShellSession as useSession } from "./session";
 import { useCounts } from "./use-counts";
 import { WorkspaceList } from "./workspace-switcher";
 import { useT } from "./i18n";
@@ -115,7 +115,7 @@ export function MobileNav() {
                   <span className="relative">
                     <ShellIcon name={item.icon} size={22} strokeWidth={active ? 2 : 1.8} />
                     {n > 0 && (
-                      <span className="absolute -end-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-action px-1 text-[9.5px] font-semibold tabular-nums text-white ring-2 ring-panel">
+                      <span className="absolute -end-2.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-action px-1 text-[9.5px] font-semibold tabular-nums text-on-action ring-2 ring-panel">
                         {n > 9 ? "9+" : n}
                         <span className="sr-only"> {t("nav.waiting", { count: n })}</span>
                       </span>

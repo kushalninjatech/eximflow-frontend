@@ -6,13 +6,11 @@
  * Forms register what they would lose so the dialog can promise to keep it (and a copy lands in
  * sessionStorage in case the tab is closed):  useUnsavedWork("quote-QT-26-118", dirty ? draft : null)
  */
-import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/cn";
-import { onSessionExpired } from "@/lib/auth/token";
+import { SESSION_EXPIRED_EVENT, onSessionExpired } from "@/lib/auth/token";
 import { useToast } from "@/components/ui/toast";
 import { ShellIcon } from "./nav-icons";
-import { signInDemo, useSession } from "./standins/session";
 import { useT } from "./i18n";
 
 // ---------- connection ----------
@@ -115,66 +113,22 @@ function persistDrafts(): number {
   return drafts.size;
 }
 
-/** The session ended (401 from any call): a dialog over the page, which stays mounted so nothing typed is lost. */
-export function SessionExpiryDialog() {
-  const t = useT("shell");
-  const session = useSession();
-  const toast = useToast();
-  const [kept, setKept] = useState<number | null>(null);
-  const ref = useRef<HTMLDialogElement>(null);
-
+/**
+ * The session ended (a 401 from any call): F0 core's SessionGuard shows the "Sign in again" dialog over the page.
+ * This keeper copies every registered draft to sessionStorage at that moment, so after signing in again the
+ * form restores it with takeSavedDraft(id).
+ */
+export function UnsavedWorkKeeper() {
   useEffect(() => {
-    const show = () => setKept(persistDrafts());
-    const off = onSessionExpired(show);
-    window.addEventListener("ef:session-expired", show);
+    const keep = () => {
+      persistDrafts();
+    };
+    const off = onSessionExpired(keep);
+    window.addEventListener(SESSION_EXPIRED_EVENT, keep);
     return () => {
       off();
-      window.removeEventListener("ef:session-expired", show);
+      window.removeEventListener(SESSION_EXPIRED_EVENT, keep);
     };
   }, []);
-
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (kept !== null && !d.open) d.showModal();
-    if (kept === null && d.open) d.close();
-  }, [kept]);
-
-  const signInAgain = () => {
-    // Demo: re-issue the same session. With Clerk this opens the hosted sign-in in a popup and resumes here.
-    signInDemo(session.user.subject, session.workspace.id);
-    setKept(null);
-    toast(t("session.resumed"));
-  };
-
-  return (
-    <dialog
-      ref={ref}
-      aria-labelledby="session-title"
-      onCancel={(e) => e.preventDefault()}
-      className="m-auto w-[min(440px,calc(100vw-24px))] rounded-panel border border-line bg-panel p-0 text-ink shadow-lift backdrop:bg-scrim backdrop:backdrop-blur-[2px]"
-    >
-      {kept !== null && (
-        <div className="flex flex-col gap-4 p-6">
-          <span className="flex size-10 items-center justify-center rounded-[12px] bg-warn-tint text-warn-ink ring-1 ring-inset ring-warn-line">
-            <ShellIcon name="lock" size={18} />
-          </span>
-          <div>
-            <h2 id="session-title" className="m-0 text-[17px] font-semibold">
-              {t("session.title")}
-            </h2>
-            <p className="m-0 mt-1.5 text-[13.5px] leading-[20px] text-ink-3">{kept > 0 ? t("session.bodyKept", { count: kept }) : t("session.body")}</p>
-          </div>
-          <div className="flex flex-wrap justify-end gap-2">
-            <Link href="/sign-in?signedOut=1" className="press inline-flex h-9 items-center rounded-[9px] px-3.5 text-[13.5px] font-medium text-ink-3 hover:bg-hover hover:text-ink max-md:h-11">
-              {t("session.signOut")}
-            </Link>
-            <button type="button" autoFocus onClick={signInAgain} className="press inline-flex h-9 items-center rounded-[9px] bg-ink px-4 text-[13.5px] font-medium text-white hover:bg-navy max-md:h-11">
-              {t("session.signIn", { name: session.user.name })}
-            </button>
-          </div>
-        </div>
-      )}
-    </dialog>
-  );
+  return null;
 }

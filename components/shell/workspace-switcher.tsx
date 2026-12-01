@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import { useToast } from "@/components/ui/toast";
 import { ShellIcon } from "./nav-icons";
 import { Popover, menuKeyDown } from "./popover";
-import { switchWorkspace, useSession, type Workspace } from "./standins/session";
+import { useShellSession as useSession, useSwitchWorkspace, type ShellWorkspace as Workspace } from "./session";
 import { useT } from "./i18n";
 
 function regionName(code: string): string {
@@ -25,7 +25,7 @@ export function WorkspaceMark({ ws, size = 20 }: { ws: Pick<Workspace, "initial"
     <span
       aria-hidden="true"
       style={{ width: size, height: size, fontSize: Math.round(size * 0.5) }}
-      className="flex shrink-0 items-center justify-center rounded-[6px] bg-navy font-semibold text-white ring-1 ring-inset ring-white/10"
+      className="flex shrink-0 items-center justify-center rounded-[6px] bg-brand-navy font-semibold text-paper ring-1 ring-inset ring-paper/10"
     >
       {ws.initial}
     </span>
@@ -39,12 +39,13 @@ export function WorkspaceList({ onDone }: { onDone?: () => void }) {
   const client = useQueryClient();
   const router = useRouter();
   const toast = useToast();
+  const switchWorkspace = useSwitchWorkspace();
   const choose = (ws: Workspace) => {
     onDone?.();
     if (ws.id === session.workspace.id) return;
-    switchWorkspace(ws.id);
     // Everything cached belongs to the old workspace.
     client.removeQueries();
+    switchWorkspace(ws);
     router.push("/");
     toast(t("workspace.switched", { name: ws.name }));
   };

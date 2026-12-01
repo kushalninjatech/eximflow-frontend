@@ -112,10 +112,10 @@ export function NotificationsDrawer() {
       title={
         <span className="flex items-center gap-2">
           {t("notifications.title")}
-          {unread > 0 && <span className="rounded-full bg-action px-1.5 text-[11px] font-semibold leading-[18px] text-white tabular-nums">{unread}</span>}
+          {unread > 0 && <span className="rounded-full bg-action px-1.5 text-[11px] font-semibold leading-[18px] text-on-action tabular-nums">{unread}</span>}
         </span>
       }
-      labelledBy={undefined}
+      label={t("notifications.title")}
       headerExtra={
         <button
           type="button"
@@ -141,7 +141,7 @@ export function NotificationsDrawer() {
             role="tab"
             aria-selected={filter === f}
             onClick={() => setFilter(f)}
-            className={cn("h-7 rounded-[7px] px-2.5 text-[12.5px] font-medium transition-colors max-md:h-10", filter === f ? "bg-ink text-white" : "text-ink-3 hover:bg-hover hover:text-ink")}
+            className={cn("h-7 rounded-[7px] px-2.5 text-[12.5px] font-medium transition-colors max-md:h-10", filter === f ? "bg-ink text-on-ink" : "text-ink-3 hover:bg-hover hover:text-ink")}
           >
             {t(`notifications.${f}`)}
           </button>

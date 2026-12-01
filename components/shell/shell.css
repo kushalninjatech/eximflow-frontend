@@ -31,3 +31,11 @@
 @media (prefers-reduced-motion: reduce) {
   .shell-sidebar { transition: none !important; }
 }
+
+/* Theme preview swatches (Profile › Appearance): fixed light and dark values, shown side by side. */
+.sw-canvas-light { background: #f4f4f1; }
+.sw-canvas-dark { background: #0f1520; }
+.sw-bar-light { background: #e4e4df; }
+.sw-bar-dark { background: #2c384c; }
+.sw-panel-light { background: #ffffff; }
+.sw-panel-dark { background: #161e2b; }

@@ -22,7 +22,7 @@ import { ShellActions } from "./shell-actions";
 import { ShellContextProvider, useShell } from "./shell-context";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { Keys, useShortcut, useShortcutListener } from "./shortcuts";
-import { ConnectionBanner, SessionExpiryDialog } from "./system-banners";
+import { ConnectionBanner, UnsavedWorkKeeper } from "./system-banners";
 import { useT } from "./i18n";
 
 export type SaveState =
@@ -113,7 +113,7 @@ export function FocusBar({
       </div>
       {save && <SaveIndicator save={save} />}
       {actions}
-      <button type="button" onClick={done} className="press inline-flex h-8 shrink-0 items-center gap-2 rounded-control bg-ink px-3.5 text-[13px] font-medium text-white hover:bg-navy max-md:h-11">
+      <button type="button" onClick={done} className="press inline-flex h-8 shrink-0 items-center gap-2 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink hover:bg-navy max-md:h-11">
         {doneLabel ?? t("focus.done")}
         <Keys keys="mod+shift+enter" className="opacity-70 max-md:hidden [&_kbd]:border-white/25 [&_kbd]:bg-white/10 [&_kbd]:text-white [&_kbd]:shadow-none" />
       </button>
@@ -131,7 +131,7 @@ function Chrome({ children }: { children: ReactNode }) {
       {children}
       {shell.surface === "palette" && <CommandPalette />}
       <ShortcutsDialog />
-      <SessionExpiryDialog />
+      <UnsavedWorkKeeper />
       <PwaRegistrar />
     </>
   );
