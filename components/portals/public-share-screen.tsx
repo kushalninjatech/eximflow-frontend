@@ -9,7 +9,7 @@ import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { usePublicDownload, usePublicShare } from "@/lib/api/share-links";
 import { latestMilestone, progressPct, timeline } from "@/lib/api/share-links/logic";
-import { DocumentRows, GoneState, JourneyTimeline, LanguageSwitch, Panel, PoweredBy, ProgressBar, PublicHeader, useMilestoneLabel } from "./kit";
+import { DocumentRows, GoneState, JourneyTimeline, LanguageSwitch, Panel, PoweredBy, ProgressBar, PublicHeader, useMilestoneLabel, useViewerFormat } from "./kit";
 
 const dateLong = (d: string) => formatDate(d, { day: "numeric", month: "short", year: "numeric" });
 
@@ -33,6 +33,7 @@ export function PublicShareScreen({ token }: { token: string }) {
   const download = usePublicDownload(token);
   const [busy, setBusy] = useState<string | null>(null);
   const milestoneLabel = useMilestoneLabel();
+  useViewerFormat();
   const s = q.data;
 
   if (q.gone || (q.error && !q.isLoading)) {

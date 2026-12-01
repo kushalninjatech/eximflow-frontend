@@ -14,7 +14,7 @@ import { useT } from "@/lib/i18n";
 import { getApiMode } from "@/lib/api/core/config";
 import { isApiError } from "@/lib/api/core/errors";
 import { setPortalMockViewer, usePortalSession, type ExternalUserKind, type PortalSession } from "@/lib/api/portals";
-import { GoneState, LanguageSwitch, PoweredBy, PublicHeader } from "./kit";
+import { GoneState, LanguageSwitch, PoweredBy, PublicHeader, useViewerFormat } from "./kit";
 
 export type PortalTab = "shipments" | "orders" | "documents" | "invoices" | "purchase_orders";
 
@@ -60,6 +60,7 @@ export function PortalFrame({ active: activeProp, children, title }: { active?: 
   const q = usePortalSession();
   const [signedOut, setSignedOut] = useState(false);
   const s = q.data;
+  useViewerFormat(s?.user.language);
 
   if (signedOut)
     return (

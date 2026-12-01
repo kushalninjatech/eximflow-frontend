@@ -13,6 +13,20 @@ import { LOCALE_NAMES, PSEUDO_LOCALES, LOCALES, useLocale, useSetLocale, useT, t
 import { formatDate, formatDateTime } from "@/lib/format";
 import type { MilestoneCode } from "@/lib/api/share-links/types";
 import type { TimelineStep } from "@/lib/api/share-links/logic";
+import { getLocaleContext, setLocaleContext } from "@/lib/locale-context";
+
+/**
+ * Outside pages format numbers, money and dates for the viewer, not the sending workspace: the outside person's
+ * portal language (or the browser's) and the browser's time zone. Called while rendering so it also wins over a
+ * workspace session's /me sync in the same tab. Server renders of these pages show skeletons (no formatted data).
+ */
+export function useViewerFormat(language?: string | null): void {
+  if (typeof window === "undefined") return;
+  const formatLocale = language || navigator.language || "en";
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const cur = getLocaleContext();
+  if (cur.formatLocale !== formatLocale || cur.timeZone !== timeZone) setLocaleContext({ formatLocale, timeZone });
+}
 
 const PICKABLE = LOCALES.filter((l) => !PSEUDO_LOCALES.includes(l));
 
