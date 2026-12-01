@@ -4,11 +4,13 @@
  * restore only what is archived); notifications follow notification_service.py; operations summary hides
  * receivable amounts without finance access (ADR 0044). Calendar and playbooks are MOCK endpoints (P1).
  */
-import { mockResponse, type SubjectType } from "@/lib/api/core";
+import { callOp, mockResponse, type SubjectType } from "@/lib/api/core";
+// F0 shell owns the notifications store (bell drawer SH-05); the notifications page reads the same one.
+import { pushNotificationMock, resetNotificationsMock } from "@/lib/api/notifications";
 import { badRequest, checkIfMatch, conflict, invalid, memberById, mockSession, newUid, notFound, pageOf, requirePermission } from "./mock-kit";
 import type { NotificationsApi, OperationsApi, TasksApi } from "./api";
 import { applyTaskUpdate, isClosed, isOverdue, matchesTaskQuery, planPlaybook, stepIssues } from "./logic";
-import { activitySeed, calendarSeed, hideAmounts, notificationsSeed, playbooksSeed, shipmentDatesSeed, subjectLabel, summarySeed, tasksSeed } from "./seed";
+import { activitySeed, calendarSeed, hideAmounts, playbooksSeed, shipmentDatesSeed, subjectLabel, summarySeed, tasksSeed } from "./seed";
 import type { ActivityEvent, Notification, Playbook, PlaybookStep, Task } from "./types";
 
 export const MAX_CHECKLIST_ITEMS = 100;
@@ -17,25 +19,25 @@ const TYPE_LABEL: Partial<Record<SubjectType, string>> = { shipment: "Shipment",
 
 interface State {
   tasks: Task[];
-  notifications: Notification[];
   playbooks: Playbook[];
   applied: Set<string>;
   events: ActivityEvent[];
 }
 
 function seed(): State {
-  return { tasks: tasksSeed(), notifications: notificationsSeed(), playbooks: playbooksSeed(), applied: new Set(), events: activitySeed() };
+  return { tasks: tasksSeed(), playbooks: playbooksSeed(), applied: new Set(), events: activitySeed() };
 }
 
 let state: State = seed();
 
 export function resetOperationsMock(): void {
   state = seed();
+  resetNotificationsMock();
 }
 
-/** Tests: add a notification as if the stream delivered one. */
+/** Tests: add a notification as if the stream delivered one (into F0's notifications store). */
 export function pushMockNotification(n: Notification): void {
-  state.notifications = [n, ...state.notifications];
+  pushNotificationMock(n);
 }
 
 function event(type: string, subject_type: string, subject_id: string, line: string): void {
@@ -80,10 +82,7 @@ function bump(t: Task): Task {
 function notifyAssignee(t: Task): void {
   if (!t.assignee_user_id || t.assignee_user_id === mockSession.meId) return;
   // The assignee is notified (shown only to them); kept so the page has realistic data when acting as them.
-  state.notifications = [
-    { id: newUid("ntf"), kind: "task_assigned", kind_label: "Task assigned to you", title: `${memberById(mockSession.meId)?.name ?? "Someone"} assigned you “${t.title}”`, body: null, created_at: new Date().toISOString(), read_at: null, subject_type: "task", subject_id: t.id, actor_id: mockSession.meId },
-    ...state.notifications,
-  ];
+  pushNotificationMock({ id: newUid("ntf"), kind: "task_assigned", kind_label: "Task assigned to you", title: `${memberById(mockSession.meId)?.name ?? "Someone"} assigned you “${t.title}”`, body: null, created_at: new Date().toISOString(), read_at: null, subject_type: "task", subject_id: t.id, actor_id: mockSession.meId });
 }
 
 export const tasksMock: TasksApi = {
@@ -203,28 +202,17 @@ export const tasksMock: TasksApi = {
 
 /* ------------------------------------------------------------------ notifications */
 
+/**
+ * The notifications page in mock mode runs on F0 shell's mock operations (`lib/api/notifications`), so the bell and
+ * the page share one list. `read-all` answers `{marked}` as the API does.
+ */
 export const notificationsMock: NotificationsApi = {
-  list: async (q = {}) => {
-    const all = [...state.notifications].sort((a, b) => b.created_at.localeCompare(a.created_at));
-    const list = q.unread ? all.filter((n) => !n.read_at) : all;
-    return mockResponse({ ...pageOf(list, q.cursor, q.limit), unread_count: all.filter((n) => !n.read_at).length });
-  },
-  markRead: async (id) => {
-    const n = state.notifications.find((x) => x.id === id);
-    if (!n) throw notFound("We couldn't find that notification.");
-    const next = n.read_at ? n : { ...n, read_at: new Date().toISOString() };
-    state.notifications = state.notifications.map((x) => (x.id === id ? next : x));
-    return mockResponse(next);
-  },
+  list: (q = {}) => callOp("list_notifications", { query: q }),
+  markRead: (id) => callOp("mark_notification_read", { path: { notification_id: id } }),
   markAllRead: async () => {
-    const now = new Date().toISOString();
-    let marked = 0;
-    state.notifications = state.notifications.map((n) => {
-      if (n.read_at) return n;
-      marked += 1;
-      return { ...n, read_at: now };
-    });
-    return mockResponse({ marked });
+    const unread = await callOp("list_notifications", { query: { unread: true, limit: 200 } });
+    const res = (await callOp("mark_all_notifications_read")) as { marked?: number } | undefined;
+    return { marked: res?.marked ?? unread.items.length };
   },
 };
 

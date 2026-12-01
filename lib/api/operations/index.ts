@@ -20,7 +20,7 @@ export { HOME_STREAM_RULES, homeKeysForEvent, registerHomeStream } from "./strea
 export { MOCK_MEMBERS, MOCK_ME_ID, mockSession } from "./mock-kit";
 
 export const operationsApi: OperationsApi = byMode({ mock: operationsMock, http: operationsHttp });
-// F0-STANDIN: replace tasksApi / notificationsApi with F0's tasks and notifications APIs when they land.
+// F0-STANDIN: replace tasksApi with F0's tasks API when it lands. notificationsApi runs on F0 shell's notifications mock.
 export const tasksApi: TasksApi = byMode({ mock: tasksMock, http: tasksHttp });
 export const notificationsApi: NotificationsApi = byMode({ mock: notificationsMock, http: notificationsHttp });
 
@@ -29,7 +29,6 @@ function registerMockOps(): void {
   const def: typeof defineMockOp = (id, handler) => (hasMockOp(id) ? () => undefined : defineMockOp(id, handler));
   const o = operationsMock;
   const t = tasksMock;
-  const n = notificationsMock;
   def("operations_summary", (i) => o.summary(i.query));
   def("activity_feed", (i) => o.activity(i.query));
   def("list_tasks", (i) => t.list(i.query));
@@ -44,9 +43,6 @@ function registerMockOps(): void {
   def("add_checklist_item", (i) => t.addItem(i.path!.task_id, i.body!, i.ifMatch ?? ""));
   def("update_checklist_item", (i) => t.updateItem(i.path!.task_id, i.path!.checklist_item_id, i.body!, i.ifMatch ?? ""));
   def("remove_checklist_item", (i) => t.removeItem(i.path!.task_id, i.path!.checklist_item_id, i.ifMatch ?? ""));
-  def("list_notifications", (i) => n.list(i.query));
-  def("mark_notification_read", (i) => n.markRead(i.path!.notification_id));
-  def("mark_all_notifications_read", () => n.markAllRead());
 }
 
 registerMockOps();

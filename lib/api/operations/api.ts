@@ -69,7 +69,7 @@ export interface TasksApi {
   removeItem(id: string, itemId: string, ifMatch: string): Promise<Task>;
 }
 
-// F0-STANDIN: replace with the notifications API from F0 (shell bell, SH-05) once it lands.
+// F0 shell's lib/api/notifications serves the bell (flat first page, useOp); this interface adds the page's infinite list.
 /** Notifications for me (the Home › Notifications page; the bell drawer SH-05 is F0 shell's). */
 export interface NotificationsApi {
   /** `GET /notifications?unread=` (list_notifications). */
