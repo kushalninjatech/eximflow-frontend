@@ -99,5 +99,302 @@
     "approvalsRisky": "Which approvals carry a risk flag?",
     "topBuyers": "Who were our top buyers this quarter?",
     "lateShipments": "Which shipments sailed late this month?"
+  },
+  "voice": {
+    "title": "Voice notes",
+    "subtitle": "Recordings from you and your team become transcripts and suggestions you confirm.",
+    "record": "Record a note",
+    "upload": "Upload a recording",
+    "transcribe": "Transcribe",
+    "typeIt": "Type the note",
+    "saveTranscript": "Save transcript",
+    "translated": "Translated from {language}",
+    "lowConfidence": "Check this transcript: the recording was hard to hear.",
+    "editedByPerson": "Typed by a person",
+    "readBack": "Here is what Purser understood",
+    "acceptAll": "Save all",
+    "accept": "Save",
+    "reject": "Not this",
+    "rejectReason": "Why not? (optional)",
+    "billed": "{minutes} min on your voice meter",
+    "aiOff": "Voice transcription is off. Listen to the recording and type the note.",
+    "untrustedNote": "This note came from {party}. It goes through the inbox like any message, so Purser doesn't suggest anything from it here.",
+    "empty": "No voice notes yet. Record one from the app, WhatsApp or here.",
+    "upload_problem": {
+      "type": "Upload an audio recording (OGG, MP3, M4A, WebM, WAV, AAC or AMR).",
+      "empty": "This file is empty.",
+      "tooLarge": "Recordings can be up to 25 MB.",
+      "tooLong": "Recordings can be up to 10 minutes.",
+      "duration": "The recording has no length."
+    },
+    "blocked": {
+      "untrusted": "Notes from parties go through the inbox.",
+      "archived": "Restore the note to change it.",
+      "decided": "Already decided.",
+      "no_permission": "Your role can't save this.",
+      "empty": "Write what should be saved."
+    },
+    "kind": {
+      "task": "Task",
+      "memory": "Fact to confirm",
+      "record_note": "Note on the record",
+      "reply_draft": "Reply to draft"
+    },
+    "outcome": {
+      "task": "Task created",
+      "approval": "Waiting in Approvals",
+      "comment": "Added to the record"
+    },
+    "origin": {
+      "web": "Web",
+      "app": "App",
+      "owner_whatsapp": "WhatsApp",
+      "party_whatsapp": "From a party (WhatsApp)",
+      "call": "Call notes"
+    },
+    "status": {
+      "uploaded": "Not transcribed",
+      "transcribing": "Transcribing…",
+      "transcribed": "To review",
+      "reviewed": "Reviewed",
+      "failed": "Couldn't transcribe"
+    }
+  },
+  "regwatch": {
+    "title": "Regulatory watch",
+    "subtitle": "Changes to country rules, read from regulators' notices. Nothing changes until a person approves.",
+    "current": "Now",
+    "proposed": "Proposed",
+    "effectiveFrom": "From {date}",
+    "effectiveIn": "{days, plural, one {In force in # day} other {In force in # days}}",
+    "sources": "Sources",
+    "quoteVerified": "Quote found in the source",
+    "quoteUnverified": "Quote not found in the source",
+    "secondOpinion": "Second reading",
+    "secondAgrees": "A second reading agrees",
+    "secondDisagrees": "A second reading disagrees: {value}",
+    "overrideNote": "Why you accept this reading",
+    "approve": "Approve & apply",
+    "approveFuture": "Approve for {date}",
+    "reject": "Reject",
+    "rejectReason": "Why reject it?",
+    "impact": "{count, plural, one {Touches # open record} other {Touches # open records}}",
+    "ruleSuggestions": "{count, plural, one {# rule suggestion} other {# rule suggestions}}",
+    "watchedSources": "Watched sources",
+    "empty": "No pack updates. Regulators' notices are checked daily.",
+    "blocked": {
+      "no_permission": "Only people who manage settings can approve.",
+      "decided": "Already decided.",
+      "superseded": "A newer proposal replaces this one.",
+      "no_sources": "No sources to check.",
+      "quote_unverified": "A quote wasn't found in its source; it can't be applied yet.",
+      "override_note": "Say why you accept this reading."
+    },
+    "status": {
+      "proposed": "To review",
+      "approved": "Approved",
+      "applied": "Applied",
+      "rejected": "Rejected",
+      "superseded": "Replaced"
+    },
+    "kind": {
+      "parameter": "Parameter",
+      "threshold": "Threshold",
+      "incentive": "Incentive",
+      "declaration": "Declaration",
+      "tax_id": "Tax id",
+      "document": "Required documents"
+    },
+    "effective": {
+      "future": "Not yet in force",
+      "in_force": "In force",
+      "ended": "Ended"
+    },
+    "reject_problem": {
+      "empty": "Say why, so the next reading improves.",
+      "tooLong": "Keep the reason under 500 characters."
+    },
+    "sourceStatus": {
+      "ok": "Checked",
+      "failing": "Failing",
+      "blocked_by_terms": "Not allowed by the site's terms"
+    }
+  },
+  "external": {
+    "title": "External systems",
+    "subtitle": "AI clients, partner systems and buyer or supplier assistants connected to your workspace.",
+    "grants": "AI clients",
+    "partners": "Partner systems",
+    "endpoints": "Buyer and supplier assistants",
+    "log": "Activity",
+    "revoke": "Revoke access",
+    "connect": "Connect a partner",
+    "authorize": "Finish connecting",
+    "allowTool": "Allow",
+    "blockTool": "Stop using",
+    "disconnect": "Disconnect",
+    "verify": "Verify",
+    "rejectEndpoint": "Reject",
+    "acknowledge": "I understand this client will see emails and documents from outside the company.",
+    "calls30d": "{count, plural, one {# call in 30 days} other {# calls in 30 days}}",
+    "rateLimit": "{count} calls a minute",
+    "scopeName": {
+      "read": "Read records",
+      "draft": "Draft for approval",
+      "read_external_content": "Read outside content"
+    },
+    "scope": {
+      "needs_read": "Drafting and outside content need read access too.",
+      "member_cannot_draft": "This member's role can't draft, so their client can't either.",
+      "owner_only": "Only an owner can allow outside content.",
+      "acknowledge": "Confirm you understand what outside content means."
+    },
+    "toolState": {
+      "approved": "Allowed",
+      "changed": "Changed since approval — paused",
+      "not_allowed": "Not allowed",
+      "write_never": "Write tool — never used by AI"
+    },
+    "verifyBlocked": {
+      "no_permission": "Your role can't verify endpoints.",
+      "already_verified": "Already verified.",
+      "signature_invalid": "The card's signature doesn't check out.",
+      "domain_mismatch": "The card isn't served from the party's domain."
+    },
+    "url": {
+      "invalid": "Enter the server's full address.",
+      "https": "The address must start with https://.",
+      "private": "Use the partner's public address."
+    },
+    "partnerStatus": {
+      "pending_auth": "Waiting for the partner's consent",
+      "active": "Connected",
+      "needs_review": "Needs review",
+      "disabled": "Disconnected",
+      "error": "Not responding"
+    },
+    "logStatus": {
+      "ok": "OK",
+      "denied": "Not allowed",
+      "error": "Failed",
+      "rate_limited": "Too many calls",
+      "blocked": "Blocked"
+    }
+  },
+  "exceptions": {
+    "title": "Recovery plans",
+    "subtitle": "When a shipment's plan breaks, compare the ways back with their cost and delay, then choose one.",
+    "plan": "Plan recovery",
+    "choose": "Choose this plan",
+    "recommended": "Suggested",
+    "delay": "{days, plural, =0 {No delay} one {# day later} other {# days later}}",
+    "delayUnknown": "Delay not known",
+    "noCost": "No extra cost",
+    "costUnknown": "Cost not known yet",
+    "approvals": "{count, plural, one {# message to approve} other {# messages to approve}}",
+    "followUps": "Follow-up in {hours} h",
+    "chosen": "Chosen by {name}",
+    "empty": "No open recovery plans.",
+    "blocked": {
+      "no_permission": "Your role can't choose a plan.",
+      "closed": "This exception is closed.",
+      "pick_one": "Choose a plan first.",
+      "unknown_option": "That plan isn't available any more."
+    },
+    "kind": {
+      "rolled_container": "Container rolled",
+      "missed_cutoff": "Cut-off missed",
+      "transshipment_delay": "Held at transshipment",
+      "eta_slip": "Arrival late"
+    },
+    "status": {
+      "open": "Open",
+      "resolved": "Resolved",
+      "dismissed": "Dismissed"
+    }
+  },
+  "skills": {
+    "title": "Skills",
+    "subtitle": "Procedures that shape how Purser answers. A version goes live only after it passes its evals.",
+    "new": "New skill",
+    "addVersion": "New version",
+    "runEvals": "Run evals",
+    "activate": "Make active",
+    "rollback": "Go back to v{version}",
+    "score": "{score}% of eval cases passed",
+    "allowlist": "Tools it may use",
+    "examples": "Examples",
+    "suite": "Eval suite",
+    "gate": {
+      "active": "Active",
+      "ready": "Passed — ready",
+      "needs_eval": "Evals not run",
+      "failed": "Evals failed",
+      "stale": "Changed since evals",
+      "retired": "Retired"
+    },
+    "blocker": {
+      "already_active": "This version is already active.",
+      "eval_required": "Run the evals first; only a passing version can go live.",
+      "eval_stale": "This version changed after its evals ran. Run them again."
+    }
+  },
+  "switches": {
+    "title": "AI features",
+    "subtitle": "Turn AI on or off for the whole workspace or one feature at a time. Manual ways keep working.",
+    "workspace": "AI for this workspace",
+    "manual": "Without AI: {manual}",
+    "group": {
+      "reading": "Reading and checking",
+      "work": "Drafting and following up",
+      "assistant": "Purser",
+      "other": "Other"
+    },
+    "blocker": {
+      "no_permission": "Only owners and admins can change AI features.",
+      "deployment_off": "Not available in your region or plan yet."
+    }
+  },
+  "usage": {
+    "title": "AI usage",
+    "subtitle": "What AI did for you this month, against your plan.",
+    "projected": "On track for {value} by month end",
+    "overAllowance": "{value} over your plan",
+    "attention": "{meter} is at {pct}% of your plan",
+    "cost": "Model cost {amount}",
+    "costHidden": "Hidden for your role",
+    "budgetLeft": "{amount} of today's AI budget left",
+    "export": "Download usage (CSV)",
+    "notBilled": "Not billed",
+    "behaviour": {
+      "pause": "Pause AI at 100% (manual ways keep working)",
+      "continue": "Keep going and bill the extra"
+    },
+    "budget": {
+      "invalid": "Enter an amount in USD, like 25 or 25.50.",
+      "notPositive": "The budget must be more than zero."
+    },
+    "meter": {
+      "document_pages_read": "Document pages read",
+      "messages_analysed": "Messages sorted",
+      "ai_drafts": "Drafts",
+      "autonomous_actions": "Actions done for you",
+      "assistant_questions": "Questions to Purser",
+      "voice_minutes": "Voice minutes",
+      "ai_managed_records": "Records AI looked after",
+      "external_agent_calls": "Calls from connected systems",
+      "tracked_containers": "Tracked containers"
+    },
+    "unit": {
+      "page": "{count, plural, one {# page} other {# pages}}",
+      "message": "{count, plural, one {# message} other {# messages}}",
+      "draft": "{count, plural, one {# draft} other {# drafts}}",
+      "action": "{count, plural, one {# action} other {# actions}}",
+      "question": "{count, plural, one {# question} other {# questions}}",
+      "minute": "{count} min",
+      "record_month": "{count, plural, one {# record} other {# records}}",
+      "call": "{count, plural, one {# call} other {# calls}}",
+      "container_month": "{count, plural, one {# container} other {# containers}}"
+    }
   }
 }

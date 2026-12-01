@@ -74,7 +74,7 @@ export function partnersFixture(): PartnerConnection[] {
       id: fixtureUuid("6b", 2),
       version: 5,
       party: party(atlas),
-      server_url: "https://agents.atlas-logistics.example/mcp",
+      server_url: "https://mcp.atlas-logistics.example/v2",
       status: "needs_review",
       tools: [
         tool("track_shipment", "Shipment tracking by house bill", "read", true, "1a2b3c4d-v2", "1a2b3c4d"),
@@ -113,8 +113,8 @@ export function endpointsFixture(): AgentEndpoint[] {
       id: fixtureUuid("6c", n),
       version: 1,
       party: { id: party.id, name: party.name, country: party.country, domain: party.domain },
-      card_url: `https://agent.${party.domain}/.well-known/agent-card.json`,
-      card_domain: `agent.${party.domain}`,
+      card_url: `https://assist.${party.domain}/.well-known/a2a-card.json`,
+      card_domain: `assist.${party.domain}`,
       signature_valid: true,
       status: "unverified",
       accepted_skills: ["request_quotation", "shipment_status", "document_request"],
@@ -131,7 +131,7 @@ export function endpointsFixture(): AgentEndpoint[] {
   return [
     e(1, "Rheinfeld Chemie GmbH", { status: "verified", verified_by: PEOPLE[0], verified_at: fromNow(-30 * DAY), last_task_at: fromNow(-5 * HOUR), tasks_30d: 46, accepted_skills: ["shipment_status", "document_request"] }),
     e(2, "Harbor Lane Foods Inc.", {}),
-    e(3, "Mekong Spice Co.", { card_domain: "mekong-procure.example", card_url: "https://mekong-procure.example/.well-known/agent-card.json" }),
+    e(3, "Mekong Spice Co.", { card_domain: "mekong-procure.example", card_url: "https://mekong-procure.example/.well-known/a2a-card.json" }),
     e(4, "Sertão Alimentos Ltda", { signature_valid: false }),
   ];
 }

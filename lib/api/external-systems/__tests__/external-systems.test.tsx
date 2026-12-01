@@ -81,7 +81,7 @@ describe("external systems logic", () => {
   });
 
   it("checks agent cards and partner URLs", () => {
-    expect(domainMatches("agent.rheinfeld-chemie.example", "rheinfeld-chemie.example")).toBe(true);
+    expect(domainMatches("assist.rheinfeld-chemie.example", "rheinfeld-chemie.example")).toBe(true);
     expect(domainMatches("rheinfeld-chemie.example.evil.example", "rheinfeld-chemie.example")).toBe(false);
     const e = { status: "unverified" as const, signature_valid: true, card_domain: "a.x.example", party: { id: "", name: "", country: "", domain: "x.example" } };
     expect(verifyBlocker(e, false)).toBe("no_permission");

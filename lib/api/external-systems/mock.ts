@@ -18,7 +18,7 @@ import type { AgentEndpoint, ExternalLogPage, LogQuery, McpGrant, McpGrantUpdate
 
 const grants = createMockStore<McpGrant>(grantsFixture, { label: "Connection" });
 const partners = createMockStore<PartnerConnection>(partnersFixture, { label: "Partner connection" });
-const endpoints = createMockStore<AgentEndpoint>(endpointsFixture, { label: "Agent endpoint" });
+const endpoints = createMockStore<AgentEndpoint>(endpointsFixture, { label: "Party endpoint" });
 let logs = logsFixture();
 
 export function resetExternalSystemsMock(): void {
@@ -157,7 +157,7 @@ export const externalSystemsMock = {
     const e = endpoints.get(id);
     const blocker = verifyBlocker(e, true);
     if (blocker === "already_verified") throw conflict(blocker, "This endpoint is already verified.");
-    if (blocker === "signature_invalid") throw conflict(blocker, "The agent card's signature doesn't check out.");
+    if (blocker === "signature_invalid") throw conflict(blocker, "The card's signature doesn't check out.");
     if (blocker === "domain_mismatch") throw conflict(blocker, `The card is served from ${e.card_domain}, not ${e.party.domain}.`);
     const actor = mockActor();
     const next = endpoints.update(id, { status: "verified", verified_by: { id: actor.userId, name: actor.name }, verified_at: new Date().toISOString(), reject_reason: null }, ifMatch);

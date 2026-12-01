@@ -39,12 +39,12 @@ export const httpExternalSystems: ExternalSystemsApi = {
   setToolAllowed: (id, name, allowed, ifMatch) => request(`${BASE}/partners/${e(id)}/tools/${e(name)}`, { method: "PUT", body: { allowed }, ifMatch }),
   // MOCK: POST /external-systems/partners/{id}/disconnect not in openapi.json
   disconnectPartner: (id, ifMatch) => request(`${BASE}/partners/${e(id)}/disconnect`, { method: "POST", ifMatch }),
-  // MOCK: GET /external-systems/agent-endpoints not in openapi.json
-  endpoints: () => request(`${BASE}/agent-endpoints`),
-  // MOCK: POST /external-systems/agent-endpoints/{id}/verify not in openapi.json (step-up session required)
-  verifyEndpoint: (id, ifMatch) => request(`${BASE}/agent-endpoints/${e(id)}/verify`, { method: "POST", ifMatch }),
-  // MOCK: POST /external-systems/agent-endpoints/{id}/reject not in openapi.json
-  rejectEndpoint: (id, reason, ifMatch) => request(`${BASE}/agent-endpoints/${e(id)}/reject`, { method: "POST", body: { reason }, ifMatch }),
+  // MOCK: GET /external-systems/party-endpoints not in openapi.json
+  endpoints: () => request(`${BASE}/party-endpoints`),
+  // MOCK: POST /external-systems/party-endpoints/{id}/verify not in openapi.json (step-up session required)
+  verifyEndpoint: (id, ifMatch) => request(`${BASE}/party-endpoints/${e(id)}/verify`, { method: "POST", ifMatch }),
+  // MOCK: POST /external-systems/party-endpoints/{id}/reject not in openapi.json
+  rejectEndpoint: (id, reason, ifMatch) => request(`${BASE}/party-endpoints/${e(id)}/reject`, { method: "POST", body: { reason }, ifMatch }),
   // MOCK: GET /external-systems/logs not in openapi.json
   logs: (q = {}) => request(`${BASE}/logs`, { query: { connector_id: q.connector_id ?? undefined, connector_type: q.connector_type ?? undefined, status: q.status ?? undefined, cursor: q.cursor ?? undefined, limit: q.limit } }),
 };
