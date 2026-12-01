@@ -1,7 +1,6 @@
 // AI-01 Purser
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
@@ -10,7 +9,7 @@ import { useAiFeature } from "@/lib/api/me";
 import { useArchiveConversation, useSuggestedPrompts, type DraftView, type MessageView } from "@/lib/api/purser";
 import { useSkills } from "@/lib/api/ai-admin";
 import { Button, ButtonLink, Drawer, DropdownMenu, IconButton, Skeleton, useToast } from "@/components/ui";
-import { IconArchive, IconArrowLeft, IconChevronDown, IconMenu, IconMore, IconPlus, IconRestore, IconSearch, IconSpark } from "@/components/ui/icons";
+import { IconArchive, IconChevronDown, IconMenu, IconMore, IconPlus, IconRestore, IconSearch, IconSpark } from "@/components/ui/icons";
 import { usePhone } from "@/components/patterns";
 import { PageHeader } from "@/components/shell/panel";
 import { useBreadcrumb } from "@/components/shell/shell-context";
@@ -63,7 +62,7 @@ function ConversationRail({ messages }: { messages: MessageView[] }) {
           <h2 className="m-0 mb-3 text-[12px] font-medium text-ink-4">{t("drafts.title")}</h2>
           <div className="flex flex-col gap-2">
             {drafts.map((d, i) => (
-              <DraftCard key={`${d.tool}-${i}`} draft={d} />
+              <DraftCard key={`${d.tool}-${i}`} draft={d} stacked />
             ))}
           </div>
         </section>
@@ -236,11 +235,6 @@ export function PurserScreen() {
           crumbs={phone ? [{ label: t("page.title"), href: "/purser" }, { label: title || t("page.title") }] : undefined}
           title={
             <span className="flex min-w-0 items-center gap-2">
-              {phone && (
-                <Link href="/purser" aria-label={t("page.backToHistory")} className="-ms-2 flex size-11 shrink-0 items-center justify-center rounded-control text-ink-3 hover:bg-hover shell:hidden">
-                  <IconArrowLeft size={16} className="rtl:-scale-x-100" />
-                </Link>
-              )}
               <span className="truncate">{title || <Skeleton className="inline-block h-4 w-40 align-middle" />}</span>
             </span>
           }
@@ -283,6 +277,7 @@ export function PurserScreen() {
                 ) : (
                   <Thread
                     chat={chat}
+                    showSources="below-rail"
                     onRestore={() => setArchived(false)}
                     empty={
                       <div className="flex flex-col items-center gap-5">

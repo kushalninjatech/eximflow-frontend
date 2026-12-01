@@ -78,7 +78,7 @@ export function AskError({ chat, onRestore }: { chat: PurserChat; onRestore?: ()
   return (
     <div role="alert" className="flex flex-col gap-3 motion-safe:animate-up">
       {chat.failedQuestion && <UserMessage message={{ segments: [{ kind: "text", text: chat.failedQuestion }], createdAt: "" }} pending />}
-      <div className="ms-[26px] flex flex-wrap items-center gap-3 rounded-card border border-block-line bg-block-tint px-3.5 py-2.5 text-[13px] text-block-ink">
+      <div className="flex flex-wrap md:ms-[26px] items-center gap-3 rounded-card border border-block-line bg-block-tint px-3.5 py-2.5 text-[13px] text-block-ink">
         <IconAlert size={14} className="shrink-0" />
         <span className="min-w-0 flex-1">{message}</span>
         {archived && onRestore ? (
@@ -102,7 +102,7 @@ export function AskError({ chat, onRestore }: { chat: PurserChat; onRestore?: ()
  * The conversation itself: stored messages, the answer streaming in, a failure, or (empty) the intro with
  * prompts. Keeps the newest content in view unless the person scrolled up to read.
  */
-export function Thread({ chat, compact, empty, onRestore, showSources = true }: { chat: PurserChat; compact?: boolean; empty?: ReactNode; onRestore?: () => void; showSources?: boolean }) {
+export function Thread({ chat, compact, empty, onRestore, showSources = true }: { chat: PurserChat; compact?: boolean; empty?: ReactNode; onRestore?: () => void; showSources?: boolean | "below-rail" }) {
   const end = useRef<HTMLDivElement>(null);
   const pinned = useRef(true);
   const liveLen = chat.live?.text.length ?? 0;
