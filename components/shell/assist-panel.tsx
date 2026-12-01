@@ -5,7 +5,7 @@
  * Purser · AI activity · Suggestions · Comments. The shell ships quiet defaults; modules fill a tab by
  * registering the same id while their screen is mounted:
  *
- *   useAssistTab({ id: "comments", order: 40, label: t("…"), render: () => <Comments subject={…} /> });
+ *   useAssistTab({ id: "comments", order: 40, label: tc("title"), render: () => <Comments subject={…} /> });
  *
  * Pushes the content aside from 1280 px, overlays it below that, full screen on phones.
  */
