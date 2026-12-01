@@ -5,7 +5,6 @@
  *   import { useParty, useUpdateParty, partiesApi, type Party } from "@/lib/api/parties";
  *   import { validateTaxIds, bankAccountState } from "@/lib/api/parties/logic";
  *
- * The pre-contract layer the current Parties screens still use lives in `./legacy` until stage 2 replaces them.
  */
 export type * from "./types";
 export type { PartiesApi, WriteOpts, ListOpts } from "./api";
@@ -15,3 +14,4 @@ export { mockPartiesApi } from "./mock/adapter";
 export { resetPartiesMock, setPartiesMockActor, partiesMockActor, type MockActor } from "./mock/state";
 export { partiesKeys, partyEventKeys, invalidateForPartyEvent, type PartyPart, type PartyStreamEvent } from "./keys";
 export * from "./hooks";
+export { usePersonName, usePartyActor } from "./people";

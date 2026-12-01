@@ -1,0 +1,264 @@
+"use client";
+
+// PTY-02 New party — add someone you trade with in under a minute, without creating a duplicate. Identity,
+// registrations (rendered from the country's pack and checked as typed), contact points and defaults.
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { CountryPicker, CurrencyPicker, IncotermPicker, MultiSelect, Callout, Button, useToast } from "@/components/ui";
+import { DraftWithAiButton } from "@/components/ai";
+import { useDebounced, type FieldSpec, type FormState, type FormValues } from "@/components/patterns";
+import { ApiError } from "@/lib/api/core/errors";
+import { useCreateParty, useParties, type Channel, type Incoterm, type Party, type PartyCreate, type PartyRole } from "@/lib/api/parties";
+import { findDuplicates, nameKey, normalizeEmailDomain, PARTY_ROLES, partyName, validateParty, type DuplicateMatch } from "@/lib/api/parties/logic";
+import { OTHER_FIELD, registrationWarnings, taxField, taxIdsFromValues, useRegistrationFields } from "./registrations";
+import { FormDrawer, intOrNull, issuesToErrors, languageOptions, orNull, usePartiesT, validationError, type PartiesT } from "./shared";
+
+const CHANNELS: Channel[] = ["email", "whatsapp", "phone", "portal"];
+
+export function partyIssueText(t: PartiesT, code: string, params: Record<string, string | number> = {}): string {
+  if (code.startsWith("tax_id_")) return t(`taxIds.issues.${code as "tax_id_format"}`, { name: String(params.name ?? params.type ?? ""), hint: String(params.hint ?? ""), prefix: String(params.prefix ?? ""), type: String(params.type ?? ""), allowed: String(params.allowed ?? "") });
+  return t(`issues.${code as "legal_name_required"}`);
+}
+
+/** The party fields shared by create (PTY-02) and edit (PTY-03 Edit details). */
+export function usePartyFields(country: string, opts: { mode: "create" | "edit"; onCountry: (c: string) => void }): FieldSpec[] {
+  const { onCountry } = opts;
+  const t = usePartiesT();
+  const registrations = useRegistrationFields(country, t("form.sections.registrations"));
+  const roleOptions = useMemo(() => PARTY_ROLES.map((r) => ({ value: r, label: t(`roles.${r}`) })), [t]);
+  return useMemo<FieldSpec[]>(() => {
+    const identity = t("form.sections.identity");
+    const points = t("form.sections.contactPoints");
+    const defaults = t("form.sections.defaults");
+    return [
+      { name: "legal_name", label: t("fields.legalName"), type: "text", required: true, maxLength: 300, section: identity, span: 2, autoComplete: "organization", help: t("fields.legalNameHelp") },
+      { name: "display_name", label: t("fields.displayName"), type: "text", maxLength: 120, section: identity, help: t("fields.displayNameHelp") },
+      {
+        name: "country",
+        label: t("fields.country"),
+        type: "custom",
+        required: true,
+        section: identity,
+        render: (p) => (
+          <CountryPicker
+            id={p.id}
+            value={p.value}
+            invalid={p.invalid}
+            disabled={p.disabled}
+            onChange={(v) => {
+              p.onChange(v);
+              onCountry(v);
+            }}
+          />
+        ),
+      },
+      {
+        name: "roles",
+        label: t("fields.roles"),
+        type: "custom",
+        required: true,
+        section: identity,
+        span: 2,
+        help: t("fields.rolesHelp"),
+        render: (p) => <MultiSelect id={p.id} value={p.value ? p.value.split(",") : []} invalid={p.invalid} disabled={p.disabled} options={roleOptions} placeholder={t("fields.rolesPlaceholder")} onChange={(v) => p.onChange(v.join(","))} />,
+      },
+      ...registrations,
+      { name: "website", label: t("fields.website"), type: "text", section: points, autoComplete: "url", placeholder: "example.com" },
+      { name: "email_domains", label: t("fields.emailDomains"), type: "text", section: points, help: t("fields.emailDomainsHelp"), placeholder: "example.com" },
+      {
+        name: "default_currency",
+        label: t("fields.currency"),
+        type: "custom",
+        section: defaults,
+        render: (p) => <CurrencyPicker id={p.id} value={p.value} invalid={p.invalid} disabled={p.disabled} onChange={(v) => p.onChange(v)} />,
+      },
+      { name: "payment_terms_days", label: t("fields.paymentTerms"), type: "number", unit: t("fields.days"), min: "0", max: "365", section: defaults },
+      {
+        name: "default_incoterm",
+        label: t("fields.incoterm"),
+        type: "custom",
+        section: defaults,
+        render: (p) => <IncotermPicker id={p.id} value={p.value} invalid={p.invalid} disabled={p.disabled} showHint={false} onChange={(v) => p.onChange(v)} />,
+      },
+      { name: "default_incoterm_place", label: t("fields.incotermPlace"), type: "text", section: defaults, placeholder: t("fields.incotermPlaceHint") },
+      { name: "preferred_channel", label: t("fields.channel"), type: "select", options: CHANNELS.map((c) => ({ value: c, label: t(`channels.${c}`) })), section: defaults },
+      { name: "language", label: t("fields.language"), type: "select", options: languageOptions(), section: defaults, help: t("fields.languageHelp") },
+      ...(opts.mode === "edit" ? [{ name: "notes", label: t("fields.notes"), type: "textarea" as const, maxLength: 2000, span: 2 as const, section: defaults }] : []),
+    ];
+  }, [t, registrations, roleOptions, opts.mode, onCountry]);
+}
+
+/** Form values → API body fields (validated by `validateParty`). */
+export function partyBodyFrom(values: FormValues, fields: FieldSpec[]): PartyCreate {
+  const allowed = new Set(fields.map((f) => f.name));
+  const taxValues = Object.fromEntries(Object.entries(values).filter(([k]) => k.startsWith("tax:") && allowed.has(k)));
+  const domains = orNull(values.email_domains);
+  return {
+    legal_name: String(values.legal_name ?? "").trim(),
+    display_name: orNull(values.display_name),
+    roles: (orNull(values.roles) ?? "").split(",").filter(Boolean) as PartyRole[],
+    country: String(values.country ?? "").toUpperCase(),
+    tax_ids: taxIdsFromValues(taxValues),
+    website: orNull(values.website),
+    email_domains: domains ? domains.split(/[\s,;]+/).map(normalizeEmailDomain).filter(Boolean) : [],
+    default_currency: orNull(values.default_currency),
+    default_incoterm: orNull(values.default_incoterm) as Incoterm | null,
+    default_incoterm_place: orNull(values.default_incoterm_place),
+    payment_terms_days: intOrNull(values.payment_terms_days),
+    preferred_channel: orNull(values.preferred_channel) as Channel | null,
+    language: orNull(values.language),
+    ...("notes" in values ? { notes: orNull(values.notes) } : {}),
+  };
+}
+
+/** Logic checks → field errors keyed by form field names (tax ids by type). */
+export function partyCheck(t: PartiesT, body: PartyCreate, mode: "create" | "update", current?: Pick<Party, "country" | "tax_ids">): Record<string, string> {
+  const r = validateParty(body, mode, current);
+  return issuesToErrors(r.issues, (i) => partyIssueText(t, i.code, i.params), Object.fromEntries((body.tax_ids ?? []).map((x, i) => [`tax_ids.${i}.value`, x.type === "OTHER" ? OTHER_FIELD : taxField(x.type)])));
+}
+
+/** A 422 from the server with `tax_ids.N.value` paths → the registration field it belongs to. */
+export function remapServerErrors(err: unknown, body: PartyCreate): unknown {
+  if (!(err instanceof ApiError) || err.kind !== "validation") return err;
+  const fe = err.fieldErrors;
+  const out: Record<string, string> = {};
+  for (const [k, msg] of Object.entries(fe)) {
+    const m = /^tax_ids\.(\d+)/.exec(k);
+    const tax = m ? body.tax_ids?.[Number(m[1])] : undefined;
+    out[tax ? (tax.type === "OTHER" ? OTHER_FIELD : taxField(tax.type)) : k] = msg;
+  }
+  return validationError(out);
+}
+
+function DuplicateHint({ form, onAcknowledge, acknowledged, onProbable }: { form: FormState; acknowledged: boolean; onAcknowledge: () => void; onProbable: (probable: boolean) => void }) {
+  const t = usePartiesT();
+  const v = form.values;
+  const legal = String(v.legal_name ?? "");
+  const firstWord = nameKey(legal).split(" ").find((w) => w.length >= 3) ?? "";
+  const taxValue = taxIdsFromValues(v)[0]?.value ?? "";
+  const nameQ = useDebounced(firstWord, 250);
+  const taxQ = useDebounced(taxValue.length >= 6 ? taxValue : "", 250);
+  const byName = useParties({ q: nameQ, include_inactive: true }, { enabled: nameQ.length >= 3, limit: 25 });
+  const byTax = useParties({ q: taxQ, include_inactive: true }, { enabled: !!taxQ, limit: 10 });
+  const matches: DuplicateMatch<Party>[] = useMemo(() => {
+    if (!legal.trim() && !taxValue) return [];
+    const pool = new Map<string, Party>();
+    for (const p of [...byName.items, ...byTax.items]) pool.set(p.id, p);
+    const domains = orNull(v.email_domains);
+    return findDuplicates(
+      { legal_name: legal, country: String(v.country ?? ""), tax_ids: taxIdsFromValues(v), email_domains: domains ? domains.split(/[\s,;]+/) : [] },
+      [...pool.values()],
+    ).filter((m) => m.score >= 60);
+  }, [byName.items, byTax.items, legal, taxValue, v]);
+  const probable = (matches[0]?.score ?? 0) >= 80;
+  useEffect(() => onProbable(probable), [probable, onProbable]);
+  if (!matches.length) return null;
+  const top = matches[0];
+  return (
+    <Callout tone={probable ? "warn" : "info"} title={probable ? t("create.duplicateTitle") : t("create.similarTitle")}>
+      <ul className="m-0 mt-1 flex list-none flex-col gap-1.5 p-0" aria-label={t("create.duplicateList")}>
+        {matches.slice(0, 3).map((m) => (
+          <li key={m.party.id} className="flex flex-wrap items-baseline gap-x-2 text-[13px]">
+            <Link href={`/parties/${m.party.id}`} className="font-medium text-action hover:underline">
+              {m.party.legal_name}
+            </Link>
+            <span className="text-ink-4">{m.reasons.map((r) => t(`merge.duplicateReasons.${r}`)).join(" · ")}</span>
+          </li>
+        ))}
+      </ul>
+      {probable && !acknowledged && (
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          <Link href={`/parties/${top.party.id}`} className="inline-flex h-8 items-center rounded-control border border-control bg-panel px-3 text-[13px] font-medium text-ink-2 hover:bg-subtle max-md:h-11">
+            {t("create.openExisting", { name: partyName(top.party) })}
+          </Link>
+          <Button size="sm" variant="ghost" onClick={onAcknowledge}>
+            {t("create.addAnyway")}
+          </Button>
+        </div>
+      )}
+    </Callout>
+  );
+}
+
+export function NewPartyDrawer({ open, onClose, defaultRole, initialName }: { open: boolean; onClose: () => void; defaultRole?: PartyRole | null; initialName?: string }) {
+  const t = usePartiesT();
+  const toast = useToast();
+  const router = useRouter();
+  const create = useCreateParty();
+  const [country, setCountry] = useState("");
+  const [ack, setAck] = useState(false);
+  const [probable, setProbable] = useState(false);
+  const fields = usePartyFields(country, { mode: "create", onCountry: setCountry });
+  const initial = useMemo<FormValues>(() => ({ roles: defaultRole ?? "customer", legal_name: initialName ?? "" }), [defaultRole, initialName]);
+
+  return (
+    <FormDrawer
+      open={open}
+      onClose={() => {
+        setAck(false);
+        setCountry("");
+        onClose();
+      }}
+      screen="PTY-02"
+      title={t("create.title")}
+      description={t("create.description")}
+      size="md"
+      fields={fields}
+      initial={initial}
+      submitLabel={t("create.submit")}
+      anotherLabel={t("create.another")}
+      blockedReason={() => (probable && !ack ? t("create.duplicateBlocked") : null)}
+      check={(values) => partyCheck(t, partyBodyFrom(values, fields), "create")}
+      intro={(form) => (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="m-0 text-[13px] text-ink-3">{t("create.intro")}</p>
+            <DraftWithAiButton
+              formKind="party"
+              feature="document_reading"
+              size="sm"
+              label={t("create.fillFromDocument")}
+              current={form.values}
+              onApply={(vals) => {
+                for (const [path, value] of Object.entries(vals)) {
+                  if (path === "tax_id") {
+                    const c = String(vals.country ?? form.values.country ?? "");
+                    form.setValue(c === "US" ? taxField("EIN") : OTHER_FIELD, value);
+                  } else if (path === "email") form.setValue("email_domains", normalizeEmailDomain(value));
+                  else if (fields.some((f) => f.name === path)) form.setValue(path, value);
+                }
+                if (vals.country) setCountry(vals.country);
+              }}
+            />
+          </div>
+          <DuplicateHint form={form} acknowledged={ack} onAcknowledge={() => setAck(true)} onProbable={setProbable} />
+        </>
+      )}
+      outro={(form) => {
+        const warnings = registrationWarnings(t, country, form.values);
+        return warnings.length ? (
+          <Callout tone="warn">
+            {warnings.map((w) => (
+              <p key={w} className="m-0">
+                {w}
+              </p>
+            ))}
+          </Callout>
+        ) : null;
+      }}
+      onSubmit={async (values, { another }) => {
+        const body = partyBodyFrom(values, fields);
+        const r = validateParty(body, "create");
+        try {
+          const party = await create.mutateAsync(r.value as PartyCreate);
+          toast(t("create.created", { name: partyName(party) }), { tone: "ok", action: { label: t("create.open"), onClick: () => router.push(`/parties/${party.id}`) } });
+          setAck(false);
+          if (!another) router.push(`/parties/${party.id}`);
+        } catch (err) {
+          throw remapServerErrors(err, body);
+        }
+      }}
+    />
+  );
+}

@@ -98,6 +98,12 @@ export function useParty(partyId: string | null | undefined) {
   return useQuery({ queryKey: partiesKeys.detail(partyId ?? ""), queryFn: ({ signal }) => partiesApi.get(partyId as string, { signal }), enabled: !!partyId });
 }
 
+/** Fetch the record fresh from the server (the conflict dialog compares it with the person's edit). */
+export function useReloadParty(partyId: string) {
+  const qc = useQueryClient();
+  return () => qc.fetchQuery({ queryKey: partiesKeys.detail(partyId), queryFn: ({ signal }) => partiesApi.get(partyId, { signal }), staleTime: 0 });
+}
+
 /** PTY-03a/g/h: counts and money totals. */
 export function usePartySummary(partyId: string | null | undefined) {
   return useQuery({ queryKey: partiesKeys.part(partyId ?? "", "summary"), queryFn: ({ signal }) => partiesApi.summary(partyId as string, { signal }), enabled: !!partyId });
@@ -135,6 +141,22 @@ export function useUpdateParty(partyId: string) {
       patchPartyCaches(qc, (p) => (p.id === partyId ? party : p));
     },
     onSettled: () => invalidate(qc, partiesKeys.lists(), partiesKeys.boards(), partiesKeys.part(partyId, "exposure")),
+  });
+}
+
+/** PTY-01 board moves and bulk edits: patch any party from a list row (optimistic, If-Match from the row). */
+export function usePatchParty() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ party, patch }: { party: Pick<Party, "id" | "version">; patch: PartyUpdate }) => partiesApi.update(party.id, patch, { ifMatch: etagFor(party.version) }),
+    onMutate: async ({ party, patch }) => {
+      const snap = await snapshot(qc, partiesKeys.lists(), partiesKeys.boards());
+      const defined = Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined)) as Partial<Party>;
+      patchPartyCaches(qc, (p) => (p.id === party.id ? { ...p, ...defined } : p));
+      return { snap };
+    },
+    onError: (_e, _v, ctx) => rollback(qc, ctx?.snap),
+    onSettled: (_r, _e, { party }) => invalidate(qc, partiesKeys.lists(), partiesKeys.boards(), partiesKeys.detail(party.id)),
   });
 }
 
