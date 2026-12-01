@@ -5,6 +5,12 @@
  */
 import type { Schema } from "@/lib/api/core/typed";
 
+/**
+ * openapi-typescript marks request fields that have a server default as required; the server fills them when
+ * they're left out, so the inputs this module takes make them optional again.
+ */
+export type WithDefaults<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
+
 /* ---------------- documents (DOC-01, DOC-02, DOC-05) ---------------- */
 
 export type DocumentRead = Schema<"DocumentRead">;
@@ -15,7 +21,8 @@ export type DocumentVersionRef = Schema<"DocumentVersionRef">;
 export type DocumentSource = Schema<"DocumentSource">;
 export type DocumentStatus = Schema<"DocumentStatus">;
 export type RenderStatus = Schema<"RenderStatus">;
-export type DocumentUpdate = Schema<"DocumentUpdate">;
+/** `PATCH /documents/{id}`: only the fields sent change. */
+export type DocumentUpdate = Partial<Schema<"DocumentUpdate">>;
 export type DocumentReview = Schema<"DocumentReview">;
 export type UploadDocumentBody = Schema<"Body_upload_document">;
 export type SubjectType = Schema<"SubjectType">;
@@ -47,7 +54,7 @@ export interface UploadDocumentInput extends Omit<UploadDocumentBody, "file" | "
 /* ---------------- generated documents (DOC-03, DOC-04, DOC-06, DOC-07, DOC-08) ---------------- */
 
 export type ComposeDocType = Schema<"ComposeDocType">;
-export type GenerateRequest = Schema<"GenerateRequest">;
+export type GenerateRequest = WithDefaults<Schema<"GenerateRequest">, "ai_assist">;
 export type GeneratedDocument = Schema<"GeneratedDocumentRead">;
 export type GeneratedDocumentPage = Schema<"GeneratedDocumentPage">;
 export type GeneratedStatus = Schema<"GeneratedStatus">;
@@ -98,7 +105,7 @@ export type FieldSignals = Schema<"FieldSignalsRead">;
 export type ReviewReason = Schema<"ReviewReason">;
 export type Threshold = Schema<"ThresholdRead">;
 export type ThresholdSet = Schema<"ThresholdSet">;
-export type CalibrationRequest = Schema<"CalibrationRequest">;
+export type CalibrationRequest = WithDefaults<Schema<"CalibrationRequest">, "min_support" | "target_precision">;
 export type CalibrationResult = Schema<"CalibrationResult">;
 export type LabelledScore = Schema<"LabelledScore">;
 
@@ -113,7 +120,7 @@ export type DiscrepancyPage = Schema<"Page_DiscrepancyRead_">;
 export type DiscrepancyStatus = Schema<"DiscrepancyStatus">;
 export type DiscrepancyDecision = Schema<"DiscrepancyDecision">;
 export type DiscrepancySource = Schema<"app__rules__checks__model__EvidenceSource">;
-export type CorrectionRequestCreate = Schema<"CorrectionRequestCreate">;
+export type CorrectionRequestCreate = WithDefaults<Schema<"CorrectionRequestCreate">, "channel">;
 export type ProposalOutcome = Schema<"ProposalOutcome">;
 export type ApprovalRead = Schema<"ApprovalRead">;
 export type CheckWorkflow = Schema<"CheckWorkflowRead">;
@@ -130,7 +137,7 @@ export interface DiscrepancyFilters {
 
 export type ShipmentRequirements = Schema<"ShipmentRequirements">;
 export type RequiredDocument = Schema<"app__schemas__shipment_requirement__RequiredDocumentRead">;
-export type RequirementCreate = Schema<"app__schemas__shipment_execution__RequirementCreate">;
+export type RequirementCreate = WithDefaults<Schema<"app__schemas__shipment_execution__RequirementCreate">, "level" | "provider">;
 export type RequirementUpdate = Schema<"app__schemas__shipment_execution__RequirementUpdate">;
 export type WaiveRequest = Schema<"WaiveRequest">;
 export type RequiredDocStatus = Schema<"RequiredDocStatus">;
@@ -142,10 +149,10 @@ export type Provider = Schema<"Provider">;
 
 export type DocumentTemplate = Schema<"DocumentTemplateRead">;
 export type DocumentTemplatePage = Schema<"DocumentTemplatePage">;
-export type DocumentTemplateCreate = Schema<"DocumentTemplateCreate">;
+export type DocumentTemplateCreate = WithDefaults<Schema<"DocumentTemplateCreate">, "is_active" | "is_default" | "letterhead_lines" | "locale" | "variant">;
 export type DocumentTemplateUpdate = Schema<"DocumentTemplateUpdate">;
 export type BuiltinTemplate = Schema<"BuiltinTemplateRead">;
-export type TemplatePreviewRequest = Schema<"TemplatePreviewRequest">;
+export type TemplatePreviewRequest = WithDefaults<Schema<"TemplatePreviewRequest">, "letterhead_lines">;
 export type Brand = Schema<"BrandRead">;
 export type BrandImage = Schema<"BrandImageRead">;
 

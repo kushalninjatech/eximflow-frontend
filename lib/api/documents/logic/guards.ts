@@ -29,7 +29,7 @@ const OK: Guard = { ok: true };
 const no = (reason: GuardReason, detail?: string[]): Guard => ({ ok: false, reason, ...(detail ? { detail } : {}) });
 
 /** The If-Match value for a document's metadata writes: documents version by `row_version`, not `version`. */
-export function documentEtag(doc: Pick<DocumentRead, "row_version">): string {
+export function documentEtag(doc: { row_version?: number | null }): string {
   return etagFor(doc.row_version ?? 1);
 }
 

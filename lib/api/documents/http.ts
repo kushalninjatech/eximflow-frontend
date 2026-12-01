@@ -13,6 +13,8 @@ import type { DocumentsApi } from "./api";
 import type { ConsistencyMatrix, CourierDispatch, DocumentSet, ProposalOutcome, TemplateVariant } from "./types";
 
 const enc = encodeURIComponent;
+// `body: body as never` below: our inputs leave server-defaulted fields optional (`WithDefaults` in types.ts);
+// the API fills them in, so the wire body is a valid request.
 
 /**
  * F0-STANDIN: replace with a text/blob request helper in lib/api/core/http (`send` always parses JSON).
@@ -64,7 +66,7 @@ export const httpDocumentsApi: DocumentsApi = {
     const { file, filename, ...meta } = input;
     return api.post("/documents", { form: form(file, filename, meta as Record<string, string | null | undefined>), idempotencyKey: opts.idempotencyKey });
   },
-  update: (id, body, opts) => api.patch("/documents/{document_id}", { path: { document_id: id }, body, ifMatch: opts.ifMatch }),
+  update: (id, body, opts) => api.patch("/documents/{document_id}", { path: { document_id: id }, body: body as never, ifMatch: opts.ifMatch }),
   archive: async (id) => {
     await api.delete("/documents/{document_id}", { path: { document_id: id } });
   },
@@ -85,9 +87,9 @@ export const httpDocumentsApi: DocumentsApi = {
   deleteThreshold: async (fieldKey) => {
     await api.delete("/extraction/thresholds/{field_key}", { path: { field_key: fieldKey } });
   },
-  calibrateThresholds: (body) => api.post("/extraction/thresholds/calibrate", { body }),
+  calibrateThresholds: (body) => api.post("/extraction/thresholds/calibrate", { body: body as never }),
 
-  generate: (body, opts = {}) => api.post("/documents/generate", { body, idempotencyKey: opts.idempotencyKey }),
+  generate: (body, opts = {}) => api.post("/documents/generate", { body: body as never, idempotencyKey: opts.idempotencyKey }),
   preview: (body, opts = {}) => html("/documents/generate/preview", { method: "POST", body, signal: opts.signal }),
   generatedList: (filters, opts = {}) => api.get("/generated-documents", { query: { ...filters, cursor: opts.cursor ?? undefined, limit: opts.limit }, signal: opts.signal }),
   generated: (id, opts = {}) => api.get("/generated-documents/{generated_document_id}", { path: { generated_document_id: id }, signal: opts.signal }),
@@ -108,13 +110,13 @@ export const httpDocumentsApi: DocumentsApi = {
   discrepancy: (id, opts = {}) => api.get("/discrepancies/{discrepancy_id}", { path: { discrepancy_id: id }, signal: opts.signal }),
   acceptDiscrepancy: (id, note) => api.post("/discrepancies/{discrepancy_id}/accept", { path: { discrepancy_id: id }, body: { note: note ?? null } }),
   dismissDiscrepancy: (id, note) => api.post("/discrepancies/{discrepancy_id}/dismiss", { path: { discrepancy_id: id }, body: { note: note ?? null } }),
-  requestCorrection: (id, body, opts = {}) => api.post("/discrepancies/{discrepancy_id}/request-correction", { path: { discrepancy_id: id }, body, idempotencyKey: opts.idempotencyKey }),
+  requestCorrection: (id, body, opts = {}) => api.post("/discrepancies/{discrepancy_id}/request-correction", { path: { discrepancy_id: id }, body: body as never, idempotencyKey: opts.idempotencyKey }),
   aiCheckShipment: (shipmentId) => api.post("/shipments/{shipment_id}/ai-check", { path: { shipment_id: shipmentId } }),
   // MOCK: GET /shipments/{shipment_id}/consistency not in openapi.json
   consistency: (shipmentId, opts = {}) => request<ConsistencyMatrix>(`/shipments/${enc(shipmentId)}/consistency`, { signal: opts.signal }),
 
   requirements: (shipmentId, opts = {}) => api.get("/shipments/{shipment_id}/requirements", { path: { shipment_id: shipmentId }, signal: opts.signal }),
-  addRequirement: (shipmentId, body, opts = {}) => api.post("/shipments/{shipment_id}/requirements", { path: { shipment_id: shipmentId }, body, ifMatch: opts.ifMatch, idempotencyKey: opts.idempotencyKey }),
+  addRequirement: (shipmentId, body, opts = {}) => api.post("/shipments/{shipment_id}/requirements", { path: { shipment_id: shipmentId }, body: body as never, ifMatch: opts.ifMatch, idempotencyKey: opts.idempotencyKey }),
   updateRequirement: (shipmentId, code, body, opts = {}) =>
     api.patch("/shipments/{shipment_id}/requirements/{document_type_code}", { path: { shipment_id: shipmentId, document_type_code: code }, body, ifMatch: opts.ifMatch }),
   waiveRequirement: (shipmentId, code, reason, opts = {}) =>
@@ -125,7 +127,7 @@ export const httpDocumentsApi: DocumentsApi = {
   templates: (type, opts = {}) => api.get("/document-templates", { query: { type, cursor: opts.cursor ?? undefined, limit: opts.limit }, signal: opts.signal }),
   template: (id, opts = {}) => api.get("/document-templates/{document_template_id}", { path: { document_template_id: id }, signal: opts.signal }),
   builtinTemplates: (opts = {}) => api.get("/document-templates/builtin", { signal: opts.signal }),
-  createTemplate: (body, opts = {}) => api.post("/document-templates", { body, idempotencyKey: opts.idempotencyKey }),
+  createTemplate: (body, opts = {}) => api.post("/document-templates", { body: body as never, idempotencyKey: opts.idempotencyKey }),
   updateTemplate: (id, body, opts) => api.patch("/document-templates/{document_template_id}", { path: { document_template_id: id }, body, ifMatch: opts.ifMatch }),
   archiveTemplate: async (id, opts) => {
     await api.delete("/document-templates/{document_template_id}", { path: { document_template_id: id }, ifMatch: opts.ifMatch });

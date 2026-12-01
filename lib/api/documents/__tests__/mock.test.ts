@@ -584,7 +584,7 @@ describe("generic typed operations", () => {
   it("serve the same demo through callOp (sales, purchasing and shipments use these)", async () => {
     const page = await callOp("list_documents", { query: { shipment_id: S("EXP-0402"), limit: 100 } });
     expect(page.items.length).toBeGreaterThan(5);
-    const html = (await callOp("preview_document", { body: { type: "PI", sales_order_id: ids.shipment("EXP-0409") && (await api.generated(ids.generatedOf(D("0409-pi"))!)).sales_order_id } })) as unknown as string;
+    const html = (await callOp("preview_document", { body: { type: "PI", ai_assist: false, sales_order_id: ids.shipment("EXP-0409") && (await api.generated(ids.generatedOf(D("0409-pi"))!)).sales_order_id } })) as unknown as string;
     expect(html).toContain("PI/2026/0141");
     const req = await callOp("shipment_requirements", { path: { shipment_id: S("EXP-0402") } });
     expect(req.counts.approved).toBe(req.documents.length);
