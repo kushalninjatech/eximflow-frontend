@@ -36,6 +36,8 @@ export interface BoardProps<T> {
   /** Omit when the grouping can't be changed by hand; then say why in `lockedReason`. */
   move?: BoardMove<T>;
   lockedReason?: string;
+  /** The card whose details are open next to the board. */
+  selectedId?: string | null;
   onAdd?: (columnKey: string) => void;
   addLabel?: (column: BoardColumn<T>) => string;
   emptyText?: string;
@@ -70,7 +72,7 @@ function verticalScroller(el: HTMLElement | null): HTMLElement {
  * Kanban board shared by every list page. Cards can be dragged between columns with a mouse,
  * a long press on touch, or the keyboard (Space to pick up, ←/→ to choose a column, Space to drop, Esc to cancel).
  */
-export function Board<T>({ label, columns, getId, getLabel, renderCard, href, onOpen, move, lockedReason, onAdd, addLabel, emptyText = "Nothing here", className }: BoardProps<T>) {
+export function Board<T>({ label, columns, getId, getLabel, renderCard, href, onOpen, move, lockedReason, selectedId, onAdd, addLabel, emptyText = "Nothing here", className }: BoardProps<T>) {
   const toast = useToast();
   const helpId = useId();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -327,6 +329,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
                   const id = getId(it);
                   const dragging = drag?.id === id;
                   const common = {
+                    "aria-current": selectedId === id ? ("true" as const) : undefined,
                     "aria-describedby": move ? helpId : undefined,
                     "aria-roledescription": move ? "Draggable card" : undefined,
                     onPointerDown: (e: ReactPointerEvent<HTMLElement>) => onPointerDown(e, it, c.key),
@@ -345,6 +348,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
                       move && "cursor-grab active:cursor-grabbing",
                       dragging && drag?.mode === "pointer" && "border-dashed opacity-40 shadow-none",
                       dragging && drag?.mode === "keyboard" && "outline outline-2 outline-action",
+                      selectedId === id && !dragging && "border-action shadow-[0_0_0_1px_#1673c8]",
                     ),
                   };
                   const body = renderCard(it);
