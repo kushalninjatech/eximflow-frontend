@@ -210,7 +210,7 @@ function useDebounced(fn: ((q: string) => void) | undefined, ms = 200) {
       ref.current?.(q);
     }, ms);
   };
-  return Object.assign(call, { pending });
+  return [call, pending] as const;
 }
 
 /** Type-to-filter picker (WAI-ARIA combobox + listbox), sync or async, with an optional "Add …" row. */
@@ -224,9 +224,9 @@ export function Combobox(props: ComboboxProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState<string | null>(null);
   const [active, setActive] = useState(0);
-  const notify = useDebounced(onQueryChange);
+  const [notify, notifyPending] = useDebounced(onQueryChange);
   // Async results lag the input: while a newer query is on its way, Enter/Tab must not pick from the old list.
-  const stale = !!serverFiltered && (notify.pending || !!loading);
+  const stale = !!serverFiltered && (notifyPending || !!loading);
   const selected = options.find((o) => o.value === value) ?? (selectedOption?.value === value ? selectedOption : undefined);
   const filtered = useMemo(() => (query && !serverFiltered ? options.filter((o) => optionMatches(o, query)) : options), [options, query, serverFiltered]);
   const q = query?.trim() ?? "";
@@ -486,7 +486,7 @@ export function MultiSelect(props: MultiSelectProps) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
-  const notify = useDebounced(onQueryChange);
+  const [notify] = useDebounced(onQueryChange);
   const known = useMemo(() => new Map([...(selectedOptions ?? []), ...options].map((o) => [o.value, o])), [options, selectedOptions]);
   const filtered = useMemo(() => (query && !serverFiltered ? options.filter((o) => optionMatches(o, query)) : options), [options, query, serverFiltered]);
   const listRef = useAnchored(wrapRef, open);
