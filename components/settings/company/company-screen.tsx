@@ -433,7 +433,7 @@ function CompanyBody({ tenant, canEdit }: { tenant: Tenant; canEdit: boolean }) 
 const LOCALES = ["en-IN", "en-US", "en-GB", "en-AE", "de-DE", "fr-FR", "es-ES", "pt-BR", "vi-VN", "zh-CN", "ja-JP", "ar-AE", "sw-KE"];
 
 /** Logo and letterhead: preview, replace, limits. */
-function BrandPanel({ canEdit }: { canEdit: boolean }) {
+export function BrandPanel({ canEdit }: { canEdit: boolean }) {
   const { t } = useSettingsT();
   const brand = useBrand();
   const upload = useUploadBrandImage();

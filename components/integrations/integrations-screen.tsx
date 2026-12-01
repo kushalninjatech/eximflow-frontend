@@ -95,7 +95,7 @@ function TallyHero({ canManage }: { canManage: boolean }) {
   );
 }
 
-function ProviderCard({ entry, status, canManage }: { entry: CatalogueEntry; status?: ProviderStatus; canManage: boolean }) {
+export function ProviderCard({ entry, status, canManage }: { entry: CatalogueEntry; status?: ProviderStatus; canManage: boolean }) {
   const { t, tx } = useSettingsT();
   const connect = useConnectIntegration();
   const finish = useSyncIntegration();

@@ -26,7 +26,10 @@ export function RulePacksScreen() {
   const tab: Tab = params.get("tab") === "checks" ? "checks" : "packs";
   const setParam = (patch: Record<string, string | null>) => {
     const sp = new URLSearchParams(params.toString());
-    for (const [k, v] of Object.entries(patch)) (v ? sp.set(k, v) : sp.delete(k));
+    for (const [k, v] of Object.entries(patch)) {
+      if (v) sp.set(k, v);
+      else sp.delete(k);
+    }
     router.replace(`${path}${sp.size ? `?${sp}` : ""}`, { scroll: false });
   };
   const [creating, setCreating] = useState(false);

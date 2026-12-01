@@ -19,7 +19,7 @@ export const importKeys = {
 
 /** IMX-01 history, newest first. */
 export function useImports() {
-  return useCursorList({ queryKey: importKeys.list(), fetchPage: (cursor) => importsApi().list({ cursor }) });
+  return useCursorList<ImportRecord, { items: ImportRecord[]; next_cursor?: string | null }>({ queryKey: importKeys.list(), fetchPage: (cursor) => importsApi().list({ cursor }) });
 }
 
 export function useImport(id: string | null | undefined) {

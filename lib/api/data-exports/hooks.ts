@@ -15,7 +15,7 @@ export const exportKeys = {
 };
 
 export function useExports() {
-  return useCursorList({ queryKey: exportKeys.list(), fetchPage: (cursor) => exportsApi().list({ cursor }) });
+  return useCursorList<ExportJob, { items: ExportJob[]; next_cursor?: string | null }>({ queryKey: exportKeys.list(), fetchPage: (cursor) => exportsApi().list({ cursor }) });
 }
 
 /** One job, polled every 1.5 s until it is ready or failed (the export toast's progress). */
