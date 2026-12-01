@@ -5,6 +5,7 @@
 import { ButtonLink } from "@/components/ui";
 import { IconPlus } from "@/components/ui/icons";
 import { usePartySummary, type PartyDetail } from "@/lib/api/parties";
+import { usePermission } from "@/lib/permissions";
 import { LinkedRecords } from "./linked-records";
 import { usePartiesT } from "./shared";
 
@@ -14,6 +15,7 @@ export function PartyActivity({ party: p }: { party: PartyDetail }) {
   const customer = p.roles.some((r) => r === "customer" || r === "consignee");
   const supplier = p.roles.includes("supplier");
   const archived = !!p.archived_at;
+  const canCreate = usePermission("trade:write") && !archived;
   return (
     <div className="flex flex-col gap-5">
       {customer && (
@@ -35,7 +37,7 @@ export function PartyActivity({ party: p }: { party: PartyDetail }) {
             hrefOf={(r) => `/sales/quotations/${r.id}`}
             emptyText={t("activity.noQuotations")}
             action={
-              !archived && (
+              canCreate && (
                 <ButtonLink size="sm" variant="ghost" href={`/sales/quotations/new?customer_id=${p.id}`} icon={<IconPlus size={13} />}>
                   {t("record.newQuotation")}
                 </ButtonLink>
@@ -63,7 +65,7 @@ export function PartyActivity({ party: p }: { party: PartyDetail }) {
           hrefOf={(r) => `/purchasing/orders/${r.id}`}
           emptyText={t("activity.noPurchaseOrders")}
           action={
-            !archived && (
+            canCreate && (
               <ButtonLink size="sm" variant="ghost" href={`/purchasing/orders/new?supplier_id=${p.id}`} icon={<IconPlus size={13} />}>
                 {t("record.newPurchaseOrder")}
               </ButtonLink>

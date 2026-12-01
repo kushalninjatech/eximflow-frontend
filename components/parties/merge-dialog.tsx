@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import { Button, Callout, Flag, Dialog, DialogBody, PartyPicker, RadioGroup, Skeleton, useToast } from "@/components/ui";
 import { NotStated } from "@/components/patterns";
 import { useErrorText } from "@/lib/i18n/errors";
+import { formatDate } from "@/lib/format";
 import { useMergeParties, useParties, useParty, usePartyActor, type MergeableField, type Party } from "@/lib/api/parties";
 import { compareForMerge, conflictingTaxIds, defaultTakeFromDuplicate, findDuplicates, mergeRefusal, mergedParty, partyName } from "@/lib/api/parties/logic";
 import { usePartiesT, type PartiesT } from "./shared";
@@ -123,8 +124,8 @@ export function MergeDialog({ open, onClose, survivorId, duplicateId }: { open: 
                 setTake(null);
               }}
               options={[
-                { value: "a", label: partyName(a.data), description: `${a.data.legal_name} · ${t("merge.created", { date: a.data.created_at.slice(0, 10) })}` },
-                { value: "b", label: partyName(b.data), description: `${b.data.legal_name} · ${t("merge.created", { date: b.data.created_at.slice(0, 10) })}` },
+                { value: "a", label: partyName(a.data), description: `${a.data.legal_name} · ${t("merge.created", { date: formatDate(a.data.created_at, { day: "numeric", month: "short", year: "numeric" }) })}` },
+                { value: "b", label: partyName(b.data), description: `${b.data.legal_name} · ${t("merge.created", { date: formatDate(b.data.created_at, { day: "numeric", month: "short", year: "numeric" }) })}` },
               ]}
             />
             {refusal && <Callout tone="block">{t(`merge.refusals.${refusal}`)}</Callout>}

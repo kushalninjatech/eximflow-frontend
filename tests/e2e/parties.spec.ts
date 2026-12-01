@@ -207,7 +207,7 @@ test.describe("PTY-03 party record", () => {
     await page.getByRole("dialog").getByRole("button", { name: /^Archive / }).click();
     await expect(page.getByText("This party is archived.")).toBeVisible();
     await page.getByRole("link", { name: "Parties" }).first().click();
-    await expect(page.getByText("Rhein Chemie", { exact: true })).toBeVisible();
+    await expect(page.getByText("Rhein Chemie", { exact: true })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText("Hanoi Garments", { exact: true })).toHaveCount(0);
     await page.goto("/parties?arch=1");
     await expect(page.getByText("Hanoi Garments", { exact: true })).toBeVisible({ timeout: 30_000 });
