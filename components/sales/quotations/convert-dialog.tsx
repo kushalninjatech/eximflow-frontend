@@ -10,7 +10,7 @@ import { SALES_ROUTES, type Quotation } from "@/lib/api/sales";
 import { acceptBody, acceptReadiness, convertDefaults, validateConvert, type ConvertForm } from "@/lib/api/quotations/logic";
 import { useAcceptQuotation } from "@/lib/api/quotations";
 import { CreditPanel } from "../credit-panel";
-import { Amount, ProblemList, useSalesT, useSalesTx, useToday } from "../shared";
+import { Amount, ProblemList, useSalesT, useSalesTx, useToday, ScrollX } from "../shared";
 
 const METHODS = ["advance", "mixed", "lc_sight", "lc_usance", "cad", "dp", "da", "open_account"] as const;
 
@@ -64,7 +64,7 @@ export function ConvertDialog({ open, onClose, q }: { open: boolean; onClose: ()
     >
       <DialogBody className="flex flex-col gap-4">
         {!readiness.ready && <ProblemList tone="block" problems={readiness.problems} />}
-        <div className="overflow-x-auto rounded-control border border-hairline">
+        <ScrollX label={t("fields.lines")} className="rounded-control border border-hairline">
           <table className="w-full min-w-[420px] border-collapse text-[12.5px]">
             <thead>
               <tr className="text-ink-4">
@@ -98,7 +98,7 @@ export function ConvertDialog({ open, onClose, q }: { open: boolean; onClose: ()
               </tr>
             </tbody>
           </table>
-        </div>
+        </ScrollX>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextInput label={t("fields.buyerPo")} optional value={f.customer_po_number} onChange={(v) => set("customer_po_number", v)} placeholder="PO-…" />
           <DateInput label={t("fields.buyerPoDate")} optional value={f.customer_po_date || null} onChange={(v) => set("customer_po_date", v ?? "")} max={today} error={errors.customer_po_date} />

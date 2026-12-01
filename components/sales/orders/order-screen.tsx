@@ -38,7 +38,7 @@ import { ShipmentDialog } from "./shipment-dialog";
 import { ShippedBar } from "./orders-screen";
 import { CreditPanel } from "../credit-panel";
 import { ReasonDialog } from "../reason-dialog";
-import { Amount, ChainStrip, Facts, Qty, SalesStatus, Section, qty, salesDependentHref, useSalesAccess, useSalesT, useSalesTx } from "../shared";
+import { Amount, ChainStrip, Facts, Qty, SalesStatus, Section, qty, salesDependentHref, useSalesAccess, useSalesT, useSalesTx, ScrollX } from "../shared";
 
 type DialogKind = null | "po" | "amend" | "cancelLines" | "shipment" | "pos" | "cancel" | "confirm";
 
@@ -411,7 +411,7 @@ export function SalesOrderScreen({ id }: { id: string }) {
 function OrderLinesTable({ so, costs }: { so: SalesOrder; costs: boolean }) {
   const t = useSalesT();
   return (
-    <div className="-mx-4 overflow-x-auto md:-mx-5">
+    <ScrollX label={t("fields.lines")} className="-mx-4 md:-mx-5">
       <table className="w-full min-w-[600px] border-collapse text-[13px]">
         <thead>
           <tr className="text-[12px] text-ink-4">
@@ -451,7 +451,7 @@ function OrderLinesTable({ so, costs }: { so: SalesOrder; costs: boolean }) {
           </tr>
         </tbody>
       </table>
-    </div>
+    </ScrollX>
   );
 }
 
@@ -459,7 +459,7 @@ function FulfilmentTable({ f, onCancel, canCancel }: { f: Fulfilment | undefined
   const t = useSalesT();
   if (!f) return <p className="m-0 text-[13px] text-ink-4">{t("common.loading")}</p>;
   return (
-    <div className="-mx-4 overflow-x-auto md:-mx-5">
+    <ScrollX label={t("fields.lines")} className="-mx-4 md:-mx-5">
       <table className="w-full min-w-[820px] border-collapse text-[13px]" data-testid="fulfilment">
         <thead>
           <tr className="text-[12px] text-ink-4">
@@ -513,7 +513,7 @@ function FulfilmentTable({ f, onCancel, canCancel }: { f: Fulfilment | undefined
         </tbody>
       </table>
       <p className="m-0 mt-3 px-4 text-[12px] text-ink-4 md:px-5">{t("order.purchasedNote", { lines: f.lines.filter((l) => Number(l.purchased) > 0).length })}</p>
-    </div>
+    </ScrollX>
   );
 }
 

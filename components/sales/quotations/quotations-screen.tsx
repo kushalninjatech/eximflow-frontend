@@ -10,11 +10,10 @@ import { useShortcut } from "@/components/shell/shortcuts";
 import { usePaletteAction } from "@/components/shell/palette-actions";
 import { SALES_ROUTES, statusTone, type QuotationRow } from "@/lib/api/sales";
 import { useQuotationBoard, useQuotations } from "@/lib/api/quotations";
-import { daysBetween } from "@/lib/api/quotations/logic";
 import { NewQuotationDialog } from "./new-quotation-dialog";
 import { loadBuyerOptions, serverQuery } from "../list-query";
 import { useStageMoves } from "../stage-moves";
-import { Amount, BuyerChip, CurrencyTotals, MarginText, SalesStatus, ValidityText, useSalesAccess, useSalesT, useSalesTx, useToday } from "../shared";
+import { Amount, BuyerChip, CurrencyTotals, MarginText, SalesStatus, ValidityText, useSalesAccess, useSalesT, useSalesTx } from "../shared";
 
 const STATUSES = ["draft", "sent", "accepted", "rejected", "expired", "superseded"] as const;
 const BOARD = ["draft", "sent", "accepted", "rejected", "expired"] as const;
@@ -26,7 +25,6 @@ export function QuotationsScreen() {
   const tx = useSalesTx();
   const params = useSearchParams();
   const access = useSalesAccess();
-  const today = useToday();
   const [creating, setCreating] = useState(params.get("new") === "1");
   const moves = useStageMoves();
 
@@ -157,7 +155,6 @@ export function QuotationsScreen() {
               getRowId={(r) => r.id}
               sorting="client"
               rowHref={(r) => SALES_ROUTES.quotation(r.id)}
-              rowMuted={(r) => r.status === "superseded" || (r.status === "sent" && !!r.valid_until && daysBetween(today, r.valid_until) < 0)}
               rowActions={(r) => [
                 { id: "open", label: t("common.open"), href: SALES_ROUTES.quotation(r.id) },
                 { id: "preview", label: t("actions.preview"), href: SALES_ROUTES.quotationPreview(r.id) },

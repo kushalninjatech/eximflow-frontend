@@ -33,7 +33,7 @@ import { AnalysisPanel } from "./analysis-panel";
 import { FollowUpDialog } from "./follow-up-dialog";
 import { ReasonDialog } from "../reason-dialog";
 import { lostReasons } from "../stage-moves";
-import { Amount, ChainStrip, Qty, SalesStatus, Section, salesDependentHref, useSalesAccess, useSalesT, useSalesTx } from "../shared";
+import { Amount, ChainStrip, Qty, SalesStatus, Section, salesDependentHref, useSalesAccess, useSalesT, useSalesTx, ScrollX } from "../shared";
 
 export function EnquiryScreen({ id }: { id: string }) {
   const t = useSalesT();
@@ -310,7 +310,7 @@ function EnquiryLines({ r }: { r: Requirement }) {
   const t = useSalesT();
   if (!r.lines.length) return <p className="m-0 text-[13px] text-ink-4">{t("enquiry.noLines")}</p>;
   return (
-    <div className="-mx-4 overflow-x-auto md:-mx-5">
+    <ScrollX label={t("fields.lines")} className="-mx-4 md:-mx-5">
       <table className="w-full min-w-[560px] border-collapse text-[13px]">
         <thead>
           <tr className="text-start text-[12px] text-ink-4">
@@ -342,7 +342,7 @@ function EnquiryLines({ r }: { r: Requirement }) {
           })}
         </tbody>
       </table>
-    </div>
+    </ScrollX>
   );
 }
 

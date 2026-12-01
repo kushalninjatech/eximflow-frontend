@@ -23,7 +23,7 @@ import {
   type ResponseFormLine,
 } from "@/lib/api/quotations/logic";
 import { quotationsApi, useDecideMargin, useQuotationVersions, useRecordResponse, useReviseQuotation } from "@/lib/api/quotations";
-import { Amount, useSalesT, useSalesTx, useToday } from "../shared";
+import { Amount, useSalesT, useSalesTx, useToday, ScrollX } from "../shared";
 
 /* ------------------------------------------------------------------ QUO-05 Revise */
 
@@ -86,7 +86,7 @@ export function ReviseDialog({ open, onClose, q }: { open: boolean; onClose: () 
           />
         )}
         {preview && (
-          <div className="overflow-x-auto rounded-control border border-hairline">
+          <ScrollX label={t("revise.fromCounter")} className="rounded-control border border-hairline">
             <table className="w-full min-w-[420px] border-collapse text-[12.5px]">
               <thead>
                 <tr className="text-ink-4">
@@ -105,7 +105,7 @@ export function ReviseDialog({ open, onClose, q }: { open: boolean; onClose: () 
                 ))}
               </tbody>
             </table>
-          </div>
+          </ScrollX>
         )}
         {error && (
           <p role="alert" className="m-0 text-[13px] text-block-ink">

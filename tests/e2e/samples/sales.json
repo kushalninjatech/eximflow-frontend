@@ -1,0 +1,15 @@
+{
+  "/sales/enquiries/[id]": ["r0000000-0000-4000-8000-000000000004"],
+  "/sales/quotations/[id]": ["q0000000-0000-4000-8000-000000000005"],
+  "/sales/quotations/[id]/costing": ["q0000000-0000-4000-8000-000000000005"],
+  "/sales/quotations/[id]/preview": ["q0000000-0000-4000-8000-000000000005"],
+  "/sales/orders/[id]": ["so000000-0000-4000-8000-000000000002"],
+  "/sales/orders/[id]/lines": ["so000000-0000-4000-8000-000000000002"],
+  "/sales/orders/[id]/documents": ["so000000-0000-4000-8000-000000000002"],
+  "/sales/orders/[id]/purchasing": ["so000000-0000-4000-8000-000000000002"],
+  "/sales/orders/[id]/shipments": ["so000000-0000-4000-8000-000000000002"],
+  "/sales/orders/[id]/payments": ["so000000-0000-4000-8000-000000000002"],
+  "/sales/orders/[id]/history": ["so000000-0000-4000-8000-000000000002"],
+  "/sales/orders/[id]/proforma": ["so000000-0000-4000-8000-000000000005"],
+  "/sales/orders/[id]/proforma/preview": ["so000000-0000-4000-8000-000000000002"]
+}

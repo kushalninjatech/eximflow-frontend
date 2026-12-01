@@ -181,7 +181,6 @@ export function SalesOrdersScreen() {
               getRowId={(r) => r.id}
               sorting="client"
               rowHref={(r) => SALES_ROUTES.order(r.id)}
-              rowMuted={(r) => r.status === "cancelled" || r.status === "closed"}
               rowActions={(r) => [
                 { id: "open", label: t("common.open"), href: SALES_ROUTES.order(r.id) },
                 { id: "proforma", label: t("titles.proforma"), href: SALES_ROUTES.proforma(r.id) },

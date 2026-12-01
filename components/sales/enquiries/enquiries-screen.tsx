@@ -211,7 +211,6 @@ export function EnquiriesScreen() {
               getRowId={(r) => r.id}
               sorting="client"
               rowHref={(r) => SALES_ROUTES.enquiry(r.id)}
-              rowMuted={(r) => !!r.archived_at}
               rowActions={(r) => [
                 { id: "open", label: t("common.open"), href: SALES_ROUTES.enquiry(r.id) },
                 ...(access.canWrite && REQUIREMENT_ARCHIVABLE.has(r.status) && !r.archived_at

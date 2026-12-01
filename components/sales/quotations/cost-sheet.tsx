@@ -10,7 +10,7 @@ import { Banner, GridSkeleton } from "@/components/patterns";
 import { Button, EmptyState, IconButton, IconClose, IconPlus, MoneyText, NumberInput, Select, TextInput, useToast } from "@/components/ui";
 import { CostingError, INCOTERM_CODES, LADDER, calculateCosting, type CostBasis, type CostElementCode, type CostSheet, type IncotermCode, type Quotation } from "@/lib/api/sales";
 import { useCostSheet, useSaveCostSheet } from "@/lib/api/quotations";
-import { useSalesT, useSalesTx } from "../shared";
+import { useSalesT, useSalesTx, ScrollX } from "../shared";
 
 const CODES: CostElementCode[] = ["packing", "inland_origin", "export_clearance", "origin_terminal", "main_freight", "insurance", "destination_terminal", "inland_destination", "unloading", "import_clearance", "duties_taxes", "finance", "commission", "bank_charges", "other"];
 
@@ -252,7 +252,7 @@ function CostSheetEditor({ q, sheet, canEdit }: { q: Quotation; sheet: CostSheet
           ) : "hint" in outcome && outcome.hint ? (
             <p className="m-4 rounded-control bg-subtle px-3 py-2 text-[13px] text-ink-3 md:m-5">{outcome.hint}</p>
           ) : outcome.result ? (
-            <div className="overflow-x-auto">
+            <ScrollX label={t("costing.ladder")}>
               <table className="w-full min-w-[520px] border-collapse text-[12.5px]" data-testid="ladder">
                 <thead>
                   <tr className="text-ink-4">
@@ -320,7 +320,7 @@ function CostSheetEditor({ q, sheet, canEdit }: { q: Quotation; sheet: CostSheet
                   </div>
                 );
               })()}
-            </div>
+            </ScrollX>
           ) : null}
           {error && (
             <p role="alert" className="m-4 mt-0 text-[13px] text-block-ink md:mx-5">
