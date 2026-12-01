@@ -84,7 +84,7 @@ export function SupportDrawer() {
           <button type="button" onClick={shell.close} className="press h-9 rounded-control px-3 text-[13px] font-medium text-ink-3 hover:bg-hover max-md:h-11">
             {t("common.cancel")}
           </button>
-          <button type="button" onClick={send} disabled={!text.trim() || sending} className="press h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-white hover:bg-navy disabled:opacity-40 max-md:h-11">
+          <button type="button" onClick={send} disabled={!text.trim() || sending} className="press h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink hover:bg-navy disabled:opacity-40 max-md:h-11">
             {sending ? t("support.sending") : t("support.send")}
           </button>
         </div>

@@ -33,7 +33,7 @@ export function Badge({ n, urgent, compact }: { n: number; urgent?: boolean; com
   const text = n > 99 ? "99+" : String(n);
   if (compact)
     return (
-      <span className={cn("absolute -right-0.5 -top-0.5 min-w-[16px] rounded-full px-1 text-center text-[10px] font-semibold leading-4 ring-2 ring-canvas", urgent ? "bg-ai text-white" : "bg-ink-3 text-white")}>
+      <span className={cn("absolute -end-2.5 -top-2 h-[15px] min-w-[15px] rounded-full px-[3px] text-center text-[9.5px] font-semibold leading-[15px] tabular-nums ring-2 ring-canvas", urgent ? "bg-ai text-white" : "bg-action text-on-action")}>
         {text}
       </span>
     );
@@ -184,7 +184,7 @@ function RailTooltip({ root }: { root: React.RefObject<HTMLElement | null> }) {
     <div
       aria-hidden="true"
       style={{ top: tip.top, left: tip.left }}
-      className="pointer-events-none fixed z-[120] -translate-y-1/2 whitespace-nowrap rounded-[7px] bg-ink px-2 py-1 text-[12px] font-medium text-white shadow-lift rtl:-translate-x-full"
+      className="pointer-events-none fixed z-[120] -translate-y-1/2 whitespace-nowrap rounded-[7px] bg-ink px-2 py-1 text-[12px] font-medium text-on-ink shadow-lift rtl:-translate-x-full"
     >
       {tip.text}
     </div>

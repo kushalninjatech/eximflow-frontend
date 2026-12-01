@@ -58,7 +58,7 @@ function Bell() {
     <button type="button" onClick={shell.openNotifications} aria-label={n ? t("topbar.notificationsUnread", { count: n }) : t("topbar.notifications")} className={iconBtn} aria-haspopup="dialog">
       <ShellIcon name="bell" size={17} />
       {n > 0 && (
-        <span aria-hidden="true" className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-action px-1 text-[9.5px] font-semibold tabular-nums text-white ring-2 ring-canvas max-shell:end-2 max-shell:top-2">
+        <span aria-hidden="true" className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-action px-1 text-[9.5px] font-semibold tabular-nums text-on-action ring-2 ring-canvas max-shell:end-2 max-shell:top-2">
           {n > 9 ? "9+" : n}
         </span>
       )}

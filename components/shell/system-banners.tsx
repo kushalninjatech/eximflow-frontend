@@ -169,7 +169,7 @@ export function SessionExpiryDialog() {
             <Link href="/sign-in?signedOut=1" className="press inline-flex h-9 items-center rounded-[9px] px-3.5 text-[13.5px] font-medium text-ink-3 hover:bg-hover hover:text-ink max-md:h-11">
               {t("session.signOut")}
             </Link>
-            <button type="button" autoFocus onClick={signInAgain} className="press inline-flex h-9 items-center rounded-[9px] bg-ink px-4 text-[13.5px] font-medium text-white hover:bg-navy max-md:h-11">
+            <button type="button" autoFocus onClick={signInAgain} className="press inline-flex h-9 items-center rounded-[9px] bg-ink px-4 text-[13.5px] font-medium text-on-ink hover:bg-navy max-md:h-11">
               {t("session.signIn", { name: session.user.name })}
             </button>
           </div>
