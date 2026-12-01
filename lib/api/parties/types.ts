@@ -2,7 +2,8 @@ import type { Money } from "@/lib/api/core/types";
 
 export type PartyType = "customer" | "supplier" | "forwarder" | "cha" | "bank" | "carrier";
 export type PartyChannel = "email" | "whatsapp" | "portal" | "phone";
-export type PartiesLayout = "split" | "list" | "board";
+/** The page's view, saved with the person's view preferences. */
+export type PartiesLayout = "split" | "list" | "board" | "timeline" | "calendar";
 export type PartiesGroupBy = "type" | "channel";
 
 /**
@@ -28,6 +29,8 @@ export interface PartyRow {
   /** Open shipments or jobs with this party; null when not applicable. */
   open_count: number | null;
   preferred_channel: PartyChannel;
+  /** Channels you have a contact on; the preferred channel is always one of them. */
+  reachable_channels: PartyChannel[];
   languages: string[];
   hours: string;
   headline: PartyStat;
@@ -72,6 +75,8 @@ export interface MemoryItem {
   confidence: number;
   status: MemoryStatus;
   decided_at: string | null;
+  /** When a proposed fact should be confirmed or forgotten by; null once decided. */
+  review_by: string | null;
 }
 
 export interface PartiesQuery {
@@ -90,10 +95,42 @@ export interface PartyPatch {
   /** Full replacement list; rules without an id are new. */
   document_rules?: { id?: string; text: string; source?: string; memory_id?: string }[];
   preferred_channel?: PartyChannel;
+  /** Reclassify the party. TODO(verify): not in backend brief §5 (PATCH there edits rules and channel only). */
+  type?: PartyType;
 }
 
 export interface PartiesViewPreferences {
   layout: PartiesLayout;
   group_by: PartiesGroupBy;
   show_empty: boolean;
+}
+
+/** A stretch of time a party is involved in: an open order or a shipment. */
+export interface PartyWindow {
+  id: string;
+  kind: "order" | "shipment";
+  ref: string;
+  label: string;
+  start: string;
+  end: string;
+}
+
+export type PartyEventKind = "follow_up" | "payment_due" | "sailing" | "arrival" | "fact_review";
+
+/** A dated thing to do or watch with a party. `at` is an ISO instant or a YYYY-MM-DD day. */
+export interface PartyEvent {
+  id: string;
+  kind: PartyEventKind;
+  at: string;
+  title: string;
+  /** Order or shipment reference, when there is one. */
+  ref: string | null;
+  amount?: Money;
+}
+
+/** `GET /parties/schedule` — per party, its open orders and shipments and what is due. TODO(verify): not in backend brief §5. */
+export interface PartySchedule {
+  party_id: string;
+  windows: PartyWindow[];
+  events: PartyEvent[];
 }

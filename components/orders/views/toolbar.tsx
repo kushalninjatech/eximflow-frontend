@@ -117,62 +117,45 @@ const DisplayIcon = () => (
   </svg>
 );
 
-/**
- * Layout tabs (List / Board / …), item count, Filter and Display options.
- * Display options are saved as the person's view for the page.
- */
-export function ViewToolbar<L extends string, G extends string>({
-  layouts,
-  layout,
-  onLayout,
-  groupOptions,
-  groupBy,
-  onGroupBy,
-  showEmpty,
-  onShowEmpty,
-  countText,
-  filter,
-  filterCount = 0,
-}: {
-  layouts: Option<L>[];
-  layout: L;
-  onLayout: (l: L) => void;
+export interface DisplayOptions<G extends string> {
   groupOptions: Option<G>[];
   groupBy: G;
   onGroupBy: (g: G) => void;
   showEmpty: boolean;
   onShowEmpty: (v: boolean) => void;
+}
+
+/**
+ * Toolbar above a page's records: view tabs on the left; count, search, Filter and Display options on the right.
+ * Display options (grouping) only apply to grouped views, so the page passes them only there.
+ */
+export function ViewToolbar<G extends string>({
+  tabs,
+  search,
+  countText,
+  filter,
+  filterCount = 0,
+  display,
+}: {
+  tabs: ReactNode;
+  search?: ReactNode;
   countText: string;
   /** Filter popover body; omit to hide the Filter button. */
   filter?: ReactNode;
   filterCount?: number;
+  display?: DisplayOptions<G>;
 }) {
   const [open, setOpen] = useState<"display" | "filter" | null>(null);
   const close = () => setOpen(null);
   return (
-    <div className="relative z-20 flex animate-up flex-wrap items-center justify-between gap-2">
-      <div role="tablist" aria-label="Layout" className="flex flex-wrap items-center gap-1.5">
-        {layouts.map((v) => {
-          const on = v.key === layout;
-          return (
-            <button
-              key={v.key}
-              role="tab"
-              type="button"
-              aria-selected={on}
-              onClick={() => onLayout(v.key)}
-              className={cn(
-                "inline-flex h-[30px] items-center gap-1.5 rounded-full border border-control px-3 text-[13px] transition-colors max-shell:h-11 max-shell:px-4",
-                on ? "bg-[#F1F1EE] font-semibold text-ink" : "bg-white text-ink-3 hover:bg-[#F7F7F5]",
-              )}
-            >
-              {v.label}
-            </button>
-          );
-        })}
-      </div>
-      <div className="flex items-center gap-1.5">
-        <span className="mr-1 text-[12.5px] text-ink-4 max-md:hidden" aria-live="polite">{countText}</span>
+    <div className="relative z-20 flex animate-up flex-wrap items-center justify-between gap-x-2 gap-y-2.5">
+      {tabs}
+      <div className="flex min-w-0 items-center gap-1.5 max-md:w-full">
+        {/* With a search field there is no room for the count on smaller screens; without one it leads the row. */}
+        <span className={cn("mr-1 whitespace-nowrap text-[12.5px] text-ink-4", search ? "max-lg:hidden" : "max-md:mr-auto")} aria-live="polite">
+          {countText}
+        </span>
+        {search}
         {filter !== undefined && (
           <span data-popover-trigger>
             <IconButton label={filterCount ? `Filter, ${filterCount} active` : "Filter"} active={open === "filter" || filterCount > 0} expanded={open === "filter"} onClick={() => setOpen(open === "filter" ? null : "filter")} badge={filterCount}>
@@ -180,27 +163,27 @@ export function ViewToolbar<L extends string, G extends string>({
             </IconButton>
           </span>
         )}
-        <span data-popover-trigger>
-          <IconButton label="Display options" active={open === "display"} expanded={open === "display"} onClick={() => setOpen(open === "display" ? null : "display")}>
-            <DisplayIcon />
-          </IconButton>
-        </span>
+        {display && (
+          <span data-popover-trigger>
+            <IconButton label="Display options" active={open === "display"} expanded={open === "display"} onClick={() => setOpen(open === "display" ? null : "display")}>
+              <DisplayIcon />
+            </IconButton>
+          </span>
+        )}
       </div>
       <Popover open={open === "filter"} onClose={close} label="Filter">
         {filter}
       </Popover>
-      <Popover open={open === "display"} onClose={close} label="Display options">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[12px] text-ink-4">Layout</span>
-          <Seg options={layouts} value={layout} onChange={onLayout} label="Layout" />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[12px] text-ink-4">Group by</span>
-          <Seg options={groupOptions} value={groupBy} onChange={onGroupBy} label="Group by" />
-        </div>
-        <Switch checked={showEmpty} onChange={onShowEmpty} label="Show empty groups" />
-        <div className="border-t border-line-soft pt-2.5 text-[12px] text-ink-4">Saved as your view for this page. Admins can set the team default in Settings.</div>
-      </Popover>
+      {display && (
+        <Popover open={open === "display"} onClose={close} label="Display options">
+          <div className="flex flex-col gap-1.5">
+            <span className="text-[12px] text-ink-4">Group by</span>
+            <Seg options={display.groupOptions} value={display.groupBy} onChange={display.onGroupBy} label="Group by" />
+          </div>
+          <Switch checked={display.showEmpty} onChange={display.onShowEmpty} label="Show empty groups" />
+          <div className="border-t border-line-soft pt-2.5 text-[12px] text-ink-4">Saved as your view for this page. Admins can set the team default in Settings.</div>
+        </Popover>
+      )}
     </div>
   );
 }

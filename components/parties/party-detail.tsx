@@ -261,17 +261,20 @@ function Memory({ partyId, partyName, memory, loading, error, onRetry }: { party
   );
 }
 
-export function PartyDetailPanel({ id, onBack }: { id: string; onBack: () => void }) {
+/** The party's detail. In the split view it has a back link on phones; in a sheet the sheet's Close does that. */
+export function PartyDetailPanel({ id, onBack }: { id: string; onBack?: () => void }) {
   const party = useParty(id);
   const memory = usePartyMemory(id);
   const p = party.data;
 
   return (
     <section aria-label="Party detail" className="flex min-w-0 flex-[999_1_480px] flex-col gap-[18px] px-7 pb-10 pt-[22px] max-shell:px-4 max-shell:pt-3">
-      <button type="button" onClick={onBack} className="flex h-11 items-center gap-2 self-start text-[13px] font-medium text-action shell:hidden">
-        <IconArrowLeft size={14} />
-        All parties
-      </button>
+      {onBack && (
+        <button type="button" onClick={onBack} className="flex h-11 items-center gap-2 self-start text-[13px] font-medium text-action shell:hidden">
+          <IconArrowLeft size={14} />
+          All parties
+        </button>
+      )}
       {party.isError ? (
         <ErrorState error={party.error} onRetry={() => party.refetch()} />
       ) : !p ? (

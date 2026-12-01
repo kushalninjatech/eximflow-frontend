@@ -7,7 +7,8 @@ export type OrderChannel = "email" | "whatsapp";
 export type OrderPriority = "urgent" | "high" | "medium" | "low" | "none";
 
 export type OrdersGroupBy = "stage" | "next_step" | "channel";
-export type OrdersLayout = "list" | "board";
+/** The page's view (List, Board, Timeline, Calendar), saved with the person's view preferences. */
+export type OrdersLayout = "list" | "board" | "timeline" | "calendar";
 /** Saved filter for `GET /orders?view=`: everything, or one "next step" bucket. */
 export type OrdersView = "all" | OrderNextStep;
 
@@ -17,6 +18,27 @@ export interface OrdersQuery {
   channel?: OrderChannel;
   q?: string;
   show_empty?: boolean;
+}
+
+/**
+ * Dates that drive the Timeline and Calendar views. Instants are ISO/UTC; plain days are YYYY-MM-DD in tenant time.
+ * TODO(verify): not in backend brief §5 — the list rows there carry `updated_at` only.
+ */
+export interface OrderDates {
+  received_at: string;
+  quote_sent_at: string | null;
+  /** Day the quotation's prices stop being valid. */
+  quote_valid_until: string | null;
+  po_received_at: string | null;
+  pi_issued_at: string | null;
+  /** Delivery the buyer asked for, as a day. */
+  requested_delivery: string | null;
+  /** When the next follow-up to the buyer is due (an instant). */
+  follow_up_due: string | null;
+  /** Day the PI should go out by, while a PO waits for one. */
+  pi_due: string | null;
+  /** Day the buyer's advance is due under the PI. */
+  advance_due: string | null;
 }
 
 export interface OrderRow {
@@ -40,6 +62,9 @@ export interface OrderRow {
   /** Short AI note shown as a chip, e.g. "Read by AI", "PI drafted". */
   ai_note: string | null;
   updated_at: string;
+  dates: OrderDates;
+  /** Why the order can't reach its next stage yet (e.g. an open question on the drawing); null when it can. */
+  stage_blocker: string | null;
 }
 
 export interface OrderGroup {
@@ -140,4 +165,11 @@ export interface OrdersViewPreferences {
   layout: OrdersLayout;
   group_by: OrdersGroupBy;
   show_empty: boolean;
+}
+
+/** Result of `PATCH /orders/{id} {stage}`. A stage that implies sending creates a draft for Approvals instead. */
+export interface OrderStageMoveResult {
+  order: OrderDetail;
+  /** The quotation or PI draft the move created; it waits in Approvals and nothing is sent. */
+  draft: OrderDraft | null;
 }

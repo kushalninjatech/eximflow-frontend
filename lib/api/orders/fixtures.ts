@@ -1,9 +1,10 @@
 // Synthetic demo data only (CLAUDE.md rule 5). Times are relative to now.
 import type { Money, Quantity } from "@/lib/api/core/types";
 import { DAY, HOUR, fromNow } from "@/lib/api/core/mock";
+import { dayKey } from "@/lib/dates";
 import { formatMoney } from "@/lib/format";
 import { add, multiply } from "./decimal";
-import type { AnalysisField, OrderAction, OrderDetail, OrderRow, OrdersKpis, QuoteLine, SuggestedQuotation } from "./types";
+import type { AnalysisField, OrderAction, OrderDates, OrderDetail, OrderRow, OrdersKpis, QuoteLine, SuggestedQuotation } from "./types";
 
 const usd = (amount: string): Money => ({ amount, currency: "USD" });
 const qty = (value: string, unit: string): Quantity => ({ value, unit });
@@ -61,23 +62,42 @@ type Raw = {
   channel: OrderRow["channel"];
   ai_note?: string;
   age: number;
+  /** Milestones in days from now (negative = past). */
+  d: { received: number; sent?: number; valid?: number; po?: number; pi?: number; delivery: number; follow?: number; piDue?: number; advance?: number };
 };
 
 const RAW: Raw[] = [
-  { ref: "RFQ-0231", stage: "requirement", party_id: "veldhuis-pharma", customer: "Veldhuis Pharma BV", product: "Paracetamol API EP", quantity: qty("10", "MT"), value: QUOTES["RFQ-0231"].total, value_estimated: true, status: { label: "Parsed · 1 gap", tone: "warn" }, next_step: "needs_you", priority: "high", channel: "email", ai_note: "Read by AI", age: 2 * HOUR },
-  { ref: "RFQ-0232", stage: "requirement", party_id: "al-noor-foodstuff", customer: "Al Noor Foodstuff LLC", product: "Cumin seeds 99%", quantity: qty("2", "× 20′"), value: QUOTES["RFQ-0232"].total, value_estimated: true, status: { label: "Parsed · ready", tone: "ok" }, next_step: "on_track", priority: "none", channel: "whatsapp", ai_note: "Read by AI", age: 5 * HOUR },
-  { ref: "RFQ-0229", stage: "requirement", party_id: "savannah-auto-parts", customer: "Savannah Auto Parts Inc.", product: "Forged flanges, 4 sizes", quantity: qty("6400", "pcs"), value: QUOTES["RFQ-0229"].total, value_estimated: true, status: { label: "Drawing needs you", tone: "warn" }, next_step: "needs_you", priority: "high", channel: "email", ai_note: "AI read drawing FL-2207", age: 1 * DAY },
-  { ref: "QT-26-114", previous_refs: ["RFQ-0219"], stage: "quotation_sent", party_id: "nordtex", customer: "Nordtex GmbH", product: "Cotton yarn Ne 40/1", quantity: qty("3", "× 40′"), value: usd("118200.00"), status: { label: "Follow-up drafted", tone: "warn" }, next_step: "needs_you", priority: "high", channel: "email", ai_note: "Follow-up waiting", age: 3 * DAY },
-  { ref: "QT-26-111", previous_refs: ["RFQ-0216"], stage: "quotation_sent", party_id: "casa-nova", customer: "Casa Nova Revestimentos", product: "Porcelain tiles 600×600", quantity: qty("4", "× 20′"), value: usd("45900.00"), status: { label: "Viewed by buyer", tone: "ok" }, next_step: "on_track", priority: "none", channel: "email", age: 1 * DAY },
-  { ref: "QT-26-109", previous_refs: ["RFQ-0211"], stage: "quotation_sent", party_id: "busan-textile", customer: "Busan Textile Co.", product: "Cotton yarn Ne 30/1", quantity: qty("2", "× 40′"), value: usd("71650.00"), status: { label: "Revised price sent", tone: "ok" }, next_step: "on_track", priority: "none", channel: "email", age: 4 * DAY },
-  { ref: "PO 4500-8812", previous_refs: ["RFQ-0204", "QT-26-102"], stage: "po_received", party_id: "rhein-chemie", customer: "Rhein Chemie Handels GmbH", product: "Ethyl acetate, DG 3", quantity: qty("320", "drums"), value: usd("102340.00"), status: { label: "PI to issue", tone: "warn" }, next_step: "needs_you", priority: "high", channel: "email", ai_note: "PI drafted", age: 2 * DAY },
-  { ref: "PO RS-2219", previous_refs: ["RFQ-0208", "QT-26-105"], stage: "po_received", party_id: "red-sea-trading", customer: "Red Sea Trading Est.", product: "Turmeric fingers", quantity: qty("1", "× 20′"), value: usd("32780.00"), status: { label: "PI to issue", tone: "warn" }, next_step: "needs_you", priority: "high", channel: "whatsapp", ai_note: "PI drafted", age: 1 * DAY },
-  { ref: "PI/26-27/088", previous_refs: ["RFQ-0198", "QT-26-097", "PO SC-7741"], stage: "pi_issued", party_id: "scheldt-chemicals", customer: "Scheldt Chemicals NV", product: "Isopropyl alcohol, DG 3", quantity: qty("4", "ISO tanks"), value: usd("86900.00"), status: { label: "30% advance awaited", tone: "neutral" }, next_step: "waiting_on_buyer", priority: "none", channel: "email", age: 5 * DAY },
+  { ref: "RFQ-0231", stage: "requirement", party_id: "veldhuis-pharma", customer: "Veldhuis Pharma BV", product: "Paracetamol API EP", quantity: qty("10", "MT"), value: QUOTES["RFQ-0231"].total, value_estimated: true, status: { label: "Parsed · 1 gap", tone: "warn" }, next_step: "needs_you", priority: "high", channel: "email", ai_note: "Read by AI", age: 2 * HOUR, d: { received: -2 / 24, delivery: 61 } },
+  { ref: "RFQ-0232", stage: "requirement", party_id: "al-noor-foodstuff", customer: "Al Noor Foodstuff LLC", product: "Cumin seeds 99%", quantity: qty("2", "× 20′"), value: QUOTES["RFQ-0232"].total, value_estimated: true, status: { label: "Parsed · ready", tone: "ok" }, next_step: "on_track", priority: "none", channel: "whatsapp", ai_note: "Read by AI", age: 5 * HOUR, d: { received: -5 / 24, delivery: 38 } },
+  { ref: "RFQ-0229", stage: "requirement", party_id: "savannah-auto-parts", customer: "Savannah Auto Parts Inc.", product: "Forged flanges, 4 sizes", quantity: qty("6400", "pcs"), value: QUOTES["RFQ-0229"].total, value_estimated: true, status: { label: "Drawing needs you", tone: "warn" }, next_step: "needs_you", priority: "high", channel: "email", ai_note: "AI read drawing FL-2207", age: 1 * DAY, d: { received: -1, delivery: 75, follow: 1 } },
+  { ref: "QT-26-114", previous_refs: ["RFQ-0219"], stage: "quotation_sent", party_id: "nordtex", customer: "Nordtex GmbH", product: "Cotton yarn Ne 40/1", quantity: qty("3", "× 40′"), value: usd("118200.00"), status: { label: "Follow-up drafted", tone: "warn" }, next_step: "needs_you", priority: "high", channel: "email", ai_note: "Follow-up waiting", age: 3 * DAY, d: { received: -16, sent: -9, valid: 5, delivery: 50, follow: 2 / 24 } },
+  { ref: "QT-26-111", previous_refs: ["RFQ-0216"], stage: "quotation_sent", party_id: "casa-nova", customer: "Casa Nova Revestimentos", product: "Porcelain tiles 600×600", quantity: qty("4", "× 20′"), value: usd("45900.00"), status: { label: "Viewed by buyer", tone: "ok" }, next_step: "on_track", priority: "none", channel: "email", age: 1 * DAY, d: { received: -12, sent: -6, valid: 8, delivery: 45, follow: 3 } },
+  { ref: "QT-26-109", previous_refs: ["RFQ-0211"], stage: "quotation_sent", party_id: "busan-textile", customer: "Busan Textile Co.", product: "Cotton yarn Ne 30/1", quantity: qty("2", "× 40′"), value: usd("71650.00"), status: { label: "Revised price sent", tone: "ok" }, next_step: "on_track", priority: "none", channel: "email", age: 4 * DAY, d: { received: -20, sent: -10, valid: 2, delivery: 40, follow: 1 } },
+  { ref: "PO 4500-8812", previous_refs: ["RFQ-0204", "QT-26-102"], stage: "po_received", party_id: "rhein-chemie", customer: "Rhein Chemie Handels GmbH", product: "Ethyl acetate, DG 3", quantity: qty("320", "drums"), value: usd("102340.00"), status: { label: "PI to issue", tone: "warn" }, next_step: "needs_you", priority: "high", channel: "email", ai_note: "PI drafted", age: 2 * DAY, d: { received: -30, sent: -22, po: -2, delivery: 35, piDue: 1 } },
+  { ref: "PO RS-2219", previous_refs: ["RFQ-0208", "QT-26-105"], stage: "po_received", party_id: "red-sea-trading", customer: "Red Sea Trading Est.", product: "Turmeric fingers", quantity: qty("1", "× 20′"), value: usd("32780.00"), status: { label: "PI to issue", tone: "warn" }, next_step: "needs_you", priority: "high", channel: "whatsapp", ai_note: "PI drafted", age: 1 * DAY, d: { received: -25, sent: -18, po: -1, delivery: 28, piDue: 2 } },
+  { ref: "PI/26-27/088", previous_refs: ["RFQ-0198", "QT-26-097", "PO SC-7741"], stage: "pi_issued", party_id: "scheldt-chemicals", customer: "Scheldt Chemicals NV", product: "Isopropyl alcohol, DG 3", quantity: qty("4", "ISO tanks"), value: usd("86900.00"), status: { label: "30% advance awaited", tone: "neutral" }, next_step: "waiting_on_buyer", priority: "none", channel: "email", age: 5 * DAY, d: { received: -40, sent: -31, po: -12, pi: -5, delivery: 24, advance: 2 } },
 ];
 
 /** Stable id from the first reference the order had. */
 export function orderId(firstRef: string): string {
   return "ord-" + firstRef.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+}
+
+const at = (days: number | undefined) => (days === undefined ? null : fromNow(days * DAY));
+const day = (days: number | undefined) => (days === undefined ? null : dayKey(Date.now() + days * DAY));
+
+function dates(d: Raw["d"]): OrderDates {
+  return {
+    received_at: fromNow(d.received * DAY),
+    quote_sent_at: at(d.sent),
+    quote_valid_until: day(d.valid),
+    po_received_at: at(d.po),
+    pi_issued_at: at(d.pi),
+    requested_delivery: day(d.delivery),
+    follow_up_due: at(d.follow),
+    pi_due: day(d.piDue),
+    advance_due: day(d.advance),
+  };
 }
 
 function row(r: Raw): OrderRow {
@@ -99,6 +119,8 @@ function row(r: Raw): OrderRow {
     channel: r.channel,
     ai_note: r.ai_note ?? null,
     updated_at: fromNow(-r.age),
+    dates: dates(r.d),
+    stage_blocker: null,
   };
 }
 

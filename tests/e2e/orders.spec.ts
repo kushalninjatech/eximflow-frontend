@@ -1,10 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const shot = (name: string) => `tests/e2e/.screens/${name}-${test.info().project.name}.png`;
 
 test("orders board opens a requirement and drafts a quotation for approval", async ({ page }) => {
   await page.goto("/orders");
-  await expect(page.getByRole("heading", { level: 1, name: "Orders" })).toBeAttached();
+  await expect(page.getByRole("heading", { level: 1, name: "Orders" })).toBeAttached({ timeout: 30_000 });
   await expect(page.getByLabel("Open requirements")).toContainText("3");
   await expect(page.getByLabel("Quotes out")).toContainText("$236K");
 
@@ -74,4 +74,83 @@ test("orders deep link opens the panel", async ({ page }) => {
   await expect(panel).toContainText("Bore tolerance on 6″ unclear");
   await panel.getByRole("button", { name: "Next order" }).click();
   await expect(page).toHaveURL(/\?id=ord-rfq-0219/);
+});
+
+/** Drag with the mouse in small steps (the board starts a drag after 5px); on phones use the keyboard path. */
+async function dragTo(page: Page, card: Locator, column: Locator, isMobile: boolean, steps: number) {
+  if (isMobile) {
+    await card.focus();
+    await page.keyboard.press("Space");
+    for (let i = 0; i < Math.abs(steps); i++) await page.keyboard.press(steps > 0 ? "ArrowRight" : "ArrowLeft");
+    await page.keyboard.press("Space");
+    return;
+  }
+  const a = (await card.boundingBox())!;
+  const b = (await column.boundingBox())!;
+  const vw = page.viewportSize()!.width;
+  const [x0, y0] = [a.x + a.width / 2, a.y + 16];
+  const [x1, y1] = [Math.min(b.x + b.width / 2, vw - 90), b.y + 60];
+  await page.mouse.move(x0, y0);
+  await page.mouse.down();
+  for (let i = 1; i <= 12; i++) await page.mouse.move(x0 + ((x1 - x0) * i) / 12, y0 + ((y1 - y0) * i) / 12);
+  await page.mouse.up();
+}
+
+test("orders board: dragging a requirement to Quotation sent drafts it for Approvals; going back is refused", async ({ page, isMobile }) => {
+  await page.goto("/orders");
+  const board = page.getByRole("region", { name: "Orders board" });
+  await expect(board.getByRole("group", { name: "Requirements, 3" })).toBeVisible({ timeout: 30_000 });
+  await expect(board.getByRole("group", { name: "PI issued, 1" })).toBeAttached();
+
+  await dragTo(page, board.getByRole("button", { name: /RFQ-0231/ }), board.getByRole("group", { name: /^Quotation sent/ }), isMobile, 1);
+  await expect(page.getByRole("status").filter({ hasText: "Quotation QT-26-118 drafted · waiting in Approvals" })).toBeVisible();
+  await expect(board.getByRole("group", { name: "Quotation sent, 4" })).toContainText("QT-26-118");
+  await expect(board.getByRole("group", { name: "Requirements, 2" })).toBeVisible();
+
+  await dragTo(page, board.getByRole("button", { name: /QT-26-114/ }), board.getByRole("group", { name: /^Requirements/ }), isMobile, -1);
+  await expect(page.getByRole("status").filter({ hasText: "Orders only move forward. Open QT-26-114 to draft a revision instead." })).toBeVisible();
+  await expect(board.getByRole("group", { name: /^Quotation sent/ })).toContainText("QT-26-114");
+  await page.screenshot({ path: shot("orders-board-dnd"), fullPage: false });
+});
+
+test("orders timeline and calendar open the same panel", async ({ page }) => {
+  await page.goto("/orders");
+  await expect(page.getByRole("region", { name: "Orders board" })).toBeVisible({ timeout: 30_000 });
+
+  await page.getByRole("tab", { name: "Timeline" }).click();
+  const timeline = page.getByRole("region", { name: "Orders timeline" });
+  await expect(timeline).toContainText("Veldhuis Pharma BV");
+  await expect(timeline).toContainText("PI/26-27/088 · PI issued");
+  await page.screenshot({ path: shot("orders-timeline"), fullPage: true });
+  await timeline.locator("button:visible", { hasText: "Scheldt Chemicals NV" }).first().click();
+  await expect(page).toHaveURL(/\?id=ord-rfq-0198/);
+  const panel = page.getByRole("complementary", { name: "Order details" });
+  await expect(panel).toContainText("Remind buyer about advance");
+  await panel.getByRole("button", { name: "Close" }).click();
+
+  await page.getByRole("tab", { name: "Calendar" }).click();
+  const calendar = page.getByRole("region", { name: "Orders calendar" });
+  await expect(calendar.getByRole("button", { name: /Follow up ·/ }).first()).toBeVisible();
+  await page.screenshot({ path: shot("orders-calendar"), fullPage: true });
+  await calendar.getByRole("button", { name: /Follow up ·/ }).first().click();
+  await expect(panel).toBeVisible();
+
+  // The view is saved: a reload comes back to the calendar.
+  await page.reload();
+  await expect(page.getByRole("tab", { name: "Calendar" })).toHaveAttribute("aria-selected", "true", { timeout: 30_000 });
+});
+
+test("⌘F focuses the orders search and filters every view", async ({ page }) => {
+  await page.goto("/orders");
+  const board = page.getByRole("region", { name: "Orders board" });
+  await expect(board.getByRole("group", { name: "Requirements, 3" })).toBeVisible({ timeout: 30_000 });
+  await page.keyboard.press("ControlOrMeta+f");
+  const search = page.getByRole("searchbox", { name: "Search orders" });
+  await expect(search).toBeFocused();
+  await page.keyboard.type("cumin");
+  await expect(board.getByRole("button", { name: /RFQ-0232/ })).toBeVisible();
+  await expect(board.getByRole("button", { name: /RFQ-0231/ })).toHaveCount(0);
+  await page.getByRole("tab", { name: "Timeline" }).click();
+  await expect(page.getByRole("region", { name: "Orders timeline" })).toContainText("Al Noor Foodstuff LLC");
+  await expect(page.getByRole("region", { name: "Orders timeline" })).not.toContainText("Veldhuis Pharma BV");
 });

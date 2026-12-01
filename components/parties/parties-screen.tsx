@@ -4,33 +4,39 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import {
   PARTY_TYPES,
+  channelChangeRefusal,
+  typeChangeRefusal,
+  useMoveParty,
   useParties,
   usePartiesViewPreferences,
+  usePartySchedule,
   useSavePartiesViewPreferences,
   type PartiesGroupBy,
   type PartiesLayout,
   type PartiesViewPreferences,
+  type PartyChannel,
   type PartyRow,
   type PartyType,
 } from "@/lib/api/parties";
 import { cn } from "@/lib/cn";
+import { useNow } from "@/lib/use-now";
+import { SearchField } from "@/components/search/find";
 import { PageHeader } from "@/components/shell/panel";
 import { ButtonLink } from "@/components/ui/button";
-import { IconSearch } from "@/components/ui/icons";
+import { Sheet } from "@/components/ui/overlay";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/primitives";
-import { GroupedBoard, GroupedList } from "@/components/orders/views/grouped";
-import { initialsOf } from "@/components/orders/views/parts";
+import { useToast } from "@/components/ui/toast";
+import { Board, Calendar, Timeline, ViewTabs, type BoardMove, type ViewKey } from "@/components/views";
+import { CardBody, GroupedList } from "@/components/orders/views/grouped";
+import { StateIcon, initialsOf } from "@/components/orders/views/parts";
 import { ViewToolbar } from "@/components/orders/views/toolbar";
-import { channelInfo, groupParties, locationOf, openText, typeLabel } from "./party-groups";
+import { channelInfo, groupParties, locationOf, openText, partyColumns, partyGlyph, partyViewItem, typeLabel } from "./party-groups";
+import { PARTY_TIMELINE_LEGEND, partyCalendarEvents, partyTimelineRows } from "./party-schedule";
 import { PartyDetailPanel } from "./party-detail";
 
 const DEFAULT_PREFS: PartiesViewPreferences = { layout: "split", group_by: "type", show_empty: false };
 
-const LAYOUTS: { key: PartiesLayout; label: string }[] = [
-  { key: "split", label: "Split" },
-  { key: "list", label: "List" },
-  { key: "board", label: "Board" },
-];
+const VIEWS: PartiesLayout[] = ["split", "list", "board", "timeline", "calendar"];
 
 const GROUP_OPTIONS: { key: PartiesGroupBy; label: string }[] = [
   { key: "type", label: "Type" },
@@ -86,11 +92,16 @@ export function PartiesScreen() {
   const pathname = usePathname();
   const params = useSearchParams();
   const requested = params.get("id");
+  const now = useNow(60_000);
+  const toast = useToast();
 
   const prefsQ = usePartiesViewPreferences();
   const savePrefs = useSavePartiesViewPreferences();
   const prefs = prefsQ.data ?? DEFAULT_PREFS;
   const setPrefs = (patch: Partial<PartiesViewPreferences>) => savePrefs.mutate({ ...prefs, ...patch });
+  const layout: PartiesLayout = VIEWS.includes(prefs.layout) ? prefs.layout : "split";
+  const grouped = layout === "list" || layout === "board";
+  const dated = layout === "timeline" || layout === "calendar";
 
   const [type, setType] = useState<TypeFilter>("all");
   const [q, setQ] = useState("");
@@ -98,6 +109,8 @@ export function PartiesScreen() {
 
   // One directory request; the type chips need counts across all types, so type filtering happens here.
   const list = useParties({ q: q.trim() || undefined });
+  const schedule = usePartySchedule(dated);
+  const moveParty = useMoveParty();
   const all = list.data?.items;
   const rows = useMemo(() => (all ?? []).filter((p) => type === "all" || p.type === type), [all, type]);
   const current = requested && rows.some((p) => p.id === requested) ? requested : (rows[0]?.id ?? null);
@@ -105,20 +118,42 @@ export function PartiesScreen() {
   const select = useCallback((id: string | null) => router.replace(id ? `${pathname}?id=${encodeURIComponent(id)}` : pathname, { scroll: false }), [router, pathname]);
 
   const groups = useMemo(() => groupParties(rows, prefs.group_by, prefs.show_empty, requested), [rows, prefs.group_by, prefs.show_empty, requested]);
+  // The board always shows every column, so there is somewhere to drop.
+  const columns = useMemo(
+    () => partyColumns(rows, prefs.group_by, true).map((c) => ({ key: c.key, label: c.label, items: c.items, glyph: <StateIcon glyph={partyGlyph(c.color)} /> })),
+    [rows, prefs.group_by],
+  );
+  const timelineRows = useMemo(() => (schedule.data ? partyTimelineRows(rows, schedule.data, now, select) : []), [rows, schedule.data, now, select]);
+  const events = useMemo(() => (schedule.data ? partyCalendarEvents(rows, schedule.data, now, select) : []), [rows, schedule.data, now, select]);
+
   const counts = list.data?.counts;
   const typeChips: { key: TypeFilter; label: string; n?: number }[] = [
     { key: "all", label: "All", n: counts?.all },
     ...PARTY_TYPES.map((t) => ({ key: t.key as TypeFilter, label: t.plural, n: counts?.[t.key] })),
   ];
 
-  const pick = (id: string) => {
-    select(id);
-    if (prefs.layout !== "split") setPrefs({ layout: "split" });
-  };
+  const move: BoardMove<PartyRow> =
+    prefs.group_by === "type"
+      ? {
+          check: (p, _from, to) => typeChangeRefusal(p, to as PartyType),
+          onMove: async (p, _from, to) => {
+            await moveParty.mutateAsync({ id: p.id, patch: { type: to as PartyType } });
+            toast(`${p.name} is now listed under ${PARTY_TYPES.find((t) => t.key === to)?.plural ?? to}`);
+          },
+        }
+      : {
+          check: (p, _from, to) => channelChangeRefusal(p, to as PartyChannel),
+          onMove: async (p, _from, to) => {
+            await moveParty.mutateAsync({ id: p.id, patch: { preferred_channel: to as PartyChannel } });
+            toast(`${channelInfo(to as PartyChannel).label} is now the preferred channel for ${p.name}`);
+          },
+        };
 
-  const split = prefs.layout === "split";
+  const split = layout === "split";
   // Phones show the directory until a party is opened, then the detail full-width with a way back.
   const phoneDetail = !!requested && !!current;
+  const sheetParty = !split && requested ? (all?.find((p) => p.id === requested) ?? null) : null;
+  const count = `${rows.length} ${rows.length === 1 ? "party" : "parties"}`;
 
   return (
     <>
@@ -151,29 +186,13 @@ export function PartiesScreen() {
             );
           })}
         </div>
-        <label className="ml-auto flex h-[30px] min-w-[200px] items-center gap-2 rounded-control border border-control px-2.5 text-ink-4 focus-within:border-action max-md:ml-0 max-md:h-11 max-md:w-full">
-          <IconSearch size={14} />
-          <span className="sr-only">Search parties</span>
-          <input
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search name, ID, city"
-            className="min-w-0 flex-1 border-0 bg-transparent text-[13px] text-ink outline-none"
-          />
-        </label>
+        <SearchField value={q} onChange={setQ} placeholder="Search name, ID, city" label="Search parties" className="ml-auto w-[260px] max-md:ml-0 max-md:w-full" />
       </div>
       <div className={cn("px-6 pt-3.5 max-md:px-4", split && phoneDetail && "max-shell:hidden")}>
         <ViewToolbar
-          layouts={LAYOUTS}
-          layout={prefs.layout}
-          onLayout={(layout) => setPrefs({ layout })}
-          groupOptions={GROUP_OPTIONS}
-          groupBy={prefs.group_by}
-          onGroupBy={(group_by) => setPrefs({ group_by })}
-          showEmpty={prefs.show_empty}
-          onShowEmpty={(show_empty) => setPrefs({ show_empty })}
-          countText={`${rows.length} ${rows.length === 1 ? "item" : "items"} · grouped by ${prefs.group_by}`}
+          tabs={<ViewTabs views={VIEWS as ViewKey[]} value={layout} onChange={(v) => setPrefs({ layout: v as PartiesLayout })} label="Parties view" />}
+          countText={grouped ? `${count} · grouped by ${prefs.group_by}` : count}
+          display={grouped ? { groupOptions: GROUP_OPTIONS, groupBy: prefs.group_by, onGroupBy: (group_by) => setPrefs({ group_by }), showEmpty: prefs.show_empty, onShowEmpty: (show_empty) => setPrefs({ show_empty }) } : undefined}
         />
       </div>
 
@@ -184,7 +203,7 @@ export function PartiesScreen() {
           {[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-12" />)}
         </div>
       ) : rows.length === 0 ? (
-        <EmptyState title={q.trim() ? "No parties match your search" : "No parties of this type yet"}>
+        <EmptyState title={q.trim() ? `No parties match “${q.trim()}”` : "No parties of this type yet"}>
           {q.trim() ? "Try a name, city or registration number." : "Import parties from Excel or Tally, or add one by hand."}
         </EmptyState>
       ) : split ? (
@@ -198,13 +217,34 @@ export function PartiesScreen() {
         </div>
       ) : (
         <div className="flex flex-col gap-3 px-6 pb-10 pt-3.5 max-md:px-4">
-          {prefs.layout === "list" ? (
-            <GroupedList groups={groups} folded={folded} onToggle={(k) => setFolded((f) => ({ ...f, [k]: !f[k] }))} onPick={pick} codeWidth="w-[120px]" label="Parties list" />
+          {layout === "list" ? (
+            <GroupedList groups={groups} folded={folded} onToggle={(k) => setFolded((f) => ({ ...f, [k]: !f[k] }))} onPick={select} codeWidth="w-[120px]" label="Parties list" />
+          ) : layout === "board" ? (
+            <Board
+              label="Parties board"
+              className="animate-up"
+              columns={columns}
+              getId={(p) => p.id}
+              getLabel={(p) => `${p.name} · ${typeLabel(p.type)}`}
+              renderCard={(p) => <CardBody item={partyViewItem(p, requested)} />}
+              onOpen={(p) => select(p.id)}
+              move={move}
+            />
+          ) : schedule.isError ? (
+            <ErrorState error={schedule.error} onRetry={() => schedule.refetch()} />
+          ) : !schedule.data ? (
+            <Skeleton className="h-72 rounded-card" />
+          ) : layout === "timeline" ? (
+            <Timeline label="Parties timeline" rows={timelineRows} now={now} legend={PARTY_TIMELINE_LEGEND} rowLabel="Party" />
           ) : (
-            <GroupedBoard groups={groups} onPick={pick} label="Parties board" />
+            <Calendar label="Parties calendar" events={events} now={now} caption="Follow-ups, payments due, sailings and arrivals, facts to confirm" />
           )}
         </div>
       )}
+
+      <Sheet open={!!sheetParty} onClose={() => select(null)} title={sheetParty?.name ?? "Party"} width={780}>
+        {sheetParty && <PartyDetailPanel id={sheetParty.id} />}
+      </Sheet>
     </>
   );
 }

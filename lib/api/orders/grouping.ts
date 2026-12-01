@@ -1,6 +1,6 @@
 import { DAY } from "@/lib/api/core/mock";
 import { sumMoneyByCurrency } from "./decimal";
-import type { OrderGroup, OrderRow, OrdersGroupBy, OrdersKpis, OrdersQuery } from "./types";
+import type { OrderGroup, OrderRow, OrdersBoard, OrdersGroupBy, OrdersKpis, OrdersQuery } from "./types";
 
 export const STAGE_ORDER = [
   { key: "requirement", label: "Requirements" },
@@ -79,4 +79,12 @@ export function computeKpis(rows: OrderRow[], winRate: OrdersKpis["win_rate_90d"
     win_rate_90d: winRate,
     pos_waiting_for_pi: { count: pos.length, oldest_at: oldestPo },
   };
+}
+
+/** The board with one order moved to `stage` and the groups (counts, sums) recomputed: the optimistic cache update. */
+export function moveInBoard(board: OrdersBoard, id: string, stage: OrderRow["stage"], showEmpty = false): OrdersBoard {
+  const rows = board.groups.flatMap((g) => g.items);
+  if (!rows.some((r) => r.id === id)) return board;
+  const next = rows.map((r) => (r.id === id ? { ...r, stage } : r));
+  return { ...board, groups: groupOrders(next, board.group_by, showEmpty) };
 }

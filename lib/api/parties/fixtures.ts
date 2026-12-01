@@ -1,6 +1,6 @@
 // Synthetic demo data only (CLAUDE.md rule 5). Identifier labels come from each party's country pack.
 import type { Money } from "@/lib/api/core/types";
-import { DAY, fromNow } from "@/lib/api/core/mock";
+import { DAY, HOUR, fromNow } from "@/lib/api/core/mock";
 import type { DocumentRule, MemoryItem, PartyChannel, PartyContact, PartyDetail, PartyIdentifier, PartyStat, PartyType } from "./types";
 
 const usd = (amount: string): Money => ({ amount, currency: "USD" });
@@ -173,7 +173,7 @@ export const RULE_SOURCE_CONFIRMED = "Learned · confirmed";
 
 export function partiesFixture(): { parties: PartyDetail[]; memory: MemoryItem[] } {
   const memory: MemoryItem[] = [];
-  const parties = RAW.map((p): PartyDetail => {
+  const parties = RAW.map((p, i): PartyDetail => {
     const mem = p.memory.map((m, j): MemoryItem => ({
       id: `mem-${p.id}-${j + 1}`,
       party_id: p.id,
@@ -183,6 +183,8 @@ export function partiesFixture(): { parties: PartyDetail[]; memory: MemoryItem[]
       confidence: m[4],
       status: m[3] ? "confirmed" : "proposed",
       decided_at: m[3] ? fromNow(-(j + 3) * DAY) : null,
+      // Proposed facts are due for a decision within the week, staggered so the calendar stays readable.
+      review_by: m[3] ? null : fromNow(((i % 5) + j + 1) * DAY),
     }));
     memory.push(...mem);
     const contacts = p.contacts.map((c, j): PartyContact => ({ id: `ct-${p.id}-${j + 1}`, name: c[0], role: c[1], address: c[2], channel: c[3] }));
@@ -204,6 +206,7 @@ export function partiesFixture(): { parties: PartyDetail[]; memory: MemoryItem[]
       identifiers: p.identifiers,
       open_count: p.open,
       preferred_channel: p.channel,
+      reachable_channels: [...new Set([p.channel, ...contacts.map((c) => c.channel)])],
       languages: p.languages,
       hours: p.hours,
       headline: p.stats[0],
@@ -216,3 +219,56 @@ export function partiesFixture(): { parties: PartyDetail[]; memory: MemoryItem[]
   });
   return { parties, memory };
 }
+
+/* ---------------- schedule: open shipments, follow-ups and payments per party ---------------- */
+
+/** Shipments by reference; ETD and transit match `lib/api/shipments/fixtures.ts`. Days from now. */
+export const SHIPMENTS: Record<string, { cargo: string; etd: number; transit: number }> = {
+  "EXP-0418": { cargo: "Ethyl acetate, 80 drums", etd: 2, transit: 26 },
+  "EXP-0393": { cargo: "Butyl acetate, 60 drums", etd: -10, transit: 28 },
+  "EXP-0409": { cargo: "Combed cotton yarn 30s", etd: 3, transit: 14 },
+  "EXP-0429": { cargo: "Polyester yarn 150D", etd: 16, transit: 14 },
+  "EXP-0412": { cargo: "Cumin seeds, machine-cleaned", etd: 2, transit: 6 },
+  "EXP-0421": { cargo: "Forged crankshafts", etd: 12, transit: 28 },
+  "EXP-0426": { cargo: "Steel flanges ASTM A105", etd: 20, transit: 28 },
+  "EXP-0425": { cargo: "Cotton yarn Ne 40/1 compact", etd: 22, transit: 26 },
+  "EXP-0398": { cargo: "Isopropyl alcohol, 80 drums", etd: -26, transit: 23 },
+  "EXP-0416": { cargo: "Mechanical seals", etd: 4, transit: 34 },
+  "EXP-0391": { cargo: "PVC resin, 4 × 40′", etd: -21, transit: 22 },
+  "EXP-0423": { cargo: "PVC resin, 2 × 40′", etd: 10, transit: 22 },
+  "EXP-0402": { cargo: "Whole cumin, 18 MT", etd: -6.5, transit: 10.5 },
+};
+
+/** Which shipments each party is on (as buyer, supplier, forwarder, CHA or carrier). */
+export const PARTY_SHIPMENTS: Record<string, string[]> = {
+  "rhein-chemie": ["EXP-0418", "EXP-0393"],
+  "busan-textile": ["EXP-0409", "EXP-0429"],
+  "al-noor-foodstuff": ["EXP-0412"],
+  "savannah-auto-parts": ["EXP-0421", "EXP-0426"],
+  nordtex: ["EXP-0425"],
+  "scheldt-chemicals": ["EXP-0398"],
+  "gujarat-solvents": ["EXP-0418", "EXP-0393"],
+  "rajkot-forge": ["EXP-0426"],
+  "bluewave-logistics": ["EXP-0418", "EXP-0421", "EXP-0409", "EXP-0425"],
+  "shah-customs": ["EXP-0412", "EXP-0409", "EXP-0416"],
+  "hapag-lloyd": ["EXP-0418", "EXP-0393", "EXP-0391", "EXP-0423", "EXP-0416"],
+  maersk: ["EXP-0421", "EXP-0402"],
+};
+
+/** Follow-ups on shipments (the order follow-ups come from Orders). Hours from now. */
+export const SHIPMENT_FOLLOW_UPS: { party_id: string; ref: string; title: string; in: number }[] = [
+  { party_id: "bluewave-logistics", ref: "EXP-0418", title: "Confirm DG declaration", in: 14 * HOUR },
+  { party_id: "shah-customs", ref: "EXP-0412", title: "LEO status", in: 6 * HOUR },
+  { party_id: "maersk", ref: "EXP-0421", title: "Booking confirmation", in: 28 * HOUR },
+  { party_id: "gujarat-solvents", ref: "EXP-0418", title: "Cargo-ready photos", in: 3 * HOUR },
+  { party_id: "rajkot-forge", ref: "EXP-0426", title: "Dispatch call", in: 5 * DAY },
+  { party_id: "busan-textile", ref: "EXP-0409", title: "Consignee address for the BL", in: 2 * DAY },
+];
+
+/** Payments due from customers on shipments. Days from now; negative = overdue. */
+export const PAYMENTS_DUE: { party_id: string; ref: string; title: string; in: number; amount: Money }[] = [
+  { party_id: "rhein-chemie", ref: "EXP-0393", title: "Payment due (CAD)", in: 6, amount: usd("71000.00") },
+  { party_id: "scheldt-chemicals", ref: "EXP-0398", title: "Payment due (DP)", in: 17, amount: usd("74000.00") },
+  { party_id: "al-noor-foodstuff", ref: "EXP-0412", title: "Payment due (CAD)", in: 12, amount: usd("47000.00") },
+  { party_id: "busan-textile", ref: "EXP-0409", title: "LC 60 days matures", in: 77, amount: usd("82500.00") },
+];
