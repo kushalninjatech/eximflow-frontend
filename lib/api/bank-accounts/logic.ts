@@ -3,9 +3,11 @@
  * (`bank_account_service.normalise_bank_values`, `validators/banking.py`), masking, defaults per currency.
  */
 import type { Schema } from "@/lib/api/core/typed";
+import type { Defaulted } from "@/lib/api/setup/adapter";
 
 export type BankAccount = Schema<"CompanyBankAccountRead">;
-export type BankAccountCreate = Schema<"CompanyBankAccountCreate">;
+/** Create body; `kind` and `is_default` default on the server. */
+export type BankAccountCreate = Defaulted<Schema<"CompanyBankAccountCreate">, "kind" | "is_default">;
 export type BankAccountUpdate = Schema<"CompanyBankAccountUpdate">;
 export type BankAccountKind = Schema<"BankAccountKind">;
 

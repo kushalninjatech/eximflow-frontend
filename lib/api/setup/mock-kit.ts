@@ -276,3 +276,21 @@ export function live<T extends { archived_at?: string | null }>(rows: readonly T
 export function checkIncludeArchived(include: boolean | null | undefined): void {
   if (include) requirePermission("records:archived");
 }
+
+/* ---------------------------------------------------------------- workspace facts other mocks read */
+
+let home = { country: "IN", base_currency: "INR", fiscal_year_start_month: 4, timezone: "Asia/Kolkata", name: "Meridian Exports" };
+const HOME_DEFAULT = { ...home };
+
+/** The demo workspace's home facts (the workspace mock keeps them in sync with `PATCH /workspace`). */
+export function mockHome(): typeof home {
+  return home;
+}
+
+export function setMockHome(next: Partial<typeof home>): void {
+  home = { ...home, ...next };
+}
+
+onMockReset(() => {
+  home = { ...HOME_DEFAULT };
+});
