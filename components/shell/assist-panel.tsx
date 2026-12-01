@@ -224,7 +224,7 @@ export function AssistPanel() {
   const overlay = !wide;
   return (
     <>
-      {overlay && <div aria-hidden="true" onClick={shell.closeAssist} className="fixed inset-0 z-[75] bg-scrim motion-safe:animate-[fade-in_160ms_ease-out] max-shell:hidden" />}
+      {overlay && <div aria-hidden="true" onClick={shell.closeAssist} className="fixed inset-0 z-[75] bg-scrim motion-safe:animate-fade max-shell:hidden" />}
       <aside
         ref={panel}
         aria-label={t("assist.title")}

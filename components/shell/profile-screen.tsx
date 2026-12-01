@@ -101,7 +101,7 @@ function PersonalSection() {
       </div>
       <TextInput label={t("access.fields.name")} value={value.full_name} autoComplete="name" onChange={(v: string) => setForm({ ...value, full_name: v })} error={nameError} />
       <TextInput label={t("access.fields.email")} value={p?.email ?? ""} readOnly disabled onChange={() => {}} hint={t("profile.emailHint")} />
-      <TextInput label={t("profile.phone")} type="tel" autoComplete="tel" inputMode="tel" optional value={value.phone} onChange={(v: string) => setForm({ ...value, phone: v })} error={phoneError} hint={t("profile.phoneHint")} />
+      <TextInput label={t("profile.phone")} type="tel" autoComplete="tel" inputMode="tel" value={value.phone} onChange={(v: string) => setForm({ ...value, phone: v })} error={phoneError} hint={t("profile.phoneHint")} />
       <div className="flex items-center gap-2">
         <button type="submit" className={saveBtn} disabled={!dirty || !!nameError || !!phoneError || save.isPending}>
           {save.isPending ? t("profile.saving") : t("profile.save")}

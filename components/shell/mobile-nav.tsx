@@ -29,7 +29,7 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const row = (item: NavItem) => {
     const n = item.count ? counts[item.count] : undefined;
     const cls = cn(
-      "flex min-h-12 w-full items-center gap-3 rounded-control px-3 text-start text-[15px]",
+      "flex min-h-12 w-full min-w-0 items-center gap-2.5 rounded-control px-3 text-start text-[14.5px] [&>span:nth-child(2)]:truncate",
       current === item.id ? "bg-action-tint font-medium text-ink" : "text-ink-2 active:bg-hover",
     );
     const body = (
@@ -78,9 +78,13 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
                 {g.ai && <span aria-hidden="true" className="size-2 rounded-[3px] bg-gradient-to-br from-ai-cyan via-ai-blue to-ai-coral" />}
                 {t(`nav.group.${g.id}`)}
               </h3>
-              {g.items.map((i) => (
-                <div key={i.id}>{row(i)}</div>
-              ))}
+              <div className="grid grid-cols-2 gap-1 min-[600px]:grid-cols-3">
+                {g.items.map((i) => (
+                  <div key={i.id} className="min-w-0">
+                    {row(i)}
+                  </div>
+                ))}
+              </div>
             </section>
           ),
         )}
