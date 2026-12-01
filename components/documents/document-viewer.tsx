@@ -276,7 +276,7 @@ function Viewer({ doc }: { doc: DocumentDetail }) {
   );
 
   const pages = (
-    <div className="flex min-h-0 min-w-0 flex-col gap-2">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
       {doc.render_status === "failed" ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-card border border-hairline bg-sunken p-8 text-center">
           <p className="m-0 max-w-sm text-[13.5px] text-ink-2">{doc.render_error ?? t("viewer.renderFailed")}</p>

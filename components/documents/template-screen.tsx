@@ -86,44 +86,21 @@ export function TemplateTypeScreen({ type }: { type: ComposeDocType }) {
         }
       />
       <PageBody>
-        <div className="grid min-w-0 gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
-          <nav aria-label={t("templates.list")} className="flex min-w-0 flex-col gap-3">
-            <Panel title={t("templates.yours")} bodyClassName="p-1.5">
-              {templates.query.isLoading ? (
-                <span className="skeleton m-1 block h-20 rounded-control" />
-              ) : list.length === 0 ? (
-                <p className="m-0 px-2.5 py-2 text-[12.5px] text-ink-4">{t("templates.noneYet")}</p>
-              ) : (
-                <ul className="m-0 flex list-none flex-col p-0">
-                  {list.map((x) => (
-                    <li key={x.id}>
-                      <button type="button" onClick={() => go(`?template=${x.id}`)} aria-current={activeId === x.id || undefined} className={cn("flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-start max-md:min-h-11", activeId === x.id ? "bg-action-tint" : "hover:bg-hover")}>
-                        <span className="mono w-7 shrink-0 text-[11px] font-medium uppercase text-ink-4">{baseLanguage(x.locale)}</span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate text-[13px] font-medium text-ink">{x.name}</span>
-                          <span className="block truncate text-[11.5px] text-ink-4">{[x.variant !== "standard" ? x.variant : null, x.is_default ? t("templates.default") : null, !x.is_active ? t("templates.off") : null].filter(Boolean).join(" · ") || languageName(x.locale)}</span>
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Panel>
-            <Panel title={t("templates.standards")} meta={t("templates.standardsMeta")} bodyClassName="p-1.5">
-              <ul className="m-0 flex list-none flex-col p-0">
-                {typeBuiltins.map((b) => (
-                  <li key={b.ref}>
-                    <button type="button" onClick={() => go(`?new=${encodeURIComponent(b.ref)}`)} aria-current={newFrom === b.ref || undefined} className={cn("flex w-full items-center gap-2 rounded-control px-2.5 py-2 text-start max-md:min-h-11", newFrom === b.ref ? "bg-action-tint" : "hover:bg-hover")}>
-                      <span className="mono w-7 shrink-0 text-[11px] font-medium uppercase text-ink-4">{baseLanguage(b.locale)}</span>
-                      <span className="min-w-0 flex-1 truncate text-[13px] text-ink-2">{languageName(b.locale)}</span>
-                      {canManage && <IconCopy size={13} className="shrink-0 text-ink-5" aria-hidden="true" />}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Panel>
+        <div className="flex min-w-0 flex-col gap-4">
+          <nav aria-label={t("templates.list")} className="flex min-w-0 flex-wrap items-end gap-3">
+            <Select
+              label={t("templates.picker")}
+              value={activeId ?? (newFrom ? `std:${newFrom}` : "")}
+              onChange={(v) => go(v.startsWith("std:") ? `?new=${encodeURIComponent(v.slice(4))}` : `?template=${v}`)}
+              options={[
+                ...list.map((x) => ({ value: x.id, label: x.name, hint: x.locale.toUpperCase(), group: t("templates.yours"), description: [x.variant !== "standard" ? x.variant : null, x.is_default ? t("templates.default") : null, !x.is_active ? t("templates.off") : null].filter(Boolean).join(" · ") || undefined })),
+                ...(canManage ? typeBuiltins.map((b) => ({ value: `std:${b.ref}`, label: t("templates.copyStandard", { language: languageName(b.locale) }), hint: baseLanguage(b.locale).toUpperCase(), group: t("templates.standards") })) : []),
+              ]}
+              placeholder={templates.query.isLoading ? t("templates.loading") : t("templates.noneYet")}
+              className="w-full max-w-[420px]"
+            />
+            <p className="m-0 pb-2 text-[12.5px] text-ink-4">{list.length ? t("templates.count", { count: list.length, languages: [...new Set(list.map((x) => baseLanguage(x.locale)))].length }) : t("templates.noneYet")}</p>
           </nav>
-
           <div className="flex min-w-0 flex-col gap-4">
             {activeId ? (
               <ExistingTemplate key={activeId} id={activeId} type={type} all={list} />
@@ -270,7 +247,7 @@ export function TemplateEditor({ type, template, builtin, all, onCreated, tall }
 
   return (
     <>
-      <div className={cn("grid min-w-0 gap-4", tall ? "2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" : "2xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]")}>
+      <div className={cn("grid min-w-0 gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]")}>
         <Panel
           title={template ? template.name : t("templates.newTitle")}
           meta={template ? t("templates.version", { version: template.version, when: formatRelative(template.updated_at) }) : builtin ? t("templates.fromStandard", { language: languageName(builtin.locale) }) : undefined}
@@ -302,7 +279,6 @@ export function TemplateEditor({ type, template, builtin, all, onCreated, tall }
             disabled={readOnly}
             hint={t("templates.letterheadHint", { lines: LETTERHEAD_MAX_LINES })}
             error={lhProblem === "too_many" ? t("templates.letterheadTooMany", { lines: LETTERHEAD_MAX_LINES }) : lhProblem ? t("templates.letterheadLine", { line: lhProblem[0].index + 1 }) : undefined}
-            className="mono"
           />
           <BrandImages brand={brand.data ?? null} readOnly={readOnly} onLogo={(f) => logo.mutate(f, { onSuccess: () => toast(t("templates.logoSaved")), onError: (e) => toast(errorText(e), { tone: "block" }) })} onLetterhead={(f) => letterhead.mutate(f, { onSuccess: () => toast(t("templates.letterheadSaved")), onError: (e) => toast(errorText(e), { tone: "block" }) })} busy={logo.isPending || letterhead.isPending} />
           <SourceEditor value={source} onChange={setSource} readOnly={readOnly} errorLine={errorLine} />
@@ -315,7 +291,7 @@ export function TemplateEditor({ type, template, builtin, all, onCreated, tall }
             </div>
           )}
         </Panel>
-        <div className="flex min-w-0 flex-col gap-2 2xl:sticky 2xl:top-16 2xl:self-start">
+        <div className="flex min-w-0 flex-col gap-2 xl:sticky xl:top-16 xl:self-start">
           <HtmlSheet title={t("templates.previewTitle")} html={preview.data} loading={preview.isFetching} stale={preview.isFetching || debouncedSource !== source} error={preview.error} onRetry={() => preview.refetch()} className={tall ? "min-h-[720px]" : "min-h-[620px]"} status={t("templates.previewStatus")} />
         </div>
       </div>

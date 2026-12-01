@@ -15,7 +15,7 @@ import { Board, type BoardColumn } from "@/components/views";
 import { DataTable, DateText, ListPage, NotStated, useListState, type FilterField, type GroupDef, type QuickFilter, type TableColumn } from "@/components/patterns";
 import { AiMark } from "@/components/ai";
 import { Button, ConfirmDialog, PartyChip, RefChip, Switch } from "@/components/ui";
-import { IconArchive, IconDoc, IconDownload, IconEdit, IconEye, IconSpark, IconUpload } from "@/components/ui/icons";
+import { IconArchive, IconDoc, IconDownload, IconEdit, IconEye, IconSpark } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast";
 import {
   useArchiveDocument,
@@ -135,7 +135,7 @@ export function DocumentsScreen() {
         id: "document",
         header: t("list.cols.document"),
         hideable: false,
-        minWidth: 240,
+        minWidth: 320,
         value: (r) => docTitle(r.type_name, r),
         cell: (r) => (
           <span className="flex min-w-0 items-center gap-2">
@@ -148,7 +148,7 @@ export function DocumentsScreen() {
         card: "title",
       },
       { id: "shipment", header: t("list.cols.shipment"), width: 130, value: (r) => r.shipment_ref, cell: (r) => (r.shipment_ref ? <RefChip value={r.shipment_ref} size="sm" /> : <NotStated />), card: "subtitle" },
-      { id: "party", header: t("list.cols.party"), minWidth: 180, value: (r) => r.party_name, cell: (r) => (r.party_name ? <PartyChip name={r.party_name} country={r.party_country ?? undefined} size="sm" /> : <NotStated />), card: "subtitle" },
+      { id: "party", header: t("list.cols.party"), minWidth: 170, value: (r) => r.party_name, cell: (r) => (r.party_name ? <PartyChip name={r.party_name} country={r.party_country ?? undefined} size="sm" /> : <NotStated />), card: "subtitle" },
       {
         id: "source",
         header: t("list.cols.source"),
@@ -164,7 +164,7 @@ export function DocumentsScreen() {
       },
       { id: "status", header: t("list.cols.status"), width: 150, kind: "status", value: (r) => r.status, cell: (r) => <DocumentStatusText status={r.status} />, card: "badge" },
       { id: "issuer", header: t("list.cols.issuer"), minWidth: 160, value: (r) => r.issuer_name, cell: (r) => (r.issuer_name ? <span className="truncate text-ink-3">{r.issuer_name}</span> : <NotStated />), hidden: true, card: "hidden" },
-      { id: "issued", header: t("list.cols.issued"), width: 120, kind: "date", value: (r) => r.issued_on, cell: (r) => <DateText value={r.issued_on} />, card: "hidden" },
+      { id: "issued", header: t("list.cols.issued"), width: 120, kind: "date", value: (r) => r.issued_on, cell: (r) => <DateText value={r.issued_on} />, card: "hidden", hidden: true },
       { id: "received", header: t("list.cols.received"), width: 130, kind: "date", value: (r) => r.received_at ?? r.created_at, cell: (r) => <DateText value={r.received_at ?? r.created_at} mode="relative" className="text-ink-3" />, card: "meta" },
       {
         id: "size",
@@ -221,7 +221,11 @@ export function DocumentsScreen() {
           { id: "type", label: t("list.cols.document") },
           { id: "status", label: t("list.cols.status") },
         ]}
-        toolbarExtra={<Switch size="sm" checked={showOlder} onChange={(v) => write({ older: v ? "1" : null })} label={t("list.showOlder")} />}
+        toolbarExtra={
+          <span className="flex items-center gap-3">
+            <Switch size="sm" checked={showOlder} onChange={(v) => write({ older: v ? "1" : null })} label={t("list.showOlder")} />
+          </span>
+        }
         loading={docs.query.isLoading}
         error={docs.query.error}
         onRetry={() => docs.query.refetch()}
@@ -235,16 +239,6 @@ export function DocumentsScreen() {
         {(view) => (
           <div className="flex flex-col gap-4">
             {shipmentFilter && <ShipmentStrip shipmentId={shipmentFilter} brief={shipmentBrief} />}
-            {canWrite && !shipmentFilter && (
-              <div className="flex flex-wrap items-center gap-2 max-md:hidden">
-                <Button size="sm" variant="secondary" icon={<IconUpload size={14} />} onClick={() => write({ upload: "1" })}>
-                  {t("list.upload")}
-                </Button>
-                <Button size="sm" variant="secondary" icon={<IconDoc size={14} />} onClick={() => write({ generate: "1" })}>
-                  {t("list.generate")}
-                </Button>
-              </div>
-            )}
             {view === "board" ? (
               <DocumentsBoard rows={visible} canWrite={canWrite} perms={perms} />
             ) : (

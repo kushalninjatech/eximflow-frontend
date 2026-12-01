@@ -365,7 +365,7 @@ function FieldRow({
           <span className="sr-only">{t("fields.quote")}</span>“{evidence.quote}”
         </blockquote>
       )}
-      {!editing && ai && signal?.second_opinion && f.status === "needs_review" && active && <p className="m-0 text-[12px] text-ink-4">{t(`fields.secondOpinion.${signal.second_opinion}`)}</p>}
+      {!editing && ai && signal?.second_opinion === "agree" && f.status === "needs_review" && active && <p className="m-0 text-[12px] text-ink-4">{t(`fields.secondOpinion.${signal.second_opinion}`)}</p>}
     </div>
   );
 }

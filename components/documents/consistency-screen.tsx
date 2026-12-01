@@ -80,7 +80,8 @@ function Matrix({ shipmentId, m }: { shipmentId: string; m: ConsistencyMatrix })
   }, [m.rows, filter]);
   const row = m.rows.find((r) => r.field_key === selected) ?? null;
 
-  const colLabel = (c: ConsistencySourceColumn) => (c.document_type_code ? typeName(c.document_type_code) : humanSource(c.source));
+  const sourceLabel = (src: string) => (src === "MASTER" ? t("consistency.sources.master") : src === "LC" ? t("consistency.sources.lc") : capital(humanSource(src)));
+  const colLabel = (c: ConsistencySourceColumn) => (c.document_type_code ? typeName(c.document_type_code) : sourceLabel(c.source));
   const cellClass = (r: ConsistencyRow, state: string) => CELL[state === "mismatch" ? `mismatch_${r.severity ?? "warning"}` : state] ?? "";
 
   const runCheck = () => run.mutate(undefined, { onSuccess: (r) => toast(t("review.checked", { count: r.blocking_count + r.warning_count })), onError: (e) => toast(errorText(e), { tone: "block" }) });
@@ -99,7 +100,7 @@ function Matrix({ shipmentId, m }: { shipmentId: string; m: ConsistencyMatrix })
       <header className="flex items-start justify-between gap-2">
         <div>
           <h2 className="m-0 text-[15px] font-semibold text-ink">{row.label}</h2>
-          <p className="m-0 text-[12.5px] text-ink-4">{t("consistency.reference", { source: humanSource(row.reference) })}</p>
+          <p className="m-0 text-[12.5px] text-ink-4">{t("consistency.reference", { source: sourceLabel(row.reference) })}</p>
         </div>
         <RowState row={row} />
       </header>
@@ -110,7 +111,7 @@ function Matrix({ shipmentId, m }: { shipmentId: string; m: ConsistencyMatrix })
           return (
             <div key={c.source} className={cn("flex items-start justify-between gap-3 px-3 py-2", cell.state === "mismatch" && cellClass(row, "mismatch"))}>
               <dt className="shrink-0 text-[12.5px] text-ink-4">{colLabel(c)}</dt>
-              <dd className="mono m-0 min-w-0 text-end text-[12.5px] [overflow-wrap:anywhere]">
+              <dd className={cn("m-0 min-w-0 text-end text-[12.5px] [overflow-wrap:anywhere]", looksCoded(cell.value) && "mono")}>
                 {cell.document_id ? (
                   <Link href={`/documents/${cell.document_id}`} className="text-inherit hover:underline">
                     {cell.value ?? t("findings.notStated")}
@@ -240,11 +241,11 @@ function Matrix({ shipmentId, m }: { shipmentId: string; m: ConsistencyMatrix })
                           return (
                             <td key={c.source} className={cn("max-w-[260px] border-b border-line-soft px-3 py-2 align-top", cellClass(r, cell.state))}>
                               {cell.document_id ? (
-                                <Link href={`/documents/${cell.document_id}`} title={text} className="mono line-clamp-3 text-inherit [overflow-wrap:anywhere] hover:underline">
+                                <Link href={`/documents/${cell.document_id}`} title={text} className={cn("line-clamp-3 text-inherit [overflow-wrap:anywhere] hover:underline", looksCoded(cell.value) && "mono")}>
                                   {text}
                                 </Link>
                               ) : (
-                                <span title={text} className="mono line-clamp-3 [overflow-wrap:anywhere]">
+                                <span title={text} className={cn("line-clamp-3 [overflow-wrap:anywhere]", looksCoded(cell.value) && "mono")}>
                                   {text}
                                 </span>
                               )}
@@ -270,6 +271,10 @@ function Matrix({ shipmentId, m }: { shipmentId: string; m: ConsistencyMatrix })
     </>
   );
 }
+
+const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** Codes, numbers and dates read best in the mono face; names and addresses don't. */
+const looksCoded = (v: string | null) => !!v && /^[\d\s.,:/+-]+$|^[A-Z0-9][A-Z0-9-/.]{3,}$/.test(v);
 
 function RowState({ row, compact }: { row: ConsistencyRow; compact?: boolean }) {
   const t = useDocT();

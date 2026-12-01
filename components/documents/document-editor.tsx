@@ -29,6 +29,7 @@ import {
   useGeneratedDocument,
   useGeneratedHtml,
   useRecordBrief,
+  useTemplate,
   useUpdateDocumentData,
   type DocumentData,
   type DocumentDetail,
@@ -37,6 +38,7 @@ import {
 } from "@/lib/api/documents";
 import { EXPORTABLE, canEditData, canFinalize, canRevise, exists, jsonEqual, lockReason, pathLabel, valueAt, withOverride, withoutOverride, type Guard } from "@/lib/api/documents/logic";
 import { FindingsList } from "./findings";
+import { useLanguageName } from "./generate-dialog";
 import { FinalizeDialog, ReviseDialog } from "./lifecycle-dialogs";
 import { GeneratedStatusText, HtmlSheet, docTitle, guardText, useDocT, useErrorCopy, usePerms, useTypeNames, VersionChip } from "./shared";
 import { VersionDiff, VersionHistory } from "./versions";
@@ -409,7 +411,7 @@ function Editor({ doc, data }: { doc: DocumentDetail; data: DocumentData }) {
           <VersionChip version={doc.version} />
           <GeneratedStatusText status={data.status} />
           {blocking.length > 0 && <span className="text-[12.5px] font-medium text-block-ink">{t("editor.blocking", { count: blocking.length })}</span>}
-          {generated.data && <span className="text-ink-4">{t("editor.language", { language: generated.data.locale.toUpperCase(), template: generated.data.template_ref })}</span>}
+          {generated.data && <TemplateLine locale={generated.data.locale} templateId={generated.data.template_id} />}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {!readOnly && drafting.enabled && (
@@ -528,6 +530,13 @@ function Editor({ doc, data }: { doc: DocumentDetail; data: DocumentData }) {
       )}
     </div>
   );
+}
+
+function TemplateLine({ locale, templateId }: { locale: string; templateId: string | null }) {
+  const t = useDocT();
+  const languageName = useLanguageName();
+  const tpl = useTemplate(templateId);
+  return <span className="text-ink-4">{t("editor.language", { language: languageName(locale), template: tpl.data?.name ?? t("generate.templateBuiltin") })}</span>;
 }
 
 function FindingsBlock({ findings, status, onFix }: { findings: FindingSummary[]; status: DocumentData["status"]; onFix?: (f: FindingSummary) => void }) {

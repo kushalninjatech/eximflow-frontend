@@ -945,6 +945,10 @@
       "match": "Agrees",
       "missing": "Missing",
       "mismatch": "Differs"
+    },
+    "sources": {
+      "master": "Your records",
+      "lc": "Letter of credit"
     }
   },
   "templates": {
@@ -1025,7 +1029,11 @@
     "previewTitle": "Preview on sample data",
     "previewStatus": "Sample shipment",
     "noun": "template",
-    "archivedOne": "Archived {name}"
+    "archivedOne": "Archived {name}",
+    "picker": "Template",
+    "copyStandard": "Copy the EximFlow standard ({language})",
+    "loading": "Loading…",
+    "count": "{count, plural, one {# template} other {# templates}} in {languages, plural, one {# language} other {# languages}}"
   },
   "variants": {
     "title": "Buyer variants",

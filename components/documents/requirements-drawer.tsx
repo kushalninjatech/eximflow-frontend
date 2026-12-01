@@ -29,7 +29,7 @@ import {
   type RequirementStage,
 } from "@/lib/api/documents";
 import { REQUIRED_DOC_TONE, refusedFields, sortForEditor, validateCreate, validateWaive } from "@/lib/api/documents/logic";
-import { useDocT, useErrorCopy } from "./shared";
+import { useDocT, useErrorCopy, useTypeNames } from "./shared";
 
 const STAGES: RequirementStage[] = ["planning", "booking", "docs", "customs", "at_sea", "arrived", "payment"];
 const PROVIDERS: Provider[] = ["us", "supplier", "buyer", "forwarder", "carrier", "broker", "authority", "inspection_agency", "insurer", "bank"];
@@ -43,6 +43,7 @@ export function RequirementsDrawer({ open, onClose, shipmentId }: { open: boolea
   const toast = useToast();
   const errorText = useErrorCopy();
   const canEdit = usePermission("trade:write");
+  const typeName = useTypeNames();
   const brief = useRecordBrief("shipment", shipmentId);
   const id = brief.data?.id ?? shipmentId;
   const req = useShipmentRequirements(id);
@@ -95,7 +96,7 @@ export function RequirementsDrawer({ open, onClose, shipmentId }: { open: boolea
             </dl>
             {req.data.outstanding_for_customs.length > 0 && (
               <p className="m-0 rounded-control border border-warn-line bg-warn-tint px-3 py-2 text-[13px] leading-[18px] text-warn-ink">
-                {t("required.customsOutstanding", { list: req.data.outstanding_for_customs.join(", ") })}
+                {t("required.customsOutstanding", { list: req.data.outstanding_for_customs.map(typeName).join(", ") })}
               </p>
             )}
 

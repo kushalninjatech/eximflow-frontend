@@ -11,13 +11,14 @@ import { ButtonLink, Button, PartyChip, RefChip } from "@/components/ui";
 import { IconArrowRight, IconClipboard, IconDoc, IconPlus, IconSend, IconUpload } from "@/components/ui/icons";
 import { useCourierDispatches, useDocumentSets, useShipmentRequirements, type RecordBrief } from "@/lib/api/documents";
 import { DISPATCH_TONE } from "./dispatch-dialog";
-import { consistencyHref, setHref, useDocT, useUrlDialogs } from "./shared";
+import { consistencyHref, setHref, useDocT, useTypeNames, useUrlDialogs } from "./shared";
 
 const SET_TONE = { draft: "neutral", merged: "info", awaiting_approval: "warn", sent: "ok" } as const;
 
 export function ShipmentStrip({ shipmentId, brief }: { shipmentId: string; brief: RecordBrief | undefined }) {
   const t = useDocT();
   const { write } = useUrlDialogs();
+  const typeName = useTypeNames();
   const canWrite = usePermission("documents:write");
   const canTrade = usePermission("trade:write");
   const req = useShipmentRequirements(shipmentId);
@@ -43,7 +44,7 @@ export function ShipmentStrip({ shipmentId, brief }: { shipmentId: string; brief
           <div className="h-1.5 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={t("strip.progress")}>
             <div className="h-full rounded-full bg-ok transition-[width] duration-300" style={{ width: `${pct}%` }} />
           </div>
-          {req.data && req.data.outstanding_for_customs.length > 0 && <p className="m-0 text-[12px] text-warn-ink">{t("strip.customs", { list: req.data.outstanding_for_customs.join(", ") })}</p>}
+          {req.data && req.data.outstanding_for_customs.length > 0 && <p className="m-0 text-[12px] text-warn-ink">{t("strip.customs", { list: req.data.outstanding_for_customs.map(typeName).join(", ") })}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="secondary" icon={<IconClipboard size={14} />} onClick={() => write({ required: shipmentId })}>
