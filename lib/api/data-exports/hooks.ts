@@ -28,7 +28,8 @@ export function useExportJob(id: string | null | undefined) {
   });
 }
 
-export function useExportResources() {
+/** Same key as F0 patterns' `useExportResources`. */
+export function useExportResourceList() {
   return useQuery({ queryKey: exportKeys.resources(), queryFn: () => exportsApi().resources(), staleTime: Infinity });
 }
 
