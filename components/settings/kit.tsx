@@ -102,7 +102,7 @@ export function SettingsPage({
       <PageHeader title={title} crumbs={[{ label: t("home.title"), href: "/settings" }, { label: title }]} actions={actions} />
       {banner}
       <PageBody width={width}>
-        <div className={cn("grid min-w-0 gap-8", rail && "wide:grid-cols-[208px_minmax(0,1fr)]")}>
+        <div className={cn("grid min-w-0 gap-8", rail && "ultra:grid-cols-[208px_minmax(0,1fr)]")}>
           {rail && <SettingsRail />}
           <div className="flex min-w-0 flex-col gap-6">
             {description && <p className="m-0 max-w-[68ch] text-[13.5px] leading-[21px] text-ink-3">{description}</p>}
@@ -122,7 +122,7 @@ function SettingsRail() {
   const groups = useMemo(() => groupSections(visibleSections(permissions)), [permissions]);
   const active = (s: SettingsSection) => path === s.href || path.startsWith(`${s.href}/`);
   return (
-    <nav aria-label={t("home.rail")} className="sticky top-[72px] hidden max-h-[calc(100dvh-96px)] self-start overflow-y-auto pe-2 wide:block">
+    <nav aria-label={t("home.rail")} className="sticky top-[72px] hidden max-h-[calc(100dvh-96px)] self-start overflow-y-auto pe-2 ultra:block">
       {groups.map((g) => (
         <div key={g.group} className="mb-4">
           <div className="eyebrow mb-1 px-2 text-ink-4">{label("groups", g.group, g.label)}</div>
@@ -253,3 +253,6 @@ export function throwIfErrors(errors: Record<string, string>) {
   if (!entries.length) return;
   throw apiErrorFrom({ title: entries[0][1], status: 422, detail: entries[0][1], errors: entries.map(([k, msg]) => ({ loc: ["body", ...k.split(".")], msg, type: "value_error" })) });
 }
+
+/** A calendar date with the year ("21 Dec 2026"), for validity periods that span years. */
+export const DATE_Y: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };

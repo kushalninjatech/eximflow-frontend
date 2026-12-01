@@ -12,7 +12,8 @@ import { providerState } from "@/lib/api/integrations";
 import { useShortcut } from "@/components/shell/shortcuts";
 import { PageBody, PageHeader } from "@/components/shell/panel";
 import { TextInput, Switch, Pill, Kbd, Callout } from "@/components/ui";
-import { IconSearch, IconChevronRight, IconSpark } from "@/components/ui/icons";
+import { IconSearch, IconChevronRight } from "@/components/ui/icons";
+import { AiMark } from "@/components/ai";
 import { ListEmpty } from "@/components/patterns";
 import { cn } from "@/lib/cn";
 import { groupSections, searchSections, visibleSections, type SettingsSection } from "../sections";
@@ -91,13 +92,14 @@ function SectionTile({ section: s }: { section: SettingsSection }) {
   return (
     <Link
       href={s.href}
-      className="group flex h-full min-h-[86px] flex-col justify-between gap-2 rounded-card border border-hairline bg-panel p-3.5 shadow-raise transition-[border-color,box-shadow,transform] duration-200 ease-[var(--ease-out-expo)] hover:-translate-y-px hover:border-line hover:shadow-lift focus-visible:outline-2 focus-visible:outline-action"
+      className="group flex h-full min-h-[86px] flex-col gap-1 rounded-card border border-hairline bg-panel p-3.5 shadow-raise transition-[border-color,box-shadow,transform] duration-200 ease-[var(--ease-out-expo)] hover:-translate-y-px hover:border-line hover:shadow-lift focus-visible:outline-2 focus-visible:outline-action"
     >
       <div className="flex items-start justify-between gap-2">
         <span className="text-[14px] font-semibold text-ink">{s.label}</span>
         <IconChevronRight size={14} className="mt-0.5 shrink-0 text-ink-5 transition-transform duration-200 group-hover:translate-x-0.5 rtl:-scale-x-100" />
       </div>
       <span className="text-[12.5px] leading-[18px] text-ink-4">{s.description}</span>
+      <span className="mt-auto" />
       <TileHint sectionKey={s.key} />
     </Link>
   );
@@ -115,7 +117,7 @@ function RegistrationsHint() {
   const regs = useRegistrations();
   const n = regs.data ? needsAttention(regs.data).length : 0;
   if (!n) return null;
-  return <Pill tone="warn" className="self-start">{t("home.hints.registrations", { count: n })}</Pill>;
+  return <Pill tone="warn" className="mt-1.5 self-start">{t("home.hints.registrations", { count: n })}</Pill>;
 }
 
 function IntegrationsHint() {
@@ -124,8 +126,8 @@ function IntegrationsHint() {
   const providers = q.data?.providers ?? [];
   const attention = providers.filter((p) => providerState(p) === "needs_attention").length;
   const connected = providers.filter((p) => providerState(p) === "connected").length;
-  if (attention) return <Pill tone="warn" className="self-start">{t("home.hints.integrationsAttention", { count: attention })}</Pill>;
-  if (connected) return <Pill tone="ok" className="self-start">{t("home.hints.integrationsConnected", { count: connected })}</Pill>;
+  if (attention) return <Pill tone="warn" className="mt-1.5 self-start">{t("home.hints.integrationsAttention", { count: attention })}</Pill>;
+  if (connected) return <Pill tone="ok" className="mt-1.5 self-start">{t("home.hints.integrationsConnected", { count: connected })}</Pill>;
   return null;
 }
 
@@ -145,7 +147,7 @@ function AiFeaturesCard() {
       <PanelHead
         title={
           <span id="ai-features-h" className="inline-flex items-center gap-2">
-            <IconSpark size={14} className="text-ai" />
+            <AiMark size={14} />
             {t("home.ai.title")}
           </span>
         }
@@ -156,7 +158,7 @@ function AiFeaturesCard() {
           <Callout tone="info">{t("home.ai.offBody")}</Callout>
         </div>
       )}
-      <ul className="m-0 list-none divide-y divide-hairline p-0">
+      <ul className="m-0 grid list-none p-0 lg:grid-cols-2 [&>li]:border-b [&>li]:border-hairline lg:[&>li:nth-child(odd)]:border-e">
         {data.features.map((f) => (
           <li key={f.key} className="flex items-start gap-4 px-4 py-3">
             <div className="min-w-0 flex-1">

@@ -282,5 +282,72 @@
       "logoSaved": "Logo updated",
       "letterheadSaved": "Letterhead updated"
     }
+  },
+  "registrations": {
+    "intro": "The tax and trade ids your documents carry, from the {country} pack. Ids that expire get a reminder 30 days before.",
+    "readOnly": "Owners and admins add and change registrations.",
+    "add": "Add registration",
+    "addConfirm": "Add registration",
+    "fillFromPack": "Fill in from country pack",
+    "editTitle": "Edit {name}",
+    "count": "{count, plural, =0 {No registrations} one {# registration} other {# registrations}}",
+    "attention": "{count, plural, one {# registration needs attention} other {# registrations need attention}}",
+    "renew": "Renew",
+    "wholeCompany": "Whole company",
+    "noExpiry": "No expiry",
+    "printToggle": "Print {name} on documents",
+    "willPrint": "{name} prints on documents",
+    "wontPrint": "{name} no longer prints on documents",
+    "col": {
+      "type": "Registration",
+      "number": "Number",
+      "scope": "Applies to",
+      "valid": "Valid",
+      "status": "Status",
+      "print": "On documents"
+    },
+    "status": {
+      "active": "Active",
+      "not_yet_valid": "Not yet valid",
+      "expired": "Expired {days, plural, =0 {today} one {# day ago} other {# days ago}}",
+      "expiring": "Expires {days, plural, =0 {today} one {in # day} other {in # days}}"
+    },
+    "fields": {
+      "country": "Issued in",
+      "type": "Type",
+      "number": "Number",
+      "validFrom": "Valid from",
+      "validTo": "Expires on",
+      "issuer": "Issued by",
+      "scope": "Applies to",
+      "print": "Print on proformas and invoices",
+      "notes": "Notes"
+    },
+    "help": {
+      "country": "Usually your home country; add others for branches and warehouses abroad.",
+      "number": "As it appears on the certificate. Spaces are removed.",
+      "scope": "A port, branch or product group, if it doesn't cover the whole company.",
+      "print": "Shown in the seller block of trade documents while valid."
+    },
+    "placeholders": {
+      "issuer": "DGFT, IRS, FTA…",
+      "scope": "Mundra (INMUN1)"
+    },
+    "errors": {
+      "dates": "The expiry date can't be before the start date."
+    },
+    "chooseType": "Choose a type",
+    "loadingTypes": "Loading the pack's types…",
+    "archiveTitle": "Archive {name}?",
+    "archiveConfirm": "Archive registration",
+    "archiveBody": "It stops printing on documents and drops out of reminders. Documents already issued keep it.",
+    "packTitle": "{country} registrations",
+    "packBody": "Every id the country pack knows. Fill in what you hold; new numbers are added and changed ones are updated.",
+    "packSave": "Save registrations",
+    "empty": {
+      "title": "No registrations yet",
+      "body": "Your country pack asks for ids like {names}. Add them so documents print them.",
+      "yourIds": "your tax and trade ids"
+    }
   }
 }
