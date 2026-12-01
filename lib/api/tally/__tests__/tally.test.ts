@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { etagFor } from "@/lib/api/core";
 import { fixtureId, resetSetupMocks } from "@/lib/api/setup/mock-kit";
 import { fails } from "@/lib/api/setup/__tests__/helpers";
-import { bridgeState, bridgeTone, failureGroups, mappingErrors, sortLog, tallyMock as m } from "@/lib/api/tally";
+import { bridgeState, bridgeTone, failureGroups, mappingBody, mappingErrors, sortLog, tallyMock as m } from "@/lib/api/tally";
 import { setMockBridgeOnline } from "@/lib/api/tally/mock";
 
 beforeEach(() => resetSetupMocks());
@@ -21,7 +21,7 @@ describe("tally logic", () => {
     expect(sortLog(log).slice(0, 2).map((e) => e.status)).toEqual(["failed", "failed"]);
   });
   it("checks mapping names", async () => {
-    const { version: _v, ...mp } = await m.mappings();
+    const mp = mappingBody(await m.mappings());
     expect(mappingErrors({ ...mp, ledgers: { ...mp.ledgers, freight: " " }, party_ledgers: "single", single_party_ledger: "Sundry <Debtors>" })).toEqual({ "ledgers.freight": "Enter the name exactly as it is in Tally.", single_party_ledger: "Tally names can't contain < > \" or \\." });
   });
 });
@@ -29,7 +29,7 @@ describe("tally logic", () => {
 describe("tally mock adapter", () => {
   it("saves mappings with versions", async () => {
     const cur = await m.mappings();
-    const { version: _v, ...body } = cur;
+    const body = mappingBody(cur);
     const saved = await m.saveMappings({ ...body, cost_centre: null }, etagFor(cur.version));
     expect(saved.version).toBe(cur.version + 1);
     expect((await fails(m.saveMappings(body, etagFor(cur.version)))).status).toBe(412);

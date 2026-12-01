@@ -62,3 +62,10 @@ export function failureGroups(entries: readonly SyncLogEntry[]): { message: stri
   for (const e of entries) if (e.status === "failed") groups.set(e.message ?? "Unknown error", [...(groups.get(e.message ?? "Unknown error") ?? []), e.id]);
   return [...groups].map(([message, ids]) => ({ message, count: ids.length, ids })).sort((a, b) => b.count - a.count);
 }
+
+/** The PUT body for mappings the screen loaded (everything but the version). */
+export function mappingBody(m: TallyMappings): Omit<TallyMappings, "version"> {
+  const { version, ...body } = m;
+  void version;
+  return body;
+}
