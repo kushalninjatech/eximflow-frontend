@@ -81,7 +81,7 @@ export function SalesOrdersScreen() {
     { id: "buyer", header: t("fields.buyer"), kind: "party", value: (r) => r.customer_name, cell: (r) => <BuyerChip id={r.customer_id} name={r.customer_name} size="sm" />, card: "subtitle" },
     { id: "status", header: t("cols.status"), kind: "status", value: (r) => r.status, cell: (r) => <SalesStatus status={r.status} />, card: "badge" },
     { id: "po", header: t("fields.buyerPo"), value: (r) => r.customer_po_number, cell: (r) => (r.customer_po_number ? <span className="mono text-[12.5px]">{r.customer_po_number}</span> : <NotStated />), card: "hidden" },
-    { id: "pi", header: t("fields.piNumber"), value: (r) => r.pi_number, cell: (r) => (r.pi_number ? <span className="mono text-[12.5px]">{r.pi_number}</span> : <span className="text-ink-5">—</span>), card: "meta" },
+    { id: "pi", header: t("fields.piNumber"), value: (r) => r.pi_number, cell: (r) => (r.pi_number ? <span className="mono text-[12.5px]">{r.pi_number}</span> : <span className="text-ink-5">—</span>), card: "hidden" },
     { id: "total", header: t("fields.total"), kind: "money", value: (r) => r.total_amount, cell: (r) => <Amount amount={r.total_amount} currency={r.currency} size="sm" />, card: "meta" },
     {
       id: "shipped",
@@ -92,7 +92,7 @@ export function SalesOrdersScreen() {
         const s = shareOf(r);
         return ["draft", "pi_issued", "cancelled"].includes(r.status) ? <span className="text-[12px] text-ink-5">—</span> : <ShippedBar share={s?.shippedShare ?? null} />;
       },
-      card: "meta",
+      card: "hidden",
     },
     { id: "latest_ship", header: t("fields.latestShipDate"), kind: "date", value: (r) => r.latest_ship_date, cell: (r) => (r.latest_ship_date ? <DateText value={r.latest_ship_date} mode="relative" /> : <NotStated />), card: "hidden" },
     { id: "method", header: t("fields.paymentMethod"), value: (r) => r.payment_method, cell: (r) => (r.payment_method ? <span className="text-[12.5px] text-ink-3">{tx(`paymentMethod.${r.payment_method}`)}</span> : <NotStated />), card: "hidden" },

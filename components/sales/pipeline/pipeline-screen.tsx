@@ -252,18 +252,18 @@ function PipelineSummary({ view, closed }: { view: ReturnType<typeof pipelineVie
   const pct = (r: number | null) => (r === null ? t("common.notEnoughData") : `${Math.round(r * 100)}%`);
   return (
     <div className="flex flex-col gap-2">
-      <dl className="m-0 grid grid-cols-1 gap-px overflow-hidden rounded-card border border-hairline bg-hairline sm:grid-cols-3">
+      <dl className="m-0 grid grid-cols-3 gap-px overflow-hidden rounded-card border border-hairline bg-hairline">
         {view.groups.map((g) => (
-          <div key={g.kind} className="flex flex-col gap-1 bg-panel px-4 py-3">
-            <dt className="text-[12px] text-ink-4">{tx(`kinds.${g.kind}`)}</dt>
+          <div key={g.kind} className="flex min-w-0 flex-col gap-1 bg-panel px-3 py-2.5 sm:px-4 sm:py-3">
+            <dt className="truncate text-[12px] text-ink-4">{tx(`kinds.${g.kind}`)}</dt>
             <dd className="m-0 flex flex-wrap items-baseline gap-x-2">
-              <span className="text-[20px] font-semibold tabular-nums leading-7">{g.count}</span>
+              <span className="text-[18px] font-semibold tabular-nums leading-7 sm:text-[20px]">{g.count}</span>
               {g.value && g.value.amount !== "0" ? (
                 <span className="text-[13px] text-ink-3">
                   <MoneyText amount={g.value.amount} currency={g.value.currency} compact size="sm" />
                 </span>
               ) : (
-                <span className="text-[12.5px] text-ink-4">{g.kind === "requirement" ? t("pipeline.noAmounts") : null}</span>
+                <span className="text-[12.5px] text-ink-4 max-sm:hidden">{g.kind === "requirement" ? t("pipeline.noAmounts") : null}</span>
               )}
             </dd>
           </div>
