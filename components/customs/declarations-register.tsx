@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { usePermission } from "@/lib/permissions";
 import { Board, type BoardColumn } from "@/components/views";
-import { Button, Dialog, Flag, RefChip, Tag, Tooltip } from "@/components/ui";
+import { Button, Flag, RefChip, Tag, Tooltip } from "@/components/ui";
 import { IconAlert, IconDownload } from "@/components/ui/icons";
 import { countryName } from "@/components/ui/display";
 import { DataTable, DateText, ListPage, MoneyText, NotStated, StatusText, useListState, type FilterField, type GroupDef, type QuickFilter, type TableColumn } from "@/components/patterns";
@@ -16,7 +16,7 @@ import { useShipmentInfo, type ShipmentOption } from "@/lib/api/customs/lookup";
 import { DeclarationEditor } from "./declaration-editor";
 import { ShipmentPicker } from "./shipment-picker";
 import { downloadCsv } from "./csv";
-import { useToday } from "./shared";
+import { PaddedDialog, useToday } from "./shared";
 
 type Stage = "drafts" | "awaiting_clearance" | "awaiting_exit" | "done" | "cancelled";
 const STAGES: Stage[] = ["drafts", "awaiting_clearance", "awaiting_exit", "done", "cancelled"];
@@ -322,7 +322,7 @@ function NewDeclarationDialog({ open, onClose, onPicked }: { open: boolean; onCl
     setShipment(null);
   };
   return (
-    <Dialog
+    <PaddedDialog
       open={open}
       onClose={onClose}
       size="sm"
@@ -350,6 +350,6 @@ function NewDeclarationDialog({ open, onClose, onPicked }: { open: boolean; onCl
           setError(null);
         }}
       />
-    </Dialog>
+    </PaddedDialog>
   );
 }

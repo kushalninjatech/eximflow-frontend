@@ -5,10 +5,10 @@
 import { useState } from "react";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Button, Callout, DateInput, Dialog, Select, TextInput, Textarea, useToast } from "@/components/ui";
+import { Button, Callout, DateInput, Select, TextInput, Textarea, useToast } from "@/components/ui";
 import { availableEvents, eventRefusal, progress, useAddDeclarationEvent, useDeclarationType, type Declaration } from "@/lib/api/customs";
 import { cn } from "@/lib/cn";
-import { errorCode, useToday } from "./shared";
+import { PaddedDialog, errorCode, useToday } from "./shared";
 
 const STEPS = ["filed", "cleared", "exited"] as const;
 
@@ -72,7 +72,7 @@ export function DeclarationEventDialog({ open, onClose, declaration: d }: { open
   };
 
   return (
-    <Dialog
+    <PaddedDialog
       open={open}
       onClose={onClose}
       size="md"
@@ -129,7 +129,7 @@ export function DeclarationEventDialog({ open, onClose, declaration: d }: { open
           </>
         )}
       </div>
-    </Dialog>
+    </PaddedDialog>
   );
 }
 

@@ -11,7 +11,9 @@ import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
 import { useNow } from "@/lib/use-now";
 import { usePermissions } from "@/lib/permissions";
-import { Button, Dialog, Textarea } from "@/components/ui";
+import { Button, Dialog, DialogBody, Textarea, type DialogProps } from "@/components/ui";
+import { useMembers } from "@/lib/api/reference";
+import { useMe } from "@/lib/api/me";
 import type { Tone } from "@/lib/api/core/types";
 import { toneInk } from "@/lib/tone";
 
@@ -55,6 +57,27 @@ export function DayCount({ days, tone, className }: { days: number | null; tone:
   const t = useT("lc");
   if (days === null) return null;
   return <span className={cn("whitespace-nowrap text-[12px] tabular-nums", toneInk[tone], className)}>{days < 0 ? t("countdown.missed", { days: -days }) : t("countdown.days", { days })}</span>;
+}
+
+/** A dialog whose content is padded like every dialog body (the ui Dialog leaves padding to its caller). */
+export function PaddedDialog({ children, bodyClassName, ...rest }: DialogProps & { bodyClassName?: string }) {
+  return (
+    <Dialog {...rest}>
+      <DialogBody className={bodyClassName}>{children}</DialogBody>
+    </Dialog>
+  );
+}
+
+/** A person's name from their user id (workspace members, or "you"); null when unknown. */
+export function usePersonName(): (userId: string | null | undefined) => string | null {
+  const members = useMembers();
+  const me = useMe();
+  return (userId) => {
+    if (!userId) return null;
+    if (me.data && (me.data as { id?: string }).id === userId) return me.data.full_name ?? null;
+    const items = (members.data as { items?: { user_id: string; full_name: string }[] } | undefined)?.items ?? [];
+    return items.find((m) => m.user_id === userId)?.full_name ?? null;
+  };
 }
 
 /** Ask for a reason before a move that needs one (cancel, refuse). */
@@ -101,7 +124,7 @@ export function ReasonDialog({
     }
   };
   return (
-    <Dialog
+    <PaddedDialog
       open={open}
       onClose={onClose}
       title={title}
@@ -134,7 +157,7 @@ export function ReasonDialog({
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) void submit();
         }}
       />
-    </Dialog>
+    </PaddedDialog>
   );
 }
 

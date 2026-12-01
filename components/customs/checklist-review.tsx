@@ -8,14 +8,14 @@ import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { useAiFeature } from "@/lib/api/me";
 import { cn } from "@/lib/cn";
-import { Button, Callout, Checkbox, Dialog, Kbd, Textarea, useToast } from "@/components/ui";
+import { Button, Callout, Checkbox, Kbd, Textarea, useToast } from "@/components/ui";
 import { PdfViewer } from "@/components/ui/documents";
 import { AiLabel, Confidence } from "@/components/ai";
 import { useDocumentFileUrl } from "@/components/patterns";
 import { compareChecklist, correctionsFrom, decisionRefusal, useDecideCustomsChecklist, type Checklist, type CustomsJob } from "@/lib/api/customs";
 import { expectedFromShipment, useChecklistReading } from "@/lib/api/customs/reading";
 import type { ShipmentOption } from "@/lib/api/customs/lookup";
-import { errorCode } from "./shared";
+import { PaddedDialog, errorCode } from "./shared";
 
 export function ChecklistReview({ open, onClose, checklist, job, shipment }: { open: boolean; onClose: () => void; checklist: Checklist; job: CustomsJob; shipment: ShipmentOption }) {
   const t = useT("customs");
@@ -94,7 +94,7 @@ export function ChecklistReview({ open, onClose, checklist, job, shipment }: { o
   };
 
   return (
-    <Dialog
+    <PaddedDialog
       open={open}
       onClose={onClose}
       size="xl"
@@ -216,6 +216,6 @@ export function ChecklistReview({ open, onClose, checklist, job, shipment }: { o
           {!refusal && corrections.length > 0 && <p className="m-0 text-[12.5px] text-ink-4">{t("checklist.composerHint")}</p>}
         </div>
       </div>
-    </Dialog>
+    </PaddedDialog>
   );
 }

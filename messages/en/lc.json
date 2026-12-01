@@ -23,14 +23,34 @@
       "balance": "Balance",
       "latestShipment": "Latest shipment",
       "expiry": "Expiry",
-      "status": "Status"
+      "status": "Status",
+      "currency": "Currency",
+      "links": "Linked to",
+      "phase": "Phase"
     },
     "attention": {
       "expiring": "Expires soon",
       "shipment_date_passed": "Latest shipment date has passed",
       "parse_warnings": "Some MT700 fields need checking"
     },
-    "total": "Totals by currency"
+    "total": "Totals by currency",
+    "nounPlural": "letters of credit",
+    "search": "Search LC number, applicant, bank or shipment",
+    "meta": "{expiring} expiring soon · {review} under review",
+    "balanceIn": "Balance {currency}",
+    "emptyFiltered": "No letters of credit match these filters",
+    "exportCsv": "Export CSV",
+    "boardLocked": "An LC moves when you review, accept or close it on its page.",
+    "open": "Open LC",
+    "groups": {
+      "dates": "Dates"
+    },
+    "board": {
+      "review": "Received and in review",
+      "accepted": "Accepted",
+      "utilized": "Utilised",
+      "ended": "Ended"
+    }
   },
   "status": {
     "draft_received": "Draft received",
@@ -59,7 +79,26 @@
     "unreadable": "We couldn't read this MT700: {reason}",
     "riskyFound": "{count, plural, one {# clause is} other {# clauses are}} controlled by the buyer",
     "link": "Link to an order or shipment",
-    "save": "Add letter of credit"
+    "save": "Add letter of credit",
+    "description": "Most buyers' banks send the LC as SWIFT MT700 text; paste it and we read the terms and clauses.",
+    "how": "How to add it",
+    "pasteLabel": "MT700 text",
+    "previewEmpty": "Paste the MT700 on the left to see its terms, documents and conditions here.",
+    "pasteFirst": "Paste the MT700 first.",
+    "clauseHint": "One clause per line, starting with +.",
+    "documents": "{count, plural, one {# document required} other {# documents required}}",
+    "conditions": "{count, plural, one {# condition} other {# conditions}}",
+    "tolerance": "Tolerance",
+    "days": "{n, plural, one {# day} other {# days}}",
+    "warnings": "Fields to check",
+    "created": "Letter of credit {number} added",
+    "numberTaken": "A letter of credit with this number already exists.",
+    "readPdf": "Read the LC from a PDF or scan",
+    "dropPdf": "Drop the LC PDF here",
+    "dropPdfHint": "The text goes into the box for you to check.",
+    "reading": "Reading…",
+    "readDone": "Read with {pct}% confidence. Check the highlighted fields before saving.",
+    "savedHint": "Saved."
   },
   "tabs": {
     "terms": "Terms",
@@ -67,7 +106,8 @@
     "scrutiny": "Scrutiny",
     "amendments": "Amendments",
     "utilisation": "Utilisation",
-    "presentations": "Presentations"
+    "presentations": "Presentations",
+    "history": "History"
   },
   "terms": {
     "groups": {
@@ -87,6 +127,57 @@
       "not_a_number": "Enter an amount",
       "tolerance_range": "Between 0 and 99",
       "presentation_range": "Between 1 and 999 days"
+    },
+    "days": "days",
+    "notSaved": "Not saved",
+    "parseWarnings": "Some MT700 fields need checking",
+    "shipmentTerm": {
+      "allowed": "Allowed",
+      "not_allowed": "Not allowed",
+      "conditional": "Conditional"
+    },
+    "fields": {
+      "lc_number": "LC number",
+      "sequence": "Sequence",
+      "form": "Form of credit",
+      "issue_date": "Issue date",
+      "applicable_rules": "Applicable rules",
+      "expiry_date": "Expiry date",
+      "expiry_place": "Place of expiry",
+      "issuing_bank": "Issuing bank",
+      "applicant": "Applicant",
+      "beneficiary": "Beneficiary",
+      "currency": "Currency",
+      "amount": "Amount",
+      "tolerance_plus_pct": "Tolerance above (%)",
+      "tolerance_minus_pct": "Tolerance below (%)",
+      "additional_amounts": "Additional amounts",
+      "available_with_by": "Available with / by",
+      "draft_terms": "Drafts at",
+      "drawee": "Drawee",
+      "mixed_payment": "Mixed payment",
+      "deferred_payment": "Deferred payment",
+      "partial_shipments": "Partial shipments",
+      "partial_shipments_text": "Partial shipments (wording)",
+      "transhipment": "Transhipment",
+      "transhipment_text": "Transhipment (wording)",
+      "place_of_receipt": "Place of receipt",
+      "port_of_loading": "Port of loading",
+      "port_of_discharge": "Port of discharge",
+      "final_destination": "Final destination",
+      "latest_shipment_date": "Latest shipment date",
+      "shipment_period": "Shipment period",
+      "goods_description": "Description of goods",
+      "documents_required_text": "Documents required",
+      "additional_conditions_text": "Additional conditions",
+      "charges": "Charges",
+      "presentation_days": "Presentation period",
+      "presentation_text": "Presentation period (wording)",
+      "confirmation": "Confirmation",
+      "reimbursing_bank": "Reimbursing bank",
+      "advise_through": "Advise through",
+      "instructions": "Instructions to the bank",
+      "sender_to_receiver": "Sender to receiver"
     }
   },
   "documents": {
@@ -96,7 +187,12 @@
     "issuer": "Issued by {issuer}",
     "conditions": "Conditions that apply",
     "softClause": "Controlled by the buyer",
-    "pushToChecklist": "Add to shipment checklists"
+    "pushToChecklist": "Add to shipment checklists",
+    "none": "This LC lists no required documents (46A).",
+    "summary": "{count, plural, one {# document} other {# documents}} required{risky, plural, =0 {} one {, # controlled by the buyer} other {, # controlled by the buyer}}",
+    "pushTo": "Add to {ref} checklist",
+    "linkFirst": "Link a shipment to add these to its document checklist.",
+    "allDocuments": "Conditions on all documents"
   },
   "scrutiny": {
     "progress": "{done} of {total} clauses decided",
@@ -124,7 +220,37 @@
     },
     "save": "Save decisions",
     "requestAmendment": "Ask the buyer to amend {count, plural, one {# clause} other {# clauses}}",
-    "aiSuggested": "Suggested by AI"
+    "aiSuggested": "Suggested by AI",
+    "counts": "{ok} OK · {amend} to amend · {risk} risk accepted · {stale} changed since",
+    "filter": "Show",
+    "views": {
+      "all": "All",
+      "flagged": "Flagged",
+      "undecided": "Undecided",
+      "stale": "Changed"
+    },
+    "keys": {
+      "move": "move",
+      "decide": "decide",
+      "save": "save"
+    },
+    "decisionFor": "Decision on {clause}",
+    "useSuggestion": "Use suggestion",
+    "decidedBy": "Decided by {who}",
+    "nothingHere": "Nothing to show with this filter.",
+    "saved": "Decisions saved",
+    "conflict": "Someone else saved decisions on this LC. Reload the page to see them, then decide again.",
+    "unsaved": "{count, plural, one {# decision} other {# decisions}} not saved",
+    "allSaved": "All decisions saved",
+    "ai": {
+      "softWording": "Delete this clause; the certificate is to be issued by an independent inspection agency.",
+      "softWhy": "Only the buyer can produce this document, so the buyer controls whether you get paid.",
+      "periodWording": "Documents to be presented within 21 days after the date of shipment but within the validity of the credit.",
+      "periodWhy": "Less time than UCP 600 allows to collect and present the documents.",
+      "transhipWhy": "The usual routing calls at a hub; check with the carrier or ask to allow transhipment.",
+      "extendWording": "Extend the latest shipment and expiry dates by 30 days.",
+      "extendWhy": "The date has passed or will before the goods can ship."
+    }
   },
   "amendments": {
     "title": "Amendments",
@@ -143,7 +269,19 @@
       "accepted": "Accepted",
       "rejected": "Rejected"
     },
-    "empty": "No amendments recorded."
+    "empty": "No amendments recorded.",
+    "field": "Field",
+    "recordHelp": "Paste the MT707 your bank sent for {number}; the changes are checked against the current terms.",
+    "pasteFirst": "Paste the MT707 first.",
+    "unreadable": "We couldn't read this MT707: {reason}",
+    "emptyChanges": "This amendment changes nothing we can apply.",
+    "exists": "This amendment number is already recorded for this LC.",
+    "save": "Record amendment",
+    "recorded": "Amendment {n} recorded",
+    "accepted": "Amendment {n} accepted; the terms are updated",
+    "rejected": "Amendment {n} rejected",
+    "rejectTitle": "Reject amendment {n}?",
+    "readPdf": "Read the MT707 from a PDF"
   },
   "links": {
     "title": "Linked orders and shipments",
@@ -151,7 +289,16 @@
     "remove": "Unlink",
     "salesOrder": "Sales order",
     "shipment": "Shipment",
-    "inUse": "A bill under this LC covers that shipment; cancel or refuse it first."
+    "inUse": "A bill under this LC covers that shipment; cancel or refuse it first.",
+    "help": "Bills under {number} can cover the shipments linked here.",
+    "none": "Not linked to an order or shipment yet.",
+    "chooseOne": "Choose a sales order or a shipment.",
+    "exists": "This LC is already linked to that record.",
+    "save": "Link",
+    "added": "Linked",
+    "removed": "Unlinked {ref}",
+    "removeRef": "Unlink {ref}",
+    "cantRemove": "{ref} can't be unlinked"
   },
   "utilisation": {
     "maximum": "Maximum with tolerance",
@@ -160,7 +307,14 @@
     "settled": "Settled",
     "balance": "Balance",
     "utilised": "{pct}% utilised",
-    "drawings": "Drawings"
+    "drawings": "Drawings",
+    "amount": "LC amount",
+    "tolerance": "Tolerance",
+    "figures": "How the balance is worked out",
+    "minimumHint": "Partial shipments aren't allowed: a drawing up to 5% short still counts as full (UCP 600 art. 30(c)).",
+    "noDrawings": "No bills drawn under this LC yet.",
+    "countsAsDrawn": "Counts as drawn",
+    "settledOn": "Settled"
   },
   "transitions": {
     "to": {
@@ -180,7 +334,8 @@
       "has_drawings": "Bills are drawn under this LC; cancel or refuse them first.",
       "open_drawings": "Bills under this LC are still with the bank; settle or refuse them first.",
       "not_expired": "This LC hasn't reached its expiry date yet."
-    }
+    },
+    "done": "Moved to {status}"
   },
   "presentation": {
     "title": "Check before presenting",
@@ -197,7 +352,16 @@
       "originals_short": "{document_type_code}: {given} of {required} originals.",
       "soft_clause_open": "{count, plural, one {# buyer-controlled clause} other {# buyer-controlled clauses}} still open.",
       "scrutiny_incomplete": "{count, plural, one {# clause} other {# clauses}} not reviewed yet."
-    }
+    },
+    "help": "The checks a bank makes on dates, amount and documents, before you lodge the set.",
+    "shippedOn": "Shipped on (B/L date)",
+    "fromShipment": "From the linked shipment",
+    "presentOn": "Presenting on",
+    "amount": "Bill amount",
+    "originalsInSet": "Originals in the set",
+    "needs": "needs {n}",
+    "run": "Check before presenting",
+    "aiCheck": "Run the full document check on the shipment"
   },
   "bank": {
     "register": {
@@ -365,6 +529,81 @@
     }
   },
   "shared": {
-    "reasonRequired": "Give a reason."
+    "reasonRequired": "Give a reason.",
+    "cancel": "Cancel",
+    "close": "Close",
+    "discard": "Discard changes",
+    "yes": "Yes",
+    "no": "No",
+    "notStated": "Not stated",
+    "someone": "a colleague"
+  },
+  "docType": {
+    "CI": "Commercial invoice",
+    "PL": "Packing list",
+    "BL": "Bill of lading",
+    "AWB": "Air waybill",
+    "COO": "Certificate of origin",
+    "COO_PREF": "Preferential certificate of origin",
+    "INS": "Insurance certificate",
+    "INSP": "Inspection certificate",
+    "COA": "Certificate of analysis",
+    "PHYTO": "Phytosanitary certificate",
+    "FUMIG": "Fumigation certificate",
+    "HEALTH": "Health certificate",
+    "HALAL": "Halal certificate",
+    "DGD": "Dangerous goods declaration",
+    "SDS": "Safety data sheet",
+    "DRAFT": "Bill of exchange (draft)",
+    "BC": "Beneficiary's certificate",
+    "SHIPPING_ADVICE": "Shipping advice",
+    "OTHER": "Other document"
+  },
+  "conditionKind": {
+    "must_show_field": "Documents must show a detail",
+    "docs_before_issue_date": "Documents dated before the LC accepted",
+    "third_party_documents": "Third-party documents",
+    "discrepancy_fee": "Discrepancy fee",
+    "language": "Language of documents",
+    "vessel_age": "Vessel age limit",
+    "quantity_tolerance": "Quantity tolerance",
+    "not_acceptable": "Not acceptable",
+    "applicant_controlled": "Controlled by the buyer",
+    "other": "Other condition"
+  },
+  "request": {
+    "title": "Ask the buyer to amend",
+    "description": "The clauses you marked \"Ask to amend\", with the wording you asked for. Send it from the composer; it goes through approval before it leaves.",
+    "none": "No clause is marked \"Ask to amend\" yet.",
+    "current": "Says now",
+    "asked": "Should say",
+    "why": "Why",
+    "greeting": "Please arrange the following amendments to letter of credit {number}:",
+    "closing": "Thank you.",
+    "subject": "Amendments to letter of credit {number}",
+    "copy": "Copy text",
+    "copied": "Copied",
+    "openComposer": "Open in composer",
+    "markRequested": "Mark amendment requested",
+    "aiDraft": "Drafted in the buyer's language",
+    "approvalNote": "Nothing is sent from here: the composer's approval and undo window apply."
+  },
+  "presentations": {
+    "title": "Presentations under this LC",
+    "new": "New bank submission",
+    "none": "No documents presented under this LC yet.",
+    "notLodged": "not lodged yet"
+  },
+  "record": {
+    "noun": "letter of credit",
+    "readOnly": "Your role can view letters of credit but not change them.",
+    "ended": "{status}. {reason}",
+    "reviewFirst": "Decide every clause on the Scrutiny tab first.",
+    "decideAmendment": "Decide the amendment",
+    "cancelReasons": {
+      "buyerCancelled": "The buyer cancelled the order",
+      "replaced": "Replaced by a new LC",
+      "notUsed": "Not going to be used"
+    }
   }
 }
