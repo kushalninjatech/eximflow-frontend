@@ -4,7 +4,7 @@
 import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { useQuickSearch } from "@/lib/api/search";
+import { looksLikeRef, useQuickSearch } from "@/lib/api/search";
 import { useAiEnabled } from "./ai-state";
 import { visibleNav } from "./nav";
 import { ShellIcon, type ShellIconName } from "./nav-icons";
@@ -14,7 +14,7 @@ import { useShell } from "./shell-context";
 import { pushRecent, useShellState } from "./shell-state";
 import { Keys } from "./shortcuts";
 import { useSession } from "./standins/session";
-import { subjectHref } from "./subject-links";
+import { SUBJECT_ICON, subjectHref } from "./subject-links";
 import { useT } from "./i18n";
 
 interface Row {
@@ -22,7 +22,7 @@ interface Row {
   section: "recent" | "records" | "pages" | "actions" | "ask";
   label: ReactNode;
   text: string;
-  sub?: string;
+  sub?: ReactNode;
   icon: ShellIconName;
   keys?: string;
   ai?: boolean;
@@ -91,8 +91,15 @@ export function CommandPalette() {
         section: "records",
         label: <HitText text={h.subject.label} query={q} />,
         text: h.subject.label,
-        sub: h.matched_on === "reference" ? `${h.subject.type_label} · ${h.matched_on_label} ${h.matched_text}` : h.subject.type_label,
-        icon: "doc",
+        sub:
+          h.matched_on === "reference" ? (
+            <>
+              {h.subject.type_label} · {h.matched_on_label} <span className="mono">{h.matched_text}</span>
+            </>
+          ) : (
+            h.subject.type_label
+          ),
+        icon: SUBJECT_ICON[h.subject_type] ?? "doc",
         run: nav(href, { label: h.subject.label, kind: "record" }),
       });
     }
@@ -120,7 +127,9 @@ export function CommandPalette() {
       .slice(0, 6)
       .forEach(({ a }) => out.push({ key: `a-${a.id}`, section: "actions", label: <HitText text={a.label} query={q} />, text: a.label, icon: a.icon ?? "arrowRight", keys: a.keys, run: () => (close(), a.run()) }));
     out.push({ key: "search-all", section: "actions", label: t("palette.searchAll", { q }), text: q, icon: "search", run: nav(`/search?q=${encodeURIComponent(q)}`) });
-    return out.sort((a, b) => SECTION_ORDER.indexOf(a.section) - SECTION_ORDER.indexOf(b.section));
+    // A typed number means "open that record": records lead; otherwise Purser leads.
+    const order = looksLikeRef(q) ? (["records", "pages", "ask", "recent", "actions"] as Row["section"][]) : SECTION_ORDER;
+    return out.sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, records.data, recents, actions, aiEnabled, session, t]);
 
@@ -215,7 +224,7 @@ export function CommandPalette() {
                   )}
                   <span className="min-w-0 flex-1">
                     <span className={cn("block truncate text-[13.5px] text-ink", r.ai && "font-medium")}>{r.label}</span>
-                    {r.sub && <span className={cn("block truncate text-[11.5px] text-ink-4", r.section === "records" && "mono")}>{r.sub}</span>}
+                    {r.sub && <span className="block truncate text-[11.5px] text-ink-4">{r.sub}</span>}
                   </span>
                   {r.keys && <Keys keys={r.keys} className="shrink-0 max-md:hidden" />}
                   {i === safeActive && !r.keys && <ShellIcon name="enter" size={14} className="shrink-0 text-ink-4 max-md:hidden" />}

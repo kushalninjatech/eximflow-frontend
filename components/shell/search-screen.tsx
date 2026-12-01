@@ -12,27 +12,9 @@ import { ShellIcon, type ShellIconName } from "./nav-icons";
 import { PageBody, PageHeader } from "./panel";
 import { HitText } from "./record-lookup";
 import { pushRecent } from "./shell-state";
-import { subjectHref } from "./subject-links";
+import { SUBJECT_ICON, subjectHref } from "./subject-links";
 import { useT } from "./i18n";
 
-const ICON: Partial<Record<SubjectType, ShellIconName>> = {
-  shipment: "ship",
-  quotation: "quote",
-  sales_order: "order",
-  purchase_order: "po",
-  party: "parties",
-  product: "product",
-  document: "doc",
-  invoice: "invoice",
-  letter_of_credit: "lc",
-  price_list: "price",
-  customs_declaration: "customs",
-  requirement: "enquiry",
-  payment: "cash",
-  message_thread: "inbox",
-  task: "tasks",
-  bank_submission: "bank",
-};
 
 export function SearchScreen() {
   const t = useT("shell");
@@ -156,7 +138,7 @@ export function SearchScreen() {
                       className="group flex min-h-14 items-center gap-3 rounded-card border border-line bg-panel px-4 py-2.5 text-ink transition-[border-color,box-shadow] hover:border-ink-6 hover:text-ink hover:shadow-raise"
                     >
                       <span className="flex size-8 shrink-0 items-center justify-center rounded-[9px] border border-line bg-subtle text-ink-3">
-                        <ShellIcon name={ICON[h.subject_type] ?? "doc"} size={15} />
+                        <ShellIcon name={SUBJECT_ICON[h.subject_type] ?? "doc"} size={15} />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[14px] font-medium">
