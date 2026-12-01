@@ -2,8 +2,9 @@
  * Synthetic master data the sales mocks need: buyers in many countries, suppliers and products of
  * the demo company (Meridian Exports). All names are invented.
  *
- * F0-STANDIN: replace with the parties and products mocks (F1) once they exist; until then the
- * sales mocks resolve names, currencies and credit limits from here.
+ * The sales mocks resolve names, currencies and credit limits from here, and the sales pickers
+ * (`useSalesCustomers`, `useSalesProducts`) list them in mock mode so every id a screen picks is one
+ * the sales mocks know. In http mode the pickers call `list_parties` / `list_products`.
  */
 
 /** Stable synthetic UUIDs: `sid("c", 3)` → "c0000000-0000-4000-8000-000000000003". */
