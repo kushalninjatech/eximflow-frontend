@@ -13,9 +13,3 @@ export function renderWithProviders(ui: ReactElement) {
   );
   return { client, ...render(ui, { wrapper: Wrapper }) };
 }
-
-/** Mock for next/navigation in component tests (the app router isn't mounted under jsdom). */
-export const navigationMock = {
-  push: (..._args: unknown[]) => undefined,
-  replace: (..._args: unknown[]) => undefined,
-};

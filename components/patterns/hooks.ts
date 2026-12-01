@@ -65,7 +65,7 @@ export function useLocalState<T>(key: string | null, initial: T): [T, (v: T | ((
 export function isTyping(e: { target: EventTarget | null }): boolean {
   const el = e.target as HTMLElement | null;
   if (!el || !el.closest) return false;
-  return !!el.closest("input, textarea, select, [contenteditable=''], [contenteditable=true]");
+  return !!el.closest("input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]), textarea, select, [contenteditable=''], [contenteditable=true]");
 }
 
 /** Debounced value. */
