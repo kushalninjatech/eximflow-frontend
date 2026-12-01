@@ -44,7 +44,7 @@ const SAMPLE: Parameters<typeof mt700Text>[0] = {
   confirmation: "WITHOUT",
 };
 
-/** MOCK: POST /ai/read-swift not in openapi.json (the reading would come from the extraction endpoints). */
+// MOCK: POST /ai/read-swift not in openapi.json (the reading would come from the extraction endpoints).
 export async function readSwiftDocument(file: File, kind: "mt700" | "mt707"): Promise<SwiftReading> {
   if (getApiMode() !== "http") {
     await mockResponse(null);
