@@ -18,6 +18,7 @@ import type { FormValues } from "@/components/patterns";
 import { PageBody, PageHeader } from "@/components/shell/panel";
 import { ErrorPanel, FormSkeleton, StatusText } from "@/components/patterns";
 import { useToast } from "@/components/ui/toast";
+import { timeZoneOptions } from "@/components/ui/date-input";
 import { IconLock } from "@/components/ui/icons";
 import { groupSections, visibleSections, type SettingsSection } from "./sections";
 import type { Permission } from "@/lib/api/roles/logic";
@@ -313,4 +314,10 @@ export function StatusLabel({ tone, children, className, live }: { tone: "ok" | 
       {children}
     </StatusText>
   );
+}
+
+/** Time-zone options that always include the saved value (browsers list some zones under older names, e.g. Asia/Calcutta). */
+export function zoneOptions(value: string | null | undefined) {
+  const all = timeZoneOptions();
+  return value && !all.some((o) => o.value === value) ? [{ value, label: value.replace(/_/g, " ") }, ...all] : all;
 }

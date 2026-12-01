@@ -1495,7 +1495,7 @@
       "label": "Suggested by AI from your shipments",
       "addTo": "Add to",
       "choosePack": "Choose a pack",
-      "into": "Goes into {pack}'s draft",
+      "into": "Goes into the {pack} draft",
       "add": "Add to draft",
       "editFirst": "Edit first",
       "reject": "Reject",

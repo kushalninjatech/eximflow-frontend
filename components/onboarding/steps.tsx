@@ -24,11 +24,11 @@ import { useAiEnabled } from "@/lib/api/me";
 import { usePermissions } from "@/lib/permissions";
 import { RecordForm, useForm, type FieldSpec, type FormValues } from "@/components/patterns";
 import { AiLabel } from "@/components/ai";
-import { Button, Callout, Combobox, CountryPicker, CurrencyPicker, Flag, Pill, Select, TextInput, timeZoneOptions } from "@/components/ui";
+import { Button, Callout, Combobox, CountryPicker, CurrencyPicker, Flag, Pill, Select, TextInput } from "@/components/ui";
 import { IconPlus, IconTrash, IconSpreadsheet, IconArrowRight } from "@/components/ui/icons";
 import { countryName } from "@/components/ui/display";
 import { cn } from "@/lib/cn";
-import { str, useRun, StatusLabel } from "@/components/settings/kit";
+import { str, useRun, StatusLabel, zoneOptions } from "@/components/settings/kit";
 import { BrandPanel } from "@/components/settings/company/company-screen";
 import { packInitial, usePackSave } from "@/components/settings/registrations/registrations-screen";
 import { bankBody, bankInitial, useBankFields } from "@/components/settings/bank-accounts/fields";
@@ -85,7 +85,7 @@ function CompanyForm({ tenant, canEdit }: { tenant: Tenant; canEdit: boolean }) 
     { name: "postal_code", label: t("company.postalCode"), type: "text", section: t("company.address") },
     { name: "base_currency", label: t("company.baseCurrency"), type: "custom", required: true, section: t("company.moneyTime"), render: (p) => <CurrencyPicker id={p.id} value={p.value} onChange={(v) => p.onChange(v)} invalid={p.invalid} disabled={p.disabled} /> },
     { name: "fiscal_year_start_month", label: t("company.fyStart"), type: "select", section: t("company.moneyTime"), options: MONTHS.map((m, i) => ({ value: String(i + 1), label: m })) },
-    { name: "timezone", label: t("company.timezone"), type: "custom", required: true, section: t("company.moneyTime"), validate: (v) => (v && !isTimeZone(v) ? t("company.badZone") : null), render: (p) => <Combobox id={p.id} value={p.value} onChange={(v) => p.onChange(v)} options={timeZoneOptions()} invalid={p.invalid} disabled={p.disabled} /> },
+    { name: "timezone", label: t("company.timezone"), type: "custom", required: true, section: t("company.moneyTime"), validate: (v) => (v && !isTimeZone(v) ? t("company.badZone") : null), render: (p) => <Combobox id={p.id} value={p.value} onChange={(v) => p.onChange(v)} options={zoneOptions(p.value)} invalid={p.invalid} disabled={p.disabled} /> },
   ];
   const form = useForm(fields, {
     legal_name: tenant.legal_name ?? "",

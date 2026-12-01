@@ -20,11 +20,11 @@ import { useBrand, useUpdateWorkspace, useUploadBrandImage, useWorkspace } from 
 import { useMembers } from "@/lib/api/members/hooks";
 import { regionLabel } from "@/lib/api/security";
 import { SectionDrawer, type FieldSpec, type FormValues } from "@/components/patterns";
-import { Button, Callout, CountryPicker, CurrencyPicker, Combobox, FileDrop, KeyValueList, Pill, timeZoneOptions, ConfirmDialog } from "@/components/ui";
+import { Button, Callout, CountryPicker, CurrencyPicker, Combobox, FileDrop, KeyValueList, Pill, ConfirmDialog } from "@/components/ui";
 import { IconEdit, IconPlus } from "@/components/ui/icons";
 import { countryName } from "@/components/ui/display";
 import { formatDate } from "@/lib/format";
-import { fieldError, flattenErrors, Panel, PanelHead, QueryGate, ReadOnlyNote, SettingsPage, str, useHas, useRun, useSettingsT, StatusLabel } from "../kit";
+import { zoneOptions, fieldError, flattenErrors, Panel, PanelHead, QueryGate, ReadOnlyNote, SettingsPage, str, useHas, useRun, useSettingsT, StatusLabel } from "../kit";
 import { SignatoriesDrawer } from "./signatories";
 
 type Drawer = "identity" | "address" | "money" | "signatories" | null;
@@ -163,7 +163,7 @@ function CompanyBody({ tenant, canEdit }: { tenant: Tenant; canEdit: boolean }) 
       required: true,
       validate: (v) => (v && !isTimeZone(v) ? t("company.errors.timezone", { zone: v }) : null),
       render: (p) => (
-        <Combobox id={p.id} value={p.value} onChange={(v) => p.onChange(v)} options={timeZoneOptions()} invalid={p.invalid} disabled={p.disabled} />
+        <Combobox id={p.id} value={p.value} onChange={(v) => p.onChange(v)} options={zoneOptions(p.value)} invalid={p.invalid} disabled={p.disabled} />
       ),
     },
     {
