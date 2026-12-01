@@ -296,6 +296,7 @@ interface PromptRule {
 
 const PROMPT_RULES: PromptRule[] = [
   { prefix: "/", prompts: [{ key: "missVessel" }, { key: "waitingOnUs" }, { key: "thisWeek" }] },
+  { prefix: "/purser", prompts: [{ key: "missVessel" }, { key: "waitingOnUs" }, { key: "overdue", permission: "finance:read" }, { key: "docsPending" }, { key: "thisWeek" }] },
   { prefix: "/shipments", prompts: [{ key: "missVessel" }, { key: "docsPending" }, { key: "etaSlips" }] },
   { prefix: "/shipments/", record: true, prompts: [{ key: "shipmentStatus" }, { key: "shipmentBlockers" }, { key: "draftBuyerUpdate", permission: "trade:write" }] },
   { prefix: "/sales", prompts: [{ key: "openQuotes" }, { key: "repeatBuyers" }, { key: "draftQuotation", permission: "trade:write" }] },

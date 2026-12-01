@@ -161,14 +161,16 @@ export function useAsk(conversationId: string | null) {
     },
   });
 
-  const send = useCallback(
-    (content: string) => {
-      if (!conversationId || validateQuestion(content)) return false;
-      mutation.mutate({ id: conversationId, content: content.trim() });
+  const sendTo = useCallback(
+    (id: string, content: string) => {
+      if (validateQuestion(content)) return false;
+      mutation.mutate({ id, content: content.trim() });
       return true;
     },
-    [conversationId, mutation],
+    [mutation],
   );
+
+  const send = useCallback((content: string) => (conversationId ? sendTo(conversationId, content) : false), [conversationId, sendTo]);
 
   const stop = useCallback(() => {
     listening.current = null;
@@ -176,7 +178,7 @@ export function useAsk(conversationId: string | null) {
     setLive(null);
   }, []);
 
-  return { send, stop, live, stopped, pending: mutation.isPending, error: mutation.error, reset: mutation.reset };
+  return { send, sendTo, stop, live, stopped, pending: mutation.isPending, error: mutation.error, reset: mutation.reset, asking: mutation.isPending ? (mutation.variables ?? null) : null, lastAsked: mutation.variables?.content ?? null };
 }
 
 /** The thread as view models: stored messages (detail) merged with the optimistic question. */

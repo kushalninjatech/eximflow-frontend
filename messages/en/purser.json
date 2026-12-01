@@ -11,7 +11,14 @@
     "noMatches": "No conversations match “{q}”.",
     "rule": "Purser drafts, it never sends, pays, files or deletes. Everything it drafts waits for a person in Approvals.",
     "aiOff": "Purser is off for this workspace. Search, records and reports work as usual.",
-    "aiOffAction": "Open search"
+    "aiOffAction": "Open search",
+    "introTitle": "Ask about your trade",
+    "aiOffTitle": "Purser is off",
+    "aiOffSettings": "AI settings",
+    "backToHistory": "Back to conversations",
+    "notFoundTitle": "This conversation isn't here",
+    "notFoundBody": "It may belong to someone else or to another workspace.",
+    "archivedNote": "This conversation is archived. Restore it to ask again."
   },
   "history": {
     "groups": {
@@ -22,7 +29,14 @@
     },
     "untitled": "New conversation",
     "messages": "{count, plural, one {# message} other {# messages}}",
-    "skill": "Skill · {name}"
+    "skill": "Skill · {name}",
+    "label": "Conversations",
+    "actions": "Conversation actions",
+    "actionsFor": "Actions for “{title}”",
+    "archivedToast": "Conversation archived",
+    "restoredToast": "Conversation restored",
+    "withSkill": "Skill",
+    "loadMore": "Show older conversations"
   },
   "composer": {
     "placeholder": "Ask Purser…",
@@ -31,7 +45,9 @@
     "empty": "Type a question first.",
     "tooLong": "Keep questions under 4,000 characters.",
     "counter": "{count} / 4,000",
-    "hint": "Enter to ask · Shift+Enter for a new line"
+    "hint": "Enter to ask · Shift+Enter for a new line",
+    "label": "Your question for Purser",
+    "offline": "You're offline. Ask again when you're back online."
   },
   "answer": {
     "thinking": "Working on it…",
@@ -43,7 +59,15 @@
     "stoppedByYou": "You stopped this answer. It will appear here when it finishes.",
     "toolDenied": "Not available to your role",
     "toolBlocked": "Not run after reading outside content",
-    "toolNotAvailable": "Not set up in this workspace yet"
+    "toolNotAvailable": "Not set up in this workspace yet",
+    "label": "Purser's answer",
+    "writing": "Purser is writing an answer",
+    "openRecord": "Open {label}",
+    "unverifiedShort": "unverified reference",
+    "steps": "{count, plural, one {Checked # source} other {Checked # sources}}",
+    "stepsRefused": "{count, plural, one {# not available} other {# not available}}",
+    "records": "{count, plural, one {# record} other {# records}}",
+    "toolFailed": "Didn't work this time"
   },
   "stopped": {
     "step_limit": "Purser stopped here: this needed more steps than it takes in one answer. Ask a narrower question.",
@@ -67,7 +91,8 @@
       "quotation": "Quotation",
       "rule": "Rule",
       "memory": "Fact to confirm"
-    }
+    },
+    "readyToEdit": "Draft ready to edit"
   },
   "prompts": {
     "title": "Try asking",
@@ -396,5 +421,53 @@
       "call": "{count, plural, one {# call} other {# calls}}",
       "container_month": "{count, plural, one {# container} other {# containers}}"
     }
+  },
+  "tools": {
+    "search_shipments": "Searched shipments",
+    "get_shipment": "Read a shipment",
+    "list_cutoffs": "Looked up cut-offs",
+    "get_party": "Read a party",
+    "query_metrics": "Checked figures",
+    "get_receivables": "Checked receivables",
+    "get_tracking": "Checked tracking",
+    "search_documents": "Searched documents",
+    "search_messages": "Searched messages",
+    "draft_message": "Drafted a message",
+    "draft_document": "Drafted a document",
+    "draft_quotation": "Drafted a quotation",
+    "propose_rule": "Suggested a rule",
+    "propose_memory": "Suggested a fact to confirm"
+  },
+  "errors": {
+    "archived": "This conversation is archived. Restore it to ask again.",
+    "skillNotActive": "That skill has no active version. Start the conversation without it, or activate a version in Skills.",
+    "tryAgain": "Ask again",
+    "generic": "That didn't work. Try again."
+  },
+  "rail": {
+    "noSources": "Records Purser cites appear here.",
+    "types": {
+      "shipment": "Shipments",
+      "document": "Documents",
+      "party": "Parties",
+      "invoice": "Invoices",
+      "quotation": "Quotations",
+      "message_thread": "Messages",
+      "memory": "Facts",
+      "other": "Other records"
+    }
+  },
+  "skillPicker": {
+    "label": "Answer with a skill",
+    "using": "Skill: {name}",
+    "none": "No skill",
+    "noSkill": "Answer without a skill"
+  },
+  "shortcuts": {
+    "new": "New Purser conversation",
+    "focus": "Ask Purser a question"
+  },
+  "panel": {
+    "openInPurser": "Open in Purser"
   }
 }
