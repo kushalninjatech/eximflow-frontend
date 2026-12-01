@@ -59,7 +59,7 @@ test.describe("operations home", () => {
 
   test("completing a due task removes it from the tile at once", async ({ page }) => {
     await page.goto("/");
-    const tile = page.getByRole("grid", { name: "My tasks due" });
+    const tile = page.locator("section", { has: page.getByRole("heading", { name: "My tasks due" }) });
     const box = tile.getByRole("checkbox", { name: /^Complete “Call Savannah Auto Parts/ });
     await expect(box).toBeVisible();
     await box.click();

@@ -242,7 +242,15 @@ export function TasksScreen() {
       label={t("scopes.label")}
       value={scope}
       onChange={(s) => setParams({ scope: s === "mine" ? null : s })}
-      items={SCOPES.map((s) => ({ key: s, label: t(`scopes.${s}`), count: s === "done" ? undefined : counts[s] }))}
+      items={SCOPES.map((s) => ({
+        key: s,
+        label: (
+          <>
+            {t(`scopes.${s}`)}
+            {s !== "done" && counts[s] !== undefined && <span className="tabular font-normal">{counts[s]}</span>}
+          </>
+        ),
+      }))}
       className="mt-1"
     />
   );
@@ -282,9 +290,9 @@ export function TasksScreen() {
           v === "board" ? (
             <TaskBoard rows={rows} people={people.data} now={now} readOnly={!canWrite} onOpen={(id) => openTask(id)} onMove={(task, status) => update.mutateAsync({ id: task.id, version: task.version, patch: { status } })} />
           ) : (
-            <div role="grid" aria-label={t("title")} aria-rowcount={ordered.length} className="flex flex-col gap-5" data-testid="task-list">
+            <div aria-label={t("title")} className="flex flex-col gap-5" data-testid="task-list">
               {groups.map((g) => (
-                <section key={g.key} aria-labelledby={`g-${g.key}`} role="rowgroup">
+                <section key={g.key} aria-labelledby={`g-${g.key}`}>
                   {g.label && (
                     <h2 id={`g-${g.key}`} className={cn("eyebrow m-0 mb-1.5 flex items-center gap-2", g.key === "overdue" && "text-block-ink")}>
                       {g.label}

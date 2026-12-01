@@ -80,8 +80,6 @@ export function TaskRow({ task, people, now, readOnly, active, selected, selecta
 
   const row = (
     <div
-      role="row"
-      aria-selected={selectable ? !!selected : undefined}
       data-task-id={task.id}
       data-active={active || undefined}
       tabIndex={-1}
@@ -97,7 +95,7 @@ export function TaskRow({ task, people, now, readOnly, active, selected, selecta
       )}
     >
       {selectable && !readOnly && (
-        <span role="gridcell" className={cn("flex transition-opacity max-md:hidden", !selected && !selectionActive && "opacity-0 focus-within:opacity-100 group-hover/task:opacity-100")}>
+        <span className={cn("flex transition-opacity max-md:hidden", !selected && !selectionActive && "opacity-0 focus-within:opacity-100 group-hover/task:opacity-100")}>
           <input
             type="checkbox"
             checked={!!selected}
@@ -111,10 +109,10 @@ export function TaskRow({ task, people, now, readOnly, active, selected, selecta
           />
         </span>
       )}
-      <span role="gridcell" className="flex">
+      <span className="flex">
         <CompleteBox task={task} disabled={readOnly} onToggle={onToggle} />
       </span>
-      <span role="gridcell" className="flex min-w-0 flex-1 flex-col gap-1">
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className={cn("flex min-w-0 items-center gap-1.5 text-[13.5px] leading-5", closed ? "text-ink-4 line-through decoration-ink-6" : "text-ink")}>
           {task.source === "ai" && (
             <Tooltip content={t("source.ai")}>
@@ -123,7 +121,16 @@ export function TaskRow({ task, people, now, readOnly, active, selected, selecta
               </span>
             </Tooltip>
           )}
-          <span className="truncate">{task.title}</span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpen();
+            }}
+            className="min-w-0 truncate rounded-[3px] text-start outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          >
+            {task.title}
+          </button>
         </span>
         <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-ink-4">
           {!hideRecord && task.subject && (
@@ -154,12 +161,12 @@ export function TaskRow({ task, people, now, readOnly, active, selected, selecta
         </span>
       </span>
       {prio !== "neutral" && !closed && (
-        <span role="gridcell" className="flex items-center">
+        <span className="flex items-center">
           <span className={cn("size-1.5 rounded-full", DOT[prio])} role="img" aria-label={t(`priority.${task.priority}`)} title={t(`priority.${task.priority}`)} />
         </span>
       )}
       {trailing}
-      <span role="gridcell" className="flex w-6 justify-end">
+      <span className="flex w-6 justify-end">
         {owner ? (
           <Tooltip content={owner}>
             <span className="inline-flex">

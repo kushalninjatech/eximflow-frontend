@@ -143,14 +143,14 @@ export function CalendarScreen() {
         ) : (
           <div className="grid gap-4 wide:grid-cols-[1fr_320px]">
             <div className="overflow-hidden rounded-card border border-hairline bg-panel shadow-raise">
-              <div role="row" className="grid grid-cols-7 border-b border-line-soft bg-subtle">
+              <div aria-hidden="true" className="grid grid-cols-7 border-b border-line-soft bg-subtle">
                 {weekdays.map((w) => (
-                  <div key={w} role="columnheader" className="px-2 py-2 text-[11.5px] font-medium text-ink-4">
+                  <div key={w} className="px-2 py-2 text-[11.5px] font-medium text-ink-4">
                     {w}
                   </div>
                 ))}
               </div>
-              <div role="grid" aria-label={monthTitle} className="grid grid-cols-7">
+              <div role="group" aria-label={monthTitle} className="grid grid-cols-7">
                 {range.days.map((d) => {
                   const list = byDay.get(d) ?? [];
                   const outside = !d.startsWith(month);
@@ -160,17 +160,16 @@ export function CalendarScreen() {
                   return (
                     <div
                       key={d}
-                      role="gridcell"
-                      aria-selected={isPicked}
                       className={cn("group/day relative min-h-[104px] border-b border-e border-line-soft p-1.5 [&:nth-child(7n)]:border-e-0", outside && "bg-subtle/60", isPicked && "bg-action-tint/40")}
                     >
                       <button
                         type="button"
                         onClick={() => set({ day: isPicked ? null : d })}
                         aria-label={`${dayLabel(d, now, tz, t)} · ${t("calendar.count", { count: list.length })}`}
+                        aria-pressed={isPicked}
                         className={cn(
                           "flex size-6 items-center justify-center rounded-full text-[12px] tabular",
-                          isToday ? "bg-action font-semibold text-on-action" : outside ? "text-ink-5" : "text-ink-3 hover:bg-hover",
+                          isToday ? "bg-action font-semibold text-on-action" : outside ? "text-ink-4" : "text-ink-3 hover:bg-hover",
                         )}
                       >
                         {Number(d.slice(8))}
@@ -210,8 +209,8 @@ function EventChip({ e, past }: { e: CalendarEvent; past: boolean }) {
   const href = recordHref(e.subject_type, e.subject_id);
   const tone = CALENDAR_TONE[e.kind];
   const body = (
-    <span className={cn("flex min-w-0 items-center gap-1 rounded-[5px] border-s-2 px-1.5 py-[3px] text-[11.5px] leading-[14px]", CHIP[tone], (past || e.done) && "opacity-55", e.done && "line-through")}>
-      <span className="truncate text-ink-2">{e.label}</span>
+    <span className={cn("flex min-h-6 min-w-0 items-center gap-1 rounded-[5px] border-s-2 px-1.5 text-[11.5px] leading-[14px]", CHIP[tone], e.done && "line-through")}>
+      <span className={cn("truncate", past || e.done ? "text-ink-4" : "text-ink-2")}>{e.label}</span>
     </span>
   );
   return (

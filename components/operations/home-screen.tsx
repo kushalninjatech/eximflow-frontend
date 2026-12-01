@@ -201,7 +201,7 @@ function CutoffTile({ s }: { s: OperationsSummary }) {
             <ul className="m-0 mt-3 flex list-none flex-col gap-1.5 border-t border-line-soft p-0 pt-3">
               {rest.map((c) => (
                 <li key={`${c.kind}-${c.ref}-${c.at}`} className="flex items-center justify-between gap-3 text-[12.5px]">
-                  <Link href={`/shipments/${encodeURIComponent(c.shipment_id)}`} className="min-w-0 truncate text-ink-2 hover:text-action">
+                  <Link href={`/shipments/${encodeURIComponent(c.shipment_id)}`} className="inline-flex min-h-6 min-w-0 items-center truncate text-ink-2 hover:text-action max-md:min-h-10">
                     {c.label} <span className="mono text-ink-4">{c.ref}</span>
                   </Link>
                   <Tooltip content={formatDateTime(c.at, { zone: true })}>
@@ -422,7 +422,7 @@ function TasksDueTile({ className }: { className?: string }) {
       ) : shown.length === 0 ? (
         <EmptyState compact drawing="check" title={t("tasks.none")}>{t("tasks.noneBody")}</EmptyState>
       ) : (
-        <div role="grid" aria-label={t("tasks.title")} className="-mx-4 flex flex-col md:-mx-[18px]">
+        <div className="-mx-4 flex flex-col md:-mx-[18px]">
           {shown.map((task) => (
             <TaskRow
               key={task.id}

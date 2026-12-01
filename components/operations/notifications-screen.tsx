@@ -1,7 +1,6 @@
 // Notifications page (/notifications): the full history behind the bell (SH-05 drawer is F0 shell's).
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
@@ -144,52 +143,38 @@ export function NotificationsScreen() {
                     const href = notificationHref(n);
                     const unreadRow = !n.read_at;
                     return (
-                      <li key={n.id} className="border-b border-line-soft last:border-b-0">
-                        <div
-                          role="button"
-                          tabIndex={0}
-                          data-notification-index={i}
-                          onFocus={() => setFocus(i)}
-                          onClick={() => open(n)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              open(n);
-                            }
-                          }}
-                          aria-label={`${n.title}${unreadRow ? ` · ${t("notifications.unread")}` : ""}`}
-                          className={cn("group/n flex cursor-pointer items-start gap-3 px-4 py-3 outline-none transition-colors hover:bg-subtle focus-visible:bg-subtle focus-visible:shadow-[inset_2px_0_0_var(--color-action)]", unreadRow && "bg-action-tint/25")}
-                        >
-                          <span className={cn("mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full", TONE_CHIP[tone])}>
-                            <Icon size={15} />
-                          </span>
-                          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                            <span className="flex items-baseline justify-between gap-3">
-                              <span className={cn("min-w-0 text-[13.5px] leading-5", unreadRow ? "font-semibold text-ink" : "text-ink-2")}>{n.title}</span>
-                              <When at={n.created_at} now={now} className="shrink-0 text-[11.5px] text-ink-4" />
-                            </span>
-                            {n.body && <span className="text-[12.5px] leading-[18px] text-ink-3">{n.body}</span>}
-                            <span className="flex items-center gap-2 text-[11.5px] text-ink-4">
-                              <span>{n.kind_label}</span>
-                              {href && (
-                                <Link href={href} onClick={(e) => { e.stopPropagation(); if (!n.read_at) markRead.mutate(n.id); }} className="text-action opacity-0 transition-opacity group-hover/n:opacity-100 group-focus-visible/n:opacity-100 max-md:opacity-100">
-                                  {t("notifications.open")}
-                                </Link>
-                              )}
-                            </span>
-                          </span>
-                          {unreadRow && (
+                      <li key={n.id} className={cn("group/n relative flex items-start gap-3 border-b border-line-soft px-4 py-3 transition-colors last:border-b-0 hover:bg-subtle has-[:focus-visible]:bg-subtle", unreadRow && "bg-action-tint/25")}>
+                        <span className={cn("mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full", TONE_CHIP[tone])} aria-hidden="true">
+                          <Icon size={15} />
+                        </span>
+                        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                          <span className="flex items-baseline justify-between gap-3">
+                            {/* The title is the row's one action; its hit area covers the whole row. */}
                             <button
                               type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                markRead.mutate(n.id);
-                              }}
-                              aria-label={t("notifications.markRead", { title: n.title })}
-                              className="relative mt-2 flex size-2.5 shrink-0 rounded-full bg-action after:absolute after:-inset-3 hover:ring-4 hover:ring-action-tint"
-                            />
-                          )}
-                        </div>
+                              data-notification-index={i}
+                              onFocus={() => setFocus(i)}
+                              onClick={() => open(n)}
+                              aria-label={`${n.title}${unreadRow ? ` · ${t("notifications.unread")}` : ""}${href ? ` · ${t("notifications.open")}` : ""}`}
+                              className={cn("min-w-0 text-start text-[13.5px] leading-5 outline-none after:absolute after:inset-0 focus-visible:after:shadow-[inset_2px_0_0_var(--color-action)]", unreadRow ? "font-semibold text-ink" : "text-ink-2")}
+                            >
+                              {n.title}
+                            </button>
+                            <When at={n.created_at} now={now} className="relative shrink-0 text-[11.5px] text-ink-4" />
+                          </span>
+                          {n.body && <span className="text-[12.5px] leading-[18px] text-ink-3">{n.body}</span>}
+                          <span className="text-[11.5px] text-ink-4">{n.kind_label}</span>
+                        </span>
+                        {unreadRow && (
+                          <button
+                            type="button"
+                            onClick={() => markRead.mutate(n.id)}
+                            aria-label={t("notifications.markRead", { title: n.title })}
+                            className="relative z-[1] -me-1.5 flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-action-tint max-md:size-11"
+                          >
+                            <span className="size-2.5 rounded-full bg-action" />
+                          </button>
+                        )}
                       </li>
                     );
                   })}
