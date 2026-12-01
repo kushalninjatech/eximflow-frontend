@@ -59,7 +59,7 @@ export function isTimeZone(name: string): boolean {
 }
 
 /** Exactly one default signatory when there are any (backend `signatory_default_one`). */
-export function signatoryErrors(list: readonly Pick<SignatoryIn, "name" | "designation" | "is_default">[]): string | null {
+export function signatoryErrors(list: readonly { name?: string | null; designation?: string | null; is_default?: boolean | null }[]): string | null {
   if (!list.length) return null;
   if (list.some((s) => !s.name?.trim() || !s.designation?.trim())) return "Every signatory needs a name and a designation.";
   const defaults = list.filter((s) => s.is_default).length;
