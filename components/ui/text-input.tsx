@@ -216,6 +216,7 @@ export function NumberInput({ value, onChange, min, max, step = "1", scale, step
   };
   return (
     <TextInput
+      dir="ltr"
       {...rest}
       inputMode="decimal"
       autoComplete="off"

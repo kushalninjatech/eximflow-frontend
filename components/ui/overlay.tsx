@@ -224,6 +224,7 @@ export interface DrawerProps {
 /** Side panel from the inline end; a full-screen sheet on phones. Focus is trapped while modal. */
 export function Drawer({ open, onClose, title, description, actions, children, footer, size = "sm", width, modal = true }: DrawerProps) {
   const t = useUiT();
+  const restore = useRef<HTMLElement | null>(null);
   const w = width ?? DRAWER_W[size];
   return (
     <RD.Root open={open} onOpenChange={(o) => !o && onClose()} modal={modal}>
@@ -231,6 +232,16 @@ export function Drawer({ open, onClose, title, description, actions, children, f
         {modal && <RD.Overlay className={cn(m.fade, "fixed inset-0 z-[80] bg-scrim")} />}
         <RD.Content
           onInteractOutside={(e) => !modal && e.preventDefault()}
+          // Focus the panel itself (not the first header button, whose tooltip would swallow the first Esc).
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            restore.current = document.activeElement as HTMLElement | null;
+            (e.currentTarget as HTMLElement | null)?.focus?.();
+          }}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            restore.current?.focus?.();
+          }}
           className={cn(
             m.drawer,
             "fixed z-[81] flex flex-col bg-panel text-ink shadow-lift outline-none",

@@ -11,7 +11,10 @@ const failures = [];
 function walk(dir) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
-    if (statSync(p).isDirectory()) walk(p);
+    // Tests aren't UI (and may name the rule they enforce).
+    if (statSync(p).isDirectory()) {
+      if (name !== "__tests__") walk(p);
+    }
     else if (ok.test(name) && !name.endsWith(".d.ts")) check(p);
   }
 }

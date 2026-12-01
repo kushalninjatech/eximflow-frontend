@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Offline · EximFlow</title>
+<meta name="theme-color" content="#f4f4f1">
+<style>
+  :root { --canvas:#f4f4f1; --panel:#fff; --ink:#1f2a3a; --ink3:#52525b; --line:#e8e8e3; --action:#1673c8; }
+  @media (prefers-color-scheme: dark) { :root { --canvas:#0f1520; --panel:#161e2b; --ink:#e6eaf0; --ink3:#a7b1bf; --line:#2c384c; --action:#4c9be8; } }
+  html,body { margin:0; height:100%; background:var(--canvas); color:var(--ink); font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { min-height:100%; display:flex; align-items:center; justify-content:center; padding:24px; box-sizing:border-box; }
+  .card { max-width:420px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:28px; text-align:center; }
+  img { width:44px; height:auto; }
+  h1 { font-size:20px; margin:16px 0 6px; letter-spacing:-.015em; }
+  p { color:var(--ink3); margin:0 0 20px; }
+  button { font:inherit; font-weight:500; height:40px; padding:0 18px; border-radius:9px; border:0; background:var(--ink); color:var(--canvas); cursor:pointer; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card">
+    <img src="/brand/eximflow-mark.png" alt="EximFlow">
+    <h1>You’re offline</h1>
+    <p>EximFlow needs a connection to load this page. Pages you opened recently still work, and nothing you saved is lost.</p>
+    <button type="button" onclick="location.reload()">Try again</button>
+  </div>
+</main>
+</body>
+</html>

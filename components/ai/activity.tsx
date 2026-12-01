@@ -92,7 +92,7 @@ export function AiActivityItem({ item, className }: { item: AiActivity; classNam
         <div className="flex flex-wrap items-baseline gap-x-2 text-[12px] text-ink-4">
           <span className="font-medium text-ink-3">{item.source}</span>
           <span>· {t(`ai.activity.${item.kind}`)}</span>
-          <time dateTime={item.at} className="ms-auto tabular-nums">
+          <time suppressHydrationWarning dateTime={item.at} className="ms-auto tabular-nums">
             {relativeTime(item.at, now, locale)}
           </time>
         </div>
