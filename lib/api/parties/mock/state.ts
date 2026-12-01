@@ -667,8 +667,10 @@ export function updateDocumentRequirement(partyId: string, ruleId: string, body:
   if (issues.length) ruleInvalid(issues);
   const changed = Object.entries(sent).some(([k, v]) => JSON.stringify((current as Record<string, unknown>)[k]) !== JSON.stringify(v));
   if (!changed) {
-    db.rules.update(ruleId, {}, ifMatch); // still checks the version
-    return { rule: db.rules.get(ruleId), shipments_refreshed: 0 };
+    if (versionOf(ifMatch) !== current.version) {
+      fail(412, "The record changed since you loaded it", "Someone changed this record after you loaded it. Reload and try again.", { current_version: current.version });
+    }
+    return { rule: current, shipments_refreshed: 0 };
   }
   const patch = { ...sent, ...(sent.name !== undefined ? { document_type_name: sent.name ?? "" } : {}) } as Partial<DocumentRequirement>;
   const rule = db.rules.update(ruleId, patch, ifMatch);
