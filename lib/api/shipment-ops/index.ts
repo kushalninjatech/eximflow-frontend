@@ -25,3 +25,4 @@ export {
 } from "./context";
 export { SHIPMENT_IDS } from "./fixtures";
 export { registerShipmentOpsStream } from "./stream";
+export { useShipmentFacts, shipmentFactsKey, portZone, mockPartyDirectory, partyFromFacts, type ShipmentFacts } from "./facts";
