@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { usePauseAll, useAutomations, type AutomationsKpis } from "@/lib/api/automations";
+import { usePauseAll, useAutomations, type Automation, type AutomationsKpis } from "@/lib/api/automations";
 import { errorMessage } from "@/lib/api/core/errors";
 import { formatNumber } from "@/lib/format";
 import { PageBody, PageHeader } from "@/components/shell/panel";
+import { SearchField } from "@/components/search/find";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/overlay";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/primitives";
@@ -23,12 +24,22 @@ function kpiTiles(k: AutomationsKpis) {
   ];
 }
 
+/** ⌘F search over the automation cards: name, the job it does, its skills and the actions it takes. */
+export function matchesAutomation(a: Automation, query: string): boolean {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const text = [a.name, a.job, ...a.skills, ...a.rules.map((r) => r.label)].join(" ").toLowerCase();
+  return words.every((w) => text.includes(w));
+}
+
 export function AutomationsScreen() {
   const q = useAutomations();
   const pause = usePauseAll();
   const toast = useToast();
   const [confirmPause, setConfirmPause] = useState(false);
+  const [query, setQuery] = useState("");
   const d = q.data;
+  const shown = d?.automations.filter((a) => matchesAutomation(a, query)) ?? [];
   const keys = d?.automations.map((a) => a.key) ?? [];
   const allPaused = !!d && d.automations.length > 0 && d.automations.every((a) => a.paused);
 
@@ -91,11 +102,23 @@ export function AutomationsScreen() {
             {d.automations.length === 0 ? (
               <EmptyState title="No automations yet">Connect your inbox in Integrations to start the Smart inbox.</EmptyState>
             ) : (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,400px),1fr))] gap-3.5">
-                {d.automations.map((a, i) => (
-                  <AutomationCard key={a.key} a={a} delay={0.1 + i * 0.05} />
-                ))}
-              </div>
+              <section aria-labelledby="automations-list-title" className="flex flex-col gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 id="automations-list-title" className="m-0 text-[14px] font-semibold">
+                    Your automations <span className="mono font-normal text-ink-4">{query.trim() ? `${shown.length} of ${d.automations.length}` : d.automations.length}</span>
+                  </h2>
+                  <SearchField value={query} onChange={setQuery} placeholder="Search automations" label="Search automations" className="w-full md:w-[260px]" />
+                </div>
+                {shown.length === 0 ? (
+                  <EmptyState title={`No automations match “${query.trim()}”`}>Search looks at the automation’s name, what it does and the actions it takes.</EmptyState>
+                ) : (
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,400px),1fr))] gap-3.5">
+                    {shown.map((a, i) => (
+                      <AutomationCard key={a.key} a={a} delay={0.1 + i * 0.05} />
+                    ))}
+                  </div>
+                )}
+              </section>
             )}
 
             <NeverAutomatic items={d.never_automatic} />

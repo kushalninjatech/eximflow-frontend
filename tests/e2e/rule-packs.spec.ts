@@ -62,3 +62,33 @@ test("rule packs: edit a rule in a dialog and filter by country pack", async ({ 
   await s.getByRole("button", { name: "Reject" }).click();
   await expect(s).toContainText("Rejected");
 });
+
+test("rule packs: ⌘F finds packs by name and by their rules", async ({ page }) => {
+  await page.goto("/rule-packs");
+  const packs = page.getByRole("region", { name: "Your rule packs" });
+  await expect(packs.getByRole("button", { name: /Spices → GCC/ })).toBeVisible({ timeout: 60_000 });
+  await page.keyboard.press("ControlOrMeta+f");
+  const search = page.getByRole("searchbox", { name: "Search rule packs and rules" });
+  await expect(search).toBeFocused();
+
+  // a pack by its own name
+  await search.fill("korea");
+  await expect(packs.getByRole("button")).toHaveCount(1);
+  await expect(packs.getByRole("button", { name: /Textiles → Korea CEPA/ })).toBeVisible();
+
+  // a pack by one of its rules, and only the matching rules in the editor
+  await search.fill("tank cleaning");
+  await expect(packs.getByRole("button")).toHaveCount(1);
+  await expect(packs.getByRole("button", { name: /DG chemicals → EU/ })).toBeVisible();
+  const editor = page.getByRole("region", { name: "Rule pack editor" });
+  await expect(editor.getByText(/1 of \d+ rules match “tank cleaning”/)).toBeVisible();
+  await expect(editor.getByRole("button", { name: "Edit rule: Tank cleaning certificate" }).locator("visible=true")).toBeVisible();
+  await expect(editor.getByRole("button", { name: "Edit rule: Packing list, drum-wise" })).toHaveCount(0);
+  await page.waitForTimeout(700); // let the entrance animations settle for the screenshot
+  await page.screenshot({ path: `tests/e2e/.screens/rule-packs-search-${test.info().project.name}.png`, fullPage: true });
+
+  await search.fill("nothing like this");
+  await expect(page.getByText("No packs or rules match “nothing like this”")).toBeVisible();
+  await search.press("Escape");
+  await expect(packs.getByRole("button", { name: /Spices → GCC/ })).toBeVisible();
+});

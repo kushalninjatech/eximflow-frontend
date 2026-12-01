@@ -44,7 +44,8 @@ export interface SettingsApi {
   saveApprovalLimits(limits: ApprovalLimit[]): Promise<ApprovalLimit[]>;
   numberingSeries(): Promise<NumberingSeries[]>;
   saveNumberingSeries(series: NumberingSeries[]): Promise<NumberingSeries[]>;
-  audit(params: { cursor?: string | null; actor?: AuditActor | "all" }): Promise<Page<AuditEntry>>;
+  /** `q` searches actor, action, object (shipment) and approver. */
+  audit(params: { cursor?: string | null; actor?: AuditActor | "all"; q?: string }): Promise<Page<AuditEntry>>;
   requestExport(kind: ExportKind): Promise<ExportRequest>;
   billing(): Promise<Billing>;
 }
@@ -61,7 +62,8 @@ const http: SettingsApi = {
   saveApprovalLimits: async (limits) => (await request<{ items: ApprovalLimit[] }>("/approval-limits", { method: "PUT", body: { items: limits } })).items,
   numberingSeries: async () => (await request<{ items: NumberingSeries[] }>("/numbering-series")).items,
   saveNumberingSeries: async (series) => (await request<{ items: NumberingSeries[] }>("/numbering-series", { method: "PUT", body: { items: series } })).items,
-  audit: ({ cursor, actor }) => request("/audit", { query: { cursor, actor: actor === "all" ? undefined : actor, limit: AUDIT_PAGE_SIZE } }),
+  // TODO(verify): `q` is not in backend brief §5 for GET /audit.
+  audit: ({ cursor, actor, q }) => request("/audit", { query: { cursor, actor: actor === "all" ? undefined : actor, q: q?.trim() || undefined, limit: AUDIT_PAGE_SIZE } }),
   requestExport: (kind) => request("/exports", { method: "POST", body: { kind } }),
   billing: () => request("/billing"),
 };
@@ -92,6 +94,16 @@ function initialsOf(nameOrEmail: string): string {
   const base = nameOrEmail.includes("@") ? nameOrEmail.split("@")[0].replace(/[._-]+/g, " ") : nameOrEmail;
   const parts = base.trim().split(/\s+/).filter(Boolean);
   return ((parts[0]?.[0] ?? "?") + (parts[1]?.[0] ?? "")).toUpperCase();
+}
+
+const ACTOR_WORDS: Record<AuditActor, string> = { ai: "AI", person: "person people", system: "system" };
+
+/** Mock of the server-side audit search: actor, action, object and approver; every word must match. */
+export function matchesAudit(a: AuditEntry, q: string): boolean {
+  const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const text = [ACTOR_WORDS[a.actor], a.actor_name, a.action, a.shipment_ref, a.approved_by].filter(Boolean).join(" ").toLowerCase();
+  return words.every((w) => text.includes(w));
 }
 
 function logAudit(action: string) {
@@ -151,8 +163,8 @@ const mock: SettingsApi = {
     logAudit("Updated numbering series");
     return mockResponse(db.series);
   },
-  audit: ({ cursor, actor = "all" }) => {
-    const rows = actor === "all" ? db.audit : db.audit.filter((a) => a.actor === actor);
+  audit: ({ cursor, actor = "all", q = "" }) => {
+    const rows = (actor === "all" ? db.audit : db.audit.filter((a) => a.actor === actor)).filter((a) => matchesAudit(a, q));
     const start = cursor ? Number(cursor) : 0;
     const items = rows.slice(start, start + AUDIT_PAGE_SIZE);
     const next = start + AUDIT_PAGE_SIZE < rows.length ? String(start + AUDIT_PAGE_SIZE) : null;
@@ -177,7 +189,7 @@ export const settingsKeys = {
   users: () => [...settingsKeys.all, "users"] as const,
   limits: () => [...settingsKeys.all, "approval-limits"] as const,
   series: () => [...settingsKeys.all, "numbering-series"] as const,
-  audit: (actor: AuditActor | "all") => [...settingsKeys.all, "audit", actor] as const,
+  audit: (actor: AuditActor | "all", q = "") => [...settingsKeys.all, "audit", actor, q] as const,
   billing: () => [...settingsKeys.all, "billing"] as const,
 };
 
@@ -254,10 +266,12 @@ export function useSaveNumberingSeries() {
   });
 }
 
-export function useAuditLog(actor: AuditActor | "all") {
+export function useAuditLog(actor: AuditActor | "all", q = "") {
+  const query = q.trim();
   return useInfiniteQuery({
-    queryKey: settingsKeys.audit(actor),
-    queryFn: ({ pageParam }) => settingsApi.audit({ cursor: pageParam, actor }),
+    queryKey: settingsKeys.audit(actor, query),
+    queryFn: ({ pageParam }) => settingsApi.audit({ cursor: pageParam, actor, q: query }),
+    placeholderData: (prev) => prev,
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.next_cursor,
   });

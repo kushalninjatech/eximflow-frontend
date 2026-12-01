@@ -11,6 +11,7 @@ import {
   SUGGESTED_PROMPTS,
   usePurserConversation,
   usePurserConversations,
+  usePurserSearch,
   type AnswerBlock,
   type Conversation,
   type PurserMessage,
@@ -48,6 +49,12 @@ export function PurserScreen() {
   const q = params.get("q");
 
   const list = usePurserConversations();
+  const [query, setQuery] = useState("");
+  const found = usePurserSearch(query);
+  const searching = !!query.trim();
+  const history = searching
+    ? { items: found.data, loading: found.isLoading, error: found.isError ? found.error : null, onRetry: () => void found.refetch() }
+    : { items: list.data, loading: list.isLoading, error: list.isError ? list.error : null, onRetry: () => void list.refetch() };
   const activeId = c ? (c === "new" ? null : c) : q ? null : (list.data?.[0]?.id ?? null);
   const waitingForDefault = !c && !q && list.isLoading;
   const conv = usePurserConversation(activeId);
@@ -141,10 +148,9 @@ export function PurserScreen() {
   return (
     <div className="flex h-[calc(100dvh-72px)] min-h-0 shell:h-[calc(100vh-18px)]">
       <ConversationList
-        items={list.data}
-        loading={list.isLoading}
-        error={list.isError ? list.error : null}
-        onRetry={() => list.refetch()}
+        {...history}
+        query={query}
+        onQuery={setQuery}
         activeId={activeId}
         className="w-[260px] shrink-0 overflow-auto border-r border-line-soft bg-sunken max-[1099px]:hidden"
       />
@@ -237,10 +243,9 @@ export function PurserScreen() {
 
       <Sheet open={historyOpen} onClose={() => setHistoryOpen(false)} title="Conversations" width={360}>
         <ConversationList
-          items={list.data}
-          loading={list.isLoading}
-          error={list.isError ? list.error : null}
-          onRetry={() => list.refetch()}
+          {...history}
+          query={query}
+          onQuery={setQuery}
           activeId={activeId}
           onNavigate={() => setHistoryOpen(false)}
         />

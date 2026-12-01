@@ -14,6 +14,7 @@ export function ThreadList({
   onRetry,
   selectedId,
   explicit,
+  emptyText,
   className,
 }: {
   rows?: ThreadRow[];
@@ -23,6 +24,8 @@ export function ThreadList({
   selectedId: string | null;
   /** The selection came from the URL. Otherwise it is the desktop default and is not shown on phones (list-only view). */
   explicit?: boolean;
+  /** Shown instead of the default empty state, e.g. when a search matches nothing. */
+  emptyText?: string;
   className?: string;
 }) {
   return (
@@ -34,7 +37,11 @@ export function ThreadList({
           {[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-[74px]" />)}
         </div>
       ) : rows && rows.length === 0 ? (
-        <EmptyState title="No messages here">Messages in this view show up here as they arrive.</EmptyState>
+        emptyText ? (
+          <EmptyState title={emptyText}>Search looks at the sender, the subject and the linked shipment or order.</EmptyState>
+        ) : (
+          <EmptyState title="No messages here">Messages in this view show up here as they arrive.</EmptyState>
+        )
       ) : (
         <ul className="m-0 list-none p-0">
           {rows?.map((t, i) => {

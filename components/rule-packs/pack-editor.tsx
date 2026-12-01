@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { errorMessage } from "@/lib/api/core/errors";
-import { toInput, useRulePack, useRuleSuggestions, useUpdateRulePack, type Rule, type RuleInput, type RulePack } from "@/lib/api/rule-packs";
+import { isSearch, ruleMatches, toInput, useRulePack, useRuleSuggestions, useUpdateRulePack, type Rule, type RuleInput, type RulePack } from "@/lib/api/rule-packs";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,16 @@ function PencilIcon() {
   );
 }
 
-function Editor({ pack }: { pack: RulePack }) {
+/** Rules shown for a search: the matching ones, or all of them (with a note) when none match. */
+export function visibleRules(rules: Rule[], query: string): { items: { r: Rule; i: number }[]; note: string | null } {
+  const all = rules.map((r, i) => ({ r, i }));
+  if (!isSearch(query) || rules.length === 0) return { items: all, note: null };
+  const hits = all.filter(({ r }) => ruleMatches(r, query));
+  if (!hits.length) return { items: all, note: `No rules in this pack mention “${query}” · showing all ${rules.length}` };
+  return { items: hits, note: `${hits.length} of ${rules.length} ${rules.length === 1 ? "rule matches" : "rules match"} “${query}”` };
+}
+
+function Editor({ pack, query }: { pack: RulePack; query: string }) {
   const update = useUpdateRulePack();
   const suggestions = useRuleSuggestions();
   const toast = useToast();
@@ -66,6 +75,7 @@ function Editor({ pack }: { pack: RulePack }) {
     );
 
   const open = (index: number) => setEditing({ index, rule: toInput(pack.rules[index]) });
+  const visible = visibleRules(pack.rules, query);
 
   return (
     <section aria-label="Rule pack editor" className="animate-up overflow-hidden rounded-card border border-hairline" style={{ animationDelay: "0.2s" }}>
@@ -96,6 +106,11 @@ function Editor({ pack }: { pack: RulePack }) {
         ))}
       </div>
 
+      {visible.note && (
+        <p role="status" className="m-0 border-b border-line-soft px-4 py-2 text-[12.5px] text-ink-3">
+          {visible.note}
+        </p>
+      )}
       {pack.rules.length === 0 ? (
         <EmptyState title="No rules yet">Add a condition to say which documents this lane needs, from whom and by when.</EmptyState>
       ) : (
@@ -107,7 +122,7 @@ function Editor({ pack }: { pack: RulePack }) {
                   <span key={i} role="columnheader" className={cn(i === 3 && "text-right")}>{h}</span>
                 ))}
               </div>
-              {pack.rules.map((r, i) => (
+              {visible.items.map(({ r, i }) => (
                 <div
                   key={r.id}
                   role="row"
@@ -138,7 +153,7 @@ function Editor({ pack }: { pack: RulePack }) {
             </div>
           </div>
           <ul className="m-0 flex list-none flex-col p-0 shell:hidden">
-            {pack.rules.map((r, i) => (
+            {visible.items.map(({ r, i }) => (
               <li key={r.id}>
                 <button
                   type="button"
@@ -194,9 +209,9 @@ function Editor({ pack }: { pack: RulePack }) {
   );
 }
 
-export function PackEditor({ id }: { id: string | undefined }) {
+export function PackEditor({ id, query = "" }: { id: string | undefined; query?: string }) {
   const q = useRulePack(id);
   if (q.isError) return <ErrorState error={q.error} onRetry={() => q.refetch()} />;
   if (!q.data) return <Skeleton className="h-[480px] rounded-card" />;
-  return <Editor key={q.data.id} pack={q.data} />;
+  return <Editor key={q.data.id} pack={q.data} query={query} />;
 }

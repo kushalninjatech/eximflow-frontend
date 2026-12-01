@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { inboxApi, resetInboxMock } from "@/lib/api/inbox";
+import { ApiError } from "@/lib/api/core";
+import { HELD_REASON, NO_REPLY_REASON, inboxApi, resetInboxMock, statusRefusal } from "@/lib/api/inbox";
 import { threadsFixture } from "@/lib/api/inbox/fixtures";
 import { draftReplyBody } from "@/lib/api/inbox/reply";
 
@@ -62,5 +63,67 @@ describe("draftReplyBody", () => {
   });
   it("keeps WhatsApp short", () => {
     expect(draftReplyBody(wa, "")).toMatch(/^Hi Ravi, Thanks Ravi/);
+  });
+});
+
+describe("thread status (Inbox board)", () => {
+  it("seeds every thread with a status and lists needs-action by status", async () => {
+    const rows = (await inboxApi.threads("all")).items;
+    expect(Object.fromEntries(rows.map((r) => [r.id, r.status]))).toEqual({
+      "th-po-4500-2231": "needs_action",
+      "th-bl-0409": "needs_action",
+      "th-wa-0418": "waiting",
+      "th-coa-0415": "waiting",
+      "th-bank-0384": "needs_action",
+      "th-bkg-0421": "done",
+    });
+    await inboxApi.setStatus("th-bl-0409", "done");
+    expect((await inboxApi.threads("needs_action")).items.map((t) => t.id)).toEqual(["th-po-4500-2231", "th-bank-0384"]);
+  });
+
+  it("derives first message, reply and security on the row", async () => {
+    const rows = (await inboxApi.threads("all")).items;
+    const coa = rows.find((r) => r.id === "th-coa-0415")!;
+    expect(Date.parse(coa.first_at)).toBeLessThan(Date.parse(coa.last_at));
+    expect(coa.has_reply).toBe(true);
+    expect(coa.follow_up_at).not.toBeNull();
+    const bank = rows.find((r) => r.id === "th-bank-0384")!;
+    expect(bank).toMatchObject({ has_reply: false, security_status: "held" });
+  });
+
+  it("refuses to close a held thread until it is marked as fraud", async () => {
+    const err = await inboxApi.setStatus("th-bank-0384", "done").catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(ApiError);
+    expect((err as ApiError).status).toBe(409);
+    expect((err as ApiError).message).toBe(HELD_REASON);
+    await inboxApi.markFraud("th-bank-0384");
+    const t = await inboxApi.setStatus("th-bank-0384", "done");
+    expect(t.status).toBe("done");
+  });
+
+  it("refuses Waiting on them until a reply is drafted, and never sends one", async () => {
+    const err = await inboxApi.setStatus("th-po-4500-2231", "waiting").catch((e: unknown) => e);
+    expect((err as ApiError).status).toBe(422);
+    expect((err as ApiError).message).toBe("Nothing has been sent yet — draft a reply first");
+    await inboxApi.replyDraft("th-po-4500-2231", "confirm the PO");
+    const t = await inboxApi.setStatus("th-po-4500-2231", "waiting");
+    expect(t.status).toBe("waiting");
+    expect(t.messages.filter((m) => m.direction === "out")).toHaveLength(0);
+  });
+
+  it("statusRefusal mirrors the server rules", () => {
+    const row = { status: "needs_action" as const, has_reply: false, security_status: "clear" as const };
+    expect(statusRefusal(row, "done")).toBeNull();
+    expect(statusRefusal(row, "waiting")).toBe(NO_REPLY_REASON);
+    expect(statusRefusal({ ...row, has_reply: true }, "waiting")).toBeNull();
+    expect(statusRefusal({ ...row, security_status: "held" }, "done")).toBe(HELD_REASON);
+    expect(statusRefusal({ ...row, security_status: "fraud" }, "done")).toBeNull();
+  });
+
+  it("remembers the chosen view", async () => {
+    expect(await inboxApi.viewPreference()).toEqual({ view: "list", group_by: "status" });
+    await inboxApi.saveViewPreference({ view: "board", group_by: "channel" });
+    expect(await inboxApi.viewPreference()).toEqual({ view: "board", group_by: "channel" });
+    window.localStorage.clear();
   });
 });

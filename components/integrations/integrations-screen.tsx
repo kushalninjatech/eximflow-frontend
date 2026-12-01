@@ -5,11 +5,12 @@ import { useIntegrations, type Integration } from "@/lib/api/integrations";
 import { cn } from "@/lib/cn";
 import { useNow } from "@/lib/use-now";
 import { PageBody, PageHeader } from "@/components/shell/panel";
+import { SearchField } from "@/components/search/find";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, Segmented, Skeleton } from "@/components/ui/primitives";
 import { Glyph, IntegrationCard, Spinner } from "./integration-card";
 import { ManageSheet } from "./manage-sheet";
-import { TABS, connectedCount, syncStamp, visibleIntegrations, type IntegrationsTab } from "./view";
+import { TABS, connectedCount, matchesIntegration, syncStamp, visibleIntegrations, type IntegrationsTab } from "./view";
 import { useIntegrationActions, type IntegrationActions } from "./use-actions";
 
 export function IntegrationsScreen() {
@@ -17,9 +18,11 @@ export function IntegrationsScreen() {
   const actions = useIntegrationActions();
   const [tab, setTab] = useState<IntegrationsTab>("all");
   const [managing, setManaging] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const items = q.data?.items ?? [];
-  const featured = items.find((i) => i.featured);
-  const cards = visibleIntegrations(items, tab);
+  const searching = !!query.trim();
+  const featured = items.find((i) => i.featured && matchesIntegration(i, query));
+  const cards = visibleIntegrations(items, tab).filter((i) => matchesIntegration(i, query));
   const managed = items.find((i) => i.provider === managing) ?? null;
 
   return (
@@ -27,7 +30,12 @@ export function IntegrationsScreen() {
       <PageHeader
         title="Integrations"
         meta={q.data ? `${connectedCount(items)} connected · AI only works with what you connect here` : undefined}
-        actions={<Segmented label="Filter integrations" items={TABS} value={tab} onChange={setTab} />}
+        actions={
+          <>
+            <Segmented label="Filter integrations" items={TABS} value={tab} onChange={setTab} />
+            <SearchField value={query} onChange={setQuery} placeholder="Search apps" label="Search integrations" className="w-full md:w-[220px]" />
+          </>
+        }
       />
       <PageBody className="gap-[22px]">
         {q.isError ? (
@@ -39,7 +47,13 @@ export function IntegrationsScreen() {
             <p className="m-0 text-[13px] text-ink-4 md:hidden">{connectedCount(items)} connected · AI only works with what you connect here</p>
             {featured && <FeaturedConnector i={featured} actions={actions} onManage={() => setManaging(featured.provider)} />}
             {cards.length === 0 ? (
-              <EmptyState title="Nothing in this group yet">Try another filter, or ask us for the app you need.</EmptyState>
+              searching ? (
+                featured ? null : (
+                  <EmptyState title={`No apps match “${query.trim()}”`}>Search looks at the app’s name, category and what it does. Try another word, or ask us for the app you need.</EmptyState>
+                )
+              ) : (
+                <EmptyState title="Nothing in this group yet">Try another filter, or ask us for the app you need.</EmptyState>
+              )
             ) : (
               <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-3.5">
                 {cards.map((i, k) => (

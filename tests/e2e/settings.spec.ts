@@ -87,3 +87,34 @@ test("settings: approval limits, numbering preview, audit paging, export", async
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("settings: ⌘F searches the team and the audit log, and opens the find bar elsewhere", async ({ page }) => {
+  await page.goto("/settings?tab=team");
+  const person = (name: string) => page.locator("li", { hasText: name });
+  await expect(person("Neha Shah")).toBeVisible({ timeout: 60_000 });
+  await page.keyboard.press("ControlOrMeta+f");
+  const team = page.getByRole("searchbox", { name: "Search team" });
+  await expect(team).toBeFocused();
+  await team.fill("arjun");
+  await expect(person("Neha Shah")).toHaveCount(0);
+  await expect(person("Arjun Rao")).toBeVisible();
+  await expect(page.getByText(/1 of \d+ people/)).toBeVisible();
+
+  await page.getByRole("tab", { name: "Audit log" }).click();
+  await expect(page.getByText("Showing 8 entries")).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+f");
+  const audit = page.getByRole("searchbox", { name: "Search audit log" });
+  await expect(audit).toBeFocused();
+  await audit.fill("bank-change");
+  await expect(page.getByText("Showing 1 entry matching “bank-change”")).toBeVisible();
+  await expect(page.getByText("Held suspicious bank-change email").filter({ visible: true })).toBeVisible();
+  await page.screenshot({ path: shot("settings-audit-search"), fullPage: true });
+
+  // no records on Company: ⌘F opens the page find bar instead
+  await page.getByRole("tab", { name: "Company" }).click();
+  await expect(page.getByRole("searchbox")).toHaveCount(0);
+  await page.keyboard.press("ControlOrMeta+f");
+  await expect(page.getByRole("textbox", { name: "Find on this page" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("search", { name: "Find on this page" })).toHaveCount(0);
+});

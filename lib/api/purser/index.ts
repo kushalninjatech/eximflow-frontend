@@ -1,15 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { mockLatencyMs, mockNotFound, mockResponse, pickAdapter, request } from "@/lib/api/core";
 import { conversationsFixture, findSeed, genericAnswer } from "./fixtures";
+import { searchConversation } from "./search";
 import { replayAnswer, streamFromSse } from "./stream";
 import type { AnswerBlock, Conversation, ConversationSummary, PurserEvent, PurserMessage } from "./types";
 
 export type * from "./types";
 export { SUGGESTED_PROMPTS, STARTER_PROMPTS } from "./fixtures";
 export { applyEvent } from "./stream";
+export { searchConversation } from "./search";
 
 export interface PurserApi {
-  conversations(): Promise<ConversationSummary[]>;
+  /** History, newest first. `q` searches titles and what was said. */
+  conversations(q?: string): Promise<ConversationSummary[]>;
   conversation(id: string): Promise<Conversation>;
   createConversation(input: { title: string }): Promise<ConversationSummary>;
   /** Ask a question; the answer streams back as events and ends with `done` (or stops early on abort). */
@@ -20,7 +23,8 @@ export interface PurserApi {
 
 const http: PurserApi = {
   // TODO(verify): list/get are not in brief §5 yet; the history sidebar needs them.
-  conversations: () => request("/purser/conversations"),
+  // TODO(verify): `q` (search titles and content) is not in brief §5 either.
+  conversations: (q) => request("/purser/conversations", { query: { q: q?.trim() || undefined } }),
   conversation: (id) => request(`/purser/conversations/${encodeURIComponent(id)}`),
   createConversation: (input) => request("/purser/conversations", { method: "POST", body: input }),
   send: (id, text, signal) =>
@@ -57,7 +61,16 @@ function titleFrom(text: string): string {
 }
 
 const mock: PurserApi = {
-  conversations: () => mockResponse([...convs].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at)).map(summary)),
+  conversations: (q) =>
+    mockResponse(
+      [...convs]
+        .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))
+        .flatMap((c) => {
+          if (!q?.trim()) return [summary(c)];
+          const hit = searchConversation(c, q);
+          return hit ? [{ ...summary(c), ...(hit.snippet ? { snippet: hit.snippet } : {}) }] : [];
+        }),
+    ),
   conversation: (id) => mockResponse(findConv(id)),
   createConversation: ({ title }) => {
     seq += 1;
@@ -115,11 +128,18 @@ export const purserApi = pickAdapter({ mock, http });
 export const purserKeys = {
   all: ["purser"] as const,
   conversations: () => [...purserKeys.all, "conversations"] as const,
+  search: (q: string) => [...purserKeys.conversations(), q] as const,
   conversation: (id: string) => [...purserKeys.all, "conversation", id] as const,
 };
 
 export function usePurserConversations() {
-  return useQuery({ queryKey: purserKeys.conversations(), queryFn: purserApi.conversations });
+  return useQuery({ queryKey: purserKeys.conversations(), queryFn: () => purserApi.conversations() });
+}
+
+/** History filtered by title and content (the sidebar search). Off while the query is empty. */
+export function usePurserSearch(q: string) {
+  const query = q.trim();
+  return useQuery({ queryKey: purserKeys.search(query), queryFn: () => purserApi.conversations(query), enabled: !!query, placeholderData: (prev) => prev });
 }
 
 export function usePurserConversation(id: string | null) {

@@ -15,9 +15,11 @@ import type {
 } from "./types";
 
 export type * from "./types";
+export { isSearch, packMatches, ruleMatches } from "./search";
 
 export interface RulePacksApi {
-  list(): Promise<RulePackSummary[]>;
+  /** `q` finds packs by their own text or by any of their rules. */
+  list(q?: string): Promise<RulePackSummary[]>;
   get(id: string): Promise<RulePack>;
   /** Replace the draft rules; `publish: true` makes them the next version. */
   update(id: string, body: RulePackUpdate): Promise<RulePack>;
@@ -33,7 +35,8 @@ export interface RulePacksApi {
 }
 
 const http: RulePacksApi = {
-  list: async () => (await request<{ items: RulePackSummary[] }>("/rule-packs")).items,
+  // TODO(verify): `q` is not in backend brief §5 for GET /rule-packs.
+  list: async (q) => (await request<{ items: RulePackSummary[] }>("/rule-packs", { query: { q: q?.trim() || undefined } })).items,
   get: (id) => request(`/rule-packs/${id}`),
   update: (id, body) => request(`/rule-packs/${id}`, { method: "PUT", body }),
   create: (input) => request("/rule-packs", { method: "POST", body: input }),
@@ -52,7 +55,7 @@ async function act<T>(fn: () => T): Promise<T> {
 }
 
 const mock: RulePacksApi = {
-  list: () => mockResponse(m.listPacks()),
+  list: (q) => mockResponse(m.listPacks(q)),
   get: (id) => act(() => m.getPack(id)),
   update: (id, body) => act(() => m.updatePack(id, body)),
   create: (input) => act(() => m.createPack(input)),
@@ -69,7 +72,7 @@ export const rulePacksApi = pickAdapter({ mock, http });
 
 export const rulePacksKeys = {
   all: ["rule-packs"] as const,
-  list: () => [...rulePacksKeys.all, "list"] as const,
+  list: (q = "") => [...rulePacksKeys.all, "list", q] as const,
   pack: (id: string) => [...rulePacksKeys.all, "pack", id] as const,
   library: () => [...rulePacksKeys.all, "library"] as const,
   suggestions: () => [...rulePacksKeys.all, "suggestions"] as const,
@@ -77,8 +80,9 @@ export const rulePacksKeys = {
   preview: (id: string, ref: string, o: PreviewOverrides) => [...rulePacksKeys.all, "preview", id, ref, o] as const,
 };
 
-export function useRulePacks() {
-  return useQuery({ queryKey: rulePacksKeys.list(), queryFn: rulePacksApi.list });
+export function useRulePacks(q = "") {
+  const query = q.trim();
+  return useQuery({ queryKey: rulePacksKeys.list(query), queryFn: () => rulePacksApi.list(query), placeholderData: query ? (prev) => prev : undefined });
 }
 
 export function useRulePack(id: string | undefined) {

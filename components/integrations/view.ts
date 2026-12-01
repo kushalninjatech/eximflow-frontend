@@ -24,6 +24,16 @@ export function visibleIntegrations(items: Integration[], tab: IntegrationsTab):
   return items.filter((i) => !i.featured && (cats === null || cats.includes(i.category)));
 }
 
+const CATEGORY_LABEL: Record<IntegrationCategory, string> = { messaging: "Messaging", logistics: "Logistics", data: "Data", finance: "Finance" };
+
+/** ⌘F search: name, category and what the app does (description, scopes, how it connects, automations using it). */
+export function matchesIntegration(i: Integration, query: string): boolean {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const text = [i.name, i.category, CATEGORY_LABEL[i.category], i.description, i.via, i.summary, ...i.scopes, ...i.used_by].filter(Boolean).join(" ").toLowerCase();
+  return words.every((w) => text.includes(w));
+}
+
 export function connectedCount(items: Integration[]): number {
   return items.filter((i) => i.status === "connected").length;
 }

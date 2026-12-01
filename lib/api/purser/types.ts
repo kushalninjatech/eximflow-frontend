@@ -56,6 +56,8 @@ export interface ConversationSummary {
   id: string;
   title: string;
   updated_at: string;
+  /** With a search: the bit of the conversation that matched, when it wasn't the title. */
+  snippet?: string;
 }
 
 export interface Conversation extends ConversationSummary {

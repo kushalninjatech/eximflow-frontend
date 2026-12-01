@@ -72,3 +72,25 @@ test("conversation history switches conversations", async ({ page }) => {
   await expect(page.getByText("Line B has the lowest landed cost", { exact: false })).toBeVisible();
   await expect(page.getByRole("link", { name: "Review in Approvals" })).toBeVisible();
 });
+
+test("conversation history searches titles and content", async ({ page }) => {
+  const phone = test.info().project.name === "phone";
+  await page.goto("/purser");
+  if (phone) await page.getByRole("button", { name: "Conversations" }).click();
+  else await expect(page.locator("a:visible", { hasText: "Compare forwarder quotes" })).toBeVisible({ timeout: 60_000 });
+  const search = page.getByRole("searchbox", { name: "Search conversations" }).locator("visible=true");
+  if (!phone) {
+    await page.keyboard.press("ControlOrMeta+f");
+    await expect(search).toBeFocused();
+  }
+  await search.fill("northern star");
+  const hit = page.locator("a:visible", { hasText: "What could miss the vessel?" });
+  await expect(hit).toBeVisible();
+  await expect(hit).toContainText(/Northern Star/i);
+  await expect(page.locator("a:visible", { hasText: "Compare forwarder quotes" })).toHaveCount(0);
+  await page.screenshot({ path: shot("purser-search"), fullPage: true });
+  await search.fill("price list");
+  await expect(page.locator("a:visible", { hasText: "Draft January price list" })).toBeVisible();
+  await search.fill("nothing like this");
+  await expect(page.getByText("No conversations match").locator("visible=true")).toBeVisible();
+});

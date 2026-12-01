@@ -1,6 +1,6 @@
 // Synthetic demo data only (CLAUDE.md rule 5). Times are relative to now.
-import { HOUR, MIN, fromNow } from "@/lib/api/core/mock";
-import type { InboxFilter, LinkTarget, ThreadDetail, ThreadRow } from "./types";
+import { DAY, HOUR, MIN, fromNow } from "@/lib/api/core/mock";
+import type { InboxFilter, LinkTarget, ThreadDetail, ThreadFields, ThreadRow } from "./types";
 
 /** Six threads from the design canvas "5 · Inbox (email + WhatsApp)". */
 export function threadsFixture(): ThreadDetail[] {
@@ -15,6 +15,8 @@ export function threadsFixture(): ThreadDetail[] {
       tag: { kind: "new_order", label: "New order" },
       link: null,
       unlinked_label: "New shipment draft",
+      status: "needs_action",
+      follow_up_at: null,
       summary: {
         head: "Purchase order recognised.",
         text: "Matched to Rhein Chemie and drafted a new shipment with the PO lines. Nothing is created until you confirm.",
@@ -54,6 +56,8 @@ export function threadsFixture(): ThreadDetail[] {
       unread: true,
       tag: { kind: "action", label: "3 findings" },
       link: { kind: "shipment", id: "EXP-0409", label: "EXP-0409", line: "Busan Textile Co. · INMAA → KRPUS" },
+      status: "needs_action",
+      follow_up_at: null,
       summary: {
         head: "BL draft v2 filed and checked.",
         text: "2 blocking mismatches and 1 warning against the invoice and buyer master. The correction request is waiting in Approvals.",
@@ -71,6 +75,14 @@ export function threadsFixture(): ThreadDetail[] {
       party: { name: "BlueWave Logistics · forwarder", note: "Usually replies within 2 h on email, faster on WhatsApp" },
       attachments: [{ id: "att-bl-0409", name: "BL_DRAFT_v2_EGLV09041187.pdf", pages: 1, document_id: "doc-bl-0409" }],
       messages: [
+        {
+          id: "m-bl-0",
+          direction: "in",
+          author: "BlueWave Ops",
+          address: "ops@bluewave",
+          body: "Hi Priya,\n\nBL draft v1 for EXP-0409 attached. Please check consignee and notify party.\n\nRegards,\nBlueWave Ops",
+          at: fromNow(-2 * DAY - 3 * HOUR),
+        },
         {
           id: "m-bl-1",
           direction: "in",
@@ -91,6 +103,8 @@ export function threadsFixture(): ThreadDetail[] {
       unread: false,
       tag: { kind: "filed", label: "Auto-filed" },
       link: { kind: "shipment", id: "EXP-0418", label: "EXP-0418", line: "Rhein Chemie · INNSA → DEHAM · DG Class 3" },
+      status: "waiting",
+      follow_up_at: fromNow(4 * HOUR),
       summary: {
         head: "Commitment captured.",
         text: "Check set for 18:15. If the carrier has not confirmed the DG declaration by then, an escalation is drafted for you.",
@@ -126,6 +140,8 @@ export function threadsFixture(): ThreadDetail[] {
       unread: false,
       tag: { kind: "filed", label: "Auto-filed" },
       link: { kind: "shipment", id: "EXP-0415", label: "EXP-0415", line: "Hanseatic Pharma Trading · INNSA → NLRTM" },
+      status: "waiting",
+      follow_up_at: fromNow(DAY + 2 * HOUR),
       summary: {
         head: "Certificate of analysis extracted.",
         text: "Batch, assay and expiry match the commercial invoice. Certificate of origin is still awaited.",
@@ -140,6 +156,14 @@ export function threadsFixture(): ThreadDetail[] {
       party: { name: "Suvidha Pharmachem · supplier", note: "COO usually follows 1 day after COA" },
       attachments: [{ id: "att-coa-2611", name: "COA_PCM-2611.pdf", pages: 3 }],
       messages: [
+        {
+          id: "m-coa-0",
+          direction: "out",
+          author: "Meridian Exports",
+          body: "Dear QA team, please share the COA and the certificate of origin for batch PCM-2611 before we book EXP-0415.",
+          at: fromNow(-2 * DAY - 5 * HOUR),
+          sent_note: "Sent for you · approved by you",
+        },
         {
           id: "m-coa-1",
           direction: "in",
@@ -160,6 +184,8 @@ export function threadsFixture(): ThreadDetail[] {
       unread: true,
       tag: { kind: "held", label: "Held · suspicious" },
       link: { kind: "shipment", id: "EXP-0384", label: "EXP-0384", line: "Jeddah Home Décor · INMUN → SAJED" },
+      status: "needs_action",
+      follow_up_at: null,
       summary: {
         head: "Held for your review.",
         text: "This email claims to be from Jeddah Home Décor but comes from a new domain and asks to change bank details. It also contains hidden instructions addressed to AI assistants, which were ignored. Nothing was changed.",
@@ -209,6 +235,8 @@ export function threadsFixture(): ThreadDetail[] {
       unread: false,
       tag: { kind: "filed", label: "Auto-filed" },
       link: { kind: "shipment", id: "EXP-0421", label: "EXP-0421", line: "Savannah Auto Parts · INMUN → USSAV" },
+      status: "done",
+      follow_up_at: null,
       summary: {
         head: "Booking confirmation filed.",
         text: "Cut-offs added to the timeline: SI on 9 Dec, VGM on 10 Dec, gate-in on 11 Dec.",
@@ -223,6 +251,14 @@ export function threadsFixture(): ThreadDetail[] {
       party: { name: "CMA CGM · carrier", note: "Booking via online portal" },
       attachments: [{ id: "att-bkg-118204", name: "Booking_26MUN-118204.pdf", pages: 2 }],
       messages: [
+        {
+          id: "m-bkg-0",
+          direction: "out",
+          author: "Meridian Exports",
+          body: "Booking request: 1 × 40′ HC, Mundra → Savannah, ETD week 50. Auto parts, non-DG.",
+          at: fromNow(-3 * DAY - 2 * HOUR),
+          sent_note: "Sent for you · approved by you",
+        },
         {
           id: "m-bkg-1",
           direction: "in",
@@ -259,7 +295,7 @@ export function linkTargetsFixture(): LinkTarget[] {
 }
 
 /** Filter used by the mock adapter; mirrors `GET /inbox/threads?filter=`. */
-export function matchesFilter(t: ThreadRow, filter: InboxFilter): boolean {
+export function matchesFilter(t: ThreadFields, filter: InboxFilter): boolean {
   switch (filter) {
     case "all":
       return true;
@@ -268,20 +304,31 @@ export function matchesFilter(t: ThreadRow, filter: InboxFilter): boolean {
     case "whatsapp":
       return t.channel === "whatsapp";
     case "needs_action":
-      return t.tag.kind !== "filed";
+      return t.status === "needs_action";
   }
 }
 
+/** A reply went out, or one is drafted and waiting in Approvals. */
+export function hasReply(t: ThreadDetail): boolean {
+  return t.drafts.length > 0 || t.messages.some((m) => m.direction === "out");
+}
+
 export function toRow(t: ThreadDetail): ThreadRow {
+  const times = t.messages.map((m) => Date.parse(m.at));
   return {
     id: t.id,
     channel: t.channel,
     from: t.from,
     subject: t.subject,
     last_at: t.last_at,
+    first_at: times.length ? new Date(Math.min(...times)).toISOString() : t.last_at,
     unread: t.unread,
     tag: t.tag,
     link: t.link,
     unlinked_label: t.unlinked_label,
+    status: t.status,
+    follow_up_at: t.follow_up_at,
+    has_reply: hasReply(t),
+    security_status: t.security.status,
   };
 }

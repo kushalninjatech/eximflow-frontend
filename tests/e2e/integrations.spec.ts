@@ -42,3 +42,24 @@ test("integrations: connect, reconnect, filter and disconnect", async ({ page })
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });
+
+test("integrations: ⌘F searches apps by name, category and what they do", async ({ page }) => {
+  await page.goto("/integrations");
+  await expect(page.getByRole("heading", { name: "Gmail" })).toBeVisible({ timeout: 60_000 });
+  await page.keyboard.press("ControlOrMeta+f");
+  const search = page.getByRole("searchbox", { name: "Search integrations" });
+  await expect(search).toBeFocused();
+  await search.fill("whatsapp");
+  await expect(page.getByRole("heading", { name: "WhatsApp Business" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Gmail" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Tally Prime · local connector" })).toHaveCount(0);
+  await search.fill("tracking");
+  await expect(page.getByRole("heading", { name: "Container tracking" })).toBeVisible();
+  await page.waitForTimeout(700); // let the entrance animations settle for the screenshot
+  await page.screenshot({ path: `tests/e2e/.screens/integrations-search-${test.info().project.name}.png`, fullPage: true });
+  await search.fill("nothing like this");
+  await expect(page.getByText("No apps match “nothing like this”")).toBeVisible();
+  await search.press("Escape");
+  await expect(search).toHaveValue("");
+  await expect(page.getByRole("heading", { name: "Gmail" })).toBeVisible();
+});

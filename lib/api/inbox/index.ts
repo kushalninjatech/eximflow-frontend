@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { mockNotFound, mockResponse, pickAdapter, request, type Page } from "@/lib/api/core";
+import { ApiError, mockNotFound, mockResponse, pickAdapter, request, type Page } from "@/lib/api/core";
 import { INBOX_STATS, linkTargetsFixture, matchesFilter, threadsFixture, toRow } from "./fixtures";
 import { draftReplyBody } from "./reply";
-import type { InboxFilter, InboxList, LinkInput, LinkTarget, ReplyDraftResult, ThreadDetail } from "./types";
+import { HELD_REASON, statusRefusal } from "./status";
+import type { InboxFilter, InboxList, InboxViewPreference, LinkInput, LinkTarget, ReplyDraftResult, ThreadDetail, ThreadStatus } from "./types";
 
 export type * from "./types";
 export { TAG_TONE } from "./types";
+export { HELD_REASON, NO_REPLY_REASON, STATUS_LABEL, THREAD_STATUSES, statusRefusal } from "./status";
 
 export interface InboxApi {
   threads(filter: InboxFilter): Promise<InboxList>;
@@ -17,7 +19,13 @@ export interface InboxApi {
   replyDraft(id: string, instruction: string): Promise<ReplyDraftResult>;
   /** Security decision on a held thread. */
   markFraud(id: string): Promise<ThreadDetail>;
+  /** Move a thread between Needs action · Waiting on them · Done. Never sends anything. */
+  setStatus(id: string, status: ThreadStatus): Promise<ThreadDetail>;
+  viewPreference(): Promise<InboxViewPreference>;
+  saveViewPreference(p: InboxViewPreference): Promise<InboxViewPreference>;
 }
+
+export const DEFAULT_INBOX_PREFERENCE: InboxViewPreference = { view: "list", group_by: "status" };
 
 const http: InboxApi = {
   threads: (filter) => request("/inbox/threads", { query: { filter, limit: 50 } }),
@@ -37,6 +45,11 @@ const http: InboxApi = {
   replyDraft: (id, instruction) => request(`/inbox/threads/${encodeURIComponent(id)}/reply-draft`, { method: "POST", body: { instruction } }),
   // TODO(verify): not in brief §5 yet — the security decision on a held thread.
   markFraud: (id) => request(`/inbox/threads/${encodeURIComponent(id)}/security`, { method: "POST", body: { decision: "fraud" } }),
+  // TODO(verify): not in backend brief §5 — thread status for the Inbox board.
+  setStatus: (id, status) => request(`/inbox/threads/${encodeURIComponent(id)}`, { method: "PATCH", body: { status } }),
+  // TODO(verify): not in backend brief §5 — same shape as the other /me/view-preferences/<page> endpoints.
+  viewPreference: () => request("/me/view-preferences/inbox"),
+  saveViewPreference: (p) => request("/me/view-preferences/inbox", { method: "PUT", body: p }),
 };
 
 /* ---------- mock: module-level state so mutations show up in the UI ---------- */
@@ -48,10 +61,34 @@ let draftSeq = 0;
 export function resetInboxMock() {
   state = threadsFixture();
   draftSeq = 0;
+  memoryPref = DEFAULT_INBOX_PREFERENCE;
 }
 
 function find(id: string): ThreadDetail {
   return state.find((t) => t.id === id) ?? mockNotFound("Thread");
+}
+
+const PREF_KEY = "eximflow:view-pref:inbox";
+let memoryPref: InboxViewPreference = DEFAULT_INBOX_PREFERENCE;
+
+function readPref(): InboxViewPreference {
+  try {
+    const raw = window.localStorage.getItem(PREF_KEY);
+    if (raw) return { ...DEFAULT_INBOX_PREFERENCE, ...(JSON.parse(raw) as Partial<InboxViewPreference>) };
+  } catch {
+    // storage unavailable: memory only
+  }
+  return memoryPref;
+}
+
+function writePref(p: InboxViewPreference): InboxViewPreference {
+  memoryPref = p;
+  try {
+    window.localStorage.setItem(PREF_KEY, JSON.stringify(p));
+  } catch {
+    // storage unavailable: memory only
+  }
+  return p;
 }
 
 const mock: InboxApi = {
@@ -91,6 +128,15 @@ const mock: InboxApi = {
     t.actions = [];
     return mockResponse(t);
   },
+  setStatus: async (id, status) => {
+    const t = find(id);
+    const reason = statusRefusal(toRow(t), status);
+    if (reason) throw new ApiError({ title: reason === HELD_REASON ? "Conflict" : "Unprocessable", status: reason === HELD_REASON ? 409 : 422, detail: reason });
+    t.status = status;
+    return mockResponse(t);
+  },
+  viewPreference: () => mockResponse(readPref(), 0),
+  saveViewPreference: (p) => mockResponse(writePref(p), 0),
 };
 
 export const inboxApi = pickAdapter({ mock, http });
@@ -101,6 +147,7 @@ export const inboxKeys = {
   list: (filter: InboxFilter) => [...inboxKeys.lists(), filter] as const,
   thread: (id: string) => [...inboxKeys.all, "thread", id] as const,
   linkTargets: (q: string) => [...inboxKeys.all, "link-targets", q] as const,
+  preference: () => ["me", "view-preferences", "inbox"] as const,
 };
 
 export function useInboxThreads(filter: InboxFilter) {
@@ -142,9 +189,46 @@ export function useReplyDraft() {
     mutationFn: ({ id, instruction }: { id: string; instruction: string }) => inboxApi.replyDraft(id, instruction),
     onSuccess: (_res, { id }) => {
       void qc.invalidateQueries({ queryKey: inboxKeys.thread(id) });
+      // the thread now has a reply, so it can move to "Waiting on them"
+      void qc.invalidateQueries({ queryKey: inboxKeys.lists() });
       // The new draft also lands in the approvals queue (another screen's cache).
       void qc.invalidateQueries({ queryKey: ["approvals"] });
       void qc.invalidateQueries({ queryKey: ["me"] });
     },
+  });
+}
+
+/**
+ * Board move: the card's column changes in every cached list at once, goes back if the server refuses,
+ * and the lists are refetched either way.
+ */
+export function useSetThreadStatus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status }: { id: string; status: ThreadStatus }) => inboxApi.setStatus(id, status),
+    onMutate: async ({ id, status }) => {
+      await qc.cancelQueries({ queryKey: inboxKeys.lists() });
+      const prev = qc.getQueriesData<InboxList>({ queryKey: inboxKeys.lists() });
+      qc.setQueriesData<InboxList>({ queryKey: inboxKeys.lists() }, (old) =>
+        old ? { ...old, items: old.items.map((r) => (r.id === id ? { ...r, status } : r)) } : old,
+      );
+      return { prev };
+    },
+    onError: (_err, _v, ctx) => ctx?.prev.forEach(([key, data]) => qc.setQueryData(key, data)),
+    onSuccess: (t) => qc.setQueryData(inboxKeys.thread(t.id), t),
+    onSettled: () => qc.invalidateQueries({ queryKey: inboxKeys.lists() }),
+  });
+}
+
+export function useInboxViewPreference() {
+  return useQuery({ queryKey: inboxKeys.preference(), queryFn: inboxApi.viewPreference, staleTime: Infinity });
+}
+
+export function useSaveInboxViewPreference() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: inboxApi.saveViewPreference,
+    onMutate: (p) => qc.setQueryData(inboxKeys.preference(), p),
+    onSuccess: (p) => qc.setQueryData(inboxKeys.preference(), p),
   });
 }

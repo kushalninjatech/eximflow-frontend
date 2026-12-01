@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { errorMessage } from "@/lib/api/core";
 import { useAuditLog, useRequestExport, type AuditActor, type AuditEntry } from "@/lib/api/settings";
 import { formatDate, formatTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { SearchField } from "@/components/search/find";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, Segmented, Skeleton } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
@@ -49,7 +50,9 @@ function ShipmentRef({ value }: { value: string | null }) {
 
 export function AuditTab() {
   const [actor, setActor] = useState<AuditActor | "all">("all");
-  const log = useAuditLog(actor);
+  const [query, setQuery] = useState("");
+  const q = useDeferredValue(query);
+  const log = useAuditLog(actor, q);
   const exp = useRequestExport();
   const toast = useToast();
   const rows = log.data?.pages.flatMap((p) => p.items) ?? [];
@@ -76,7 +79,10 @@ export function AuditTab() {
           </Button>
         }
       />
-      <Segmented label="Filter by who acted" items={FILTERS} value={actor} onChange={setActor} className="self-start" />
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <Segmented label="Filter by who acted" items={FILTERS} value={actor} onChange={setActor} />
+        <SearchField value={query} onChange={setQuery} placeholder="Search actor, action or shipment" label="Search audit log" className="w-full md:w-[280px]" />
+      </div>
 
       {log.isError ? (
         <ErrorState error={log.error} onRetry={() => log.refetch()} />
@@ -87,7 +93,11 @@ export function AuditTab() {
           ))}
         </div>
       ) : rows.length === 0 ? (
-        <EmptyState title="Nothing logged yet">Actions show up here as soon as someone, or AI, does something.</EmptyState>
+        q.trim() ? (
+          <EmptyState title={`Nothing in the log matches “${q.trim()}”`}>Search looks at who acted, what they did, the shipment and who approved it.</EmptyState>
+        ) : (
+          <EmptyState title="Nothing logged yet">Actions show up here as soon as someone, or AI, does something.</EmptyState>
+        )
       ) : (
         <>
           <div className="overflow-x-auto rounded-card border border-hairline max-md:hidden">
@@ -131,7 +141,10 @@ export function AuditTab() {
             ))}
           </ul>
           <div className="flex items-center justify-between gap-3 text-[12.5px] text-ink-4">
-            <span>Showing {rows.length} {rows.length === 1 ? "entry" : "entries"}</span>
+            <span>
+              Showing {rows.length} {rows.length === 1 ? "entry" : "entries"}
+              {q.trim() && <> matching “{q.trim()}”</>}
+            </span>
             {log.hasNextPage ? (
               <Button variant="secondary" className="max-md:h-11" disabled={log.isFetchingNextPage} onClick={() => log.fetchNextPage()}>
                 {log.isFetchingNextPage ? "Loading…" : "Load more"}

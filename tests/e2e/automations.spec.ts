@@ -46,3 +46,21 @@ test("automations: levels, locked actions, suggestions and learned facts", async
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });
+
+test("automations: ⌘F filters the automation cards", async ({ page }) => {
+  await page.goto("/automations");
+  await expect(page.getByRole("heading", { name: "Smart inbox" })).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+f");
+  const search = page.getByRole("searchbox", { name: "Search automations" });
+  await expect(search).toBeFocused();
+  await search.fill("freight");
+  await expect(page.getByRole("heading", { name: "Freight quotes" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Smart inbox" })).toHaveCount(0);
+  await expect(page.getByText(/1 of \d+/)).toBeVisible();
+  await page.waitForTimeout(700); // let the entrance animations settle for the screenshot
+  await page.screenshot({ path: `tests/e2e/.screens/automations-search-${test.info().project.name}.png`, fullPage: true });
+  await search.fill("zzz");
+  await expect(page.getByText("No automations match “zzz”")).toBeVisible();
+  await search.press("Escape");
+  await expect(page.getByRole("heading", { name: "Smart inbox" })).toBeVisible();
+});

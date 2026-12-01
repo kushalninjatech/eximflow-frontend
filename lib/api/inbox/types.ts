@@ -23,7 +23,14 @@ export interface ThreadLink {
   line: string;
 }
 
-export interface ThreadRow {
+/**
+ * Where a thread stands for the person working it (the Inbox board columns).
+ * `waiting` = a reply went out (or is drafted for approval) and the other side owes the next step.
+ */
+export type ThreadStatus = "needs_action" | "waiting" | "done";
+
+/** Fields stored on a thread. */
+export interface ThreadFields {
   id: string;
   channel: InboxChannel;
   /** Display name of the sender (or "Unknown sender" when the security screen can't match a party). */
@@ -35,6 +42,26 @@ export interface ThreadRow {
   link: ThreadLink | null;
   /** Shown instead of a link label when nothing is linked yet, e.g. "New shipment draft". */
   unlinked_label?: string;
+  status: ThreadStatus;
+  /** When a follow-up is due if the other side hasn't answered (set by Follow-ups), or null. */
+  follow_up_at: string | null;
+}
+
+/** A thread in the list. TODO(verify): `status`, `first_at`, `follow_up_at`, `has_reply`, `security_status` are not in backend brief §5. */
+export interface ThreadRow extends ThreadFields {
+  /** Time of the first message. */
+  first_at: string;
+  /** A reply was sent, or drafted and waiting in Approvals. */
+  has_reply: boolean;
+  security_status: ThreadSecurity["status"];
+}
+
+/** `GET/PUT /me/view-preferences/inbox` */
+export type InboxView = "list" | "board" | "timeline" | "calendar";
+export type InboxGroupBy = "status" | "channel";
+export interface InboxViewPreference {
+  view: InboxView;
+  group_by: InboxGroupBy;
 }
 
 export interface ExtractedFact {
@@ -96,7 +123,7 @@ export type ThreadSecurity =
   | { status: "held"; flags: RiskFlag[] }
   | { status: "fraud"; flags: RiskFlag[]; at: string };
 
-export interface ThreadDetail extends ThreadRow {
+export interface ThreadDetail extends ThreadFields {
   summary: { head: string; text: string };
   facts: ExtractedFact[];
   actions: SuggestedAction[];

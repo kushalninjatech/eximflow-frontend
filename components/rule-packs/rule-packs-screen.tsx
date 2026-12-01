@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { useRulePacks, type PackCountry, type RulePackSummary } from "@/lib/api/rule-packs";
+import { useDeferredValue, useState } from "react";
+import { isSearch, useRulePacks, type PackCountry, type RulePackSummary } from "@/lib/api/rule-packs";
 import { cn } from "@/lib/cn";
 import { PageBody, PageHeader } from "@/components/shell/panel";
+import { SearchField } from "@/components/search/find";
 import { Button } from "@/components/ui/button";
 import { AiMark, EmptyState, ErrorState, Segmented, Skeleton } from "@/components/ui/primitives";
 import { LibrarySheet, NewPackDialog } from "./pack-dialogs";
@@ -56,18 +57,26 @@ function PackCard({ p, on, i, onPick }: { p: RulePackSummary; on: boolean; i: nu
 
 export function RulePacksScreen() {
   const packs = useRulePacks();
+  const [query, setQuery] = useState("");
+  const q = useDeferredValue(query.trim());
+  const searching = isSearch(q);
+  const found = useRulePacks(q);
   const [picked, setPicked] = useState<string | undefined>(undefined);
   const [country, setCountry] = useState("all");
   const [creating, setCreating] = useState(false);
   const [library, setLibrary] = useState(false);
 
   const all = packs.data ?? [];
-  const selected = picked ?? all[0]?.id;
+  // Until the first results arrive, keep showing what was there rather than flashing an empty grid.
+  const pool = searching ? (found.data ?? all) : all;
   const countries: PackCountry[] = [];
   for (const p of all) if (!countries.some((c) => c.code === p.country.code)) countries.push(p.country);
   // the global default first, then country packs in the order they appear
   countries.sort((a, b) => Number(b.code === "_global") - Number(a.code === "_global"));
-  const shown = country === "all" ? all : all.filter((p) => p.country.code === country);
+  const shown = country === "all" ? pool : pool.filter((p) => p.country.code === country);
+  // While searching, keep the picked pack only if it is still in the results.
+  const selected = searching ? (shown.find((p) => p.id === picked) ?? shown[0])?.id : (picked ?? all[0]?.id);
+  const noMatch = searching && !!found.data && shown.length === 0;
 
   return (
     <>
@@ -86,18 +95,20 @@ export function RulePacksScreen() {
           <ErrorState error={packs.error} onRetry={() => packs.refetch()} />
         ) : (
           <>
-            {packs.data && (
-              <Segmented
-                label="Country pack"
-                className="self-start"
-                value={country}
-                onChange={setCountry}
-                items={[
-                  { key: "all", label: "All packs", count: all.length },
-                  ...countries.map((c) => ({ key: c.code, label: c.code === "_global" ? "Global default" : c.name, count: all.filter((p) => p.country.code === c.code).length })),
-                ]}
-              />
-            )}
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              {packs.data && (
+                <Segmented
+                  label="Country pack"
+                  value={country}
+                  onChange={setCountry}
+                  items={[
+                    { key: "all", label: "All packs", count: pool.length },
+                    ...countries.map((c) => ({ key: c.code, label: c.code === "_global" ? "Global default" : c.name, count: pool.filter((p) => p.country.code === c.code).length })),
+                  ]}
+                />
+              )}
+              <SearchField value={query} onChange={setQuery} placeholder="Search packs and rules" label="Search rule packs and rules" className="w-full md:ml-auto md:w-[280px]" />
+            </div>
             <section aria-label="Your rule packs" className="grid grid-cols-[repeat(auto-fit,minmax(min(250px,100%),1fr))] gap-3">
               {!packs.data
                 ? [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-[196px] rounded-card" />)
@@ -105,8 +116,10 @@ export function RulePacksScreen() {
             </section>
             {packs.data && all.length === 0 ? (
               <EmptyState title="No rule packs yet">Add one from the library, or start a new pack for one of your lanes.</EmptyState>
+            ) : noMatch ? (
+              <EmptyState title={`No packs or rules match “${q}”`}>Search looks at pack names and descriptions, and at each rule’s document, condition, issuer and deadline.</EmptyState>
             ) : (
-              <PackEditor id={selected} />
+              <PackEditor id={selected} query={searching ? q : ""} />
             )}
           </>
         )}

@@ -1,5 +1,6 @@
 // Mock adapter state for Rule packs. Module-level so mutations show up across queries.
 import { ApiError } from "@/lib/api/core/errors";
+import { isSearch, packMatches, ruleMatches } from "./search";
 import { DAY, fromNow, mockNotFound } from "@/lib/api/core/mock";
 import { applyOverrides, nextVersion, parseCondition, previewRules } from "./conditions";
 import { DEFAULT_SAMPLE, LIBRARY_SEEDS, PACK_SEEDS, SAMPLE_SHIPMENTS, country, suggestionsFixture, toRuleInputs } from "./fixtures";
@@ -88,8 +89,10 @@ function find(id: string): StoredPack {
   return state.packs.find((p) => p.id === id) ?? mockNotFound("Rule pack");
 }
 
-export function listPacks(): RulePackSummary[] {
-  return state.packs.map(summary);
+/** `q` finds packs by their own text or by any of their rules (mirrors `GET /rule-packs?q=`). */
+export function listPacks(q = ""): RulePackSummary[] {
+  if (!isSearch(q)) return state.packs.map(summary);
+  return state.packs.filter((p) => packMatches(summary(p), q) || decorate(p).rules.some((r) => ruleMatches(r, q))).map(summary);
 }
 
 export function getPack(id: string): RulePack {

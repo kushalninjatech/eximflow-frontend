@@ -5,6 +5,7 @@ import { ApiError, errorMessage } from "@/lib/api/core";
 import { ROLES, roleInfo, useInviteUser, useMe, useUpdateUserRole, useUsers, type RoleKey, type TeamUser } from "@/lib/api/settings";
 import { fieldErrors, inviteSchema } from "@/lib/api/settings/validation";
 import { cn } from "@/lib/cn";
+import { SearchField } from "@/components/search/find";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/overlay";
 import { EmptyState, ErrorState, Pill, Skeleton } from "@/components/ui/primitives";
@@ -20,11 +21,23 @@ const AVATAR_BG: Record<RoleKey, string> = {
   viewer: "bg-[#e3f8fb]",
 };
 
+/** ⌘F search over the team: name, email and role. */
+export function matchesTeamUser(u: TeamUser, query: string): boolean {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const role = roleInfo(u.role);
+  const text = [u.name, u.email, role.label, u.status === "invited" ? "invite sent invited" : ""].join(" ").toLowerCase();
+  return words.every((w) => text.includes(w));
+}
+
 export function TeamTab() {
   const users = useUsers();
   const me = useMe();
   const [inviting, setInviting] = useState(false);
+  const [query, setQuery] = useState("");
   const canManage = me.data?.role === "owner" || me.data?.role === "admin";
+  const all = users.data?.items ?? [];
+  const shown = all.filter((u) => matchesTeamUser(u, query));
 
   return (
     <section className="flex flex-col gap-3.5">
@@ -39,6 +52,12 @@ export function TeamTab() {
           )
         }
       />
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <span className="text-[12.5px] text-ink-4">
+          {users.data ? (query.trim() ? `${shown.length} of ${all.length} people` : `${all.length} ${all.length === 1 ? "person" : "people"}`) : "\u00a0"}
+        </span>
+        <SearchField value={query} onChange={setQuery} placeholder="Search name, email or role" label="Search team" className="w-full md:w-[280px]" />
+      </div>
       <div className="overflow-hidden rounded-card border border-hairline">
         {users.isError ? (
           <ErrorState error={users.error} onRetry={() => users.refetch()} />
@@ -49,12 +68,14 @@ export function TeamTab() {
               <Skeleton className="h-4 flex-1" />
             </div>
           ))
-        ) : users.data?.items.length ? (
+        ) : shown.length ? (
           <ul className="m-0 list-none p-0">
-            {users.data.items.map((u) => (
+            {shown.map((u) => (
               <TeamRow key={u.id} user={u} isMe={u.id === me.data?.id} canManage={canManage} />
             ))}
           </ul>
+        ) : query.trim() && all.length ? (
+          <EmptyState title={`No one matches “${query.trim()}”`}>Search looks at names, email addresses and roles.</EmptyState>
         ) : (
           <EmptyState title="No one here yet">Invite your team so they can approve AI drafts.</EmptyState>
         )}
