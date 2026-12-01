@@ -1,0 +1,22 @@
+{
+  "field": { "optional": "Optional", "hiddenForRole": "Hidden for your role", "notStated": "Not stated" },
+  "dialog": { "close": "Close", "cancel": "Cancel" },
+  "confirm": { "typeToConfirm": "Type {text} to confirm" },
+  "button": { "moreOptions": "More options" },
+  "toast": { "undo": "Undo", "dismiss": "Dismiss" },
+  "input": {
+    "clear": "Clear",
+    "emailInvalid": "Enter an email like name@company.com",
+    "tooManyDecimals": "{scale, plural, =0 {Whole numbers only} one {Use at most # decimal} other {Use at most # decimals}}",
+    "between": "Enter a value from {min} to {max}",
+    "atLeast": "Enter {min} or more",
+    "atMost": "Enter {max} or less",
+    "increase": "Increase",
+    "decrease": "Decrease"
+  },
+  "ai": { "label": "AI", "confident": "{pct}% confident", "checkThis": "Check this" },
+  "party": { "outside": "Outside your company" },
+  "route": { "label": "{pol} to {pod}, {pct}% of voyage" },
+  "docs": { "notStarted": "not started", "awaited": "awaited", "verified": "verified", "mismatch": "mismatch" },
+  "error": { "title": "Couldn’t load this", "generic": "Something went wrong. Try again in a moment.", "retry": "Try again" }
+}

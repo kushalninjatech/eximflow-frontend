@@ -1,0 +1,41 @@
+/* Motion for overlays: 120–320 ms on --ease-out-expo; fade only under prefers-reduced-motion (globals.css). */
+
+.fade[data-state="open"] { animation: fadeIn 180ms var(--ease-out-expo) both; }
+.fade[data-state="closed"] { animation: fadeOut 140ms ease-in both; }
+
+.pop[data-state="open"], .pop[data-state="delayed-open"], .pop[data-state="instant-open"] { animation: popIn 160ms var(--ease-out-expo) both; transform-origin: var(--radix-popper-transform-origin, center); }
+.pop[data-state="closed"] { animation: popOut 110ms ease-in both; transform-origin: var(--radix-popper-transform-origin, center); }
+
+.drawer[data-state="open"] { animation: drawerIn 260ms var(--ease-out-expo) both; }
+.drawer[data-state="closed"] { animation: drawerOut 180ms ease-in both; }
+:global([dir="rtl"]) .drawer[data-state="open"] { animation-name: drawerInRtl; }
+:global([dir="rtl"]) .drawer[data-state="closed"] { animation-name: drawerOutRtl; }
+
+@media (max-width: 767px) {
+  .drawer[data-state="open"], :global([dir="rtl"]) .drawer[data-state="open"] { animation-name: sheetUp; }
+  .drawer[data-state="closed"], :global([dir="rtl"]) .drawer[data-state="closed"] { animation-name: sheetDown; }
+}
+
+.dialog { animation: dialogIn 220ms var(--ease-out-expo) both; }
+.dialog::backdrop { animation: fadeIn 180ms ease-out both; }
+@media (max-width: 767px) { .dialog { animation-name: sheetUp; } }
+
+.toastIn { animation: toastIn 260ms var(--ease-out-expo) both; }
+.toastBar { animation: toastBar linear forwards; transform-origin: left; }
+:global([dir="rtl"]) .toastBar { transform-origin: right; }
+
+.ghostIn { animation: fadeIn 240ms ease-out both; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes popIn { from { opacity: 0; transform: scale(0.97) translateY(-2px); } to { opacity: 1; transform: none; } }
+@keyframes popOut { from { opacity: 1; } to { opacity: 0; transform: scale(0.98); } }
+@keyframes drawerIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes drawerOut { from { transform: none; opacity: 1; } to { transform: translateX(24px); opacity: 0; } }
+@keyframes drawerInRtl { from { transform: translateX(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes drawerOutRtl { from { transform: none; opacity: 1; } to { transform: translateX(-24px); opacity: 0; } }
+@keyframes sheetUp { from { transform: translateY(32px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sheetDown { from { transform: none; opacity: 1; } to { transform: translateY(32px); opacity: 0; } }
+@keyframes dialogIn { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes toastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
