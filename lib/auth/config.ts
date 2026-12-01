@@ -1,0 +1,30 @@
+/**
+ * Which auth provider runs, and which paths need no session. Pure constants: shared by proxy.ts (edge),
+ * the session provider and tests.
+ */
+export type AuthKind = "clerk" | "demo";
+
+export const CLERK_PUBLISHABLE_KEY = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ?? "";
+
+/** Clerk when its publishable key is set; otherwise the demo sign-in with the backend's fake tokens. */
+export const authKind: AuthKind = CLERK_PUBLISHABLE_KEY ? "clerk" : "demo";
+
+export const SIGN_IN_PATH = "/sign-in";
+
+/** Paths anyone may open: sign-in/up, invitations, share links and portals (P1/P2), the dev catalogue. */
+export const PUBLIC_PREFIXES = ["/sign-in", "/sign-up", "/invitations", "/share", "/portal", "/offline", "/dev"] as const;
+
+export function isPublicPath(pathname: string): boolean {
+  return PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+/** A safe in-app return path from `?next=` (never another origin). */
+export function safeNext(next: string | null | undefined, fallback = "/"): string {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
+  if (isPublicPath(next.split("?")[0])) return fallback;
+  return next;
+}
+
+export function signInUrl(next?: string): string {
+  return next && next !== "/" ? `${SIGN_IN_PATH}?next=${encodeURIComponent(next)}` : SIGN_IN_PATH;
+}
