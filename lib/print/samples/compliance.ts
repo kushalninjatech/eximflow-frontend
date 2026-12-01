@@ -1,0 +1,198 @@
+/** Samples: certificate of origin data, non-hazardous declaration, customs broker authority, DG declaration, certificate of analysis. */
+import type {
+  CertificateOfAnalysisData,
+  CertificateOfOriginData,
+  ChaAuthorityData,
+  DgDeclarationData,
+  NonHazardousData,
+  PrintSample,
+} from "../types";
+import { AL_NOOR, day, HANSEATIC, LONE_STAR, LYON_INGREDIENTS, MERIDIAN, NAIROBI_AGRO, NORDHAFEN, RIYADH_POLY, signer } from "./parties";
+
+const MUNDRA = { name: "Mundra", code: "INMUN", country: "IN" };
+
+const COO_IN_AE: CertificateOfOriginData = {
+  kind: "certificate-of-origin",
+  number: "COO/26-27/0118",
+  date: day(1),
+  lang: "en",
+  paper: "A4",
+  issuer: MERIDIAN,
+  exporter: MERIDIAN,
+  consignee: AL_NOOR,
+  scheme: "India–UAE CEPA",
+  issuingBody: "Export Inspection Council (e-CoO)",
+  transport: { mode: "sea", pol: MUNDRA, pod: { name: "Jebel Ali", code: "AEJEA", country: "AE" }, vessel: "Maersk Salalah", voyage: "247E" },
+  items: [
+    { marks: "ANS/DXB\n1–80", packages: "80 drums", description: "Castor oil, first special grade", hs: "1515.30", criterion: "WO", quantity: { value: "16.000", unit: "MT" }, invoiceRef: "EXP/26-27/0047" },
+    { marks: "ANS/DXB\n81–240", packages: "160 bags", description: "Hydrogenated castor oil flakes", hs: "1516.20", criterion: "CTH", quantity: { value: "4.000", unit: "MT" }, invoiceRef: "EXP/26-27/0047" },
+    { marks: "ANS/DXB\n241–340", packages: "100 bags", description: "12-Hydroxystearic acid", hs: "2915.70", criterion: "RVC 40%", quantity: { value: "2.500", unit: "MT" }, invoiceRef: "EXP/26-27/0047" },
+  ],
+  countryOfOrigin: "IN",
+  countryOfDestination: "AE",
+  declarations: [],
+  signatory: signer("Rohan Desai", "Director — Exports", "Ahmedabad", day(1)),
+};
+
+const COO_DE_FR: CertificateOfOriginData = {
+  kind: "certificate-of-origin",
+  number: "UZ-2026-0457",
+  date: day(0),
+  lang: "fr",
+  paper: "A4",
+  issuer: HANSEATIC,
+  exporter: HANSEATIC,
+  consignee: LYON_INGREDIENTS,
+  scheme: "Non préférentiel",
+  issuingBody: "Handelskammer Hamburg",
+  transport: { mode: "road", pol: { name: "Hamburg", code: "DEHAM", country: "DE" }, pod: { name: "Lyon", code: "FRLYS", country: "FR" } },
+  items: [{ marks: "LI/LYON\n1–168", packages: "168 sacs", description: "Gomme xanthane E415", hs: "3913.90", criterion: "—", quantity: { value: "4200", unit: "kg" }, invoiceRef: "RE-2026-12101" }],
+  countryOfOrigin: "DE",
+  countryOfDestination: "FR",
+  declarations: [],
+  signatory: signer("Jonas Petersen", "Vertrieb Export", "Hamburg", day(0)),
+};
+
+const NONHAZ_IN: NonHazardousData = {
+  kind: "non-hazardous-declaration",
+  number: "NHD/26-27/0042",
+  date: day(-2),
+  lang: "en",
+  paper: "A4",
+  issuer: MERIDIAN,
+  to: "MSC Mediterranean Shipping — Mundra office",
+  products: [
+    { name: "Castor oil, pharma grade (USP)", cas: "8001-79-4", hs: "1515.30.10", quantity: { value: "16.150", unit: "MT" }, packing: "85 × 210 L steel drums" },
+    { name: "Sebacic acid, polymer grade", cas: "111-20-6", hs: "2917.13.10", quantity: { value: "12.000", unit: "MT" }, packing: "12 pallets × 40 bags of 25 kg" },
+    { name: "Hydrogenated castor oil flakes", cas: "8001-78-3", hs: "1516.20.91", quantity: { value: "10.000", unit: "MT" }, packing: "10 pallets × 40 bags of 25 kg" },
+  ],
+  transport: { mode: "sea", pol: MUNDRA, vessel: "MSC Aurora", voyage: "FA614W" },
+  bookingNumber: "MSC-BKG-7720418",
+  containers: ["MSCU 418822-7", "MSCU 418836-4"],
+  invoiceRef: "EXP/26-27/0042",
+  declarations: [],
+  signatory: signer("Kavita Shah", "Logistics Executive", "Ahmedabad", day(-2)),
+};
+
+const NONHAZ_US: NonHazardousData = {
+  kind: "non-hazardous-declaration",
+  number: "LSX-NHD-26-0311",
+  date: day(-1),
+  lang: "es",
+  paper: "Letter",
+  issuer: LONE_STAR,
+  to: "Hapag-Lloyd — Houston",
+  products: [{ name: "Aceite lubricante base, grupo II", cas: "64742-54-7", hs: "2710.19.81", quantity: { value: "18400", unit: "kg" }, packing: "92 tambores de 200 L" }],
+  transport: { mode: "sea", pol: { name: "Houston", code: "USHOU", country: "US" }, vessel: "Valparaiso Express", voyage: "2611S" },
+  bookingNumber: "HLCU HOU 2611844",
+  containers: ["HLXU 820441-6"],
+  invoiceRef: "LSX-INV-26-0311",
+  declarations: [],
+  signatory: signer("Marcus Reed", "Export Compliance", "Houston", day(-1)),
+};
+
+const CHA_IN: ChaAuthorityData = {
+  kind: "cha-authority",
+  number: "AUTH/26-27/0042",
+  date: day(-3),
+  lang: "en",
+  paper: "A4",
+  issuer: MERIDIAN,
+  broker: { name: "Kutch Clearing & Forwarding Pvt Ltd", address: { lines: ["Office 12, Port User Building"], city: "Mundra", postcode: "370421", region: "Gujarat", country: "IN" }, licence: "CB/MUN/11/2019", contact: { name: "Vikram Joshi" } },
+  customsStation: "Mundra Port (INMUN1)",
+  shipmentRef: "EXP-0418",
+  invoiceRef: "EXP/26-27/0042",
+  scope: ["file", "examine", "duty", "drawback", "liaise", "collect"],
+  validUntil: day(60),
+  declarations: [],
+  signatory: signer("Rohan Desai", "Director — Exports", "Ahmedabad", day(-3)),
+};
+
+const DG_US_SA: DgDeclarationData = {
+  kind: "dg-declaration",
+  number: "LSX-DGD-26-0147",
+  date: day(-1),
+  lang: "en",
+  paper: "A4",
+  issuer: LONE_STAR,
+  shipper: LONE_STAR,
+  consignee: RIYADH_POLY,
+  carrier: "Hapag-Lloyd",
+  transport: { mode: "sea", pol: { name: "Houston", code: "USHOU", country: "US" }, pod: { name: "Dammam", code: "SADMM", country: "SA" }, vessel: "Al Riyadh Express", voyage: "047E", finalDestination: "Riyadh" },
+  bookingNumber: "HLCU HOU 2611902",
+  containers: [{ number: "HLXU 771204-2", seal: "HL 4418207", type: "20' DV" }],
+  goods: [
+    { un: "1993", properName: "FLAMMABLE LIQUID, N.O.S. (xylene, ethylbenzene)", cls: "3", packingGroup: "III", flashPoint: "27 °C", marinePollutant: false, ems: "F-E, S-E", packages: "64 × 200 L steel drums", netKg: "11520.0", grossKg: "12800.0" },
+    { un: "3082", properName: "ENVIRONMENTALLY HAZARDOUS SUBSTANCE, LIQUID, N.O.S. (alkylphenol)", cls: "9", packingGroup: "III", marinePollutant: true, ems: "F-A, S-F", packages: "16 × 200 L steel drums", netKg: "3040.0", grossKg: "3360.0" },
+  ],
+  emergency: { name: "CHEMTREC-style 24 h response desk (synthetic)", phone: "+1 800 555 0199" },
+  packingCertificate: { name: "Leon Harris, CFS Houston", place: "Houston, TX", date: day(-1) },
+  declarations: [],
+  signatory: signer("Marcus Reed", "Export Compliance", "Houston", day(-1)),
+};
+
+const COA_IN_DE: CertificateOfAnalysisData = {
+  kind: "certificate-of-analysis",
+  number: "COA/26-27/MX-2611",
+  date: day(-2),
+  lang: "de",
+  paper: "A4",
+  issuer: MERIDIAN,
+  buyer: NORDHAFEN,
+  product: "Rizinusöl, Pharmaqualität (USP)",
+  grade: "USP-NF · Ph. Eur. 11",
+  batch: "MX-2611",
+  quantity: { value: "16.150", unit: "MT" },
+  manufactured: day(-20),
+  expiry: day(710),
+  invoiceRef: "EXP/26-27/0042",
+  tests: [
+    { parameter: "Aussehen", method: "Visuell", unit: "—", spec: "klar, blassgelb", result: "entspricht", pass: true },
+    { parameter: "Säurezahl", method: "USP <401>", unit: "mg KOH/g", spec: "≤ 2,0", result: "0,84", pass: true },
+    { parameter: "Hydroxylzahl", method: "USP <401>", unit: "mg KOH/g", spec: "160 – 168", result: "163,2", pass: true },
+    { parameter: "Iodzahl", method: "Ph. Eur. 2.5.4", unit: "g I₂/100 g", spec: "82 – 90", result: "85,7", pass: true },
+    { parameter: "Verseifungszahl", method: "USP <401>", unit: "mg KOH/g", spec: "176 – 182", result: "179,4", pass: true },
+    { parameter: "Wassergehalt", method: "Karl Fischer", unit: "%", spec: "≤ 0,30", result: "0,12", pass: true },
+    { parameter: "Relative Dichte (20 °C)", method: "Ph. Eur. 2.2.5", unit: "—", spec: "0,952 – 0,966", result: "0,958", pass: true },
+  ],
+  analyst: "Dr. Neha Kulkarni",
+  declarations: [],
+  signatory: signer("Rohan Desai", "Director — Exports", "Ahmedabad", day(-2)),
+};
+
+const COA_KE: CertificateOfAnalysisData = {
+  kind: "certificate-of-analysis",
+  number: "COA-26-GG-2611",
+  date: day(-1),
+  lang: "en",
+  paper: "A4",
+  issuer: MERIDIAN,
+  buyer: NAIROBI_AGRO,
+  product: "Guar gum powder, industrial grade",
+  grade: "Fast hydration",
+  batch: "GG-2611",
+  quantity: { value: "6.000", unit: "MT" },
+  manufactured: day(-15),
+  expiry: day(350),
+  invoiceRef: "EXP/26-27/0051",
+  tests: [
+    { parameter: "Viscosity (1%, 2 h)", method: "Brookfield RVT", unit: "cps", spec: "≥ 5,000", result: "5,420", pass: true },
+    { parameter: "Moisture", method: "IS 1699", unit: "%", spec: "≤ 12.0", result: "10.4", pass: true },
+    { parameter: "Particle size (200 mesh)", method: "Sieve", unit: "% pass", spec: "≥ 95", result: "93", pass: false },
+    { parameter: "pH (1% solution)", method: "pH meter", unit: "—", spec: "5.5 – 7.0", result: "6.3", pass: true },
+  ],
+  analyst: "Sanjay Trivedi",
+  declarations: [],
+  signatory: signer("Rohan Desai", "Director — Exports", "Ahmedabad", day(-1)),
+};
+
+export const COMPLIANCE_SAMPLES: PrintSample[] = [
+  { id: "coo-in-ae-0118", summary: "India–UAE CEPA · origin criteria", data: COO_IN_AE },
+  { id: "coo-de-fr-0457", summary: "Non-preferential · chamber · French", data: COO_DE_FR },
+  { id: "nhd-in-0042", summary: "To the carrier · three products with CAS", data: NONHAZ_IN },
+  { id: "nhd-us-0311", summary: "Base oil · Letter paper · Spanish", data: NONHAZ_US },
+  { id: "cha-in-0042", summary: "Mundra · six authorised acts", data: CHA_IN },
+  { id: "dgd-us-sa-0147", summary: "Class 3 + class 9 marine pollutant", data: DG_US_SA },
+  { id: "coa-in-de-2611", summary: "Pharma castor oil · German · all pass", data: COA_IN_DE },
+  { id: "coa-in-ke-2611", summary: "One result out of spec", data: COA_KE },
+];
