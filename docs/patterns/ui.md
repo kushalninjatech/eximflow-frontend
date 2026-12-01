@@ -33,6 +33,9 @@ import { PdfViewer, DocumentPaper, FieldList, Uploader } from "@/components/ui/d
 Server components (loading.tsx, route shells) import display-only pieces from `@/components/ui/primitives`
 (`Card`, `Pill`, `StatusLabel`, `Skeleton`, `EmptyState`, `Ring`, `Avatar`…): that module has no client code.
 Older paths (`components/ui/button`, `overlay`, `combobox`, `toast`, `icons`) still work and keep their APIs.
+`components/ui/icons` is the one icon set for the app (1.8 px stroke on a 24 grid, `aria-hidden`), including the list,
+record and grid actions the patterns use (`IconColumns`, `IconSort`, `IconGroup`, `IconDensity`, `IconArchive`, `IconRestore`,
+`IconPaperclip`, `IconPrint`, `IconBookmark`, `IconEyeOff`, `IconRail`, `IconAt`, `IconSend`, `IconRedo`, `IconSpreadsheet`, `IconWrench`).
 
 ## 2. Rules every primitive follows
 
