@@ -18,7 +18,17 @@
     "hiddenColumns": "{count, plural, one {# column hidden for your role} other {# columns hidden for your role}}",
     "dashboards": "Dashboards",
     "schedulesLink": "Scheduled reports",
-    "ask": "Ask in words"
+    "ask": "Ask in words",
+    "allReports": "All reports",
+    "allSchedules": "All scheduled reports",
+    "noMatch": "No report matches “{q}”.",
+    "noSchedules": "Nothing is scheduled yet. Open a report and choose Schedule this report.",
+    "noViews": "Save a view from any report to find it here.",
+    "openReport": "Open report: {name}",
+    "pausedCount": "{count, plural, one {# schedule paused} other {# schedules paused}}",
+    "scheduled": "Coming up",
+    "subtitleShort": "Figures from the records you already keep",
+    "waitingApproval": "{count, plural, one {# schedule is waiting for approval} other {# schedules are waiting for approval}}"
   },
   "reports": {
     "order-book": {
@@ -305,6 +315,20 @@
       "type": "Type",
       "status": "Status",
       "eo_deadline": "Obligation ends"
+    },
+    "ui": {
+      "any": "Any",
+      "clearOne": "Clear {name}",
+      "contains": "Contains…",
+      "filters": "Filters",
+      "filtersCount": "Filters ({count})",
+      "find": "Find",
+      "from": "from {date}",
+      "noChoices": "Nothing to choose",
+      "openSheet": "{count, plural, =0 {Open filters} one {Open filters, # set} other {Open filters, # set}}",
+      "showResults": "Show results",
+      "startsWith": "Starts with…",
+      "until": "until {date}"
     }
   },
   "groupBy": {
@@ -489,17 +513,62 @@
     "empty": {
       "title": "Nothing matches these filters",
       "body": "Clear a filter or widen the dates.",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "nothing": "There's nothing in this report yet."
     },
     "notAvailable": {
       "forbidden": "This report needs a permission your role doesn't have.",
-      "pack": "This report applies to {packs} only."
+      "pack": "This report applies to {packs} only.",
+      "packTitle": "Not used in this workspace"
     },
     "openRecord": "Open {ref}",
     "days": "{count, plural, one {# day} other {# days}}",
     "late": "{count, plural, one {# day late} other {# days late}}",
     "left": "{count, plural, one {# day left} other {# days left}}",
-    "rate": "{rate} on {date}"
+    "rate": "{rate} on {date}",
+    "addRate": "Add a rate",
+    "agg": {
+      "avg": "average",
+      "max": "longest"
+    },
+    "analyseBy": "Analyse by",
+    "backToReports": "Back to reports",
+    "chartLabel": "Chart",
+    "copyLink": "Copy link",
+    "inTime": "in {when}",
+    "linkCopied": "Link copied",
+    "linkFailed": "Couldn't copy the link",
+    "matching": "Rows",
+    "missed": "{when} late",
+    "more": "More actions",
+    "no": "No",
+    "yes": "Yes",
+    "notStated": "Not stated",
+    "print": "Print",
+    "rateItem": "1 {currency} = {rate} {base}",
+    "rateSource": "Rates",
+    "resetColumns": "Reset to default",
+    "rowsOf": "{count} of {total} rows",
+    "search": "Search this report",
+    "searchPlaceholder": "Search",
+    "showLabel": "Show",
+    "tableLabel": "Rows",
+    "today": "Due today",
+    "tryAgain": "Try again",
+    "updated": "Updated just now",
+    "lanes": {
+      "ops": "Ops",
+      "documents": "Documents",
+      "money": "Money",
+      "regulatory": "Regulatory"
+    },
+    "trackState": {
+      "done": "done",
+      "active": "in progress",
+      "waiting": "waiting",
+      "blocked": "blocked",
+      "not_started": "not started"
+    }
   },
   "views": {
     "title": "Saved views",
@@ -517,7 +586,19 @@
     "inUse": "Scheduled reports or dashboards still use this view. Change them first.",
     "saved": "View saved",
     "deleted": "View deleted",
-    "unsaved": "Unsaved changes"
+    "unsaved": "Unsaved changes",
+    "cancel": "Cancel",
+    "default": "Default view",
+    "deleteHelp": "Everyone it's shared with loses it. Reports and their data don't change.",
+    "gotIt": "Got it",
+    "inUseTitle": "This view is still in use",
+    "menuLabel": "Saved views: {name}",
+    "nameRequired": "Name the view",
+    "saveHelp": "Keeps the filters, grouping, sort, columns and chart.",
+    "saveTitle": "Save this view",
+    "teamShort": "Team",
+    "updatedAgo": "updated {when}",
+    "who": "Who sees it"
   },
   "export": {
     "action": "Export",
@@ -536,6 +617,12 @@
       "tooManyRowsForPdf": "PDF fits at most 2,000 rows. Export to Excel instead.",
       "tooManyColumnsForPdf": "PDF fits at most 14 columns. Hide some, or export to Excel.",
       "nothingToExport": "There are no rows to export."
+    },
+    "short": {
+      "formatNotAllowed": "Not for this report",
+      "tooManyRowsForPdf": "Too many rows",
+      "tooManyColumnsForPdf": "Too many columns",
+      "nothingToExport": "No rows"
     }
   },
   "schedule": {
@@ -614,7 +701,83 @@
       "emailDuplicate": "This address is already on the list",
       "subjectTooLong": "Keep the subject shorter",
       "messageTooLong": "Keep the message shorter"
-    }
+    },
+    "actionsFor": "Actions for {name}",
+    "approved": "Approved. It sends on schedule now.",
+    "archived": "Schedule archived",
+    "cadence": {
+      "daily": "Every day at {time}",
+      "weekly": "{days} at {time}",
+      "monthly": "Day {day} of each month at {time}",
+      "monthlyLast": "Last day of each month at {time}"
+    },
+    "chooseReport": "Choose a report",
+    "cols": {
+      "name": "Name",
+      "what": "Sends",
+      "when": "When",
+      "to": "To",
+      "status": "Status",
+      "next": "Next send",
+      "last": "Last sent",
+      "actions": "Actions"
+    },
+    "days": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "daysShort": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri",
+      "6": "Sat",
+      "7": "Sun"
+    },
+    "defaultView": "The report as it opens",
+    "editAndAsk": "Edit and ask again",
+    "help": "The report goes out as a file with the filters of the view you pick.",
+    "insideOnly": "Only people in your workspace get it.",
+    "listMeta": "Reports and dashboards emailed on a schedule",
+    "namePlaceholder": "e.g. Monday order book",
+    "noNextRun": "Pick when it sends to see the next send.",
+    "none": "Nothing is scheduled yet",
+    "noneMatch": "No schedules match",
+    "noneBody": "Email a report or a dashboard every day, week or month. Outside addresses need an approval first.",
+    "outsideCount": "{count, plural, one {# outside} other {# outside}}",
+    "paused": "Schedule paused",
+    "pendingBanner": "Waiting for an approver. Nothing sends until then.",
+    "quick": {
+      "all": "All",
+      "mine": "Mine",
+      "archived": "Archived",
+      "label": "Show"
+    },
+    "recipientsHint": "People in your workspace, or any email address. Press Enter after each.",
+    "rejectTitle": "Reject “{name}”?",
+    "rejected": "Schedule rejected",
+    "rejectedBanner": "Rejected: {reason}",
+    "removeRecipient": "Remove {name}",
+    "reopens": "You added an address outside the company. The schedule waits for an approval again before it sends.",
+    "restored": "Schedule restored. It's paused until you resume it.",
+    "resumed": "Schedule resumed",
+    "saveForApproval": "Save and ask for approval",
+    "saved": "Report scheduled",
+    "savedPending": "Scheduled. It waits for an approval before the first send.",
+    "search": "Find a schedule",
+    "sendBlocked": "Waiting for approval",
+    "short": "Schedule",
+    "unsavedView": "Your unsaved changes to this view aren't part of the schedule. Save the view first to send exactly what you see.",
+    "what": "What it sends",
+    "when": "When",
+    "whenEmpty": "When empty",
+    "yourTime": "{when} your time"
   },
   "dashboard": {
     "title": "Dashboards",
@@ -662,7 +825,47 @@
       "measureInvalid": "Choose a number to show",
       "groupByInvalid": "This report can't be grouped that way",
       "groupByRequired": "Choose what to chart by"
-    }
+    },
+    "add": "Add widget",
+    "addHelp": "Pick a report, what to show and how big.",
+    "all": "All dashboards",
+    "anyTime": "Any time",
+    "archiveConfirm": "Archive “{name}”?",
+    "archiveHelp": "It disappears from the list for everyone. You can restore it later.",
+    "archivedBanner": "This dashboard is archived. Restore it to use it again.",
+    "compareNeedsPeriod": "Choose a period first.",
+    "copyOf": "Copy of {name}",
+    "count": "Number of rows",
+    "create": "Create dashboard",
+    "defaultSet": "Now the team's default dashboard",
+    "duplicate": "Duplicate",
+    "editHelp": "{count, plural, one {# widget} other {# widgets}} · changes save as you go. Alt + arrow keys move a widget.",
+    "inUseTitle": "Still emailed on a schedule",
+    "kind": "Show as",
+    "moveDownNamed": "Move {name} down",
+    "moveUpNamed": "Move {name} up",
+    "name": "Name",
+    "noPrevious": "No figure for the previous period",
+    "none": "No dashboards yet",
+    "notAvailable": "This report isn't available in this workspace.",
+    "openFull": "Open dashboard",
+    "openReport": "Open report",
+    "openReportFor": "Open the report behind {name}",
+    "period": "Period",
+    "removeNamed": "Remove {name}",
+    "rename": "Rename",
+    "restored": "Dashboard restored",
+    "schedule": "Schedule",
+    "showArchived": "Show archived",
+    "size": "Size",
+    "subtitle": "Numbers, charts and tables from any report, at a glance",
+    "switch": "Dashboard",
+    "teamNeedsManage": "Only workspace admins can share dashboards with everyone.",
+    "updated": "Updated {when}",
+    "widgetActions": "Arrange {name}",
+    "widgetCount": "{count, plural, =0 {No widgets} one {# widget} other {# widgets}}",
+    "widgetFailed": "This widget didn't load.",
+    "widgetTitle": "Title"
   },
   "ai": {
     "ask": "Ask in words",
@@ -674,7 +877,74 @@
     "summary": "Key findings",
     "summarise": "Summarise with AI",
     "suggested": "Suggested by AI",
-    "evidence": "Show the rows",
-    "off": "AI is off for this workspace. Pick a report from the list instead."
+    "evidence": "Show {count, plural, one {the row} other {# rows}}",
+    "off": "AI is off for this workspace. Pick a report from the list instead.",
+    "askHelp": "Ask a question about your numbers. The right report opens with the filters filled in; nothing else runs.",
+    "hide": "Hide",
+    "hideEvidence": "Hide rows",
+    "nothing": "Nothing stands out in these rows.",
+    "question": "Your question"
+  },
+  "chart": {
+    "abovePlan": "Better than costed",
+    "belowPlan": "Worse than costed",
+    "category": "Category",
+    "empty": "Nothing to chart for these filters",
+    "failed": "The chart didn't load. The table below still has every row.",
+    "filterTo": "Filter to {name}",
+    "of": "Of",
+    "open": "Open {name}",
+    "previousPeriod": "Previous period",
+    "showChart": "Show chart",
+    "showTable": "Show table",
+    "thisPeriod": "This period",
+    "value": "Value"
+  },
+  "charts": {
+    "order-book": "Balance value by buyer",
+    "shipment-register": "Shipments by ETD month and phase",
+    "pending-documents": "Documents by owner and status",
+    "ageing": "Receivables by buyer and age",
+    "realisation": "Outstanding by due month",
+    "incentives": "Incentives by scheme and status",
+    "export-register": "FOB value by invoice month",
+    "lc": "Balance to draw by expiry month",
+    "sales": "Sales value",
+    "margin": "Variance against costed margin",
+    "freight": "Cost per TEU by lane",
+    "licences": "Obligation fulfilled"
+  },
+  "facts": {
+    "balance_value_base": "Balance value"
+  },
+  "packs": {
+    "IN": "India",
+    "BD": "Bangladesh",
+    "LK": "Sri Lanka",
+    "PK": "Pakistan",
+    "NG": "Nigeria",
+    "EG": "Egypt",
+    "EU": "the EU",
+    "US": "the US"
+  },
+  "rates": {
+    "reference": "Reference",
+    "bank": "Bank",
+    "manual": "Manual"
+  },
+  "shortcuts": {
+    "export": "Export the report",
+    "filters": "Open filters",
+    "group": "Change grouping",
+    "rows": "Move between rows (J / K)",
+    "save": "Save the view",
+    "search": "Search the report"
+  },
+  "productCategories": {
+    "spices": "Spices",
+    "food": "Food",
+    "textiles": "Textiles",
+    "chemicals": "Chemicals",
+    "engineering": "Engineering goods"
   }
 }

@@ -121,6 +121,10 @@ export const reportsHttp: ReportsApi = {
   // MOCK: GET /report-schedules/{id}/runs not in openapi.json.
   listScheduleRuns: (id, q, signal) => request<Page<ScheduleRun>>(`/report-schedules/${enc(id)}/runs`, { query: { cursor: q.cursor, limit: q.limit }, signal }),
 
+  members: async (signal) => {
+    const list = await callOp("list_members", { signal });
+    return list.filter((m) => m.status === "active").map((m) => ({ id: m.user_id, email: m.email, name: m.full_name }));
+  },
   // MOCK: GET /dashboards not in openapi.json (owner dashboard, Build Map #171 / B3B).
   listDashboards: async (q, signal) => (await request<{ items: Dashboard[] }>("/dashboards", { query: { include_archived: q.include_archived }, signal })).items,
   // MOCK: GET /dashboards/{id} not in openapi.json.

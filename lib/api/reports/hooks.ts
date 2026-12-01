@@ -442,3 +442,26 @@ export function useWidgetData(widget: DashboardWidget, view: ReportViewState | n
   const previous = useReportPreview(widget.report_key, previousQuery ?? query, { enabled: !!previousQuery });
   return { query, current, previous: previousQuery ? previous : null };
 }
+
+/* ================================================================== members and filter options */
+
+/** Workspace members for the schedule dialog (colleagues vs outside addresses). */
+export function useReportMembers() {
+  return useQuery({ queryKey: ["reports", "members"], queryFn: ({ signal }) => reportsApi.members(signal), staleTime: 5 * 60_000 });
+}
+
+/**
+ * Rows to build filter choices from (buyers, people, ports, carriers…): the report itself without filters, or, for
+ * reports whose rows are aggregates (sales analysis), the report that holds the same people and countries.
+ */
+export const FACET_SOURCE: Partial<Record<ReportKey, ReportKey>> = { sales: "order-book" };
+
+export function useReportFacetRows(key: ReportKey | null, enabled = true) {
+  const source = key ? (FACET_SOURCE[key] ?? key) : null;
+  return useQuery({
+    queryKey: ["reports", "data", source ?? "order-book", "facets"],
+    queryFn: ({ signal }) => reportsApi.run(source!, { group_by: null, limit: 500 }, signal),
+    enabled: !!source && enabled,
+    staleTime: 5 * 60_000,
+  });
+}

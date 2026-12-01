@@ -26,6 +26,13 @@ import type {
 } from "./types";
 import type { Schema } from "@/lib/api/core/typed";
 
+/** A workspace member as the schedule dialog needs it (colleague vs outside address). */
+export interface ReportMember {
+  id: string;
+  email: string;
+  name: string;
+}
+
 export interface CreateOpts {
   idempotencyKey?: string;
 }
@@ -62,6 +69,9 @@ export interface ReportsApi {
   archiveSchedule(id: string, ifMatch: string): Promise<void>;
   restoreSchedule(id: string): Promise<ReportSchedule>;
   listScheduleRuns(id: string, q: { cursor?: string | null; limit?: number | null }, signal?: AbortSignal): Promise<Page<ScheduleRun>>;
+
+  /** Workspace members: the schedule dialog offers them and marks every other address "Outside the company". */
+  members(signal?: AbortSignal): Promise<ReportMember[]>;
 
   listDashboards(q: { include_archived?: boolean }, signal?: AbortSignal): Promise<Dashboard[]>;
   getDashboard(id: string, signal?: AbortSignal): Promise<Dashboard>;

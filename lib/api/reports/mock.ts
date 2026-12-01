@@ -171,8 +171,8 @@ function data(): FxDataset {
 }
 
 const owner = DEMO_IDENTITIES.demo_owner.userId;
-// F0-STANDIN: F0's saved-views mock treats `lib/auth/session` demoUser as "me" for personal views; seed and count
-// personal report views as that user until it reads the signed-in demo identity.
+// F0's saved-views mock (lib/api/saved-views) owns personal views as `lib/auth/session` demoUser, so personal report
+// views are seeded and counted under that id too; the catalogue also counts the signed-in demo identity's views.
 const VIEW_OWNER = demoUser.id;
 const ids = { view: (n: number) => uid("rvw", n), schedule: (n: number) => uid("rsc", n), dashboard: (n: number) => uid("rdb", n), approval: (n: number) => uid("apr", n) };
 
@@ -700,6 +700,10 @@ export const reportsMockApi: ReportsApi = {
     const start = q.cursor ? Number(q.cursor) || 0 : 0;
     const limit = Math.max(1, Math.min(q.limit ?? 20, 100));
     return mockResponse({ items: all.slice(start, start + limit), next_cursor: start + limit < all.length ? String(start + limit) : null });
+  },
+
+  async members() {
+    return mockResponse(MEMBERS.map((m) => ({ ...m })));
   },
 
   async listDashboards(q) {

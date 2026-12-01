@@ -10,7 +10,7 @@ import { reportsHttp } from "./http";
 import { reportsMockApi } from "./mock";
 import { registerReportsStream } from "./stream";
 
-export type { CreateOpts, ReportsApi } from "./api";
+export type { CreateOpts, ReportMember, ReportsApi } from "./api";
 export type * from "./types";
 export * from "./catalogue";
 export * from "./logic";

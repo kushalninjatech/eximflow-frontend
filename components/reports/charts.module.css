@@ -1,0 +1,80 @@
+/*
+ * Report chart forms that F0's charts don't cover (ranked horizontal bars, dumbbell, diverging bars, meter list,
+ * sequential stacks, segmented bar). Colours are the dataviz reference instance F0 validated for our surfaces
+ * (components/ui/chart/chart.module.css): categorical slots in fixed order; one blue sequential ramp for ordered
+ * buckets (ordinal: light ≥ step 250, dark ≤ step 600); blue ↔ red diverging with a grey midpoint.
+ */
+.viz {
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
+  /* ordinal ramp, near-zero → most (Not due → Over 90 days) */
+  --seq-1: #84b9f3;
+  --seq-2: #519ced;
+  --seq-3: #257de0;
+  --seq-4: #1b64be;
+  --seq-5: #0f4a96;
+  /* the same hue a step lighter: the unfilled track of a meter, the previous value of a dumbbell */
+  --track: #cce3fd;
+  --prev: #9dc8f7;
+  --pos: #257de0;
+  --neg: #dc3c3d;
+  --mid: #c2c2c2;
+  --viz-grid: var(--color-hairline);
+  --viz-axis: var(--color-ink-6);
+}
+
+:global([data-theme="dark"]) .viz {
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
+  --series-7: #9887ef;
+  --series-8: #eb6263;
+  /* on dark the most prominent step is the lightest */
+  --seq-1: #1757ac;
+  --seq-2: #2370cd;
+  --seq-3: #338ced;
+  --seq-4: #6aabf1;
+  --seq-5: #9dc8f7;
+  --track: #1d324f;
+  --prev: #1b64be;
+  --pos: #338ced;
+  --neg: #eb6263;
+  --mid: #474747;
+}
+
+.mark {
+  transition: opacity 160ms var(--ease-out-expo), filter 160ms;
+}
+.dim .mark:not(.active) {
+  opacity: 0.35;
+}
+.mark.active {
+  filter: brightness(1.08);
+}
+.refetch {
+  opacity: 0.55;
+  transition: opacity 200ms;
+}
+.row {
+  transition: background-color 120ms;
+}
+.row:hover,
+.row:focus-visible,
+.rowActive {
+  background: var(--color-subtle);
+}
+
+@media (forced-colors: active) {
+  .mark {
+    forced-color-adjust: none;
+  }
+}
