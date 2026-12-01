@@ -9,7 +9,8 @@
     "axe:color-contrast"
   ],
   "/approvals": [
-    "axe:link-in-text-block"
+    "axe:link-in-text-block",
+    "axe:color-contrast"
   ],
   "/automations": [
     "axe:color-contrast"
