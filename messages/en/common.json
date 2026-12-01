@@ -90,5 +90,23 @@
     "connecting": "Connecting…",
     "reconnecting": "Reconnecting…",
     "offline": "Live updates paused"
+  },
+  "format": {
+    "confident": "{percent}% confident",
+    "baseEquivalent": "{amount} at {rate} on {date}",
+    "overdue": "overdue {duration}",
+    "duration": {
+      "dh": "{d}d {h}h",
+      "d": "{d}d",
+      "hm": "{h}h {m}m",
+      "m": "{m}m"
+    },
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "inZone": "{time} {zone}",
+    "yourTime": "{time} your time"
   }
 }

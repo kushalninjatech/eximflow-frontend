@@ -49,3 +49,13 @@ export function messagesSync(locale: Locale): Messages | null {
   if (locale === "en-XA") return (pseudoCache ??= pseudoMessages(enMessages as unknown as MessageTree) as unknown as Messages);
   return catalogues[locale] ? null : enMessages;
 }
+
+let active: Messages = enMessages;
+
+/** The catalogue the UI is showing now (set by I18nProvider) — for non-React code such as lib/format.ts. */
+export function activeMessages(): Messages {
+  return active;
+}
+export function setActiveMessages(m: Messages): void {
+  active = m;
+}
