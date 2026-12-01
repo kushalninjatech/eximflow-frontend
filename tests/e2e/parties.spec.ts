@@ -182,7 +182,8 @@ test.describe("PTY-03 party record", () => {
     await page.getByRole("button", { name: "Add address" }).first().click();
     const drawer = page.getByRole("dialog", { name: "Add address" });
     await drawer.getByRole("combobox", { name: "Country" }).fill("United States");
-    await page.getByRole("option", { name: /^United States(?! Minor)/ }).first().click();
+    // "U.S. Outlying Islands" also matches; pick the United States itself.
+    await page.getByRole("option", { name: /^United States(?! Minor)/ }).first().dispatchEvent("click");
     await expect(drawer.getByLabel("State")).toBeVisible();
     await drawer.getByLabel("Street address").fill("200 Bay Street");
     await drawer.getByLabel("City").fill("Savannah");
@@ -230,9 +231,12 @@ test.describe("PTY-03 party record", () => {
   test("terms: credit limit amount and currency go together", async ({ page }) => {
     test.skip(isPhone(page), "inline edit path on desktop");
     await openRecord(page, ID.deccan, "terms");
+    // Finance rights arrive with /me; the field is editable once the credit section shows.
+    await expect(page.getByText("No credit limit").first()).toBeVisible();
     await page.getByRole("button", { name: /Credit limit$/ }).first().click();
-    await page.keyboard.type("50000");
-    await page.keyboard.press("Enter");
+    const input = page.getByRole("textbox", { name: /^Credit limit$/ });
+    await input.fill("50000");
+    await input.press("Enter");
     await expect(page.getByText("Set the credit limit amount and its currency together.")).toBeVisible();
   });
 });
