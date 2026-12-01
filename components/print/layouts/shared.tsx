@@ -1,7 +1,7 @@
 "use client";
 
 /** Shared pieces for the layouts: the layout factory and the commercial-document table/totals used by five kinds. */
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import type { DocContext } from "@/lib/print/i18n";
 import { commercialTotals, runningTotal, type CommercialTotals } from "@/lib/print/totals";
 import type { CommercialDoc, Paper, PrintDataOf, PrintKind, Transport } from "@/lib/print/types";
@@ -14,14 +14,16 @@ export interface LayoutProps<K extends PrintKind> {
   paper: Paper;
   measureKey: string;
   firstPageOnly?: boolean;
+  onPages?: (count: number) => void;
 }
 
 export type BuildFlow<K extends PrintKind> = (data: PrintDataOf<K>, ctx: DocContext) => DocFlow;
 
 /** Turn a flow builder into a layout component. */
 export function makeLayout<K extends PrintKind>(build: BuildFlow<K>, name: string) {
-  function Layout({ data, ctx, paper, measureKey, firstPageOnly }: LayoutProps<K>) {
-    return <PagedDocument flow={build(data, ctx)} ctx={ctx} paper={paper} measureKey={measureKey} firstPageOnly={firstPageOnly} />;
+  function Layout({ data, ctx, paper, measureKey, firstPageOnly, onPages }: LayoutProps<K>) {
+    const flow = useMemo(() => build(data, ctx), [data, ctx]);
+    return <PagedDocument flow={flow} ctx={ctx} paper={paper} measureKey={measureKey} firstPageOnly={firstPageOnly} onPages={onPages} />;
   }
   Layout.displayName = name;
   Layout.build = build;

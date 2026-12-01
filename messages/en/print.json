@@ -13,7 +13,9 @@
       "emptyTitle": "No layouts match “{query}”",
       "emptyBody": "Try a document name like “invoice”, a screen id like PRN-04, or a country.",
       "clear": "Clear search",
-      "pages": "Pages repeat headers and carry totals forward"
+      "pages": "Pages repeat headers and carry totals forward",
+      "back": "Documents",
+      "groupLabel": "Document group"
     },
     "group": {
       "sales": "Sales",

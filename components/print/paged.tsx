@@ -7,7 +7,7 @@
  * sheets: column headers repeat, "Carried forward" / "Brought forward" rows carry running totals, the page footer
  * numbers pages in the document's language.
  */
-import { Fragment, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { MARGIN_MM, PAPER_MM } from "@/lib/print/kinds";
 import type { DocContext } from "@/lib/print/i18n";
 import { paginate, type PageSlice } from "@/lib/print/paginate";
@@ -218,9 +218,11 @@ export interface PagedDocumentProps {
   measureKey: string;
   /** Render only the first page (gallery thumbnails). */
   firstPageOnly?: boolean;
+  /** Told the page count whenever it changes (toolbar "3 pages"). */
+  onPages?: (count: number) => void;
 }
 
-export function PagedDocument({ flow, ctx, paper, measureKey, firstPageOnly }: PagedDocumentProps) {
+export function PagedDocument({ flow, ctx, paper, measureKey, firstPageOnly, onPages }: PagedDocumentProps) {
   const box = pageBox(paper);
   const ref = useRef<HTMLDivElement>(null);
   const [measured, setMeasured] = useState<{ key: string; h: Heights } | null>(null);
@@ -245,6 +247,10 @@ export function PagedDocument({ flow, ctx, paper, measureKey, firstPageOnly }: P
   const heights = measured?.key === measureKey ? measured.h : estimateHeights(flow);
   const pages = useMemo(() => paginateFlow(flow, heights, paper), [flow, heights, paper]);
   const shown = firstPageOnly ? pages.slice(0, 1) : pages;
+  const measuredNow = measured?.key === measureKey;
+  useEffect(() => {
+    if (measuredNow) onPages?.(pages.length);
+  }, [measuredNow, pages.length, onPages]);
   const t = flow.table;
 
   return (
@@ -269,6 +275,7 @@ export function PagedDocument({ flow, ctx, paper, measureKey, firstPageOnly }: P
           lang={ctx.lang}
           dir={ctx.dir}
           data-page={p.index + 1}
+          data-measured={measuredNow ? "true" : undefined}
           style={{ width: `${box.width}mm`, height: `${box.height}mm` }}
           aria-label={ctx.t("doc.page", { page: p.index + 1, pages: pages.length })}
         >
