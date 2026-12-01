@@ -1,55 +1,43 @@
 "use client";
 
+/**
+ * Live updates (plan §2 "Live updates"): `GET /stream` → query invalidation + attention toasts.
+ *
+ *   registerStreamInvalidation("document.", (e) => [["documents"], ["shipments", "detail", e.payload.shipment_id]]);
+ *   registerStreamAttention("task.assigned", (e) => "A task was assigned to you");
+ *   const state = useStreamState();                      // "open" | "reconnecting" | "offline" …
+ *   useStreamEvent("shipment.", (e) => flash(e.subject_id));
+ *   emitMockStreamEvent({ type: "shipment.updated", subject_type: "shipment", subject_id });   // mock adapters
+ */
 import { useEffect, useRef, useState } from "react";
-import { apiBaseUrl, apiMode } from "@/lib/api/core/config";
+import { getApiMode } from "@/lib/api/core/config";
+import { MOCK_AI_LINES } from "./mock";
+import { useStreamEvent } from "./provider";
+import type { StreamEvent } from "./types";
 
-/** Event kinds on `GET /v1/stream` (brief §5). */
-export type StreamEvent =
-  | { type: "ai_line"; text: string }
-  | { type: "activity"; text: string; at: string }
-  | { type: "approvals_changed"; pending: number }
-  | { type: "shipment_updated"; shipment_id: string };
+export type { StreamEvent, StreamState } from "./types";
+export { registerStreamInvalidation, registerStreamAttention, keysForEvent, attentionForEvent, clearStreamRegistry } from "./registry";
+export { emitMockStreamEvent, subscribeMockStream } from "./mock";
+export { StreamProvider, useStreamState, useStreamEvent } from "./provider";
+export { connectStream, backoffDelay } from "./client";
+export { createSseParser } from "./parser";
 
-type Listener = (e: StreamEvent) => void;
-
-const MOCK_AI_LINES = [
-  "Reading booking confirmation from CMA CGM for EXP-0421…",
-  "Cross-checking BL draft v3 against invoice and packing list…",
-  "Classifying 6 new emails from forwarders and suppliers…",
-  "Drafting buyer update for EXP-0397 (vessel departed)…",
-];
-
-function subscribeMock(listener: Listener): () => void {
-  let i = 0;
-  listener({ type: "ai_line", text: MOCK_AI_LINES[0] });
-  const t = setInterval(() => {
-    i = (i + 1) % MOCK_AI_LINES.length;
-    listener({ type: "ai_line", text: MOCK_AI_LINES[i] });
-  }, 4000);
-  return () => clearInterval(t);
-}
-
-function subscribeHttp(listener: Listener): () => void {
-  // EventSource resumes with Last-Event-ID automatically on reconnect.
-  const es = new EventSource(`${apiBaseUrl}/stream`, { withCredentials: true });
-  es.onmessage = (msg) => {
-    try {
-      listener(JSON.parse(msg.data) as StreamEvent);
-    } catch {
-      // ignore malformed frames
-    }
-  };
-  return () => es.close();
-}
-
-export function subscribe(listener: Listener): () => void {
-  return apiMode === "http" ? subscribeHttp(listener) : subscribeMock(listener);
-}
-
-/** Latest live "AI at work" line. */
+/** Latest live "AI at work" line (operations home). Mock: cycles sample lines; http: AI run events' summaries. */
 export function useAiLine(): string | null {
-  const [line, setLine] = useState<string | null>(null);
-  const ref = useRef(setLine);
-  useEffect(() => subscribe((e) => e.type === "ai_line" && ref.current(e.text)), []);
+  const mock = getApiMode() === "mock";
+  const [line, setLine] = useState<string | null>(mock ? MOCK_AI_LINES[0] : null);
+  const i = useRef(0);
+  useEffect(() => {
+    if (!mock) return;
+    const t = setInterval(() => {
+      i.current = (i.current + 1) % MOCK_AI_LINES.length;
+      setLine(MOCK_AI_LINES[i.current]);
+    }, 4000);
+    return () => clearInterval(t);
+  }, [mock]);
+  useStreamEvent("ai_run.", (e: StreamEvent) => {
+    const text = e.payload.summary ?? e.payload.text;
+    if (typeof text === "string") setLine(text);
+  });
   return line;
 }

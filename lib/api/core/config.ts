@@ -13,6 +13,18 @@ export const apiMode: ApiMode = process.env.NEXT_PUBLIC_API_MODE === "http" ? "h
  */
 export const apiBaseUrl = (process.env.NEXT_PUBLIC_API_URL || "/api/v1").replace(/\/$/, "");
 
+let modeOverride: ApiMode | null = null;
+
+/** The mode new code reads (typed operations, stream, auth). Tests and the dev catalogue can override it. */
+export function getApiMode(): ApiMode {
+  return modeOverride ?? apiMode;
+}
+
+/** Override the mode (tests, `(dev)` catalogue). `null` restores the env setting. */
+export function setApiMode(mode: ApiMode | null): void {
+  modeOverride = mode;
+}
+
 export const mockLatencyMs = Number(process.env.NEXT_PUBLIC_MOCK_LATENCY_MS ?? 250);
 
 /** Pick the adapter for the configured mode (legacy mock domains only). */
