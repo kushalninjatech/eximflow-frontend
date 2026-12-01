@@ -13,7 +13,7 @@ import { cargoTotals, splitLine, validateMerge, validateSplit, type Issue } from
 import { looseT, useShipT } from "../i18n";
 import { PhasePill } from "../parts/track-lanes";
 import type { ShipmentRecordCtx } from "../record/context";
-import { DialogActions, DialogError } from "./common";
+import { DialogActions, DialogError, useResetOnOpen } from "./common";
 
 function Issues({ issues }: { issues: Issue[] }) {
   const t = useShipT();
@@ -45,17 +45,20 @@ export function SplitMergeDialog({ ctx, open, onClose, mode: initialMode }: { ct
   const merge = useMergeShipments();
   const candidates = useShipmentList({ customer: d.customer_id }, { enabled: open && mode === "merge" });
 
-  useEffect(() => {
-    if (!open) return;
+  useResetOnOpen(open ? initialMode : null, () => {
     setMode(initialMode);
     setPicked({});
     setReason("");
     setMergeIds([]);
     setTried(false);
-    split.reset();
-    merge.reset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset when the dialog opens
-  }, [open, initialMode]);
+  });
+  useEffect(() => {
+    if (open) {
+      split.reset();
+      merge.reset();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- clear the last attempt's error when it opens
+  }, [open]);
 
   const packed = useMemo(() => new Set(d.containers.flatMap((c) => (c.contents ?? []).map((x) => x.shipment_line_id))), [d.containers]);
   const splitReq = { lines: Object.entries(picked).map(([line_id, quantity]) => ({ line_id, quantity })), reason: reason || null };

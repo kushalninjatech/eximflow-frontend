@@ -5,6 +5,7 @@
 // latest vessel position; free time at destination; tracking subscriptions. The exception planner (plan §6.10)
 // shows AI-prepared recovery options with delay, new ETA, cost, the messages it would draft (they wait in
 // Approvals) and the tasks it would create. With live tracking off: the manual path (record a revised ETA).
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
@@ -179,6 +180,7 @@ function OptionCard({ ex, o, chosen, onChoose, busy, disabled }: { ex: ShipmentE
 
 function Planner() {
   const t = useShipT();
+  const router = useRouter();
   const l = looseT(t);
   const toast = useToast();
   const errorText = useErrorText();
@@ -247,7 +249,7 @@ function Planner() {
                     choose.mutate(
                       { exceptionId: ex.id, option: o.key, ifMatch: `W/"${ex.version}"` },
                       {
-                        onSuccess: () => toast(o.messages.length ? t("tracking.planner.chosenToast", { count: o.messages.length }) : t("tracking.planner.chosenNoMessages"), { tone: "ok", action: o.messages.length ? { label: t("tracking.planner.openApprovals"), onClick: () => window.location.assign(relatedHref.approvals()) } : undefined }),
+                        onSuccess: () => toast(o.messages.length ? t("tracking.planner.chosenToast", { count: o.messages.length }) : t("tracking.planner.chosenNoMessages"), { tone: "ok", action: o.messages.length ? { label: t("tracking.planner.openApprovals"), onClick: () => router.push(relatedHref.approvals()) } : undefined }),
                         onError: (e) => toast(errorText(e), { tone: "block" }),
                       },
                     )

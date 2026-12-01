@@ -12,7 +12,7 @@ import { useCountryPacks } from "@/lib/api/me";
 import { useCreateShipment, useCreateShipmentFromOrder, useShipmentPeople, type ShipmentCreateInput, type TradeDirection, type TransportMode } from "@/lib/api/shipments";
 import { defaultFreightTerms, defaultInsurance } from "@/lib/api/shipments/logic";
 import { useShipT } from "./i18n";
-import { DialogActions, DialogError, fieldErrorsOf } from "./dialogs/common";
+import { DialogActions, DialogError, fieldErrorsOf, useResetOnOpen } from "./dialogs/common";
 
 type Source = "order" | "blank";
 type Incoterm = ShipmentCreateInput["incoterm"];
@@ -60,17 +60,20 @@ export function NewShipmentDialog({ open, onClose, salesOrderId }: { open: boole
   const error = source === "order" ? fromOrder.error : create.error;
   const errs = fieldErrorsOf(error);
 
-  useEffect(() => {
-    if (!open) return;
+  useResetOnOpen(open ? `${salesOrderId ?? ""}|${home}` : null, () => {
     setSource(salesOrderId ? "order" : "order");
     setOrder(salesOrderId ? `sales_order:${salesOrderId}` : "");
     setCopyLines(true);
     setTried(false);
     setB(empty());
-    fromOrder.reset();
-    create.reset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset when the dialog opens
-  }, [open, salesOrderId, home]);
+  });
+  useEffect(() => {
+    if (open) {
+      fromOrder.reset();
+      create.reset();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- clear the last attempt's error when it opens
+  }, [open]);
 
   const set = <K extends keyof Blank>(k: K, v: Blank[K]) => setB((p) => ({ ...p, [k]: v }));
   const setDirection = (d: TradeDirection) => setB((p) => ({ ...p, trade_direction: d, origin_country: d === "export" ? home : "", destination_country: d === "import" ? home : "" }));

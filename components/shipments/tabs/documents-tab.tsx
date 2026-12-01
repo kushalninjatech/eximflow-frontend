@@ -4,6 +4,7 @@
 // (country pack + buyer rules), grouped by the checkpoint they're needed for; each shows who provides it, its
 // owner, due date, status, why it's required, and whether it blocks customs. Generate, upload and open link to the
 // documents module; waive needs a reason and can be withdrawn. Findings from the cross-check live in DOC-09.
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { cn } from "@/lib/cn";
@@ -18,7 +19,7 @@ import { groupByStage, validateWaiveReason, waiveActions } from "@/lib/api/shipm
 import type { Tone } from "@/lib/api/core/types";
 import { looseT, useShipLabels, useShipT } from "../i18n";
 import { useShipmentRecord } from "../record/context";
-import { DialogActions, DialogError } from "../dialogs/common";
+import { DialogActions, DialogError, useResetOnOpen } from "../dialogs/common";
 import { Section, SectionState, TabTitle } from "./section";
 
 const STATUS_TONE: Record<RequiredDocStatus, Tone> = { missing: "block", received: "info", in_review: "warn", approved: "ok", waived: "neutral" };
@@ -31,13 +32,15 @@ function WaiveDialog({ doc, onClose }: { doc: RequiredDocument | null; onClose: 
   const waive = useWaiveRequirement(ctx.id);
   const [reason, setReason] = useState("");
   const [tried, setTried] = useState(false);
+  useResetOnOpen(doc ? doc.document_type_code : null, () => {
+    setReason("");
+    setTried(false);
+  });
   useEffect(() => {
     if (doc) {
-      setReason("");
-      setTried(false);
       waive.reset();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset when a document is chosen
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- clear the last attempt's error when it opens
   }, [doc]);
   const problem = validateWaiveReason(reason);
   const submit = (e: React.FormEvent) => {
@@ -58,6 +61,7 @@ function WaiveDialog({ doc, onClose }: { doc: RequiredDocument | null; onClose: 
 
 function Row({ doc, onWaive }: { doc: RequiredDocument; onWaive: (d: RequiredDocument) => void }) {
   const t = useShipT();
+  const router = useRouter();
   const L = useShipLabels();
   const l = looseT(t);
   const toast = useToast();
@@ -70,9 +74,9 @@ function Row({ doc, onWaive }: { doc: RequiredDocument; onWaive: (d: RequiredDoc
   const generateHref = `/documents?shipment_id=${encodeURIComponent(ctx.id)}&generate=${encodeURIComponent(doc.document_type_code)}`;
   const uploadHref = `/documents?shipment_id=${encodeURIComponent(ctx.id)}&upload=${encodeURIComponent(doc.document_type_code)}`;
   const menu: MenuEntry[] = [
-    doc.current_document_id && { key: "open", label: t("documents.open"), onSelect: () => window.location.assign(relatedHref.document(doc.current_document_id!)) },
-    ctx.canWrite && doc.provider === "us" && { key: "generate", label: t("documents.generate"), onSelect: () => window.location.assign(generateHref) },
-    ctx.canWrite && { key: "upload", label: t("documents.upload"), onSelect: () => window.location.assign(uploadHref) },
+    doc.current_document_id && { key: "open", label: t("documents.open"), onSelect: () => router.push(relatedHref.document(doc.current_document_id!)) },
+    ctx.canWrite && doc.provider === "us" && { key: "generate", label: t("documents.generate"), onSelect: () => router.push(generateHref) },
+    ctx.canWrite && { key: "upload", label: t("documents.upload"), onSelect: () => router.push(uploadHref) },
     ctx.canWrite && acts.waive && { kind: "separator" as const, key: "s" },
     ctx.canWrite && acts.waive && { key: "waive", label: t("documents.waive"), onSelect: () => onWaive(doc) },
     ctx.canWrite && acts.unwaive && { key: "unwaive", label: t("documents.unwaive"), onSelect: () => unwaive.mutate({ code: doc.document_type_code }, { onSuccess: () => toast(t("documents.unwaived", { name: doc.name }), { tone: "ok" }), onError: (e) => toast(errorText(e), { tone: "block" }) }) },
@@ -119,6 +123,7 @@ function Row({ doc, onWaive }: { doc: RequiredDocument; onWaive: (d: RequiredDoc
 
 export function DocumentsTab() {
   const t = useShipT();
+  const router = useRouter();
   const l = looseT(t);
   const toast = useToast();
   const errorText = useErrorText();
@@ -138,7 +143,7 @@ export function DocumentsTab() {
       onSuccess: (run) =>
         toast(run.blocking_count + run.warning_count === 0 ? t("documents.checkClean") : t("documents.checkFound", { blocking: run.blocking_count, warnings: run.warning_count }), {
           tone: run.blocking_count ? "warn" : "ok",
-          action: { label: t("documents.openCheck"), onClick: () => window.location.assign(`/shipments/${ctx.routeKey}/consistency`) },
+          action: { label: t("documents.openCheck"), onClick: () => router.push(`/shipments/${ctx.routeKey}/consistency`) },
         }),
       onError: (e) => toast(errorText(e), { tone: "block" }),
     });

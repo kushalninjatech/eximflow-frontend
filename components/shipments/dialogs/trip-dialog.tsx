@@ -10,7 +10,7 @@ import { useCreateTrip, useUpdateTrip, type InlandTrip, type InlandTripLeg, type
 import { canMoveTrip, inlandPaperwork, portTimeZone, validateTrip } from "@/lib/api/shipments/logic";
 import { looseT, useShipT } from "../i18n";
 import type { ShipmentRecordCtx } from "../record/context";
-import { DialogActions, DialogError } from "./common";
+import { DialogActions, DialogError, useResetOnOpen } from "./common";
 
 interface Form {
   leg: InlandTripLeg;
@@ -47,14 +47,17 @@ export function TripDialog({ ctx, open, onClose, trip }: { ctx: ShipmentRecordCt
   const update = useUpdateTrip(ctx.id);
   const busy = create.isPending || update.isPending;
 
-  useEffect(() => {
-    if (!open) return;
+  useResetOnOpen(open ? (trip?.id ?? "new") : null, () => {
     setF(init());
     setTried(false);
-    create.reset();
-    update.reset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset when the dialog opens
-  }, [open, trip]);
+  });
+  useEffect(() => {
+    if (open) {
+      create.reset();
+      update.reset();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- clear the last attempt's error when it opens
+  }, [open]);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
   const country = (f.leg === "pre_carriage" ? d.pol : d.pod)?.slice(0, 2) ?? null;

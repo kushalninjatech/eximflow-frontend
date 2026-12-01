@@ -8,11 +8,12 @@ import { useEffect, useId, useState } from "react";
 import { cn } from "@/lib/cn";
 import { Button, Checkbox, DateInput, Dialog, IconCopy, RadioGroup, TextInput, useToast } from "@/components/ui";
 import { formatDate, formatRelative } from "@/lib/format";
+import { useNow } from "@/lib/use-now";
 import { useCreateShareLink, useRevokeShareLink, useShareLinks, useShipmentDocuments, type ShareScope } from "@/lib/api/shipments";
 import { SHARE_DEFAULT_DAYS, SHARE_MAX_DAYS, shareLinkActive, validateShareLink } from "@/lib/api/shipments/logic";
 import { looseT, useShipT } from "../i18n";
 import type { ShipmentRecordCtx } from "../record/context";
-import { DialogError } from "./common";
+import { DialogError, useResetOnOpen } from "./common";
 
 const isoDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
@@ -29,25 +30,29 @@ export function ShareDialog({ ctx, open, onClose }: { ctx: ShipmentRecordCtx; op
   const [scope, setScope] = useState<ShareScope>("shipment");
   const [docIds, setDocIds] = useState<string[]>([]);
   const [amounts, setAmounts] = useState(false);
-  const [expires, setExpires] = useState<string | null>(isoDay(Date.now() + SHARE_DEFAULT_DAYS * 86_400_000));
+  const now = useNow(60_000);
+  const [expires, setExpires] = useState<string | null>(() => isoDay(Date.now() + SHARE_DEFAULT_DAYS * 86_400_000));
   const [label, setLabel] = useState("");
   const [tried, setTried] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
+  useResetOnOpen(open ? "open" : null, () => {
     setScope("shipment");
     setDocIds([]);
     setAmounts(false);
-    setExpires(isoDay(Date.now() + SHARE_DEFAULT_DAYS * 86_400_000));
+    setExpires(isoDay(now + SHARE_DEFAULT_DAYS * 86_400_000));
     setLabel("");
     setTried(false);
-    create.reset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset when the dialog opens
+  });
+  useEffect(() => {
+    if (open) {
+      create.reset();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- clear the last attempt's error when it opens
   }, [open]);
 
   const expiresAt = expires ? `${expires}T23:59:59Z` : "";
   const req = { subject_type: "shipment" as const, subject_id: d.id, scope, document_ids: scope === "document_set" ? docIds : [], show_amounts: amounts && ctx.canFinance, expires_at: expiresAt, label: label || null };
-  const issues = validateShareLink(req);
+  const issues = validateShareLink(req, now);
 
   const copy = async (url: string) => {
     try {
@@ -62,8 +67,7 @@ export function ShareDialog({ ctx, open, onClose }: { ctx: ShipmentRecordCtx; op
     e.preventDefault();
     setTried(true);
     if (issues.length) return;
-    const { subject_type: _s, subject_id: _i, ...body } = req;
-    create.mutate(body, {
+    create.mutate({ scope: req.scope, document_ids: req.document_ids, show_amounts: req.show_amounts, expires_at: req.expires_at, label: req.label }, {
       onSuccess: (link) => {
         void copy(link.url);
         toast(t("share.created"), { tone: "ok", description: t("share.createdNote") });
@@ -116,7 +120,7 @@ export function ShareDialog({ ctx, open, onClose }: { ctx: ShipmentRecordCtx; op
           </fieldset>
         )}
         <div className="grid gap-3 sm:grid-cols-2">
-          <DateInput label={t("share.expires")} value={expires} onChange={setExpires} min={isoDay(Date.now() + 86_400_000)} max={isoDay(Date.now() + SHARE_MAX_DAYS * 86_400_000)} hint={t("share.expiresHint", { days: SHARE_MAX_DAYS })} error={tried ? l(`planning.issue.${issues.find((i) => i.field === "expires_at")?.code ?? "_"}`, issues.find((i) => i.field === "expires_at")?.message ?? "") || undefined : undefined} />
+          <DateInput label={t("share.expires")} value={expires} onChange={setExpires} min={isoDay(now + 86_400_000)} max={isoDay(now + SHARE_MAX_DAYS * 86_400_000)} hint={t("share.expiresHint", { days: SHARE_MAX_DAYS })} error={tried ? l(`planning.issue.${issues.find((i) => i.field === "expires_at")?.code ?? "_"}`, issues.find((i) => i.field === "expires_at")?.message ?? "") || undefined : undefined} />
           <TextInput label={t("share.label")} optional value={label} onChange={setLabel} placeholder={t("share.labelPlaceholder")} maxLength={80} />
         </div>
         {ctx.canFinance && <Checkbox label={t("share.amounts")} description={t("share.amountsHint")} checked={amounts} onChange={setAmounts} />}
@@ -130,7 +134,7 @@ export function ShareDialog({ ctx, open, onClose }: { ctx: ShipmentRecordCtx; op
         ) : (
           <ul className="m-0 flex list-none flex-col divide-y divide-hairline p-0">
             {list.map((link) => {
-              const active = shareLinkActive(link);
+              const active = shareLinkActive(link, now);
               return (
                 <li key={link.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
                   <div className="min-w-0 flex-1">

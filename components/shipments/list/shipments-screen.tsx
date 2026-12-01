@@ -5,7 +5,7 @@
 // track, risk, buyer, cargo and direction (all in the URL; the layout and grouping are remembered per person).
 // Group by phase, any one track, risk or buyer; the board lets you drag only when grouped by a track.
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Flag, MoneyText } from "@/components/ui";
 import { AiMark } from "@/components/ai";
 import { BulkEditDialog, DataTable, ListPage, matchAll, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
@@ -14,7 +14,7 @@ import { useShell } from "@/components/shell/shell-context";
 import { formatDate, formatRelative } from "@/lib/format";
 import { usePermission } from "@/lib/permissions";
 import { useAiFeature, useMe } from "@/lib/api/me";
-import { useShipmentList, useShipmentPeople, useUpdateAnyShipment, type ShipmentRow } from "@/lib/api/shipments";
+import { useShipmentBoard, useShipmentList, useShipmentPeople, useUpdateAnyShipment, type ShipmentRow } from "@/lib/api/shipments";
 import { PHASES, RISK_ORDER, TRACK_PATHS, toCard } from "@/lib/api/shipments/logic";
 import { useShipLabels, useShipT } from "../i18n";
 import { TrackLanes } from "../parts/track-lanes";
@@ -48,8 +48,9 @@ export function ShipmentsScreen() {
     }
   };
 
-  // Buyers seen so far feed the customer filter (the API filters by one customer id).
-  const [customers, setCustomers] = useState<{ value: string; label: string; hint?: string }[]>([]);
+  // Buyers and suppliers for the customer filter (the API filters by one customer id), from a grouped read.
+  const byCustomer = useShipmentBoard({ group_by: "customer" });
+  const customers = useMemo(() => (byCustomer.data?.groups ?? []).filter((g) => g.key).map((g) => ({ value: g.key!, label: g.label, hint: String(g.count) })), [byCustomer.data]);
 
   const fields = useMemo<FilterField<ShipmentRow>[]>(
     () => [
@@ -98,14 +99,6 @@ export function ShipmentsScreen() {
     return ownerClauses.length ? all.filter((r) => matchAll(r, ownerClauses, fields, { me: me.data?.user_id ?? "" })) : all;
   }, [shipments.items, ownerClauses, fields, me.data?.user_id]);
 
-  // Learn buyers for the filter as rows arrive.
-  const seen = useMemo(() => {
-    const m = new Map<string, { value: string; label: string; hint?: string }>();
-    for (const r of shipments.items ?? []) if (!m.has(r.customer_id)) m.set(r.customer_id, { value: r.customer_id, label: r.customer_name ?? r.customer_id.slice(0, 8), hint: r.destination_country });
-    return [...m.values()].sort((a, b) => a.label.localeCompare(b.label));
-  }, [shipments.items]);
-  const seenKey = seen.map((c) => c.value).join(",");
-  useEffect(() => setCustomers(seen), [seenKey]); // eslint-disable-line react-hooks/exhaustive-deps -- keyed by ids
   const [bulk, setBulk] = useState<ShipmentRow[] | null>(null);
   const updateAny = useUpdateAnyShipment();
 

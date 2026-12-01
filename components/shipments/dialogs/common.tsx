@@ -2,7 +2,7 @@
 
 // Small pieces every shipment dialog shares: the error callout (server words when they're for people, a conflict
 // note with "Reload" on a 412), and the footer with the primary action last.
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button, Callout } from "@/components/ui";
 import { isApiError } from "@/lib/api/core/errors";
 import { useErrorText } from "@/lib/i18n/errors";
@@ -38,4 +38,16 @@ export function DialogActions({ form, onCancel, primary, busy, disabled, tone = 
       </Button>
     </>
   );
+}
+
+/**
+ * Run `reset` when `key` becomes non-null or changes (a dialog opening, or opening on another record): React's
+ * "adjust state while rendering" pattern, so the form starts fresh without an effect's extra render.
+ */
+export function useResetOnOpen(key: string | null, reset: () => void): void {
+  const [last, setLast] = useState<string | null>(key);
+  if (key !== last) {
+    setLast(key);
+    if (key !== null) reset();
+  }
 }

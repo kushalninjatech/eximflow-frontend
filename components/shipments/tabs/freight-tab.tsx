@@ -5,6 +5,7 @@
 // adjusted cost, validity, tags (Best value, Cheapest, Fastest, Most free days); excluded quotes are greyed with
 // the reason. Choosing and asking for a booking wait in Approvals. A requested quote with a reply in the inbox can
 // be read by AI (`freight_quotes`), and is "needs review" until a person confirms; the manual twin is Enter quote.
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
 import { Button, Callout, DateInput, Dialog, Drawer, EmptyState, IconChevronDown, IconPlus, IconTrash, IconButton, MoneyInput, MoneyText, NumberInput, PartyPicker, Pill, Select, TextInput, useToast } from "@/components/ui";
@@ -34,7 +35,7 @@ import {
 import { CHARGE_SIDE_OF, chargesOf, landedCost, quoteActions, quoteDaysLeft } from "@/lib/api/shipments/logic";
 import { looseT, useShipT } from "../i18n";
 import { useShipmentRecord } from "../record/context";
-import { DialogActions, DialogError } from "../dialogs/common";
+import { DialogActions, DialogError, useResetOnOpen } from "../dialogs/common";
 import { Section, SectionState, TabTitle } from "./section";
 
 const CODES: ChargeCode[] = ["OCEAN", "BAF", "CAF", "PSS", "GRI", "LSS", "EBS", "WRS", "ETS", "THC", "DOC", "SEAL", "ISPS", "DO", "CUSTOMS", "OTHER"];
@@ -48,6 +49,7 @@ function Money({ m, hidden }: { m: { amount: string; currency: string } | null |
 
 function RequestDialog({ open, onClose, lane, equipment, count }: { open: boolean; onClose: () => void; lane: { origin: string; destination: string }; equipment: string; count: number }) {
   const t = useShipT();
+  const router = useRouter();
   const toast = useToast();
   const ctx = useShipmentRecord();
   const formId = useId();
@@ -56,14 +58,16 @@ function RequestDialog({ open, onClose, lane, equipment, count }: { open: boolea
   const [next, setNext] = useState("");
   const [ready, setReady] = useState<string | null>(null);
   const [skipped, setSkipped] = useState<{ name: string | null; reason: string }[]>([]);
+  useResetOnOpen(open ? "open" : null, () => {
+    setProviders([]);
+    setReady(null);
+    setSkipped([]);
+  });
   useEffect(() => {
     if (open) {
-      setProviders([]);
-      setReady(null);
-      setSkipped([]);
       request.reset();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset when the dialog opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- clear the last attempt's error when it opens
   }, [open]);
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,7 +76,7 @@ function RequestDialog({ open, onClose, lane, equipment, count }: { open: boolea
       {
         onSuccess: (r) => {
           setSkipped(r.skipped);
-          toast(t("freight.requested", { count: r.quotes.length }), { tone: "ok", action: { label: t("tracking.planner.openApprovals"), onClick: () => window.location.assign(relatedHref.approvals()) } });
+          toast(t("freight.requested", { count: r.quotes.length }), { tone: "ok", action: { label: t("tracking.planner.openApprovals"), onClick: () => router.push(relatedHref.approvals()) } });
           if (!r.skipped.length) onClose();
         },
       },
@@ -158,8 +162,7 @@ function QuoteDrawer({ open, onClose, quote, lane, equipment, count }: { open: b
   const [tried, setTried] = useState(false);
   const currency = ctx.detail.value_currency ?? "USD";
 
-  useEffect(() => {
-    if (!open) return;
+  useResetOnOpen(open ? (quote?.id ?? "new") : null, () => {
     setProvider(quote?.provider_party_id ?? "");
     setCarrier(quote?.carrier_name ?? "");
     setTransit(quote?.transit_days?.toString() ?? "");
@@ -168,10 +171,14 @@ function QuoteDrawer({ open, onClose, quote, lane, equipment, count }: { open: b
     setValid(quote?.valid_until ?? null);
     setRows(quote ? chargesOf(quote).map((c, i) => ({ ...c, key: i })) : [{ key: 0, code: "OCEAN", side: "freight", basis: "per_container", currency, unit_amount: "" }]);
     setTried(false);
-    create.reset();
-    replace.reset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset when the drawer opens
-  }, [open, quote]);
+  });
+  useEffect(() => {
+    if (open) {
+      create.reset();
+      replace.reset();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- clear the last attempt's error when it opens
+  }, [open]);
 
   const priced = rows.filter((r) => r.unit_amount !== "" && !Number.isNaN(Number(r.unit_amount)));
   const landed = useMemo(() => (priced.length ? landedCost(priced, count) : null), [priced, count]);
@@ -194,7 +201,7 @@ function QuoteDrawer({ open, onClose, quote, lane, equipment, count }: { open: b
       free_days_origin: freeOrigin ? Number(freeOrigin) : null,
       free_days_destination: freeDest ? Number(freeDest) : null,
       valid_until: valid,
-      charges: priced.map(({ key: _k, ...c }) => c),
+      charges: priced.map((r) => ({ code: r.code, side: r.side, basis: r.basis, currency: r.currency, unit_amount: r.unit_amount, description: r.description ?? null })),
     };
     const done = () => (toast(quote ? t("freight.quoteSaved") : t("freight.quoteAdded"), { tone: "ok" }), onClose());
     if (quote) replace.mutate({ quote, body }, { onSuccess: done });
@@ -271,6 +278,7 @@ function QuoteDrawer({ open, onClose, quote, lane, equipment, count }: { open: b
 
 function QuoteRow({ c, recommended, onEdit }: { c: ComparedQuote; recommended: boolean; onEdit: (q: FreightQuote) => void }) {
   const t = useShipT();
+  const router = useRouter();
   const l = looseT(t);
   const toast = useToast();
   const errorText = useErrorText();
@@ -335,7 +343,7 @@ function QuoteRow({ c, recommended, onEdit }: { c: ComparedQuote; recommended: b
               </Button>
             )}
             {ctx.canWrite && acts.select && !excluded && (
-              <Button size="sm" variant={recommended ? "primary" : "secondary"} loading={select.isPending} onClick={() => select.mutate(q, { onSuccess: () => toast(t("freight.choiceSent"), { tone: "ok", action: { label: t("tracking.planner.openApprovals"), onClick: () => window.location.assign(relatedHref.approvals()) } }), onError: fail })}>
+              <Button size="sm" variant={recommended ? "primary" : "secondary"} loading={select.isPending} onClick={() => select.mutate(q, { onSuccess: () => toast(t("freight.choiceSent"), { tone: "ok", action: { label: t("tracking.planner.openApprovals"), onClick: () => router.push(relatedHref.approvals()) } }), onError: fail })}>
                 {t("freight.choose")}
               </Button>
             )}

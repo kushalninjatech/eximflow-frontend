@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 import { Button, Countdown, IconArrowRight, IconCheck, IconPlus, Ring, Tooltip } from "@/components/ui";
 import { AiMark } from "@/components/ai";
 import { formatInZones } from "@/lib/format";
+import { useNow } from "@/lib/use-now";
 import { useAiFeature } from "@/lib/api/me";
 import { useShipmentExceptions, useShipmentRequirements, useShipmentTrips, useShipmentTracking, useTransitionShipment, useUpdateTrip, type InlandTripStatus, type RiskReason, type TransitionOption } from "@/lib/api/shipments";
 import { portTimeZone, sortedMoves, TRIP_FLOW } from "@/lib/api/shipments/logic";
@@ -86,6 +87,7 @@ function Digest() {
 
 function CutoffClocks() {
   const t = useShipT();
+  const now = useNow(30_000);
   const L = useShipLabels();
   const { detail: d, href } = useShipmentRecord();
   const zone = portTimeZone(d.pol) ?? undefined;
@@ -98,7 +100,7 @@ function CutoffClocks() {
         <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2 xl:grid-cols-3">
           {cut.map((c) => {
             const z = zone ? formatInZones(c.at, zone) : null;
-            const passed = !c.done && Date.parse(c.at) < Date.now();
+            const passed = !c.done && Date.parse(c.at) < now;
             return (
               <li key={c.kind} className={cn("flex flex-col gap-1 rounded-control border px-3 py-2.5", c.done ? "border-hairline bg-subtle/60" : passed ? "border-block-line bg-block-tint/40" : "border-line bg-panel")}>
                 <span className="flex items-center justify-between gap-2">

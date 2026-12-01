@@ -4,6 +4,7 @@
 // when grouping by one track, refused moves snap back with what's missing), Timeline (Gantt: ETD→ETA bars with
 // cut-off ticks and the today line), Calendar (cut-offs, sailings, arrivals, tasks due in the workspace's time) and
 // Map (lanes POL→POD with counts and vessel positions).
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useMemo } from "react";
 import { cn } from "@/lib/cn";
@@ -62,6 +63,7 @@ export function ShipmentCard({ row, canSeeValue, showLanes = true, link = true }
 
 export function BoardView({ rows, group, canWrite, canSeeValue, loading }: { rows: ShipmentRow[]; group: ShipmentGroupDef; canWrite: boolean; canSeeValue: boolean; loading: boolean }) {
   const t = useShipT();
+  const router = useRouter();
   const toast = useToast();
   const errorText = useErrorText();
   const move = useTransitionAnyShipment();
@@ -99,7 +101,7 @@ export function BoardView({ rows, group, canWrite, canSeeValue, loading }: { row
                   await move.mutateAsync({ id: r.id, version: r.version, track, to });
                 } catch (err) {
                   const missing = isApiError(err) ? ((err.problem.details?.missing as string[] | undefined) ?? []) : [];
-                  toast(errorText(err), { tone: "block", description: missing.length ? missing.map((m) => requirementLabel(m)).join("; ") : undefined, action: { label: t("list.board.open", { ref: r.ref }), onClick: () => window.location.assign(`${toCard(r).href}`) } });
+                  toast(errorText(err), { tone: "block", description: missing.length ? missing.map((m) => requirementLabel(m)).join("; ") : undefined, action: { label: t("list.board.open", { ref: r.ref }), onClick: () => router.push(`${toCard(r).href}`) } });
                   throw err;
                 }
               },

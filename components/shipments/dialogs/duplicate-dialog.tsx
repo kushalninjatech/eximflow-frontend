@@ -9,7 +9,7 @@ import { Checkbox, DateInput, Dialog, useToast } from "@/components/ui";
 import { useDuplicateShipment } from "@/lib/api/shipments";
 import { useShipT } from "../i18n";
 import type { ShipmentRecordCtx } from "../record/context";
-import { DialogActions, DialogError } from "./common";
+import { DialogActions, DialogError, useResetOnOpen } from "./common";
 
 export function DuplicateDialog({ ctx, open, onClose }: { ctx: ShipmentRecordCtx; open: boolean; onClose: () => void }) {
   const t = useShipT();
@@ -23,14 +23,17 @@ export function DuplicateDialog({ ctx, open, onClose }: { ctx: ShipmentRecordCtx
   const [lines, setLines] = useState(true);
   const [etd, setEtd] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
+  useResetOnOpen(open ? "open" : null, () => {
     setParties(true);
     setRoute(true);
     setLines(true);
     setEtd(null);
-    dup.reset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset when the dialog opens
+  });
+  useEffect(() => {
+    if (open) {
+      dup.reset();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- clear the last attempt's error when it opens
   }, [open]);
 
   const submit = (e: React.FormEvent) => {

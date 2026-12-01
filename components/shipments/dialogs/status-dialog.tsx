@@ -13,7 +13,7 @@ import { requirementLabel, sortedMoves } from "@/lib/api/shipments/logic";
 import { useShipLabels, useShipT } from "../i18n";
 import { RequirementChips } from "../parts/requirement-chips";
 import type { ShipmentRecordCtx } from "../record/context";
-import { DialogActions, DialogError } from "./common";
+import { DialogActions, DialogError, useResetOnOpen } from "./common";
 
 const TRACKS: Track[] = ["ops", "documents", "money", "regulatory", "shipment"];
 
@@ -30,14 +30,17 @@ export function StatusDialog({ ctx, open, onClose, initialTrack, initialTo, onMi
   const move = useTransitionShipment(ctx.id);
   const { reset } = move;
 
-  useEffect(() => {
-    if (!open) return;
+  useResetOnOpen(open ? `${initialTrack ?? ""}|${initialTo ?? ""}` : null, () => {
     setTrack(initialTrack ?? "ops");
     setTo(initialTo ?? null);
     setReason("");
     setTouched(false);
-    reset();
-  }, [open, initialTrack, initialTo, reset]);
+  });
+  useEffect(() => {
+    if (open) {
+      reset();
+    }
+  }, [open, reset]);
 
   const options = useMemo(() => sortedMoves(d.transitions.filter((o) => o.track === track)), [d.transitions, track]);
   const chosen = options.find((o) => o.to === to) ?? null;

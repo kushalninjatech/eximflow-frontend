@@ -11,7 +11,7 @@ import { useAddLine, useUpdateLine, type ShipmentLine, type ShipmentLineCreate }
 import { decimalOrNull, validateLine, convertMass, type LineIssueCode } from "@/lib/api/shipments/logic";
 import { useShipT } from "../i18n";
 import type { ShipmentRecordCtx } from "../record/context";
-import { DialogActions, DialogError, fieldErrorsOf } from "./common";
+import { DialogActions, DialogError, fieldErrorsOf, useResetOnOpen } from "./common";
 
 interface Form {
   product_id: string;
@@ -90,14 +90,16 @@ export function LineDialog({ ctx, open, onClose, line }: { ctx: ShipmentRecordCt
   const { reset: resetAdd } = add;
   const { reset: resetUpdate } = update;
 
-  useEffect(() => {
-    if (!open) return;
+  useResetOnOpen(open ? (line?.id ?? "new") : null, () => {
     setF(line ? fromLine(line) : blank(lockedCurrency ?? d.value_currency ?? "USD", d.trade_direction === "export" ? (d.origin_country ?? "") : ""));
     setTouched(false);
-    resetAdd();
-    resetUpdate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset when the dialog opens
-  }, [open, line]);
+  });
+  useEffect(() => {
+    if (open) {
+      resetAdd();
+      resetUpdate();
+    }
+  }, [open, resetAdd, resetUpdate]);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
   const issues = validateLine(toBody(f), others, line);

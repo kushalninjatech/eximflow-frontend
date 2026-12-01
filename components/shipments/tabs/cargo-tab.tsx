@@ -3,6 +3,7 @@
 // SHP-03c Cargo — what is shipped: lines with product, HS code, origin, quantity, packages, weights, volume, value
 // (finance only) and marks; totals underneath (weights in kg and volume in m³, converted exactly; value per
 // currency). Add and edit open SHP-05; remove asks first. A packed line can't be removed (409) and says where it is.
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button, ConfirmDialog, EmptyState, Flag, IconPlus, MoneyText, QuantityText, useToast } from "@/components/ui";
 import { DataTable, type TableColumn } from "@/components/patterns";
@@ -16,6 +17,7 @@ import { Section, SectionState, TabTitle } from "./section";
 
 export function CargoTab() {
   const t = useShipT();
+  const router = useRouter();
   const toast = useToast();
   const errorText = useErrorText();
   const ctx = useShipmentRecord();
@@ -65,7 +67,7 @@ export function CargoTab() {
         onError: (err) => {
           setRemoving(null);
           const packedErr = isApiError(err) && err.status === 409;
-          toast(errorText(err), { tone: "block", action: packedErr ? { label: t("cargo.openContainers"), onClick: () => window.location.assign(ctx.href("containers")) } : undefined });
+          toast(errorText(err), { tone: "block", action: packedErr ? { label: t("cargo.openContainers"), onClick: () => router.push(ctx.href("containers")) } : undefined });
         },
       },
     );

@@ -9,7 +9,7 @@ import { useRecordMilestone, useRemoveMilestone, useUpdateMilestone, type Milest
 import { milestoneChoices, portTimeZone, validateMilestone } from "@/lib/api/shipments/logic";
 import { useShipLabels, useShipT } from "../i18n";
 import type { ShipmentRecordCtx } from "../record/context";
-import { DialogActions, DialogError, fieldErrorsOf } from "./common";
+import { DialogActions, DialogError, fieldErrorsOf, useResetOnOpen } from "./common";
 
 const ARRIVAL_SIDE = new Set<MilestoneCode>(["ARRIVED", "DISCHARGED", "IMPORT_CLEARED", "DELIVERED", "TRANSHIPMENT"]);
 
@@ -34,8 +34,7 @@ export function MilestoneDialog({ ctx, open, onClose, code: initialCode, milesto
   const busy = record.isPending || update.isPending || remove.isPending;
   const error = record.error ?? update.error ?? remove.error;
 
-  useEffect(() => {
-    if (!open) return;
+  useResetOnOpen(open ? `${milestone?.id ?? ""}|${initialCode ?? ""}|${revision ? 1 : 0}` : null, () => {
     const c = milestone?.code ?? initialCode ?? (revision ? "ARRIVED" : choices[0]);
     const m = milestone ?? d.milestones.find((x) => x.code === c);
     setCode(c);
@@ -43,11 +42,15 @@ export function MilestoneDialog({ ctx, open, onClose, code: initialCode, milesto
     setActual(m?.actual_at ?? null);
     setLocation(m?.location ?? "");
     setNote("");
-    record.reset();
-    update.reset();
-    remove.reset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset when the dialog opens
-  }, [open, milestone, initialCode, revision]);
+  });
+  useEffect(() => {
+    if (open) {
+      record.reset();
+      update.reset();
+      remove.reset();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- clear the last attempt's error when it opens
+  }, [open]);
 
   const pickCode = (c: MilestoneCode) => {
     setCode(c);

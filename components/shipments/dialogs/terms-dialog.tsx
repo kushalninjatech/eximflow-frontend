@@ -3,7 +3,7 @@
 // SHP-04 Edit parties and terms: parties by role (free-text fallbacks for consignee and notify, as an LC often words
 // them), Incoterm with the freight terms and insurance that follow from it (editable), payment, mode and places.
 // Saved with If-Match; a 412 opens the field-by-field conflict dialog (W-05, "Keep mine / Take theirs").
-import { useEffect, useId, useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { Drawer, IncotermPicker, PartyPicker, PortPicker, Select, TextInput, Textarea, DateInput, NumberInput, Button, Checkbox, useToast, type Option } from "@/components/ui";
 import { DraftWithAiButton } from "@/components/ai";
 import { useRecordWrite, type ConflictField } from "@/components/patterns";
@@ -11,7 +11,7 @@ import { useShipmentPeople, useShipmentWriter, type ShipmentDetail, type Shipmen
 import { defaultFreightTerms, defaultInsurance } from "@/lib/api/shipments/logic";
 import { useShipT } from "../i18n";
 import type { ShipmentRecordCtx } from "../record/context";
-import { DialogError, fieldErrorsOf } from "./common";
+import { DialogError, fieldErrorsOf, useResetOnOpen } from "./common";
 
 type Form = Required<Pick<ShipmentUpdate, "shipper_id" | "consignee_id" | "consignee_text" | "notify_party_id" | "notify_text" | "forwarder_id" | "cha_id" | "incoterm" | "incoterm_place" | "freight_terms" | "insurance_responsibility" | "payment_method" | "payment_terms_days" | "mode" | "is_fcl" | "packing_material" | "place_of_receipt" | "place_of_delivery" | "pol" | "pod" | "etd" | "eta" | "owner_user_id" | "notes">>;
 
@@ -38,15 +38,13 @@ export function TermsDialog({ ctx, open, onClose }: { ctx: ShipmentRecordCtx; op
   const [freightTouched, setFreightTouched] = useState(false);
   const [insuranceTouched, setInsuranceTouched] = useState(false);
 
-  useEffect(() => {
-    if (!open) return;
+  useResetOnOpen(open ? "open" : null, () => {
     setV(fromDetail(d));
     setError(null);
     setFreightTouched(false);
     setInsuranceTouched(false);
     // Reset only when the drawer opens, not on every live refresh behind it.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
+  });
 
   const fields: ConflictField[] = useMemo(
     () => [
