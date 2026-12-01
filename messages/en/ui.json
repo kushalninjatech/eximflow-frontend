@@ -31,7 +31,87 @@
   "ai": {
     "label": "AI",
     "confident": "{pct}% confident",
-    "checkThis": "Check this"
+    "checkThis": "Check this",
+    "page": "p. {page}",
+    "openEvidence": "Open evidence: {source}",
+    "why": "Why?",
+    "whyTitle": "Why this value",
+    "noReasoning": "No explanation recorded.",
+    "sources": "Sources",
+    "details": "Details",
+    "model": "Model",
+    "prompt": "Prompt",
+    "run": "Run",
+    "suggested": "Suggested by AI",
+    "suggestedValue": "Suggested by AI: {value}",
+    "editedSuggestion": "Suggested by AI, edited",
+    "accept": "Accept",
+    "reject": "Reject",
+    "draft": {
+      "button": "Draft with AI",
+      "drafting": "Drafting…",
+      "nothing": "Nothing to add: the form already matches what AI found",
+      "failed": "Couldn’t draft this form",
+      "applied": "{count, plural, one {# field filled by AI} other {# fields filled by AI}}",
+      "reviewThenSave": "Review the form, then save as usual.",
+      "reviewTitle": "Draft with AI",
+      "reviewDescription": "{count, plural, one {AI suggests # field.} other {AI suggests # fields.}} Choose what to use; nothing is saved until you save the form.",
+      "nothingSaved": "Nothing is saved until you save the form",
+      "discard": "Discard draft",
+      "apply": "{count, plural, =0 {Choose fields to use} one {Use # field} other {Use # fields}}",
+      "selectAll": "Select all",
+      "selected": "{n} of {total} selected",
+      "useField": "Use the suggested {label}"
+    },
+    "autonomy": {
+      "always_ask": "Always ask",
+      "ask_if_unsure": "Ask if unsure",
+      "act_then_tell": "Act, then tell me",
+      "never": "Never automatic",
+      "hint": {
+        "always_ask": "AI prepares this; a person approves every time.",
+        "ask_if_unsure": "AI acts when it is confident and asks when it isn't.",
+        "act_then_tell": "AI does this and tells you afterwards. You can undo.",
+        "never": "Always done by a person: sending money, changing bank details, first contact, government filings."
+      }
+    },
+    "activity": {
+      "read": "read",
+      "checked": "checked",
+      "decided": "decided",
+      "proposed": "proposed",
+      "drafted": "drafted",
+      "acted": "did"
+    },
+    "outcome": {
+      "pending": "Waiting for you",
+      "approved": "Approved",
+      "edited": "Edited",
+      "rejected": "Rejected",
+      "sent": "Sent for you",
+      "undone": "Undone"
+    },
+    "outcomeBy": "{outcome} by {by}",
+    "approval": {
+      "to": "To",
+      "risks": "Risk flags",
+      "approve": "Approve & send",
+      "edit": "Edit",
+      "reject": "Reject",
+      "rejectConfirm": "Reject suggestion",
+      "reasonLabel": "Why reject this?",
+      "reasonPlaceholder": "e.g. Wrong buyer contact, use the Hamburg office",
+      "reasonHint": "AI learns from your reason.",
+      "sendingIn": "Sending in {time}",
+      "sent": "Sent for you",
+      "rejected": "Rejected. AI won’t send this.",
+      "risk": {
+        "first_contact": "First contact",
+        "bank_change": "Bank details changed",
+        "above_limit": "Above your limit",
+        "new_recipient": "New recipient"
+      }
+    }
   },
   "party": {
     "outside": "Outside your company"
@@ -160,5 +240,115 @@
   },
   "kbd": {
     "then": ", then "
+  },
+  "pickers": {
+    "country": "Country",
+    "currency": "Currency",
+    "common": "Common",
+    "allCurrencies": "All currencies",
+    "minorUnits": "{n, plural, =0 {No decimals} one {# decimal} other {# decimals}}",
+    "port": "Port, city or UN/LOCODE",
+    "noPorts": "No ports match. Try the city or the 5-letter UN/LOCODE.",
+    "portFn": {
+      "seaport": "Seaport",
+      "rail": "Rail",
+      "road": "Road",
+      "airport": "Airport",
+      "icd": "Inland depot"
+    },
+    "incoterm": {
+      "placeholder": "Incoterm",
+      "risk": "Risk:",
+      "cost": "Cost:",
+      "seaOnly": "Sea and inland waterway only. For containers, FCA or CPT usually fit better.",
+      "groupSea": "Sea and inland waterway",
+      "groupAny": "Any mode of transport",
+      "place": {
+        "place_of_delivery": "Named place of delivery",
+        "place_of_destination": "Named place of destination",
+        "port_of_shipment": "Named port of shipment",
+        "port_of_destination": "Named port of destination"
+      }
+    },
+    "hs": {
+      "placeholder": "HS code or description",
+      "wco": "HS (WCO)",
+      "national": "{country} · {schedule}",
+      "unit": "Unit {unit}",
+      "level": {
+        "section": "Section",
+        "chapter": "Chapter",
+        "heading": "Heading"
+      }
+    },
+    "unit": "Unit",
+    "unitKind": {
+      "weight": "Weight",
+      "volume": "Volume",
+      "length": "Length",
+      "area": "Area",
+      "count": "Count",
+      "packaging": "Packaging"
+    },
+    "package": "Package type",
+    "container": "Container type",
+    "teu": "{teu} TEU",
+    "containerGroup": {
+      "general": "General purpose",
+      "reefer": "Reefer",
+      "open_top": "Open top",
+      "flat_rack": "Flat rack",
+      "tank": "Tank",
+      "ventilated": "Ventilated",
+      "bulk": "Bulk"
+    },
+    "paymentTerm": "Payment terms",
+    "party": "Search by name or tax ID",
+    "createParty": "Add “{name}” as a {role}",
+    "role": {
+      "party": "party",
+      "customer": "Customer",
+      "supplier": "Supplier",
+      "shipping_line": "Shipping line",
+      "freight_forwarder": "Freight forwarder",
+      "customs_broker": "Customs broker",
+      "certifying_body": "Certifying body",
+      "inspection_agency": "Inspection agency",
+      "bank": "Bank",
+      "insurer": "Insurer",
+      "notify_party": "Notify party",
+      "consignee": "Consignee",
+      "trucker": "Trucker",
+      "other": "Other"
+    },
+    "newParty": {
+      "title": "New party",
+      "description": "Add the basics now; fill in tax IDs and contacts later.",
+      "create": "Create {name}",
+      "legalName": "Legal name",
+      "country": "Country",
+      "role": "Role",
+      "nameRequired": "Enter the legal name",
+      "countryRequired": "Choose the country"
+    },
+    "primary": "Primary",
+    "contact": "Contact",
+    "contactNeedsParty": "Choose a party first",
+    "noContacts": "No contacts yet",
+    "product": "Product, SKU or HS code",
+    "dg": "Dangerous goods",
+    "user": "Person",
+    "users": "Add people",
+    "memberRole": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "sales": "Sales",
+      "operations": "Operations",
+      "purchasing": "Purchasing",
+      "finance": "Finance",
+      "viewer": "Viewer"
+    },
+    "record": "Reference or name",
+    "recordHint": "Type a reference like EXP-0418 or a name"
   }
 }
