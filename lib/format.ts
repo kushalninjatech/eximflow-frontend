@@ -1,49 +1,345 @@
-import type { Money } from "@/lib/api/core/types";
-import { demoTenant } from "@/lib/auth/session";
+/**
+ * Locale-aware display formatting (plan §3.5, §7). Everything here reads the current locale context
+ * (lib/locale-context.ts: UI locale, format locale, user/workspace time zone), which the I18nProvider and
+ * the /me sync keep up to date. Pass explicit options to override per call.
+ *
+ * Money stays a decimal string until display and is formatted from that string (never via a float):
+ * minor units follow ISO 4217 (JPY 0, USD 2, KWD 3) and are never rounded silently — extra non-zero
+ * decimals in the amount are shown, not dropped.
+ */
+import type { Money, Quantity, Tone } from "@/lib/api/core/types";
+import { getLocaleContext } from "@/lib/locale-context";
+import { activeMessages } from "@/lib/i18n/messages";
+import { makeTranslator, type T } from "@/lib/i18n/translator";
+import { isLocale } from "@/lib/i18n/config";
 
-const SYMBOL: Record<string, string> = { USD: "$", EUR: "€", GBP: "£", INR: "₹", AED: "AED ", JPY: "¥", CNY: "¥" };
+/* ------------------------------------------------------------------ */
+/* internals                                                           */
+/* ------------------------------------------------------------------ */
 
-/** Exact money with grouping, e.g. "$64,200.00". Money stays a decimal string until display. */
-export function formatMoney(m: Money, opts: { decimals?: number } = {}): string {
-  const decimals = opts.decimals ?? 2;
-  const n = Number(m.amount);
-  const body = Math.abs(n).toLocaleString(m.currency === "INR" ? "en-IN" : "en-US", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
-  const sym = SYMBOL[m.currency] ?? `${m.currency} `;
-  return `${n < 0 ? "−" : ""}${sym}${body}`;
-}
+const MINUS = "−";
+const cache = new Map<string, Intl.NumberFormat | Intl.DateTimeFormat | Intl.RelativeTimeFormat>();
 
-/** Compact money for KPIs, e.g. "$1.84M", "$212K", "₹4.2L". */
-export function formatMoneyCompact(m: Money): string {
-  const n = Number(m.amount);
-  const sym = SYMBOL[m.currency] ?? `${m.currency} `;
-  const abs = Math.abs(n);
-  const sign = n < 0 ? "−" : "";
-  if (m.currency === "INR") {
-    if (abs >= 1e7) return `${sign}${sym}${trim(abs / 1e7)}Cr`;
-    if (abs >= 1e5) return `${sign}${sym}${trim(abs / 1e5)}L`;
+function nf(locale: string, opts: Intl.NumberFormatOptions): Intl.NumberFormat {
+  const key = `n|${locale}|${JSON.stringify(opts)}`;
+  let f = cache.get(key) as Intl.NumberFormat | undefined;
+  if (!f) {
+    f = new Intl.NumberFormat(locale, opts);
+    cache.set(key, f);
   }
-  if (abs >= 1e6) return `${sign}${sym}${trim(abs / 1e6, 2)}M`;
-  if (abs >= 1e3) return `${sign}${sym}${Math.round(abs / 1e3)}K`;
-  return `${sign}${sym}${abs.toFixed(0)}`;
+  return f;
 }
 
-function trim(n: number, d = 1): string {
-  return n.toFixed(d).replace(/\.?0+$/, "");
+function dtf(locale: string, opts: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const key = `d|${locale}|${JSON.stringify(opts)}`;
+  let f = cache.get(key) as Intl.DateTimeFormat | undefined;
+  if (!f) {
+    f = new Intl.DateTimeFormat(locale, opts);
+    cache.set(key, f);
+  }
+  return f;
+}
+
+function rtf(locale: string): Intl.RelativeTimeFormat {
+  const key = `r|${locale}`;
+  let f = cache.get(key) as Intl.RelativeTimeFormat | undefined;
+  if (!f) {
+    f = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style: "narrow" });
+    cache.set(key, f);
+  }
+  return f;
+}
+
+function fmtLocale(override?: string): string {
+  return override ?? getLocaleContext().formatLocale;
+}
+
+function tz(override?: string): string {
+  return override ?? getLocaleContext().timeZone;
+}
+
+let tCache: { key: unknown; locale: string; t: T<"common"> } | null = null;
+function tc(): T<"common"> {
+  const { uiLocale } = getLocaleContext();
+  const messages = activeMessages();
+  if (!tCache || tCache.key !== messages || tCache.locale !== uiLocale) {
+    tCache = { key: messages, locale: uiLocale, t: makeTranslator("common", isLocale(uiLocale) ? uiLocale : "en", messages) };
+  }
+  return tCache.t;
+}
+
+const DECIMAL = /^([+-])?(\d+)(?:\.(\d+))?$/;
+
+/** Parses a decimal string into sign, integer digits and fraction digits. Throws on anything else. */
+export function parseDecimal(value: string): { negative: boolean; int: string; frac: string } {
+  const m = DECIMAL.exec(value.trim());
+  if (!m) throw new Error(`Not a decimal: "${value}"`);
+  const int = m[2].replace(/^0+(?=\d)/, "");
+  const frac = m[3] ?? "";
+  const zero = /^0*$/.test(int + frac);
+  return { negative: m[1] === "-" && !zero, int, frac };
+}
+
+/** The absolute value of a decimal string, as a string (exact). */
+function absDecimal(value: string): string {
+  const { int, frac } = parseDecimal(value);
+  return frac ? `${int}.${frac}` : int;
+}
+
+/** Fraction digits that carry a non-zero value ("12.3400" → 2). */
+function significantDecimals(frac: string): number {
+  return frac.replace(/0+$/, "").length;
+}
+
+/** ISO 4217 minor units for a currency (JPY 0, USD 2, KWD 3). Unknown codes → 2. */
+export function currencyMinorUnits(currency: string): number {
+  try {
+    return nf("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    return 2;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* money                                                               */
+/* ------------------------------------------------------------------ */
+
+export type NegativeStyle = "minus" | "parens";
+
+export interface MoneyFormatOptions {
+  /** Fixed number of decimals (e.g. 0 for KPI cards). Default: ISO minor units, extended to show any non-zero extra digits. */
+  decimals?: number;
+  /** "symbol" ($12.00, default), "code" (12.00 USD, finance tables), "none" (12.00). */
+  display?: "symbol" | "code" | "none";
+  /** "minus" (−12.00, default) or "parens" ((12.00), finance tables). */
+  negative?: NegativeStyle;
+  locale?: string;
+}
+
+export interface MoneyParts {
+  negative: boolean;
+  /** Grouped absolute amount without currency, e.g. "12,450.00". */
+  amount: string;
+  /** Symbol as the locale writes it ("$", "€", "₹") or the code when there is none. */
+  symbol: string;
+  currency: string;
+  /** Whether the symbol sits before the amount in this locale. */
+  symbolFirst: boolean;
+}
+
+/**
+ * Locale for a money amount. South Asian locales group in lakhs/crores only for rupee amounts; other
+ * currencies use the language's international grouping ($120,000 not $1,20,000), as finance teams write them.
+ */
+function moneyLocale(locale: string, currency: string): string {
+  const m = /^([a-z]{2,3})-IN$/i.exec(locale);
+  if (!m || currency === "INR") return locale;
+  return m[1].toLowerCase() === "en" ? "en-US" : m[1];
+}
+
+/** Decimal places to show for an amount: explicit, else max(minor units, its non-zero decimals). */
+function moneyDecimals(m: Money, explicit?: number): number {
+  if (explicit !== undefined) return explicit;
+  const minor = currencyMinorUnits(m.currency);
+  return Math.max(minor, significantDecimals(parseDecimal(m.amount).frac));
+}
+
+/** The pieces of a money value, for layouts that style amount and currency separately. */
+export function formatMoneyParts(m: Money, opts: Pick<MoneyFormatOptions, "decimals" | "locale"> = {}): MoneyParts {
+  const locale = moneyLocale(fmtLocale(opts.locale), m.currency);
+  const { negative } = parseDecimal(m.amount);
+  const d = moneyDecimals(m, opts.decimals);
+  let symbol = m.currency;
+  let symbolFirst = true;
+  let amount: string;
+  try {
+    const parts = nf(locale, { style: "currency", currency: m.currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: d, maximumFractionDigits: d }).formatToParts(
+      absDecimal(m.amount) as unknown as number,
+    );
+    const ci = parts.findIndex((p) => p.type === "currency");
+    const ni = parts.findIndex((p) => p.type === "integer");
+    symbol = parts[ci]?.value ?? m.currency;
+    symbolFirst = ci > -1 && ci < ni;
+    amount = parts
+      .filter((p) => p.type !== "currency" && p.type !== "literal" && p.type !== "minusSign")
+      .map((p) => p.value)
+      .join("");
+  } catch {
+    amount = formatDecimal(absDecimal(m.amount), d, locale);
+  }
+  return { negative, amount, symbol, currency: m.currency, symbolFirst };
+}
+
+/**
+ * Exact money, e.g. "$64,200.00", "₹12,50,000", "64,200.00 USD" (display: "code"), "($12.50)" (negative: "parens").
+ * Uses the user's format locale for grouping and symbol position.
+ */
+export function formatMoney(m: Money, opts: MoneyFormatOptions = {}): string {
+  const p = formatMoneyParts(m, opts);
+  const display = opts.display ?? "symbol";
+  let body: string;
+  if (display === "code") body = `${p.amount} ${p.currency}`;
+  else if (display === "none") body = p.amount;
+  else {
+    const sym = p.symbol;
+    const spaced = /^[A-Z]{2,}$/.test(sym) || sym.length > 1 ? `${sym} ` : sym;
+    body = p.symbolFirst ? `${spaced}${p.amount}` : `${p.amount} ${sym}`;
+  }
+  if (!p.negative) return body;
+  return (opts.negative ?? "minus") === "parens" ? `(${body})` : `${MINUS}${body}`;
+}
+
+/** Compact money for KPIs: "$1.84M", "$212K", "₹4.2L", "€3.5 Mio." — three significant digits. */
+export function formatMoneyCompact(m: Money): string {
+  const locale = moneyLocale(fmtLocale(), m.currency);
+  const { negative } = parseDecimal(m.amount);
+  let out: string;
+  try {
+    out = nf(locale, { style: "currency", currency: m.currency, currencyDisplay: "narrowSymbol", notation: "compact", maximumSignificantDigits: 3 }).format(
+      absDecimal(m.amount) as unknown as number,
+    );
+  } catch {
+    out = `${m.currency} ${absDecimal(m.amount)}`;
+  }
+  return negative ? `${MINUS}${out}` : out;
+}
+
+/**
+ * Base-currency equivalent with its rate and date (plan §3.5): "₹10,37,420.00 at 83.33 on 28 Nov".
+ * `base` is the converted amount the backend computed; the UI never converts on its own.
+ */
+export function formatBaseEquivalent(base: Money, rate: string, rateDate: string, opts: MoneyFormatOptions = {}): string {
+  return tc()("format.baseEquivalent", {
+    amount: formatMoney(base, opts),
+    rate: formatDecimal(rate, undefined, opts.locale),
+    date: formatDate(rateDate, { day: "numeric", month: "short" }),
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* numbers and quantities                                              */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Exact decimal string with grouping. `decimals` fixes the places; by default the value's own precision is
+ * kept ("18.400" → "18.400"). Accepts numbers for counts.
+ */
+export function formatDecimal(value: string | number, decimals?: number, locale?: string): string {
+  const s = typeof value === "number" ? String(value) : value;
+  const { negative, frac } = parseDecimal(s);
+  const d = decimals ?? frac.length;
+  const out = nf(fmtLocale(locale), { minimumFractionDigits: d, maximumFractionDigits: d }).format(absDecimal(s) as unknown as number);
+  return negative ? `${MINUS}${out}` : out;
+}
+
+/** Grouped number, e.g. formatNumber(1200) → "1,200", formatNumber("3.5", 2) → "3.50". */
+export function formatNumber(n: number | string, decimals = 0, locale?: string): string {
+  return formatDecimal(typeof n === "number" ? String(n) : n, decimals, locale);
+}
+
+/** A quantity always carries its unit: "18.400 MT", "80 drums". Keeps the value's precision unless `decimals`. */
+export function formatQuantity(q: Quantity, opts: { decimals?: number; locale?: string } = {}): string {
+  return `${formatDecimal(q.value, opts.decimals, opts.locale)} ${q.unit}`;
+}
+
+/** "12.5%" from a 0–1 ratio. */
+export function formatPercent(ratio: number, decimals = 0, locale?: string): string {
+  return nf(fmtLocale(locale), { style: "percent", minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(ratio);
+}
+
+/** "97% confident" — confidence is always a plain percentage. */
+export function formatConfidence(c: number): string {
+  return tc()("format.confident", { percent: Math.round(c * 100) });
+}
+
+/* ------------------------------------------------------------------ */
+/* dates and times                                                     */
+/* ------------------------------------------------------------------ */
+
+type DateInput = string | number | Date;
+const toDate = (d: DateInput) => (d instanceof Date ? d : new Date(d));
+
+/** "18:00" in the user's zone (or `timeZone`): 24-hour unless `hour12`. */
+export function formatTime(iso: DateInput, timeZone?: string, opts: { hour12?: boolean; locale?: string } = {}): string {
+  return dtf(fmtLocale(opts.locale), { hour: "2-digit", minute: "2-digit", hourCycle: opts.hour12 ? "h12" : "h23", timeZone: tz(timeZone) }).format(toDate(iso));
+}
+
+/** "1 Dec" by default; any Intl date options; in the user's zone unless `timeZone`. */
+export function formatDate(iso: DateInput, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }, timeZone?: string, locale?: string): string {
+  return dtf(fmtLocale(locale), { ...opts, timeZone: tz(timeZone) }).format(toDate(iso));
+}
+
+/** "1 Dec 2026, 18:00" */
+export function formatDateTime(iso: DateInput, opts: { timeZone?: string; year?: boolean; zone?: boolean; locale?: string } = {}): string {
+  return dtf(fmtLocale(opts.locale), {
+    day: "numeric",
+    month: "short",
+    ...(opts.year ? { year: "numeric" } : {}),
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    ...(opts.zone ? { timeZoneName: "short" } : {}),
+    timeZone: tz(opts.timeZone),
+  }).format(toDate(iso));
+}
+
+/** Short zone name for an instant in a zone: "IST", "GMT+4", "CET". */
+export function formatZoneName(timeZone: string, at: DateInput = Date.now(), locale?: string): string {
+  const parts = dtf(fmtLocale(locale), { timeZoneName: "short", timeZone }).formatToParts(toDate(at));
+  return parts.find((p) => p.type === "timeZoneName")?.value ?? timeZone;
+}
+
+/**
+ * A deadline in the zone of the place that matters and in the viewer's zone (plan §3.5):
+ * { place: "1 Dec, 18:00 IST", viewer: "1 Dec, 13:30 CET", same: false }.
+ */
+export function formatInZones(iso: DateInput, placeTimeZone: string, viewerTimeZone?: string): { place: string; viewer: string; same: boolean } {
+  const viewerTz = tz(viewerTimeZone);
+  const place = formatDateTime(iso, { timeZone: placeTimeZone, zone: true });
+  const viewer = formatDateTime(iso, { timeZone: viewerTz, zone: true });
+  const same = formatZoneName(placeTimeZone, iso) === formatZoneName(viewerTz, iso) && formatTime(iso, placeTimeZone) === formatTime(iso, viewerTz);
+  return { place, viewer, same };
+}
+
+/** "Tuesday, 1 December" */
+export function formatLongDate(d: DateInput = new Date(), timeZone?: string, locale?: string): string {
+  return dtf(fmtLocale(locale), { weekday: "long", day: "numeric", month: "long", timeZone: tz(timeZone) }).format(toDate(d));
+}
+
+/** "Good morning" / "Good afternoon" / "Good evening" in the user's zone. */
+export function greeting(d: DateInput = new Date(), timeZone?: string): string {
+  const h = Number(dtf("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: tz(timeZone) }).format(toDate(d)));
+  const key = h < 12 ? "morning" : h < 17 ? "afternoon" : "evening";
+  return tc()(`format.greeting.${key}`);
+}
+
+const MIN = 60_000;
+const HOUR = 60 * MIN;
+const DAY = 24 * HOUR;
+
+/** "in 6h", "3d ago", "now" — relative to `now`; the absolute date belongs in a tooltip. */
+export function formatRelative(iso: DateInput, now: number = Date.now(), locale?: string): string {
+  const diff = toDate(iso).getTime() - now;
+  const abs = Math.abs(diff);
+  const f = rtf(fmtLocale(locale));
+  if (abs < MIN) return tc()("time.now");
+  if (abs < HOUR) return f.format(Math.round(diff / MIN), "minute");
+  if (abs < DAY) return f.format(Math.round(diff / HOUR), "hour");
+  if (abs < 30 * DAY) return f.format(Math.round(diff / DAY), "day");
+  if (abs < 365 * DAY) return f.format(Math.round(diff / (30 * DAY)), "month");
+  return f.format(Math.round(diff / (365 * DAY)), "year");
 }
 
 /** "14h 10m", "1d 4h", "45m"; negative durations read "overdue 3d". */
 export function formatDuration(ms: number): string {
+  const t = tc();
   const overdue = ms < 0;
-  const abs = Math.abs(ms);
-  const m = Math.floor(abs / 60_000);
-  const d = Math.floor(m / 1440);
-  const h = Math.floor((m % 1440) / 60);
-  const mm = m % 60;
-  const body = d > 0 ? (h ? `${d}d ${h}h` : `${d}d`) : h > 0 ? `${h}h ${mm}m` : `${mm}m`;
-  return overdue ? `overdue ${body}` : body;
+  const total = Math.floor(Math.abs(ms) / MIN);
+  const d = Math.floor(total / 1440);
+  const h = Math.floor((total % 1440) / 60);
+  const m = total % 60;
+  const body = d > 0 ? (h ? t("format.duration.dh", { d, h }) : t("format.duration.d", { d })) : h > 0 ? t("format.duration.hm", { h, m }) : t("format.duration.m", { m });
+  return overdue ? t("format.overdue", { duration: body }) : body;
 }
 
 /** "HH:MM:SS" countdown clock. */
@@ -53,34 +349,18 @@ export function formatClock(ms: number): string {
   return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
 }
 
-/** Times are stored in UTC and rendered in the tenant's time zone (CLAUDE.md rule 8). */
-export function formatTime(iso: string, tz = demoTenant.timeZone): string {
-  return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: tz }).format(
-    new Date(iso),
-  );
+/**
+ * Countdown tone (plan §3.5): more than 48 h → neutral ink, 48 h or less → warn, 6 h or less or missed → block.
+ */
+export function countdownTone(dueIso: DateInput, now: number = Date.now()): Extract<Tone, "neutral" | "warn" | "block"> {
+  const left = toDate(dueIso).getTime() - now;
+  if (left <= 6 * HOUR) return "block";
+  if (left <= 48 * HOUR) return "warn";
+  return "neutral";
 }
 
-export function formatDate(iso: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }, tz = demoTenant.timeZone): string {
-  return new Intl.DateTimeFormat("en-GB", { ...opts, timeZone: tz }).format(new Date(iso));
-}
-
-/** "Tuesday, 1 December" */
-export function formatLongDate(d = new Date(), tz = demoTenant.timeZone): string {
-  const parts = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: tz }).formatToParts(d);
-  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
-  return `${get("weekday")}, ${get("day")} ${get("month")}`;
-}
-
-export function greeting(d = new Date(), tz = demoTenant.timeZone): string {
-  const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hour12: false, timeZone: tz }).format(d));
-  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-}
-
-/** "97% confident" — confidence is always a plain percentage. */
-export function formatConfidence(c: number): string {
-  return `${Math.round(c * 100)}% confident`;
-}
-
-export function formatNumber(n: number | string, decimals = 0): string {
-  return Number(n).toLocaleString("en-US", { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+/** Countdown text and tone together: { text: "1d 4h", tone: "warn", missed: false }. */
+export function formatCountdown(dueIso: DateInput, now: number = Date.now()): { text: string; tone: ReturnType<typeof countdownTone>; missed: boolean } {
+  const left = toDate(dueIso).getTime() - now;
+  return { text: formatDuration(left), tone: countdownTone(dueIso, now), missed: left < 0 };
 }

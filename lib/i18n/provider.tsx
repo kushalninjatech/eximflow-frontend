@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, htmlLang, localeDir, type Direction, type Locale, type Namespace } from "./config";
-import { enMessages, type Messages } from "./messages";
+import { enMessages, setActiveMessages, type Messages } from "./messages";
 import { makeTranslator, type T } from "./translator";
 import { setLocaleContext } from "@/lib/locale-context";
 
@@ -32,6 +32,7 @@ export function I18nProvider({
 }) {
   // Keep the module-level locale context (read by lib/format.ts and the request layer) in step.
   // Done during render so the very first formatted value uses it.
+  setActiveMessages(messages);
   setLocaleContext({ uiLocale: locale, ...(formatLocale ? { formatLocale } : {}), ...(timeZone ? { timeZone } : {}) });
   const value = useMemo(() => ({ locale, messages, dir: localeDir(locale), timeZone }), [locale, messages, timeZone]);
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

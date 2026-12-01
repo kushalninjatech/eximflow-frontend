@@ -10,10 +10,14 @@ export interface LocaleContext {
   formatLocale: string;
   /** IANA zone, e.g. "Asia/Kolkata". User's own zone if set, else the workspace's. */
   timeZone: string;
+  /** The workspace's (tenant's) zone, for "workspace time" next to the user's own. Defaults to timeZone. */
+  workspaceTimeZone?: string;
+  /** ISO 4217 base currency of the workspace (for base-currency equivalents). */
+  baseCurrency?: string;
 }
 
 /** Before sign-in (and in unit tests): the demo workspace's defaults, so legacy mock screens read the same. */
-export const DEFAULT_LOCALE_CONTEXT: LocaleContext = { uiLocale: "en", formatLocale: "en-IN", timeZone: "Asia/Kolkata" };
+export const DEFAULT_LOCALE_CONTEXT: LocaleContext = { uiLocale: "en", formatLocale: "en-IN", timeZone: "Asia/Kolkata", workspaceTimeZone: "Asia/Kolkata", baseCurrency: "INR" };
 
 let current: LocaleContext = DEFAULT_LOCALE_CONTEXT;
 
