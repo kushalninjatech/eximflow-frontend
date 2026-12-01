@@ -1,62 +1,419 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ContextMenu as CM, Dialog as RD, DropdownMenu as DM, Popover as RP, Tooltip as RT } from "radix-ui";
 import { cn } from "@/lib/cn";
-import { IconClose } from "./icons";
+import { Button } from "./button";
+import { useUiT } from "./i18n";
+import { IconChevronRight, IconClose } from "./icons";
+import { Kbd } from "./kbd";
+import m from "./motion.module.css";
+import { menuItem, surface } from "./styles";
 
-/** Native <dialog> wrapper: focus trap, Esc to close and backdrop come from the platform. */
-export function Dialog({ open, onClose, title, children, className }: { open: boolean; onClose: () => void; title: string; children: ReactNode; className?: string }) {
+/* ------------------------------------------------------------------ Dialog */
+
+const DIALOG_SIZE = { sm: "w-[min(420px,calc(100vw-24px))]", md: "w-[min(560px,calc(100vw-24px))]", lg: "w-[min(720px,calc(100vw-24px))]", xl: "w-[min(960px,calc(100vw-24px))]" } as const;
+
+export interface DialogProps {
+  open: boolean;
+  onClose: () => void;
+  title: ReactNode;
+  /** One sentence under the title. */
+  description?: ReactNode;
+  children?: ReactNode;
+  /** Sticky action row (put the primary action last). */
+  footer?: ReactNode;
+  size?: keyof typeof DIALOG_SIZE;
+  className?: string;
+  /** Block Esc and backdrop clicks while something is saving. */
+  dismissible?: boolean;
+}
+
+/**
+ * Modal dialog on the native `<dialog>` (focus trap, Esc, inert page and top layer from the platform).
+ * On phones it docks to the bottom as a sheet with 44 px targets.
+ */
+export function Dialog({ open, onClose, title, description, children, footer, size, className, dismissible = true }: DialogProps) {
+  const t = useUiT();
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const descId = useId();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
-    if (!open && d.open) d.close();
+    if (open && !d.open) {
+      if (typeof d.showModal === "function") d.showModal();
+      else d.setAttribute("open", "");
+    }
+    if (!open && d.open) {
+      if (typeof d.close === "function") d.close();
+      else d.removeAttribute("open");
+    }
   }, [open]);
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
-      onClick={(e) => e.target === ref.current && onClose()}
-      aria-label={title}
-      className={cn("m-auto w-[min(560px,calc(100vw-24px))] rounded-panel border border-line bg-white p-0 text-ink shadow-lift backdrop:bg-ink/30", className)}
+      onCancel={(e) => {
+        e.preventDefault();
+        if (dismissible) onClose();
+      }}
+      onClose={() => open && onClose()}
+      onClick={(e) => dismissible && e.target === ref.current && onClose()}
+      aria-labelledby={titleId}
+      aria-describedby={description ? descId : undefined}
+      className={cn(
+        m.dialog,
+        "m-auto max-h-[min(88dvh,880px)] overflow-hidden rounded-panel border border-line bg-panel p-0 text-ink shadow-lift backdrop:bg-navy-ink/35 backdrop:backdrop-blur-[2px]",
+        "max-md:mb-0 max-md:max-h-[92dvh] max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0",
+        // A caller's own width wins (legacy dialogs pass `w-[…]`).
+        /(^|\s)w-\[/.test(className ?? "") ? null : DIALOG_SIZE[size ?? "md"],
+        className,
+      )}
     >
       {open && (
-        <div className="flex flex-col">
-          <div className="flex items-center justify-between border-b border-line-soft px-5 py-3">
-            <h2 className="m-0 text-[15px] font-semibold">{title}</h2>
-            <button type="button" aria-label="Close" onClick={onClose} className="flex size-8 items-center justify-center rounded-control text-ink-4 hover:bg-canvas max-md:size-11">
-              <IconClose size={14} />
-            </button>
+        <div className="flex max-h-[inherit] flex-col">
+          <div className="flex items-start justify-between gap-3 border-b border-hairline px-5 pb-3 pt-4">
+            <div className="min-w-0">
+              <h2 id={titleId} className="m-0 text-[15px] font-semibold leading-6 text-ink">
+                {title}
+              </h2>
+              {description && (
+                <p id={descId} className="m-0 mt-0.5 text-[13px] text-ink-4">
+                  {description}
+                </p>
+              )}
+            </div>
+            {dismissible && <CloseButton label={t("dialog.close")} onClick={onClose} />}
           </div>
-          {children}
+          <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+          {footer && <DialogFooter>{footer}</DialogFooter>}
         </div>
       )}
     </dialog>
   );
 }
 
-/** Right-hand side panel (full width on phones). */
-export function Sheet({ open, onClose, title, children, width = 520 }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; width?: number }) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
-  if (!open) return null;
+/** Padded body for dialogs and drawers. */
+export function DialogBody({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("px-5 py-4", className)}>{children}</div>;
+}
+
+/** Action row: secondary actions first, primary last; full-width stacked on phones. */
+export function DialogFooter({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className="fixed inset-0 z-[80]">
-      <button type="button" aria-label="Close panel" className="absolute inset-0 bg-ink/20" onClick={onClose} />
-      <aside role="dialog" aria-modal="true" className="absolute inset-y-0 right-0 flex w-full animate-up flex-col bg-white shadow-lift md:inset-y-2 md:right-2 md:rounded-panel" style={{ maxWidth: width }}>
-        <div className="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-3">
-          <div className="min-w-0 text-[15px] font-semibold">{title}</div>
-          <button type="button" aria-label="Close" onClick={onClose} className="flex size-8 items-center justify-center rounded-control text-ink-4 hover:bg-canvas max-md:size-11">
-            <IconClose size={14} />
-          </button>
-        </div>
-        <div className="min-h-0 flex-1 overflow-auto">{children}</div>
-      </aside>
+    <div className={cn("flex flex-wrap items-center justify-end gap-2 border-t border-hairline bg-subtle px-5 py-3 max-md:flex-col-reverse max-md:items-stretch max-md:pb-[max(12px,env(safe-area-inset-bottom))] max-md:[&>*]:w-full", className)}>
+      {children}
     </div>
+  );
+}
+
+function CloseButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" aria-label={label} onClick={onClick} className="-me-1.5 flex size-8 shrink-0 items-center justify-center rounded-control text-ink-4 transition-colors hover:bg-subtle hover:text-ink max-md:size-11">
+      <IconClose size={14} />
+    </button>
+  );
+}
+
+/* ----------------------------------------------------------- ConfirmDialog */
+
+export interface ConfirmDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onConfirm: () => void | Promise<unknown>;
+  title: ReactNode;
+  children?: ReactNode;
+  /** Verb-first label naming the outcome, e.g. "Archive 3 parties". */
+  confirmLabel: string;
+  tone?: "danger" | "default";
+  /** Destructive and irreversible: the person types this text (e.g. the record reference) to enable the action. */
+  typeToConfirm?: string;
+  busy?: boolean;
+}
+
+/** Ask before something consequential. Destructive and irreversible actions require typing a confirmation. */
+export function ConfirmDialog({ open, onClose, onConfirm, title, children, confirmLabel, tone = "default", typeToConfirm, busy }: ConfirmDialogProps) {
+  const t = useUiT();
+  const [typed, setTyped] = useState("");
+  const [running, setRunning] = useState(false);
+  const inputId = useId();
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setTyped("");
+  }
+  const locked = !!typeToConfirm && typed.trim() !== typeToConfirm;
+  const working = busy || running;
+  const run = async () => {
+    if (locked || working) return;
+    setRunning(true);
+    try {
+      await onConfirm();
+    } finally {
+      setRunning(false);
+    }
+  };
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title={title}
+      size="sm"
+      dismissible={!working}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={working}>
+            {t("dialog.cancel")}
+          </Button>
+          <Button variant={tone === "danger" ? "dangerSolid" : "primary"} onClick={run} disabled={locked} loading={working}>
+            {confirmLabel}
+          </Button>
+        </>
+      }
+    >
+      <form
+        className="flex flex-col gap-3 px-5 py-4 text-[13.5px] text-ink-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void run();
+        }}
+      >
+        {children}
+        {typeToConfirm && (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor={inputId} className="text-[13px] text-ink-2">
+              {t("confirm.typeToConfirm", { text: "" })}
+              <span className="mono ms-1 rounded bg-subtle px-1 py-px text-[12.5px] text-ink">{typeToConfirm}</span>
+            </label>
+            <input
+              id={inputId}
+              autoComplete="off"
+              spellCheck={false}
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              className="mono h-9 rounded-control border border-control bg-panel px-3 text-[13px] text-ink outline-none focus:border-action focus:ring-3 focus:ring-action/15 max-md:h-11"
+            />
+          </div>
+        )}
+      </form>
+    </Dialog>
+  );
+}
+
+/* ------------------------------------------------------------------ Drawer */
+
+const DRAWER_W = { sm: 480, md: 720, lg: 960 } as const;
+
+export interface DrawerProps {
+  open: boolean;
+  onClose: () => void;
+  title: ReactNode;
+  description?: ReactNode;
+  /** Buttons in the header, before the close button (e.g. "Open full page"). */
+  actions?: ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
+  /** 480 / 720 / 960 px; any width becomes a full-screen sheet on phones. */
+  size?: keyof typeof DRAWER_W;
+  /** Explicit width in px (legacy `Sheet` widths). */
+  width?: number;
+  /** Non-modal drawers leave the page usable (record preview beside a list). */
+  modal?: boolean;
+}
+
+/** Side panel from the inline end; a full-screen sheet on phones. Focus is trapped while modal. */
+export function Drawer({ open, onClose, title, description, actions, children, footer, size = "sm", width, modal = true }: DrawerProps) {
+  const t = useUiT();
+  const w = width ?? DRAWER_W[size];
+  return (
+    <RD.Root open={open} onOpenChange={(o) => !o && onClose()} modal={modal}>
+      <RD.Portal>
+        {modal && <RD.Overlay className={cn(m.fade, "fixed inset-0 z-[80] bg-navy-ink/25")} />}
+        <RD.Content
+          onInteractOutside={(e) => !modal && e.preventDefault()}
+          className={cn(
+            m.drawer,
+            "fixed z-[81] flex flex-col bg-panel text-ink shadow-lift outline-none",
+            "inset-0 md:inset-y-2 md:end-2 md:start-auto md:w-[min(var(--drawer-w),calc(100vw-16px))] md:rounded-panel md:border md:border-line",
+          )}
+          style={{ "--drawer-w": `${w}px` } as CSSProperties}
+        >
+          <div className="flex items-start justify-between gap-3 border-b border-hairline px-5 pb-3 pt-[max(14px,env(safe-area-inset-top))] md:pt-3.5">
+            <div className="min-w-0">
+              <RD.Title className="m-0 truncate text-[15px] font-semibold leading-6">{title}</RD.Title>
+              {description ? <RD.Description className="m-0 mt-0.5 text-[13px] text-ink-4">{description}</RD.Description> : <RD.Description className="sr-only">{typeof title === "string" ? title : ""}</RD.Description>}
+            </div>
+            <div className="flex shrink-0 items-center gap-1">
+              {actions}
+              <RD.Close asChild>
+                <button type="button" aria-label={t("dialog.close")} className="-me-1.5 flex size-8 items-center justify-center rounded-control text-ink-4 transition-colors hover:bg-subtle hover:text-ink max-md:size-11">
+                  <IconClose size={14} />
+                </button>
+              </RD.Close>
+            </div>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+          {footer && <DialogFooter className="md:rounded-b-panel">{footer}</DialogFooter>}
+        </RD.Content>
+      </RD.Portal>
+    </RD.Root>
+  );
+}
+
+/** Legacy side panel (`width` in px). Prefer `Drawer`. */
+export function Sheet({ open, onClose, title, children, width = 520 }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; width?: number }) {
+  return (
+    <Drawer open={open} onClose={onClose} title={title} width={width}>
+      {children}
+    </Drawer>
+  );
+}
+
+/* ----------------------------------------------------------------- Popover */
+
+export interface PopoverProps {
+  trigger: ReactNode;
+  children: ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "center" | "end";
+  className?: string;
+  /** Accessible name of the popover content. */
+  label?: string;
+  /** Match the trigger's width (pickers). */
+  matchWidth?: boolean;
+  modal?: boolean;
+}
+
+/** Anchored panel for small forms and details; Esc and outside click close it; focus returns to the trigger. */
+export function Popover({ trigger, children, open, onOpenChange, side = "bottom", align = "start", className, label, matchWidth, modal }: PopoverProps) {
+  return (
+    <RP.Root open={open} onOpenChange={onOpenChange} modal={modal}>
+      <RP.Trigger asChild>{trigger}</RP.Trigger>
+      <RP.Portal>
+        <RP.Content
+          side={side}
+          align={align}
+          sideOffset={6}
+          collisionPadding={8}
+          aria-label={label}
+          className={cn(m.pop, surface, "z-[120] max-h-[var(--radix-popover-content-available-height)] max-w-[calc(100vw-16px)] overflow-auto p-3 outline-none", matchWidth && "w-[var(--radix-popover-trigger-width)]", className)}
+        >
+          {children}
+        </RP.Content>
+      </RP.Portal>
+    </RP.Root>
+  );
+}
+
+export const PopoverClose = RP.Close;
+export const PopoverAnchor = RP.Anchor;
+
+/* ----------------------------------------------------------------- Tooltip */
+
+/** Short hint on hover and keyboard focus. Never the only place information lives. */
+export function Tooltip({ content, children, side = "top", delay = 350, shortcut }: { content: ReactNode; children: ReactNode; side?: "top" | "right" | "bottom" | "left"; delay?: number; shortcut?: string }) {
+  if (!content) return <>{children}</>;
+  return (
+    <RT.Provider delayDuration={delay} skipDelayDuration={200}>
+      <RT.Root>
+        <RT.Trigger asChild>{children}</RT.Trigger>
+        <RT.Portal>
+          <RT.Content side={side} sideOffset={6} collisionPadding={8} className={cn(m.pop, "z-[140] flex max-w-[280px] items-center gap-2 rounded-[7px] bg-navy-ink px-2 py-1 text-[12px] leading-4 text-white shadow-lift")}>
+            {content}
+            {shortcut && <Kbd tone="inverse" keys={shortcut} />}
+          </RT.Content>
+        </RT.Portal>
+      </RT.Root>
+    </RT.Provider>
+  );
+}
+
+/* ------------------------------------------------------------------- Menus */
+
+export type MenuEntry =
+  | { kind?: "item"; key: string; label: ReactNode; icon?: ReactNode; shortcut?: string; onSelect?: () => void; tone?: "danger"; disabled?: boolean; hint?: ReactNode; items?: MenuEntry[] }
+  | { kind: "check"; key: string; label: ReactNode; checked: boolean; onCheckedChange: (v: boolean) => void; disabled?: boolean }
+  | { kind: "separator"; key: string }
+  | { kind: "label"; key: string; label: ReactNode };
+
+type MenuParts = typeof DM | typeof CM;
+
+function MenuItems({ P, items }: { P: MenuParts; items: MenuEntry[] }) {
+  return (
+    <>
+      {items.map((it) => {
+        if (it.kind === "separator") return <P.Separator key={it.key} className="-mx-1 my-1 h-px bg-hairline" />;
+        if (it.kind === "label")
+          return (
+            <P.Label key={it.key} className="px-2.5 pb-1 pt-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-ink-4">
+              {it.label}
+            </P.Label>
+          );
+        if (it.kind === "check")
+          return (
+            <P.CheckboxItem key={it.key} checked={it.checked} onCheckedChange={it.onCheckedChange} disabled={it.disabled} onSelect={(e) => e.preventDefault()} className={cn(menuItem, "ps-8")}>
+              <P.ItemIndicator className="absolute start-2.5 text-action">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+              </P.ItemIndicator>
+              {it.label}
+            </P.CheckboxItem>
+          );
+        if (it.items?.length)
+          return (
+            <P.Sub key={it.key}>
+              <P.SubTrigger disabled={it.disabled} className={cn(menuItem, "data-[state=open]:bg-subtle")}>
+                {it.icon && <span className="flex w-4 shrink-0 justify-center text-ink-4">{it.icon}</span>}
+                <span className="flex-1">{it.label}</span>
+                <IconChevronRight size={13} className="text-ink-4 rtl:-scale-x-100" />
+              </P.SubTrigger>
+              <P.Portal>
+                <P.SubContent sideOffset={4} collisionPadding={8} className={cn(m.pop, surface, "z-[131] min-w-44 p-1")}>
+                  <MenuItems P={P} items={it.items} />
+                </P.SubContent>
+              </P.Portal>
+            </P.Sub>
+          );
+        return (
+          <P.Item key={it.key} disabled={it.disabled} onSelect={it.onSelect} className={cn(menuItem, it.tone === "danger" && "text-block-ink data-highlighted:bg-block-tint data-highlighted:text-block-ink")}>
+            {it.icon && <span className={cn("flex w-4 shrink-0 justify-center", it.tone === "danger" ? "text-block-ink" : "text-ink-4")}>{it.icon}</span>}
+            <span className="min-w-0 flex-1 truncate">{it.label}</span>
+            {it.hint && <span className="text-[12px] text-ink-5">{it.hint}</span>}
+            {it.shortcut && <Kbd keys={it.shortcut} />}
+          </P.Item>
+        );
+      })}
+    </>
+  );
+}
+
+/** Actions menu on a trigger (usually an IconButton "More"). Arrow keys, type-ahead, Esc. */
+export function DropdownMenu({ trigger, items, align = "end", side = "bottom", label, className }: { trigger: ReactNode; items: MenuEntry[]; align?: "start" | "center" | "end"; side?: "top" | "bottom" | "left" | "right"; label?: string; className?: string }) {
+  return (
+    <DM.Root modal={false}>
+      <DM.Trigger asChild>{trigger}</DM.Trigger>
+      <DM.Portal>
+        <DM.Content align={align} side={side} sideOffset={6} collisionPadding={8} aria-label={label} className={cn(m.pop, surface, "z-[130] min-w-48 max-w-[calc(100vw-16px)] p-1", className)}>
+          <MenuItems P={DM} items={items} />
+        </DM.Content>
+      </DM.Portal>
+    </DM.Root>
+  );
+}
+
+/** Right-click (and long-press, and Shift+F10) menu on an area, e.g. a table row. */
+export function ContextMenu({ children, items, label }: { children: ReactNode; items: MenuEntry[]; label?: string }) {
+  return (
+    <CM.Root modal={false}>
+      <CM.Trigger asChild>{children}</CM.Trigger>
+      <CM.Portal>
+        <CM.Content collisionPadding={8} aria-label={label} className={cn(m.pop, surface, "z-[130] min-w-48 p-1")}>
+          <MenuItems P={CM} items={items} />
+        </CM.Content>
+      </CM.Portal>
+    </CM.Root>
   );
 }
