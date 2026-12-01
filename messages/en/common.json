@@ -1,0 +1,94 @@
+{
+  "actions": {
+    "save": "Save changes",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "close": "Close",
+    "back": "Back",
+    "edit": "Edit",
+    "create": "Create",
+    "archive": "Archive",
+    "restore": "Restore",
+    "delete": "Delete",
+    "retry": "Try again",
+    "reload": "Reload",
+    "copy": "Copy",
+    "copied": "Copied",
+    "open": "Open",
+    "more": "More",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "loadMore": "Load more",
+    "clearFilters": "Clear filters",
+    "discard": "Discard changes",
+    "keepEditing": "Keep editing",
+    "signOut": "Sign out"
+  },
+  "values": {
+    "notStated": "Not stated",
+    "hiddenForRole": "Hidden for your role",
+    "none": "None",
+    "yes": "Yes",
+    "no": "No",
+    "unknown": "Unknown"
+  },
+  "states": {
+    "loading": "Loading…",
+    "empty": "Nothing here yet",
+    "noResults": "No results match these filters",
+    "offline": "You're offline. Changes will sync when you reconnect.",
+    "reconnecting": "Reconnecting…",
+    "live": "Live",
+    "archived": "Archived",
+    "aiOff": "AI is switched off for this workspace"
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "network": "Can't reach EximFlow. Check your connection and try again.",
+    "unauthorized": "Your session has ended. Sign in again to continue.",
+    "forbidden": "Your role doesn't allow this. Ask an admin for access.",
+    "notFound": "This record doesn't exist or was removed.",
+    "conflict": "Someone else changed this while you were editing. Review their version, then save again.",
+    "validation": "Some fields need attention.",
+    "rateLimited": "Too many requests. Wait a moment and try again.",
+    "server": "EximFlow hit a problem on its side. Try again in a minute.",
+    "unavailable": "EximFlow is briefly unavailable. Try again in a minute.",
+    "unknown": "Something went wrong. Try again."
+  },
+  "time": {
+    "now": "now",
+    "overdue": "Overdue",
+    "missed": "Missed by {duration}",
+    "inDuration": "in {duration}",
+    "agoDuration": "{duration} ago"
+  },
+  "count": {
+    "items": "{count, plural, =0 {No items} one {# item} other {# items}}",
+    "selected": "{count, plural, one {# selected} other {# selected}}"
+  },
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "density": {
+    "label": "Row density",
+    "comfortable": "Comfortable",
+    "compact": "Compact"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "permission": {
+    "hidden": "Hidden for your role",
+    "noAccess": "You don't have access to this",
+    "askAdmin": "Ask a workspace admin to change your role."
+  },
+  "stream": {
+    "connected": "Live updates on",
+    "connecting": "Connecting…",
+    "reconnecting": "Reconnecting…",
+    "offline": "Live updates paused"
+  }
+}
