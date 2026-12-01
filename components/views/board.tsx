@@ -292,7 +292,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
         {move ? "Press Space to pick this card up and move it to another column." : ""}
       </p>
       <div ref={scrollRef} className="-mx-4 overflow-x-auto px-4 pb-2.5 md:mx-0 md:px-0">
-        <div className="flex w-max min-w-full items-start gap-3">
+        <div className="flex items-start gap-3 max-md:w-max">
           {shown.map((c) => {
             const isTarget = target === c.key;
             return (
@@ -302,7 +302,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
                 role="group"
                 aria-label={`${c.label}, ${c.items.length}`}
                 className={cn(
-                  "relative flex w-[84vw] shrink-0 flex-col gap-2 rounded-card bg-[#f6f6f3] px-2 pb-2.5 pt-2 outline-2 outline-offset-[-2px] transition-[outline-color,background-color] md:w-[304px]",
+                  "relative flex w-[84vw] shrink-0 flex-col gap-2 rounded-card bg-[#f6f6f3] px-2 pb-2.5 pt-2 outline-2 outline-offset-[-2px] transition-[outline-color,background-color] md:max-w-[360px] md:flex-[1_0_264px]",
                   isTarget ? (targetReason ? "bg-block-tint outline outline-block-line" : "bg-action-tint outline outline-action") : "outline-transparent",
                 )}
               >

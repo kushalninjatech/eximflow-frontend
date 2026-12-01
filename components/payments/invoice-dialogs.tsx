@@ -9,6 +9,7 @@ import { compareMoney, isPositiveAmount } from "@/lib/api/payments/money";
 import { formatDate, formatMoney } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
+import { Combobox } from "@/components/ui/combobox";
 import { Dialog, Sheet } from "@/components/ui/overlay";
 import { useToast } from "@/components/ui/toast";
 import { BUCKET_VIS, fieldClass } from "./parts";
@@ -103,24 +104,21 @@ export function RecordPaymentDialog({ invoices, initialId, onClose }: { invoices
           );
         }}
       >
-        <label className="flex flex-col gap-1.5 text-[12px] text-ink-4">
-          Invoice
-          <select
-            className={fieldClass}
+        <div className="flex flex-col gap-1.5 text-[12px] text-ink-4">
+          <label htmlFor="record-payment-invoice">Invoice</label>
+          <Combobox
+            id="record-payment-invoice"
             value={id}
-            onChange={(e) => {
-              setId(e.target.value);
-              const next = invoices.find((i) => i.id === e.target.value);
+            placeholder="Invoice number or buyer"
+            options={invoices.map((i) => ({ value: i.id, label: `${i.number} · ${i.buyer.name}`, hint: formatMoney(i.amount), keywords: i.shipment_ref }))}
+            onChange={(v) => {
+              if (!v) return;
+              setId(v);
+              const next = invoices.find((i) => i.id === v);
               if (next) setAmount(plainAmount(next.amount.amount));
             }}
-          >
-            {invoices.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.number} · {i.buyer.name} · {formatMoney(i.amount)}
-              </option>
-            ))}
-          </select>
-        </label>
+          />
+        </div>
         <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <label className="flex flex-col gap-1.5 text-[12px] text-ink-4">
             Amount received {inv && `(${inv.amount.currency})`}
