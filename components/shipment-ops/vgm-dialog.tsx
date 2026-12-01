@@ -81,7 +81,16 @@ export function VgmDialog({ facts, container: c, onClose, onEditContainer }: { f
     container_tare: tareIn(c.tare_weight, c.weight_unit, f.unit),
     contents_gross: contents,
   });
-  const body = { ...f, mass_unit: f.unit, signatory: { name: f.signatory_name, position: f.signatory_position || null } };
+  const m1 = f.method === "method_1";
+  const body = {
+    ...f,
+    mass_unit: f.unit,
+    weighing_place: m1 ? f.weighing_place || null : null,
+    weighing_reference: m1 ? f.weighing_reference || null : null,
+    weighed_at: m1 ? f.weighed_at : null,
+    method_approval_reference: m1 ? null : f.method_approval_reference || null,
+    signatory: { name: f.signatory_name, position: f.signatory_position || null },
+  };
   const errors = validateVgmForm(body as never);
   const fe = (k: keyof typeof errors) => (tried && errors[k] ? t(`vgmForm.error.${errors[k] as "must_be_positive" | "not_a_weight" | "method1_requires_vgm" | "approval_ref_method2_only" | "signatory_required" | "required" | "not_in_future"}`) : undefined);
   const share = calc.ok ? differenceShare(calc.result) : null;

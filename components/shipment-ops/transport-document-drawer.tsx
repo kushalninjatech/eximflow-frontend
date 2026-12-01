@@ -1,6 +1,7 @@
 // SHP-14 Transport document
 "use client";
 
+import { StatusText } from "@/components/patterns";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useAiFeature } from "@/lib/api/me";
@@ -42,7 +43,7 @@ import {
   type TransportDocumentUpdate,
 } from "@/lib/api/transport-documents";
 import { AiLabel, AiMark } from "@/components/ai";
-import { Button, Callout, DateInput, DateTimeInput, Drawer, NumberInput, Segmented, Select, StatusLabel, TextInput, Textarea, useToast } from "@/components/ui";
+import { Button, Callout, DateInput, DateTimeInput, Drawer, NumberInput, Segmented, Select, TextInput, Textarea, useToast } from "@/components/ui";
 import { IconExternal, IconLock } from "@/components/ui/icons";
 import { Stepper, errorCode, useOpsErrorText, useOpsT, useOpsWrite, type OpsT } from "./shared";
 
@@ -154,7 +155,7 @@ function Existing({ facts, doc }: { facts: ShipmentFacts; doc: TransportDocument
     <div className="flex flex-col gap-6 px-5 py-5">
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-2">
-          <StatusLabel tone={statusTone(doc.status)}>{doc.status_label || t(`transportDocument.status.${doc.status}`)}</StatusLabel>
+          <StatusText tone={statusTone(doc.status)}>{doc.status_label || t(`transportDocument.status.${doc.status}`)}</StatusText>
           {doc.draft_document_id && (
             <Link href={`/documents/${doc.draft_document_id}`} className="inline-flex items-center gap-1 text-[13px] font-medium text-action max-md:min-h-11">
               {t("td.openDraft")}

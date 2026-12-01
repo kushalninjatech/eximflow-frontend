@@ -22,7 +22,7 @@ describe("SI send undo and master values", () => {
     const msg = await mockShippingInstructionsApi.send(S.s0421, { channel: "email", confirm_first_contact: true });
     expect((await mockShippingInstructionsApi.get(S.s0421)).status).toBe("sent");
     const undone = await callOp("undo", { path: { outbox_item_id: msg.outbox_item_id } });
-    expect((undone as { status: string }).status).toBe("cancelled");
+    expect(undone.outbox_item.status).toBe("cancelled");
     const si = await mockShippingInstructionsApi.get(S.s0421);
     expect(si.status).toBe("drafted");
     expect(si.sent_message_id).toBeNull();

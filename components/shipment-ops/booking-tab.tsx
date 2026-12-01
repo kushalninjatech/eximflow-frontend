@@ -1,6 +1,7 @@
 // SHP-03d Booking
 "use client";
 
+import { StatusText } from "@/components/patterns";
 import { useState } from "react";
 import { usePermission } from "@/lib/permissions";
 import { useToast } from "@/components/ui";
@@ -27,7 +28,7 @@ import { currentDocument, documentCode, nextAction, statusStep, STATUS_ORDER, us
 import { PageBody } from "@/components/shell/panel";
 import { useShortcut } from "@/components/shell/shortcuts";
 import { usePaletteAction } from "@/components/shell/palette-actions";
-import { Button, Countdown, DateTimeInput, DiffView, DropdownMenu, EmptyState, IconButton, PartyChip, Popover, RefChip, StatusLabel, Tooltip } from "@/components/ui";
+import { Button, Countdown, DateTimeInput, DiffView, DropdownMenu, EmptyState, IconButton, PartyChip, Popover, RefChip, Tooltip } from "@/components/ui";
 import { IconAlert, IconCheck, IconEdit, IconMore, IconRefresh, IconShip, IconVessel } from "@/components/ui/icons";
 import { BookingDrawer, CancelBookingDialog, type BookingDrawerMode } from "./booking-drawer";
 import { CutoffsDialog } from "./cutoffs-dialog";
@@ -188,7 +189,7 @@ function BookingCard({ facts, booking: b, canWrite, primary, onEdit, onCancel }:
           <h2 id="booking-current" className="m-0 text-heading font-semibold">
             {t("booking.current")}
           </h2>
-          <StatusLabel tone={bookingStatusTone(b.status)}>{t(`bookingStatus.${b.status}`)}</StatusLabel>
+          <StatusText tone={bookingStatusTone(b.status)}>{t(`bookingStatus.${b.status}`)}</StatusText>
           {b.booking_number ? <RefChip value={b.booking_number} size="sm" label={t("booking.number")} /> : <span className="text-[12.5px] text-ink-4">{t("booking.noNumber")}</span>}
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -349,7 +350,7 @@ function CutoffRow({ facts, booking, view: v, label, afterEtd, canWrite }: { fac
         {v.at ? <ZonedTime at={v.at} zone={facts.pol.timezone} inline className="text-[12.5px] text-ink-3" /> : <span className="text-[12.5px] text-ink-4">{t("cutoff.notSet")}</span>}
       </div>
       <div className="flex items-center gap-1.5">
-        {v.done ? <StatusLabel tone="ok">{t("cutoff.done")}</StatusLabel> : v.at ? <Countdown to={v.at} placeTimeZone={facts.pol.timezone} placeLabel={facts.pol.name} /> : null}
+        {v.done ? <StatusText tone="ok">{t("cutoff.done")}</StatusText> : v.at ? <Countdown to={v.at} placeTimeZone={facts.pol.timezone} placeLabel={facts.pol.name} /> : null}
         {canWrite && (
           <Popover
             open={editing}
@@ -453,7 +454,7 @@ function EarlierBookings({ facts, bookings }: { facts: ShipmentFacts; bookings: 
                   <span className="mono text-[13px]">{b.booking_number ?? b.booking_request_ref ?? t("booking.noNumber")}</span>
                   {carrier && <span className="truncate text-[12.5px] text-ink-4">{carrier.name}</span>}
                 </span>
-                <StatusLabel tone={bookingStatusTone(b.status)}>{t(`bookingStatus.${b.status}`)}</StatusLabel>
+                <StatusText tone={bookingStatusTone(b.status)}>{t(`bookingStatus.${b.status}`)}</StatusText>
               </div>
               <span className="text-[12.5px] text-ink-3">{[b.vessel_name, b.voyage_no].filter(Boolean).join(" · ")}</span>
               {b.cancel_reason && <span className="text-[12.5px] text-ink-4">{t("booking.cancelReason", { reason: b.cancel_reason })}</span>}

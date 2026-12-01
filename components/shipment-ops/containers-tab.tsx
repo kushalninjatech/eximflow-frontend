@@ -12,8 +12,8 @@ import { vgmProgress } from "@/lib/api/vgm";
 import { useStreamEvent } from "@/lib/api/stream";
 import { PageBody } from "@/components/shell/panel";
 import { useShortcut } from "@/components/shell/shortcuts";
-import { ArchiveDialog } from "@/components/patterns";
-import { Button, ButtonLink, Countdown, DropdownMenu, EmptyState, IconButton, StatusLabel, Tooltip, useToast } from "@/components/ui";
+import { ArchiveDialog, StatusText } from "@/components/patterns";
+import { Button, ButtonLink, Countdown, DropdownMenu, EmptyState, IconButton, Tooltip, useToast } from "@/components/ui";
 import { IconAlert, IconBox, IconContainer, IconEdit, IconMore, IconPlus, IconRefresh, IconTrash } from "@/components/ui/icons";
 import { AllocateDialog } from "./allocate-dialog";
 import { ContainerDrawer } from "./container-drawer";
@@ -203,7 +203,6 @@ export function ContainersTab({ facts }: { facts: ShipmentFacts }) {
             const r = await write.run((ifMatch) => archive.mutateAsync({ containerId: open.container.id, opts: { ifMatch } }));
             if (!r) throw new Error(t("conflict.title"));
           }}
-          onDone={() => toast(t("containers.removed"), { tone: "ok" })}
         />
       )}
       {write.dialog}
@@ -324,7 +323,7 @@ function ContainerCard({ facts, container: c, index, canWrite, flash, onEdit, on
 
       <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3">
         <div className="flex min-w-0 flex-col">
-          <StatusLabel tone={state === "submitted" ? "ok" : state === "declared" ? "info" : "warn"}>{t(`vgm.state.${state}`)}</StatusLabel>
+          <StatusText tone={state === "submitted" ? "ok" : state === "declared" ? "info" : "warn"}>{t(`vgm.state.${state}`)}</StatusText>
           {(decl || c.vgm_weight) && (
             <span className="text-[12px] tabular-nums text-ink-4">
               {qty({ value: (decl?.verified_gross_mass ?? c.vgm_weight ?? "0"), unit: decl?.mass_unit ?? c.weight_unit ?? "KGM" })}
@@ -379,11 +378,11 @@ function AllocationTable({ facts, rows, canWrite, onAllocate }: { facts: Shipmen
                 </td>
                 <td className="px-4 py-2.5 max-md:p-0 md:pe-5">
                   {r.over ? (
-                    <StatusLabel tone="block">{t("allocation.over")}</StatusLabel>
+                    <StatusText tone="block">{t("allocation.over")}</StatusText>
                   ) : r.complete ? (
-                    <StatusLabel tone="ok">{t("allocation.done")}</StatusLabel>
+                    <StatusText tone="ok">{t("allocation.done")}</StatusText>
                   ) : (
-                    <StatusLabel tone="warn">{t("allocation.toPack")}</StatusLabel>
+                    <StatusText tone="warn">{t("allocation.toPack")}</StatusText>
                   )}
                 </td>
               </tr>

@@ -1,0 +1,7 @@
+{
+  "/shipments/[id]/booking": ["EXP-0418", "EXP-0433"],
+  "/shipments/[id]/containers": ["EXP-0418", "EXP-0431"],
+  "/shipments/[id]/packing-list": ["EXP-0418"],
+  "/shipments/[id]/si": ["EXP-0415"],
+  "/shipments/[id]/dg-declaration": ["EXP-0418"]
+}

@@ -30,7 +30,7 @@ import { BL_FORMS } from "@/lib/api/transport-documents";
 import { FocusBar, type SaveState } from "@/components/shell/focus-shell";
 import { useShortcut } from "@/components/shell/shortcuts";
 import { ErrorPanel, FormSkeleton } from "@/components/patterns";
-import { Button, Callout, Checkbox, DateTimeInput, Dialog, Drawer, NumberInput, Segmented, Select, TextInput, Textarea, Tooltip, useToast } from "@/components/ui";
+import { Button, Callout, Checkbox, DateTimeInput, Drawer, NumberInput, Segmented, Select, TextInput, Textarea, Tooltip, useToast } from "@/components/ui";
 import { IconLock, IconSend } from "@/components/ui/icons";
 import { ZonedTime, errorCode, errorDetails, useOpsErrorText, useOpsT, type OpsT, qty, trimZeros } from "./shared";
 import { useCutoffs } from "./use-cutoffs";
@@ -280,7 +280,7 @@ function Si({ facts }: { facts: ShipmentFacts }) {
               </div>
 
               <div className={cn("flex min-w-0 flex-col gap-3 lg:sticky lg:top-16", pane === "form" && "max-md:hidden")}>
-                <div className="flex items-center justify-between gap-2 text-[12.5px] text-ink-4">
+                <div className="flex items-center justify-between gap-2 rounded-control border border-hairline bg-panel px-3 py-2 text-[12.5px] text-ink-3">
                   <span className="flex items-center gap-1.5">
                     <span className={cn("size-1.5 rounded-full", dirty || save.isPending ? "animate-pulse bg-warn" : "bg-ok")} aria-hidden="true" />
                     {si.document_id ? (stale || dirty ? t("si.docStale", { number: si.doc_number ?? "" }) : t("si.docCurrent", { number: si.doc_number ?? "" })) : t("si.noDoc")}
@@ -604,6 +604,43 @@ function SendDrawer({ facts, si, blocking, onClose, onDraft, drafting }: { facts
             </Callout>
           )}
           {error && <Callout tone="block">{error}</Callout>}
+          {firstContact && (
+            <section role="alertdialog" aria-labelledby="si-first-contact" className="flex flex-col gap-3 rounded-card border border-warn-line bg-warn-tint p-4" data-testid="first-contact">
+              <div>
+                <h3 id="si-first-contact" className="m-0 text-[14px] font-semibold">
+                  {t("si.firstContactTitle")}
+                </h3>
+                <p className="m-0 mt-0.5 text-[13px] text-ink-2">{t("si.firstContactBody")}</p>
+              </div>
+              <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                {firstContact.map((c) => {
+                  const full = fwd?.contacts.find((x) => x.id === c.id);
+                  return (
+                    <li key={c.id} className="text-[13.5px]">
+                      <span className="font-medium">{c.name}</span>
+                      {full && <span className="ms-2 text-ink-3">{channel === "email" ? full.email : full.whatsapp}</span>}
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button size="sm" variant="secondary" onClick={() => setFirstContact(null)}>
+                  {t("actions.cancel")}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  loading={send.isPending}
+                  onClick={async () => {
+                    await go(true);
+                    setFirstContact(null);
+                  }}
+                >
+                  {t("si.confirmAndSend")}
+                </Button>
+              </div>
+            </section>
+          )}
           <Segmented label={t("si.channel")} value={channel} onChange={setChannel} items={[{ key: "email", label: t("si.email") }, { key: "whatsapp", label: t("si.whatsapp") }]} />
           <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
             <legend className="mb-2 p-0 text-[13px] font-medium">{t("si.recipients")}</legend>
@@ -635,44 +672,6 @@ function SendDrawer({ facts, si, blocking, onClose, onDraft, drafting }: { facts
           </p>
         </div>
       </Drawer>
-      {firstContact && (
-        <Dialog
-          open
-          onClose={() => setFirstContact(null)}
-          size="sm"
-          title={t("si.firstContactTitle")}
-          description={t("si.firstContactBody")}
-          footer={
-            <>
-              <Button variant="secondary" onClick={() => setFirstContact(null)}>
-                {t("actions.cancel")}
-              </Button>
-              <Button
-                variant="primary"
-                loading={send.isPending}
-                onClick={async () => {
-                  setFirstContact(null);
-                  await go(true);
-                }}
-              >
-                {t("si.confirmAndSend")}
-              </Button>
-            </>
-          }
-        >
-          <ul className="m-0 flex list-none flex-col gap-1 px-5 py-4">
-            {firstContact.map((c) => {
-              const full = fwd?.contacts.find((x) => x.id === c.id);
-              return (
-                <li key={c.id} className="text-[13.5px]">
-                  <span className="font-medium">{c.name}</span>
-                  {full && <span className="ms-2 text-ink-4">{channel === "email" ? full.email : full.whatsapp}</span>}
-                </li>
-              );
-            })}
-          </ul>
-        </Dialog>
-      )}
     </>
   );
 }

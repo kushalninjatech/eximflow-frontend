@@ -32,8 +32,8 @@ import { FocusBar, type SaveState } from "@/components/shell/focus-shell";
 import { useShortcut } from "@/components/shell/shortcuts";
 import { takeSavedDraft, useUnsavedWork } from "@/components/shell/system-banners";
 import { DraftWithAiButton } from "@/components/ai";
-import { ErrorPanel, GridEditor, GridSkeleton, type GridColumn, type GridRow } from "@/components/patterns";
-import { Button, Callout, Dialog, DropdownMenu, IconButton, NumberInput, StatusLabel, TextInput, Textarea, useToast } from "@/components/ui";
+import { ErrorPanel, GridEditor, GridSkeleton, type GridColumn, type GridRow, StatusText } from "@/components/patterns";
+import { Button, Callout, Dialog, DropdownMenu, IconButton, NumberInput, TextInput, Textarea, useToast } from "@/components/ui";
 import { IconMore, IconPlus, IconSpark } from "@/components/ui/icons";
 import { errorCode, errorDetails, useOpsErrorText, useOpsT, useOpsWrite, type OpsT, qty, trimZeros } from "./shared";
 
@@ -363,7 +363,7 @@ function PackingList({ facts }: { facts: ShipmentFacts }) {
         doneHref={`/shipments/${facts.ref}/containers`}
         actions={
           <div className="flex items-center gap-1.5">
-            {pl.data && <StatusLabel tone={final ? "ok" : "info"} className="max-md:hidden">{final ? t("packingList.finalRev", { revision: pl.data.revision }) : t("packingList.state.draft")}</StatusLabel>}
+            {pl.data && <StatusText tone={final ? "ok" : "info"} className="max-md:hidden">{final ? t("packingList.finalRev", { revision: pl.data.revision }) : t("packingList.state.draft")}</StatusText>}
             {canWrite && !final && (
               <Button size="sm" variant="secondary" onClick={() => void doSave()} disabled={!dirty} loading={save.isPending} className="max-md:hidden" aria-keyshortcuts="Meta+S">
                 {t("packingForm.save")}

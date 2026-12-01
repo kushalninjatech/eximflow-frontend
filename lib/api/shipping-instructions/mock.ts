@@ -16,6 +16,7 @@ import { newId } from "@/lib/api/shipment-ops/ids";
 import { PARTIES } from "@/lib/api/shipment-ops/fixtures";
 import { containersRead, currentDocument, draftDocument, generatedDocumentRead, opsOf, type OpsData } from "@/lib/api/shipment-ops/state";
 import { emitMockStreamEvent } from "@/lib/api/stream/mock";
+import type { Schema } from "@/lib/api/core/typed";
 import { currentBooking } from "@/lib/api/bookings/logic";
 import { applySiWrite, buildSiPrefill, defaultSubject, editedFields, refreshSi } from "./logic";
 import type { ShippingInstructionsApi } from "./api";
@@ -30,7 +31,7 @@ const outboxShipment = new Map<string, string>();
  * Undo a queued SI send inside its window (the messages domain's `undo` op, POST /outbox/{id}/undo): the message
  * is withdrawn and the SI goes back to drafted.
  */
-export async function undoSiSend(outboxItemId: string): Promise<OutboundMessage> {
+export async function undoSiSend(outboxItemId: string): Promise<Schema<"UndoResult">> {
   await delay();
   const shipmentId = outboxShipment.get(outboxItemId);
   if (!shipmentId) throw mockError(404, "This message is no longer in the outbox.", undefined, "Not found");
@@ -42,7 +43,11 @@ export async function undoSiSend(outboxItemId: string): Promise<OutboundMessage>
   if (d.si && d.si.sent_message_id === msg.id) d.si = { ...d.si, status: "drafted", sent_message_id: null, sent_at: null };
   outboxShipment.delete(outboxItemId);
   emitMockStreamEvent({ type: "message.undone", subject_type: "shipment", subject_id: shipmentId, payload: { message_id: msg.id } });
-  return structuredClone({ ...msg, status: "cancelled" as OutboundMessage["status"], status_label: "Withdrawn" });
+  return {
+    approval_id: msg.approval_id,
+    approval_status: "cancelled",
+    outbox_item: { id: outboxItemId, approval_id: msg.approval_id, attempts: 0, kind: "message", last_error: null, next_attempt_at: new Date().toISOString(), not_before: msg.send_at, provider_message_id: null, sent_at: null, status: "cancelled" },
+  };
 }
 
 /** Contacts EximFlow has written to before (first contact needs confirming). Seeded with the usual forwarders. */
