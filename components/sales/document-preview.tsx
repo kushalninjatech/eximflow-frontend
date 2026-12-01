@@ -75,7 +75,6 @@ export function SalesDocumentPreview({
       <FocusBar title={title} subtitle={subtitle} doneHref={backHref} doneLabel={t("preview.backToEditor")} />
       <div className="mx-auto grid w-full max-w-[1280px] flex-1 grid-cols-1 gap-6 px-4 py-6 md:px-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <main className="min-w-0 [container-type:inline-size]">
-          <h1 className="sr-only">{title}</h1>
           {loading ? (
             <Skeleton className="mx-auto aspect-[1/1.414] w-full max-w-[720px]" rounded="card" />
           ) : error ? (

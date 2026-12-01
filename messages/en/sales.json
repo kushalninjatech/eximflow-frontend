@@ -674,7 +674,8 @@
     "issuePi": "Issue the proforma invoice now",
     "issuePiHint": "Numbers the PI and drafts the document for the buyer.",
     "noAdvance": "None",
-    "noProduct": "No product — match it first"
+    "noProduct": "No product — match it first",
+    "poPlaceholder": "e.g. PO-5521"
   },
   "costing": {
     "loadFailed": "The cost sheet couldn't load. Try again.",

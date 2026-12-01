@@ -100,7 +100,7 @@ export function ConvertDialog({ open, onClose, q }: { open: boolean; onClose: ()
           </table>
         </ScrollX>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <TextInput label={t("fields.buyerPo")} optional value={f.customer_po_number} onChange={(v) => set("customer_po_number", v)} placeholder="PO-…" />
+          <TextInput label={t("fields.buyerPo")} optional value={f.customer_po_number} onChange={(v) => set("customer_po_number", v)} placeholder={t("convert.poPlaceholder")} />
           <DateInput label={t("fields.buyerPoDate")} optional value={f.customer_po_date || null} onChange={(v) => set("customer_po_date", v ?? "")} max={today} error={errors.customer_po_date} />
           <Select label={t("fields.paymentMethod")} value={f.payment_method} onChange={(v) => set("payment_method", v as ConvertForm["payment_method"])} placeholder={t("convert.choose")} options={METHODS.map((m) => ({ value: m, label: tx(`paymentMethod.${m}`) }))} />
           <DateInput label={t("fields.latestShipDate")} optional value={f.latest_ship_date || null} onChange={(v) => set("latest_ship_date", v ?? "")} min={today} />

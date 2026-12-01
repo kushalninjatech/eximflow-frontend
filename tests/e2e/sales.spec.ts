@@ -56,6 +56,8 @@ test.describe("SAL-01 pipeline", () => {
     await page.goto("/orders");
     await expect(page).toHaveURL(/\/sales(\?|$)/);
     await expect(page.locator("[data-screen=SAL-01]")).toBeVisible();
+    // Phones open on the list; the board is a tab away.
+    if (isPhone(page)) await page.goto("/sales?v=board");
     await expect(page.getByText("Enquiry · New").first()).toBeVisible();
     await expect(page.getByText("Quote · Draft").first()).toBeVisible();
     await page.getByRole("switch", { name: "Show closed" }).click();

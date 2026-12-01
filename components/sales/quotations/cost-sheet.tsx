@@ -161,7 +161,7 @@ function CostSheetEditor({ q, sheet, canEdit }: { q: Quotation; sheet: CostSheet
                     <NumberInput label={t("costing.unitCost")} value={l.unit_cost} onChange={(v) => setLine(i, { unit_cost: v })} scale={4} min="0" disabled={!editable} suffix={l.cost_currency || currency} />
                     <TextInput label={t("costing.costCurrency")} value={l.cost_currency} onChange={(v) => setLine(i, { cost_currency: v.toUpperCase().slice(0, 3) })} placeholder={currency} disabled={!editable} mono />
                     <NumberInput label={t("costing.packingPerUnit")} value={l.packing_cost} onChange={(v) => setLine(i, { packing_cost: v })} scale={4} min="0" disabled={!editable} />
-                    <NumberInput label={t("costing.targetPrice")} optional value={l.target_unit_price} onChange={(v) => setLine(i, { target_unit_price: v })} scale={4} min="0" disabled={!editable} suffix={currency} />
+                    <NumberInput label={t("costing.targetPrice")} value={l.target_unit_price} onChange={(v) => setLine(i, { target_unit_price: v })} scale={4} min="0" disabled={!editable} suffix={currency} />
                   </div>
                 </li>
               ))}
@@ -230,7 +230,7 @@ function CostSheetEditor({ q, sheet, canEdit }: { q: Quotation; sheet: CostSheet
                 <div className="flex flex-col gap-2 border-t border-line-soft pt-3">
                   <h3 className="m-0 text-[13px] font-semibold">{t("costing.incentives")}</h3>
                   {programs.map((p) => (
-                    <NumberInput key={p.code} label={p.name} optional value={st.incentives[p.code] ?? ""} onChange={(v) => setSt((x) => ({ ...x, incentives: { ...x.incentives, [p.code]: v } }))} scale={4} min="0" suffix="%" disabled={!editable} />
+                    <NumberInput key={p.code} label={p.name} value={st.incentives[p.code] ?? ""} onChange={(v) => setSt((x) => ({ ...x, incentives: { ...x.incentives, [p.code]: v } }))} scale={4} min="0" suffix="%" disabled={!editable} />
                   ))}
                 </div>
               )}

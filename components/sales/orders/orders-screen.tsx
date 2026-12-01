@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { cn } from "@/lib/cn";
 import { Board, type BoardColumn } from "@/components/views";
 import { ListPage, DataTable, DateText, NotStated, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
-import { RefChip, Tooltip } from "@/components/ui";
+import { Tooltip } from "@/components/ui";
 import { SALES_ROUTES, statusTone, type SalesOrder, type SalesOrderRow } from "@/lib/api/sales";
 import { fulfilmentSummary, useFulfilments, useSalesOrderBoard, useSalesOrders } from "@/lib/api/sales-orders";
 import { loadBuyerOptions, serverQuery } from "../list-query";
@@ -77,7 +77,7 @@ export function SalesOrdersScreen() {
   };
 
   const columns: TableColumn<SalesOrderRow>[] = [
-    { id: "ref", header: t("cols.ref"), kind: "ref", value: (r) => r.ref, cell: (r) => <RefChip value={r.ref} href={SALES_ROUTES.order(r.id)} size="sm" />, card: "title", hideable: false },
+    { id: "ref", header: t("cols.ref"), kind: "ref", value: (r) => r.ref, cell: (r) => <span className="mono text-[12.5px] font-medium text-ink">{r.ref}</span>, card: "title", hideable: false },
     { id: "buyer", header: t("fields.buyer"), kind: "party", value: (r) => r.customer_name, cell: (r) => <BuyerChip id={r.customer_id} name={r.customer_name} size="sm" />, card: "subtitle" },
     { id: "status", header: t("cols.status"), kind: "status", value: (r) => r.status, cell: (r) => <SalesStatus status={r.status} />, card: "badge" },
     { id: "po", header: t("fields.buyerPo"), value: (r) => r.customer_po_number, cell: (r) => (r.customer_po_number ? <span className="mono text-[12.5px]">{r.customer_po_number}</span> : <NotStated />), card: "hidden" },
@@ -108,7 +108,7 @@ export function SalesOrdersScreen() {
           label: tx(`status.${s}`),
           items: list.apply(g?.items ?? [], { search: (r) => `${r.ref} ${r.customer_name ?? ""}` }),
           glyph: <span aria-hidden="true" className={statusTone(s) === "ok" ? "size-2 rounded-full bg-ok" : statusTone(s) === "warn" ? "size-2 rounded-full bg-warn" : "size-2 rounded-full bg-action"} />,
-          meta: g?.totals.length ? <CurrencyTotals totals={g.totals} className="text-[11.5px] text-ink-4" max={2} /> : undefined,
+          meta: g?.totals.length ? <CurrencyTotals totals={g.totals} className="text-[11.5px]" max={2} /> : undefined,
         };
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nonce resets cancelled drops

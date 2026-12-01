@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Board, type BoardColumn } from "@/components/views";
 import { ListPage, DataTable, DateText, NotStated, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
-import { RefChip } from "@/components/ui";
 import { useShortcut } from "@/components/shell/shortcuts";
 import { usePaletteAction } from "@/components/shell/palette-actions";
 import { SALES_ROUTES, statusTone, type QuotationRow } from "@/lib/api/sales";
@@ -61,7 +60,7 @@ export function QuotationsScreen() {
   usePaletteAction(access.canWrite ? { id: "sales-new-quotation", label: t("actions.newQuotation"), keywords: t("palette.newQuotationKw"), icon: "plus", run: newQuotation } : null);
 
   const columns: TableColumn<QuotationRow>[] = [
-    { id: "ref", header: t("cols.ref"), kind: "ref", value: (r) => r.ref, cell: (r) => <RefChip value={refOf(r)} href={SALES_ROUTES.quotation(r.id)} size="sm" />, card: "title", hideable: false },
+    { id: "ref", header: t("cols.ref"), kind: "ref", value: (r) => r.ref, cell: (r) => <span className="mono text-[12.5px] font-medium text-ink">{refOf(r)}</span>, card: "title", hideable: false },
     { id: "buyer", header: t("fields.buyer"), kind: "party", value: (r) => r.customer_name, cell: (r) => <BuyerChip id={r.customer_id} name={r.customer_name} size="sm" />, card: "subtitle" },
     { id: "status", header: t("cols.status"), kind: "status", value: (r) => r.status, cell: (r) => <SalesStatus status={r.status} />, card: "badge" },
     { id: "total", header: t("fields.total"), kind: "money", value: (r) => r.total_amount, cell: (r) => (r.total_amount ? <Amount amount={r.total_amount} currency={r.currency} size="sm" /> : <span className="text-[12.5px] text-warn-ink">{t("quotation.pricingIncomplete")}</span>), card: "meta" },
@@ -82,7 +81,7 @@ export function QuotationsScreen() {
           label: tx(`status.${s}`),
           items,
           glyph: <span aria-hidden="true" className={statusTone(s) === "ok" ? "size-2 rounded-full bg-ok" : statusTone(s) === "warn" ? "size-2 rounded-full bg-warn" : statusTone(s) === "block" ? "size-2 rounded-full bg-block" : "size-2 rounded-full bg-action"} />,
-          meta: g?.totals.length ? <CurrencyTotals totals={g.totals} className="text-[11.5px] text-ink-4" max={2} /> : undefined,
+          meta: g?.totals.length ? <CurrencyTotals totals={g.totals} className="text-[11.5px]" max={2} /> : undefined,
         };
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nonce resets cancelled drops

@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
+import { formatMoneyCompact } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { dayKey } from "@/lib/dates";
 import { canSeeCosts, usePermission, usePermissions } from "@/lib/permissions";
@@ -192,9 +193,11 @@ export function CurrencyTotals({ totals, className, max = 3 }: { totals: readonl
   return (
     <span className={cn("inline-flex flex-wrap items-baseline gap-x-2 gap-y-0.5", className)}>
       {shown.map((x) => (
-        <UiMoneyText key={x.currency} amount={x.amount} currency={x.currency} compact size="sm" />
+        <span key={x.currency} className="mono tabular-nums text-ink-3">
+          {formatMoneyCompact(x)}
+        </span>
       ))}
-      {totals.length > max && <span className="text-[12px] text-ink-4">+{totals.length - max}</span>}
+      {totals.length > max && <span className="text-[12px] text-ink-3">+{totals.length - max}</span>}
     </span>
   );
 }

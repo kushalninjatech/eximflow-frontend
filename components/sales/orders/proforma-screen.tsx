@@ -242,14 +242,13 @@ export function ProformaScreen({ id }: { id: string }) {
               <Select label={t("fields.partialShipments")} value={tri(form.partial_shipment_allowed)} onChange={(v) => set("partial_shipment_allowed", fromTri(v))} options={[{ value: "yes", label: t("common.allowed") }, { value: "no", label: t("common.notAllowed") }]} placeholder={t("ai.notStated")} disabled={locked} />
               <Select label={t("fields.transhipment")} value={tri(form.transhipment_allowed)} onChange={(v) => set("transhipment_allowed", fromTri(v))} options={[{ value: "yes", label: t("common.allowed") }, { value: "no", label: t("common.notAllowed") }]} placeholder={t("ai.notStated")} disabled={locked} />
             </div>
-            {!so.pi_number && <DateInput label={t("fields.piDate")} optional value={piDate} onChange={setPiDate} hint={t("proforma.piDateHint")} />}
+            {!so.pi_number && <DateInput label={t("fields.piDate")} value={piDate} onChange={setPiDate} hint={t("proforma.piDateHint")} />}
             <Textarea
               label={view.needsBeneficiary || form.payment_method === "lc_sight" || form.payment_method === "lc_usance" ? t("fields.beneficiary") : t("proforma.notes")}
               required={form.payment_method === "lc_sight" || form.payment_method === "lc_usance"}
               value={form.notes}
               onChange={(v) => set("notes", v)}
               rows={4}
-              maxLength={2000}
               error={errors.notes}
               disabled={locked}
             />

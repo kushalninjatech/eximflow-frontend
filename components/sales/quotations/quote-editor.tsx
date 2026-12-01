@@ -290,7 +290,7 @@ export function QuoteEditor({
             {rules.freight === "forbidden" ? (
               <p className="m-0 self-end text-[12.5px] text-ink-4">{t("quotation.freightNotPart", { incoterm: state.terms.incoterm ?? "" })}</p>
             ) : (
-              <NumberInput label={t("fields.freight")} optional={rules.freight !== "required"} required={rules.freight === "required"} value={state.terms.freight_amount} onChange={(v) => setTerms({ freight_amount: v })} scale={digits} min="0" suffix={currency} disabled={!editable} />
+              <NumberInput label={t("fields.freight")} required={rules.freight === "required"} value={state.terms.freight_amount} onChange={(v) => setTerms({ freight_amount: v })} scale={digits} min="0" suffix={currency} disabled={!editable} />
             )}
             {rules.insurance === "forbidden" ? (
               <p className="m-0 self-end text-[12.5px] text-ink-4">{t("quotation.insuranceNotPart", { incoterm: state.terms.incoterm ?? "" })}</p>
@@ -349,7 +349,7 @@ export function QuoteEditor({
               )}
             </div>
           </div>
-          <Textarea label={t("fields.notes")} optional value={state.header.notes} onChange={(v) => setHeader({ notes: v })} maxLength={2000} rows={2} disabled={!editable} />
+          <Textarea label={t("fields.notes")} value={state.header.notes} onChange={(v) => setHeader({ notes: v })} rows={2} disabled={!editable} />
         </section>
 
         <aside aria-label={t("quotation.totals")} className="h-fit rounded-card border border-hairline bg-panel p-4 md:p-5 xl:sticky xl:top-[72px]">

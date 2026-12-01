@@ -4,10 +4,11 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
+import { formatMoneyCompact } from "@/lib/format";
 import { Board, type BoardColumn } from "@/components/views";
-import { ListPage, DataTable, DateText, useListState, type FilterField, type TableColumn } from "@/components/patterns";
+import { ListPage, DataTable, DateText, usePhone, useListState, type FilterField, type TableColumn } from "@/components/patterns";
 import { AiMark } from "@/components/ai";
-import { MoneyText, RefChip, Switch, Tooltip } from "@/components/ui";
+import { MoneyText, Switch, Tooltip } from "@/components/ui";
 import { useShortcut } from "@/components/shell/shortcuts";
 import { usePaletteAction } from "@/components/shell/palette-actions";
 import {
@@ -83,7 +84,9 @@ export function PipelineScreen() {
     ],
     [t, tx],
   );
-  const list = useListState<PipeItem>({ page: "sales-pipeline", fields, defaults: { view: "board" }, sortToQuery: () => ({}) });
+  // Ten stage columns don't fit a phone: phones open on the list (cards); the board is one tap away.
+  const phone = usePhone();
+  const list = useListState<PipeItem>({ page: "sales-pipeline", fields, defaults: { view: phone ? "list" : "board" }, sortToQuery: () => ({}) });
   const sq = serverQuery(list);
   const pipeline = usePipeline({ customer_id: sq.customer_id ?? null, include_closed: closed });
   const boards = usePipelineBoards({ customer_id: sq.customer_id ?? null, q: sq.q ?? null, include_closed: closed });
@@ -122,9 +125,7 @@ export function PipelineScreen() {
                   </span>
                 }
               >
-                <span className="mono text-[11.5px] text-ink-4">
-                  <MoneyText amount={col.value.amount} currency={col.value.currency} compact size="sm" />
-                </span>
+                <span className="mono text-[11.5px] text-ink-3">{formatMoneyCompact(col.value)}</span>
               </Tooltip>
             ) : undefined,
         };
@@ -145,7 +146,7 @@ export function PipelineScreen() {
   usePaletteAction(access.canWrite ? { id: "sales-new-enquiry", label: t("actions.newEnquiry"), keywords: t("palette.newEnquiryKw"), icon: "plus", run: newEnquiry } : null);
 
   const tableColumns: TableColumn<PipeItem>[] = [
-    { id: "ref", header: t("cols.ref"), kind: "ref", value: (r) => r.ref, cell: (r) => <RefChip value={r.ref} href={hrefOf(r)} size="sm" />, card: "title", hideable: false },
+    { id: "ref", header: t("cols.ref"), kind: "ref", value: (r) => r.ref, cell: (r) => <span className="mono text-[12.5px] font-medium text-ink">{r.ref}</span>, card: "title", hideable: false },
     { id: "kind", header: t("pipeline.kind"), value: (r) => r.kind, cell: (r) => <span className="text-[12.5px] text-ink-3">{tx(`kindOne.${r.kind}`)}</span>, card: "meta" },
     { id: "buyer", header: t("fields.buyer"), kind: "party", value: (r) => r.customer_name, cell: (r) => <BuyerChip id={r.customer_id} name={r.customer_name} size="sm" />, card: "subtitle" },
     { id: "status", header: t("cols.status"), kind: "status", value: (r) => r.status, cell: (r) => <SalesStatus status={r.status} />, card: "badge" },

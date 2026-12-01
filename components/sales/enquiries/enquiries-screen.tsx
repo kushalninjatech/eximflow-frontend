@@ -6,7 +6,7 @@ import { useMemo, useState } from "react";
 import { Board, type BoardColumn } from "@/components/views";
 import { ListPage, DataTable, DateText, NotStated, useListState, type BulkAction, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
 import { AiMark } from "@/components/ai";
-import { IconArchive, RefChip, Tooltip, useToast } from "@/components/ui";
+import { IconArchive, Tooltip, useToast } from "@/components/ui";
 import { useShortcut } from "@/components/shell/shortcuts";
 import { usePaletteAction } from "@/components/shell/palette-actions";
 import { useErrorText } from "@/lib/i18n/errors";
@@ -74,7 +74,7 @@ export function EnquiriesScreen() {
   usePaletteAction(access.canWrite ? { id: "sales-new-enquiry", label: t("actions.newEnquiry"), keywords: t("palette.newEnquiryKw"), icon: "plus", run: newEnquiry } : null);
 
   const columns: TableColumn<RequirementRow>[] = [
-    { id: "ref", header: t("cols.ref"), kind: "ref", value: (r) => r.ref, cell: (r) => <RefChip value={r.ref} href={SALES_ROUTES.enquiry(r.id)} size="sm" />, card: "title", hideable: false },
+    { id: "ref", header: t("cols.ref"), kind: "ref", value: (r) => r.ref, cell: (r) => <span className="mono text-[12.5px] font-medium text-ink">{r.ref}</span>, card: "title", hideable: false },
     { id: "buyer", header: t("fields.buyer"), kind: "party", value: (r) => r.customer_name, cell: (r) => <BuyerChip id={r.customer_id} name={r.customer_name} size="sm" />, card: "subtitle" },
     { id: "status", header: t("cols.status"), kind: "status", value: (r) => r.status, cell: (r) => <SalesStatus status={r.status} />, card: "badge" },
     { id: "source", header: t("fields.source"), value: (r) => r.source_channel, cell: (r) => <span className="text-[12.5px] text-ink-3">{tx(`source.${r.source_channel}`)}</span>, card: "meta" },
