@@ -67,7 +67,8 @@ export const partyAudit: AuditSeeder = (subject, make) => {
     if (acct)
       out.push(
         make(12 * DAY, "usr_demo_kwame", "human", "update", `Bank account ${acct.label} verified by call-back`, [
-          { field: `bank_account.${acct.id}.${acct.iban ? "iban" : "account_number"}`, label: `Bank account ${acct.label}`, masked: true },
+          // History carries masked identifiers only (••••1234), whoever is reading.
+          { field: `bank_account.${acct.id}.${acct.iban ? "iban" : "account_number"}`, label: `Bank account ${acct.label}`, old: null, new: maskTail(acct.iban ?? acct.account_number) },
           { field: `bank_account.${acct.id}.verified`, label: "Verified", old: false, new: true },
         ]),
       );

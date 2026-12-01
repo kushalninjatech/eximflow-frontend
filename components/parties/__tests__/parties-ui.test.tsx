@@ -190,10 +190,9 @@ describe("audit pass additions", () => {
     const fields = trail.flatMap((e) => e.diffs.map((d) => d.field));
     expect(fields).toContain("payment_terms_days");
     expect(fields).toContain("default_incoterm");
-    // Bank numbers never appear in the history: the identifier change is masked.
+    // Bank numbers never appear in full in the history: only the masked tail.
     const bank = trail.flatMap((e) => e.diffs).find((d) => d.field.endsWith(".iban"));
-    expect(bank?.masked).toBe(true);
-    expect(bank && "new" in bank ? bank.new : undefined).toBeUndefined();
+    expect(String(bank?.new)).toMatch(/^••••\S{4}$/);
     expect(partyFiles({ type: "party", id: "nope" }, (() => ({})) as never)).toBeNull();
   });
 

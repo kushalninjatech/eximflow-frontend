@@ -17,6 +17,7 @@ import {
   matchAll,
   useExportWithToasts,
   useListState,
+  useMediaQuery,
   type BulkAction,
   type FilterField,
   type GroupDef,
@@ -145,13 +146,16 @@ export function PartiesScreen() {
     [t, roleLabel, statusLabel],
   );
 
+  // Column widths fit the table at 1440 (the canvas size) and widen on monitors and TVs instead of leaving a gap.
+  const wide = useMediaQuery("(min-width: 1700px)");
+  const w = useCallback((base: number, big: number) => (wide ? big : base), [wide]);
   const columns = useMemo<TableColumn<Party>[]>(
     () => [
       {
         id: "name",
         header: t("columns.name"),
         hideable: false,
-        width: 240,
+        width: w(240, 340),
         minWidth: 200,
         value: (p) => partyName(p),
         card: "title",
@@ -174,12 +178,12 @@ export function PartiesScreen() {
           </span>
         ),
       },
-      { id: "roles", header: t("columns.roles"), width: 160, value: (p) => p.roles.map(roleLabel).join(", "), cell: (p) => <RoleChips roles={p.roles} max={1} nowrap />, card: "subtitle", sortable: false },
-      { id: "country", header: t("columns.country"), width: 130, value: (p) => countryName(p.country), cell: (p) => <span className="truncate">{countryName(p.country)}</span>, card: "hidden" },
+      { id: "roles", header: t("columns.roles"), width: w(160, 200), value: (p) => p.roles.map(roleLabel).join(", "), cell: (p) => <RoleChips roles={p.roles} max={1} nowrap />, card: "subtitle", sortable: false },
+      { id: "country", header: t("columns.country"), width: w(130, 170), value: (p) => countryName(p.country), cell: (p) => <span className="truncate">{countryName(p.country)}</span>, card: "hidden" },
       {
         id: "registration",
         header: t("columns.registration"),
-        width: 180,
+        width: w(180, 220),
         sortable: false,
         value: (p) => tradeDocumentIds(p.country, p.tax_ids)[0]?.value ?? null,
         cell: (p) => {
@@ -198,7 +202,7 @@ export function PartiesScreen() {
       {
         id: "defaults",
         header: t("columns.defaults"),
-        width: 140,
+        width: w(140, 210),
         value: (p) => [p.default_currency, p.default_incoterm].filter(Boolean).join(" "),
         cell: (p) =>
           p.default_currency || p.default_incoterm ? (
@@ -210,7 +214,7 @@ export function PartiesScreen() {
           ),
         card: "hidden",
       },
-      { id: "terms", header: t("columns.terms"), kind: "number", width: 90, value: (p) => p.payment_terms_days, cell: (p) => (p.payment_terms_days === null ? <NotStated /> : <span className="tabular">{t("values.days", { count: p.payment_terms_days })}</span>), card: "hidden" },
+      { id: "terms", header: t("columns.terms"), kind: "number", width: w(90, 110), value: (p) => p.payment_terms_days, cell: (p) => (p.payment_terms_days === null ? <NotStated /> : <span className="tabular">{t("values.days", { count: p.payment_terms_days })}</span>), card: "hidden" },
       {
         id: "credit",
         header: t("columns.creditLimit"),
@@ -222,9 +226,9 @@ export function PartiesScreen() {
         hidden: true,
       },
       { id: "channel", header: t("columns.channel"), width: 120, value: (p) => p.preferred_channel, cell: (p) => (p.preferred_channel ? t(`channels.${p.preferred_channel}`) : <NotStated />), card: "hidden", hidden: true },
-      { id: "status", header: t("columns.status"), kind: "status", width: 100, value: (p) => partyStatus(p), cell: (p) => <PartyStatusText status={partyStatus(p)} />, card: "badge" },
+      { id: "status", header: t("columns.status"), kind: "status", width: w(100, 116), value: (p) => partyStatus(p), cell: (p) => <PartyStatusText status={partyStatus(p)} />, card: "badge" },
     ],
-    [t, roleLabel],
+    [t, roleLabel, w],
   );
 
   const bulkActions: BulkAction<Party>[] = canWrite
@@ -299,7 +303,7 @@ export function PartiesScreen() {
         meta={t("list.meta")}
         views={["list", "board"]}
         primaryAction={canWrite ? { label: t("list.add"), onClick: () => openNew(), shortcut: "C" } : null}
-        importAction={canWrite ? { href: "/import?kind=parties" } : null}
+        importAction={canWrite ? { href: "/settings/data/import?kind=parties&return=/parties" } : null}
         exportResource="parties"
         exportColumns={[
           { key: "legal_name", label: t("columns.legalName") },

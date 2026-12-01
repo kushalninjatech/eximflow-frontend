@@ -27,7 +27,7 @@ export function PartyOverview({ party: p, readOnly }: { party: PartyDetail; read
     customer && { key: "quotations", label: t("overview.openQuotations"), value: o?.openQuotations, href: `/sales/quotations?customer_id=${p.id}` },
     customer && { key: "orders", label: t("overview.openSalesOrders"), value: o?.openSalesOrders, href: `/sales/orders?customer_id=${p.id}` },
     supplier && { key: "pos", label: t("overview.openPurchaseOrders"), value: o?.openPurchaseOrders, href: `/purchasing/orders?supplier_id=${p.id}` },
-    { key: "shipments", label: t("overview.activeShipments"), value: o?.activeShipments, href: `/shipments?party_id=${p.id}`, hint: o ? t("overview.inTransit", { count: o.inTransit }) : undefined },
+    { key: "shipments", label: t("overview.activeShipments"), value: o?.activeShipments, href: `/shipments?customer=${p.id}`, hint: o ? t("overview.inTransit", { count: o.inTransit }) : undefined },
   ].filter(Boolean) as { key: string; label: string; value: number | undefined; href: string; hint?: string }[];
 
   return (
