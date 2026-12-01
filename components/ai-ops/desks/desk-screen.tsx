@@ -17,10 +17,9 @@ import { cn } from "@/lib/cn";
 import { useBreadcrumb } from "@/components/shell/shell-context";
 import { PageBody, PageHeader } from "@/components/shell/panel";
 import { ErrorPanel } from "@/components/patterns";
-import { AutonomyBadge } from "@/components/ai";
 import { IconChevronRight, IconLock } from "@/components/ui/icons";
 import { AiOffState } from "../ai-off";
-import { Panel, RateText, useActor, useAiT, useDeskName } from "../shared";
+import { LevelChip, Panel, RateText, useActor, useAiT, useDeskName } from "../shared";
 import { CaseRow, ModeChip, ModeControl, TurnRow } from "./parts";
 
 export function DeskScreen({ desk }: { desk: DeskKey }) {
@@ -145,7 +144,7 @@ export function DeskScreen({ desk }: { desk: DeskKey }) {
                           {used.map((c) => (
                             <li key={c.recipient_class} className="inline-flex items-center gap-1.5 text-[12px] text-ink-3">
                               {tx(`recipientClasses.${c.recipient_class}`)}
-                              <AutonomyBadge level={c.level} className="h-5 px-2 text-[11px]" />
+                              <LevelChip level={c.level} />
                             </li>
                           ))}
                         </ul>

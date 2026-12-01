@@ -97,11 +97,12 @@
       "today": "Today",
       "waiting": "Waiting for you",
       "automatic": "Done automatically",
-      "automaticSub": "with a 30 s undo window",
+      "automaticSub": "last 30 days, each with an undo window",
       "accuracy": "Accuracy",
       "accuracySub": "{count, plural, one {across # decision} other {across # decisions}}",
       "paused": "Paused"
-    }
+    },
+    "waiting": "Waiting"
   },
   "automationNames": {
     "smart_inbox": "Smart inbox",
@@ -377,7 +378,7 @@
     "doneForYou": "Done for you",
     "decidedBy": "{action} by {name}",
     "proposedBy": "Proposed by {desk} · approved by {name}",
-    "meta": "{count, plural, one {# waiting} other {# waiting}} · {auto, plural, =0 {nothing done automatically today} one {# done automatically today} other {# done automatically today}}",
+    "meta": "{count, plural, one {# waiting} other {# waiting}} · {auto, plural, =0 {nothing done automatically in 30 days} other {# done automatically in 30 days}}",
     "historyTitle": "Decided",
     "historyMeta": "Recent decisions",
     "history": "Decided",

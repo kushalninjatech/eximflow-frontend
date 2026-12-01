@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { useSetDeskMode, type DeskCase, type DeskKey, type DeskTurn, type FeatureMode, type OpenItem } from "@/lib/api/desks";
 import { attribution, budgetState, itemTone, planProgress, turnHeadline, unmetDependencies } from "@/lib/api/desks/logic";
 import { useErrorText } from "@/lib/i18n/errors";
+import { compareDecimal } from "@/lib/api/autonomy/logic/decimal";
 import { formatCountdown, formatRelative } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/cn";
@@ -68,9 +69,9 @@ export function BudgetMeter({ c }: { c: Pick<DeskCase, "spent_usd_month" | "budg
   const { t } = useAiT();
   const b = budgetState(c);
   return (
-    <div className="flex min-w-0 items-center gap-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
       <Meter value={b.percent ?? 0} tone={b.over ? "block" : b.nearly ? "warn" : "action"} label={t("desks.budget", { spent: usd(b.spent), budget: usd(b.budget) })} className="w-16 shrink-0" />
-      <span className={cn("whitespace-nowrap text-[12px] tabular-nums", b.over ? "font-medium text-block-ink" : b.nearly ? "text-warn-ink" : "text-ink-4")}>{t("desks.budget", { spent: usd(b.spent), budget: usd(b.budget) })}</span>
+      <span className={cn("text-[12px] tabular-nums", b.over ? "font-medium text-block-ink" : b.nearly ? "text-warn-ink" : "text-ink-4")}>{t("desks.budget", { spent: usd(b.spent), budget: usd(b.budget) })}</span>
     </div>
   );
 }
@@ -165,13 +166,11 @@ export function TurnRow({ turn, showCase }: { turn: DeskTurn; showCase?: boolean
             {formatRelative(turn.started_at, now)}
           </time>
         </div>
-        <p className="m-0 mt-1 text-[13px] leading-5 text-ink">{h.kind === "stale" ? t("desks.replanned") : h.label}</p>
+        <p className="m-0 mt-1 text-[13px] leading-5 text-ink">{h.label}</p>
         <p className="m-0 mt-0.5 text-[12px] text-ink-4">
-          {t("desks.trigger", { trigger: turn.trigger.label })}
-          {" · "}
+          {h.kind !== "stale" && h.kind !== "failed" && h.kind !== "skipped" && <>{t("desks.trigger", { trigger: turn.trigger.label })} · </>}
           {turn.used_model ? t("desks.usedModel") : t("desks.noModel")}
-          {" · "}
-          <span className="tabular-nums">{usd(turn.cost_usd, 4)}</span>
+          {compareDecimal(turn.cost_usd, "0") > 0 && <span className="tabular-nums"> · {usd(turn.cost_usd, 4)}</span>}
         </p>
         {turn.note && <p className="m-0 mt-1 rounded-md bg-subtle px-2.5 py-1.5 text-[12.5px] text-ink-3">{turn.note}</p>}
         {turn.ai_run_id && (

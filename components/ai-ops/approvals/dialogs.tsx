@@ -1,7 +1,7 @@
 "use client";
 
 /** AI-04 Reject (reason + optional reason code) and the batch approve confirmation. */
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { CRITICAL_REASON_CODES, REJECT_REASON_CODES, type RejectReasonCode } from "@/lib/api/autonomy/catalogue";
 import type { Approval } from "@/lib/api/approvals";
 import type { BatchExclusion } from "@/lib/api/approvals/logic";
@@ -15,13 +15,17 @@ export function RejectDialog({ approval, open, onClose, onReject, busy, error }:
   const [reason, setReason] = useState("");
   const [code, setCode] = useState<RejectReasonCode | null>(null);
   const [touched, setTouched] = useState(false);
-  useEffect(() => {
-    if (open) {
+  // Start clean each time it opens for an approval (adjusting state while rendering, not in an effect).
+  const session = open ? (approval?.id ?? "") : null;
+  const [seen, setSeen] = useState<string | null>(session);
+  if (seen !== session) {
+    setSeen(session);
+    if (session !== null) {
       setReason("");
       setCode(null);
       setTouched(false);
     }
-  }, [open, approval?.id]);
+  }
   const trimmed = reason.trim();
   const invalid = !trimmed ? t("approvals.rejectDialog.required") : trimmed.length > 1000 ? t("approvals.rejectDialog.tooLong") : null;
   const submit = () => {

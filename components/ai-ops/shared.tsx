@@ -175,11 +175,11 @@ export function Kpi({ label, value, sub, tone, href }: { label: string; value: R
   const body = (
     <>
       <div className="text-[12px] font-medium text-ink-4">{label}</div>
-      <div className={cn("mt-1 text-[22px] font-semibold leading-7 tabular-nums tracking-tight", tone === "warn" ? "text-warn-ink" : tone === "block" ? "text-block-ink" : tone === "ok" ? "text-ok-ink" : "text-ink")}>{value}</div>
+      <div className={cn("mt-1 text-[22px] font-semibold leading-7 tabular-nums tracking-tight max-md:text-[18px] max-md:leading-6", tone === "warn" ? "text-warn-ink" : tone === "block" ? "text-block-ink" : tone === "ok" ? "text-ok-ink" : "text-ink")}>{value}</div>
       {sub && <div className="mt-0.5 text-[12px] text-ink-4">{sub}</div>}
     </>
   );
-  const cls = "block min-w-0 rounded-card border border-hairline bg-panel px-4 py-3 shadow-raise";
+  const cls = "block min-w-0 rounded-card border border-hairline bg-panel px-4 py-3 shadow-raise max-md:px-3 max-md:py-2.5";
   return href ? (
     <Link href={href} className={cn(cls, "text-inherit transition-colors hover:border-line hover:text-inherit")}>
       {body}
@@ -199,7 +199,7 @@ export function toneChip(tone: "ok" | "warn" | "block" | "neutral" | "ai" | "inf
     case "block":
       return "border-block-line bg-block-tint text-block-ink";
     case "info":
-      return "border-action-line bg-action-tint text-action";
+      return "border-action-line bg-action-tint text-ink-2";
     case "ai":
       return "border-transparent ring-ai text-ink-2";
     default:
@@ -220,7 +220,7 @@ export function Chip({ tone = "neutral", children, className, icon }: { tone?: P
 export function Meter({ value, tone = "ok", label, className }: { value: number; tone?: "ok" | "warn" | "block" | "action"; label: string; className?: string }) {
   const pct = Math.max(0, Math.min(100, value));
   return (
-    <span role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} className={cn("relative block h-1.5 w-full overflow-hidden rounded-full bg-line", className)}>
+    <span role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} className={cn("relative block h-1.5 overflow-hidden rounded-full bg-line", className ?? "w-full")}>
       <span className={cn("absolute inset-y-0 start-0 rounded-full transition-[width] duration-300 ease-out", tone === "ok" ? "bg-ok" : tone === "warn" ? "bg-warn" : tone === "block" ? "bg-block" : "bg-action")} style={{ width: `${pct}%` }} />
     </span>
   );
@@ -237,4 +237,27 @@ export function useMs(): (ms: number | null | undefined) => string {
     const s = Math.round((ms % 60_000) / 1000);
     return t("runs.duration.min", { m, s: String(s).padStart(2, "0") });
   };
+}
+
+/** "0:28" — the undo countdown. */
+export function clock(ms: number): string {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** A compact level chip for dense grids (the matrix): same meaning as AutonomyBadge, ink text for contrast at 11 px. */
+export function LevelChip({ level, className }: { level: AutonomyLevel | "never"; className?: string }) {
+  const { tx } = useAiT();
+  return (
+    <span
+      className={cn(
+        "inline-flex h-5 items-center gap-1 whitespace-nowrap rounded-full border px-2 text-[11px] font-medium",
+        level === "act_then_tell" ? "border-transparent text-ink-2 ring-ai" : level === "ask_if_unsure" ? "border-action-line bg-action-tint text-ink-2" : "border-line bg-panel text-ink-3",
+        className,
+      )}
+    >
+      {level === "act_then_tell" ? <AiMark size={10} /> : level === "never" ? <IconLock size={10} /> : <span aria-hidden="true" className={cn("size-1.5 rounded-full", level === "ask_if_unsure" ? "bg-action" : "bg-ink-5")} />}
+      {level === "never" ? tx("autonomy.never") : tx(`levels.${level}`)}
+    </span>
+  );
 }

@@ -79,7 +79,13 @@ function FactRow({ m, all, permissions, compact }: { m: Memory; all: Memory[]; p
           {m.decision_note && <span>{t("memory.noteShown", { note: m.decision_note })}</span>}
         </div>
       )}
-      {hasConflict(m) && (
+      {hasConflict(m) && compact && (
+        <p className="m-0 inline-flex items-center gap-1.5 text-[12px] font-medium text-warn-ink">
+          <IconAlert size={11} />
+          {t("memory.conflict")}
+        </p>
+      )}
+      {hasConflict(m) && !compact && (
         <div className="rounded-control border border-warn-line bg-warn-tint p-2.5 text-[12.5px]">
           <div className="mb-1.5 flex items-center gap-1.5 font-medium text-warn-ink">
             <IconAlert size={12} />
@@ -152,7 +158,7 @@ export function MemoryPanel() {
         <p className="m-0 px-4 py-6 text-center text-[13px] text-ink-4">{t("memory.empty")}</p>
       ) : (
         <ul className="m-0 list-none divide-y divide-hairline p-0">
-          {items.slice(0, 4).map((m) => (
+          {items.slice(0, 3).map((m) => (
             <FactRow key={m.id} m={m} all={items} permissions={actor.permissions} compact />
           ))}
         </ul>

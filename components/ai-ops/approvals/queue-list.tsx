@@ -4,12 +4,12 @@
 import { useEffect, useRef, useState } from "react";
 import type { Approval } from "@/lib/api/approvals";
 import { risksOf, urgencyOf, urgencyTone, undoState, type QueueGroup, type QueueGroupBy } from "@/lib/api/approvals/logic";
-import { formatClock, formatCountdown } from "@/lib/format";
+import { formatCountdown } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { useNow } from "@/lib/use-now";
 import { Button, Flag, MoneyText } from "@/components/ui";
 import { IconAlert, IconCheck, IconClose, IconUndo } from "@/components/ui/icons";
-import { useAiT, useDeskName } from "../shared";
+import { clock, useAiT, useDeskName } from "../shared";
 
 const DOT: Record<"block" | "warn" | "neutral", string> = { block: "bg-block", warn: "bg-warn", neutral: "bg-ink-6" };
 
@@ -42,7 +42,7 @@ export function QueueRow({ a, selected, onSelect, now, aiOn }: { a: Approval; se
           <span className="line-clamp-2 min-w-0 flex-1 text-[13.5px] font-medium leading-5 text-ink">{a.summary}</span>
           {a.money && (
             <span className="shrink-0 text-[12.5px]">
-              <MoneyText amount={a.money.amount} currency={a.money.currency} compact />
+              <MoneyText amount={a.money.amount} currency={a.money.currency} />
             </span>
           )}
         </span>
@@ -79,10 +79,10 @@ export function QueueGroups({ groups, by, selectedId, onSelect, now, aiOn }: { g
     <div>
       {groups.map((g) => (
         <section key={g.key} aria-label={by === "desk" ? deskName(g.key as never) : tx(`urgency.${g.key}`)}>
-          <h3 className="sticky top-0 z-[1] m-0 flex h-8 items-center gap-2 border-b border-hairline bg-canvas/90 px-4 text-[11.5px] font-semibold uppercase tracking-[0.04em] text-ink-4 backdrop-blur">
+          <h3 className="sticky top-0 z-[1] m-0 flex h-8 items-center gap-2 border-b border-hairline bg-subtle/95 px-4 text-[11.5px] font-semibold uppercase tracking-[0.04em] text-ink-3 backdrop-blur">
             <span aria-hidden="true" className={cn("size-1.5 rounded-full", DOT[urgencyTone(g.urgency)])} />
             {by === "desk" ? deskName(g.key as never) : tx(`urgency.${g.key}`)}
-            <span className="font-normal tabular-nums text-ink-5">{g.items.length}</span>
+            <span className="font-normal tabular-nums text-ink-4">{g.items.length}</span>
           </h3>
           <ul className="m-0 list-none p-0">
             {g.items.map((a) => (
@@ -141,7 +141,7 @@ export function UndoTray({ items, onUndo, onDismiss, onOpen }: { items: RecentDe
             : a.status === "rejected"
               ? t("approvals.tray.rejected")
               : u.phase === "sending"
-                ? t("approvals.undo.sending", { time: formatClock(u.remainingMs) })
+                ? t("approvals.undo.sending", { time: clock(u.remainingMs) })
                 : u.phase === "sent"
                   ? t("approvals.undo.sent")
                   : t("approvals.tray.done");

@@ -18,13 +18,13 @@ import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/cn";
 import { PageBody, PageHeader } from "@/components/shell/panel";
 import { ErrorPanel } from "@/components/patterns";
-import { AiMark, AutonomyBadge } from "@/components/ai";
+import { AiMark } from "@/components/ai";
 import { Button, ButtonLink, ConfirmDialog, Switch, useToast } from "@/components/ui";
 import { IconAlert, IconChevronRight, IconLock, IconPause } from "@/components/ui/icons";
 import { AiOffState } from "../ai-off";
 import { MemoryPanel } from "../memory/memory-review";
 import { NeverList } from "../autonomy/never-list";
-import { Chip, Kpi, LevelControl, isOwnerOrAdmin, useActor, useAiT, useDeskName } from "../shared";
+import { Chip, Kpi, LevelChip, LevelControl, isOwnerOrAdmin, useActor, useAiT, useDeskName } from "../shared";
 import { GateChecks, ReadinessDrawer, levelRefusals } from "./readiness";
 
 function conditionsText(p: Policy, tx: (k: string, v?: Record<string, string | number>) => string): string | null {
@@ -96,7 +96,7 @@ function PolicyRow({ v, p, canManage, onReadiness }: { v: AutomationView; p: Pol
         ) : canManage ? (
           <LevelControl label={t("automations.levelFor", { what: tx(`actions.${p.action_type}`) })} value={p.level} onChange={change} refusals={levelRefusals(tx, p.action_type, p.recipient_class, p.level, { samples: Infinity, lower_bound: "1", critical_errors: 0, last_critical_at: null, golden_pass5: "1" })} disabled={set.isPending || v.paused} />
         ) : (
-          <AutonomyBadge level={p.level} />
+          <LevelChip level={p.level} />
         )}
       </div>
       {p.demoted_at && (
@@ -191,7 +191,7 @@ function AutomationCard({ v, canManage, canPause, onReadiness }: { v: Automation
           [t("automations.today"), String(s.today)],
           [t("automations.accuracy"), s.accuracy ? `${ratioToPercent(s.accuracy)}%` : "—"],
           [t("automations.approvedAsIs"), s.approved_as_is ? `${ratioToPercent(s.approved_as_is)}%` : "—"],
-          [t("automations.pending"), String(s.pending)],
+          [t("automations.waiting"), String(s.pending)],
         ].map(([label, value], i) => (
           <div key={label} className={cn("px-2 py-2.5", i > 0 && "border-s border-hairline")}>
             <dt className="text-[11px] text-ink-4">{label}</dt>
@@ -239,7 +239,7 @@ export function AutomationsScreen() {
   };
   const canManage = actor.permissions.includes("automations:manage");
   const canPause = actor.permissions.includes("settings:manage");
-  const list = views.data ?? [];
+  const list = useMemo(() => views.data ?? [], [views.data]);
   const summary = useMemo(() => automationsSummary(list), [list]);
   const groups = useMemo(() => byDesk(list), [list]);
 

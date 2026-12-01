@@ -14,11 +14,10 @@ import { useErrorText } from "@/lib/i18n/errors";
 import { formatRelative } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/cn";
-import { AutonomyBadge } from "@/components/ai";
 import { ErrorPanel } from "@/components/patterns";
 import { Drawer, Ring, useToast } from "@/components/ui";
 import { IconCheckCircle, IconXCircle } from "@/components/ui/icons";
-import { Chip, LevelControl, RateText, isOwnerOrAdmin, useActor, useAiT, usd, type LooseT } from "../shared";
+import { Chip, LevelChip, LevelControl, RateText, isOwnerOrAdmin, useActor, useAiT, usd, type LooseT } from "../shared";
 
 /** "27/50 samples · lower bound 0.93 (needs 0.95) · …" for a gate result. */
 export function GateChecks({ result, compact }: { result: GateResult; compact?: boolean }) {
@@ -74,7 +73,7 @@ function RowCard({ row, policy, automation, canManage }: { row: ReadinessRow; po
           <h3 className="m-0 text-[14px] font-semibold text-ink">{tx(`actions.${row.action_type}`)}</h3>
           <p className="m-0 text-[12.5px] text-ink-4">{tx(`recipientClasses.${row.recipient_class}`)}</p>
         </div>
-        <AutonomyBadge level={level} />
+        <LevelChip level={level} />
       </div>
       <div className="mt-3 grid gap-4 sm:grid-cols-[auto_1fr]">
         <div className="flex items-center gap-3">

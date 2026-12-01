@@ -4,18 +4,18 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Approval, ApprovalLimits } from "@/lib/api/approvals";
-import { allowSimilarPossible, approveBlock, approveLabelKey, limitRefusal, messageOf, reasoningOf, risksOf, routedLevel, undoSecondsFor, undoState } from "@/lib/api/approvals/logic";
+import { allowSimilarPossible, approveBlock, approveLabelKey, limitRefusal, messageOf, reasoningOf, risksOf, routedLevel, scanMessage, undoSecondsFor, undoState } from "@/lib/api/approvals/logic";
 import { ratioToPercent } from "@/lib/api/autonomy/logic/decimal";
 import { deskOf } from "@/lib/api/autonomy/catalogue";
 import { useAiRun } from "@/lib/api/ai-runs";
 import { canSeeCosts, type Permission } from "@/lib/permissions";
-import { formatClock, formatDateTime, formatTime } from "@/lib/format";
+import { formatDateTime, formatTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { subjectHref } from "@/components/shell/subject-links";
-import { AiMark, AutonomyBadge, Confidence, EvidenceLink } from "@/components/ai";
-import { Button, Callout, Checkbox, Countdown, Flag, Kbd, MoneyText, RefChip } from "@/components/ui";
+import { AiMark, Confidence, EvidenceLink } from "@/components/ai";
+import { Button, Callout, Checkbox, Countdown, Flag, Kbd, MoneyText, RefChip, Tooltip } from "@/components/ui";
 import { IconAlert, IconCheck, IconChevronRight, IconClose, IconEdit, IconLock, IconUndo } from "@/components/ui/icons";
-import { Chip, isOwnerOrAdmin, useAiT, useDeskName } from "../shared";
+import { Chip, LevelChip, clock, isOwnerOrAdmin, useAiT, useDeskName } from "../shared";
 import { DecisionFields, EditDiff, MessagePreview, QuotesTable, type MessageDraft } from "./preview";
 
 export interface Actor {
@@ -67,7 +67,10 @@ export function ApprovalDetail(p: ApprovalDetailProps) {
   const msg = messageOf(a.payload);
   const desk = deskOf({ desk: a.desk, automation: a.automation, subject_type: a.subject_type, action_type: a.action_type });
   const limit = limitRefusal(a, { role: actor.role, limit: actor.limit }, limits);
-  const block = approveBlock(a, { now, permissions: actor.permissions, limit });
+  const rawBlock = approveBlock(a, { now, permissions: actor.permissions, limit });
+  // The outbound check's findings block approving until the edit removes them (the server re-scans on approve).
+  const editedClean = p.editing && !!p.draft && scanMessage(p.draft.body, { recipientIsBank: a.recipient.effective_class === "bank" }).length === 0 && p.draft.body.trim() !== "";
+  const block = rawBlock === "scan_findings" && editedClean ? null : rawBlock;
   const risks = risksOf(a, { limit });
   const pending = a.status === "pending";
   const expired = a.status === "expired" || (pending && !!a.expires_at && Date.parse(a.expires_at) <= now);
@@ -98,7 +101,13 @@ export function ApprovalDetail(p: ApprovalDetailProps) {
             ) : (
               <span className="font-medium text-ink-3">{a.sent_by_person ? t("approvals.draftedByPerson") : source}</span>
             )}
-            {aiOn && <AutonomyBadge level={level} className="h-5 px-2 text-[11px]" withHint />}
+            {aiOn && (
+              <Tooltip content={tx(`levelHints.${level}`)}>
+                <span tabIndex={0} className="rounded-full">
+                  <LevelChip level={level} />
+                </span>
+              </Tooltip>
+            )}
             {aiOn && conf !== null && <Confidence value={conf / 100} />}
           </div>
           <div className="flex items-start gap-3">
@@ -165,7 +174,7 @@ export function ApprovalDetail(p: ApprovalDetailProps) {
         )}
 
         {evidence.length > 0 && (
-          <div>
+          <div data-evidence>
             <div className="mb-1 text-[12px] font-medium text-ink-4">{t("approvals.evidence")}</div>
             <div className="-mx-2 flex flex-col">
               {evidence.map((e, i) => (
@@ -219,13 +228,13 @@ export function ApprovalDetail(p: ApprovalDetailProps) {
                 {tx(`approvals.blocks.${block}`)}
               </span>
             ) : (
-              <Button variant="primary" size={p.sheet ? "lg" : "md"} onClick={p.onApprove} loading={p.approving} icon={<IconCheck size={13} />} className="max-md:h-11 max-md:flex-1" data-testid="approve">
+              <Button variant="primary" size={p.sheet ? "lg" : "md"} onClick={p.onApprove} loading={p.approving} icon={<IconCheck size={13} />} className="max-shell:h-11 max-shell:flex-1" data-testid="approve">
                 {tx(p.editing ? "approvals.approve.editedSend" : approveLabelKey(a))}
                 <Kbd keys="mod+enter" tone="inverse" className="ms-1 max-md:hidden" />
               </Button>
             )}
             {msg && (
-              <Button variant="secondary" onClick={p.onToggleEdit} icon={<IconEdit size={13} />} className="max-md:h-11" aria-pressed={p.editing}>
+              <Button variant="secondary" onClick={p.onToggleEdit} icon={<IconEdit size={13} />} className="max-shell:h-11" aria-pressed={p.editing}>
                 {p.editing ? t("approvals.doneEditing") : t("approvals.edit")}
                 <Kbd className="ms-1 max-md:hidden">E</Kbd>
               </Button>
@@ -236,7 +245,7 @@ export function ApprovalDetail(p: ApprovalDetailProps) {
                 <Kbd className="ms-1">J</Kbd>
               </Button>
             )}
-            <Button variant="ghost" onClick={p.onReject} icon={<IconClose size={12} />} className="ms-auto max-md:h-11">
+            <Button variant="ghost" onClick={p.onReject} icon={<IconClose size={12} />} className="ms-auto max-shell:h-11">
               {t("approvals.reject")}
               <Kbd className="ms-1 max-md:hidden">R</Kbd>
             </Button>
@@ -269,7 +278,7 @@ function DecidedBanner({ a, decidedBy, undoOpen, remaining, onUndo, canUndo }: {
       )}
       {undoOpen && (
         <span className="ms-auto inline-flex items-center gap-2">
-          <span className="tabular-nums text-ink-2">{t("approvals.undo.sending", { time: formatClock(remaining) })}</span>
+          <span className="tabular-nums text-ink-2">{t("approvals.undo.sending", { time: clock(remaining) })}</span>
           {canUndo && onUndo && (
             <Button size="sm" variant="secondary" onClick={onUndo} icon={<IconUndo size={12} />}>
               {t("approvals.undo.undo")}

@@ -16,7 +16,7 @@ import {
   type Approval,
   type ApprovalTab,
 } from "@/lib/api/approvals";
-import { changedEdits, groupQueue, limitRefusal, matchesSearch, messageOf, nextAfterRemoval, partitionBatch, risksOf, stepSelection, validateEdits, type QueueGroupBy } from "@/lib/api/approvals/logic";
+import { approveBlock, changedEdits, groupQueue, limitRefusal, matchesSearch, messageOf, nextAfterRemoval, partitionBatch, risksOf, stepSelection, validateEdits, type QueueGroupBy } from "@/lib/api/approvals/logic";
 import { useAutomations } from "@/lib/api/automations";
 import { APPROVAL_TABS, type RejectReasonCode } from "@/lib/api/autonomy/catalogue";
 import { useErrorText } from "@/lib/i18n/errors";
@@ -186,6 +186,14 @@ export function ApprovalsScreen() {
     }
   };
 
+  const approvable = (a: Approval | undefined): a is Approval => {
+    if (!a) return false;
+    const b = approveBlock(a, { now: Date.now(), permissions: actor.permissions, limit: limitFor(a) });
+    if (b === "scan_findings" && editing) return true; // the server re-scans the edited text
+    if (b) toast(tx(`approvals.blocks.${b}`), { tone: "warn" });
+    return !b;
+  };
+
   // Keyboard (J/K/A/E/R, ⌘↵): only while nothing modal is open.
   const blocked = !!rejecting || batchOpen || !!confirming;
   const move = (dir: 1 | -1) => {
@@ -202,8 +210,8 @@ export function ApprovalsScreen() {
   };
   useShortcut({ id: "approvals-next", keys: "j", group: "approvals", label: tx("approvals.keyboard.next"), run: () => !blocked && move(1) });
   useShortcut({ id: "approvals-prev", keys: "k", group: "approvals", label: tx("approvals.keyboard.previous"), run: () => !blocked && move(-1) });
-  useShortcut({ id: "approvals-approve", keys: "a", group: "approvals", label: tx("approvals.keyboard.approve"), run: () => !blocked && canDecide && selected && void doApprove(selected) });
-  useShortcut({ id: "approvals-approve-mod", keys: "mod+enter", group: "approvals", allowInInput: true, label: tx("approvals.keyboard.approve"), run: () => !blocked && canDecide && selected && void doApprove(selected) });
+  useShortcut({ id: "approvals-approve", keys: "a", group: "approvals", label: tx("approvals.keyboard.approve"), run: () => !blocked && approvable(selected) && void doApprove(selected) });
+  useShortcut({ id: "approvals-approve-mod", keys: "mod+enter", group: "approvals", allowInInput: true, label: tx("approvals.keyboard.approve"), run: () => !blocked && approvable(selected) && void doApprove(selected) });
   useShortcut({ id: "approvals-edit", keys: "e", group: "approvals", label: tx("approvals.keyboard.edit"), run: () => !blocked && canDecide && toggleEdit() });
   useShortcut({
     id: "approvals-reject",

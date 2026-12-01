@@ -8,13 +8,6 @@
     "h1",
     "axe:color-contrast"
   ],
-  "/approvals": [
-    "axe:link-in-text-block",
-    "axe:color-contrast"
-  ],
-  "/automations": [
-    "axe:color-contrast"
-  ],
   "/documents": [
     "axe:color-contrast"
   ],

@@ -261,7 +261,7 @@ export function AccuracyScreen() {
           {t("accuracy.intro")} {getApiMode() === "mock" && <span className="font-medium text-ink-2">{t("accuracy.synthetic")}</span>}
         </p>
         <section aria-label={t("accuracy.jobs")} className="overflow-hidden rounded-card border border-hairline bg-panel shadow-raise">
-          {acc.isLoading ? (
+          {acc.isLoading || (!acc.data && !acc.error) ? (
             <div className="flex flex-col gap-0" aria-hidden="true">
               {[0, 1, 2, 3].map((i) => (
                 <div key={i} className="border-b border-hairline p-4">

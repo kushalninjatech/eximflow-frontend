@@ -16,12 +16,12 @@ import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/cn";
 import { PageBody, PageHeader } from "@/components/shell/panel";
 import { ErrorPanel, useMediaQuery } from "@/components/patterns";
-import { AiMark, AutonomyBadge } from "@/components/ai";
+import { AiMark } from "@/components/ai";
 import { Button, Checkbox, NumberInput, Segmented, useToast } from "@/components/ui";
 import { IconAlert, IconLock } from "@/components/ui/icons";
 import { AiOffState } from "../ai-off";
 import { GateChecks, ReadinessDrawer } from "../automations/readiness";
-import { Meter, Panel, isOwnerOrAdmin, useActor, useAiT } from "../shared";
+import { LevelChip, Meter, Panel, isOwnerOrAdmin, useActor, useAiT } from "../shared";
 import { NeverList } from "./never-list";
 
 function Cell({ c, onOpen }: { c: MatrixCell; onOpen: () => void }) {
@@ -37,14 +37,14 @@ function Cell({ c, onOpen }: { c: MatrixCell; onOpen: () => void }) {
           {tx(`autonomy.locks.${c.lock}`)}
         </span>
       ) : c.policies.length ? (
-        <AutonomyBadge level={c.level} className="h-5 px-2 text-[11px]" />
+        <LevelChip level={c.level} />
       ) : (
-        <span className="text-[11.5px] text-ink-5">{t("autonomy.notUsed")}</span>
+        <span className="text-[11.5px] text-ink-4">{t("autonomy.notUsed")}</span>
       )}
       {c.lock === "no_gate" && c.policies.length > 0 && <span className="text-[11px] text-ink-4">{tx("autonomy.locks.no_gate")}</span>}
       {progress !== null && !c.lock && c.level === "always_ask" && (
         <span className="flex w-full items-center gap-1.5">
-          <Meter value={progress} tone={c.gateResult?.passes ? "ok" : "action"} label={t("readiness.progress")} className="h-1" />
+          <Meter value={progress} tone={c.gateResult?.passes ? "ok" : "action"} label={t("readiness.progress")} className="h-1 min-w-0 flex-1" />
           <span className="shrink-0 text-[10.5px] tabular-nums text-ink-4">{progress}%</span>
         </span>
       )}
@@ -72,16 +72,13 @@ function Cell({ c, onOpen }: { c: MatrixCell; onOpen: () => void }) {
   );
 }
 
-function Proposal({ s, automations }: { s: AutonomySuggestion; automations: ReturnType<typeof useAutomations>["data"] }) {
+function Proposal({ s, automations, refused, onRefused, onHide }: { s: AutonomySuggestion; automations: ReturnType<typeof useAutomations>["data"]; refused: boolean; onRefused: () => void; onHide: () => void }) {
   const { t, tx } = useAiT();
   const accept = useAcceptSuggestion();
   const toast = useToast();
   const errorText = useErrorText();
-  const [refused, setRefused] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const readiness = useReadinessFor(refused ? [s.automation] : [], refused);
   const row = readiness.rows.find((r) => r.action_type === s.action_type && r.recipient_class === s.recipient_class);
-  if (hidden) return null;
   const policy = automations?.flatMap((a) => a.policies).find((p) => p.id === s.policy_id) ?? null;
   return (
     <li className="flex flex-col gap-2 px-4 py-3.5" data-proposal={s.policy_id}>
@@ -105,22 +102,20 @@ function Proposal({ s, automations }: { s: AutonomySuggestion; automations: Retu
           size="sm"
           variant="secondary"
           loading={accept.isPending}
-          onClick={() =>
-            accept.mutate(
-              { suggestion: s, policy: policy as never },
-              {
-                onSuccess: () => toast(t("autonomy.applied", { what: tx(`actions.${s.action_type}`), level: tx(`levels.${s.to_level}`) }), { tone: "ok" }),
-                onError: (e) => {
-                  if (isApiError(e) && e.code === "autonomy_gate_not_met") setRefused(true);
-                  else toast(errorText(e), { tone: "block" });
-                },
-              },
-            )
-          }
+          onClick={async () => {
+            // mutateAsync: the proposal leaves the list while it applies, so mutate()'s callbacks would be dropped.
+            try {
+              await accept.mutateAsync({ suggestion: s, policy: policy as never });
+              toast(t("autonomy.applied", { what: tx(`actions.${s.action_type}`), level: tx(`levels.${s.to_level}`) }), { tone: "ok" });
+            } catch (e) {
+              if (isApiError(e) && e.code === "autonomy_gate_not_met") onRefused();
+              else toast(errorText(e), { tone: "block" });
+            }
+          }}
         >
           {t("autonomy.accept")}
         </Button>
-        <Button size="sm" variant="ghost" onClick={() => setHidden(true)}>
+        <Button size="sm" variant="ghost" onClick={onHide}>
           {t("autonomy.dismiss")}
         </Button>
       </div>
@@ -202,6 +197,10 @@ export function AutonomyScreen() {
   const phone = useMediaQuery("(max-width: 767px)");
   const [drawer, setDrawer] = useState<{ key: AutomationKey; action: ActionType; rc: RecipientClass } | null>(null);
   const canManage = isOwnerOrAdmin(actor.role) && actor.permissions.includes("automations:manage");
+  // Kept here: a proposal leaves the list while it applies and comes back if refused.
+  const [refused, setRefused] = useState<string[]>([]);
+  const [hidden, setHidden] = useState<string[]>([]);
+  const proposals = (suggestions.data ?? []).filter((s) => !hidden.includes(s.policy_id));
 
   if (!ai.loading && !ai.enabled)
     return (
@@ -219,7 +218,7 @@ export function AutonomyScreen() {
       <PageBody>
         <div className="grid items-start gap-4 lg:grid-cols-2">
           <NeverList />
-          <Panel title={t("autonomy.proposals")} count={suggestions.data?.length ?? null} description={!canManage ? t("autonomy.ownerOnly") : undefined}>
+          <Panel title={t("autonomy.proposals")} count={suggestions.data ? proposals.length : null} description={!canManage ? t("autonomy.ownerOnly") : undefined}>
             {suggestions.isLoading ? (
               <div className="flex flex-col gap-2 p-4" aria-hidden="true">
                 <div className="skeleton h-4 w-3/4 rounded" />
@@ -227,11 +226,11 @@ export function AutonomyScreen() {
               </div>
             ) : suggestions.error ? (
               <ErrorPanel error={suggestions.error} onRetry={() => suggestions.refetch()} compact />
-            ) : !suggestions.data?.length ? (
+            ) : !proposals.length ? (
               <p className="m-0 px-4 py-6 text-center text-[13px] text-ink-4">{t("autonomy.noProposals")}</p>
             ) : (
               <ul className="m-0 list-none divide-y divide-hairline p-0">
-                {suggestions.data.map((s) => (canManage ? <Proposal key={s.policy_id} s={s} automations={automations.data} /> : <li key={s.policy_id} className="px-4 py-3 text-[13px] text-ink-2">{s.message}</li>))}
+                {proposals.map((s) => (canManage ? <Proposal key={s.policy_id} s={s} automations={automations.data} refused={refused.includes(s.policy_id)} onRefused={() => setRefused((r) => [...r, s.policy_id])} onHide={() => setHidden((h) => [...h, s.policy_id])} /> : <li key={s.policy_id} className="px-4 py-3 text-[13px] text-ink-2">{s.message}</li>))}
               </ul>
             )}
           </Panel>
@@ -267,7 +266,7 @@ export function AutonomyScreen() {
             </ul>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[980px] border-collapse text-[12.5px]">
+              <table className="w-full min-w-[1040px] table-fixed border-collapse text-[12.5px]">
                 <caption className="sr-only">{t("autonomy.matrix")}</caption>
                 <thead>
                   <tr className="border-b border-hairline bg-subtle">

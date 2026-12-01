@@ -101,7 +101,7 @@ export function DesksScreen() {
           <Kpi label={t("desks.totals.waiting")} value={desks.isLoading ? "–" : totals.waiting} tone={totals.waiting ? "warn" : undefined} href="/approvals" />
           <Kpi label={t("desks.totals.done7d")} value={desks.isLoading ? "–" : totals.done7d} href="/ai/activity" />
         </div>
-        {desks.isLoading ? (
+        {desks.isLoading || (!desks.data && !desks.error) ? (
           <div className="grid gap-4 lg:grid-cols-2" aria-hidden="true">
             {[0, 1, 2, 3].map((i) => (
               <div key={i} className="skeleton h-72 rounded-card" />
