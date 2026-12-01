@@ -41,7 +41,7 @@ export function Badge({ n, urgent, compact }: { n: number; urgent?: boolean; com
     <span
       className={cn(
         "ms-auto inline-flex h-[18px] min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums",
-        urgent ? "bg-ai text-white" : "text-ink-4",
+        urgent ? "bg-ai text-white" : "text-ink-3",
       )}
     >
       <span aria-hidden="true">{text}</span>
@@ -94,7 +94,7 @@ function Group({ group, current, counts }: { group: NavGroup; current?: string; 
   const t = useT("shell");
   return (
     <div role="group" aria-labelledby={`nav-g-${group.id}`} className="flex flex-col gap-px">
-      <div id={`nav-g-${group.id}`} className={cn("flex items-center gap-1.5 px-2.5 pb-1 pt-4 text-[11.5px] font-medium tracking-[0.01em] text-ink-4", HIDE_C)}>
+      <div id={`nav-g-${group.id}`} className={cn("flex items-center gap-1.5 px-2.5 pb-1 pt-4 text-[11.5px] font-medium tracking-[0.01em] text-ink-3", HIDE_C)}>
         {group.ai && <span aria-hidden="true" className="size-2 rounded-[3px] bg-gradient-to-br from-ai-cyan via-ai-blue to-ai-coral" />}
         {t(`nav.group.${group.id}`)}
       </div>

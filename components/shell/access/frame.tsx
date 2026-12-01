@@ -41,9 +41,9 @@ export function AuthFrame({ children, wide = false }: { children: ReactNode; wid
             <Pledge icon="activity" title={t("access.aside.historyTitle")} body={t("access.aside.historyBody")} />
           </ul>
         </div>
-        <p className="m-0 text-[12px] text-ink-4">{t("access.aside.footer")}</p>
+        <p className="m-0 text-[12px] text-ink-3">{t("access.aside.footer")}</p>
       </aside>
-      <main className="flex min-w-0 flex-1 flex-col items-center justify-center px-4 py-10 sm:px-8">
+      <main className="flex min-w-0 flex-1 flex-col items-center justify-center bg-panel px-4 py-10 sm:px-8">
         <Link href="/" aria-label={t("brand.home")} className="mb-8 flex items-center gap-2 min-[1024px]:hidden">
           <LogoMark id="auth-m" width={34} height={22} />
           <Wordmark className="text-[18px]" />
@@ -65,7 +65,7 @@ export function AuthHeading({ title, sub, eyebrow }: { title: ReactNode; sub?: R
 }
 
 export function AuthCard({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("rounded-panel border border-line bg-panel p-5 shadow-raise sm:p-6", className)}>{children}</div>;
+  return <div className={cn("rounded-panel border border-line bg-panel p-5 shadow-[0_1px_2px_rgb(24_24_27/0.04),0_8px_24px_-12px_rgb(24_24_27/0.08)] sm:p-6", className)}>{children}</div>;
 }
 
 // F0-STANDIN: replace Field / TextInput / SelectInput with the inputs from @/components/ui (F0 ui) once they land.
