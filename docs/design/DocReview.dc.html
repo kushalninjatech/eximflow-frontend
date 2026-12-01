@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review — BL draft EXP-0409 · EximFlow</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#111113}
+a{color:#1673C8;text-decoration:none}
+.mono{font-family:'Geist Mono',ui-monospace,monospace;font-feature-settings:"tnum"}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 2px rgba(239,68,68,.9),0 0 0 6px rgba(239,68,68,.12)}50%{box-shadow:0 0 0 2px rgba(239,68,68,.9),0 0 0 10px rgba(239,68,68,0)}}
+@keyframes scan{from{top:-60px}to{top:100%}}
+.up{animation:up .42s cubic-bezier(.16,1,.3,1) both}
+.hl{border-radius:3px;animation:glow 2s ease-in-out infinite}
+.scan{position:absolute;left:0;right:0;height:60px;background:linear-gradient(180deg,rgba(124,58,237,0),rgba(124,58,237,.10),rgba(37,99,235,0));animation:scan 3.2s cubic-bezier(.45,0,.55,1) infinite;pointer-events:none}
+.btn{transition:transform .1s,background .12s,border-color .12s}.btn:active{transform:scale(.98)}
+.card{transition:border-color .15s,box-shadow .2s,opacity .3s}.card:hover{box-shadow:0 6px 20px -10px rgba(24,24,27,.18)}
+@media (max-width:1100px){.findings{max-width:none!important}}@media (max-width:640px){.paper{padding:12px!important}.hide-sm{display:none!important}}@media (min-width:2200px){body{zoom:1.35}}@media (min-width:3200px){body{zoom:1.8}}
+@keyframes tourin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tour{animation:tourin .4s cubic-bezier(.16,1,.3,1) .3s both}
+@media (max-width:900px){.tour{right:12px!important;left:12px!important;bottom:76px!important;width:auto!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;display:flex;flex-direction:column;background:#111113;font-family:Geist,Inter,system-ui,sans-serif;color:#1F2A3A;font-size:14px;letter-spacing:-.005em">
+
+  <header style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:10px 16px;color:#E4E4E7">
+    <div style="display:flex;align-items:center;gap:12px;min-width:0">
+      <a class="btn" href="ShipmentFile.dc.html" aria-label="Close review" style="width:32px;height:32px;border-radius:8px;border:1px solid #2C3748;display:flex;align-items:center;justify-content:center;color:#A1A1AA"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></a>
+      <div><div style="font-weight:500;font-size:14px">BL draft v2 <span style="color:#8E8E96;font-weight:400">· from Evergreen via BlueWave · 09:12</span></div><div style="font-size:12.5px;color:#8E8E96"><span class="mono">EXP-0409</span> · Busan Textile Co. · Combed cotton yarn</div></div>
+    </div>
+    <div class="hide-sm" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:#A1A1AA">Compared with
+      <sc-for list="{{sources}}" as="s" hint-placeholder-count="4"><span style="height:26px;display:inline-flex;align-items:center;gap:6px;padding:0 9px;border-radius:13px;border:1px solid #2C3748;color:#D4D4D8"><span style="width:6px;height:6px;border-radius:50%;background:#22C55E"></span>{{s.n}}</span></sc-for>
+    </div>
+  </header>
+
+  <div style="flex:1;display:flex;flex-wrap:wrap;gap:8px;padding:0 8px 8px">
+    <section aria-label="Document" style="flex:1 1 560px;min-width:0;border-radius:14px;background:#1A1A1D;border:1px solid #26313F;display:flex;flex-direction:column;overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#A1A1AA;font-size:12.5px;border-bottom:1px solid #26313F">
+        <div style="display:flex;gap:4px"><button class="btn" style="height:28px;padding:0 10px;border:1px solid #2C3748;background:transparent;border-radius:7px;font:inherit;color:#D4D4D8">Page 1 / 1</button><button class="btn" aria-label="Zoom out" style="width:28px;height:28px;border:1px solid #2C3748;background:transparent;border-radius:7px;font:inherit;color:#D4D4D8">−</button><button class="btn" aria-label="Zoom in" style="width:28px;height:28px;border:1px solid #2C3748;background:transparent;border-radius:7px;font:inherit;color:#D4D4D8">+</button></div>
+        <span>17 fields extracted · lowest confidence <span class="mono" style="color:#E4E4E7">0.93</span></span>
+      </div>
+      <div class="paper" style="flex:1;padding:28px;display:flex;justify-content:center;align-items:flex-start;background:radial-gradient(ellipse at 50% 0%,#26313F,#1A1A1D 70%)">
+        <div class="mono up" style="position:relative;background:#FDFDFB;border-radius:4px;box-shadow:0 30px 60px -20px rgba(0,0,0,.6);padding:26px;width:100%;max-width:700px;box-sizing:border-box;font-size:10.5px;line-height:1.55;color:#2A3546;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;overflow:hidden">
+          <div class="scan"></div>
+          <div style="grid-column:1 / -1;display:flex;justify-content:space-between;border:1px solid #A1A1AA;padding:8px 10px;font-family:Geist,sans-serif"><strong style="font-size:13px;letter-spacing:.02em">BILL OF LADING · DRAFT</strong><span>B/L EGLV 0904 1187 2215</span></div>
+          <div style="border:1px solid #A1A1AA;border-top:0;padding:8px 10px"><div style="color:#71717A">SHIPPER</div>MERIDIAN EXPORTS PVT LTD<br>GUINDY, CHENNAI 600032, INDIA</div>
+          <div style="border:1px solid #A1A1AA;border-top:0;border-left:0;padding:8px 10px"><div style="color:#71717A">BOOKING NO.</div>MAA2611047</div>
+          <div style="border:1px solid #A1A1AA;border-top:0;padding:8px 10px"><div style="color:#B91C1C;font-family:Geist,sans-serif;font-weight:600">① CONSIGNEE</div><span class="hl" style="background:#FEF1F1">BUSAN TEXTILE CO</span><br>12 JUNGANG-DAERO, JUNG-GU, BUSAN</div>
+          <div style="border:1px solid #A1A1AA;border-top:0;border-left:0;padding:8px 10px"><div style="color:#B45309;font-family:Geist,sans-serif;font-weight:600">③ NOTIFY PARTY</div><span style="background:#FEF6E7;outline:2px solid #F59E0B;border-radius:3px">SAME AS CONSIGNEE</span></div>
+          <div style="border:1px solid #A1A1AA;border-top:0;padding:8px 10px"><div style="color:#71717A">VESSEL / VOYAGE</div>EVER LUCID / 112E</div>
+          <div style="border:1px solid #A1A1AA;border-top:0;border-left:0;padding:8px 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><div style="color:#71717A">PORT OF LOADING</div>CHENNAI, INDIA</div><div><div style="color:#71717A">PORT OF DISCHARGE</div>BUSAN, KOREA</div></div>
+          <div style="grid-column:1 / -1;border:1px solid #A1A1AA;border-top:0;padding:8px 10px;display:grid;grid-template-columns:1.2fr .8fr 2fr 1fr;gap:10px">
+            <div><div style="color:#71717A">CONTAINER / SEAL</div>EGHU 905512-3 / EMC77120<br>EGHU 906170-8 / EMC77134</div>
+            <div><div style="color:#71717A">PACKAGES</div>1,152 CARTONS</div>
+            <div><div style="color:#71717A">DESCRIPTION OF GOODS</div>2 X 40' HC S.T.C.<br>100% COMBED COTTON YARN NE 30/1<br>FOR KNITTING · <span style="color:#B91C1C;font-family:Geist,sans-serif;font-weight:600">②</span> <span class="hl" style="background:#FEF1F1">HS 5205.24</span></div>
+            <div><div style="color:#71717A">GROSS WEIGHT</div>34,906.000 KGS<br><span style="color:#71717A">NET 33,177.600</span></div>
+          </div>
+          <div style="border:1px solid #A1A1AA;border-top:0;padding:8px 10px"><div style="color:#71717A">FREIGHT</div>FREIGHT PREPAID</div>
+          <div style="border:1px solid #A1A1AA;border-top:0;border-left:0;padding:8px 10px"><div style="color:#71717A">PLACE / DATE OF ISSUE</div>CHENNAI / —</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="findings" aria-label="Findings" style="flex:1 1 480px;min-width:0;max-width:620px;border-radius:14px;background:#fff;display:flex;flex-direction:column;overflow:hidden">
+      <div style="padding:16px 20px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid #F0F0EC">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h1 style="margin:0;font-size:17px;font-weight:600;letter-spacing:-.015em">3 findings need a decision</h1><span class="mono" style="font-size:12.5px;color:#71717A">{{resolved}} of 3 resolved</span></div>
+        <div style="height:4px;border-radius:4px;background:#F0F0EC;overflow:hidden"><div style="height:4px;border-radius:4px;background:linear-gradient(90deg,#12C8E6,#1586D2);width:{{pct}};transition:width .32s cubic-bezier(.16,1,.3,1)"></div></div>
+      </div>
+
+      <div style="flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px;background:#FAFAF8">
+        <sc-for list="{{findings}}" as="f" hint-placeholder-count="3">
+          <article class="card up" style="background:#fff;border:1px solid {{f.border}};border-radius:12px;overflow:hidden;animation-delay:{{f.delay}};opacity:{{f.op}}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px 8px">
+              <div style="display:flex;align-items:center;gap:8px"><span style="width:20px;height:20px;border-radius:6px;background:{{f.sbg}};color:{{f.sfg}};font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{f.n}}</span><strong style="font-weight:600">{{f.title}}</strong></div>
+              <span style="font-size:11.5px;font-weight:600;color:{{f.sfg}};background:{{f.sbg}};padding:2px 8px;border-radius:10px">{{f.sev}}</span>
+            </div>
+            <div class="mono" style="margin:0 14px;border:1px solid #F0F0EC;border-radius:8px;overflow:hidden;font-size:12px">
+              <div style="display:flex;gap:10px;padding:6px 10px;background:#FEF1F1;color:#991B1B"><span>−</span><span style="flex:1">{{f.old}}</span><span style="color:#B91C1C;font-family:Geist,sans-serif">BL draft</span></div>
+              <div style="display:flex;gap:10px;padding:6px 10px;background:#ECFDF3;color:#166534"><span>+</span><span style="flex:1">{{f.neu}}</span><span style="color:#15803D;font-family:Geist,sans-serif">{{f.src}}</span></div>
+            </div>
+            <p style="margin:10px 14px 0;font-size:13px;color:#52525B;line-height:1.5">{{f.why}}</p>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px">
+              <sc-if value="{{f.open}}" hint-placeholder-val="{{ true }}">
+                <button class="btn" onClick="{{f.fix}}" style="height:30px;padding:0 12px;border:0;background:#1F2A3A;color:#fff;border-radius:7px;font:inherit;font-size:12.5px;font-weight:500">Add to correction request</button>
+                <button class="btn" onClick="{{f.fix}}" style="height:30px;padding:0 12px;border:1px solid #E4E4DF;background:#fff;border-radius:7px;font:inherit;font-size:12.5px;color:#3F3F46">Accept as is</button>
+                <button class="btn" onClick="{{f.fix}}" style="height:30px;padding:0 12px;border:1px solid #E4E4DF;background:#fff;border-radius:7px;font:inherit;font-size:12.5px;color:#3F3F46">Not an issue</button>
+              </sc-if>
+              <sc-if value="{{f.done}}" hint-placeholder-val="{{ false }}"><span style="font-size:12.5px;color:#15803D;font-weight:500">✓ Added to correction request</span></sc-if>
+            </div>
+          </article>
+        </sc-for>
+        <details style="background:#fff;border:1px solid #EDEDE8;border-radius:12px;padding:12px 14px;font-size:13px"><summary style="cursor:pointer;font-weight:500">14 fields match <span style="color:#71717A;font-weight:400">· containers, seals, packages, weights, ports, vessel…</span></summary><div class="mono" style="margin-top:8px;font-size:12px;color:#52525B;line-height:1.7">EGHU9055123 / EMC77120 ✓ · EGHU9061708 / EMC77134 ✓<br>1,152 CTNS ✓ · 34,906.000 KG ✓ · INMAA → KRPUS ✓</div></details>
+      </div>
+
+      <div style="padding:12px 16px;border-top:1px solid #F0F0EC;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <span class="hide-sm" style="font-size:12px;color:#71717A;display:flex;gap:10px"><span><span class="mono" style="border:1px solid #E4E4DF;border-radius:4px;padding:0 5px">J</span>/<span class="mono" style="border:1px solid #E4E4DF;border-radius:4px;padding:0 5px">K</span> move</span><span><span class="mono" style="border:1px solid #E4E4DF;border-radius:4px;padding:0 5px">A</span> accept</span></span>
+        <a class="btn" href="Approvals.dc.html" style="margin-left:auto;height:36px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:9px;background:linear-gradient(90deg,#1673C8,#1586D2);color:#fff;font-weight:500;font-size:13.5px">Send correction request to forwarder <span class="mono" style="font-size:11px;opacity:.8">⌘↵</span></a>
+      </div>
+    </section>
+  </div>
+<sc-if value="{{tourOn}}" hint-placeholder-val="{{ true }}">
+  <aside aria-label="Product walkthrough" class="tour" style="position:fixed;right:20px;bottom:20px;z-index:90;width:360px;max-width:calc(100vw - 24px);background:#1F2A3A;color:#fff;border-radius:14px;box-shadow:0 24px 60px -18px rgba(24,24,27,.55);padding:14px 16px 14px;display:flex;flex-direction:column;gap:10px;font-family:Geist,Inter,system-ui,sans-serif">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#7DE3F2">{{tour.kicker}}</span>
+      <span style="display:flex;gap:3px;margin-left:4px"><sc-for list="{{tour.dots}}" as="d" hint-placeholder-count="11"><span style="width:{{d.w}};height:4px;border-radius:2px;background:{{d.c}}"></span></sc-for></span>
+      <button aria-label="Hide walkthrough" onClick="{{tourHide}}" style="margin-left:auto;width:26px;height:26px;border:0;border-radius:7px;background:transparent;color:#A1A1AA;cursor:pointer;font:inherit;font-size:15px;line-height:1">×</button>
+    </div>
+    <div><div style="font-size:15px;font-weight:600;letter-spacing:-.01em">{{tour.title}}</div><div style="font-size:13px;line-height:1.5;color:#D4D4D8;margin-top:4px">{{tour.text}}</div></div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <sc-if value="{{tour.hasBack}}" hint-placeholder-val="{{ true }}"><a href="{{tour.back}}" style="height:32px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;border:1px solid #3F3F46;color:#E4E4E7;font-size:13px">Back</a></sc-if>
+      <a href="{{tour.next}}" style="margin-left:auto;height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:8px;background:#fff;color:#1F2A3A;font-size:13px;font-weight:600">{{tour.nextLabel}} →</a>
+    </div>
+  </aside>
+</sc-if>
+<sc-if value="{{tourOff}}" hint-placeholder-val="{{ false }}">
+  <button aria-label="Show walkthrough" onClick="{{tourShow}}" class="tour" style="position:fixed;right:20px;bottom:20px;z-index:90;height:36px;padding:0 14px;border:0;border-radius:18px;background:#1F2A3A;color:#fff;font:inherit;font-family:Geist,Inter,system-ui,sans-serif;font-size:13px;font-weight:500;box-shadow:0 12px 30px -10px rgba(24,24,27,.5);cursor:pointer">▶ Walkthrough</button>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"walkthrough":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+  constructor(p){ super(p); this.state = { done: {} }; }
+  _rv() {
+    const sources = ['Commercial invoice','Packing list','Booking','Buyer master'].map(n=>({n}));
+    const F = [
+      { n:'1', title:'Consignee name incomplete', sev:'Blocking', k:'b', old:'BUSAN TEXTILE CO', neu:'BUSAN TEXTILE CO., LTD.', src:'Invoice · master', why:'The legal suffix is missing. The preferential certificate of origin and the buyer’s import entry use “CO., LTD.”, so customs at destination can flag the mismatch.' },
+      { n:'2', title:'HS code differs from invoice', sev:'Blocking', k:'b', old:'HS 5205.24', neu:'HS 5205.23', src:'Invoice · shipping bill', why:'Ne 30/1 is about 197 decitex, which falls in 5205.23. The BL repeats a code from an earlier shipment. Different codes across documents trigger customs queries.' },
+      { n:'3', title:'Notify party not as instructed', sev:'Check', k:'w', old:'SAME AS CONSIGNEE', neu:'HANJIN CUSTOMS SERVICE, BUSAN', src:'Buyer instructions', why:'The buyer’s shipping instructions name their customs broker as the notify party. Not a bank issue, but it delays the arrival notice.' }
+    ];
+    const SV = { b:['#FEF1F1','#B91C1C','#FECACA'], w:['#FEF6E7','#B45309','#FDE68A'] };
+    const done = this.state.done;
+    const findings = F.map((f,i) => ({ ...f, sbg:SV[f.k][0], sfg:SV[f.k][1], border: done[i] ? '#EDEDE8' : SV[f.k][2], delay:(0.1+i*0.08).toFixed(2)+'s', open: !done[i], done: !!done[i], op: done[i] ? .72 : 1, fix: () => this.setState({ done: { ...this.state.done, [i]: true } }) }));
+    const resolved = Object.keys(done).length;
+    return { sources, findings, resolved, pct: Math.round(resolved/3*100)+'%' };
+  }
+
+  renderVals() {
+    const v = this._rv();
+    const T = {"kicker": "Walkthrough · 8 of 11", "title": "Mistakes caught before they cost you", "text": "The BL draft is checked against the invoice and buyer records. Two mismatches are caught before the vessel sails.", "back": "ShipmentFile.dc.html", "hasBack": true, "next": "Payments.dc.html", "nextLabel": "Next: Payments", "at": 7};
+    T.dots = Array.from({ length:11 }, (_, j) => ({ w: j === T.at ? '14px' : '4px', c: j <= T.at ? '#fff' : '#52525B' }));
+    const on = (this.props.walkthrough ?? true);
+    return Object.assign(v, { tour:T, tourOn: on && !this.state.tourOff, tourOff: on && !!this.state.tourOff,
+      tourHide: () => this.setState({ tourOff:true }), tourShow: () => this.setState({ tourOff:false }) });
+  }
+}
+</script>
+</body>
+</html>

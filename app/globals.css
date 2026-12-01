@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+/* ---------- Brand tokens (design canvas "Design tokens v3") ---------- */
+@theme {
+  /* surfaces */
+  --color-canvas: #f4f4f1;
+  --color-panel: #ffffff;
+  --color-subtle: #fafaf8;
+  --color-sunken: #fcfcfa;
+  --color-hairline: #edede8;
+  --color-line: #e8e8e3;
+  --color-line-soft: #f0f0ec;
+  --color-control: #e4e4df;
+  --color-hover: #eaeae5;
+  --color-navy: #253042;
+  --color-navy-ink: #1f2a3a;
+
+  /* ink */
+  --color-ink: #1f2a3a;
+  --color-ink-2: #3f3f46;
+  --color-ink-3: #52525b;
+  --color-ink-4: #71717a;
+  --color-ink-5: #a1a1aa;
+  --color-ink-6: #d4d4d0;
+
+  /* action */
+  --color-action: #1673c8;
+  --color-action-hover: #115ea6;
+  --color-action-tint: #e8f3fb;
+
+  /* AI gradient stops (AI-only) */
+  --color-ai-cyan: #12c8e6;
+  --color-ai-blue: #1586d2;
+  --color-ai-coral: #f97d5b;
+
+  /* status: colour = meaning only */
+  --color-block: #dc2626;
+  --color-block-ink: #b91c1c;
+  --color-block-tint: #fef1f1;
+  --color-block-line: #fecaca;
+  --color-warn: #d97706;
+  --color-warn-ink: #b45309;
+  --color-warn-tint: #fef6e7;
+  --color-warn-line: #fde68a;
+  --color-ok: #16a34a;
+  --color-ok-ink: #15803d;
+  --color-ok-tint: #ecfdf3;
+  --color-ok-line: #bbf7d0;
+
+  --font-sans: var(--font-geist), Inter, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-logo: var(--font-poppins), var(--font-geist), sans-serif;
+
+  /* the sidebar shows from 900px up (design breakpoint) */
+  --breakpoint-shell: 56.25rem;
+
+  --radius-panel: 14px;
+  --radius-card: 12px;
+  --radius-control: 8px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --shadow-raise: 0 1px 2px rgb(24 24 27 / 0.06);
+  --shadow-tab: 0 1px 2px rgb(24 24 27 / 0.08);
+  --shadow-lift: 0 8px 24px -8px rgb(24 24 27 / 0.12);
+
+  --animate-up: up 0.42s var(--ease-out-expo) both;
+  --animate-live: live 1.8s ease-out infinite;
+  --animate-sail: sail 2.4s ease-in-out infinite;
+
+  @keyframes up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes live {
+    0% { box-shadow: 0 0 0 0 rgb(220 38 38 / 0.45); }
+    70% { box-shadow: 0 0 0 7px rgb(220 38 38 / 0); }
+    100% { box-shadow: 0 0 0 0 rgb(220 38 38 / 0); }
+  }
+  @keyframes sail {
+    0%, 100% { transform: translateY(-50%); }
+    50% { transform: translateY(-62%); }
+  }
+  @keyframes shim {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+  }
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    letter-spacing: -0.005em;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--color-action); text-decoration: none; }
+  a:hover { color: var(--color-action-hover); }
+  button { cursor: pointer; font: inherit; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-action); outline-offset: 2px; }
+}
+
+/* Tabular mono for codes, references and money. */
+@utility mono {
+  font-family: var(--font-mono);
+  font-feature-settings: "tnum";
+}
+
+/* AI-only gradient. Never decoration for non-AI content. */
+@utility bg-ai {
+  background: linear-gradient(90deg, var(--color-ai-cyan), var(--color-ai-blue));
+}
+@utility bg-ai-full {
+  background: linear-gradient(90deg, var(--color-ai-cyan), var(--color-ai-blue), var(--color-ai-coral));
+}
+@utility text-ai {
+  background: linear-gradient(90deg, var(--color-ai-cyan), var(--color-ai-blue));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility ai-shimmer {
+  background: linear-gradient(90deg, #52525b 0%, #52525b 40%, #12c8e6 50%, #1586d2 55%, #52525b 65%, #52525b 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shim 2.6s linear infinite;
+}
+
+@utility press {
+  transition: transform 0.1s, background-color 0.12s, border-color 0.12s;
+  &:active:not(:disabled) { transform: scale(0.98); }
+}
+
+@utility lift {
+  transition: transform 0.2s var(--ease-out-expo), box-shadow 0.2s;
+  &:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
+}
+
+@media (min-width: 2200px) { body { zoom: 1.35; } }
+@media (min-width: 3200px) { body { zoom: 1.8; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,250 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Approvals.dc.html": {
+      "expand": "fill",
+      "h": 960,
+      "is_interactive": true,
+      "title": "4 · Approvals",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "DocReview.dc.html": {
+      "expand": "fill",
+      "h": 980,
+      "is_interactive": true,
+      "title": "3 · Document review",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "Inbox.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "5 · Inbox (email + WhatsApp)",
+      "w": 1440,
+      "x": 0,
+      "y": 1760
+    },
+    "Integrations.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "15 · Integrations",
+      "w": 1440,
+      "x": 0,
+      "y": 6040
+    },
+    "Main.dc.html": {
+      "expand": "fill",
+      "h": 1080,
+      "is_interactive": true,
+      "title": "1 · Operations command center",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "Onboarding.dc.html": {
+      "expand": "fill",
+      "h": 960,
+      "is_interactive": true,
+      "title": "Onboarding wizard",
+      "w": 1440,
+      "x": 3040,
+      "y": 6040
+    },
+    "Orders.dc.html": {
+      "expand": "fill",
+      "h": 1380,
+      "is_interactive": true,
+      "title": "9 · Orders",
+      "w": 1440,
+      "x": 1520,
+      "y": 3900
+    },
+    "Parties.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "title": "10 · Parties",
+      "w": 1440,
+      "x": 3040,
+      "y": 3900
+    },
+    "Payments.dc.html": {
+      "expand": "fill",
+      "h": 1720,
+      "is_interactive": true,
+      "title": "11 · Payments",
+      "w": 1440,
+      "x": 4560,
+      "y": 3900
+    },
+    "PhoneApprovals.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "title": "Phone · Approvals",
+      "w": 390,
+      "x": 3510,
+      "y": 1760
+    },
+    "PhoneOperations.dc.html": {
+      "h": 1900,
+      "is_interactive": true,
+      "title": "Phone · Operations",
+      "w": 390,
+      "x": 3040,
+      "y": 1760
+    },
+    "Purser.dc.html": {
+      "expand": "fill",
+      "h": 1000,
+      "is_interactive": true,
+      "title": "6 · Purser (AI assistant)",
+      "w": 1440,
+      "x": 1520,
+      "y": 1760
+    },
+    "RulePacks.dc.html": {
+      "expand": "fill",
+      "h": 1260,
+      "is_interactive": true,
+      "title": "12 · Rule packs",
+      "w": 1440,
+      "x": 6080,
+      "y": 3900
+    },
+    "Settings.dc.html": {
+      "expand": "fill",
+      "h": 900,
+      "is_interactive": true,
+      "title": "16 · Settings",
+      "w": 1440,
+      "x": 1520,
+      "y": 6040
+    },
+    "ShipmentFile.dc.html": {
+      "expand": "fill",
+      "h": 1160,
+      "is_interactive": true,
+      "title": "2 · Shipment file",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "Shipments.dc.html": {
+      "expand": "fill",
+      "h": 1180,
+      "is_interactive": true,
+      "title": "8 · Shipments",
+      "w": 1440,
+      "x": 0,
+      "y": 3900
+    },
+    "Automations.dc.html": {
+      "expand": "fill",
+      "h": 1320,
+      "is_interactive": true,
+      "title": "7 · Automations",
+      "w": 1440,
+      "x": 3980,
+      "y": 1760
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-30T20:02:35Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "noteOrder": [
+    "play",
+    "t1",
+    "tokens",
+    "voice",
+    "t2",
+    "t3",
+    "t4"
+  ],
+  "notes": {
+    "t1": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "EximFlow — MVP core screens (v2)",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    },
+    "t2": {
+      "kind": "title1",
+      "maxW": 5420,
+      "text": "App screens, part 2 · phone previews",
+      "w": 240,
+      "x": 0,
+      "y": 1500
+    },
+    "t3": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "App screens, part 3",
+      "w": 240,
+      "x": 0,
+      "y": 3640
+    },
+    "t4": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "App screens, part 4 · setup",
+      "w": 240,
+      "x": 0,
+      "y": 5780
+    },
+    "tokens": {
+      "fill": "blue",
+      "text": "Design tokens (v3 · eximflow brand)\n\nLogo: the eximflow loop. Cyan→blue ribbon = import, coral ribbon = export. Wordmark Poppins SemiBold, “exim” navy + “flow” cyan→blue.\nType: Geist (UI), Geist Mono (codes, money), Poppins 600 (wordmark only).\nSurfaces: canvas #F4F4F1 · panel #FFFFFF · hairline #EDEDE8 · brand navy #253042.\nInk: #1F2A3A / #52525B / #71717A.\nAction blue: #1673C8 (hover #115EA6, tint #E8F3FB).\nAI-only gradient: cyan #12C8E6 → blue #1586D2 → coral #F97D5B.\nStatus: blocking #DC2626 · warning #D97706 · ok #16A34A. Colour = meaning only.\nRadius: 14 panel · 12 card · 8 control. Motion: 120–320 ms, cubic-bezier(.16,1,.3,1).",
+      "w": 560,
+      "x": 6100,
+      "y": 0
+    },
+    "voice": {
+      "fill": "orange",
+      "x": 6740,
+      "y": 0,
+      "w": 560,
+      "text": "Wording rules (no \"agent\" in the product)\n\n1. Name features by the job, not the machinery: Smart inbox · Document reading · Document check · Follow-ups · Freight quotes · Live tracking · Collections. The group is \"Automations\".\n2. \"AI\" is a small label next to the gradient mark, never a noun that acts like a person. Say \"Read by AI\", \"AI analysis\", \"Suggested by AI\".\n3. Anything waiting for a person is \"Suggested …\" or \"… ready to send\". After approval: \"Sent for you\".\n4. Confidence is a plain percentage: \"97% confident\". Missing data: \"Not stated\".\n5. Verb-first buttons that name the outcome: \"Create quotation QT-26-118\", \"Approve & send\", never \"Submit\" or \"OK\".\n6. Purser is the only named assistant: \"Ask Purser\". No \"I\" anywhere else in the product."
+    },
+    "play": {
+      "x": -660,
+      "y": 0,
+      "w": 560,
+      "fill": "blue",
+      "text": "▶ Play the whole product\n\nSelect the Onboarding board (bottom row) and press Play. A dark walkthrough card in the corner takes you through 11 screens: setup → Operations → Inbox → Orders → Approvals → Shipments → Shipment file → Document review → Payments → Purser → Automations. Every sidebar link, card and main button also works, so you can wander off and come back.\n\nHide the card with × (bring it back with ▶ Walkthrough), or switch it off per screen in Tweaks."
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "ShipmentFile.dc.html",
+    "DocReview.dc.html",
+    "Approvals.dc.html",
+    "Inbox.dc.html",
+    "Purser.dc.html",
+    "PhoneOperations.dc.html",
+    "PhoneApprovals.dc.html",
+    "Automations.dc.html",
+    "Shipments.dc.html",
+    "Orders.dc.html",
+    "Parties.dc.html",
+    "Payments.dc.html",
+    "RulePacks.dc.html",
+    "Integrations.dc.html",
+    "Settings.dc.html",
+    "Onboarding.dc.html"
+  ],
+  "pages": [],
+  "title": "EximFlow — MVP UI"
+}
