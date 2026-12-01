@@ -41,7 +41,7 @@ export function ShipmentCard({ row, canSeeValue, showLanes = true, link = true }
           <span className="mono text-[13px] font-semibold text-ink">{c.ref}</span>
         )}
         <span className="flex items-center gap-1.5">
-          {c.direction === "import" && <span className="rounded-full bg-action-tint px-1.5 text-[10.5px] font-semibold text-action">{t("direction.import")}</span>}
+          {c.direction === "import" && <span className="rounded-full border border-line bg-subtle px-1.5 text-[10.5px] font-semibold text-ink-2">{t("direction.import")}</span>}
           <PhasePill phase={row.phase} size="sm" />
         </span>
       </div>

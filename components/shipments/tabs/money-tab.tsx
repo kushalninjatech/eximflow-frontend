@@ -58,7 +58,7 @@ export function MoneyTab() {
   const list = invoices.data?.items ?? [];
   const items = costs.data?.items ?? [];
   const vm = moneyTab(list, items);
-  const valueRate = d.value_currency && d.value_currency !== base ? (items.find((c) => (c.costed?.currency ?? c.actual?.currency) === d.value_currency)?.fx_rate ?? null) : null;
+  const valueRate = d.value_currency && d.value_currency !== base ? (costs.data?.value_fx_rate ?? items.find((c) => (c.costed?.currency ?? c.actual?.currency) === d.value_currency)?.fx_rate ?? null) : null;
   const value = d.value_amount && d.value_currency ? { amount: d.value_amount, currency: d.value_currency, rate: valueRate } : null;
   const marginCosted = marginInBase(value, items, base, "costed");
   const marginActual = marginInBase(value, items, base, "actual");

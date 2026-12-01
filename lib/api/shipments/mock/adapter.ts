@@ -1239,7 +1239,9 @@ export const mockShipmentsApi: ShipmentsApi = {
   costs: (id) => {
     const r = recordOf(id);
     const visible = actorCan("finance:read");
-    return ok({ shipment_id: id, visible, base_currency: "INR", items: r.costs.map((c) => (visible ? c : { ...c, costed: null, actual: null, fx_rate: null })) });
+    const RATES: Record<string, string> = { INR: "1", USD: "83.33", EUR: "90.12", GBP: "105.40", JPY: "0.5600" };
+    const vc = r.row.value_currency;
+    return ok({ shipment_id: id, visible, base_currency: "INR", value_fx_rate: visible && vc ? (RATES[vc] ?? null) : null, items: r.costs.map((c) => (visible ? c : { ...c, costed: null, actual: null, fx_rate: null })) });
   },
 
   /* related reads */

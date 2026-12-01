@@ -276,6 +276,8 @@ export interface ShipmentCosts {
   shipment_id: string;
   visible: boolean;
   base_currency: string;
+  /** Rate from the shipment's value currency to the base currency (for the margin); null when not known. */
+  value_fx_rate?: string | null;
   items: ShipmentCost[];
 }
 

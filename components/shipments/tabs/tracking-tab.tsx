@@ -122,8 +122,8 @@ function OptionCard({ ex, o, chosen, onChoose, busy, disabled }: { ex: ShipmentE
   const impactTone = o.buyer_impact === "major" ? "block" : o.buyer_impact === "minor" ? "warn" : "ok";
   return (
     <li className={cn("flex flex-col gap-2.5 rounded-card border bg-panel p-3.5", chosen ? "border-ok-line shadow-raise" : "border-line")}>
-      <div className="flex items-start justify-between gap-2">
-        <h4 className="m-0 text-[13.5px] font-semibold text-ink">{o.title}</h4>
+      <div className="flex flex-col items-start gap-1.5">
+        <h4 className="m-0 text-[13.5px] font-semibold leading-5 text-ink">{o.title}</h4>
         <Pill tone={impactTone}>{o.buyer_impact_label}</Pill>
       </div>
       <p className="m-0 text-[12.5px] leading-5 text-ink-3">{o.detail}</p>
@@ -162,7 +162,7 @@ function OptionCard({ ex, o, chosen, onChoose, busy, disabled }: { ex: ShipmentE
       )}
       {chosen ? (
         <div className="flex flex-wrap items-center gap-2 text-[12.5px] font-medium text-ok-ink">
-          {t("tracking.planner.chosen")}
+          <span>{t("tracking.planner.chosen")}</span>
           {o.messages.length > 0 && (
             <Link href={relatedHref.approvals()} className="font-normal text-action hover:underline">
               {t("tracking.planner.inApprovals")}
@@ -236,7 +236,7 @@ function Planner() {
               </div>
               <p className="m-0 mt-1 text-[13px] leading-5 text-ink-2">{ex.wording || ex.summary}</p>
             </div>
-            <ul className="m-0 grid list-none gap-2.5 p-0 xl:grid-cols-2">
+            <ul className="m-0 grid list-none gap-2.5 p-0">
               {ex.options.map((o) => (
                 <OptionCard
                   key={o.key}

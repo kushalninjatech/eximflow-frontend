@@ -131,7 +131,7 @@ export function ShipmentsScreen() {
         <span className="flex min-w-0 items-center gap-1.5">
           <Flag country={r.destination_country} size={14} />
           <span className="truncate">{r.customer_name ?? t("list.notStated")}</span>
-          {r.trade_direction === "import" && <span className="shrink-0 rounded-full bg-action-tint px-1.5 text-[10.5px] font-semibold text-action">{t("direction.import")}</span>}
+          {r.trade_direction === "import" && <span className="shrink-0 rounded-full border border-line bg-subtle px-1.5 text-[10.5px] font-semibold text-ink-2">{t("direction.import")}</span>}
         </span>
       ),
     },
