@@ -22,7 +22,28 @@ let payments: OutgoingPayment[] = paymentFixtures();
 let refSeq = 100;
 const dependentProviders = new Set<(id: string) => Dependent[]>();
 
+/** Generated SUPPLIER_PO documents per order (PO-03), newest version. */
+const poDocuments = new Map<string, NonNullable<PurchaseOrderDetail["document"]>>();
+
+/** Mock of `POST /documents/generate {type: SUPPLIER_PO}`: the next version of the order's document. */
+export function generateMockPoDocument(poId: string): NonNullable<PurchaseOrderDetail["document"]> {
+  const o = requireOrder(poId);
+  const prev = poDocuments.get(poId);
+  const doc = {
+    created_at: nowIso(),
+    doc_number: o.ref,
+    document_id: prev?.document_id ?? newId(0x47),
+    document_type_code: "SUPPLIER_PO" as const,
+    document_version: (prev?.document_version ?? 0) + 1,
+    generated_document_id: newId(0x48),
+    status: "proposed" as const,
+  };
+  poDocuments.set(poId, doc);
+  return doc;
+}
+
 export function resetPurchasingMock(): void {
+  poDocuments.clear();
   orders = purchaseOrderFixtures();
   payments = paymentFixtures();
   refSeq = 100;
@@ -175,7 +196,7 @@ function detail(o: StoredPo): PurchaseOrderDetail {
     line_total: visible ? (lineResults[i]?.net ?? null) : null,
     sales_order_line_id: l.sales_order_line_id,
   }));
-  return { ...read(o), lines, document: null };
+  return { ...read(o), lines, document: poDocuments.get(o.id) ?? null };
 }
 
 function filtered(q: PurchaseOrderListParams): StoredPo[] {

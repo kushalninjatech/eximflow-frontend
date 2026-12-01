@@ -1,0 +1,227 @@
+"use client";
+
+// PO-01 create flow: New purchase order (page-style create, plan §5.3)
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { GridEditor } from "@/components/patterns";
+import { Button, CurrencyPicker, DateInput, IncotermPicker, NumberInput, PartyPicker, Select, TextInput, Textarea, useToast } from "@/components/ui";
+import { PageBody, PageHeader } from "@/components/shell/panel";
+import { useUnsavedWork } from "@/components/shell/system-banners";
+import { useT } from "@/lib/i18n";
+import { chargeRules, minorUnits, SALES_ORDERS, toPoLinesIn, validatePoGrid, type PurchaseOrderCreate } from "@/lib/api/purchasing";
+import { useCreatePurchaseOrder } from "@/lib/api/purchasing/hooks";
+import { Section, useApiErrorText, useApiFieldErrors, useIssueText, usePermSet, useToday } from "@/components/products/shared";
+import { NoAccess } from "@/components/shell/states";
+import { blankPoRow, toGrid, usePoColumns, usePoTotals, type PoRow } from "./po-lines";
+
+const DRAFT_KEY = "eximflow:new-po-draft";
+
+interface Header {
+  supplier_id: string;
+  currency: string;
+  incoterm: string;
+  incoterm_place: string;
+  payment_terms: string;
+  order_date: string;
+  cargo_ready_date: string;
+  sales_order_id: string;
+  freight_amount: string;
+  insurance_amount: string;
+  insurance_rate_pct: string;
+  insurance_cover_pct: string;
+  discount_pct: string;
+  notes: string;
+}
+
+export function NewPurchaseOrderScreen() {
+  const t = useT("purchasing");
+  const issueText = useIssueText("purchasing");
+  const errorText = useApiErrorText("purchasing");
+  const fieldErrorsOf = useApiFieldErrors("purchasing");
+  const toast = useToast();
+  const router = useRouter();
+  const params = useSearchParams();
+  const today = useToday();
+  const { perms, ready } = usePermSet();
+  const create = useCreatePurchaseOrder();
+  const blankHeader = (): Header => ({ supplier_id: "", currency: "INR", incoterm: "", incoterm_place: "", payment_terms: "", order_date: today, cargo_ready_date: "", sales_order_id: params.get("sales_order") ?? "", freight_amount: "", insurance_amount: "", insurance_rate_pct: "", insurance_cover_pct: "110", discount_pct: "", notes: "" });
+  const [h, setH] = useState<Header>(blankHeader);
+  const [rows, setRows] = useState<PoRow[]>(() => [blankPoRow(), blankPoRow()]);
+  const [restored, setRestored] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [server, setServer] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+
+  // Autosaved local draft, restored on the next visit.
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw) as { h: Header; rows: PoRow[] };
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setH(d.h);
+      setRows(d.rows.length ? d.rows : [blankPoRow()]);
+      setRestored(true);
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
+  const live = rows.filter((r) => r.product_id || r.description || r.quantity || r.unit_price);
+  const dirty = !!(h.supplier_id || live.length);
+  useEffect(() => {
+    try {
+      if (dirty) window.localStorage.setItem(DRAFT_KEY, JSON.stringify({ h, rows }));
+    } catch {
+      /* ignore */
+    }
+  }, [h, rows, dirty]);
+  useUnsavedWork("new-purchase-order", dirty ? { h, rows } : null);
+
+  const issues = useMemo(() => validatePoGrid(toGrid(live), h.currency), [live, h.currency]);
+  const byCell = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const i of issues) if (i.row >= 0) m.set(`${live[i.row]?.id}|${i.column}`, issueText(i));
+    return m;
+  }, [issues, live, issueText]);
+  const columns = usePoColumns(h.currency, true, (r, c) => byCell.get(`${r.id}|${c}`) ?? null, byCell);
+  const rules = chargeRules(h.incoterm || null);
+  const totals = usePoTotals(
+    { currency: h.currency, incoterm: (h.incoterm || null) as never, freight_amount: h.freight_amount || null, insurance_amount: h.insurance_amount || null, insurance_rate_pct: h.insurance_rate_pct || null, insurance_cover_pct: h.insurance_cover_pct || "110", discount_pct: h.discount_pct || null, discount_amount: null },
+    true,
+  );
+  const set = <K extends keyof Header>(k: K, v: Header[K]) => setH((x) => ({ ...x, [k]: v }));
+  const errs: Record<string, string> = { ...(submitted && !h.supplier_id ? { supplier_id: t("create.supplierRequired") } : {}), ...(submitted && !live.length ? { lines: t("create.linesRequired") } : {}), ...server };
+
+  if (ready && !perms.has("trade:write")) return <NoAccess permission="trade:write" what={t("create.what")} />;
+
+  const submit = async () => {
+    setSubmitted(true);
+    setError(null);
+    if (!h.supplier_id || !live.length || issues.length) return;
+    const body: PurchaseOrderCreate = {
+      supplier_id: h.supplier_id,
+      currency: h.currency,
+      trade_direction: "export",
+      incoterm: (h.incoterm || null) as PurchaseOrderCreate["incoterm"],
+      incoterm_place: h.incoterm_place || null,
+      payment_terms: h.payment_terms || null,
+      order_date: h.order_date || null,
+      cargo_ready_date: h.cargo_ready_date || null,
+      sales_order_id: h.sales_order_id || null,
+      freight_amount: rules.freight !== "forbidden" ? h.freight_amount || null : null,
+      insurance_amount: rules.insurance !== "forbidden" && !h.insurance_rate_pct ? h.insurance_amount || null : null,
+      insurance_rate_pct: rules.insurance !== "forbidden" ? h.insurance_rate_pct || null : null,
+      insurance_cover_pct: h.insurance_cover_pct || "110",
+      discount_pct: h.discount_pct || null,
+      notes: h.notes || null,
+      lines: toPoLinesIn(toGrid(live)),
+    };
+    try {
+      const po = await create.mutateAsync(body);
+      try {
+        window.localStorage.removeItem(DRAFT_KEY);
+      } catch {
+        /* ignore */
+      }
+      toast(t("create.created", { ref: po.ref }), { tone: "ok" });
+      router.push(`/purchasing/orders/${po.id}`);
+    } catch (err) {
+      const f = fieldErrorsOf(err);
+      setServer(f);
+      setError(Object.keys(f).length ? t("create.fixFields") : errorText(err));
+    }
+  };
+
+  const discard = () => {
+    try {
+      window.localStorage.removeItem(DRAFT_KEY);
+    } catch {
+      /* ignore */
+    }
+    setH(blankHeader());
+    setRows([blankPoRow(), blankPoRow()]);
+    setRestored(false);
+  };
+
+  return (
+    <div data-screen="PO-01" className="flex min-w-0 flex-col">
+      <PageHeader title={t("create.title")} meta={t("create.meta")} />
+      <PageBody width="wide">
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && !e.shiftKey) {
+              e.preventDefault();
+              void submit();
+            }
+          }}
+          className="flex flex-col gap-5 pb-24"
+        >
+          {restored && (
+            <p className="m-0 flex flex-wrap items-center justify-between gap-2 rounded-control border border-hairline bg-subtle px-3 py-2 text-[13px] text-ink-3">
+              {t("create.restored")}
+              <button type="button" onClick={discard} className="text-action hover:underline">
+                {t("create.discardDraft")}
+              </button>
+            </p>
+          )}
+          <Section title={t("create.supplierSection")}>
+            <div className="grid gap-4 px-4 py-4 sm:grid-cols-2 wide:grid-cols-4 md:px-5">
+              <PartyPicker label={t("create.supplier")} role="supplier" required value={h.supplier_id} onChange={(v) => set("supplier_id", v)} error={errs.supplier_id} className="sm:col-span-2" />
+              <CurrencyPicker label={t("terms.currency")} required value={h.currency} onChange={(v) => set("currency", v || "INR")} />
+              <Select label={t("create.salesOrder")} value={h.sales_order_id} onChange={(v) => set("sales_order_id", v)} options={[{ value: "", label: t("create.noSalesOrder") }, ...SALES_ORDERS.map((s) => ({ value: s.id, label: `${s.ref} · ${s.buyer}` }))]} />
+              <DateInput label={t("record.orderDate")} value={h.order_date} onChange={(v) => set("order_date", v ?? today)} />
+              <DateInput label={t("terms.cargoReady")} value={h.cargo_ready_date} onChange={(v) => set("cargo_ready_date", v ?? "")} optional />
+              <TextInput label={t("terms.paymentTerms")} value={h.payment_terms} onChange={(v) => set("payment_terms", v)} placeholder={t("create.paymentPlaceholder")} optional className="sm:col-span-2" />
+            </div>
+          </Section>
+          <Section title={t("tabs.lines")} description={t("create.linesHint")}>
+            <div className="p-3 md:p-4">
+              <GridEditor label={t("lines.label")} columns={columns} rows={rows} onChange={setRows} newRow={blankPoRow} totals={totals} rowNoun={t("lines.line")} minRows={2} />
+              {errs.lines && (
+                <p role="alert" className="m-0 mt-2 text-[13px] text-block-ink">
+                  {errs.lines}
+                </p>
+              )}
+            </div>
+          </Section>
+          <Section title={t("terms.title")} description={t("create.termsHint")}>
+            <div className="grid gap-4 px-4 py-4 sm:grid-cols-2 wide:grid-cols-4 md:px-5">
+              <IncotermPicker label={t("terms.incoterm")} value={h.incoterm} onChange={(v) => set("incoterm", v)} optional />
+              <TextInput label={t("terms.place")} value={h.incoterm_place} onChange={(v) => set("incoterm_place", v)} optional />
+              {rules.freight !== "forbidden" && <NumberInput label={t("terms.freight")} required={rules.freight === "required"} value={h.freight_amount} onChange={(v) => set("freight_amount", v)} scale={minorUnits(h.currency) ?? 2} min="0" error={errs.freight_amount} suffix={<span className="text-[12px] text-ink-4">{h.currency}</span>} />}
+              {rules.insurance !== "forbidden" && (
+                <>
+                  <NumberInput label={t("terms.insurance")} required={rules.insurance === "required" && !h.insurance_rate_pct} value={h.insurance_amount} onChange={(v) => set("insurance_amount", v)} scale={minorUnits(h.currency) ?? 2} min="0" disabled={!!h.insurance_rate_pct} suffix={<span className="text-[12px] text-ink-4">{h.currency}</span>} />
+                  <NumberInput label={t("terms.insuranceRate")} value={h.insurance_rate_pct} onChange={(v) => set("insurance_rate_pct", v)} scale={4} min="0" disabled={!!h.insurance_amount} hint={t("terms.insuranceRateHint")} suffix={<span className="text-[12px] text-ink-4">%</span>} />
+                </>
+              )}
+              <NumberInput label={t("terms.discountPct")} value={h.discount_pct} onChange={(v) => set("discount_pct", v)} scale={2} min="0" max="100" suffix={<span className="text-[12px] text-ink-4">%</span>} optional />
+              <Textarea label={t("terms.notes")} value={h.notes} onChange={(v) => set("notes", v)} maxLength={2000} optional className="sm:col-span-2 wide:col-span-4" />
+            </div>
+          </Section>
+          {error && (
+            <p role="alert" className="m-0 rounded-control border border-block-line bg-block-tint px-3 py-2 text-[13px] text-block-ink">
+              {error}
+            </p>
+          )}
+          <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-2 rounded-card border border-hairline bg-panel/95 px-3 py-2.5 shadow-raise backdrop-blur max-md:bottom-[calc(64px+env(safe-area-inset-bottom))]">
+            <span className="text-[12.5px] text-ink-4">{issues.length ? t("lines.fixFirst", { count: issues.length }) : t("create.saveHint")}</span>
+            <div className="flex gap-2">
+              <Button variant="ghost" onClick={() => router.push("/purchasing/orders")}>
+                {t("common.cancel")}
+              </Button>
+              <Button type="submit" variant="primary" loading={create.isPending} aria-keyshortcuts="Meta+Enter">
+                {t("create.submit")}
+              </Button>
+            </div>
+          </div>
+        </form>
+      </PageBody>
+    </div>
+  );
+}

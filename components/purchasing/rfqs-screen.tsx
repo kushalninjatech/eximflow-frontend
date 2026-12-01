@@ -1,0 +1,262 @@
+"use client";
+
+// RFQ-01 Supplier RFQ and comparison (P2)
+import { useMemo, useState } from "react";
+import { DataTable, DateText, ListPage, StatusText, useListState, type TableColumn } from "@/components/patterns";
+import { Button, ButtonLink, CurrencyPicker, DateInput, Dialog, Drawer, Flag, MultiSelect, NumberInput, Pill, Select, TextInput, useToast } from "@/components/ui";
+import { useT } from "@/lib/i18n";
+import { SUPPLIERS } from "@/lib/api/products/parties";
+import { useProducts } from "@/lib/api/products/hooks";
+import { bestQuoteIds, checkQuote, rankQuotes, useAddRfqQuote, useAwardRfq, useCreateRfq, useRfqs, type Rfq, type RfqStatus } from "@/lib/api/purchasing/rfq";
+import { useApiErrorText, useIssueText, useLooseT, usePermSet } from "@/components/products/shared";
+import { Amount } from "./common";
+import type { Tone } from "@/lib/api/core/types";
+
+const TONE: Record<RfqStatus, Tone> = { draft: "neutral", sent: "info", quoted: "warn", awarded: "ok", closed: "neutral" };
+
+export function RfqsScreen() {
+  const t = useT("purchasing");
+  const lt = useLooseT("purchasing");
+  const { perms } = usePermSet();
+  const canWrite = perms.has("trade:write");
+  const list = useListState<Rfq>({ page: "rfqs", defaults: { sort: [{ id: "ref", desc: true }] }, sortToQuery: () => ({}) });
+  const rfqs = useRfqs();
+  const rows = useMemo(() => list.apply(rfqs.data ?? [], { search: (r) => `${r.ref} ${r.sku} ${r.product_name}` }), [list, rfqs.data]);
+  const [open, setOpen] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const current = (rfqs.data ?? []).find((r) => r.id === open) ?? null;
+
+  const columns = useMemo<TableColumn<Rfq>[]>(
+    () => [
+      { id: "ref", header: t("rfq.ref"), width: 140, hideable: false, value: (r) => r.ref, cell: (r) => <span className="mono text-[13px] font-medium text-ink">{r.ref}</span>, card: "title" },
+      { id: "product", header: t("rfq.product"), minWidth: 240, value: (r) => r.product_name, cell: (r) => (<span className="flex min-w-0 flex-col"><span className="truncate">{r.product_name}</span><span className="mono text-[11.5px] text-ink-4">{r.sku}</span></span>), card: "subtitle" },
+      { id: "qty", header: t("rfq.quantity"), width: 130, align: "end", value: (r) => r.quantity, cell: (r) => <span className="mono tabular">{r.quantity} <span className="text-ink-4">{r.unit}</span></span>, card: "meta" },
+      { id: "needed", header: t("rfq.neededBy"), width: 130, value: (r) => r.needed_by, cell: (r) => <DateText value={r.needed_by} />, card: "hidden" },
+      { id: "quotes", header: t("rfq.quotes"), width: 110, align: "end", value: (r) => r.quotes.length, cell: (r) => <span className="mono tabular text-ink-2">{t("rfq.quotesOf", { got: r.quotes.length, asked: r.supplier_ids.length })}</span>, card: "meta" },
+      { id: "status", header: t("rfq.status"), width: 120, value: (r) => r.status, cell: (r) => <StatusText tone={TONE[r.status]}>{lt(`rfq.statuses.${r.status}`)}</StatusText>, card: "badge" },
+    ],
+    [t, lt],
+  );
+
+  return (
+    <>
+      <ListPage
+        list={list}
+        screen="RFQ-01"
+        title={t("rfq.title")}
+        noun={t("rfq.noun")}
+        count={rows.length}
+        primaryAction={canWrite ? { label: t("rfq.new"), onClick: () => setCreating(true), shortcut: "N" } : null}
+        archivable={false}
+        searchPlaceholder={t("rfq.search")}
+        loading={rfqs.isLoading}
+        error={rfqs.error}
+        onRetry={() => void rfqs.refetch()}
+        isEmpty={rows.length === 0}
+        empty={{ title: t("rfq.emptyTitle"), body: t("rfq.emptyBody") }}
+      >
+        <DataTable label={t("rfq.title")} list={list} rows={rows} columns={columns} getRowId={(r) => r.id} sorting="client" onRowOpen={(r) => setOpen(r.id)} persistKey="rfqs" />
+      </ListPage>
+      {current && <RfqDrawer rfq={current} canWrite={canWrite} onClose={() => setOpen(null)} />}
+      {creating && <NewRfqDialog onClose={() => setCreating(false)} onCreated={(id) => setOpen(id)} />}
+    </>
+  );
+}
+
+function RfqDrawer({ rfq, canWrite, onClose }: { rfq: Rfq; canWrite: boolean; onClose: () => void }) {
+  const t = useT("purchasing");
+  const lt = useLooseT("purchasing");
+  const toast = useToast();
+  const errorText = useApiErrorText("purchasing");
+  const award = useAwardRfq(rfq.id);
+  const [adding, setAdding] = useState(false);
+  const ranked = rankQuotes(rfq.quotes);
+  const best = bestQuoteIds(rfq.quotes);
+  const waiting = rfq.supplier_ids.filter((s) => !rfq.quotes.some((q) => q.supplier_id === s));
+  const closed = rfq.status === "awarded" || rfq.status === "closed";
+  return (
+    <Drawer open onClose={onClose} size="md" title={`${rfq.ref} · ${rfq.product_name}`} description={t("rfq.drawerHint", { qty: rfq.quantity, unit: rfq.unit })}>
+      <div className="flex flex-col gap-4 p-4 md:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <StatusText tone={TONE[rfq.status]}>{lt(`rfq.statuses.${rfq.status}`)}</StatusText>
+          {canWrite && !closed && (
+            <Button size="sm" variant="secondary" onClick={() => setAdding(true)}>
+              {t("rfq.enterQuote")}
+            </Button>
+          )}
+        </div>
+        {ranked.length === 0 ? (
+          <p className="m-0 rounded-card border border-dashed border-line px-4 py-6 text-center text-[13px] text-ink-4">{t("rfq.noQuotes")}</p>
+        ) : (
+          <ul className="m-0 flex list-none flex-col gap-2 p-0" aria-label={t("rfq.comparison")}>
+            {ranked.map((q) => {
+              const awarded = rfq.awarded_quote_id === q.id;
+              return (
+                <li key={q.id} className={`flex flex-col gap-2 rounded-card border px-4 py-3 ${awarded ? "border-ok-line bg-ok-tint" : "border-hairline bg-panel"}`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="flex min-w-0 items-center gap-2 text-[13.5px] font-medium text-ink">
+                      {q.supplier_country && <Flag country={q.supplier_country} size={14} />}
+                      <span className="truncate">{q.supplier_name}</span>
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      {best.has(q.id) && <Pill tone="ok">{t("rfq.best")}</Pill>}
+                      {awarded && <Pill tone="ok">{t("rfq.awarded")}</Pill>}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-end justify-between gap-2">
+                    <span className="text-[18px] font-semibold">
+                      <Amount amount={q.unit_price} currency={q.currency} />
+                      <span className="ms-1 text-[12px] font-normal text-ink-4">/ {rfq.unit}</span>
+                    </span>
+                    <span className="text-[12.5px] text-ink-3">{[q.lead_time_days != null ? t("rfq.lead", { days: q.lead_time_days }) : null, q.incoterm, q.valid_until ? t("rfq.validUntil", { date: q.valid_until }) : null].filter(Boolean).join(" · ")}</span>
+                  </div>
+                  {q.notes && <p className="m-0 text-[12.5px] text-ink-4">{q.notes}</p>}
+                  {canWrite && !closed && (
+                    <div className="flex justify-end">
+                      <Button size="sm" variant="primary" loading={award.isPending} onClick={() => award.mutateAsync(q.id).then(() => toast(t("rfq.awardedToast", { supplier: q.supplier_name }), { tone: "ok" })).catch((e) => toast(errorText(e), { tone: "block" }))}>
+                        {t("rfq.award")}
+                      </Button>
+                    </div>
+                  )}
+                  {awarded && canWrite && (
+                    <div className="flex justify-end">
+                      <ButtonLink size="sm" variant="secondary" href="/purchasing/orders/new">
+                        {t("rfq.createPo")}
+                      </ButtonLink>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {waiting.length > 0 && !closed && (
+          <p className="m-0 text-[12.5px] text-ink-4">
+            {t("rfq.waitingFor", { names: waiting.map((s) => SUPPLIERS.find((x) => x.id === s)?.name ?? "").join(", ") })}
+          </p>
+        )}
+      </div>
+      {adding && <QuoteDialog rfq={rfq} onClose={() => setAdding(false)} />}
+    </Drawer>
+  );
+}
+
+function QuoteDialog({ rfq, onClose }: { rfq: Rfq; onClose: () => void }) {
+  const t = useT("purchasing");
+  const issueText = useIssueText("purchasing");
+  const errorText = useApiErrorText("purchasing");
+  const add = useAddRfqQuote(rfq.id);
+  const [f, setF] = useState({ supplier_id: rfq.supplier_ids.find((s) => !rfq.quotes.some((q) => q.supplier_id === s)) ?? "", unit_price: "", currency: "USD", lead: "", valid_until: "", incoterm: "", notes: "" });
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const issue = checkQuote({ supplier_id: f.supplier_id, unit_price: f.unit_price, currency: f.currency });
+  const set = <K extends keyof typeof f>(k: K, v: string) => setF((x) => ({ ...x, [k]: v }));
+  const err = (k: string) => (submitted && issue?.field === k ? issueText(issue) : undefined);
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={t("rfq.quoteTitle", { ref: rfq.ref })}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button
+            variant="primary"
+            loading={add.isPending}
+            onClick={async () => {
+              setSubmitted(true);
+              setError(null);
+              if (issue) return;
+              try {
+                await add.mutateAsync({ supplier_id: f.supplier_id, unit_price: f.unit_price, currency: f.currency, lead_time_days: f.lead ? Number(f.lead) : null, valid_until: f.valid_until || null, incoterm: f.incoterm || null, notes: f.notes || null });
+                onClose();
+              } catch (e) {
+                setError(errorText(e));
+              }
+            }}
+          >
+            {t("rfq.saveQuote")}
+          </Button>
+        </>
+      }
+    >
+      <div className="grid gap-4 px-5 py-4 sm:grid-cols-2">
+        <Select label={t("list.supplier")} required value={f.supplier_id} onChange={(v) => set("supplier_id", v)} options={rfq.supplier_ids.map((s) => ({ value: s, label: SUPPLIERS.find((x) => x.id === s)?.name ?? s }))} error={err("supplier_id")} className="sm:col-span-2" />
+        <NumberInput label={t("rfq.unitPrice", { unit: rfq.unit })} required value={f.unit_price} onChange={(v) => set("unit_price", v)} scale={4} min="0" error={err("unit_price")} />
+        <CurrencyPicker label={t("list.currency")} value={f.currency} onChange={(v) => set("currency", v)} error={err("currency")} />
+        <NumberInput label={t("rfq.leadTime")} value={f.lead} onChange={(v) => set("lead", v)} scale={0} min="0" optional />
+        <DateInput label={t("rfq.validUntilLabel")} value={f.valid_until} onChange={(v) => set("valid_until", v ?? "")} optional />
+        <TextInput label={t("terms.incoterm")} value={f.incoterm} onChange={(v) => set("incoterm", v.toUpperCase())} optional />
+        <TextInput label={t("terms.notes")} value={f.notes} onChange={(v) => set("notes", v)} optional />
+        {error && (
+          <p role="alert" className="col-span-full m-0 text-[13px] text-block-ink">
+            {error}
+          </p>
+        )}
+      </div>
+    </Dialog>
+  );
+}
+
+function NewRfqDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
+  const t = useT("purchasing");
+  const errorText = useApiErrorText("purchasing");
+  const toast = useToast();
+  const products = useProducts({}, { limit: 200 });
+  const create = useCreateRfq();
+  const [product, setProduct] = useState("");
+  const [qty, setQty] = useState("");
+  const [needed, setNeeded] = useState("");
+  const [suppliers, setSuppliers] = useState<string[]>([]);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const unit = products.items.find((p) => p.id === product)?.unit ?? "";
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={t("rfq.newTitle")}
+      description={t("rfq.newHint")}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button
+            variant="primary"
+            loading={create.isPending}
+            onClick={async () => {
+              setSubmitted(true);
+              setError(null);
+              if (!product || !qty || !suppliers.length) return;
+              try {
+                const r = await create.mutateAsync({ product_id: product, quantity: qty, unit, needed_by: needed || null, supplier_ids: suppliers });
+                toast(t("rfq.created", { ref: r.ref, count: suppliers.length }), { tone: "ok" });
+                onClose();
+                onCreated(r.id);
+              } catch (e) {
+                setError(errorText(e));
+              }
+            }}
+          >
+            {t("rfq.send", { count: suppliers.length })}
+          </Button>
+        </>
+      }
+    >
+      <div className="grid gap-4 px-5 py-4 sm:grid-cols-2">
+        <Select label={t("rfq.product")} required value={product} onChange={setProduct} options={products.items.map((p) => ({ value: p.id, label: `${p.sku} · ${p.name}` }))} error={submitted && !product ? t("rfq.productRequired") : undefined} className="sm:col-span-2" />
+        <NumberInput label={t("rfq.quantity")} required value={qty} onChange={setQty} scale={3} min="0" suffix={<span className="text-[12px] text-ink-4">{unit}</span>} error={submitted && !qty ? t("rfq.quantityRequired") : undefined} />
+        <DateInput label={t("rfq.neededBy")} value={needed} onChange={(v) => setNeeded(v ?? "")} optional />
+        <MultiSelect label={t("rfq.suppliers")} required value={suppliers} onChange={setSuppliers} options={SUPPLIERS.map((s) => ({ value: s.id, label: s.name, hint: s.country }))} error={submitted && !suppliers.length ? t("rfq.suppliersRequired") : undefined} className="sm:col-span-2" />
+        {error && (
+          <p role="alert" className="col-span-full m-0 text-[13px] text-block-ink">
+            {error}
+          </p>
+        )}
+      </div>
+    </Dialog>
+  );
+}
