@@ -532,22 +532,8 @@ function newRecord(body: Partial<Shipment> & Pick<Shipment, "customer_id" | "des
   return r;
 }
 
-const SELLER_PAYS_FREIGHT = new Set(["CFR", "CIF", "CPT", "CIP", "DAP", "DPU", "DDP"]);
-const SELLER_INSURES = new Set(["CIF", "CIP", "DAP", "DPU", "DDP"]);
-
-/**
- * Freight terms that follow from the Incoterm (ADR 0090): the seller pays the main carriage under C and D terms
- * (freight prepaid at origin), the buyer under E and F terms (freight collect). The same for exports and imports:
- * the terms are about the sale, not about which side we are.
- */
-export function defaultFreightTerms(incoterm: Shipment["incoterm"]): Shipment["freight_terms"] {
-  return SELLER_PAYS_FREIGHT.has(incoterm) ? "prepaid" : "collect";
-}
-
-/** Who insures the cargo under the Incoterm: the seller under CIF, CIP and D terms, otherwise the buyer. */
-export function defaultInsurance(incoterm: Shipment["incoterm"]): Shipment["insurance_responsibility"] {
-  return SELLER_INSURES.has(incoterm) ? "seller" : "buyer";
-}
+export { defaultFreightTerms, defaultInsurance } from "../logic/terms";
+import { defaultFreightTerms, defaultInsurance } from "../logic/terms";
 
 function copyLine(l: ShipmentLine, shipmentId: string, lineNo: number): ShipmentLine {
   return { ...structuredClone(l), id: newId("line"), shipment_id: shipmentId, line_no: lineNo };

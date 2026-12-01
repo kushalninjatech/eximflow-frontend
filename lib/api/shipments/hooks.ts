@@ -232,6 +232,22 @@ export function useUpdateShipment(id: string) {
   });
 }
 
+/**
+ * For the W-05 conflict pattern (`useRecordWrite`): save a patch against a given version, reload the latest, and
+ * refresh the record and lists after a save. SHP-04 uses it so a 412 opens "Keep mine / Take theirs".
+ */
+export function useShipmentWriter(id: string) {
+  const qc = useQueryClient();
+  return {
+    save: async (patch: ShipmentUpdate, ifMatch: string): Promise<ShipmentDetail> => {
+      await shipmentsApi.update(id, patch, { ifMatch });
+      return qc.fetchQuery({ queryKey: shipmentsKeys.detail(id), queryFn: ({ signal }) => shipmentsApi.get(id, { signal }), staleTime: 0 });
+    },
+    reload: () => shipmentsApi.get(id),
+    refresh: () => invalidate(qc, [shipmentsKeys.detail(id), shipmentsKeys.lists(), shipmentsKeys.part(id, "requirements"), shipmentsKeys.part(id, "summary")]),
+  };
+}
+
 /** Apply a track move to a cached row/detail (optimistic; the server's response replaces it). */
 export function withTrackMove<T extends Pick<ShipmentRow, "tracks" | "status">>(s: T, move: TransitionRequest): T {
   if (move.track === "shipment") return { ...s, status: move.to as T["status"] };

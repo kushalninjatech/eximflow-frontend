@@ -123,9 +123,16 @@ export function documentsByOrigin(docs: readonly ShipmentDocument[]): { generate
 
 /** Links out to the owning module's pages (routes from SCOPE §6). */
 export const relatedHref = {
-  declaration: (id: string) => `/customs/${id}`,
-  invoice: (id: string) => `/invoices/${id}`,
-  realisation: (id: string) => `/realisation/${id}`,
-  incentive: (id: string) => `/incentives/${id}`,
-  document: (id: string) => `/documents/${id}`,
+  declaration: (id: string) => `/customs?id=${encodeURIComponent(id)}`,
+  customsJob: (shipmentId: string) => `/customs?shipment=${encodeURIComponent(shipmentId)}`,
+  invoice: (id: string) => `/payments/invoices/${encodeURIComponent(id)}`,
+  realisation: (id: string) => `/payments/realisation?id=${encodeURIComponent(id)}`,
+  incentive: (id: string) => `/payments/incentives?id=${encodeURIComponent(id)}`,
+  document: (id: string) => `/documents/${encodeURIComponent(id)}`,
+  salesOrder: (id: string) => `/sales/orders/${encodeURIComponent(id)}`,
+  letterOfCredit: (id: string) => `/letters-of-credit/${encodeURIComponent(id)}`,
+  party: (id: string) => `/parties/${encodeURIComponent(id)}`,
+  inboxThread: (id: string) => `/inbox?thread=${encodeURIComponent(id)}`,
+  approvals: () => `/approvals`,
+  import: () => `/import?kind=shipments`,
 };

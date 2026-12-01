@@ -13,4 +13,5 @@ export * from "./documents";
 export * from "./planning";
 export * from "./view";
 export * from "./zones";
+export * from "./terms";
 export * as dec from "./decimal";

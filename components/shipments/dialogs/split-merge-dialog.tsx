@@ -1,0 +1,211 @@
+"use client";
+
+// SHP-17 Split or merge (P1). Split: choose lines (all or part of a quantity) to move to a new shipment; weights,
+// volume and value move pro rata. Merge: fold other shipments of the same buyer, route, Incoterm, direction and
+// currency into this one; they are cancelled with "Merged into …". Both stop once cargo has gated in.
+// MOCK: POST /shipments/{id}/split and POST /shipments/merge are not in openapi.json yet.
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useMemo, useState } from "react";
+import { cn } from "@/lib/cn";
+import { Callout, Checkbox, Dialog, NumberInput, QuantityText, Segmented, Textarea, useToast } from "@/components/ui";
+import { useMergeShipments, useShipmentList, useSplitShipment, type ShipmentRow } from "@/lib/api/shipments";
+import { cargoTotals, splitLine, validateMerge, validateSplit, type Issue } from "@/lib/api/shipments/logic";
+import { looseT, useShipT } from "../i18n";
+import { PhasePill } from "../parts/track-lanes";
+import type { ShipmentRecordCtx } from "../record/context";
+import { DialogActions, DialogError } from "./common";
+
+function Issues({ issues }: { issues: Issue[] }) {
+  const t = useShipT();
+  const l = looseT(t);
+  if (!issues.length) return null;
+  return (
+    <Callout tone="block">
+      <ul className="m-0 list-none p-0">
+        {issues.map((i, n) => (
+          <li key={`${i.code}-${n}`}>{l(`planning.issue.${i.code}`, i.message)}</li>
+        ))}
+      </ul>
+    </Callout>
+  );
+}
+
+export function SplitMergeDialog({ ctx, open, onClose, mode: initialMode }: { ctx: ShipmentRecordCtx; open: boolean; onClose: () => void; mode: "split" | "merge" }) {
+  const t = useShipT();
+  const toast = useToast();
+  const router = useRouter();
+  const formId = useId();
+  const d = ctx.detail;
+  const [mode, setMode] = useState(initialMode);
+  const [picked, setPicked] = useState<Record<string, string>>({});
+  const [reason, setReason] = useState("");
+  const [mergeIds, setMergeIds] = useState<string[]>([]);
+  const [tried, setTried] = useState(false);
+  const split = useSplitShipment(ctx.id);
+  const merge = useMergeShipments();
+  const candidates = useShipmentList({ customer: d.customer_id }, { enabled: open && mode === "merge" });
+
+  useEffect(() => {
+    if (!open) return;
+    setMode(initialMode);
+    setPicked({});
+    setReason("");
+    setMergeIds([]);
+    setTried(false);
+    split.reset();
+    merge.reset();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset when the dialog opens
+  }, [open, initialMode]);
+
+  const packed = useMemo(() => new Set(d.containers.flatMap((c) => (c.contents ?? []).map((x) => x.shipment_line_id))), [d.containers]);
+  const splitReq = { lines: Object.entries(picked).map(([line_id, quantity]) => ({ line_id, quantity })), reason: reason || null };
+  const splitIssues = validateSplit(d, d.lines, splitReq, packed);
+  const moved = splitReq.lines.flatMap((r) => {
+    const line = d.lines.find((l) => l.id === r.line_id);
+    return line && Number(r.quantity) > 0 && Number(r.quantity) <= Number(line.quantity) ? [splitLine(line, r.quantity).moved] : [];
+  });
+  const movedTotals = cargoTotals(moved);
+
+  const others = (candidates.items ?? []).filter((s) => s.id !== d.id);
+  const chosen = others.filter((s) => mergeIds.includes(s.id));
+  const asMergeable = (s: ShipmentRow | typeof d) => ({ id: s.id, ref: s.ref, status: s.status, customer_id: s.customer_id, pol: s.pol, pod: s.pod, incoterm: "incoterm" in s ? s.incoterm : d.incoterm, trade_direction: s.trade_direction, mode: "mode" in s ? s.mode : d.mode, tracks: s.tracks, value_currency: s.value_currency });
+  const mergeIssues = validateMerge(asMergeable(d), chosen.map(asMergeable), { reason });
+  const mismatch = (s: ShipmentRow) => validateMerge(asMergeable(d), [asMergeable(s)], { reason: "x" }).filter((i) => i.code === "different" || i.code === "too_late" || i.code === "closed");
+
+  const issues = mode === "split" ? splitIssues : mergeIssues;
+  const busy = split.isPending || merge.isPending;
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setTried(true);
+    if (issues.length) return;
+    if (mode === "split")
+      split.mutate(
+        { body: splitReq },
+        {
+          onSuccess: (r) => {
+            toast(t("planning.splitDone", { ref: r.created.ref }), { tone: "ok", action: { label: t("planning.open", { ref: r.created.ref }), onClick: () => router.push(`/shipments/${r.created.ref}`) } });
+            onClose();
+          },
+        },
+      );
+    else
+      merge.mutate(
+        { into_shipment_id: d.id, from_shipment_ids: mergeIds, reason },
+        {
+          onSuccess: (r) => {
+            toast(t("planning.mergeDone", { count: r.merged.length, ref: d.ref }), { tone: "ok" });
+            onClose();
+          },
+        },
+      );
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      dismissible={!busy}
+      size="lg"
+      title={mode === "split" ? t("planning.splitTitle", { ref: d.ref }) : t("planning.mergeTitle", { ref: d.ref })}
+      description={mode === "split" ? t("planning.splitDescription") : t("planning.mergeDescription")}
+      footer={<DialogActions form={formId} onCancel={onClose} busy={busy} primary={mode === "split" ? t("planning.splitAction") : t("planning.mergeAction", { count: mergeIds.length, ref: d.ref })} />}
+    >
+      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-4" data-screen="SHP-17">
+        <Segmented label={t("planning.mode")} value={mode} onChange={(m) => (setMode(m), setTried(false))} items={[{ key: "split", label: t("planning.split") }, { key: "merge", label: t("planning.merge") }]} />
+
+        {mode === "split" ? (
+          <>
+            {d.lines.length === 0 ? (
+              <p className="m-0 text-[13px] text-ink-4">{t("planning.noLines")}</p>
+            ) : (
+              <ul className="m-0 flex list-none flex-col divide-y divide-hairline rounded-card border border-line p-0">
+                {d.lines.map((l) => {
+                  const on = l.id in picked;
+                  const isPacked = packed.has(l.id);
+                  return (
+                    <li key={l.id} className={cn("flex flex-wrap items-center gap-3 px-3 py-2.5", isPacked && "bg-subtle/60")}>
+                      <Checkbox
+                        checked={on}
+                        disabled={isPacked}
+                        ariaLabel={t("planning.moveLine", { no: l.line_no })}
+                        onChange={(c) =>
+                          setPicked((p) => {
+                            const n = { ...p };
+                            if (c) n[l.id] = l.quantity;
+                            else delete n[l.id];
+                            return n;
+                          })
+                        }
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-[13.5px] text-ink">
+                          <span className="mono me-2 text-ink-4">{l.line_no}</span>
+                          {l.description}
+                        </div>
+                        <div className="text-[12px] text-ink-4">{isPacked ? t("cargo.packed") : <QuantityText value={l.quantity} unit={l.quantity_unit} />}</div>
+                      </div>
+                      {on && (
+                        <NumberInput
+                          label={t("planning.quantityToMove")}
+                          labelHidden
+                          value={picked[l.id]}
+                          onChange={(x) => setPicked((p) => ({ ...p, [l.id]: x }))}
+                          min="0"
+                          max={l.quantity}
+                          scale={3}
+                          suffix={l.quantity_unit}
+                          className="w-40"
+                        />
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {moved.length > 0 && (
+              <div className="flex flex-wrap gap-x-6 gap-y-1 rounded-control bg-subtle px-3 py-2 text-[12.5px] text-ink-3">
+                <span className="font-medium text-ink-2">{t("planning.moves")}</span>
+                {movedTotals.gross_kg && <span>{t("cargo.totals.gross")} <span className="tabular-nums text-ink">{movedTotals.gross_kg} kg</span></span>}
+                {movedTotals.cbm && <span>{t("cargo.totals.volume")} <span className="tabular-nums text-ink">{movedTotals.cbm} m³</span></span>}
+                {ctx.canFinance && movedTotals.value.map((v) => <span key={v.currency}>{t("cargo.totals.value")} <span className="tabular-nums text-ink">{v.amount} {v.currency}</span></span>)}
+              </div>
+            )}
+            <Textarea label={t("planning.reason")} optional value={reason} onChange={setReason} rows={2} maxLength={500} />
+          </>
+        ) : (
+          <>
+            {candidates.query.isLoading ? (
+              <p className="m-0 text-[13px] text-ink-4">{t("planning.loading")}</p>
+            ) : others.length === 0 ? (
+              <p className="m-0 text-[13px] text-ink-4">{t("planning.noCandidates", { customer: d.customer_name ?? "" })}</p>
+            ) : (
+              <ul className="m-0 flex list-none flex-col divide-y divide-hairline rounded-card border border-line p-0">
+                {others.map((s) => {
+                  const why = mismatch(s);
+                  const l = looseT(t);
+                  return (
+                    <li key={s.id} className={cn("flex items-start gap-3 px-3 py-2.5", why.length > 0 && "bg-subtle/60")}>
+                      <Checkbox checked={mergeIds.includes(s.id)} disabled={why.length > 0} ariaLabel={t("planning.mergeOne", { ref: s.ref })} onChange={(c) => setMergeIds((p) => (c ? [...p, s.id] : p.filter((x) => x !== s.id)))} />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2 text-[13.5px]">
+                          <span className="mono font-medium text-ink">{s.ref}</span>
+                          <PhasePill phase={s.phase} size="sm" />
+                          <span className="mono text-[12px] text-ink-4">{[s.pol, s.pod].join(" → ")}</span>
+                        </div>
+                        {why.length > 0 && <div className="mt-0.5 text-[12px] text-ink-4">{why.map((i) => l(`planning.issue.${i.code}`, i.message)).join(" ")}</div>}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <Textarea label={t("planning.mergeReason")} required value={reason} onChange={setReason} rows={2} maxLength={500} />
+          </>
+        )}
+        {tried && <Issues issues={issues} />}
+        <DialogError error={split.error ?? merge.error} />
+      </form>
+    </Dialog>
+  );
+}
