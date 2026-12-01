@@ -28,8 +28,8 @@ function isPaper(v: unknown): v is Paper {
 }
 
 function typingIn(el: EventTarget | null): boolean {
-  const n = el as HTMLElement | null;
-  return !!n && (n.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(n.tagName) || n.getAttribute("role") === "combobox");
+  if (!(el instanceof HTMLElement)) return false;
+  return el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName) || el.getAttribute("role") === "combobox";
 }
 
 /** Fit-to-width zoom for the stack of sheets, from the space the canvas has. */
@@ -46,6 +46,10 @@ function useFitZoom(paper: Paper) {
       setFit(Math.max(0.3, Math.min(1, (w - gutter) / sheet)));
     };
     update();
+    if (typeof ResizeObserver === "undefined") {
+      window.addEventListener("resize", update);
+      return () => window.removeEventListener("resize", update);
+    }
     const ro = new ResizeObserver(update);
     ro.observe(el);
     return () => ro.disconnect();

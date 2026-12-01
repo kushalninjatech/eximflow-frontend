@@ -33,12 +33,12 @@ function Thumb({ sample, lang }: { sample: PrintSample; lang: LangChoice }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
-    ro.observe(el);
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => setWidth(el.clientWidth));
+    ro?.observe(el);
     setWidth(el.clientWidth);
     if (typeof IntersectionObserver === "undefined") {
       setVisible(true);
-      return () => ro.disconnect();
+      return () => ro?.disconnect();
     }
     const io = new IntersectionObserver(
       (entries) => {
@@ -51,7 +51,7 @@ function Thumb({ sample, lang }: { sample: PrintSample; lang: LangChoice }) {
     );
     io.observe(el);
     return () => {
-      ro.disconnect();
+      ro?.disconnect();
       io.disconnect();
     };
   }, []);
@@ -128,8 +128,8 @@ export function PrintGalleryScreen() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const el = e.target as HTMLElement | null;
-      const typing = !!el && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
+      const el = e.target;
+      const typing = el instanceof HTMLElement && (el.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName));
       if (e.key === "/" && !typing && !e.metaKey && !e.ctrlKey) {
         e.preventDefault();
         searchRef.current?.focus();
