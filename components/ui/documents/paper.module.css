@@ -1,0 +1,10 @@
+/* Paper stays white in both themes (it's what gets printed and sent), so its inks don't follow the theme. */
+.paper {
+  --paper-ink: #1f2a3a;
+  --paper-ink-3: #52525b;
+  --paper-ink-4: #71717a;
+  --paper-line: #e8e8e3;
+  --paper-line-soft: #f0f0ec;
+  --paper-watermark: rgb(31 42 58 / 0.05);
+  container-type: inline-size;
+}

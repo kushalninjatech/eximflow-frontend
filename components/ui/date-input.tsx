@@ -159,13 +159,13 @@ export function Calendar({ value, range, onSelect, min, max, marks, month, month
                           className={cn(
                             "relative flex size-8 items-center justify-center rounded-md text-[13px] tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-action max-md:size-10",
                             other ? "text-ink-5" : "text-ink-2",
-                            sel ? "bg-action font-semibold text-white" : "hover:bg-subtle",
+                            sel ? "bg-action font-semibold text-on-action" : "hover:bg-subtle",
                             d === today && !sel && "font-semibold text-action",
                             disabled && "cursor-not-allowed text-ink-6 line-through hover:bg-transparent",
                           )}
                         >
                           {Number(d.slice(8))}
-                          {mark && <span aria-hidden="true" className={cn("absolute bottom-1 size-1 rounded-full", sel ? "bg-white" : { warn: "bg-warn", block: "bg-block", ok: "bg-ok", info: "bg-action" }[mark])} />}
+                          {mark && <span aria-hidden="true" className={cn("absolute bottom-1 size-1 rounded-full", sel ? "bg-on-action" : { warn: "bg-warn", block: "bg-block", ok: "bg-ok", info: "bg-action" }[mark])} />}
                         </button>
                       </span>
                     );

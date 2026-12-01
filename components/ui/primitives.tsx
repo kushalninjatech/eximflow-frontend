@@ -49,7 +49,7 @@ export function Badge({ children, tone = "neutral", className, label }: { childr
       aria-label={label}
       className={cn(
         "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums leading-none",
-        tone === "solid" ? "bg-action text-white" : tone === "neutral" ? "bg-line text-ink-3" : toneSoft[tone],
+        tone === "solid" ? "bg-action text-on-action" : tone === "neutral" ? "bg-line text-ink-3" : toneSoft[tone],
         className,
       )}
     >

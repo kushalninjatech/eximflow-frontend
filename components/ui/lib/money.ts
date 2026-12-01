@@ -1,17 +1,14 @@
 /**
- * Exact money and quantity display for the primitives (MoneyText, MoneyInput, QuantityText, Stat).
- * F0-STANDIN: fold into lib/format.ts (f0-core) once its locale-aware formatters land; keep these signatures.
+ * Exact money and quantity display for the primitives (MoneyText, MoneyInput, QuantityText, Stat), on the
+ * exact-decimal helpers in ./decimal. Minor units come from lib/format (f0-core).
  */
+import { currencyMinorUnits } from "@/lib/format";
 import { UNITS } from "@/lib/api/reference/data/units";
 import { div, formatDecimal, isNegative, mul, negate, normalize } from "./decimal";
 
 /** ISO 4217 minor units from the platform (JPY 0, BHD 3, USD 2). */
 export function minorUnits(currency: string): number {
-  try {
-    return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? 2;
-  } catch {
-    return 2;
-  }
+  return currencyMinorUnits(currency);
 }
 
 /** Currency symbol in a locale ("$", "€", "₹"), or the code when the platform has none. */

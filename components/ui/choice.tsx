@@ -46,7 +46,7 @@ export function Checkbox({ checked, onChange, label, ariaLabel, description, dis
           aria-invalid={invalid || undefined}
           className={cn(box, "relative size-4 rounded-[5px] border-ink-6 hover:border-ink-5 data-[state=checked]:border-action data-[state=checked]:bg-action data-[state=indeterminate]:border-action data-[state=indeterminate]:bg-action max-md:after:absolute max-md:after:-inset-3.5", invalid && "border-block")}
         >
-          <RC.Indicator className="text-white">
+          <RC.Indicator className="text-on-action">
             {checked === "indeterminate" ? (
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" aria-hidden="true">
                 <path d="M5 12h14" />
@@ -150,7 +150,7 @@ export function Switch({ checked, onChange, label, ariaLabel, description, disab
         >
           <RW.Thumb
             className={cn(
-              "block rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-transform duration-200 [transition-timing-function:var(--ease-out-expo)]",
+              "block rounded-full bg-paper shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-transform duration-200 [transition-timing-function:var(--ease-out-expo)]",
               size === "sm" ? "size-3 translate-x-0.5 data-[state=checked]:translate-x-3.5 rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-3.5" : "size-4 translate-x-0.5 data-[state=checked]:translate-x-[18px] rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-[18px]",
             )}
           />

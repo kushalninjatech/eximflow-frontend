@@ -63,7 +63,7 @@ export function Dialog({ open, onClose, title, description, children, footer, si
       aria-describedby={description ? descId : undefined}
       className={cn(
         m.dialog,
-        "m-auto max-h-[min(88dvh,880px)] overflow-hidden rounded-panel border border-line bg-panel p-0 text-ink shadow-lift backdrop:bg-navy-ink/35 backdrop:backdrop-blur-[2px]",
+        "m-auto max-h-[min(88dvh,880px)] overflow-hidden rounded-panel border border-line bg-panel p-0 text-ink shadow-lift backdrop:bg-scrim backdrop:backdrop-blur-[2px]",
         "max-md:mb-0 max-md:max-h-[92dvh] max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0",
         // A caller's own width wins (legacy dialogs pass `w-[…]`).
         /(^|\s)w-\[/.test(className ?? "") ? null : DIALOG_SIZE[size ?? "md"],
@@ -224,13 +224,24 @@ export interface DrawerProps {
 /** Side panel from the inline end; a full-screen sheet on phones. Focus is trapped while modal. */
 export function Drawer({ open, onClose, title, description, actions, children, footer, size = "sm", width, modal = true }: DrawerProps) {
   const t = useUiT();
+  const restore = useRef<HTMLElement | null>(null);
   const w = width ?? DRAWER_W[size];
   return (
     <RD.Root open={open} onOpenChange={(o) => !o && onClose()} modal={modal}>
       <RD.Portal>
-        {modal && <RD.Overlay className={cn(m.fade, "fixed inset-0 z-[80] bg-navy-ink/25")} />}
+        {modal && <RD.Overlay className={cn(m.fade, "fixed inset-0 z-[80] bg-scrim")} />}
         <RD.Content
           onInteractOutside={(e) => !modal && e.preventDefault()}
+          // Focus the panel itself (not the first header button, whose tooltip would swallow the first Esc).
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            restore.current = document.activeElement as HTMLElement | null;
+            (e.currentTarget as HTMLElement | null)?.focus?.();
+          }}
+          onCloseAutoFocus={(e) => {
+            e.preventDefault();
+            restore.current?.focus?.();
+          }}
           className={cn(
             m.drawer,
             "fixed z-[81] flex flex-col bg-panel text-ink shadow-lift outline-none",
@@ -320,7 +331,7 @@ export function Tooltip({ content, children, side = "top", delay = 350, shortcut
       <RT.Root>
         <RT.Trigger asChild>{children}</RT.Trigger>
         <RT.Portal>
-          <RT.Content side={side} sideOffset={6} collisionPadding={8} className={cn(m.pop, "z-[140] flex max-w-[280px] items-center gap-2 rounded-[7px] bg-navy-ink px-2 py-1 text-[12px] leading-4 text-white shadow-lift")}>
+          <RT.Content side={side} sideOffset={6} collisionPadding={8} className={cn(m.pop, "z-[140] flex max-w-[280px] items-center gap-2 rounded-[7px] bg-ink px-2 py-1 text-[12px] leading-4 text-on-ink shadow-lift")}>
             {content}
             {shortcut && <Kbd tone="inverse" keys={shortcut} />}
           </RT.Content>

@@ -15,13 +15,13 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "action" | "dash
 export type ButtonSize = "sm" | "md" | "lg";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-ink text-panel font-medium hover:bg-ink-2 shadow-raise",
+  primary: "bg-ink text-on-ink font-medium hover:bg-ink-2 shadow-raise",
   secondary: "border border-control bg-panel text-ink-2 hover:bg-subtle hover:border-ink-6 shadow-raise",
   ghost: "text-ink-3 hover:bg-subtle hover:text-ink",
-  action: "bg-action text-white font-medium hover:bg-action-hover shadow-raise",
+  action: "bg-action text-on-action font-medium hover:bg-action-hover shadow-raise",
   dashed: "border border-dashed border-ink-6 bg-panel text-ink-3 hover:bg-subtle hover:text-ink",
   danger: "border border-block-line bg-panel text-block-ink hover:bg-block-tint",
-  dangerSolid: "bg-block text-white font-medium hover:bg-block-ink shadow-raise",
+  dangerSolid: "bg-block text-on-status font-medium hover:bg-block-ink shadow-raise",
   // AI twin actions only ("Draft with AI"): the gradient ring marks AI work.
   ai: "border border-transparent text-ink font-medium shadow-raise [background:linear-gradient(var(--color-panel),var(--color-panel))_padding-box,linear-gradient(100deg,var(--color-ai-cyan),var(--color-ai-blue)_55%,var(--color-ai-coral))_border-box] hover:[background:linear-gradient(var(--color-subtle),var(--color-subtle))_padding-box,linear-gradient(100deg,var(--color-ai-cyan),var(--color-ai-blue)_55%,var(--color-ai-coral))_border-box]",
   link: "text-action hover:text-action-hover hover:underline underline-offset-2 !h-auto !px-0",
@@ -83,7 +83,7 @@ type LinkProps = ComponentProps<typeof Link> & { variant?: ButtonVariant; size?:
 export function ButtonLink({ variant, size, className, icon, iconEnd, children, ...rest }: LinkProps) {
   const solid = variant === "primary" || variant === "action" || variant === "dangerSolid";
   return (
-    <Link className={cn(buttonClass(variant, size, className), solid ? (variant === "primary" ? "text-panel hover:text-panel" : "text-white hover:text-white") : variant === "link" ? "" : "hover:text-ink")} {...rest}>
+    <Link className={cn(buttonClass(variant, size, className), solid ? (variant === "primary" ? "text-on-ink hover:text-on-ink" : variant === "action" ? "text-on-action hover:text-on-action" : "text-on-status hover:text-on-status") : variant === "link" ? "" : "hover:text-ink")} {...rest}>
       {variant === "ai" && !icon ? <AiMark size={14} /> : icon}
       {children}
       {iconEnd}
@@ -122,7 +122,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
 /** Main action plus a menu of alternatives ("Save" | "Save and new", "Save as draft"). */
 export function SplitButton({ variant = "primary", size = "md", items, menuLabel, className, ...main }: ButtonProps & { items: Exclude<MenuEntry, { kind: "check" }>[]; menuLabel?: string }) {
   const t = useUiT();
-  const divider = variant === "primary" || variant === "action" ? "border-s border-white/20" : "border-s border-control";
+  const divider = variant === "primary" || variant === "action" ? "border-s border-on-ink/20" : "border-s border-control";
   return (
     <span className={cn("inline-flex items-stretch", className)}>
       <Button variant={variant} size={size} {...main} className="rounded-e-none" />
