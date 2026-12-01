@@ -32,7 +32,8 @@ export function ActivityRow({ event: e, people, now, dense, live }: { event: Act
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className={cn("text-ink-2", dense ? "line-clamp-2 text-[12.5px] leading-[18px]" : "text-[13.5px] leading-5")}>
-          <span className="font-medium text-ink">{who}</span> {e.line}
+          {e.actor_type === "human" && !e.line.startsWith(who.split(" ")[0]) && <span className="font-medium text-ink">{who} </span>}
+          {e.line}
         </span>
         <span className="flex flex-wrap items-center gap-x-2 text-[11.5px] text-ink-4">
           <When at={e.created_at} now={now} />

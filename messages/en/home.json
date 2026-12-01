@@ -18,7 +18,8 @@
     "cta": "{count, plural, one {# decision needs you} other {# decisions need you}}",
     "line": "{count, plural, one {# decision needs you.} other {# decisions need you.}}",
     "none": "Nothing is waiting for your decision.",
-    "review": "Review"
+    "review": "Review",
+    "oldest": "oldest"
   },
   "overnight": {
     "done": "{count, plural, one {# task done overnight.} other {# tasks done overnight.}}",

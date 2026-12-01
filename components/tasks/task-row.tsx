@@ -57,6 +57,8 @@ export interface TaskRowProps {
   selected?: boolean;
   /** Show the selection box (TSK-01 bulk). */
   selectable?: boolean;
+  /** Some rows are selected: keep every box visible. */
+  selectionActive?: boolean;
   onSelect?: (on: boolean, shift: boolean) => void;
   onToggle: () => void;
   onOpen: () => void;
@@ -68,7 +70,7 @@ export interface TaskRowProps {
   trailing?: ReactNode;
 }
 
-export function TaskRow({ task, people, now, readOnly, active, selected, selectable, onSelect, onToggle, onOpen, hideRecord, compact, swipe, trailing }: TaskRowProps) {
+export function TaskRow({ task, people, now, readOnly, active, selected, selectable, selectionActive, onSelect, onToggle, onOpen, hideRecord, compact, swipe, trailing }: TaskRowProps) {
   const t = useT("tasks");
   const tone = dueTone(task, now);
   const owner = personName(people, task.assignee_user_id);
@@ -95,7 +97,7 @@ export function TaskRow({ task, people, now, readOnly, active, selected, selecta
       )}
     >
       {selectable && !readOnly && (
-        <span role="gridcell" className="flex max-md:hidden">
+        <span role="gridcell" className={cn("flex transition-opacity max-md:hidden", !selected && !selectionActive && "opacity-0 focus-within:opacity-100 group-hover/task:opacity-100")}>
           <input
             type="checkbox"
             checked={!!selected}

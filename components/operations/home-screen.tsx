@@ -88,12 +88,12 @@ export function HomeScreen() {
           <FirstRun />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 wide:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3.5 max-md:contents md:grid-cols-2 wide:grid-cols-3">
               {s ? (
                 <>
                   <CutoffTile s={s} />
-                  <DocumentsTile s={s} />
-                  <MoneyTile s={s} className="md:col-span-2 wide:col-span-1" />
+                  <DocumentsTile s={s} className="max-md:order-4" />
+                  <MoneyTile s={s} className="max-md:order-5 md:col-span-2 wide:col-span-1" />
                 </>
               ) : (
                 <>
@@ -103,11 +103,11 @@ export function HomeScreen() {
                 </>
               )}
             </div>
-            <div className="grid grid-cols-1 gap-3.5 wide:grid-cols-3">
-              {s ? <AtRiskTile s={s} className="wide:col-span-2" /> : <TileSkeleton className="h-[300px] wide:col-span-2" lines={5} />}
-              <TasksDueTile />
+            <div className="grid grid-cols-1 gap-3.5 max-md:contents wide:grid-cols-3">
+              {s ? <AtRiskTile s={s} className="max-md:order-2 wide:col-span-2" /> : <TileSkeleton className="h-[300px] wide:col-span-2" lines={5} />}
+              <TasksDueTile className="max-md:order-3" />
             </div>
-            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 wide:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3.5 max-md:order-6 md:grid-cols-2 wide:grid-cols-3">
               {s ? <PhasesTile s={s} /> : <TileSkeleton className="h-[200px]" />}
               {ai.enabled && (s ? <AiTile s={s} /> : <TileSkeleton className="h-[200px]" />)}
               <ActivityTile className={cn(!ai.enabled && "wide:col-span-2")} />
@@ -154,7 +154,9 @@ function DecisionsStrip({ s, aiOn }: { s: OperationsSummary; aiOn: boolean }) {
           {s.decisions.oldest_at && s.decisions.count > 0 && (
             <>
               {" · "}
-              <When at={s.decisions.oldest_at} className="text-ink-4" />
+              <span className="text-ink-4">
+                {t("decisions.oldest")} <When at={s.decisions.oldest_at} />
+              </span>
             </>
           )}
         </span>
@@ -225,7 +227,7 @@ function CutoffTile({ s }: { s: OperationsSummary }) {
 
 /* ------------------------------------------------------------------ documents */
 
-function DocumentsTile({ s }: { s: OperationsSummary }) {
+function DocumentsTile({ s, className }: { s: OperationsSummary; className?: string }) {
   const t = useT("home");
   const d = s.documents;
   const pct = documentsReadyPct(d);
@@ -237,7 +239,7 @@ function DocumentsTile({ s }: { s: OperationsSummary }) {
   ];
   const dot = { block: "bg-block", warn: "bg-warn", info: "bg-action", ok: "bg-ok" };
   return (
-    <Tile title={t("documents.title")} delay={2} href="/documents" hrefLabel={t("documents.all")}>
+    <Tile title={t("documents.title")} delay={2} className={className} href="/documents" hrefLabel={t("documents.all")}>
       <div className="flex items-center gap-5">
         <Ring pct={pct} label={t("documents.ringLabel", { pct })} size={84} tone={d.mismatches > 0 ? "warn" : "ok"} />
         <ul className="m-0 flex min-w-0 flex-1 list-none flex-col gap-1 p-0">
@@ -370,7 +372,7 @@ function AtRiskTile({ s, className }: { s: OperationsSummary; className?: string
 
 /* ------------------------------------------------------------------ my tasks due */
 
-function TasksDueTile() {
+function TasksDueTile({ className }: { className?: string }) {
   const t = useT("home");
   const now = useNow(30_000);
   const router = useRouter();
@@ -404,6 +406,7 @@ function TasksDueTile() {
     <Tile
       title={t("tasks.title")}
       delay={5}
+      className={className}
       aside={total > 0 ? <span className="mono rounded-full bg-canvas px-2 py-0.5 text-[11.5px] text-ink-3">{total}</span> : null}
       href="/tasks"
       hrefLabel={t("tasks.all")}

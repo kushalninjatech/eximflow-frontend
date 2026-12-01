@@ -296,6 +296,7 @@ export function TasksScreen() {
                         active={task.id === active}
                         selected={selected.has(task.id)}
                         selectable={canWrite}
+                        selectionActive={selected.size > 0}
                         onSelect={(on, shift) => pick(task.id, on, shift)}
                         onToggle={() => toggle(task)}
                         onOpen={() => {
