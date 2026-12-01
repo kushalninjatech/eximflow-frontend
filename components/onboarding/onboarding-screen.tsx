@@ -13,10 +13,10 @@ import { useErrorText } from "@/lib/i18n/errors";
 import { useT } from "@/lib/i18n";
 import { FocusBar } from "@/components/shell/focus-shell";
 import { ErrorPanel, FormSkeleton } from "@/components/patterns";
-import { Button, Callout, StatusLabel } from "@/components/ui";
+import { Button, Callout } from "@/components/ui";
 import { IconCheck, IconMinus, IconArrowRight } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import { useRun, type Tx } from "@/components/settings/kit";
+import { useRun, type Tx, StatusLabel } from "@/components/settings/kit";
 import { BankStep, CompanyStep, ConnectStep, ImportStep, LanesStep, TeamStep } from "./steps";
 
 type Step = StepKey | "ready";
@@ -84,7 +84,7 @@ export function OnboardingScreen() {
               </div>
             </div>
             <header className="mb-6">
-              <div className="eyebrow text-ink-4">{def ? (def.optional ? t("optional") : t("required")) : t("lastStep")}</div>
+              <div className="eyebrow text-ink-3">{def ? (def.optional ? t("optional") : t("required")) : t("lastStep")}</div>
               <h2 className="m-0 mt-1 text-[22px] font-semibold tracking-[-0.01em] text-ink md:text-[26px]">{tx(`steps.${step}.title`)}</h2>
               <p className="m-0 mt-1.5 max-w-[64ch] text-[14px] leading-[22px] text-ink-3">{tx(`steps.${step}.body`)}</p>
             </header>
@@ -124,7 +124,7 @@ function StepRail({ state, step, onGo }: { state: OnboardingState; step: Step; o
                 <span
                   className={cn(
                     "flex size-6 shrink-0 items-center justify-center rounded-full border text-[11.5px] font-semibold",
-                    status === "done" ? "border-ok bg-ok text-on-status" : status === "skipped" ? "border-line bg-subtle text-ink-4" : active ? "border-action text-action" : "border-line text-ink-4",
+                    status === "done" ? "border-ok bg-ok text-on-status" : status === "skipped" ? "border-line bg-subtle text-ink-3" : active ? "border-action text-action" : "border-line text-ink-3",
                   )}
                   aria-hidden="true"
                 >
@@ -137,7 +137,7 @@ function StepRail({ state, step, onGo }: { state: OnboardingState; step: Step; o
           );
         })}
       </ol>
-      <p className="m-0 mt-4 px-2.5 text-[12px] leading-[18px] text-ink-4">{t("help")}</p>
+      <p className="m-0 mt-4 px-2.5 text-[12px] leading-[18px] text-ink-3">{t("help")}</p>
     </nav>
   );
 }
@@ -210,7 +210,7 @@ function Ready({ state, onGo }: { state: OnboardingState; onGo: (s: Step) => voi
         })}
       </ul>
       <div>
-        <div className="eyebrow mb-2 text-ink-4">{t("checklistTitle")}</div>
+        <div className="eyebrow mb-2 text-ink-3">{t("checklistTitle")}</div>
         <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
           {CHECKLIST.map((c) => (
             <li key={c.key} className="flex items-center gap-2 rounded-control border border-hairline bg-panel px-3 py-2.5 text-[13px] text-ink-2">
@@ -243,7 +243,7 @@ export function StepCard({ title, meta, children, aside }: { title?: ReactNode; 
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft px-4 py-3">
           <div>
             {title && <h3 className="m-0 text-[14px] font-semibold text-ink">{title}</h3>}
-            {meta && <p className="m-0 mt-0.5 text-[12.5px] text-ink-4">{meta}</p>}
+            {meta && <p className="m-0 mt-0.5 text-[12.5px] text-ink-3">{meta}</p>}
           </div>
           {aside}
         </div>

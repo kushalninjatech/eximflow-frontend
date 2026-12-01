@@ -56,7 +56,7 @@ export function TemplateEditorScreen({ type: slug }: { type: string }) {
                 <button key={m.id} type="button" onClick={() => select(m.id)} aria-current={selected?.id === m.id ? "true" : undefined} className={cn("rounded-card border px-3 py-2.5 text-start transition-colors", selected?.id === m.id ? "border-action/40 bg-action-tint" : "border-hairline bg-panel hover:bg-subtle", m.archived_at && "opacity-60")}>
                   <span className="flex items-center justify-between gap-2">
                     <span className="truncate text-[13px] font-medium text-ink">{m.name}</span>
-                    <span className="mono text-[11px] text-ink-4">{m.locale}</span>
+                    <span className="mono text-[11px] text-ink-3">{m.locale}</span>
                   </span>
                   <span className="mt-1 flex flex-wrap gap-1">
                     {m.archived_at ? <Pill>{t("common.archived")}</Pill> : m.is_default ? <Pill tone="ok">{t("templates.default")}</Pill> : null}
@@ -112,7 +112,9 @@ function SplitView({ form, preview }: { form: React.ReactNode; preview: React.Re
 
 function Preview({ type, source, letterhead }: { type: DocType; source: string; letterhead: string[] }) {
   const { t } = useSettingsT();
-  const body = useDebounced(source && !sourceProblem(source) ? { document_type_code: type, source, letterhead_lines: letterhead } : null, 500);
+  const lh = letterhead.join("\n");
+  const request = useMemo(() => (source && !sourceProblem(source) ? { document_type_code: type, source, letterhead_lines: lh ? lh.split("\n") : [] } : null), [type, source, lh]);
+  const body = useDebounced(request, 500);
   const q = useTemplatePreview(body);
   return (
     <Panel className="flex min-h-[560px] flex-col overflow-hidden">

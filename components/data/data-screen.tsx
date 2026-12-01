@@ -13,12 +13,12 @@ import { isApiError } from "@/lib/api/core/errors";
 import { useErrorText } from "@/lib/i18n/errors";
 import { useT } from "@/lib/i18n";
 import { ErrorPanel } from "@/components/patterns";
-import { Button, ButtonLink, Dialog, DialogFooter, EmptyState, Segmented, StatusLabel } from "@/components/ui";
+import { Button, ButtonLink, Dialog, DialogFooter, EmptyState, Segmented } from "@/components/ui";
 import { IconDownload, IconSpreadsheet, IconUpload } from "@/components/ui/icons";
 import { formatBytes as fmtBytes } from "@/lib/api/data-exports";
 import { formatRelative, formatNumber } from "@/lib/format";
 import { usePhone } from "@/components/patterns";
-import { Panel, PanelHead, SettingsPage, useHas, useRun, type Tx } from "@/components/settings/kit";
+import { Panel, PanelHead, SettingsPage, useHas, useRun, type Tx, StatusLabel } from "@/components/settings/kit";
 
 export function useDataT() {
   const t = useT("data");

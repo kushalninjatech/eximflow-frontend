@@ -11,7 +11,7 @@ import { useIntegrations } from "@/lib/api/integrations/hooks";
 import { providerState } from "@/lib/api/integrations";
 import { useShortcut } from "@/components/shell/shortcuts";
 import { PageBody, PageHeader } from "@/components/shell/panel";
-import { TextInput, Switch, Pill, Kbd, Callout } from "@/components/ui";
+import { TextInput, Switch, Pill, Callout } from "@/components/ui";
 import { IconSearch, IconChevronRight } from "@/components/ui/icons";
 import { AiMark } from "@/components/ai";
 import { ListEmpty } from "@/components/patterns";
@@ -61,7 +61,6 @@ export function SettingsHome() {
             clearable
             placeholder={t("home.searchPlaceholder")}
             leading={<IconSearch size={14} />}
-            trailing={<Kbd keys="/" />}
             className="md:w-[320px]"
           />
         </div>

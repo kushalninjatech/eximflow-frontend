@@ -20,11 +20,11 @@ import { useBrand, useUpdateWorkspace, useUploadBrandImage, useWorkspace } from 
 import { useMembers } from "@/lib/api/members/hooks";
 import { regionLabel } from "@/lib/api/security";
 import { SectionDrawer, type FieldSpec, type FormValues } from "@/components/patterns";
-import { Button, Callout, CountryPicker, CurrencyPicker, Combobox, FileDrop, KeyValueList, Pill, StatusLabel, timeZoneOptions, ConfirmDialog } from "@/components/ui";
+import { Button, Callout, CountryPicker, CurrencyPicker, Combobox, FileDrop, KeyValueList, Pill, timeZoneOptions, ConfirmDialog } from "@/components/ui";
 import { IconEdit, IconPlus } from "@/components/ui/icons";
 import { countryName } from "@/components/ui/display";
 import { formatDate } from "@/lib/format";
-import { fieldError, flattenErrors, Panel, PanelHead, QueryGate, ReadOnlyNote, SettingsPage, str, useHas, useRun, useSettingsT } from "../kit";
+import { fieldError, flattenErrors, Panel, PanelHead, QueryGate, ReadOnlyNote, SettingsPage, str, useHas, useRun, useSettingsT, StatusLabel } from "../kit";
 import { SignatoriesDrawer } from "./signatories";
 
 type Drawer = "identity" | "address" | "money" | "signatories" | null;
@@ -99,7 +99,7 @@ function CompanyBody({ tenant, canEdit }: { tenant: Tenant; canEdit: boolean }) 
       label: t("company.fields.country"),
       type: "custom",
       required: true,
-      render: (p) => <CountryPicker id={p.id} label={t("company.fields.country")} labelHidden value={p.value} onChange={(v) => p.onChange(v)} invalid={p.invalid} disabled={p.disabled} />,
+      render: (p) => <CountryPicker id={p.id} value={p.value} onChange={(v) => p.onChange(v)} invalid={p.invalid} disabled={p.disabled} />,
     },
     {
       name: "line1",
@@ -143,7 +143,7 @@ function CompanyBody({ tenant, canEdit }: { tenant: Tenant; canEdit: boolean }) 
       type: "custom",
       required: true,
       help: t("company.help.baseCurrency"),
-      render: (p) => <CurrencyPicker id={p.id} label={t("company.fields.baseCurrency")} labelHidden value={p.value} onChange={(v) => p.onChange(v)} invalid={p.invalid} disabled={p.disabled} />,
+      render: (p) => <CurrencyPicker id={p.id} value={p.value} onChange={(v) => p.onChange(v)} invalid={p.invalid} disabled={p.disabled} />,
     },
     {
       name: "fiscal_year_start_month",
@@ -163,7 +163,7 @@ function CompanyBody({ tenant, canEdit }: { tenant: Tenant; canEdit: boolean }) 
       required: true,
       validate: (v) => (v && !isTimeZone(v) ? t("company.errors.timezone", { zone: v }) : null),
       render: (p) => (
-        <Combobox id={p.id} label={t("company.fields.timezone")} labelHidden value={p.value} onChange={(v) => p.onChange(v)} options={timeZoneOptions()} invalid={p.invalid} disabled={p.disabled} />
+        <Combobox id={p.id} value={p.value} onChange={(v) => p.onChange(v)} options={timeZoneOptions()} invalid={p.invalid} disabled={p.disabled} />
       ),
     },
     {

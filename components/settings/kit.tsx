@@ -16,7 +16,7 @@ import { cn } from "@/lib/cn";
 import { apiErrorFrom } from "@/lib/api/core/errors";
 import type { FormValues } from "@/components/patterns";
 import { PageBody, PageHeader } from "@/components/shell/panel";
-import { ErrorPanel, FormSkeleton } from "@/components/patterns";
+import { ErrorPanel, FormSkeleton, StatusText } from "@/components/patterns";
 import { useToast } from "@/components/ui/toast";
 import { IconLock } from "@/components/ui/icons";
 import { groupSections, visibleSections, type SettingsSection } from "./sections";
@@ -304,4 +304,13 @@ export const DATE_Y: Intl.DateTimeFormatOptions = {
 /** Padding for content inside a ui `Drawer` (the drawer itself adds none). */
 export function DrawerBody({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("px-5 py-4", className)}>{children}</div>;
+}
+
+/** Status in tables and panels: dot in the status colour, label in the readable `-ink` tone (≥ 4.5:1 in both themes). */
+export function StatusLabel({ tone, children, className, live }: { tone: "ok" | "warn" | "block" | "neutral" | "info"; children: ReactNode; className?: string; live?: boolean }) {
+  return (
+    <StatusText tone={tone} className={cn(live && "[&>span:first-child]:animate-live", className)}>
+      {children}
+    </StatusText>
+  );
 }

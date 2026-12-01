@@ -9,11 +9,11 @@ import { useErrorText } from "@/lib/i18n/errors";
 import { subjectHref } from "@/components/shell/subject-links";
 import { useBreadcrumb } from "@/components/shell/shell-context";
 import { ErrorPanel } from "@/components/patterns";
-import { Button, Callout, RadioGroup, RefChip, Segmented, StatusLabel, Switch, TextInput } from "@/components/ui";
+import { Button, Callout, RadioGroup, RefChip, Segmented, Switch, TextInput } from "@/components/ui";
 import { IconRefresh, IconDownload, IconCopy } from "@/components/ui/icons";
 import { formatRelative } from "@/lib/format";
 import { useT } from "@/lib/i18n";
-import { Panel, PanelHead, QueryGate, ReadOnlyNote, SettingsPage, useHas, useRun, type Tx } from "@/components/settings/kit";
+import { Panel, PanelHead, QueryGate, ReadOnlyNote, SettingsPage, useHas, useRun, type Tx, StatusLabel } from "@/components/settings/kit";
 import Link from "next/link";
 
 const VOUCHERS: VoucherKind[] = ["sales_invoice", "credit_note", "debit_note", "receipt", "bank_charges", "forex_gain_loss"];

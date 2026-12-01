@@ -8,9 +8,9 @@ import { useMembers } from "@/lib/api/members/hooks";
 import { useWorkspace } from "@/lib/api/workspace/hooks";
 import { isConflictError } from "@/lib/api/core/errors";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Button, Callout, CurrencyPicker, NumberInput, PercentInput, Select, StatusLabel } from "@/components/ui";
+import { Button, Callout, CurrencyPicker, NumberInput, PercentInput, Select } from "@/components/ui";
 import { formatRelative } from "@/lib/format";
-import { Panel, PanelHead, QueryGate, ReadOnlyNote, SettingsPage, useHas, useRun, useSettingsT } from "../kit";
+import { Panel, PanelHead, QueryGate, ReadOnlyNote, SettingsPage, useHas, useRun, useSettingsT, StatusLabel } from "../kit";
 import { useRoleText } from "../users/users-screen";
 import type { Role } from "@/lib/api/roles/logic";
 

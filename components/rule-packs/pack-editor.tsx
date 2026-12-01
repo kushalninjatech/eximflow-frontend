@@ -6,11 +6,11 @@ import { conditionSummary, diffVersions, documentName, findDependencyCycle, pack
 import { useArchiveRulePack, usePublishRulePack, useRestoreRulePack, useRulePackVersions, useSaveRulePackDraft } from "@/lib/api/rule-packs/hooks";
 import { isConflictError } from "@/lib/api/core/errors";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Button, Callout, ConfirmDialog, CountryPicker, Dialog, DialogFooter, Drawer, IconButton, MultiSelect, Pill, Select, StatusLabel, Switch, TextInput, Textarea } from "@/components/ui";
+import { Button, Callout, ConfirmDialog, CountryPicker, Dialog, DialogFooter, Drawer, IconButton, MultiSelect, Pill, Select, Switch, TextInput, Textarea } from "@/components/ui";
 import { IconPlus, IconTrash, IconHistory, IconPlay } from "@/components/ui/icons";
 import { formatDate, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import { DrawerBody, Eyebrow, Panel, useRun, useSettingsT } from "@/components/settings/kit";
+import { DrawerBody, Eyebrow, Panel, useRun, useSettingsT, StatusLabel } from "@/components/settings/kit";
 import { RuleDialog } from "./rule-dialog";
 
 export function PackEditor({ pack, canEdit, openRuleKey, onRuleOpened }: { pack: RulePackDetail; canEdit: boolean; openRuleKey?: string | null; onRuleOpened?: () => void }) {
@@ -52,6 +52,9 @@ export function PackEditor({ pack, canEdit, openRuleKey, onRuleOpened }: { pack:
       : t("rulePacks.editor.empty");
   const docOptions = [...new Set(rules.map((r) => r.document_type_code))].map((c) => ({ value: c, label: documentName(c) }));
   const cycle = findDependencyCycle(deps);
+  const fromValue = depFrom || docOptions[0]?.value || "";
+  const onOptions = docOptions.filter((o) => o.value !== fromValue);
+  const onValue = depOn || onOptions[0]?.value || "";
 
   return (
     <div className="flex min-w-0 flex-col gap-4">
@@ -119,7 +122,7 @@ export function PackEditor({ pack, canEdit, openRuleKey, onRuleOpened }: { pack:
                       {tx(`rulePacks.stages.${r.needed_by_stage}`)}
                       {r.lead_time_days ? <span className="block text-ink-4">{t("rulePacks.editor.lead", { count: r.lead_time_days })}</span> : null}
                     </span>
-                    <span>{r.level === "conditional" ? <Pill>{t("rulePacks.levels.conditional")}</Pill> : <Pill tone="info">{t("rulePacks.levels.mandatory")}</Pill>}</span>
+                    <span>{r.level === "conditional" ? <Pill>{t("rulePacks.levels.conditional")}</Pill> : <Pill tone="neutral">{t("rulePacks.levels.mandatory")}</Pill>}</span>
                   </button>
                 </li>
               ))}
@@ -147,9 +150,9 @@ export function PackEditor({ pack, canEdit, openRuleKey, onRuleOpened }: { pack:
         )}
         {editable && docOptions.length > 1 && (
           <div className="flex flex-wrap items-end gap-2">
-            <Select size="sm" label={t("rulePacks.editor.document")} value={depFrom} onChange={setDepFrom} options={docOptions} placeholder={t("rulePacks.editor.choose")} className="w-[220px]" />
-            <Select size="sm" label={t("rulePacks.editor.needsFirst")} value={depOn} onChange={setDepOn} options={docOptions.filter((o) => o.value !== depFrom)} placeholder={t("rulePacks.editor.choose")} className="w-[220px]" />
-            <Button size="sm" variant="secondary" disabled={!depFrom || !depOn} onClick={async () => (await saveDraft(rules, [...deps, { document_type_code: depFrom, depends_on_type_code: depOn, kind: "needs_data" }])) && (setDepFrom(""), setDepOn(""))}>
+            <Select size="sm" label={t("rulePacks.editor.document")} value={depFrom || docOptions[0]?.value || ""} onChange={setDepFrom} options={docOptions} className="w-[220px]" />
+            <Select size="sm" label={t("rulePacks.editor.needsFirst")} value={depOn || onOptions[0]?.value || ""} onChange={setDepOn} options={onOptions} className="w-[220px]" />
+            <Button size="sm" variant="secondary" disabled={!fromValue || !onValue} onClick={async () => (await saveDraft(rules, [...deps, { document_type_code: fromValue, depends_on_type_code: onValue, kind: "needs_data" }])) && (setDepFrom(""), setDepOn(""))}>
               {t("rulePacks.editor.addDependency")}
             </Button>
           </div>

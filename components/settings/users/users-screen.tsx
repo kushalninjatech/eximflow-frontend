@@ -10,11 +10,11 @@ import { effectiveLimit } from "@/lib/api/approval-limits";
 import { useApprovalLimits } from "@/lib/api/approval-limits/hooks";
 import { useMe } from "@/lib/api/me";
 import { DataTable, MoneyText, SectionDrawer, type TableColumn } from "@/components/patterns";
-import { Avatar, Button, ConfirmDialog, Dialog, DialogFooter, Drawer, Segmented, Select, StatusLabel, TextInput, Textarea, CurrencyPicker } from "@/components/ui";
+import { Avatar, Button, ConfirmDialog, Dialog, DialogFooter, Drawer, Segmented, Select, TextInput, Textarea, CurrencyPicker } from "@/components/ui";
 import { IconPlus, IconSearch } from "@/components/ui/icons";
 import { formatDate, formatRelative } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import { DrawerBody, Panel, ReadOnlyNote, SettingsPage, str, useHas, useRun, useSettingsT } from "../kit";
+import { DrawerBody, Panel, ReadOnlyNote, SettingsPage, str, useHas, useRun, useSettingsT, StatusLabel } from "../kit";
 
 type Tab = "members" | "invitations";
 
@@ -247,7 +247,7 @@ function MembersTable({ canManage }: { canManage: boolean }) {
         title={limitFor ? t("users.limitTitle", { name: limitFor.full_name }) : ""}
         fields={[
           { name: "amount", label: t("users.limitAmount"), type: "decimal", scale: 2, min: "0", help: t("users.limitHelp", { role: limitFor ? role.name(limitFor.role) : "" }) },
-          { name: "currency", label: t("users.limitCurrency"), type: "custom", render: (p) => <CurrencyPicker id={p.id} label={t("users.limitCurrency")} labelHidden value={p.value} onChange={(v) => p.onChange(v)} invalid={p.invalid} /> },
+          { name: "currency", label: t("users.limitCurrency"), type: "custom", render: (p) => <CurrencyPicker id={p.id} value={p.value} onChange={(v) => p.onChange(v)} invalid={p.invalid} /> },
         ]}
         initial={{ amount: limitFor?.approval_limit_amount ?? "", currency: limitFor?.approval_limit_currency ?? limits.data?.role_limits[0]?.currency ?? "USD" }}
         onSave={async (v) => {

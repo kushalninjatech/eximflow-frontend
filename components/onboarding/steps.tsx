@@ -24,11 +24,11 @@ import { useAiEnabled } from "@/lib/api/me";
 import { usePermissions } from "@/lib/permissions";
 import { RecordForm, useForm, type FieldSpec, type FormValues } from "@/components/patterns";
 import { AiLabel } from "@/components/ai";
-import { Button, Callout, Combobox, CountryPicker, CurrencyPicker, Flag, Pill, Select, StatusLabel, TextInput, timeZoneOptions } from "@/components/ui";
+import { Button, Callout, Combobox, CountryPicker, CurrencyPicker, Flag, Pill, Select, TextInput, timeZoneOptions } from "@/components/ui";
 import { IconPlus, IconTrash, IconSpreadsheet, IconArrowRight } from "@/components/ui/icons";
 import { countryName } from "@/components/ui/display";
 import { cn } from "@/lib/cn";
-import { str, useRun } from "@/components/settings/kit";
+import { str, useRun, StatusLabel } from "@/components/settings/kit";
 import { BrandPanel } from "@/components/settings/company/company-screen";
 import { packInitial, usePackSave } from "@/components/settings/registrations/registrations-screen";
 import { bankBody, bankInitial, useBankFields } from "@/components/settings/bank-accounts/fields";
@@ -78,14 +78,14 @@ function CompanyForm({ tenant, canEdit }: { tenant: Tenant; canEdit: boolean }) 
       type: "custom",
       required: true,
       section: t("company.address"),
-      render: (p) => <CountryPicker id={p.id} label={t("company.country")} labelHidden value={p.value} onChange={(v) => (p.onChange(v), setCountry(v))} invalid={p.invalid} disabled={p.disabled} />,
+      render: (p) => <CountryPicker id={p.id} value={p.value} onChange={(v) => (p.onChange(v), setCountry(v))} invalid={p.invalid} disabled={p.disabled} />,
     },
     { name: "line1", label: t("company.line1"), type: "text", required: true, span: 2, section: t("company.address"), autoComplete: "address-line1" },
     { name: "city", label: t("company.city"), type: "text", required: true, section: t("company.address") },
     { name: "postal_code", label: t("company.postalCode"), type: "text", section: t("company.address") },
-    { name: "base_currency", label: t("company.baseCurrency"), type: "custom", required: true, section: t("company.moneyTime"), render: (p) => <CurrencyPicker id={p.id} label={t("company.baseCurrency")} labelHidden value={p.value} onChange={(v) => p.onChange(v)} invalid={p.invalid} disabled={p.disabled} /> },
+    { name: "base_currency", label: t("company.baseCurrency"), type: "custom", required: true, section: t("company.moneyTime"), render: (p) => <CurrencyPicker id={p.id} value={p.value} onChange={(v) => p.onChange(v)} invalid={p.invalid} disabled={p.disabled} /> },
     { name: "fiscal_year_start_month", label: t("company.fyStart"), type: "select", section: t("company.moneyTime"), options: MONTHS.map((m, i) => ({ value: String(i + 1), label: m })) },
-    { name: "timezone", label: t("company.timezone"), type: "custom", required: true, section: t("company.moneyTime"), validate: (v) => (v && !isTimeZone(v) ? t("company.badZone") : null), render: (p) => <Combobox id={p.id} label={t("company.timezone")} labelHidden value={p.value} onChange={(v) => p.onChange(v)} options={timeZoneOptions()} invalid={p.invalid} disabled={p.disabled} /> },
+    { name: "timezone", label: t("company.timezone"), type: "custom", required: true, section: t("company.moneyTime"), validate: (v) => (v && !isTimeZone(v) ? t("company.badZone") : null), render: (p) => <Combobox id={p.id} value={p.value} onChange={(v) => p.onChange(v)} options={timeZoneOptions()} invalid={p.invalid} disabled={p.disabled} /> },
   ];
   const form = useForm(fields, {
     legal_name: tenant.legal_name ?? "",
@@ -319,7 +319,7 @@ export function ImportStep() {
           </Link>
         ))}
       </div>
-      <p className="m-0 text-[12.5px] text-ink-4">
+      <p className="m-0 text-[12.5px] text-ink-3">
         {t("import.planned", { list: PLANNED_KINDS.map((k) => tx(`import.plannedKinds.${k}`)).join(", ") })} {t("import.help")}
       </p>
       {imports.items.length > 0 && (
@@ -351,7 +351,7 @@ export function ConnectStep() {
       <div className="grid gap-3 md:grid-cols-3">
         {entries.map((e) => (q.isPending ? <div key={e.key} className="skeleton h-[160px] rounded-card" /> : <ProviderCard key={e.key} entry={e} status={q.data?.providers.find((p) => p.provider === e.key)} canManage={permissions.includes("integrations:manage")} />))}
       </div>
-      <p className="m-0 text-[12.5px] text-ink-4">
+      <p className="m-0 text-[12.5px] text-ink-3">
         {t("connect.note")}{" "}
         <Link href="/integrations/tally" className="text-action hover:underline">
           {t("connect.tally")}
@@ -388,7 +388,8 @@ export function LanesStep({ state }: { state: OnboardingState }) {
   const set = (i: number, p: Partial<TradeLane>) => (setLanes((ls) => ls.map((l, j) => (j === i ? { ...l, ...p } : l))), setFromAi(false));
   const valid = lanes.filter((l) => !Object.keys(laneErrors(l)).length);
   const known = (packs.data?.items ?? []).map((p) => p.code);
-  const needed = packsForLanes(valid, home, known);
+  const needed = packsForLanes(valid, home, known).filter((c) => !(packs.data?.enabled ?? []).includes(c));
+  const lanePacks = packsForLanes(valid, home, known);
   const save = async () => {
     setTried(true);
     if (valid.length !== lanes.length || !packs.data) return;
@@ -419,7 +420,7 @@ export function LanesStep({ state }: { state: OnboardingState }) {
         {lanes.map((l, i) => {
           const e = tried ? laneErrors(l) : {};
           return (
-            <div key={i} onFocusCapture={() => setActive(i)} className={cn("grid grid-cols-2 gap-3 rounded-card border bg-panel p-3 shadow-raise sm:grid-cols-[1.2fr_0.8fr_1.4fr]", active === i ? "border-action/40" : "border-hairline")}>
+            <div key={i} onFocusCapture={() => setActive(i)} className={cn("grid grid-cols-2 gap-3 rounded-card border bg-panel p-3 shadow-raise sm:grid-cols-[1.1fr_0.6fr_1.7fr]", active === i ? "border-action/40" : "border-hairline")}>
               <Select label={t("lanes.product")} value={l.product_category} onChange={(v) => set(i, { product_category: v as TradeLane["product_category"] })} options={CATS.map((c) => ({ value: c, label: tx(`lanes.categories.${c}`) }))} disabled={!canEdit} />
               <TextInput label={t("lanes.hs")} value={l.hs_prefix ?? ""} onChange={(v) => set(i, { hs_prefix: v || null })} mono placeholder="29" error={e.hs_prefix ? t("lanes.errors.hs") : undefined} disabled={!canEdit} />
               <CountryPicker label={t("lanes.destination")} value={l.destination_country} onChange={(v) => set(i, { destination_country: v })} error={e.destination_country ? t("lanes.errors.destination") : undefined} disabled={!canEdit} className="col-span-2 sm:col-span-1" />
@@ -442,10 +443,10 @@ export function LanesStep({ state }: { state: OnboardingState }) {
             </Button>
           </div>
         )}
-        {needed.length > 0 && (
-          <p className="m-0 text-[12.5px] text-ink-4">
+        {lanePacks.length > 0 && (
+          <p className="m-0 text-[12.5px] text-ink-3">
             {t("lanes.packs")}{" "}
-            {needed.map((c) => (
+            {lanePacks.map((c) => (
               <Pill key={c} className="me-1">
                 {c}
               </Pill>

@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { copyOfBuiltin, templateRows, type BuiltinTemplate, type DocType } from "@/lib/api/document-templates";
 import { useBuiltinTemplates, useCreateDocumentTemplate, useDocumentTemplates } from "@/lib/api/document-templates/hooks";
-import { Button, Pill, StatusLabel } from "@/components/ui";
+import { Button, Pill } from "@/components/ui";
 import { IconChevronRight, IconDoc } from "@/components/ui/icons";
-import { Panel, QueryGate, ReadOnlyNote, SettingsPage, useHas, useRun, useSettingsT } from "../kit";
+import { Panel, QueryGate, ReadOnlyNote, SettingsPage, useHas, useRun, useSettingsT, StatusLabel } from "../kit";
 
 export const docTypeSlug = (t: DocType) => t.toLowerCase().replace(/_/g, "-");
 export const docTypeFromSlug = (s: string) => s.toUpperCase().replace(/-/g, "_") as DocType;

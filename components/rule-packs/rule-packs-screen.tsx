@@ -126,13 +126,13 @@ function Packs({ canEdit, selected, onSelect }: { canEdit: boolean; selected: st
                   >
                     <span className="flex items-center justify-between gap-2">
                       <span className="truncate text-[13.5px] font-medium text-ink">{p.name}</span>
-                      <span className="mono shrink-0 text-[11px] text-ink-4">{p.jurisdiction}</span>
+                      <span className="mono shrink-0 text-[11px] text-ink-3">{p.jurisdiction}</span>
                     </span>
-                    <span className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-ink-4">
+                    <span className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-ink-3">
                       <span>{tx(`rulePacks.origin.${p.origin}`)}</span>
                       <span aria-hidden="true">·</span>
                       <span>{p.archived_at ? t("common.archived") : p.published_version_no ? t("rulePacks.state.published", { version: p.published_version_no }) : t("rulePacks.state.draftOnly")}</span>
-                      {pending.some((s) => s.rule_pack_id === p.id) && <Pill tone="info" className="h-4 text-[10.5px]">{t("rulePacks.suggestionsBadge", { count: pending.filter((s) => s.rule_pack_id === p.id).length })}</Pill>}
+                      {pending.some((s) => s.rule_pack_id === p.id) && <Pill tone="neutral" className="h-4 text-[10.5px]">{t("rulePacks.suggestionsBadge", { count: pending.filter((s) => s.rule_pack_id === p.id).length })}</Pill>}
                     </span>
                   </button>
                 </li>
@@ -164,7 +164,7 @@ function Suggestions({ items, packs, canEdit, onOpened }: { items: RuleSuggestio
   const [targets, setTargets] = useState<Record<string, string>>({});
   const live = packs.filter((p) => !p.archived_at);
   const doAccept = async (s: RuleSuggestion, edit: boolean) => {
-    const packId = s.rule_pack_id ?? targets[s.id];
+    const packId = s.rule_pack_id ?? targets[s.id] ?? live[0]?.id;
     if (!packId) return;
     const name = live.find((p) => p.id === packId)?.name ?? "";
     const ok = await run(() => accept.mutateAsync({ suggestion: s, rulePackId: packId }), { success: t("rulePacks.ai.accepted", { pack: name }) });
@@ -176,7 +176,7 @@ function Suggestions({ items, packs, canEdit, onOpened }: { items: RuleSuggestio
       <ul className="m-0 list-none divide-y divide-hairline p-0">
         {items.map((s) => {
           const pct = suggestionConfidence(s);
-          const target = s.rule_pack_id ?? targets[s.id];
+          const target = s.rule_pack_id ?? targets[s.id] ?? live[0]?.id;
           return (
             <li key={s.id} className="flex flex-col gap-2 px-3 py-3">
               <div className="text-[13px] font-medium leading-[18px] text-ink">{s.title}</div>
@@ -191,7 +191,7 @@ function Suggestions({ items, packs, canEdit, onOpened }: { items: RuleSuggestio
                 </ul>
               )}
               {!s.rule_pack_id && canEdit && (
-                <Select size="sm" label={t("rulePacks.ai.addTo")} value={targets[s.id] ?? ""} onChange={(v) => setTargets((x) => ({ ...x, [s.id]: v }))} options={live.map((p) => ({ value: p.id, label: p.name }))} placeholder={t("rulePacks.ai.choosePack")} />
+                <Select size="sm" label={t("rulePacks.ai.addTo")} value={targets[s.id] ?? live[0]?.id ?? ""} onChange={(v) => setTargets((x) => ({ ...x, [s.id]: v }))} options={live.map((p) => ({ value: p.id, label: p.name }))} placeholder={t("rulePacks.ai.choosePack")} />
               )}
               {s.rule_pack_id && <p className="m-0 text-[12px] text-ink-4">{t("rulePacks.ai.into", { pack: live.find((p) => p.id === s.rule_pack_id)?.name ?? "" })}</p>}
               {canEdit && (

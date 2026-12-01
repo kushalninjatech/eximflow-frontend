@@ -8,11 +8,11 @@ import { useConnectIntegration, useDisconnectIntegration, useIntegrations, useSy
 import { bridgeState, bridgeTone } from "@/lib/api/tally";
 import { useTallyStatus, useTallySyncNow } from "@/lib/api/tally/hooks";
 import { ErrorPanel } from "@/components/patterns";
-import { Button, ConfirmDialog, Pill, StatusLabel } from "@/components/ui";
+import { Button, ConfirmDialog, Pill } from "@/components/ui";
 import { IconChevronRight, IconMail, IconChat, IconCash, IconRefresh, IconPlug, IconFile, IconShip } from "@/components/ui/icons";
 import { formatRelative } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import { Eyebrow, Panel, ReadOnlyNote, SettingsPage, useHas, useRun, useSettingsT } from "@/components/settings/kit";
+import { Eyebrow, Panel, ReadOnlyNote, SettingsPage, useHas, useRun, useSettingsT, StatusLabel } from "@/components/settings/kit";
 
 const ICONS: Record<CatalogueCategory, typeof IconMail> = { email: IconMail, messaging: IconChat, accounting: IconCash, carriers: IconShip, storage: IconFile };
 const ORDER: CatalogueCategory[] = ["email", "messaging", "accounting", "storage", "carriers"];

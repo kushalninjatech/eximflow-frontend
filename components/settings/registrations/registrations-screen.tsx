@@ -16,11 +16,11 @@ import {
 import { registrationKeys, useArchiveRegistration, useCreateRegistration, useRegistrations, useRegistrationTypes, useUpdateRegistration } from "@/lib/api/registrations/hooks";
 import { useWorkspace } from "@/lib/api/workspace/hooks";
 import { DataTable, PackForm, SectionDrawer, type FieldSpec, type FormValues, type TableColumn } from "@/components/patterns";
-import { Button, Callout, ConfirmDialog, CountryPicker, Drawer, Select, StatusLabel, Switch, RefChip, Flag } from "@/components/ui";
+import { Button, Callout, ConfirmDialog, CountryPicker, Drawer, Select, Switch, RefChip, Flag } from "@/components/ui";
 import { countryName } from "@/components/ui/display";
 import { IconPlus, IconEdit, IconArchive } from "@/components/ui/icons";
 import { formatDate } from "@/lib/format";
-import { DATE_Y, DrawerBody, Panel, ReadOnlyNote, SettingsPage, str, throwIfErrors, useHas, useRun, useSettingsT } from "../kit";
+import { DATE_Y, DrawerBody, Panel, ReadOnlyNote, SettingsPage, str, throwIfErrors, useHas, useRun, useSettingsT, StatusLabel } from "../kit";
 
 export function RegistrationsScreen() {
   const { t, tx } = useSettingsT();
@@ -160,9 +160,9 @@ export function RegistrationsScreen() {
                 <span className="mono text-[12px]">{r.number}</span>
                 <span>· {statusText(r)}</span>
                 {canEdit && (
-                  <Button variant="link" size="sm" onClick={() => setEditing(r)}>
+                  <button type="button" onClick={() => setEditing(r)} className="font-medium text-ink underline underline-offset-2 hover:no-underline max-md:min-h-11">
                     {t("registrations.renew")}
-                  </Button>
+                  </button>
                 )}
               </li>
             ))}
@@ -277,8 +277,6 @@ function RegistrationDrawer({ editing, home, held, onClose }: { editing: Registr
       render: (p) => (
         <CountryPicker
           id={p.id}
-          label={t("registrations.fields.country")}
-          labelHidden
           value={p.value}
           disabled={p.disabled}
           invalid={p.invalid}

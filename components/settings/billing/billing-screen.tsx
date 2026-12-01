@@ -4,10 +4,10 @@
 import { extraSeatCost, extraSeats, trialDaysLeft, usagePct, usageTone, type BillingOverview } from "@/lib/api/billing";
 import { useBilling, useBillingInvoices } from "@/lib/api/billing/hooks";
 import { MoneyText } from "@/components/patterns";
-import { Button, Callout, StatusLabel } from "@/components/ui";
+import { Button, Callout } from "@/components/ui";
 import { IconDownload } from "@/components/ui/icons";
 import { formatDate, formatNumber } from "@/lib/format";
-import { DATE_Y, Meter, Panel, PanelHead, QueryGate, SettingsPage, useSettingsT } from "../kit";
+import { DATE_Y, Meter, Panel, PanelHead, QueryGate, SettingsPage, useSettingsT, StatusLabel } from "../kit";
 
 export function BillingScreen() {
   const { t } = useSettingsT();
