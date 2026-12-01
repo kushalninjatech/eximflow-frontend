@@ -179,7 +179,7 @@ export function BulkEditDialog<Row>({ open, onClose, rows, fields, rowLabel, app
               {t("common.cancel")}
             </button>
           )}
-          <button type="submit" disabled={running || (!progress && !clear && !value)} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-panel disabled:opacity-50 max-md:h-11">
+          <button type="submit" disabled={running || (!progress && !clear && !value)} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11">
             {finished ? t("common.close") : running ? t("common.saving") : t("bulk.apply", { count: rows.length, noun })}
           </button>
         </div>

@@ -352,11 +352,11 @@ export function BulkBar<Row>({ rows, actions, onClear }: { rows: Row[]; actions:
   if (rows.length === 0) return null;
   return (
     <div role="region" aria-label={t("table.bulkBar")} className="pointer-events-none fixed inset-x-0 bottom-[calc(80px+env(safe-area-inset-bottom))] z-[90] flex justify-center px-3 shell:bottom-6">
-      <div className="pointer-events-auto flex max-w-full animate-up items-center gap-1 overflow-x-auto rounded-[12px] border border-navy bg-ink py-1.5 pl-3.5 pr-1.5 text-[13px] text-panel shadow-lift [scrollbar-width:none]">
+      <div className="pointer-events-auto flex max-w-full animate-up items-center gap-1 overflow-x-auto rounded-[12px] border border-navy bg-ink py-1.5 pl-3.5 pr-1.5 text-[13px] text-on-ink shadow-lift [scrollbar-width:none]">
         <span className="whitespace-nowrap pr-2 font-medium" aria-live="polite">
           {t("table.selected", { count: rows.length })}
         </span>
-        <span className="mx-1 h-5 w-px shrink-0 bg-panel/20" />
+        <span className="mx-1 h-5 w-px shrink-0 bg-on-ink/20" />
         {actions.map((a) => {
           const reason = a.disabledReason?.(rows) ?? null;
           return (
@@ -367,8 +367,8 @@ export function BulkBar<Row>({ rows, actions, onClear }: { rows: Row[]; actions:
               title={reason ?? undefined}
               onClick={() => a.run(rows, onClear)}
               className={cn(
-                "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 hover:bg-panel/10 disabled:opacity-40 max-md:h-11",
-                a.tone === "danger" ? "text-[#fca5a5]" : "text-panel",
+                "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 hover:bg-on-ink/10 disabled:opacity-40 max-md:h-11",
+                a.tone === "danger" ? "text-block-line" : "text-on-ink",
               )}
             >
               {a.icon}
@@ -376,7 +376,7 @@ export function BulkBar<Row>({ rows, actions, onClear }: { rows: Row[]; actions:
             </button>
           );
         })}
-        <button type="button" onClick={onClear} className="ml-1 h-8 shrink-0 whitespace-nowrap rounded-control px-2.5 text-panel/70 hover:bg-panel/10 hover:text-panel max-md:h-11">
+        <button type="button" onClick={onClear} className="ml-1 h-8 shrink-0 whitespace-nowrap rounded-control px-2.5 text-on-ink/70 hover:bg-on-ink/10 hover:text-on-ink max-md:h-11">
           {t("table.clearSelection")}
         </button>
       </div>

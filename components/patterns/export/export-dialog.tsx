@@ -48,7 +48,7 @@ export function useExportWithToasts() {
   return (body: Parameters<typeof start>[0], noun: string) =>
     start(body, {
       onQueued: () => toast(t("export.preparing", { noun }), { tone: "info" }),
-      onReady: (job) => toast(t("export.ready", { file: job.file_name ?? noun }), { action: { label: t("export.download"), onClick: () => downloadExport(job) } }),
+      onReady: (job) => toast(t("export.ready", { file: job.file_name ?? noun }), { action: { label: t("export.download"), onClick: () => downloadExport(job) }, duration: 15_000 }),
       onFailed: (msg) => toast(msg ? t("export.failedWith", { error: msg }) : t("export.failed"), { tone: "block" }),
     });
 }
@@ -126,7 +126,7 @@ export function ExportDialog({ open, onClose, resource, noun, columns, query = {
           <button type="button" onClick={onClose} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
             {t("common.cancel")}
           </button>
-          <button type="submit" disabled={!info || chosen.length === 0} className="inline-flex h-9 items-center justify-center gap-2 rounded-control bg-ink px-3.5 text-[13px] font-medium text-panel disabled:opacity-50 max-md:h-11">
+          <button type="submit" disabled={!info || chosen.length === 0} className="inline-flex h-9 items-center justify-center gap-2 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11">
             <IconDownload size={14} />
             {t("export.start", { noun, format: format.toUpperCase() })}
           </button>

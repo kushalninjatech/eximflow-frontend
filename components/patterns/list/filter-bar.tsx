@@ -253,7 +253,7 @@ function ClauseEditor<Row>({ fields, initial, onApply, onRemove, onCancel }: { f
             {t("common.cancel")}
           </button>
         )}
-        <button type="submit" disabled={!ready} className="h-8 rounded-control bg-ink px-3 text-[12.5px] font-medium text-panel disabled:opacity-40 max-md:h-11">
+        <button type="submit" disabled={!ready} className="h-8 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-40 max-md:h-11">
           {t("filter.apply")}
         </button>
       </div>
@@ -423,10 +423,10 @@ export function FilterBar<Row>({ list, searchPlaceholder, groupOptions = [], sor
                 type="button"
                 aria-pressed={on}
                 onClick={() => list.toggleQuick(qf.id)}
-                className={cn(CHIP, on ? "border-ink bg-ink font-medium text-panel" : "border-control bg-panel text-ink-3 hover:bg-subtle hover:text-ink")}
+                className={cn(CHIP, on ? "border-ink bg-ink font-medium text-on-ink" : "border-control bg-panel text-ink-3 hover:bg-subtle hover:text-ink")}
               >
                 {qf.label}
-                {qf.count !== undefined && <span className={cn("mono text-[11.5px]", on ? "text-panel/70" : "text-ink-5")}>{qf.count}</span>}
+                {qf.count !== undefined && <span className={cn("mono text-[11.5px]", on ? "text-on-ink/70" : "text-ink-5")}>{qf.count}</span>}
               </button>
             );
           })}

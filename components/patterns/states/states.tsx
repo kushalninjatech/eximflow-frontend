@@ -16,7 +16,7 @@ export interface ActionLink {
   icon?: ReactNode;
 }
 
-const BTN_PRIMARY = "press inline-flex h-9 items-center justify-center gap-2 rounded-control bg-ink px-3.5 text-[13px] font-medium text-panel hover:bg-navy hover:text-panel max-md:h-11";
+const BTN_PRIMARY = "press inline-flex h-9 items-center justify-center gap-2 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink hover:bg-ink-2 hover:text-on-ink max-md:h-11";
 const BTN_SECONDARY = "press inline-flex h-9 items-center justify-center gap-2 rounded-control border border-control bg-panel px-3.5 text-[13px] text-ink-2 hover:bg-subtle hover:text-ink max-md:h-11";
 
 export function ActionButton({ action, variant = "secondary", className }: { action: ActionLink; variant?: "primary" | "secondary"; className?: string }) {
