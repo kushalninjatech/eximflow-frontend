@@ -205,7 +205,7 @@ export const inboxMock: InboxApi = {
       contactIds = [contact.id];
     }
     registerThreadSubject(d);
-    const subject = "subject" in body ? body.subject : !body.template_id && channel === "email" ? replySubject(d.subject) : undefined;
+    const subject = body.subject !== undefined ? body.subject : !body.template_id && channel === "email" ? replySubject(d.subject) : undefined;
     const message: MessageCreate = {
       subject_type: "message_thread",
       subject_id: d.id,

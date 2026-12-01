@@ -217,7 +217,8 @@ export function mockSend(body: MessageCreate, opts: WriteOpts = {}, thread?: { i
   }
   const rendered = template ? render(template, subject, contacts[0]) : null;
   const text = body.body ?? rendered?.body ?? null;
-  const subjectLine = "subject" in body ? (body.subject ?? null) : (rendered?.subject ?? null);
+  // A field sent as undefined is not sent (JSON drops it), like the backend's `model_fields_set`.
+  const subjectLine = body.subject !== undefined ? body.subject : (rendered?.subject ?? null);
   if (!text) throw invalid("Write the message or choose a template.", { field: "body" });
   const missing = new Set<string>(rendered && body.body == null ? rendered.missing : []);
   if (hasMissingMarker(text) && (!rendered || body.body != null)) missing.add("body");
