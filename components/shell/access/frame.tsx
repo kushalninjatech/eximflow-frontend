@@ -3,7 +3,7 @@
 /** The frame for access screens (sign in, sign up, invitation, reset): brand side + one calm form card. */
 import "../shell.css";
 import Link from "next/link";
-import { forwardRef, useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { LogoMark, Wordmark } from "../logo";
 import { ShellIcon, type ShellIconName } from "../nav-icons";
@@ -66,76 +66,6 @@ export function AuthHeading({ title, sub, eyebrow }: { title: ReactNode; sub?: R
 
 export function AuthCard({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("rounded-panel border border-line bg-panel p-5 shadow-[0_1px_2px_rgb(24_24_27/0.04),0_8px_24px_-12px_rgb(24_24_27/0.08)] sm:p-6", className)}>{children}</div>;
-}
-
-// F0-STANDIN: replace Field / TextInput / SelectInput with the inputs from @/components/ui (F0 ui) once they land.
-type FieldProps = { label: string; hint?: ReactNode; error?: string | null; optional?: boolean };
-
-export const TextField = forwardRef<HTMLInputElement, FieldProps & InputHTMLAttributes<HTMLInputElement>>(function TextField({ label, hint, error, optional, className, id, ...rest }, ref) {
-  const t = useT("shell");
-  const auto = useId();
-  const fid = id ?? auto;
-  return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={fid} className="flex items-baseline justify-between text-[13px] font-medium text-ink-2">
-        {label}
-        {optional && <span className="text-[12px] font-normal text-ink-4">{t("common.optional")}</span>}
-      </label>
-      <input
-        ref={ref}
-        id={fid}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${fid}-err` : hint ? `${fid}-hint` : undefined}
-        className={cn(
-          "h-10 rounded-control border bg-panel px-3 text-[14px] text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink-5 max-md:h-11",
-          error ? "border-block focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-block)_16%,transparent)]" : "border-control hover:border-ink-6 focus:border-action focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-action)_14%,transparent)]",
-        )}
-        {...rest}
-      />
-      {error ? (
-        <p id={`${fid}-err`} className="m-0 text-[12.5px] text-block-ink">
-          {error}
-        </p>
-      ) : hint ? (
-        <p id={`${fid}-hint`} className="m-0 text-[12.5px] text-ink-4">
-          {hint}
-        </p>
-      ) : null}
-    </div>
-  );
-});
-
-export function SelectField({ label, hint, error, className, id, children, ...rest }: FieldProps & SelectHTMLAttributes<HTMLSelectElement>) {
-  const auto = useId();
-  const fid = id ?? auto;
-  return (
-    <div className={cn("flex flex-col gap-1.5", className)}>
-      <label htmlFor={fid} className="text-[13px] font-medium text-ink-2">
-        {label}
-      </label>
-      <span className="relative">
-        <select
-          id={fid}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${fid}-err` : hint ? `${fid}-hint` : undefined}
-          className={cn("h-10 w-full appearance-none rounded-control border bg-panel pe-9 ps-3 text-[14px] text-ink outline-none focus:border-action max-md:h-11", error ? "border-block" : "border-control hover:border-ink-6")}
-          {...rest}
-        >
-          {children}
-        </select>
-        <ShellIcon name="chevronDown" size={14} className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-ink-4" />
-      </span>
-      {error ? (
-        <p id={`${fid}-err`} className="m-0 text-[12.5px] text-block-ink">
-          {error}
-        </p>
-      ) : hint ? (
-        <p id={`${fid}-hint`} className="m-0 text-[12.5px] text-ink-4">
-          {hint}
-        </p>
-      ) : null}
-    </div>
-  );
 }
 
 export const authPrimary =

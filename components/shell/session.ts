@@ -5,13 +5,14 @@
  * permissions /me returns. One object the sidebar, top bar, menus and state screens read.
  */
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { getApiMode } from "@/lib/api/core";
 import { useMe, useWorkspaces } from "@/lib/api/me";
 import { DEMO_IDENTITIES, useSession, type DemoSubject } from "@/lib/auth";
 import { setTenantId } from "@/lib/auth/token";
 import { usePermissions, type Permission, type Role } from "@/lib/permissions";
-import { createStore } from "./standins/store";
+import { createStore } from "./store";
 
 export type { Permission, Role };
 
@@ -143,4 +144,47 @@ export function adminsFor(): { subject: string; name: string; initials: string; 
   return Object.values(DEMO_IDENTITIES)
     .filter((u) => u.role === "owner" || u.role === "admin")
     .map((u) => ({ subject: u.subject, name: u.name, initials: initialsOf(u.name), email: u.email, role: u.role }));
+}
+
+const SIGNED_OUT_FLAG = "ef.signed-out";
+
+/** Sign out, then the sign-in page says so (the flag survives core's guard redirecting to /sign-in first). */
+export function useSignOut() {
+  const session = useSession();
+  const client = useQueryClient();
+  const router = useRouter();
+  return useCallback(() => {
+    try {
+      window.sessionStorage.setItem(SIGNED_OUT_FLAG, "1");
+    } catch {
+      /* storage blocked: the ?signedOut=1 param still carries it */
+    }
+    router.push("/sign-in?signedOut=1");
+    void session.signOut();
+    client.clear();
+  }, [session, client, router]);
+}
+
+const noSubscribe = () => () => {};
+/** True on the sign-in page right after signing out. */
+export function useJustSignedOut(): boolean {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => {
+      try {
+        return window.sessionStorage.getItem(SIGNED_OUT_FLAG) === "1";
+      } catch {
+        return false;
+      }
+    },
+    () => false,
+  );
+}
+
+export function clearSignedOutFlag(): void {
+  try {
+    window.sessionStorage.removeItem(SIGNED_OUT_FLAG);
+  } catch {
+    /* ignore */
+  }
 }

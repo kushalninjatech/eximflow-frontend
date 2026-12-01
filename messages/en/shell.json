@@ -189,7 +189,8 @@
       "today": "Today",
       "yesterday": "Yesterday",
       "earlier": "Earlier"
-    }
+    },
+    "unreadCount": "{count} new"
   },
   "assist": {
     "title": "Assist",

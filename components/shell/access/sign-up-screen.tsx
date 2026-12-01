@@ -4,18 +4,28 @@
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { cn } from "@/lib/cn";
+import { TextInput } from "@/components/ui/text-input";
 import { useLocale } from "@/lib/i18n";
 import { ShellIcon } from "../nav-icons";
 import { DEMO_WORKSPACES, useSession as useAuth } from "@/lib/auth";
 import { useShellSession as useSession } from "../session";
 import { useT } from "../i18n";
 import { ClerkWidget, clerkEnabled } from "./clerk";
-import { AuthCard, AuthFrame, AuthHeading, Notice, SelectField, TextField, authPrimary, authSecondary, emailValid } from "./frame";
-import { countries, currencies, homeCurrency } from "./geo";
+import { AuthCard, AuthFrame, AuthHeading, Notice, authPrimary, authSecondary, emailValid } from "./frame";
+import { CountryPicker, CurrencyPicker } from "@/components/ui/pickers";
+import { homeCurrency } from "./geo";
 
 type Role = "exporter" | "importer" | "trader";
+
+function regionName(code: string, locale: string): string {
+  try {
+    return new Intl.DisplayNames([locale.split("-X")[0]], { type: "region" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
 
 function passwordScore(p: string): 0 | 1 | 2 | 3 {
   if (p.length < 10) return 0;
@@ -44,8 +54,6 @@ export function SignUpScreen() {
   const [roles, setRoles] = useState<Role[]>(["exporter"]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  const list = useMemo(() => countries(locale === "en-XA" || locale === "ar-XB" ? "en" : locale), [locale]);
-  const ccys = useMemo(() => currencies(), []);
   const score = passwordScore(password);
 
   const nextStep = (e: React.FormEvent) => {
@@ -91,15 +99,15 @@ export function SignUpScreen() {
       ) : step === 1 ? (
         <AuthCard>
           <form onSubmit={nextStep} noValidate className="flex flex-col gap-4">
-            <TextField label={t("access.fields.name")} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
-            <TextField label={t("access.fields.workEmail")} type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} />
+            <TextInput label={t("access.fields.name")} autoComplete="name" value={name} onChange={(v: string) => setName(v)} error={errors.name} />
+            <TextInput label={t("access.fields.workEmail")} type="email" inputMode="email" autoComplete="email" value={email} onChange={(v: string) => setEmail(v)} error={errors.email} />
             <div>
-              <TextField
+              <TextInput
                 label={t("access.fields.password")}
                 type="password"
                 autoComplete="new-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(v: string) => setPassword(v)}
                 error={errors.password}
                 hint={t("access.signUp.passwordHint")}
               />
@@ -121,33 +129,19 @@ export function SignUpScreen() {
       ) : (
         <AuthCard>
           <form onSubmit={create} noValidate className="flex flex-col gap-4">
-            <TextField label={t("access.fields.company")} autoComplete="organization" value={company} onChange={(e) => setCompany(e.target.value)} error={errors.company} />
-            <SelectField
+            <TextInput label={t("access.fields.company")} autoComplete="organization" value={company} onChange={(v: string) => setCompany(v)} error={errors.company} />
+            <CountryPicker
               label={t("access.fields.country")}
               value={country}
-              onChange={(e) => {
-                setCountry(e.target.value);
-                setCurrency(homeCurrency(e.target.value));
+              onChange={(v) => {
+                setCountry(v);
+                if (v) setCurrency(homeCurrency(v));
               }}
               error={errors.country}
               hint={t("access.signUp.countryHint")}
-            >
-              <option value="" disabled>
-                {t("access.signUp.countryPick")}
-              </option>
-              {list.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.name}
-                </option>
-              ))}
-            </SelectField>
-            <SelectField label={t("access.fields.currency")} value={currency || "USD"} onChange={(e) => setCurrency(e.target.value)} hint={t("access.signUp.currencyHint")}>
-              {ccys.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </SelectField>
+              placeholder={t("access.signUp.countryPick")}
+            />
+            <CurrencyPicker label={t("access.fields.currency")} value={currency || "USD"} onChange={setCurrency} hint={t("access.signUp.currencyHint")} />
             <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
               <legend className="mb-1.5 text-[13px] font-medium text-ink-2">{t("access.signUp.rolesLabel")}</legend>
               <div className="grid grid-cols-3 gap-1.5">
@@ -164,7 +158,7 @@ export function SignUpScreen() {
               <Notice>
                 <span className="inline-flex items-start gap-2">
                   <ShellIcon name="globe" size={14} className="mt-0.5 shrink-0 text-ink-4" />
-                  {t("access.signUp.packNote", { country: list.find((c) => c.code === country)?.name ?? country })}
+                  {t("access.signUp.packNote", { country: regionName(country, locale) })}
                 </span>
               </Notice>
             )}
