@@ -9,6 +9,7 @@
  */
 import { getApiMode } from "@/lib/api/core/config";
 import { opKey } from "@/lib/api/core/ops";
+import { registerStreamInvalidation } from "@/lib/api/stream/registry";
 import type { ProductsApi, ProductBoardParams, ProductListParams } from "./api";
 import { httpProductsApi } from "./http";
 import { mockProductsApi } from "./mock";
@@ -45,17 +46,12 @@ export const productKeys = {
   suppliers: (id: string) => ["products", "suppliers", id] as const,
 };
 
-/**
- * Live-update events (`GET /stream`) that touch this domain → query-key prefixes to invalidate.
- * F0-STANDIN: register with lib/api/stream's invalidation registry once fe/f0-core ships it.
- */
-export const PRODUCT_STREAM_INVALIDATIONS: Record<string, readonly (readonly unknown[])[]> = {
-  "product.created": [productKeys.all],
-  "product.updated": [productKeys.all],
-  "product.archived": [productKeys.all],
-  "product.restored": [productKeys.all],
-  "product.classified": [productKeys.all],
-  "product.packing_added": [productKeys.all],
-  "product.packing_updated": [productKeys.all],
-  "product.packing_archived": [productKeys.all],
-};
+/** Live updates (`GET /stream`): product events refetch products (the default) and price lists, whose lines carry
+ * product names, archived flags and packings. Registered once at import. */
+let streamRegistered = false;
+export function registerProductStream(): void {
+  if (streamRegistered) return;
+  streamRegistered = true;
+  registerStreamInvalidation("product.", () => [productKeys.all, ["price-lists"]]);
+}
+registerProductStream();

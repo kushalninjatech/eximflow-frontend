@@ -4,6 +4,7 @@
  */
 import { getApiMode } from "@/lib/api/core/config";
 import { defineMockOp, opKey } from "@/lib/api/core/ops";
+import { registerStreamInvalidation } from "@/lib/api/stream/registry";
 import { versionFrom } from "@/lib/api/products/mock-kit";
 import type { PurchaseOrderBoardParams, PurchaseOrderListParams, PurchasingApi } from "./api";
 import { httpPurchasingApi } from "./http";
@@ -44,13 +45,17 @@ export const purchasingKeys = {
   payments: (id: string) => ["outgoing-payments", "purchase_order", id] as const,
 };
 
-/** Stream events → prefixes to invalidate. F0-STANDIN: register with lib/api/stream once it has a registry. */
-export const PURCHASING_STREAM_INVALIDATIONS: Record<string, readonly (readonly unknown[])[]> = {
-  "purchase_order.created": [purchasingKeys.all],
-  "purchase_order.updated": [purchasingKeys.all, ["orders", "get_purchase_order"]],
-  "purchase_order.acknowledged": [purchasingKeys.all, ["orders", "get_purchase_order"]],
-  "purchase_order.issued": [purchasingKeys.all, ["orders", "get_purchase_order"]],
-  "purchase_order.cancelled": [purchasingKeys.all, ["orders", "get_purchase_order"]],
-  "purchase_order.archived": [purchasingKeys.all],
-  "approval.decided": [["outgoing-payments"]],
-};
+/**
+ * Live updates. The default rule refetches `["purchase-orders"]` (DOMAIN_OF), but these queries live under the
+ * operations' `orders` domain, narrowed to purchase orders so sales lists don't refetch; and an approval decided
+ * on a supplier payment refetches the payments.
+ */
+let streamRegistered = false;
+export function registerPurchasingStream(): void {
+  if (streamRegistered) return;
+  streamRegistered = true;
+  registerStreamInvalidation("purchase_order.", (e) => [purchasingKeys.all, e.subject_id ? purchasingKeys.detail(e.subject_id) : ["orders", "get_purchase_order"]]);
+  registerStreamInvalidation("outgoing_payment.", () => [["outgoing-payments"]]);
+  registerStreamInvalidation("approval.", (e) => (e.payload?.subject_type === "outgoing_payment" ? [["outgoing-payments"]] : null));
+}
+registerPurchasingStream();

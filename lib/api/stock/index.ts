@@ -3,6 +3,7 @@
  * Every endpoint is MOCK (P1, not in openapi.json). Screens use ./hooks.
  */
 import { getApiMode } from "@/lib/api/core/config";
+import { registerStreamInvalidation } from "@/lib/api/stream/registry";
 import type { StockApi } from "./api";
 import { httpStockApi } from "./http";
 import { mockStockApi } from "./mock";
@@ -29,12 +30,13 @@ export const stockKeys = {
   inspections: (lotId?: string | null) => ["stock", "inspections", lotId ?? null] as const,
 };
 
-/** Stream events → prefixes to invalidate. F0-STANDIN: register with lib/api/stream once it has a registry. */
-export const STOCK_STREAM_INVALIDATIONS: Record<string, readonly (readonly unknown[])[]> = {
-  "goods_receipt.posted": [stockKeys.all, ["orders", "get_purchase_order"]],
-  "goods_receipt.reversed": [stockKeys.all, ["orders", "get_purchase_order"]],
-  "lot.updated": [stockKeys.all],
-  "lot.allocated": [stockKeys.all],
-  "lot.released": [stockKeys.all],
-  "inspection.recorded": [stockKeys.all],
-};
+/** Live updates: receipts, lots and inspections refetch stock; a receipt also refreshes its purchase order's progress. */
+let streamRegistered = false;
+export function registerStockStream(): void {
+  if (streamRegistered) return;
+  streamRegistered = true;
+  registerStreamInvalidation("goods_receipt.", () => [stockKeys.all, ["orders", "get_purchase_order"]]);
+  registerStreamInvalidation("lot.", () => [stockKeys.all]);
+  registerStreamInvalidation("inspection.", () => [stockKeys.all]);
+}
+registerStockStream();

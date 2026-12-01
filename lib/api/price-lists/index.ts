@@ -4,6 +4,7 @@
  */
 import { getApiMode } from "@/lib/api/core/config";
 import { defineMockOp, opKey } from "@/lib/api/core/ops";
+import { registerStreamInvalidation } from "@/lib/api/stream/registry";
 import { versionFrom } from "@/lib/api/products/mock-kit";
 import type { PriceListsApi } from "./api";
 import { httpPriceListsApi } from "./http";
@@ -45,15 +46,11 @@ export const priceListKeys = {
   lookup: (q: PriceLookupQuery) => opKey("lookup_price", { query: q }),
 };
 
-/** Stream events → prefixes to invalidate. F0-STANDIN: register with lib/api/stream once it has a registry. */
-export const PRICE_LIST_STREAM_INVALIDATIONS: Record<string, readonly (readonly unknown[])[]> = {
-  "price_list.created": [priceListKeys.all],
-  "price_list.updated": [priceListKeys.all],
-  "price_list.lines_saved": [priceListKeys.all],
-  "price_list.bulk_updated": [priceListKeys.all],
-  "price_list.archived": [priceListKeys.all],
-  "price_list.restored": [priceListKeys.all],
-  // A product or packing change renames lines and can change lookups.
-  "product.updated": [priceListKeys.all],
-  "product.archived": [priceListKeys.all],
-};
+/** Live updates: price-list events refetch price lists (the default) and lookups; a product change can rename lines. */
+let streamRegistered = false;
+export function registerPriceListStream(): void {
+  if (streamRegistered) return;
+  streamRegistered = true;
+  registerStreamInvalidation("price_list.", () => [priceListKeys.all]);
+}
+registerPriceListStream();

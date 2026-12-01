@@ -209,6 +209,6 @@ Mode: `productsApi()` / `priceListsApi()` read `getApiMode()` per call. In mock 
 
 **MOCK endpoints (not in openapi.json):** `GET/POST /products/{id}/specs`, `PATCH/DELETE /products/{id}/specs/{spec_id}`, `GET/POST /products/{id}/suppliers`, `PATCH/DELETE /products/{id}/suppliers/{link_id}`. AI drafts (`POST /ai/drafts`) belong to F7.
 
-**Stream invalidation:** `PRODUCT_STREAM_INVALIDATIONS`, `PRICE_LIST_STREAM_INVALIDATIONS` (event → key prefixes). F0-STANDIN until `lib/api/stream` has a registry.
+**Stream invalidation:** registered with `lib/api/stream/registry` at import (`registerProductStream`: `product.*` → products and price lists; `registerPriceListStream`: `price_list.*`).
 
 **Fixtures (synthetic, global):** 17 products across chemicals, spices, rice, textiles, ceramics, pumps, flanges, pharma, electronics (origins IN, CN, TR, VN; one archived, one variant); national codes for IN, US, EU, AE, BR, VN, KE; 8 price lists in EUR/USD for buyers in DE, AE, KE, US, FR and country lists for the EU and GCC.
