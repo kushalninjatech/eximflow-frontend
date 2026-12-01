@@ -17,6 +17,7 @@ import {
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/combobox";
 import { IconCheck, IconUpload } from "@/components/ui/icons";
 import { AiMark, Segmented } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
@@ -253,33 +254,19 @@ function MappingTable({ proposal, choices, onChoose }: { proposal: ImportProposa
                 <label htmlFor={selectId} className="sr-only">
                   {c.column} maps to
                 </label>
-                <select
+                <Select
                   id={selectId}
                   value={value}
-                  onChange={(e) => onChoose(c.column, e.target.value)}
-                  aria-invalid={needs ? true : undefined}
-                  className={cn(
-                    "h-11 w-full min-w-0 rounded-control border bg-white px-2 text-[13px] md:h-8",
-                    needs ? "border-warn font-semibold text-warn-ink" : "border-control text-ink",
-                  )}
-                >
-                  {value === "" && <option value="">Needs your choice…</option>}
-                  {suggested.length > 0 && (
-                    <optgroup label="Suggested by AI">
-                      {suggested.map((k) => (
-                        <option key={k} value={k}>
-                          {label(k)}
-                        </option>
-                      ))}
-                    </optgroup>
-                  )}
-                  {rest.map((t) => (
-                    <option key={t.key} value={t.key}>
-                      {t.label}
-                    </option>
-                  ))}
-                  <option value={SKIP}>Don’t import</option>
-                </select>
+                  onChange={(v) => onChoose(c.column, v)}
+                  invalid={needs}
+                  placeholder="Needs your choice…"
+                  options={[
+                    ...suggested.map((k) => ({ value: k, label: label(k), group: "Suggested by AI" })),
+                    ...rest.map((t) => ({ value: t.key, label: t.label, group: suggested.length ? "Other fields" : undefined })),
+                    { value: SKIP, label: "Don’t import", group: suggested.length ? "Other fields" : undefined },
+                  ]}
+                  className={cn("md:h-8", needs && "aria-[invalid=true]:border-warn [&>span:first-child]:font-semibold [&>span:first-child]:text-warn-ink")}
+                />
               </span>
               <span
                 className={cn(

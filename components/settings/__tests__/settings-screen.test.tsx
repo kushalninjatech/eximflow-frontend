@@ -43,7 +43,8 @@ describe("SettingsScreen", () => {
     await userEvent.type(gstin, "123");
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
     expect(await screen.findByText("GSTIN should look like 27AABCM1234F1Z5")).toBeInTheDocument();
-    await userEvent.selectOptions(screen.getByLabelText("Country"), "US");
+    await userEvent.click(screen.getByRole("combobox", { name: "Country" }));
+    await userEvent.click(screen.getByRole("option", { name: /United States/ }));
     expect(screen.queryByLabelText("GSTIN")).toBeNull();
     await userEvent.type(screen.getByLabelText("EIN"), "12-3456789");
     await userEvent.click(screen.getByRole("button", { name: "Save changes" }));
@@ -63,7 +64,8 @@ describe("SettingsScreen", () => {
     expect(await screen.findByText("Invite sent to kiran@meridian.example")).toBeInTheDocument();
     await waitFor(() => expect(screen.getAllByText("kiran@meridian.example").length).toBeGreaterThan(0));
 
-    await userEvent.selectOptions(screen.getByLabelText("Role for Rohan Gupta"), "finance");
+    await userEvent.click(screen.getByRole("combobox", { name: "Role for Rohan Gupta" }));
+    await userEvent.click(screen.getByRole("option", { name: "Accounts" }));
     expect(await screen.findByText("Rohan Gupta is now Accounts")).toBeInTheDocument();
   });
 

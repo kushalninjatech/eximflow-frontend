@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/overlay";
 import { EmptyState, ErrorState, Pill, Skeleton } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
-import { Field, SectionHead, Select, TextInput } from "./form";
+import { Select } from "@/components/ui/combobox";
+import { Field, SectionHead, Select as FieldSelect, TextInput } from "./form";
 
 const AVATAR_BG: Record<RoleKey, string> = {
   owner: "bg-action-tint",
@@ -106,16 +107,16 @@ function TeamRow({ user, isMe, canManage }: { user: TeamUser; isMe: boolean; can
       </span>
       <span className="flex-[1_1_220px] text-[12.5px] text-ink-3">{role.can}</span>
       {canManage && !isMe ? (
-        <span className="flex items-center">
+        <fieldset disabled={update.isPending} className="m-0 flex w-[160px] min-w-0 items-center border-0 p-0">
           <label htmlFor={selectId} className="sr-only">
             Role for {user.name}
           </label>
-          <select
+          <Select
             id={selectId}
             value={user.role}
-            disabled={update.isPending}
-            onChange={(e) => {
-              const next = e.target.value as RoleKey;
+            onChange={(v) => {
+              const next = v as RoleKey;
+              if (next === user.role) return;
               update.mutate(
                 { id: user.id, role: next },
                 {
@@ -124,15 +125,10 @@ function TeamRow({ user, isMe, canManage }: { user: TeamUser; isMe: boolean; can
                 },
               );
             }}
-            className="h-11 rounded-[12px] border border-control bg-canvas px-2.5 text-[12px] font-semibold text-ink-2 md:h-[26px]"
-          >
-            {ROLES.map((r) => (
-              <option key={r.key} value={r.key}>
-                {r.label}
-              </option>
-            ))}
-          </select>
-        </span>
+            options={ROLES.map((r) => ({ value: r.key, label: r.label }))}
+            className="disabled:cursor-not-allowed disabled:bg-subtle disabled:text-ink-4 md:h-8"
+          />
+        </fieldset>
       ) : (
         <span className="rounded-[12px] bg-canvas px-2.5 py-[3px] text-[12px] font-semibold text-ink-2">{role.label}</span>
       )}
@@ -188,13 +184,7 @@ function InviteDialog({ open, onClose }: { open: boolean; onClose: () => void })
         </Field>
         <Field label="Role" hint={roleInfo(role).can} error={errors.role}>
           {(a) => (
-            <Select {...a} value={role} onChange={(e) => setRole(e.target.value as RoleKey)}>
-              {ROLES.map((r) => (
-                <option key={r.key} value={r.key}>
-                  {r.label}
-                </option>
-              ))}
-            </Select>
+            <FieldSelect {...a} value={role} onChange={(v) => setRole(v as RoleKey)} options={ROLES.map((r) => ({ value: r.key, label: r.label }))} />
           )}
         </Field>
         <div className="flex justify-end gap-2 pt-1">

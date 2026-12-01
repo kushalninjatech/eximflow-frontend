@@ -26,8 +26,8 @@ test("automations: levels, locked actions, suggestions and learned facts", async
   // per-action rules: never-automatic ones are locked, with no control to change them
   await followUps.getByRole("button", { name: /Rules by action/ }).click();
   await expect(followUps.getByLabel("First message to a new contact: Always ask, locked")).toBeVisible();
-  await expect(followUps.locator("li[data-locked] select")).toHaveCount(0);
-  await expect(followUps.getByLabel("Routine SI / VGM reminder to your regular forwarder")).toHaveValue("ask_if_unsure");
+  await expect(followUps.locator("li[data-locked] [role=combobox]")).toHaveCount(0);
+  await expect(followUps.getByRole("combobox", { name: /^Routine SI \/ VGM reminder to your regular forwarder/ })).toHaveText("Ask if unsure");
 
   // learned facts
   await page.getByRole("button", { name: /^Remember: Busan Textile/ }).click();

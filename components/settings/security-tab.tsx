@@ -6,11 +6,13 @@ import { useMe, useRequestExport, useTenant, useUpdateTenant, type ExportKind, t
 import { formatTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/combobox";
 import { Card, ErrorState, Skeleton } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
 import { SectionHead } from "./form";
 
 const TIMEOUTS = [1, 4, 8, 12, 24];
+const TIMEOUT_OPTIONS = TIMEOUTS.map((h) => ({ value: String(h), label: `${h} ${h === 1 ? "hour" : "hours"}` }));
 
 const EXPORTS: { key: ExportKind; label: string; detail: string }[] = [
   { key: "everything", label: "Everything", detail: "Shipments, documents, parties, messages and the audit log" },
@@ -60,27 +62,24 @@ export function SecurityTab() {
                 </label>
                 <span className="mt-0.5 block text-[12.5px] text-ink-4">Sign out after inactivity.</span>
               </span>
-              <select
-                id="session-timeout"
-                value={s.session_timeout_hours}
-                disabled={update.isPending}
-                onChange={(e) =>
-                  update.mutate(
-                    { security: { session_timeout_hours: Number(e.target.value) } },
-                    {
-                      onSuccess: () => toast(`Session timeout set to ${e.target.value} hours`),
-                      onError: (err) => toast(errorMessage(err), { tone: "block" }),
-                    },
-                  )
-                }
-                className="h-11 rounded-control border border-control bg-white px-2.5 text-[13px] font-medium text-ink-2 md:h-8"
-              >
-                {TIMEOUTS.map((h) => (
-                  <option key={h} value={h}>
-                    {h} {h === 1 ? "hour" : "hours"}
-                  </option>
-                ))}
-              </select>
+              <fieldset disabled={update.isPending} className="m-0 w-[140px] min-w-0 border-0 p-0">
+                <Select
+                  id="session-timeout"
+                  value={String(s.session_timeout_hours)}
+                  onChange={(v) => {
+                    if (Number(v) === s.session_timeout_hours) return;
+                    update.mutate(
+                      { security: { session_timeout_hours: Number(v) } },
+                      {
+                        onSuccess: () => toast(`Session timeout set to ${v} hours`),
+                        onError: (err) => toast(errorMessage(err), { tone: "block" }),
+                      },
+                    );
+                  }}
+                  options={TIMEOUT_OPTIONS}
+                  className="font-medium disabled:cursor-not-allowed disabled:bg-subtle disabled:text-ink-4 md:h-8"
+                />
+              </fieldset>
             </li>
           </ul>
         )}

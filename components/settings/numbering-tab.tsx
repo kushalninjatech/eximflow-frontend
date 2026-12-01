@@ -8,11 +8,18 @@ import { fieldErrors, seriesSchema } from "@/lib/api/settings/validation";
 import { cn } from "@/lib/cn";
 import { ErrorState, Skeleton } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
-import { SaveBar, SectionHead, inputClass, selectClass } from "./form";
+import { Select } from "@/components/ui/combobox";
+import { SaveBar, SectionHead, inputClass } from "./form";
 
 type Draft = Omit<NumberingSeries, "padding" | "next_number"> & { padding: string; next_number: string };
 
 const toDrafts = (s: NumberingSeries[]): Draft[] => s.map((x) => ({ ...x, padding: String(x.padding), next_number: String(x.next_number) }));
+
+const YEAR_OPTIONS = YEAR_FORMATS.map((y) => ({ value: y.key, label: y.label }));
+const SEPARATOR_OPTIONS = [
+  { value: "/", label: "/" },
+  { value: "-", label: "-" },
+];
 
 const COLS = "md:grid-cols-[minmax(0,1.3fr)_96px_150px_72px_72px_104px_minmax(0,1.2fr)]";
 
@@ -137,19 +144,10 @@ function SeriesForm({ series, fiscal }: { series: NumberingSeries[]; fiscal: num
                     />
                   </Cell>
                   <Cell doc={r.document} label="Year" htmlFor={id("year")}>
-                    <select id={id("year")} value={r.year_format} onChange={(e) => update(r.id, { year_format: e.target.value as YearFormat })} className={selectClass}>
-                      {YEAR_FORMATS.map((y) => (
-                        <option key={y.key} value={y.key}>
-                          {y.label}
-                        </option>
-                      ))}
-                    </select>
+                    <Select id={id("year")} value={r.year_format} onChange={(v) => update(r.id, { year_format: v as YearFormat })} options={YEAR_OPTIONS} />
                   </Cell>
                   <Cell doc={r.document} label="Separator" htmlFor={id("sep")}>
-                    <select id={id("sep")} value={r.separator} onChange={(e) => update(r.id, { separator: e.target.value as Draft["separator"] })} className={cn(selectClass, "mono")}>
-                      <option value="/">/</option>
-                      <option value="-">-</option>
-                    </select>
+                    <Select id={id("sep")} value={r.separator} onChange={(v) => update(r.id, { separator: v as Draft["separator"] })} options={SEPARATOR_OPTIONS} className="mono" />
                   </Cell>
                   <Cell doc={r.document} label="Digits" htmlFor={id("padding")}>
                     <input

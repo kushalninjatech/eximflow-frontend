@@ -52,15 +52,16 @@ describe("OnboardingScreen", () => {
     const file = new File(["Company Name,Country,Notify\nNordhavn Trading ApS,DK,Same as buyer\n"], "parties.csv", { type: "text/csv" });
     fireEvent.change(input, { target: { files: [file] } });
     expect(await screen.findByText("Mapped 2 of 3 columns.")).toBeInTheDocument();
-    expect(screen.getByLabelText("Company Name maps to")).toHaveValue("legal_name");
-    expect(screen.getByLabelText("Notify maps to")).toHaveValue("");
+    expect(screen.getByRole("combobox", { name: "Company Name maps to" })).toHaveTextContent("Legal name");
+    expect(screen.getByRole("combobox", { name: "Notify maps to" })).toHaveTextContent("Needs your choice…");
 
     // Continue with an unresolved column is blocked.
     await userEvent.click(screen.getByRole("button", { name: "Continue" }));
     expect(await screen.findByText("Pick what “Notify” maps to.")).toBeInTheDocument();
     expect(nav.replace).not.toHaveBeenCalled();
 
-    await userEvent.selectOptions(screen.getByLabelText("Notify maps to"), "notify_party");
+    await userEvent.click(screen.getByRole("combobox", { name: "Notify maps to" }));
+    await userEvent.click(screen.getByRole("option", { name: "Notify party" }));
     await userEvent.click(screen.getByRole("button", { name: /Confirm mapping & import/ }));
     expect(await screen.findByText("Imported 1 parties.")).toBeInTheDocument();
   });

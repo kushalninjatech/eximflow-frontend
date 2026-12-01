@@ -1,17 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { usePreviewSamples, useRulePreview, type PreviewOverrides, type RulePack } from "@/lib/api/rule-packs";
 import { cn } from "@/lib/cn";
+import { Select } from "@/components/ui/combobox";
 import { Dialog } from "@/components/ui/overlay";
 import { ErrorState, Skeleton } from "@/components/ui/primitives";
-import { fieldClass } from "./rule-dialog";
 
-const PAYMENTS = ["CAD", "DA 30", "DA 60", "LC 60", "Advance"];
-const CONTAINERS = ["FCL", "LCL", "ISO tank", "Reefer"];
+const PAYMENTS = ["CAD", "DA 30", "DA 60", "LC 60", "Advance"].map((x) => ({ value: x, label: x }));
+const CONTAINERS = ["FCL", "LCL", "ISO tank", "Reefer"].map((x) => ({ value: x, label: x }));
+/** Same height as the dialog's other fields (`fieldClass`): 36px on desktop, 44px below the shell breakpoint. */
+const FIELD = "shell:h-9 max-shell:h-11 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-ink-4";
 
 /** "Test on a shipment": which documents a sample shipment would need under this pack. Deterministic, no AI. */
 export function TestDialog({ pack, onClose }: { pack: RulePack; onClose: () => void }) {
+  const uid = useId();
   const samples = usePreviewSamples(true);
   const [picked, setPicked] = useState<string | undefined>(undefined);
   const [overrides, setOverrides] = useState<PreviewOverrides>({});
@@ -24,24 +27,47 @@ export function TestDialog({ pack, onClose }: { pack: RulePack; onClose: () => v
     <Dialog open onClose={onClose} title={`Test ${pack.name} on a shipment`} className="w-[min(720px,calc(100vw-24px))]">
       <div className="flex flex-col gap-4 px-5 py-4">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[2fr_1fr_1fr]">
-          <label className="flex flex-col gap-1.5 text-[12px] text-ink-4">
-            Sample shipment
-            <select className={fieldClass} value={ref ?? ""} onChange={(e) => { setPicked(e.target.value); setOverrides({}); }} disabled={!samples.data}>
-              {samples.data?.items.map((s) => <option key={s.ref} value={s.ref}>{s.label}</option>)}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1.5 text-[12px] text-ink-4">
-            Payment terms
-            <select className={fieldClass} value={overrides.payment ?? sample?.attributes.payment?.[0] ?? ""} onChange={(e) => setOverrides((o) => ({ ...o, payment: e.target.value }))}>
-              {PAYMENTS.map((x) => <option key={x}>{x}</option>)}
-            </select>
-          </label>
-          <label className="flex flex-col gap-1.5 text-[12px] text-ink-4">
-            Container
-            <select className={fieldClass} value={overrides.container ?? sample?.attributes.container?.[0] ?? ""} onChange={(e) => setOverrides((o) => ({ ...o, container: e.target.value }))}>
-              {CONTAINERS.map((x) => <option key={x}>{x}</option>)}
-            </select>
-          </label>
+          <fieldset disabled={!samples.data} className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
+            <label htmlFor={`${uid}-sample`} className="text-[12px] text-ink-4">
+              Sample shipment
+            </label>
+            <Select
+              id={`${uid}-sample`}
+              value={ref ?? ""}
+              onChange={(v) => {
+                if (v === ref) return;
+                setPicked(v);
+                setOverrides({});
+              }}
+              options={samples.data?.items.map((s) => ({ value: s.ref, label: s.label })) ?? []}
+              placeholder="Loading samples…"
+              className={FIELD}
+            />
+          </fieldset>
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <label htmlFor={`${uid}-payment`} className="text-[12px] text-ink-4">
+              Payment terms
+            </label>
+            <Select
+              id={`${uid}-payment`}
+              value={overrides.payment ?? sample?.attributes.payment?.[0] ?? ""}
+              onChange={(v) => setOverrides((o) => ({ ...o, payment: v }))}
+              options={PAYMENTS}
+              className={FIELD}
+            />
+          </div>
+          <div className="flex min-w-0 flex-col gap-1.5">
+            <label htmlFor={`${uid}-container`} className="text-[12px] text-ink-4">
+              Container
+            </label>
+            <Select
+              id={`${uid}-container`}
+              value={overrides.container ?? sample?.attributes.container?.[0] ?? ""}
+              onChange={(v) => setOverrides((o) => ({ ...o, container: v }))}
+              options={CONTAINERS}
+              className={FIELD}
+            />
+          </div>
         </div>
 
         {preview.isError ? (

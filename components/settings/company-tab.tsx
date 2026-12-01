@@ -84,20 +84,12 @@ function CompanyForm({ tenant, packs }: { tenant: Tenant; packs: CountryPack[] }
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-3.5">
             <Field label="Base currency" hint="Used for approval limits and reports">
               {(a) => (
-                <Select {...a} value={regional.base_currency} onChange={(e) => setRegional({ ...regional, base_currency: e.target.value })}>
-                  {CURRENCIES.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </Select>
+                <Select {...a} value={regional.base_currency} onChange={(v) => setRegional({ ...regional, base_currency: v })} options={CURRENCIES.map((c) => ({ value: c, label: c }))} />
               )}
             </Field>
             <Field label="Time zone" hint="Cut-offs and times show in this zone">
               {(a) => (
-                <Select {...a} value={regional.time_zone} onChange={(e) => setRegional({ ...regional, time_zone: e.target.value })}>
-                  {zones.map((z) => (
-                    <option key={z}>{z}</option>
-                  ))}
-                </Select>
+                <Select {...a} value={regional.time_zone} onChange={(v) => setRegional({ ...regional, time_zone: v })} options={zones.map((z) => ({ value: z, label: z }))} />
               )}
             </Field>
           </div>

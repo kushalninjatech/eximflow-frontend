@@ -5,6 +5,7 @@ import { LEVEL_LABEL, LEVEL_NOTE, effectiveLevel, useSetPolicy, type Automation,
 import { errorMessage } from "@/lib/api/core/errors";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/combobox";
 import { IconChevronDown } from "@/components/ui/icons";
 import { AiLabel, AiMark } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
@@ -159,17 +160,23 @@ function RuleRow({ a, rule, onChange }: { a: Automation; rule: Automation["rules
         {rule.label}
         {rule.level === null && <span className="block text-[11.5px] text-ink-4">Follows {a.name}: {LEVEL_LABEL[eff]}</span>}
       </label>
-      <select
-        id={id}
-        value={rule.level ?? ""}
-        onChange={(e) => onChange(e.target.value ? (e.target.value as AutonomyLevel) : null)}
-        className="h-11 rounded-[7px] border border-control bg-white px-2 text-[12.5px] text-ink-2 md:h-8"
-      >
-        <option value="">Same as automation</option>
-        <option value="always_ask">{LEVEL_LABEL.always_ask}</option>
-        <option value="ask_if_unsure">{LEVEL_LABEL.ask_if_unsure}</option>
-        <option value="act_then_tell">{LEVEL_LABEL.act_then_tell}</option>
-      </select>
+      <div className="w-full shrink-0 sm:w-[200px]">
+        <Select
+          id={id}
+          value={rule.level ?? ""}
+          onChange={(v) => {
+            const next = v ? (v as AutonomyLevel) : null;
+            if (next !== rule.level) onChange(next);
+          }}
+          options={[
+            { value: "", label: "Same as automation" },
+            { value: "always_ask", label: LEVEL_LABEL.always_ask },
+            { value: "ask_if_unsure", label: LEVEL_LABEL.ask_if_unsure },
+            { value: "act_then_tell", label: LEVEL_LABEL.act_then_tell },
+          ]}
+          className="md:h-8"
+        />
+      </div>
     </li>
   );
 }

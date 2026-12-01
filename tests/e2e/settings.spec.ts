@@ -11,12 +11,15 @@ test("settings: company form validates and saves", async ({ page }) => {
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("GSTIN should look like 27AABCM1234F1Z5")).toBeVisible();
   // Country drives the tax ids: the UAE pack asks for a TRN, not a GSTIN.
-  await page.getByLabel("Country").selectOption("AE");
+  await page.getByRole("combobox", { name: "Country" }).click();
+  await page.getByRole("option", { name: /United Arab Emirates/ }).click();
   await expect(page.getByLabel("GSTIN")).toHaveCount(0);
   await page.getByLabel("TRN").fill("100123456700003");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.getByText("Company details saved")).toBeVisible();
-  await page.getByLabel("Country").selectOption("IN");
+  await page.getByRole("combobox", { name: "Country" }).click();
+  await page.getByRole("option", { name: /India/ }).click();
+  await expect(page.getByRole("combobox", { name: "Country" })).toContainText("India");
   await page.screenshot({ path: shot("settings-company"), fullPage: true });
 });
 
@@ -31,12 +34,15 @@ test("settings: invite a teammate and change a role", async ({ page }) => {
   await dialog.getByRole("button", { name: "Send invite" }).click();
   await expect(dialog.getByText("Enter a valid email address")).toBeVisible();
   await dialog.getByLabel("Work email").fill("kiran@meridian.example");
-  await dialog.getByLabel("Role").selectOption("docs");
+  await dialog.getByRole("combobox", { name: "Role" }).click();
+  await page.getByRole("option", { name: "Documentation" }).click();
+  await expect(dialog.getByRole("combobox", { name: "Role" })).toHaveText("Documentation");
   await dialog.getByRole("button", { name: "Send invite" }).click();
   await expect(page.getByText("Invite sent to kiran@meridian.example")).toBeVisible();
   await expect(page.getByText("kiran@meridian.example").first()).toBeVisible();
 
-  await page.getByLabel("Role for Rohan Gupta").selectOption("finance");
+  await page.getByRole("combobox", { name: "Role for Rohan Gupta" }).click();
+  await page.getByRole("option", { name: "Accounts" }).click();
   await expect(page.getByText("Rohan Gupta is now Accounts")).toBeVisible();
 });
 

@@ -24,7 +24,8 @@ test("rule packs: accept a suggested rule, preview it on a shipment, publish", a
   const test1 = page.getByRole("dialog", { name: /Test DG chemicals → EU on a shipment/ });
   await expect(test1.getByText("7 documents required")).toBeVisible();
   await expect(test1).toContainText("Hamburg DG port notification");
-  await test1.getByLabel("Container").selectOption("ISO tank");
+  await test1.getByRole("combobox", { name: "Container" }).click();
+  await page.getByRole("option", { name: "ISO tank" }).click();
   await expect(test1.getByText("8 documents required")).toBeVisible();
   await page.keyboard.press("Escape");
 

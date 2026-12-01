@@ -299,6 +299,7 @@ export function Select({
   invalid,
   describedBy,
   className,
+  disabled,
 }: {
   id?: string;
   value: string;
@@ -308,6 +309,7 @@ export function Select({
   invalid?: boolean;
   describedBy?: string;
   className?: string;
+  disabled?: boolean;
 }) {
   const autoId = useId();
   const btnId = id ?? autoId;
@@ -324,7 +326,8 @@ export function Select({
     setOpen(true);
   };
   const pick = (o: Option) => {
-    onChange(o.value);
+    // Like a native select: choosing the current option is not a change.
+    if (o.value !== value) onChange(o.value);
     setOpen(false);
     btnRef.current?.focus();
   };
@@ -348,7 +351,7 @@ export function Select({
       const i = options.findIndex((o) => o.label.toLowerCase().startsWith(typed.current.text));
       if (i >= 0) {
         if (open) setActive(i);
-        else onChange(options[i].value);
+        else if (options[i].value !== value) onChange(options[i].value);
       }
     }
   };
@@ -366,10 +369,11 @@ export function Select({
         aria-activedescendant={open ? `${listId}-${active}` : undefined}
         aria-invalid={invalid || undefined}
         aria-describedby={describedBy}
+        disabled={disabled}
         onClick={() => (open ? setOpen(false) : show())}
         onBlur={() => setOpen(false)}
         onKeyDown={onKey}
-        className={cn(FIELD, "cursor-pointer focus:border-action focus:shadow-[0_0_0_3px_rgb(22_115_200/0.12)]", invalid ? "border-block" : "border-control", className)}
+        className={cn(FIELD, "cursor-pointer disabled:cursor-not-allowed disabled:bg-subtle disabled:text-ink-4 focus:border-action focus:shadow-[0_0_0_3px_rgb(22_115_200/0.12)]", invalid ? "border-block" : "border-control", className)}
       >
         <span className={cn("min-w-0 flex-1 truncate", !selected && "text-ink-5")}>{selected?.label ?? placeholder}</span>
         {selected?.hint && <span className="mono shrink-0 text-[12px] text-ink-4">{selected.hint}</span>}

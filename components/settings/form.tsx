@@ -2,11 +2,10 @@
 
 import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { Select as StyledSelect, type Option } from "@/components/ui/combobox";
 
 export const inputClass =
   "h-11 w-full min-w-0 rounded-control border border-control bg-white px-3 text-[14px] text-ink outline-none transition-colors placeholder:text-ink-5 focus:border-action aria-[invalid=true]:border-block md:h-10 disabled:bg-subtle disabled:text-ink-4";
-
-export const selectClass = cn(inputClass, "px-2.5");
 
 /**
  * Label + control + hint/error. The control is rendered by `children(id, describedBy)` so
@@ -51,8 +50,27 @@ export function TextInput({ className, ...rest }: ComponentProps<"input">) {
   return <input className={cn(inputClass, className)} {...rest} />;
 }
 
-export function Select({ className, ...rest }: ComponentProps<"select">) {
-  return <select className={cn(selectClass, className)} {...rest} />;
+/** The shared styled select, wired to `Field`'s props: `<Select {...a} value onChange options />`. */
+export function Select({
+  id,
+  value,
+  onChange,
+  options,
+  placeholder,
+  className,
+  "aria-describedby": describedBy,
+  "aria-invalid": invalid,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: Option[];
+  placeholder?: string;
+  className?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean;
+}) {
+  return <StyledSelect id={id} value={value} onChange={onChange} options={options} placeholder={placeholder} invalid={invalid} describedBy={describedBy} className={className} />;
 }
 
 /** Section heading used by every settings tab. */

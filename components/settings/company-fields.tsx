@@ -71,13 +71,7 @@ export function CompanyFields({
       )}
       <Field label="Country" hint={pack ? `Uses the ${pack.name} pack` : undefined} error={errors.country}>
         {(a) => (
-          <Select {...a} value={values.country} onChange={(e) => set("country", e.target.value)}>
-            {packs.map((p) => (
-              <option key={p.code} value={p.code}>
-                {p.name}
-              </option>
-            ))}
-          </Select>
+          <Select {...a} value={values.country} onChange={(v) => set("country", v)} options={packs.map((p) => ({ value: p.code, label: p.name, hint: p.code }))} />
         )}
       </Field>
       {pack?.tax_ids.map((f) => (

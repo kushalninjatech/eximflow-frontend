@@ -7,10 +7,13 @@ import { inviteSchema } from "@/lib/api/settings/validation";
 import { Button } from "@/components/ui/button";
 import { IconClose, IconPlus } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast";
-import { inputClass, selectClass } from "@/components/settings/form";
+import { Select } from "@/components/ui/combobox";
+import { inputClass } from "@/components/settings/form";
 import { cn } from "@/lib/cn";
 import { StepHeading } from "./step-heading";
 import type { StepHandle } from "./steps";
+
+const ROLE_OPTIONS = ROLES.filter((x) => x.key !== "owner").map((x) => ({ value: x.key, label: x.label }));
 
 interface InviteRow {
   id: number;
@@ -94,20 +97,15 @@ export function TeamStep({ ref }: { ref?: Ref<StepHandle> }) {
                 <label htmlFor={roleId} className="sr-only">
                   Teammate {i + 1} role
                 </label>
-                <select
-                  id={roleId}
-                  value={r.role}
-                  disabled={r.sent}
-                  onChange={(e) => update(r.id, { role: e.target.value as RoleKey })}
-                  className={cn(selectClass, "w-auto flex-[1_1_180px] md:flex-[0_1_200px]")}
-                  title={roleInfo(r.role).can}
-                >
-                  {ROLES.filter((x) => x.key !== "owner").map((x) => (
-                    <option key={x.key} value={x.key}>
-                      {x.label}
-                    </option>
-                  ))}
-                </select>
+                <fieldset disabled={r.sent} title={roleInfo(r.role).can} className="m-0 min-w-0 flex-[1_1_180px] border-0 p-0 md:flex-[0_1_200px]">
+                  <Select
+                    id={roleId}
+                    value={r.role}
+                    onChange={(v) => update(r.id, { role: v as RoleKey })}
+                    options={ROLE_OPTIONS}
+                    className="disabled:cursor-not-allowed disabled:bg-subtle disabled:text-ink-4"
+                  />
+                </fieldset>
                 {r.sent ? (
                   <span className="text-[12.5px] font-medium text-ok-ink">Invite sent</span>
                 ) : (

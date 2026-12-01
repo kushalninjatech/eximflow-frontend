@@ -1,15 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { errorMessage } from "@/lib/api/core/errors";
 import { useAddFromLibrary, useCreateRulePack, useRuleLibrary, type PackCountry, type RulePack } from "@/lib/api/rule-packs";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/combobox";
 import { Dialog, Sheet } from "@/components/ui/overlay";
 import { EmptyState, ErrorState, Skeleton, Tag } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
 import { fieldClass } from "./rule-dialog";
 
 export function NewPackDialog({ countries, onClose, onCreated }: { countries: PackCountry[]; onClose: () => void; onCreated: (p: RulePack) => void }) {
+  const uid = useId();
   const [name, setName] = useState("");
   const [code, setCode] = useState(countries.find((c) => c.code !== "_global")?.code ?? "_global");
   const [description, setDescription] = useState("");
@@ -44,12 +46,18 @@ export function NewPackDialog({ countries, onClose, onCreated }: { countries: Pa
           <input className={fieldClass} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Basmati rice → EU" aria-invalid={touched && !nameOk} />
         </label>
         {touched && !nameOk && <p role="alert" className="-mt-2 m-0 text-[12.5px] text-block-ink">Give the pack a name.</p>}
-        <label className="flex flex-col gap-1.5 text-[12px] text-ink-4">
-          Country pack
-          <select className={fieldClass} value={code} onChange={(e) => setCode(e.target.value)}>
-            {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-          </select>
-        </label>
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={`${uid}-country`} className="text-[12px] text-ink-4">
+            Country pack
+          </label>
+          <Select
+            id={`${uid}-country`}
+            value={code}
+            onChange={setCode}
+            options={countries.map((c) => ({ value: c.code, label: c.name, hint: c.code === "_global" ? undefined : c.code }))}
+            className="shell:h-9 max-shell:h-11"
+          />
+        </div>
         <label className="flex flex-col gap-1.5 text-[12px] text-ink-4">
           Applies when <span className="text-ink-5">· comma-separated, e.g. HS 1006, Destination EU, Sea FCL</span>
           <input className={fieldClass} value={scope} onChange={(e) => setScope(e.target.value)} />

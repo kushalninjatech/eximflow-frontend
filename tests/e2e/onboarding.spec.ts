@@ -60,13 +60,14 @@ test("onboarding: ?step=import maps a CSV with AI and confirms", async ({ page }
   });
   await expect(page.getByText("Mapped 4 of 5 columns.")).toBeVisible();
   await expect(page.getByText(/“Notify” could be the notify party or a contact for alerts/)).toBeVisible();
-  await expect(page.getByLabel("Company Name maps to")).toHaveValue("legal_name");
+  await expect(page.getByRole("combobox", { name: "Company Name maps to" })).toHaveText("Legal name");
   await page.screenshot({ path: shot("onboarding-import"), fullPage: true });
   await noHorizontalScroll(page);
 
   await page.getByRole("button", { name: /Confirm mapping & import/ }).click();
   await expect(page.getByText("Pick what “Notify” maps to.")).toBeVisible();
-  await page.getByLabel("Notify maps to").selectOption("alert_contact");
+  await page.getByRole("combobox", { name: "Notify maps to" }).click();
+  await page.getByRole("option", { name: "Contact for alerts" }).click();
   await page.getByRole("button", { name: /Confirm mapping & import/ }).click();
   await expect(page.getByText("Imported 2 parties.")).toBeVisible();
 
