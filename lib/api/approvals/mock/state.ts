@@ -108,14 +108,14 @@ export function allApprovals(): Approval[] {
 
 function pendingForDecision(id: string, ifMatch?: string | null): Approval {
   const a = find(id);
-  if (ifMatch) {
-    const v = versionOf(ifMatch);
-    if (v !== null && v !== a.version) throw mockError(412, "Someone changed this approval after you loaded it.", { current_version: a.version }, "The record changed since you loaded it");
-  }
   if (a.status !== "pending") throw mockError(409, "Someone already decided this one. Reload to see what happened.", { code: "already_decided", status: a.status }, "Conflict");
   if (a.expires_at && Date.parse(a.expires_at) <= Date.now()) {
     sweepExpired();
     throw mockError(409, "This approval expired before it was decided.", { code: "expired", status: "expired" }, "Conflict");
+  }
+  if (ifMatch) {
+    const v = versionOf(ifMatch);
+    if (v !== null && v !== a.version) throw mockError(412, "Someone changed this approval after you loaded it.", { current_version: a.version }, "The record changed since you loaded it");
   }
   return a;
 }
