@@ -316,7 +316,7 @@ export function FactGrid({ items, className }: { items: { key: string; label: Re
         .map((i) => (
           <div key={i.key} className="flex min-w-0 flex-col gap-0.5">
             <dt className="text-[12px] text-ink-4">{i.label}</dt>
-            <dd className={cn("m-0 min-w-0 break-words text-[13.5px] text-ink", i.mono && i.value && "mono text-[13px]")}>{i.value === null || i.value === undefined || i.value === "" ? <span className="text-ink-4">{t("values.notStated")}</span> : i.value}</dd>
+            <dd className={cn("m-0 min-w-0 break-words text-[13.5px] text-ink", i.mono && !!i.value && "mono text-[13px]")}>{i.value === null || i.value === undefined || i.value === "" ? <span className="text-ink-4">{t("values.notStated")}</span> : i.value}</dd>
           </div>
         ))}
     </dl>
