@@ -250,7 +250,9 @@ test.describe("panels, PackForm and states", () => {
     await page.goto("/ui/patterns/panels");
     await page.getByRole("textbox", { name: "Write a comment" }).fill("Over to @Arj");
     await page.getByRole("listbox", { name: "People to mention" }).getByRole("option", { name: /Arjun Mehta/ }).click();
+    await expect(page.getByRole("textbox", { name: "Write a comment" })).toHaveValue("Over to @Arjun Mehta ");
     await page.keyboard.type("for the LC");
+    await expect(page.getByRole("textbox", { name: "Write a comment" })).toHaveValue("Over to @Arjun Mehta for the LC");
     await page.keyboard.press("Control+Enter");
     await expect(page.getByText(/for the LC/)).toBeVisible();
     await page.getByRole("textbox", { name: "Add a task" }).fill("Book survey");
