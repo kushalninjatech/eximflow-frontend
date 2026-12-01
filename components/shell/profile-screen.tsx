@@ -3,6 +3,7 @@
 // SH-07 Profile and preferences: name, phone, signature image, language, time zone, appearance, notifications.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { TextInput } from "@/components/ui/text-input";
 import { errorMessage } from "@/lib/api/core";
 import { formatTime, formatZoneName } from "@/lib/format";
 import { LOCALES, LOCALE_NAMES, type Locale } from "@/lib/i18n";
@@ -18,7 +19,6 @@ import { getPushState, subscribeToPush, unsubscribeFromPush, type PushState } fr
 import { useUnsavedWork } from "./system-banners";
 import { Avatar } from "./user-menu";
 import { useT } from "./i18n";
-import { TextField } from "./access/frame";
 
 function Section({ id, title, body, children }: { id?: string; title: string; body?: string; children: ReactNode }) {
   return (
@@ -99,9 +99,9 @@ function PersonalSection() {
           <p className="m-0 truncate text-[12.5px] text-ink-4">{p?.email}</p>
         </div>
       </div>
-      <TextField label={t("access.fields.name")} value={value.full_name} autoComplete="name" onChange={(e) => setForm({ ...value, full_name: e.target.value })} error={nameError} />
-      <TextField label={t("access.fields.email")} value={p?.email ?? ""} readOnly disabled hint={t("profile.emailHint")} />
-      <TextField label={t("profile.phone")} type="tel" autoComplete="tel" inputMode="tel" optional value={value.phone} onChange={(e) => setForm({ ...value, phone: e.target.value })} error={phoneError} hint={t("profile.phoneHint")} />
+      <TextInput label={t("access.fields.name")} value={value.full_name} autoComplete="name" onChange={(v: string) => setForm({ ...value, full_name: v })} error={nameError} />
+      <TextInput label={t("access.fields.email")} value={p?.email ?? ""} readOnly disabled onChange={() => {}} hint={t("profile.emailHint")} />
+      <TextInput label={t("profile.phone")} type="tel" autoComplete="tel" inputMode="tel" optional value={value.phone} onChange={(v: string) => setForm({ ...value, phone: v })} error={phoneError} hint={t("profile.phoneHint")} />
       <div className="flex items-center gap-2">
         <button type="submit" className={saveBtn} disabled={!dirty || !!nameError || !!phoneError || save.isPending}>
           {save.isPending ? t("profile.saving") : t("profile.save")}

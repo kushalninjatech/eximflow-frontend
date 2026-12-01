@@ -50,7 +50,7 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
     );
   };
   return (
-    <Drawer open={open} onClose={onClose} title={t("mobile.allPages")} side="bottom">
+    <Drawer open={open} onClose={onClose} title={t("mobile.allPages")}>
       <div className="flex flex-col gap-1 px-2 pb-4 pt-1">
         {aiEnabled && (
           <button
@@ -150,7 +150,7 @@ export function WorkspacesDrawer() {
   const t = useT("shell");
   const shell = useShell();
   return (
-    <Drawer open={shell.surface === "workspaces"} onClose={shell.close} title={t("workspace.switch")} side="bottom">
+    <Drawer open={shell.surface === "workspaces"} onClose={shell.close} title={t("workspace.switch")}>
       <div className="px-1 pb-3">
         <WorkspaceList onDone={shell.close} />
       </div>

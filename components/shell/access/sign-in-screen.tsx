@@ -6,13 +6,14 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
+import { TextInput } from "@/components/ui/text-input";
 import { ShellIcon } from "../nav-icons";
 import { DEMO_IDENTITIES, DEMO_SUBJECTS, DEMO_WORKSPACES, useSession, type DemoIdentity } from "@/lib/auth";
 import { clearSignedOutFlag, initialsOf, useJustSignedOut } from "../session";
 import { Avatar } from "../user-menu";
 import { useT } from "../i18n";
 import { ClerkWidget, clerkEnabled } from "./clerk";
-import { AuthCard, AuthFrame, AuthHeading, Divider, Notice, TextField, authPrimary, authSecondary, emailValid } from "./frame";
+import { AuthCard, AuthFrame, AuthHeading, Divider, Notice, authPrimary, authSecondary, emailValid } from "./frame";
 
 /** Only same-site paths are followed after sign-in. */
 export function safeNext(next: string | null): string {
@@ -61,14 +62,14 @@ export function SignInScreen() {
         <>
           <AuthCard>
             <form onSubmit={byEmail} noValidate className="flex flex-col gap-4">
-              <TextField
+              <TextInput
                 label={t("access.fields.email")}
                 type="email"
                 autoComplete="email"
                 inputMode="email"
                 value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
+                onChange={(v: string) => {
+                  setEmail(v);
                   setError(null);
                 }}
                 error={error}

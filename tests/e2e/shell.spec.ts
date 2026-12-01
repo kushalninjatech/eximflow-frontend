@@ -253,7 +253,7 @@ test.describe("access and states", () => {
   test("sign out from the user menu", async ({ page, isMobile }) => {
     await page.goto("/");
     await page.getByRole("button", { name: /Account menu/ }).click();
-    await page.getByRole("dialog", { name: "Account" }).getByRole("menuitem", { name: "Sign out" }).click();
+    await page.getByRole("dialog", { name: "Account" }).getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/sign-in/);
     await expect(page.getByText("You’ve signed out.")).toBeVisible();
     test.info().annotations.push({ type: "layout", description: isMobile ? "phone" : "desktop" });
@@ -269,8 +269,10 @@ test.describe("access and states", () => {
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Set up your company" })).toBeVisible();
     await page.getByLabel("Company name").fill("Lisboa Trade Lda");
-    await page.getByLabel("Country").selectOption("PT");
-    await expect(page.getByLabel("Base currency")).toHaveValue("EUR");
+    await page.getByRole("combobox", { name: "Country" }).click();
+    await page.keyboard.type("Portugal");
+    await page.getByRole("option", { name: /Portugal/ }).click();
+    await expect(page.getByRole("combobox", { name: "Base currency" })).toContainText(/Euro|EUR/);
     await expect(page.getByText(/Portugal country pack will be switched on/)).toBeVisible();
     await page.getByRole("button", { name: "Create Lisboa Trade Lda" }).click();
     await expect(page).toHaveURL(/\/onboarding/);
