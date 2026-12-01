@@ -979,5 +979,128 @@
     "archiveConfirm": "Archive template",
     "archiveBody": "It won't be offered for new documents.",
     "archiveDefault": "This is the default. New documents will use the built-in until you choose another default."
+  },
+  "messages": {
+    "purposes": {
+      "quote_cover": "Quotation cover",
+      "si_to_forwarder": "Shipping instructions to forwarder",
+      "shipment_advice": "Shipment advice",
+      "payment_reminder": "Payment reminder",
+      "document_cover": "Documents cover",
+      "general": "General"
+    },
+    "channels": {
+      "email": "Email",
+      "whatsapp": "WhatsApp"
+    },
+    "groups": {
+      "company": "Company",
+      "sender": "Sender",
+      "contact": "Contact",
+      "party": "Party",
+      "shipment": "Shipment",
+      "sales_order": "Sales order",
+      "quotation": "Quotation",
+      "invoice": "Invoice",
+      "letter_of_credit": "Letter of credit",
+      "document": "Document"
+    },
+    "intro": "Wording for the emails and WhatsApp messages EximFlow drafts. Merge fields fill in from the record; nothing is sent without someone approving it.",
+    "readOnly": "Owners and admins change message templates.",
+    "new": "New message template",
+    "create": "Create template",
+    "editTitle": "Edit {name}",
+    "archiveNamed": "Archive {name}",
+    "drawerBody": "Write once, reuse on every record of this kind. Missing values show as [missing: …] so nothing goes out half-filled.",
+    "fields": {
+      "name": "Name",
+      "purpose": "Used for",
+      "channel": "Channel",
+      "locale": "Language",
+      "subject": "Subject",
+      "body": "Message",
+      "description": "Notes for your team"
+    },
+    "placeholders": {
+      "name": "Shipment advice to buyer (German)",
+      "subject": "Shipment advice for '{{ shipment.ref }}'"
+    },
+    "help": {
+      "locale": "Language code, like en, de or pt-BR."
+    },
+    "fixedAfterCreate": "Purpose and channel can't change after the template is created.",
+    "insertField": "Insert merge field",
+    "whatsapp": {
+      "title": "Approved WhatsApp template",
+      "body": "Messages outside a 24-hour conversation must use a template Meta has approved. Name it here and list the merge fields for its parameters, in order.",
+      "name": "Template name",
+      "language": "Template language",
+      "parameters": "Parameters",
+      "parametersHint": "Merge fields in order, separated by commas: shipment.ref, shipment.eta"
+    },
+    "preview": "Preview with sample data",
+    "previewEmpty": "Start writing to see the message.",
+    "missing": "No sample value for: {list}",
+    "unfillable": "This kind of record can never fill: {list}. They'd always show as missing.",
+    "realRecord": "Preview with a real record",
+    "realRecordHint": "Pick a record to see exactly what would be drafted.",
+    "errors": {
+      "name": "Give the template a name.",
+      "body": "Write the message.",
+      "unknown": "These merge fields don't exist: {list}."
+    },
+    "archiveTitle": "Archive {name}?",
+    "archiveConfirm": "Archive template",
+    "archiveBody": "It won't be offered when drafting. Messages already sent aren't affected.",
+    "empty": {
+      "title": "No message templates yet",
+      "body": "Add the wording you send most: quotation covers, shipment advice, payment reminders."
+    }
+  },
+  "locations": {
+    "intro": "Where you work and ship from. Each site can carry its own tax id (a GSTIN per state in India, a VAT number for an EU warehouse); the registered office prints on documents.",
+    "readOnly": "Owners and admins manage sites.",
+    "add": "Add site",
+    "addConfirm": "Add site",
+    "editTitle": "Edit {name}",
+    "actionsFor": "Actions for {name}",
+    "registeredOffice": "Registered office",
+    "makeRegistered": "Make registered office",
+    "nowRegistered": "{name} is now the registered office",
+    "shipsFrom": "Ships from",
+    "kinds": {
+      "office": "Office",
+      "factory": "Factory",
+      "warehouse": "Warehouse",
+      "branch": "Branch"
+    },
+    "sections": {
+      "tax": "Tax registration for this site"
+    },
+    "fields": {
+      "name": "Site name",
+      "kind": "Kind",
+      "country": "Country",
+      "port": "Usual port",
+      "taxIdType": "Id type",
+      "taxId": "Number",
+      "registered": "This is the registered office"
+    },
+    "placeholders": {
+      "name": "Ankleshwar factory"
+    },
+    "help": {
+      "port": "Shipments from this site default to this port or ICD.",
+      "taxId": "Checked against the country pack; in India the GSTIN's state must match the site.",
+      "registered": "Only one site can be the registered office."
+    },
+    "archiveTitle": "Archive {name}?",
+    "archiveConfirm": "Archive site",
+    "archiveBody": "It won't be offered on new shipments.",
+    "inUse": "Open work still uses this site:",
+    "empty": {
+      "title": "No sites yet",
+      "body": "Add your offices, factories and warehouses so shipments and documents pick the right address and tax id."
+    }
   }
 }
