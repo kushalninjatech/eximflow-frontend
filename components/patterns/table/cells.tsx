@@ -6,10 +6,13 @@
  */
 import type { ReactNode } from "react";
 import type { Money } from "@/lib/api/core/types";
+import type { Tone } from "@/lib/api/core/types";
 import { cn } from "@/lib/cn";
+import { toneDot, toneInk } from "@/lib/tone";
 import { getLocaleContext } from "@/lib/locale-context";
+import { useNow } from "@/lib/use-now";
 import { formatDecimal, minorUnits } from "../decimal";
-import { LockGlyph } from "../_standin/display";
+import { IconLock } from "@/components/ui/icons";
 import { usePatternsT, type PatternsT } from "../i18n";
 import type { TotalValue } from "./totals";
 
@@ -28,14 +31,14 @@ export function MoneyText({ value, className, muted }: { value: Money | null | u
 
 export function NotStated({ className }: { className?: string }) {
   const t = usePatternsT();
-  return <span className={cn("text-ink-5", className)}>{t("common.notStated")}</span>;
+  return <span className={cn("text-ink-4", className)}>{t("common.notStated")}</span>;
 }
 
 export function HiddenForRole({ className, permission }: { className?: string; permission?: string }) {
   const t = usePatternsT();
   return (
     <span className={cn("inline-flex items-center gap-1 text-[12.5px] text-ink-4", className)} title={permission ? t("common.needsPermission", { permission }) : undefined}>
-      <LockGlyph />
+      <IconLock size={12} />
       {t("common.hiddenForRole")}
     </span>
   );
@@ -66,14 +69,16 @@ export function formatAbsolute(iso: string, withTime = true): string {
 }
 
 /** A date or instant: "in 6 h" / "3 d ago" (relative) or "12 Dec 2026", with the absolute on hover. */
-export function DateText({ value, mode = "absolute", now = Date.now(), className }: { value: string | null | undefined; mode?: "relative" | "absolute"; now?: number; className?: string }) {
+export function DateText({ value, mode = "absolute", now, className }: { value: string | null | undefined; mode?: "relative" | "absolute"; now?: number; className?: string }) {
   const t = usePatternsT();
+  const live = useNow(60_000);
+  const current = now ?? live;
   if (!value) return <NotStated />;
   const abs = formatAbsolute(value);
   const at = /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(`${value}T00:00:00Z`) : Date.parse(value);
   return (
     <time dateTime={value} title={abs} className={cn("whitespace-nowrap tabular-nums", className)}>
-      {mode === "relative" ? relative(t, at, now) : formatAbsolute(value, false)}
+      {mode === "relative" ? relative(t, at, current) : formatAbsolute(value, false)}
     </time>
   );
 }
@@ -94,6 +99,16 @@ export function TotalText({ total, className }: { total: TotalValue | undefined;
         <MoneyText key={p.currency} value={p} className="text-[12px] font-medium" />
       ))}
       {total.parts.length > 3 && <span className="text-[11px] text-ink-4">{t("table.moreCurrencies", { count: total.parts.length - 3 })}</span>}
+    </span>
+  );
+}
+
+/** Status for tables and rails: a dot in the status colour and the label in the readable -ink tone. */
+export function StatusText({ tone, children, className }: { tone: Tone; children: ReactNode; className?: string }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px] font-medium", toneInk[tone], className)}>
+      <span aria-hidden="true" className={cn("size-[7px] shrink-0 rounded-full", toneDot[tone])} />
+      {children}
     </span>
   );
 }

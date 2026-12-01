@@ -4,11 +4,12 @@
 // Hosted by Clerk in production. MOCK: POST /auth/password-resets and POST /auth/password-resets/{token} not in
 // openapi.json — Clerk's reset flow replaces both.
 import Link from "next/link";
+import { TextInput } from "@/components/ui/text-input";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ShellIcon } from "../nav-icons";
 import { useT } from "../i18n";
-import { AuthCard, AuthFrame, AuthHeading, Notice, TextField, authPrimary, authSecondary, emailValid } from "./frame";
+import { AuthCard, AuthFrame, AuthHeading, Notice, authPrimary, authSecondary, emailValid } from "./frame";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -64,14 +65,14 @@ function RequestLink() {
       <AuthHeading title={t("access.reset.title")} sub={t("access.reset.sub")} />
       <AuthCard>
         <form onSubmit={send} noValidate className="flex flex-col gap-4">
-          <TextField
+          <TextInput
             label={t("access.fields.email")}
             type="email"
             inputMode="email"
             autoComplete="email"
             value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
+            onChange={(v: string) => {
+              setEmail(v);
               setError(null);
             }}
             error={error}
@@ -126,8 +127,8 @@ function ChoosePassword({ token }: { token: string }) {
       <Notice>{t("access.reset.signedOutEverywhere")}</Notice>
       <AuthCard>
         <form onSubmit={save} noValidate className="flex flex-col gap-4">
-          <TextField label={t("access.reset.newPassword")} type="password" autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} error={errors.pw} hint={t("access.signUp.passwordHint")} />
-          <TextField label={t("access.reset.confirm")} type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} error={errors.confirm} />
+          <TextInput label={t("access.reset.newPassword")} type="password" autoComplete="new-password" value={pw} onChange={(v: string) => setPw(v)} error={errors.pw} hint={t("access.signUp.passwordHint")} />
+          <TextInput label={t("access.reset.confirm")} type="password" autoComplete="new-password" value={confirm} onChange={(v: string) => setConfirm(v)} error={errors.confirm} />
           <button type="submit" className={authPrimary} disabled={busy}>
             {busy ? t("access.reset.saving") : t("access.reset.save")}
           </button>

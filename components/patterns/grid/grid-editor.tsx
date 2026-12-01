@@ -9,11 +9,11 @@ import { getLocaleContext } from "@/lib/locale-context";
 import { IconPlus } from "@/components/ui/icons";
 import { Dialog } from "@/components/ui/overlay";
 import { useToast } from "@/components/ui/toast";
-import { Menu, Popover } from "../_standin/menu";
+import { Menu, Popover } from "../_adapters/menu";
 import { formatDecimal } from "../decimal";
 import { usePhone } from "../hooks";
 import { usePatternsT, type PatternsT } from "../i18n";
-import { IconMore, IconRedo, IconUndo } from "../icons";
+import { IconMore, IconRedo, IconUndo } from "@/components/ui/icons";
 import {
   allErrors,
   applyPaste,
@@ -26,7 +26,6 @@ import {
   parseTSV,
   scaleOf,
   toTSV,
-  validateCell,
   type GridColumn,
   type GridRow,
   type Messages,
@@ -139,7 +138,7 @@ function PasteMapping<R extends GridRow>({ data, columns, onCancel, onApply }: {
                 {body.slice(0, 4).map((r, ri) => (
                   <tr key={ri}>
                     {headers.map((_, i) => (
-                      <td key={i} className={cn("max-w-[200px] truncate border-b border-r border-line-soft px-2 py-1.5 last:border-r-0", !mapping[i] && "text-ink-5 line-through")}>
+                      <td key={i} className={cn("max-w-[200px] truncate border-b border-r border-line-soft px-2 py-1.5 last:border-r-0", !mapping[i] && "text-ink-4 line-through")}>
                         {r[i] ?? ""}
                       </td>
                     ))}
@@ -291,7 +290,8 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
   const [paste, setPaste] = useState<{ data: string[][]; at: Pos } | null>(null);
   const past = useRef<R[][]>([]);
   const future = useRef<R[][]>([]);
-  const [, bump] = useState(0);
+  const [hist, setHist] = useState({ past: 0, future: 0 });
+  const bump = () => setHist({ past: past.current.length, future: future.current.length });
   const dragging = useRef(false);
 
   // Keep a minimum number of rows on screen.
@@ -309,8 +309,9 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
       past.current = [...past.current.slice(-99), rows];
       future.current = [];
       onChange(next);
-      bump((x) => x + 1);
+      bump();
     },
+     
     [rows, onChange],
   );
 
@@ -319,14 +320,14 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
     if (!prev) return;
     future.current.push(rows);
     onChange(prev);
-    bump((x) => x + 1);
+    bump();
   };
   const redo = () => {
     const next = future.current.pop();
     if (!next) return;
     past.current.push(rows);
     onChange(next);
-    bump((x) => x + 1);
+    bump();
   };
 
   const sel = useMemo(() => ({ r0: Math.min(anchor.r, active.r), r1: Math.max(anchor.r, active.r), c0: Math.min(anchor.c, active.c), c1: Math.max(anchor.c, active.c) }), [anchor, active]);
@@ -608,8 +609,8 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
                         ))}
                       </select>
                     ) : col.type === "picker" ? (
-                      <button type="button" onClick={() => (setActive({ r: ri, c: ci }), setEditing({ r: ri, c: ci, draft: display(col, row) }))} aria-invalid={!!err} className="relative flex h-11 items-center rounded-control border border-control bg-panel px-3 text-left text-[14px] text-ink aria-[invalid=true]:border-block">
-                        {display(col, row) || <span className="text-ink-5">{col.placeholder ?? t("grid.choose", { field: col.header })}</span>}
+                      <button type="button" onClick={() => (setActive({ r: ri, c: ci }), setEditing({ r: ri, c: ci, draft: display(col, row) }))} className={cn("relative flex h-11 items-center rounded-control border bg-panel px-3 text-left text-[14px] text-ink", err ? "border-block" : "border-control")}>
+                        {display(col, row) || <span className="text-ink-4">{col.placeholder ?? t("grid.choose", { field: col.header })}</span>}
                         {editing && editing.r === ri && editing.c === ci && (
                           <PickerEditor col={col} row={row} initial={editing.draft} onPick={pick} onCancel={() => setEditing(null)} onText={() => setEditing(null)} />
                         )}
@@ -648,10 +649,10 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
   return (
     <section aria-label={label} className={cn("flex min-w-0 flex-col rounded-card border border-hairline bg-panel", className)}>
       <div className="flex items-center gap-1 border-b border-line-soft px-2 py-1.5">
-        <button type="button" onClick={undo} disabled={!past.current.length || readOnly} aria-label={t("grid.undo")} title={`${t("grid.undo")} (⌘Z)`} className="flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-hover disabled:opacity-30">
+        <button type="button" onClick={undo} disabled={!hist.past || readOnly} aria-label={t("grid.undo")} title={`${t("grid.undo")} (⌘Z)`} className="flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-hover disabled:opacity-30">
           <IconUndo size={15} />
         </button>
-        <button type="button" onClick={redo} disabled={!future.current.length || readOnly} aria-label={t("grid.redo")} title={`${t("grid.redo")} (⇧⌘Z)`} className="flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-hover disabled:opacity-30">
+        <button type="button" onClick={redo} disabled={!hist.future || readOnly} aria-label={t("grid.redo")} title={`${t("grid.redo")} (⇧⌘Z)`} className="flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-hover disabled:opacity-30">
           <IconRedo size={15} />
         </button>
         <span className="mx-1 h-4 w-px bg-line" />
@@ -737,7 +738,7 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
                       { id: "del", label: t("grid.deleteRow"), hint: "⇧⌘⌫", tone: "danger", separator: true, onSelect: () => deleteRows(ri, ri) },
                     ]}
                     trigger={(p) => (
-                      <button {...p} type="button" tabIndex={-1} aria-label={t("grid.rowActions", { n: ri + 1 })} className="flex size-6 items-center justify-center rounded text-ink-5 opacity-0 hover:bg-hover hover:text-ink group-hover/row:opacity-100 aria-expanded:opacity-100">
+                      <button {...p} type="button" tabIndex={-1} aria-label={t("grid.rowActions", { n: ri + 1 })} className="flex size-6 items-center justify-center rounded text-ink-4 opacity-0 hover:bg-hover hover:text-ink group-hover/row:opacity-100 aria-expanded:opacity-100">
                         <IconMore size={13} />
                       </button>
                     )}
@@ -807,7 +808,7 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
                       />
                     ) : (
                       <>
-                        <span className={cn("min-w-0 truncate", numeric(col.type) && "mono", !text && "text-ink-5")}>{text || (isActive && !ro ? (col.placeholder ?? "") : "")}</span>
+                        <span className={cn("min-w-0 truncate", numeric(col.type) && "mono", !text && "text-ink-4")}>{text || (isActive && !ro ? (col.placeholder ?? "") : "")}</span>
                         {unit && text && <span className="ml-1 shrink-0 text-[11.5px] text-ink-4">{unit}</span>}
                       </>
                     )}
@@ -833,7 +834,7 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
             <IconPlus size={13} />
             {t("grid.addRow", { noun: rowNoun ?? t("grid.line") })}
           </button>
-          <span className="text-[12px] text-ink-5">{t("grid.pasteHint")}</span>
+          <span className="text-[12px] text-ink-4">{t("grid.pasteHint")}</span>
         </div>
       )}
       <TotalBar t={t} items={totalItems} count={filled} noun={rowNoun} errors={errors.length} onNextError={nextError} />

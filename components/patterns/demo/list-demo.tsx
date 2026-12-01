@@ -7,17 +7,17 @@ import { etagFor } from "@/lib/api/core";
 import { demoUser } from "@/lib/auth/session";
 import { dayKey } from "@/lib/dates";
 import { useNow } from "@/lib/use-now";
-import { StatusLabel } from "@/components/ui/primitives";
 import { Board, Calendar, Timeline, type BoardColumn, type CalendarEvent, type TimelineRow } from "@/components/views";
-import { PartyChip, RefChip } from "../_standin/display";
+import { PartyChip, RefChip } from "@/components/ui/display";
 import { BulkEditDialog } from "../bulk/bulk-edit-dialog";
 import { useExportWithToasts } from "../export/export-dialog";
 import { usePatternsT } from "../i18n";
-import { IconArchive, IconDownload, IconEdit } from "../icons";
+import { IconArchive, IconDownload, IconEdit } from "@/components/ui/icons";
 import { ListPage } from "../list/list-page";
 import { useListState, type QuickFilter } from "../list/url-state";
 import { ArchiveDialog } from "../record/archive";
 import { DateText, MoneyText, NotStated } from "../table/cells";
+import { StatusText } from "../table/cells";
 import { DataTable, type BulkAction, type TableColumn } from "../table/data-table";
 import type { GroupDef } from "../table/totals";
 import { sumMoneyList } from "../table/totals";
@@ -76,7 +76,7 @@ export function ListDemo() {
     () => [
       { id: "ref", header: "Order", kind: "ref", value: (r) => r.ref, cell: (r) => <RefChip value={r.ref} href={`/ui/patterns/record?id=${r.id}`} size="sm" />, card: "title", hideable: false },
       { id: "buyer", header: "Buyer", kind: "party", value: (r) => r.buyer.name, cell: (r) => <PartyChip name={r.buyer.name} country={r.buyer.country} />, card: "subtitle" },
-      { id: "status", header: "Status", kind: "status", value: (r) => r.status, cell: (r) => <StatusLabel tone={statusTone(r.status)}>{statusLabel(r.status)}</StatusLabel>, card: "badge" },
+      { id: "status", header: "Status", kind: "status", value: (r) => r.status, cell: (r) => <StatusText tone={statusTone(r.status)}>{statusLabel(r.status)}</StatusText>, card: "badge" },
       { id: "value", header: "Value", kind: "money", money: (r) => r.value, base: (r) => r.value_base, sum: true, card: "meta" },
       {
         id: "due",

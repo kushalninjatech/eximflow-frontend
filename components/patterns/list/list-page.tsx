@@ -3,16 +3,18 @@
 // W-01 List page (plan §5.1): header (title, count, view tabs, primary action, more menu Import / Export /
 // Archived), filter bar, saved views, and the body for the current view with loading / empty / error states.
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { isTyping } from "../hooks";
 import type { QueryValue } from "@/lib/api/core/config";
 import { cn } from "@/lib/cn";
 import { IconPlus } from "@/components/ui/icons";
 import { ViewTabs, type ViewKey } from "@/components/views";
 import type { ExportResource } from "@/lib/api/exports";
-import { Menu, type MenuItem } from "../_standin/menu";
+import { Menu, type MenuItem } from "../_adapters/menu";
 import { ExportDialog, type ExportColumn } from "../export/export-dialog";
 import { usePatternsT } from "../i18n";
-import { IconArchive, IconDownload, IconMore } from "../icons";
+import { IconArchive, IconDownload, IconMore } from "@/components/ui/icons";
 import { useWorkspacePacks } from "../packs";
 import { ErrorPanel, ListEmpty, ListPageSkeleton, type ActionLink } from "../states/states";
 import { IconUpload } from "@/components/ui/icons";
@@ -78,7 +80,24 @@ export function ListPage<Row>(p: ListPageProps<Row>) {
   const t = usePatternsT();
   const packs = useWorkspacePacks();
   const [exporting, setExporting] = useState(false);
+  const router = useRouter();
   useRememberedView(list, p.rememberView ?? true);
+
+  // The primary action's one-key shortcut ("C" for New…), outside text fields and dialogs.
+  useEffect(() => {
+    const a = primaryAction;
+    if (!a?.shortcut || a.disabledReason) return;
+    const key = a.shortcut.toLowerCase();
+    const onKey = (e: KeyboardEvent) => {
+      if (isTyping(e) || e.metaKey || e.ctrlKey || e.altKey || e.key.toLowerCase() !== key) return;
+      if (document.querySelector("dialog[open], [role=dialog], [role=menu]")) return;
+      e.preventDefault();
+      if (a.href) router.push(a.href);
+      else a.onClick?.();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [primaryAction, router]);
 
   const viewLabels = useMemo(
     () => ({ list: t("views.table"), split: t("views.split"), board: t("views.board"), timeline: t("views.timeline"), calendar: t("views.calendar"), map: t("views.map") }),
@@ -165,7 +184,7 @@ export function ListPage<Row>(p: ListPageProps<Row>) {
               {title}
             </h1>
             {count !== undefined && count !== null && (
-              <span className="mono rounded-full bg-canvas px-2 py-0.5 text-[12px] text-ink-4" aria-label={t("list.countLabel", { count })}>
+              <span className="mono rounded-full bg-canvas px-2 py-0.5 text-[12px] text-ink-3" aria-label={t("list.countLabel", { count })}>
                 {count}
               </span>
             )}

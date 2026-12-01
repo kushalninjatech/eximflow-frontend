@@ -12,7 +12,7 @@ import { useMe, useWorkspaces } from "@/lib/api/me";
 import { DEMO_IDENTITIES, useSession, type DemoSubject } from "@/lib/auth";
 import { setTenantId } from "@/lib/auth/token";
 import { usePermissions, type Permission, type Role } from "@/lib/permissions";
-import { createStore } from "./standins/store";
+import { createStore } from "./store";
 
 export type { Permission, Role };
 

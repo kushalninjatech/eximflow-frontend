@@ -18,6 +18,9 @@ async function as(page: Page, subject: string, extra: Record<string, string> = {
 }
 
 async function axeClean(page: Page, include?: string) {
+  // Measure settled colours: entrance animations fade text in, which reads as low contrast mid-flight.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForTimeout(250);
   const builder = new AxeBuilder({ page });
   if (include) builder.include(include);
   const r = await builder.withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
@@ -26,7 +29,7 @@ async function axeClean(page: Page, include?: string) {
 }
 
 test.describe("desktop shell", () => {
-  test.skip(({ isMobile }) => isMobile, "desktop layout");
+  test.skip(({ viewport }) => (viewport?.width ?? 0) < 900, "desktop layout (sidebar from 900 px)");
 
   test("sidebar shows every work group and navigates", async ({ page }) => {
     await page.goto("/");
@@ -46,6 +49,7 @@ test.describe("desktop shell", () => {
   });
 
   test("settings pages open from the sidebar", async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 1280, "the icon rail links Settings home only");
     await page.goto("/");
     await page.getByRole("button", { name: "Show all settings" }).click();
     await page.getByRole("link", { name: "Profile and preferences" }).click();
@@ -53,17 +57,19 @@ test.describe("desktop shell", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Profile and preferences" })).toBeVisible();
   });
 
-  test("⌘\\ collapses the sidebar to icons and back", async ({ page }) => {
+  test("⌘\\ collapses the sidebar to icons and back, and remembers", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Primary" });
-    const before = (await nav.boundingBox())!.width;
-    expect(before).toBeGreaterThan(200);
+    const wide = async () => (await nav.boundingBox())!.width > 200;
+    const start = await wide();
+    // Automatic below 1280 px: icons on iPad landscape, full on laptops.
+    expect(start).toBe((page.viewportSize()?.width ?? 0) >= 1280);
     await page.keyboard.press("ControlOrMeta+\\");
-    await expect.poll(async () => (await nav.boundingBox())!.width).toBeLessThan(80);
+    await expect.poll(wide).toBe(!start);
     await page.reload();
-    await expect.poll(async () => (await nav.boundingBox())!.width).toBeLessThan(80);
+    await expect.poll(wide).toBe(!start);
     await page.keyboard.press("ControlOrMeta+\\");
-    await expect.poll(async () => (await nav.boundingBox())!.width).toBeGreaterThan(200);
+    await expect.poll(wide).toBe(start);
   });
 
   test("command palette: go to a page", async ({ page }) => {
@@ -203,7 +209,7 @@ test.describe("desktop shell", () => {
 });
 
 test.describe("phone shell", () => {
-  test.skip(({ isMobile }) => !isMobile, "phone layout");
+  test.skip(({ viewport }) => (viewport?.width ?? 0) >= 900, "phone layout (bottom tabs below 900 px)");
 
   test("bottom tabs navigate and More lists every page", async ({ page }) => {
     await page.goto("/");
@@ -225,7 +231,9 @@ test.describe("phone shell", () => {
     const dialog = page.getByRole("dialog", { name: "Command palette" });
     await expect(dialog).toBeVisible();
     const box = await dialog.boundingBox();
-    expect(box!.width).toBeGreaterThanOrEqual(page.viewportSize()!.width - 4);
+    // Full screen on phones; a centred dialog from 768 px (iPad portrait).
+    if (page.viewportSize()!.width < 768) expect(box!.width).toBeGreaterThanOrEqual(page.viewportSize()!.width - 4);
+    else expect(box!.width).toBeLessThanOrEqual(640);
   });
 });
 
@@ -253,7 +261,7 @@ test.describe("access and states", () => {
   test("sign out from the user menu", async ({ page, isMobile }) => {
     await page.goto("/");
     await page.getByRole("button", { name: /Account menu/ }).click();
-    await page.getByRole("dialog", { name: "Account" }).getByRole("menuitem", { name: "Sign out" }).click();
+    await page.getByRole("dialog", { name: "Account" }).getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/sign-in/);
     await expect(page.getByText("You’ve signed out.")).toBeVisible();
     test.info().annotations.push({ type: "layout", description: isMobile ? "phone" : "desktop" });
@@ -269,8 +277,10 @@ test.describe("access and states", () => {
     await page.getByRole("button", { name: "Continue" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Set up your company" })).toBeVisible();
     await page.getByLabel("Company name").fill("Lisboa Trade Lda");
-    await page.getByLabel("Country").selectOption("PT");
-    await expect(page.getByLabel("Base currency")).toHaveValue("EUR");
+    await page.getByRole("combobox", { name: "Country" }).click();
+    await page.keyboard.type("Portugal");
+    await page.getByRole("option", { name: /Portugal/ }).click();
+    await expect(page.getByRole("combobox", { name: "Base currency" })).toHaveValue(/Euro|EUR/);
     await expect(page.getByText(/Portugal country pack will be switched on/)).toBeVisible();
     await page.getByRole("button", { name: "Create Lisboa Trade Lda" }).click();
     await expect(page).toHaveURL(/\/onboarding/);
@@ -318,8 +328,8 @@ test.describe("access and states", () => {
     await axeClean(page);
   });
 
-  test("viewer doesn't see settings they can't use", async ({ page, isMobile }) => {
-    test.skip(isMobile, "sidebar");
+  test("viewer doesn't see settings they can't use", async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 1280, "full sidebar");
     await as(page, "demo_viewer");
     await page.goto("/");
     await page.getByRole("button", { name: "Show all settings" }).click();
@@ -327,8 +337,8 @@ test.describe("access and states", () => {
     await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Profile and preferences" })).toBeVisible();
   });
 
-  test("AI off hides the AI group and Ask Purser", async ({ page, isMobile }) => {
-    test.skip(isMobile, "sidebar");
+  test("AI off hides the AI group and Ask Purser", async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 1280, "full sidebar");
     await as(page, "demo_owner", { ef_mock_ai: "off" });
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Primary" });

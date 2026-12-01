@@ -4,7 +4,7 @@
  * Shell UI state that persists per person on this device: sidebar collapse, recents, assist panel.
  * Not shared, not synced: this is convenience state only (CLAUDE.md: browser storage for conveniences).
  */
-import { createStore, mergeObject } from "./standins/store";
+import { createStore, mergeObject } from "./store";
 
 export interface Recent {
   href: string;

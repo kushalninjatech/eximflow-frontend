@@ -94,6 +94,7 @@ export function PhoneInput(props: PhoneInputProps) {
       <input
         id={f.id}
         type="tel"
+        dir="ltr"
         inputMode="tel"
         autoComplete="tel-national"
         disabled={disabled}

@@ -246,6 +246,8 @@ export function applyPaste<R extends GridRow>(
     const ri = at.row + i;
     while (next.length <= ri) next.push(make());
     let r = { ...next[ri] } as R;
+    // Values a picker filled in this paste aren't wiped by blank cells further along the same row.
+    const filled = new Set<string>();
     cells.forEach((text, j) => {
       const key = mapping ? mapping[j] : columns[at.col + j]?.key;
       if (!key) return;
@@ -253,9 +255,14 @@ export function applyPaste<R extends GridRow>(
       const col = columns[ci];
       if (!col || isReadOnly(col, r)) return;
       lastCol = Math.max(lastCol, ci);
+      if (!text.trim() && filled.has(col.key)) return;
       if (col.type === "picker" && col.picker) {
         const hit = text ? col.picker.resolve?.(text) : null;
-        if (hit) r = { ...r, ...col.picker.onPick(r, hit), [`${col.key}__unresolved`]: undefined };
+        if (hit) {
+          const patch = col.picker.onPick(r, hit);
+          for (const k of Object.keys(patch)) filled.add(k);
+          r = { ...r, ...patch, [`${col.key}__unresolved`]: undefined };
+        }
         else r = { ...r, [col.key]: text || null, [`${col.key}__unresolved`]: text ? text : undefined };
       } else r = { ...r, [col.key]: normalize(col, text) };
       changed++;

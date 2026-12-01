@@ -109,14 +109,10 @@ export function NotificationsDrawer() {
     <Drawer
       open={open}
       onClose={shell.close}
-      title={
-        <span className="flex items-center gap-2">
-          {t("notifications.title")}
-          {unread > 0 && <span className="rounded-full bg-action px-1.5 text-[11px] font-semibold leading-[18px] text-on-action tabular-nums">{unread}</span>}
-        </span>
-      }
-      label={t("notifications.title")}
+      title={t("notifications.title")}
       headerExtra={
+        <>
+        {unread > 0 && <span className="me-1 rounded-full bg-action px-1.5 text-[11px] font-semibold leading-[18px] text-on-action tabular-nums">{t("notifications.unreadCount", { count: unread })}</span>}
         <button
           type="button"
           onClick={() => markAll.mutate({})}
@@ -125,6 +121,7 @@ export function NotificationsDrawer() {
         >
           {t("notifications.markAll")}
         </button>
+        </>
       }
       footer={
         <Link href="/settings/profile#notifications" onClick={shell.close} className="inline-flex min-h-9 items-center gap-1.5 text-[13px] font-medium text-ink-3 hover:text-ink">

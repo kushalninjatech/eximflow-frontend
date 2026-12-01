@@ -158,7 +158,7 @@ export function useViewPreference(page: string, enabled = true) {
   return useOp("get_view_preference", { path: { page: asPage(page) } }, { staleTime: 5 * 60_000, enabled });
 }
 
-export function usePutViewPreference(page: string) {
+export function usePutViewPreference() {
   return useOpMutation("put_view_preference", { invalidate: [["me", "get_view_preference"]] });
 }
 

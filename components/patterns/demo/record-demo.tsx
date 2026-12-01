@@ -9,10 +9,10 @@ import type { Subject } from "@/lib/api/core/keys";
 import { recordAuditMock } from "@/lib/api/audit";
 import { useFiles } from "@/lib/api/files";
 import { useTasks } from "@/lib/api/tasks";
-import { StatusLabel, AiMark } from "@/components/ui/primitives";
+import { AiMark } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
 import { usePatternsT } from "../i18n";
-import { IconHistory, IconEdit } from "../icons";
+import { IconHistory, IconEdit } from "@/components/ui/icons";
 import { CommentsPanel } from "../panels/comments";
 import { FilesPanel } from "../panels/files";
 import { HistoryDrawer, HistoryList } from "../panels/history";
@@ -22,6 +22,7 @@ import { FieldList, InlineField, SectionDrawer } from "../record/fields";
 import { RecordPage } from "../record/record-page";
 import { Banner } from "../states/states";
 import { DateText, MoneyText, NotStated } from "../table/cells";
+import { StatusText } from "../table/cells";
 import { demoOrders, simulateColleagueEdit, statusLabel, statusTone, useArchiveDemoOrder, useDemoOrder, useRestoreDemoOrder, type DemoOrder } from "./orders";
 import { DemoLines } from "./grid-demo";
 
@@ -93,7 +94,7 @@ export function RecordDemo() {
                 ref: o.ref,
                 title: t("demo.recordTitle", { buyer: o.buyer.name.split(" ")[0] }),
                 party: { name: o.buyer.name, country: o.buyer.country, role: t("demo.buyer") },
-                status: <StatusLabel tone={statusTone(o.status)}>{statusLabel(o.status)}</StatusLabel>,
+                status: <StatusText tone={statusTone(o.status)}>{statusLabel(o.status)}</StatusText>,
                 facts: [
                   { label: t("demo.value"), value: <MoneyText value={o.value} /> },
                   { label: t("demo.inBase"), value: <MoneyText value={o.value_base} muted /> },
@@ -199,8 +200,8 @@ export function RecordDemo() {
                   </ul>
                 ),
                 related: [
-                  { id: "q", ref: "QT-26-0118", label: t("demo.relQuote"), type: "quotation", status: <StatusLabel tone="ok">{t("demo.accepted")}</StatusLabel> },
-                  { id: "pi", ref: "PI-26-0142", label: t("demo.relPi"), type: "document", status: <StatusLabel tone="warn">{t("demo.draft")}</StatusLabel> },
+                  { id: "q", ref: "QT-26-0118", label: t("demo.relQuote"), type: "quotation", status: <StatusText tone="ok">{t("demo.accepted")}</StatusText> },
+                  { id: "pi", ref: "PI-26-0142", label: t("demo.relPi"), type: "document", status: <StatusText tone="warn">{t("demo.draft")}</StatusText> },
                 ],
                 comments: <CommentsPanel subject={subject} compact readOnly={viewer} />,
               }
