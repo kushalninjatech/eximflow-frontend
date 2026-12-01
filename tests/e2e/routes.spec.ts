@@ -65,7 +65,7 @@ interface Visit {
   url: string | null;
 }
 
-const visits: Visit[] = [...new Set(routes)].sort().flatMap((route) => {
+const visits: Visit[] = [...new Set(routes)].sort().flatMap((route): Visit[] => {
   if (!route.includes("[")) return [{ route, url: route }];
   const values = samples[route];
   if (!values?.length) return [{ route, url: null }];
@@ -87,6 +87,7 @@ for (const { route, url } of visits) {
     page.on("console", (m) => m.type() === "error" && !IGNORE.some((r) => r.test(m.text())) && errors.push(m.text()));
     page.on("pageerror", (e) => errors.push(e.message));
 
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 390, height: 844 });
     const res = await page.goto(url!);
     expect(res?.status(), "HTTP status").toBe(200);
