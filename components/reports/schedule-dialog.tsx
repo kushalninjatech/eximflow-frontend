@@ -6,7 +6,7 @@
  * approval before anything is sent (rule 4); the footer says so and the action reads "Schedule and ask for
  * approval". The next send is shown live in the schedule's zone (and the viewer's when they differ).
  */
-import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { useMemo, useState, type KeyboardEvent } from "react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/choice";
@@ -97,20 +97,26 @@ export function ScheduleDialog({ open, onClose, schedule, target, unsavedView, o
   const [formError, setFormError] = useState<string | null>(null);
   const [recipientText, setRecipientText] = useState("");
 
-  useEffect(() => {
-    if (!open) return;
-    setDraft(initialDraft(schedule, target, ws.timeZone, me?.email ?? null));
-    setTouched(false);
-    setServerErrors({});
-    setFormError(null);
-    setRecipientText("");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, schedule?.id]);
-
-  // My address arrives with the members list: add it to a new, untouched schedule.
-  useEffect(() => {
-    if (open && !schedule && me && draft.recipients.length === 0 && !touched) setDraft((d) => ({ ...d, recipients: [{ email: me.email }] }));
-  }, [open, schedule, me, draft.recipients.length, touched]);
+  // Each time the dialog opens: start from the schedule (edit) or a fresh draft (new).
+  const openKey = open ? `open:${schedule?.id ?? "new"}` : "closed";
+  const [seenKey, setSeenKey] = useState(openKey);
+  const [meAdded, setMeAdded] = useState(false);
+  if (seenKey !== openKey) {
+    setSeenKey(openKey);
+    if (open) {
+      setDraft(initialDraft(schedule, target, ws.timeZone, me?.email ?? null));
+      setTouched(false);
+      setServerErrors({});
+      setFormError(null);
+      setRecipientText("");
+      setMeAdded(!!me);
+    }
+  }
+  // My address arrives with the members list: add it to a new, untouched schedule once.
+  if (open && !schedule && me && !meAdded && !touched && draft.recipients.length === 0) {
+    setMeAdded(true);
+    setDraft((d) => ({ ...d, recipients: [{ email: me.email }] }));
+  }
 
   const reportKey = draft.target?.kind === "report" ? draft.target.report_key : null;
   const views = useReportViews(reportKey);

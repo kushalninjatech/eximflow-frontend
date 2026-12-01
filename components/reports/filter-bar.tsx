@@ -306,7 +306,7 @@ export function ReportFilterBar({ def, state, onChange, labels, ctx, options, co
       value={state.show}
       onChange={(k) => onChange({ show: k })}
       items={[
-        { key: "both", label: tl("viewer.show.both") },
+        { key: "both", label: <><span className="max-md:hidden">{tl("viewer.show.both")}</span><span className="md:hidden">{tl("viewer.show.bothShort")}</span></> },
         { key: "chart", label: tl("viewer.show.chart") },
         { key: "table", label: tl("viewer.show.table") },
       ]}
@@ -379,7 +379,7 @@ export function ReportFilterBar({ def, state, onChange, labels, ctx, options, co
               ))}
           </div>
         )}
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 [&>label]:min-w-0 [&>label]:flex-1 [&_select]:w-full">
           {groupSelect}
           {showToggle}
         </div>

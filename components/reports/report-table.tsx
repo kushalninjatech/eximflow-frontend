@@ -172,7 +172,7 @@ export function ReportTable({ reportKey, result, rows, columns, labels, sort, on
                   <div key={c.key} className="min-w-0">
                     <dt className="truncate text-[11.5px] text-ink-4">{labels.column(c)}</dt>
                     <dd className="m-0 text-[13px]">
-                      <TotalCell total={result.totals[c.key]} col={c} />
+                      <TotalCell total={result.totals[c.key]} col={c} align="start" />
                     </dd>
                   </div>
                 ))}

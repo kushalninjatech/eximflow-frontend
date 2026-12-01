@@ -501,7 +501,8 @@
     "show": {
       "table": "Table",
       "chart": "Chart",
-      "both": "Chart and table"
+      "both": "Chart and table",
+      "bothShort": "Both"
     },
     "total": "Total",
     "subtotal": "Subtotal",
@@ -568,7 +569,9 @@
       "waiting": "waiting",
       "blocked": "blocked",
       "not_started": "not started"
-    }
+    },
+    "salesPeriodHint": "Pick a period to compare each figure with the one before.",
+    "salesCompareFy": "This financial year vs last"
   },
   "views": {
     "title": "Saved views",

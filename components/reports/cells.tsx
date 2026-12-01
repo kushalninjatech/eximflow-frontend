@@ -99,6 +99,9 @@ export interface CellProps {
   link?: boolean;
 }
 
+/** Status columns that hold a state (the rest of the code columns are kinds). */
+const STATE_COLUMNS = new Set(["status", "phase", "realisation", "proceeds"]);
+
 /** Statuses that end a deadline (a met obligation is not "late"). */
 const CLOSED = new Set(["realised", "credited", "eo_fulfilled", "redeemed", "fully_utilised", "expired", "lapsed", "closed"]);
 
@@ -157,7 +160,7 @@ export function ReportCell({ col, value, row, reportKey, labels, today, now, lin
     case "money_base": {
       if (!isMoney(value) || value.amount === null) return <NotStated className="text-[12.5px]" />;
       return (
-        <span className={cn("tabular-nums", isNegative(value.amount) ? "text-block-ink" : "text-ink")}>
+        <span className={cn("tabular-nums", isNegative(value.amount) ? "text-block-ink" : /^0(\.0+)?$/.test(value.amount) ? "text-ink-5" : "text-ink")}>
           {formatMoney(value as Money & { amount: string }, { display: "code", negative: "parens" }).replace(` ${value.currency}`, "")}
           <span className="ms-1 text-[11px] text-ink-4">{value.currency}</span>
         </span>
@@ -175,6 +178,8 @@ export function ReportCell({ col, value, row, reportKey, labels, today, now, lin
       return <span className={cn("tabular-nums", isNegative(String(value)) ? "text-block-ink" : "text-ink")}>{formatRatio(String(value))}</span>;
     case "status": {
       const code = String(value);
+      // Kinds (document type, scheme, mode, driver) read as plain words; states carry a dot and a tone.
+      if (!STATE_COLUMNS.has(col.key)) return <span className="text-ink-2">{labels.code(col.key, code)}</span>;
       return <StatusText tone={codeTone(code)}>{labels.code(col.key, code)}</StatusText>;
     }
     case "tracks":
@@ -199,7 +204,7 @@ export function ReportCell({ col, value, row, reportKey, labels, today, now, lin
 }
 
 /** A total cell: money per currency stacked (never converted), quantities per unit, counts and numbers. */
-export function TotalCell({ total, col }: { total: ColumnTotal | undefined; col: ReportColumn }) {
+export function TotalCell({ total, col, align = "end" }: { total: ColumnTotal | undefined; col: ReportColumn; align?: "start" | "end" }) {
   const { tl } = useReportsT();
   if (!total) return null;
   if (total.kind === "count") return <span className="tabular-nums font-semibold text-ink">{total.value}</span>;
@@ -211,7 +216,7 @@ export function TotalCell({ total, col }: { total: ColumnTotal | undefined; col:
   const values = total.values as (Money | Quantity)[];
   if (!values.length) return null;
   return (
-    <span className="inline-flex flex-col items-end gap-0.5">
+    <span className={cn("inline-flex flex-col gap-0.5", align === "end" ? "items-end" : "items-start")}>
       {values.map((v, i) => (
         <span key={i} className="tabular-nums font-semibold text-ink">
           {isMoney(v) ? (

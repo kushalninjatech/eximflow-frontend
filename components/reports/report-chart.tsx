@@ -19,13 +19,13 @@ export const CHART_HEIGHT = 260;
 
 /** A value formatter for the measure: compact base money, whole counts, percentages from ratios. */
 export function useMeasureFormat(def: Pick<ReportDefinition, "columns">, measure: string, currency: string | null) {
-  return useMemo(() => {
+  {
     const col = def.columns.find((c) => c.key === measure);
     if (measure === "count" || col?.type === "number" || col?.type === "days") return (v: number) => formatDecimal(String(Math.round(v * 10) / 10), Number.isInteger(v) ? 0 : 1);
     if (col?.type === "percent") return (v: number) => `${formatDecimal(String(Math.round(v * 1000) / 10), 1)}%`;
     if (currency) return (v: number) => formatMoneyCompact({ amount: v.toFixed(2), currency });
     return (v: number) => formatDecimal(String(Math.round(v * 100) / 100));
-  }, [def.columns, measure, currency]);
+  }
 }
 
 /** The query the chart runs: the viewer's filters, grouped by the chart's dimension when the report allows. */

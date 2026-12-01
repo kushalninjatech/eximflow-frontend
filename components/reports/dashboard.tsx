@@ -6,7 +6,7 @@
  * Edit mode adds, removes, resizes and reorders widgets (buttons and keyboard: Alt+↑/↓), saved optimistically.
  */
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/combobox";
@@ -15,7 +15,7 @@ import { Segmented, Skeleton } from "@/components/ui/primitives";
 import { RadioGroup } from "@/components/ui/choice";
 import { TextInput } from "@/components/ui/text-input";
 import { Checkbox } from "@/components/ui/choice";
-import { IconArrowDown, IconArrowRight, IconArrowUp, IconPlus, IconTrash } from "@/components/ui/icons";
+import { IconArrowDown, IconArrowRight, IconArrowUp, IconTrash } from "@/components/ui/icons";
 import { formatDecimal, formatMoneyCompact } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { ApiError } from "@/lib/api/core/errors";
@@ -59,15 +59,15 @@ function widgetHref(w: DashboardWidget, entry: ReportCatalogueEntry | undefined)
   return `${reportHref(w.report_key)}${qs ? `?${qs}` : ""}`;
 }
 
-function WidgetFrame({ title, href, children, editing, toolbar, className, label }: { title: string; href?: string; children: React.ReactNode; editing?: boolean; toolbar?: React.ReactNode; className?: string; label?: string }) {
+function WidgetFrame({ title, href, children, editing, toolbar, className, label, compactLink }: { title: string; href?: string; children: React.ReactNode; editing?: boolean; toolbar?: React.ReactNode; className?: string; label?: string; compactLink?: boolean }) {
   const { tl } = useReportsT();
   return (
     <section aria-label={label ?? title} className={cn("flex min-w-0 flex-col gap-3 rounded-card border bg-panel p-4 shadow-raise", editing ? "border-dashed border-ink-6" : "border-hairline", className)}>
       <header className="flex min-w-0 items-start justify-between gap-2">
-        <h3 className="m-0 min-w-0 truncate text-[13px] font-semibold text-ink">{title}</h3>
+        <h3 className="m-0 line-clamp-2 min-w-0 text-[13px] font-semibold leading-[18px] text-ink">{title}</h3>
         {!editing && href && (
-          <Link href={href} className="inline-flex shrink-0 items-center gap-1 rounded-md text-[12px] font-medium text-ink-4 hover:text-action max-md:min-h-9" aria-label={tl("dashboard.openReportFor", { name: title })}>
-            {tl("dashboard.openReport")}
+          <Link href={href} className="-me-1 -mt-1 inline-flex shrink-0 items-center justify-center gap-1 rounded-md px-1 text-[12px] font-medium text-ink-4 hover:text-action max-md:size-9" aria-label={tl("dashboard.openReportFor", { name: title })}>
+            <span className={cn(compactLink ? "sr-only" : "max-md:sr-only")}>{tl("dashboard.openReport")}</span>
             <IconArrowRight size={12} className="rtl:-scale-x-100" />
           </Link>
         )}
@@ -163,7 +163,7 @@ export function WidgetView({ widget, entry, editing, toolbar }: { widget: Dashbo
   };
 
   return (
-    <WidgetFrame title={title} href={href} editing={editing} toolbar={toolbar}>
+    <WidgetFrame title={title} href={href} editing={editing} toolbar={toolbar} compactLink={widget.kind === "kpi"}>
       {body()}
     </WidgetFrame>
   );
@@ -277,7 +277,7 @@ export function AddWidgetDialog({ open, onClose, onAdd, count }: { open: boolean
   const [compare, setCompare] = useState(false);
   const [touched, setTouched] = useState(false);
 
-  const measures = useMemo(() => (entry ? [{ value: "count", label: tl("dashboard.count") }, ...entry.columns.filter((c) => NUMERIC.has(c.type) && !entry.hidden_columns.includes(c.key)).map((c) => ({ value: c.key, label: rLabels.column(c) }))] : []), [entry, rLabels, tl]);
+  const measures = entry ? [{ value: "count", label: tl("dashboard.count") }, ...entry.columns.filter((c) => NUMERIC.has(c.type) && !entry.hidden_columns.includes(c.key)).map((c) => ({ value: c.key, label: rLabels.column(c) }))] : [];
   const dateKey = entry ? MAIN_DATE_FILTER[entry.key] : null;
 
   const reset = () => {

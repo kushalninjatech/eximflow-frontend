@@ -11,6 +11,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
 import { PageBody, PageHeader } from "@/components/shell/panel";
+import { useBreadcrumb } from "@/components/shell/shell-context";
 import { Button } from "@/components/ui/button";
 import { Dialog, Drawer, DropdownMenu, type MenuEntry } from "@/components/ui/overlay";
 import { Avatar, initialsOf, Skeleton } from "@/components/ui/primitives";
@@ -61,7 +62,7 @@ function Recipients({ s }: { s: ReportSchedule }) {
   const inside = s.recipients.filter((r) => !r.external);
   return (
     <span className="inline-flex items-center gap-2">
-      <span className="flex -space-x-1.5 rtl:space-x-reverse">
+      <span className="flex gap-0.5">
         {inside.slice(0, 3).map((r) => (
           <Avatar key={r.email} size="xs" initials={initialsOf(r.name ?? r.email)} name={r.name ?? r.email} className="ring-2 ring-panel" />
         ))}
@@ -153,6 +154,7 @@ export function SchedulesScreen() {
     { key: "paused", label: tl("schedule.status.paused") },
     ...(canArchived ? [{ key: "archived" as Quick, label: tl("schedule.quick.archived") }] : []),
   ];
+  useBreadcrumb(tl("schedule.list"));
   const pendingCount = list.items.filter((s) => s.status === "pending_approval" && !s.archived_at).length;
 
   const menuButton = (s: ReportSchedule) => {
@@ -237,7 +239,7 @@ export function SchedulesScreen() {
           </ul>
         ) : (
           <div className="overflow-auto rounded-card border border-hairline bg-panel">
-            <table className="w-full min-w-[880px] border-separate border-spacing-0 text-[13px]">
+            <table className="w-full min-w-[960px] border-separate border-spacing-0 text-[13px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
               <caption className="sr-only">{tl("schedule.list")}</caption>
               <thead>
                 <tr className="bg-subtle text-[12px] text-ink-4">

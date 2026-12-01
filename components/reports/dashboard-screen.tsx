@@ -100,7 +100,7 @@ export function useDashboardActions(dashboard: Dashboard | undefined) {
             );
           else
             create.mutate(
-              { name, scope, description: dashboard.description, widgets: dashboard.widgets.map(({ id: _id, ...w }) => w) },
+              { name, scope, description: dashboard.description, widgets: dashboard.widgets.map((w) => ({ kind: w.kind, title: w.title, report_key: w.report_key, saved_view_id: w.saved_view_id, filters: w.filters, measure: w.measure, group_by: w.group_by, chart_kind: w.chart_kind, compare: w.compare, size: w.size })) },
               {
                 onSuccess: (d) => {
                   setNaming(null);

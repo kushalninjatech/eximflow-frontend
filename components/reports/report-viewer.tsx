@@ -30,6 +30,7 @@ import { useNow } from "@/lib/use-now";
 import { formatDecimal, formatMoneyCompact } from "@/lib/format";
 import type { Permission } from "@/lib/permissions-map";
 import {
+  datePreset,
   defaultViewState,
   isFilterSet,
   isViewDirty,
@@ -59,6 +60,9 @@ import { ExportMenu, ViewsMenu } from "./actions";
 import { ReportFindings } from "./ai";
 import { ScheduleDialog } from "./schedule-dialog";
 
+/** The chart's legend and "Show table" sit on the title's line from tablet up (no empty row under the title). */
+export const CHART_HOST = "md:[&_figure>div:first-child]:-mt-7 md:[&_figure>div:first-child]:min-h-7 md:[&_figure>div:first-child]:ps-[40%]";
+
 /** Header facts per report (dedicated pages): the totals that answer the report's question at a glance. */
 const FACTS: Record<ReportKey, { column: string; tone?: "warn" }[]> = {
   "order-book": [{ column: "balance_value_base" }, { column: "delay_days", tone: "warn" }],
@@ -69,7 +73,7 @@ const FACTS: Record<ReportKey, { column: string; tone?: "warn" }[]> = {
   incentives: [{ column: "amount" }, { column: "age_days" }],
   "export-register": [{ column: "fob_base" }],
   lc: [{ column: "balance_base" }],
-  sales: [{ column: "value_base" }, { column: "orders" }],
+  sales: [{ column: "value_base" }],
   margin: [{ column: "revenue_base" }, { column: "variance_base" }],
   freight: [{ column: "freight_base" }, { column: "per_teu_base" }],
   licences: [{ column: "eo_balance_base" }, { column: "eo_required_base" }],
@@ -96,7 +100,7 @@ function ReportFacts({ result, labels, hidden }: { result: ReportResult; labels:
   const { tl } = useReportsT();
   const facts = FACTS[result.key] ?? [];
   return (
-    <dl className="m-0 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-hairline bg-hairline md:grid-cols-4">
+    <dl className={cn("m-0 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-hairline bg-hairline", facts.length === 1 ? "md:grid-cols-2" : "md:grid-cols-3", facts.length === 1 && "max-md:grid-cols-2", facts.length === 2 && "max-md:[&>div:first-child]:col-span-2")}>
       <div className="flex flex-col gap-1 bg-panel px-4 py-3">
         <dt className="text-[12px] text-ink-4">{tl("viewer.matching")}</dt>
         <dd className="m-0 text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink tabular-nums">{formatDecimal(String(result.total_count), 0)}</dd>
@@ -151,7 +155,6 @@ function PackNote({ entry, labels }: { entry: Pick<ReportCatalogueEntry, "key" |
 /* ------------------------------------------------------------------ the viewer */
 
 export function ReportViewer({ reportKey }: { reportKey: ReportKey }) {
-  const { tl } = useReportsT();
   const definition = useReportDefinition(reportKey);
   const ws = useReportWorkspace();
   const homePack = definition.homePack ?? ws.homePack;
@@ -172,10 +175,10 @@ export function ReportViewer({ reportKey }: { reportKey: ReportKey }) {
   if (!entry) return <PackNote entry={{ key: reportKey, packs: [] }} labels={labels} />;
   if (entry.unavailable_reason === "pack_not_enabled") return <PackNote entry={entry} labels={labels} />;
   if (entry.unavailable_reason === "forbidden") return <ShellNoAccess permission={entry.requires[0] as Permission} what={labels.title(reportKey)} />;
-  return <ReportScreen entry={entry} labels={labels} homePack={homePack} baseCurrency={definition.baseCurrency} />;
+  return <ReportScreen entry={entry} labels={labels} baseCurrency={definition.baseCurrency} />;
 }
 
-function ReportScreen({ entry, labels, homePack, baseCurrency }: { entry: ReportCatalogueEntry; labels: ReportLabels; homePack: string; baseCurrency: string | null }) {
+function ReportScreen({ entry, labels, baseCurrency }: { entry: ReportCatalogueEntry; labels: ReportLabels; baseCurrency: string | null }) {
   const { tl } = useReportsT();
   const def = entry;
   const router = useRouter();
@@ -215,16 +218,18 @@ function ReportScreen({ entry, labels, homePack, baseCurrency }: { entry: Report
     if ((debounced || null) !== (state.q || null)) patch({ q: debounced || null });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debounced]);
-  useEffect(() => {
-    setSearch(state.q ?? "");
-  }, [state.q]);
+  const [seenQ, setSeenQ] = useState(state.q);
+  if (seenQ !== state.q) {
+    // The URL changed under us (back button, a saved view): follow it, unless it is our own debounced write.
+    setSeenQ(state.q);
+    if ((state.q ?? "") !== debounced) setSearch(state.q ?? "");
+  }
 
   /* ---- saved views ---- */
   const views = useReportViews(def.key);
   const current = views.data?.find((v) => v.id === viewId) ?? null;
   const dirty = !!current && isViewDirty(state, current.state);
   const openView = (v: ReportView | null) => write(v ? v.state : defaultViewState(def), { view: v?.id ?? null });
-  const [saveSignal, setSaveSignal] = useState(0);
 
   /* ---- data ---- */
   const query = useMemo(() => ({ ...viewStateToQuery(state), rate_source: rateSource }), [state, rateSource]);
@@ -265,7 +270,6 @@ function ReportScreen({ entry, labels, homePack, baseCurrency }: { entry: Report
   });
   useShortcut({ id: "reports-group", keys: "shift+g", group: "lists", label: tl("shortcuts.group"), run: (e) => (e.preventDefault(), groupRef.current?.focus()) });
   useShortcut({ id: "reports-export", keys: "e", group: "lists", label: tl("shortcuts.export"), run: (e) => (e.preventDefault(), exportRef.current?.focus(), exportRef.current?.click()) });
-  useShortcut({ id: "reports-save", keys: "s", group: "lists", label: tl("shortcuts.save"), run: (e) => (e.preventDefault(), setSaveSignal((n) => n + 1)) });
   useShortcut({ id: "reports-rows", keys: "j", group: "lists", label: tl("shortcuts.rows") });
 
   /* ---- chart ---- */
@@ -278,6 +282,8 @@ function ReportScreen({ entry, labels, homePack, baseCurrency }: { entry: Report
   const showChart = !!chartSpec && state.show !== "table";
   const showTable = state.show !== "chart" || !chartSpec;
   const sideBySide = showChart && showTable && columns.length > 0 && columns.length <= 7;
+  const sideClass = columns.length <= 5 ? "wide:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] wide:items-start" : "ultra:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] ultra:items-start";
+  const sideWide = columns.length <= 5;
 
   const drill = (f: { key: string; value: FilterValue }) => patch({ filters: { ...state.filters, [f.key]: f.value } });
   const filtersSet = Object.values(state.filters).some((v) => isFilterSet(v as FilterValue));
@@ -309,6 +315,7 @@ function ReportScreen({ entry, labels, homePack, baseCurrency }: { entry: Report
         meta={
           <span className="inline-flex items-center gap-2">
             {asOf}
+            {first && <span>· {tl("viewer.rows", { count: first.total_count })}</span>}
             {updatedJustNow ? (
               <span className="inline-flex items-center gap-1 text-ok-ink">
                 <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-ok" />
@@ -319,7 +326,7 @@ function ReportScreen({ entry, labels, homePack, baseCurrency }: { entry: Report
         }
         actions={
           <>
-            <ViewsMenu def={def} views={views.data ?? []} current={current} state={state} dirty={dirty} onOpen={openView} onSaved={(v) => write(v.state, { view: v.id })} userId={ws.userId} canManageTeam={ws.permissions.includes("tenant:manage")} saveSignal={saveSignal} />
+            <ViewsMenu def={def} views={views.data ?? []} current={current} state={state} dirty={dirty} onOpen={openView} onSaved={(v) => write(v.state, { view: v.id })} userId={ws.userId} canManageTeam={ws.permissions.includes("tenant:manage")} />
             <Button size="md" icon={<IconCalendar size={14} />} onClick={() => write(state, { schedule: "new" })} className="max-md:hidden">
               {tl("schedule.new")}
             </Button>
@@ -400,7 +407,15 @@ function ReportScreen({ entry, labels, homePack, baseCurrency }: { entry: Report
           <ErrorPanel error={err} onRetry={() => report.query.refetch()} />
         ) : first ? (
           <>
-            <ReportFacts result={first} labels={labels} hidden={hidden} />
+            {def.key === "sales" && !isFilterSet(state.filters.period as FilterValue) && (
+              <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-control border border-line bg-subtle px-3 py-2 text-[13px] text-ink-3">
+                {tl("viewer.salesPeriodHint")}
+                <Button size="sm" onClick={() => patch({ filters: { ...state.filters, period: datePreset("this_fy", now, ws.timeZone, ws.fiscalStartMonth), compare: "previous_year" } })}>
+                  {tl("viewer.salesCompareFy")}
+                </Button>
+              </p>
+            )}
+            {(FACTS[def.key] ?? []).length > 0 && <ReportFacts result={first} labels={labels} hidden={hidden} />}
             <ReportFindings reportKey={def.key} query={query} onEvidence={setEvidence} activeEvidence={evidence} />
             {first.total_count === 0 ? (
               <div className="flex flex-col items-center gap-3 rounded-card border border-hairline bg-panel px-6 py-14 text-center">
@@ -421,10 +436,10 @@ function ReportScreen({ entry, labels, homePack, baseCurrency }: { entry: Report
                 )}
               </div>
             ) : (
-              <div className={cn("grid gap-4", sideBySide ? "wide:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] wide:items-start" : "grid-cols-1")}>
+              <div className={cn("grid gap-4", sideBySide ? sideClass : "grid-cols-1")}>
                 {showChart && chartSpec && (
-                  <section aria-label={tl("viewer.chartLabel")} className={cn("min-w-0 rounded-card border border-hairline bg-panel p-4 shadow-raise", sideBySide && "wide:sticky wide:top-[72px]")}>
-                    <h2 className="m-0 mb-3 text-[13px] font-semibold text-ink">{tl(`charts.${def.key}`)}</h2>
+                  <section aria-label={tl("viewer.chartLabel")} className={cn("min-w-0 rounded-card border border-hairline bg-panel p-4 shadow-raise", !sideBySide && CHART_HOST, sideBySide && (sideWide ? "wide:sticky wide:top-[72px]" : cn(CHART_HOST, "ultra:sticky ultra:top-[72px] ultra:[&_figure>div:first-child]:mt-0 ultra:[&_figure>div:first-child]:ps-0")))}>
+                    <h2 className={cn("m-0 mb-3 text-[13px] font-semibold leading-7 text-ink md:max-w-[38%] md:truncate ultra:max-w-none", !(sideBySide && sideWide) && "md:mb-0")}>{tl(`charts.${def.key}`)}</h2>
                     <ReportChart def={def} spec={chartSpec} query={query} labels={labels} title={tl(`charts.${def.key}`)} onDrill={drill} onOpenRow={(href) => router.push(href)} height={CHART_HEIGHT} />
                   </section>
                 )}

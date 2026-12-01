@@ -5,7 +5,8 @@
  * the reason when a PDF can't hold it) and saved report views (open, save, save changes, save as, rename, delete
  * with the schedules and dashboards that still use it).
  */
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useShortcut } from "@/components/shell/shortcuts";
 import { Button } from "@/components/ui/button";
 import { Dialog, DropdownMenu, ConfirmDialog, type MenuEntry } from "@/components/ui/overlay";
 import { RadioGroup } from "@/components/ui/choice";
@@ -75,12 +76,14 @@ function SaveViewDialog({ open, onClose, initialName, mode, onSave, busy, error 
   const [name, setName] = useState(initialName);
   const [scope, setScope] = useState<"user" | "team">("user");
   const [touched, setTouched] = useState(false);
-  useEffect(() => {
+  const [seen, setSeen] = useState(open);
+  if (seen !== open) {
+    setSeen(open);
     if (open) {
       setName(initialName);
       setTouched(false);
     }
-  }, [open, initialName]);
+  }
   const nameError = touched && !name.trim() ? tl("views.nameRequired") : null;
   return (
     <Dialog
@@ -147,11 +150,9 @@ export interface ViewsMenuProps {
   onSaved: (view: ReportView) => void;
   userId: string | null;
   canManageTeam: boolean;
-  /** "S" opens the save dialog. */
-  saveSignal?: number;
 }
 
-export function ViewsMenu({ def, views, current, state, dirty, onOpen, onSaved, userId, canManageTeam, saveSignal }: ViewsMenuProps) {
+export function ViewsMenu({ def, views, current, state, dirty, onOpen, onSaved, userId, canManageTeam }: ViewsMenuProps) {
   const { tl } = useReportsT();
   const toast = useToast();
   const errorText = useErrorText();
@@ -163,12 +164,18 @@ export function ViewsMenu({ def, views, current, state, dirty, onOpen, onSaved, 
   const [deleting, setDeleting] = useState<ReportView | null>(null);
   const [blocked, setBlocked] = useState<ApiError | null>(null);
 
-  useEffect(() => {
-    if (!saveSignal) return;
-    if (current && dirty && canEdit(current)) saveChanges();
-    else setDialog("create");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [saveSignal]);
+  // "S": save changes to the open view, or save a new one.
+  useShortcut({
+    id: "reports-save",
+    keys: "s",
+    group: "lists",
+    label: tl("shortcuts.save"),
+    run: (e) => {
+      e.preventDefault();
+      if (current && dirty && canEdit(current)) saveChanges();
+      else setDialog("create");
+    },
+  });
 
   function canEdit(v: ReportView) {
     return v.scope === "user" ? true : canManageTeam || v.owner_user_id === userId;

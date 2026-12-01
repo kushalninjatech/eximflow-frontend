@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { PageBody, PageHeader } from "@/components/shell/panel";
+import { useBreadcrumb } from "@/components/shell/shell-context";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/choice";
 import { Pill, Skeleton } from "@/components/ui/primitives";
@@ -107,6 +108,7 @@ export function DashboardsScreen() {
   const q = useDashboards(archived ? { include_archived: true } : {});
   const restore = useRestoreDashboard();
   const nd = useNewDashboard();
+  useBreadcrumb(tl("dashboard.title"));
   const list = [...(q.data ?? [])].sort((a, b) => Number(!!a.archived_at) - Number(!!b.archived_at) || Number(b.is_default) - Number(a.is_default) || (a.scope === b.scope ? a.name.localeCompare(b.name) : a.scope === "team" ? -1 : 1));
   return (
     <>
