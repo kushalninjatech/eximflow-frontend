@@ -1,1 +1,286 @@
-{}
+{
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "edit": "Edit",
+    "add": "Add",
+    "archive": "Archive",
+    "restore": "Restore",
+    "remove": "Remove",
+    "close": "Close",
+    "back": "Back",
+    "retry": "Try again",
+    "copy": "Copy",
+    "copied": "Copied",
+    "notStated": "Not stated",
+    "comingSoon": "Coming soon",
+    "showArchived": "Show archived",
+    "default": "Default",
+    "makeDefault": "Make default",
+    "readOnly": "Your role can view this but not change it.",
+    "readOnlyNamed": "Only {who} can change this.",
+    "archived": "Archived",
+    "active": "Active",
+    "you": "you",
+    "open": "Open",
+    "more": "More",
+    "yes": "Yes",
+    "no": "No",
+    "optional": "Optional",
+    "search": "Search",
+    "discard": "Discard changes",
+    "done": "Done",
+    "archivedToast": "{name} archived",
+    "restoredToast": "{name} restored",
+    "savedToast": "Saved",
+    "createdToast": "{name} added"
+  },
+  "groups": {
+    "company": "Company",
+    "people": "People and access",
+    "documents": "Documents and messages",
+    "money": "Money",
+    "rules": "Rules and countries",
+    "data": "Data and connections",
+    "account": "Account"
+  },
+  "sections": {
+    "company": {
+      "label": "Company",
+      "description": "Legal name, address, logo, signatories, currency, financial year, time zone"
+    },
+    "registrations": {
+      "label": "Registrations",
+      "description": "Tax and trade ids from your country pack, with expiry reminders"
+    },
+    "bank-accounts": {
+      "label": "Bank accounts",
+      "description": "Accounts that receive payment and print on proformas and invoices"
+    },
+    "locations": {
+      "label": "Branches and locations",
+      "description": "Offices, factories and warehouses; tax ids per site"
+    },
+    "users": {
+      "label": "Users",
+      "description": "Invite people, change roles and approval limits, deactivate"
+    },
+    "roles": {
+      "label": "Roles and permissions",
+      "description": "What each role can see and do"
+    },
+    "approval-limits": {
+      "label": "Approval limits",
+      "description": "Limits by role, margin floor, payments the owner approves"
+    },
+    "numbering": {
+      "label": "Numbering",
+      "description": "Reference series per document with financial-year reset"
+    },
+    "templates": {
+      "label": "Document templates",
+      "description": "Letterhead, layout and wording per document type and language"
+    },
+    "message-templates": {
+      "label": "Message templates",
+      "description": "Email and WhatsApp wording with merge fields"
+    },
+    "lists": {
+      "label": "Payment terms and lists",
+      "description": "Payment terms, units, package types, custom ports"
+    },
+    "fx-rates": {
+      "label": "Exchange rates",
+      "description": "Rates by date and source; add or import"
+    },
+    "country-packs": {
+      "label": "Country packs",
+      "description": "Countries whose rules you use and their dated parameters"
+    },
+    "rule-packs": {
+      "label": "Rule packs",
+      "description": "Which documents each lane needs; versions; suggestions by AI"
+    },
+    "integrations": {
+      "label": "Integrations",
+      "description": "Email, WhatsApp, Tally and more"
+    },
+    "data": {
+      "label": "Import and export",
+      "description": "Bring data in from Excel; past imports and exports"
+    },
+    "audit": {
+      "label": "Audit log",
+      "description": "Every change: who, when, what"
+    },
+    "security": {
+      "label": "Security",
+      "description": "Two-step sign-in, sessions, sign-in methods, data region"
+    },
+    "billing": {
+      "label": "Billing and plan",
+      "description": "Plan, seats, usage and invoices"
+    }
+  },
+  "home": {
+    "title": "Settings",
+    "meta": "Workspace setup",
+    "rail": "Settings sections",
+    "intro": "Everything that shapes how your workspace works: company facts, people, documents, money, the rules you trade under and what you connect.",
+    "search": "Search settings",
+    "searchPlaceholder": "Search settings — try “gstin” or “invite”",
+    "searchShortcut": "Search settings",
+    "noMatch": "Nothing matches “{q}”",
+    "noMatchBody": "Try another word, like the name of an id, a document or a person.",
+    "hints": {
+      "registrations": "{count, plural, one {# needs attention} other {# need attention}}",
+      "integrationsAttention": "{count, plural, one {# needs reconnecting} other {# need reconnecting}}",
+      "integrationsConnected": "{count} connected"
+    },
+    "ai": {
+      "title": "AI features",
+      "metaOn": "{count} of {total} on",
+      "offBody": "AI is off for this workspace. Every job still works by hand; switch a feature on to let AI help with it.",
+      "manual": "By hand:",
+      "toggle": "AI for {name}",
+      "turnedOn": "{name} is on",
+      "turnedOff": "{name} is off. The manual way stays.",
+      "readOnly": "Owners and admins switch AI features on or off."
+    }
+  },
+  "delete": {
+    "title": "Delete this workspace",
+    "description": "Everything is removed after a {days}-day grace period. You can cancel until then.",
+    "point1": "Nothing is deleted for {days} days. An owner can cancel until then.",
+    "point2": "After that, records, files and messages are removed for good.",
+    "point3": "Records the law asks us to keep (invoices, audit trail) are kept only as long as required, then removed.",
+    "exportFirst": "Download a full export first if you may need your data later.",
+    "typeName": "Type the workspace name, {name}, to confirm",
+    "confirm": "Schedule deletion",
+    "scheduled": "This workspace will be deleted on {date} ({count, plural, one {# day} other {# days}} left).",
+    "running": "This workspace is being deleted.",
+    "cancel": "Cancel deletion",
+    "cancelled": "Deletion cancelled. Your workspace stays."
+  },
+  "company": {
+    "intro": "The facts every document prints: who you are, where you're registered, who signs, and how money and time are counted.",
+    "readOnly": "Owners and admins change company details.",
+    "identity": "Identity",
+    "identityMeta": "Names on documents and how you trade",
+    "editIdentity": "Edit identity",
+    "address": "Registered address",
+    "addressMeta": "Printed on every document",
+    "editAddress": "Edit registered address",
+    "money": "Money and time",
+    "moneyMeta": "Base currency, financial year, time zone",
+    "editMoney": "Edit money and time",
+    "signatories": "Signatories",
+    "signatoriesMeta": "People who sign documents; the default signs unless you pick another",
+    "editSignatories": "Edit signatories",
+    "signatoriesHelp": "Add everyone who may sign proformas, invoices and declarations. The default signatory is used unless someone picks another.",
+    "noSignatories": "No signatories yet. Documents can't be issued until someone is named to sign them.",
+    "addSignatory": "Add signatory",
+    "saveSignatories": "Save signatories",
+    "defaultSignatory": "Default signatory",
+    "removeSignatory": "Remove {name}",
+    "thisSignatory": "this signatory",
+    "designationPlaceholder": "Director, Export manager…",
+    "notLinked": "Not linked to a user",
+    "linkedTo": "user {name}",
+    "hasSignature": "Signature on file",
+    "noSignature": "No signature image",
+    "region": "Data region",
+    "regionMeta": "Where your data is stored. Contact us to move it.",
+    "createdOn": "Workspace created",
+    "slug": "Workspace address",
+    "fyValue": "{month} · this year is {fy}",
+    "fields": {
+      "name": "Company name",
+      "legalName": "Legal name",
+      "tradeName": "Trade name",
+      "tradeRoles": "How you trade",
+      "country": "Country",
+      "line1": "Street address",
+      "line2": "Address line 2",
+      "city": "City",
+      "region": "State or region",
+      "postalCode": "Postal code",
+      "baseCurrency": "Base currency",
+      "fyStart": "Financial year starts in",
+      "timezone": "Time zone",
+      "locale": "Number and date format",
+      "signatoryName": "Name",
+      "designation": "Designation",
+      "linkedMember": "Linked user"
+    },
+    "help": {
+      "name": "What people call you; shown in the app and emails.",
+      "legalName": "Exactly as registered; printed on documents.",
+      "baseCurrency": "Reports and approval limits are in this currency.",
+      "fyStart": "Numbering series reset and reports group by this year.",
+      "locale": "How numbers and dates look on documents.",
+      "linkedMember": "Their signature image prints when they sign."
+    },
+    "roles": {
+      "exporter": "Exporter",
+      "importer": "Importer",
+      "trader": "Merchant trader"
+    },
+    "roleHelp": {
+      "exporter": "You sell goods abroad.",
+      "importer": "You buy goods from abroad.",
+      "trader": "You buy abroad and sell abroad without the goods passing through your country."
+    },
+    "months": {
+      "january": "January",
+      "february": "February",
+      "march": "March",
+      "april": "April",
+      "may": "May",
+      "june": "June",
+      "july": "July",
+      "august": "August",
+      "september": "September",
+      "october": "October",
+      "november": "November",
+      "december": "December"
+    },
+    "errors": {
+      "required": "Enter the {field}.",
+      "timezone": "{zone} isn't a time zone we know. Pick one from the list.",
+      "tradeRoles": "Choose at least one: exporter, importer or merchant trader.",
+      "signatoryFields": "Every signatory needs a name and a designation.",
+      "signatoryDefault": "Mark exactly one signatory as the default."
+    },
+    "gaps": {
+      "title": "Before you issue documents",
+      "legal_name": "Add the legal name",
+      "registered_address": "Add the registered address",
+      "signatories": "Name a signatory",
+      "logo": "Upload your logo"
+    },
+    "confirmMoney": {
+      "title": "Change base currency or financial year?",
+      "body": "Numbers already issued keep their financial-year label and amounts keep their currency. New reports, limits and series follow the new setting.",
+      "confirm": "Change it"
+    },
+    "brand": {
+      "title": "Logo and letterhead",
+      "meta": "Printed on generated documents",
+      "logo": "Logo",
+      "letterhead": "Letterhead",
+      "logoAlt": "Company logo",
+      "letterheadAlt": "Company letterhead",
+      "none": "None yet",
+      "upload": "Upload image",
+      "replace": "Replace image",
+      "limit": "PNG or JPEG, up to {kb} KB",
+      "tooLarge": "The image is larger than {kb} KB.",
+      "wrongType": "Upload a PNG or JPEG image.",
+      "logoSaved": "Logo updated",
+      "letterheadSaved": "Letterhead updated"
+    }
+  }
+}

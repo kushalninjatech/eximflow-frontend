@@ -1,0 +1,294 @@
+"use client";
+
+// SET-02 Company: identity, registered address, money and time, signatories, brand, data region.
+import { useState } from "react";
+import { companyGaps, fiscalYearLabel, formatAddress, isTimeZone, MONTHS, tenantPatch, checkBrandFile, BRAND_LIMITS, type Tenant, type TenantUpdate, type TradeRole, type BrandKind } from "@/lib/api/workspace";
+import { useBrand, useUpdateWorkspace, useUploadBrandImage, useWorkspace } from "@/lib/api/workspace/hooks";
+import { useMembers } from "@/lib/api/members/hooks";
+import { regionLabel } from "@/lib/api/security";
+import { SectionDrawer, type FieldSpec, type FormValues } from "@/components/patterns";
+import { Button, Callout, CountryPicker, CurrencyPicker, Combobox, FileDrop, KeyValueList, Pill, StatusLabel, timeZoneOptions, ConfirmDialog } from "@/components/ui";
+import { IconEdit, IconPlus } from "@/components/ui/icons";
+import { countryName } from "@/components/ui/display";
+import { formatDate } from "@/lib/format";
+import { fieldError, flattenErrors, Panel, PanelHead, QueryGate, ReadOnlyNote, SettingsPage, str, useHas, useRun, useSettingsT } from "../kit";
+import { SignatoriesDrawer } from "./signatories";
+
+type Drawer = "identity" | "address" | "money" | "signatories" | null;
+const TRADE_ROLES: TradeRole[] = ["exporter", "importer", "trader"];
+
+export function CompanyScreen() {
+  const { t } = useSettingsT();
+  const q = useWorkspace();
+  const has = useHas();
+  const canEdit = has("settings:manage");
+  return (
+    <SettingsPage screen="SET-02" title={t("sections.company.label")} description={t("company.intro")}>
+      <QueryGate query={q} fields={8}>
+        {() => <CompanyBody tenant={q.data!} canEdit={canEdit} />}
+      </QueryGate>
+    </SettingsPage>
+  );
+}
+
+function CompanyBody({ tenant, canEdit }: { tenant: Tenant; canEdit: boolean }) {
+  const { t, tx } = useSettingsT();
+  const update = useUpdateWorkspace();
+  const members = useMembers();
+  const run = useRun();
+  const [open, setOpen] = useState<Drawer>(null);
+  const [pendingMoney, setPendingMoney] = useState<TenantUpdate | null>(null);
+  const gaps = companyGaps(tenant);
+  const fy = fiscalYearLabel(new Date(), tenant.fiscal_year_start_month);
+
+  const save = async (patch: TenantUpdate) => {
+    const body = tenantPatch(tenant, patch);
+    if (!Object.keys(body).length) return;
+    await update.mutateAsync(body);
+  };
+  const editBtn = (d: Drawer, label: string) =>
+    canEdit ? (
+      <Button size="sm" variant="secondary" icon={<IconEdit size={13} />} onClick={() => setOpen(d)} aria-label={label}>
+        {t("common.edit")}
+      </Button>
+    ) : null;
+
+  const required = (label: string) => (v: string) => (v.trim() ? null : t("company.errors.required", { field: label }));
+
+  const identityFields: FieldSpec[] = [
+    { name: "name", label: t("company.fields.name"), type: "text", required: true, help: t("company.help.name"), validate: required(t("company.fields.name")) },
+    { name: "legal_name", label: t("company.fields.legalName"), type: "text", required: true, help: t("company.help.legalName") },
+    { name: "trade_name", label: t("company.fields.tradeName"), type: "text" },
+    ...TRADE_ROLES.map<FieldSpec>((r) => ({ name: `role_${r}`, label: tx(`company.roles.${r}`), type: "checkbox", section: t("company.fields.tradeRoles"), help: tx(`company.roleHelp.${r}`) })),
+  ];
+  const addressFields: FieldSpec[] = [
+    { name: "country", label: t("company.fields.country"), type: "custom", required: true, render: (p) => <CountryPicker id={p.id} label={t("company.fields.country")} labelHidden value={p.value} onChange={(v) => p.onChange(v)} invalid={p.invalid} disabled={p.disabled} /> },
+    { name: "line1", label: t("company.fields.line1"), type: "text", required: true, span: 2, autoComplete: "address-line1" },
+    { name: "line2", label: t("company.fields.line2"), type: "text", span: 2, autoComplete: "address-line2" },
+    { name: "city", label: t("company.fields.city"), type: "text", required: true, autoComplete: "address-level2" },
+    { name: "region", label: t("company.fields.region"), type: "text", autoComplete: "address-level1" },
+    { name: "postal_code", label: t("company.fields.postalCode"), type: "text", autoComplete: "postal-code" },
+  ];
+  const moneyFields: FieldSpec[] = [
+    { name: "base_currency", label: t("company.fields.baseCurrency"), type: "custom", required: true, help: t("company.help.baseCurrency"), render: (p) => <CurrencyPicker id={p.id} label={t("company.fields.baseCurrency")} labelHidden value={p.value} onChange={(v) => p.onChange(v)} invalid={p.invalid} disabled={p.disabled} /> },
+    { name: "fiscal_year_start_month", label: t("company.fields.fyStart"), type: "select", required: true, options: MONTHS.map((m, i) => ({ value: String(i + 1), label: tx(`company.months.${m.toLowerCase()}`) })), help: t("company.help.fyStart") },
+    {
+      name: "timezone",
+      label: t("company.fields.timezone"),
+      type: "custom",
+      required: true,
+      validate: (v) => (v && !isTimeZone(v) ? t("company.errors.timezone", { zone: v }) : null),
+      render: (p) => <Combobox id={p.id} label={t("company.fields.timezone")} labelHidden value={p.value} onChange={(v) => p.onChange(v)} options={timeZoneOptions()} invalid={p.invalid} disabled={p.disabled} />,
+    },
+    { name: "locale", label: t("company.fields.locale"), type: "select", options: LOCALES.map((l) => ({ value: l, label: l })), help: t("company.help.locale") },
+  ];
+
+  const memberName = (id?: string | null) => members.data?.find((m) => m.membership_id === id)?.full_name;
+
+  return (
+    <div className="flex flex-col gap-5">
+      {!canEdit && <ReadOnlyNote>{t("company.readOnly")}</ReadOnlyNote>}
+      {gaps.length > 0 && (
+        <Callout tone="warn" title={t("company.gaps.title")}>
+          {gaps.map((g) => tx(`company.gaps.${g}`)).join(" · ")}
+        </Callout>
+      )}
+
+      <Panel as="section" aria-label={t("company.identity")}>
+        <PanelHead title={t("company.identity")} meta={t("company.identityMeta")} actions={editBtn("identity", t("company.editIdentity"))} />
+        <div className="p-4">
+          <KeyValueList
+            items={[
+              { key: "name", label: t("company.fields.name"), value: tenant.name },
+              { key: "legal", label: t("company.fields.legalName"), value: tenant.legal_name },
+              { key: "trade", label: t("company.fields.tradeName"), value: tenant.trade_name },
+              { key: "roles", label: t("company.fields.tradeRoles"), value: tenant.trade_roles.length ? <span className="flex flex-wrap gap-1">{tenant.trade_roles.map((r) => <Pill key={r}>{tx(`company.roles.${r}`)}</Pill>)}</span> : null },
+            ]}
+          />
+        </div>
+      </Panel>
+
+      <Panel as="section" aria-label={t("company.address")}>
+        <PanelHead title={t("company.address")} meta={t("company.addressMeta")} actions={editBtn("address", t("company.editAddress"))} />
+        <div className="p-4">
+          <KeyValueList
+            items={[
+              { key: "addr", label: t("company.address"), value: formatAddress(tenant.registered_address), wide: true },
+              { key: "country", label: t("company.fields.country"), value: countryName(tenant.country) },
+            ]}
+          />
+        </div>
+      </Panel>
+
+      <Panel as="section" aria-label={t("company.money")}>
+        <PanelHead title={t("company.money")} meta={t("company.moneyMeta")} actions={editBtn("money", t("company.editMoney"))} />
+        <div className="p-4">
+          <KeyValueList
+            items={[
+              { key: "ccy", label: t("company.fields.baseCurrency"), value: tenant.base_currency, mono: true },
+              { key: "fy", label: t("company.fields.fyStart"), value: t("company.fyValue", { month: tx(`company.months.${MONTHS[tenant.fiscal_year_start_month - 1].toLowerCase()}`), fy }) },
+              { key: "tz", label: t("company.fields.timezone"), value: tenant.timezone },
+              { key: "locale", label: t("company.fields.locale"), value: tenant.locale, mono: true },
+            ]}
+          />
+        </div>
+      </Panel>
+
+      <Panel as="section" aria-label={t("company.signatories")}>
+        <PanelHead title={t("company.signatories")} meta={t("company.signatoriesMeta")} actions={editBtn("signatories", t("company.editSignatories"))} />
+        {tenant.signatories?.length ? (
+          <ul className="m-0 list-none divide-y divide-hairline p-0">
+            {tenant.signatories.map((s) => (
+              <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+                <div className="min-w-0">
+                  <div className="text-[13.5px] font-medium text-ink">{s.name}</div>
+                  <div className="text-[12.5px] text-ink-4">
+                    {s.designation}
+                    {memberName(s.membership_id) ? ` · ${t("company.linkedTo", { name: memberName(s.membership_id)! })}` : ""}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  {s.is_default && <Pill tone="ok">{t("common.default")}</Pill>}
+                  <StatusLabel tone={s.has_signature ? "ok" : "neutral"}>{s.has_signature ? t("company.hasSignature") : t("company.noSignature")}</StatusLabel>
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="flex flex-col items-start gap-3 p-4">
+            <p className="m-0 text-[13px] text-ink-4">{t("company.noSignatories")}</p>
+            {canEdit && (
+              <Button size="sm" variant="dashed" icon={<IconPlus size={13} />} onClick={() => setOpen("signatories")}>
+                {t("company.addSignatory")}
+              </Button>
+            )}
+          </div>
+        )}
+      </Panel>
+
+      <BrandPanel canEdit={canEdit} />
+
+      <Panel as="section" aria-label={t("company.region")}>
+        <PanelHead title={t("company.region")} meta={t("company.regionMeta")} />
+        <div className="p-4">
+          <KeyValueList
+            items={[
+              { key: "cell", label: t("company.region"), value: regionLabel(tenant.home_cell) },
+              { key: "since", label: t("company.createdOn"), value: formatDate(tenant.created_at) },
+              { key: "slug", label: t("company.slug"), value: tenant.slug, mono: true },
+            ]}
+          />
+        </div>
+      </Panel>
+
+      <SectionDrawer
+        open={open === "identity"}
+        onClose={() => setOpen(null)}
+        title={t("company.editIdentity")}
+        fields={identityFields}
+        initial={{ name: tenant.name, legal_name: tenant.legal_name ?? "", trade_name: tenant.trade_name ?? "", ...Object.fromEntries(TRADE_ROLES.map((r) => [`role_${r}`, tenant.trade_roles.includes(r)])) }}
+        onSave={async (v) => {
+          const roles = TRADE_ROLES.filter((r) => v[`role_${r}`] === true);
+          if (!roles.length) throw fieldError("role_exporter", t("company.errors.tradeRoles"));
+          await save({ name: str(v.name), legal_name: str(v.legal_name), trade_name: str(v.trade_name) || null, trade_roles: roles });
+        }}
+      />
+      <SectionDrawer
+        open={open === "address"}
+        onClose={() => setOpen(null)}
+        title={t("company.editAddress")}
+        fields={addressFields}
+        initial={{ country: tenant.registered_address?.country ?? tenant.country, line1: tenant.registered_address?.line1 ?? "", line2: tenant.registered_address?.line2 ?? "", city: tenant.registered_address?.city ?? "", region: tenant.registered_address?.region ?? "", postal_code: tenant.registered_address?.postal_code ?? "" }}
+        onSave={async (v) => save({ registered_address: { country: str(v.country), line1: str(v.line1), line2: str(v.line2) || null, city: str(v.city), region: str(v.region) || null, postal_code: str(v.postal_code) || null } }).catch(flattenErrors("registered_address"))}
+      />
+      <SectionDrawer
+        open={open === "money"}
+        onClose={() => setOpen(null)}
+        title={t("company.editMoney")}
+        fields={moneyFields}
+        initial={{ base_currency: tenant.base_currency, fiscal_year_start_month: String(tenant.fiscal_year_start_month), timezone: tenant.timezone, locale: tenant.locale }}
+        onSave={async (v: FormValues) => {
+          const patch: TenantUpdate = { base_currency: str(v.base_currency), fiscal_year_start_month: Number(v.fiscal_year_start_month), timezone: str(v.timezone), locale: str(v.locale) || tenant.locale };
+          // Changing the base currency or the financial year affects numbering and reports: confirm first.
+          if (patch.base_currency !== tenant.base_currency || patch.fiscal_year_start_month !== tenant.fiscal_year_start_month) {
+            setPendingMoney(patch);
+            return;
+          }
+          await save(patch);
+        }}
+      />
+      <ConfirmDialog
+        open={!!pendingMoney}
+        onClose={() => setPendingMoney(null)}
+        title={t("company.confirmMoney.title")}
+        confirmLabel={t("company.confirmMoney.confirm")}
+        onConfirm={async () => {
+          const p = pendingMoney!;
+          setPendingMoney(null);
+          await run(() => save(p), { success: t("common.savedToast") });
+        }}
+      >
+        {t("company.confirmMoney.body")}
+      </ConfirmDialog>
+      <SignatoriesDrawer open={open === "signatories"} onClose={() => setOpen(null)} tenant={tenant} onSave={(list) => save({ signatories: list })} />
+    </div>
+  );
+}
+
+const LOCALES = ["en-IN", "en-US", "en-GB", "en-AE", "de-DE", "fr-FR", "es-ES", "pt-BR", "vi-VN", "zh-CN", "ja-JP", "ar-AE", "sw-KE"];
+
+/** Logo and letterhead: preview, replace, limits. */
+function BrandPanel({ canEdit }: { canEdit: boolean }) {
+  const { t } = useSettingsT();
+  const brand = useBrand();
+  const upload = useUploadBrandImage();
+  const run = useRun();
+  const [errors, setErrors] = useState<Partial<Record<BrandKind, string>>>({});
+  const put = (kind: BrandKind, file: File) => {
+    const problem = checkBrandFile(kind, file);
+    if (problem) return setErrors((e) => ({ ...e, [kind]: problem }));
+    setErrors((e) => ({ ...e, [kind]: undefined }));
+    run(() => upload.mutateAsync({ kind, file }), { success: kind === "logo" ? t("company.brand.logoSaved") : t("company.brand.letterheadSaved") });
+  };
+  return (
+    <Panel as="section" aria-label={t("company.brand.title")}>
+      <PanelHead title={t("company.brand.title")} meta={t("company.brand.meta")} />
+      <div className="grid gap-4 p-4 md:grid-cols-2">
+        {(["logo", "letterhead"] as const).map((kind) => {
+          const img = brand.data?.[kind];
+          return (
+            <div key={kind} className="flex min-w-0 flex-col gap-2">
+              <div className="text-[12.5px] font-medium text-ink-3">{kind === "logo" ? t("company.brand.logo") : t("company.brand.letterhead")}</div>
+              <div className="flex h-[120px] items-center justify-center overflow-hidden rounded-control border border-hairline bg-paper p-3">
+                {brand.isPending ? (
+                  <span className="skeleton h-full w-full rounded-control" />
+                ) : img ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={img.url} alt={kind === "logo" ? t("company.brand.logoAlt") : t("company.brand.letterheadAlt")} className="max-h-full max-w-full object-contain" />
+                ) : (
+                  <span className="text-[12.5px] text-ink-4">{t("company.brand.none")}</span>
+                )}
+              </div>
+              {canEdit && (
+                <FileDrop
+                  compact
+                  accept="image/png,image/jpeg"
+                  maxSize={BRAND_LIMITS[kind].maxBytes}
+                  onFiles={(files) => files[0] && put(kind, files[0])}
+                  onReject={(r) => setErrors((e) => ({ ...e, [kind]: r[0]?.reason === "size" ? t("company.brand.tooLarge", { kb: Math.round(BRAND_LIMITS[kind].maxBytes / 1024) }) : t("company.brand.wrongType") }))}
+                  title={img ? t("company.brand.replace") : t("company.brand.upload")}
+                  hint={t("company.brand.limit", { kb: Math.round(BRAND_LIMITS[kind].maxBytes / 1024) })}
+                />
+              )}
+              {errors[kind] && (
+                <p role="alert" className="m-0 text-[12.5px] text-block-ink">
+                  {errors[kind]}
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </Panel>
+  );
+}
