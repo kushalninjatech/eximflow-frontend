@@ -156,7 +156,7 @@ export function MoneyText({ amount, currency, base, baseInline, accounting, sign
   const sizes = { sm: "text-[12.5px]", md: "text-[13.5px]", lg: "text-[16px] font-semibold", xl: "text-[24px] font-semibold tracking-[-0.01em]" };
   const baseText = base ? t("money.baseEquivalent", { amount: formatAmount(base.amount, base.currency, { locale }), currency: base.currency, rate: base.rate ?? "", date: base.date ?? "" }) : null;
   const main = (
-    <span className={cn("inline-flex items-baseline gap-1 tabular-nums text-ink", sizes[size], className)}>
+    <span dir="ltr" className={cn("inline-flex items-baseline gap-1 tabular-nums text-ink", sizes[size], className)}>
       <span>{body}</span>
       <span className={cn("font-normal text-ink-4", size === "xl" ? "text-[13px]" : "text-[0.82em]")}>{currency}</span>
     </span>
@@ -199,7 +199,11 @@ export function QuantityText({ value, unit, digits, className, conversions = tru
         })
         .filter(Boolean)
     : [];
-  const node = <span className={cn("whitespace-nowrap tabular-nums", className)}>{text}</span>;
+  const node = (
+    <span dir="ltr" className={cn("whitespace-nowrap tabular-nums", className)}>
+      {text}
+    </span>
+  );
   return conv.length ? (
     <Tooltip content={`= ${conv.join(" · ")}`}>
       <span tabIndex={0} className="rounded-sm">
@@ -255,7 +259,7 @@ export function Countdown({ to, placeTimeZone, placeLabel, variant = "relative",
         className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-sm text-[12.5px] font-medium tabular-nums", tone === "block" ? "text-block-ink" : tone === "warn" ? "text-warn-ink" : "text-ink-3", className)}
       >
         {showIcon && <span className={cn("size-1.5 rounded-full", tone === "block" ? "bg-block" : tone === "warn" ? "bg-warn" : "bg-ink-5", tone === "block" && !missed && "animate-live")} aria-hidden="true" />}
-        {text}
+        <bdi>{text}</bdi>
       </time>
     </Tooltip>
   );
