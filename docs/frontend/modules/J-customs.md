@@ -149,3 +149,16 @@ Loading: the pattern's skeleton (rows / record / form). Empty: one line + primar
 - `DOMAIN_OF.customs_declaration` in `lib/api/core/keys.ts` (F0 core) is `"customs"`, but the operations' keys are under `"customs-declarations"`; this module registers its own stream rule, so no change is required, but F0 core may want to align it.
 - The mock's shipments, parties and documents (`lib/api/customs/directory.ts`) use the shared id schemes (`sid("sh", n)`, `uid("party:<key>")`); once `lib/api/shipments` mock state lands, `shipmentFacts`/`onShipmentFactsChanged` should read and write it (`// SHIPMENTS-BRIDGE`).
 - Duty breakdown for CUS-07 waits for the backend (P1).
+
+## Stage 2: where each screen lives
+
+| Screen | Route / mount | Component |
+|---|---|---|
+| CUS-01 | `/customs` (`?id=` redirects to the record; `?new=1&shipment=<id>` starts a declaration) | `components/customs/declarations-register.tsx` |
+| CUS-04 / CUS-06 / CUS-07 record | `/customs/[id]` | `components/customs/declaration-record.tsx` |
+| CUS-04 / CUS-06 / CUS-07 editor (one pack-driven drawer) | from the register and the record | `components/customs/declaration-editor.tsx` (+ `ai-draft.ts` mock fixture for Draft with AI) |
+| CUS-05 | dialog on the record (`?event=1` opens it) | `components/customs/event-dialog.tsx` |
+| CUS-02 | `/customs/jobs/[shipmentId]` (the shipment page's Customs tab, SHP-03g, links here as "Open customs job") | `components/customs/customs-job.tsx` |
+| CUS-03 | dialog on CUS-02 | `components/customs/checklist-review.tsx` (+ `lib/api/customs/reading.ts`) |
+
+Pickers for records other modules own (shipments, parties by role, a shipment's documents, sales orders, our bank accounts) go through `lib/api/customs/lookup.ts`: the shared directory in mock mode, the owning module's list endpoints in http mode. Pack rules that span fields (LUT needs its ARN) are put on their field before saving, even when the field is empty; the server's 422 issues land the same way.
