@@ -363,3 +363,19 @@ Built once in `components/reports/`:
 - `AgeingRateUsed.inverse` semantics (assumed: rate is FC per 1 base when true).
 - `/report-schedules` approval coupling (schedule `approval_id`, approvals subject type `report_schedule`), and whether a creator holding `approvals:decide` still needs a separate approval (assumed: yes, explicit step).
 - `/dashboards` API (owner dashboard, B3B) — shape assumed here.
+
+---
+
+## Stage 2: what implements each screen
+
+| ID | Implemented in | Route file |
+|---|---|---|
+| RPT-01 | `components/reports/reports-screen.tsx` (dashboard strip, catalogue by category, saved views, coming up, ⌘K "Open report: …", Ask in words) | `app/(app)/reports/page.tsx` |
+| RPT-02 | `components/reports/report-viewer.tsx` (URL state, facts, filter bar, AI findings, chart, table, totals, rates note, export, views, schedule, shortcuts `/` `F` `⇧G` `E` `S` `J/K`) | `app/(app)/reports/[key]/page.tsx` |
+| RPT-03…14 | the viewer with the report's key; dedicated routes resolve through `reportKeyFromRoute` (`/reports/shipments` → shipment register); per-report header facts (`FACTS`) and chart forms (`report-chart.tsx`) | same |
+| RPT-15 | `components/reports/schedule-dialog.tsx` (dialog, `?schedule=new` on any report, dashboards' Schedule) and `components/reports/schedules-screen.tsx` (list, quick filters, drawer with recent sends, approve/reject, pause/resume, send now, archive/restore) | `app/(app)/reports/schedules/page.tsx` |
+| Dashboard | `components/reports/dashboard.tsx` (board, widgets, add-widget and name dialogs), `dashboard-screen.tsx` (page, edit mode, default, rename, duplicate, archive with dependents, restore, Explain with Purser), `dashboards-screen.tsx` (all dashboards, archived toggle) | `app/(app)/reports/dashboards/[id]/page.tsx`, `app/(app)/dashboards/page.tsx` (nav "Dashboards"), `app/(app)/reports/dashboards/page.tsx` (redirect) |
+
+Shared parts: `cells.tsx` (cell by column type, totals), `report-table.tsx` (server groups and totals, pinned reference, row keyboard, phone cards), `filter-bar.tsx` (typed filters, choices from the report's own rows, phone sheet), `chart-data.ts` + `charts.tsx` + `charts.module.css` (ranked bars, dumbbell, diverging, meter list, sequential ageing stack, segmented; validated palette), `actions.tsx` (export menu, saved views), `ai.tsx` (Ask in words, findings with evidence rows), `context.ts` (labels in the pack's words, workspace facts).
+
+Data-layer additions in stage 2: `ReportsApi.members()` (schedule recipients classified against the same member list the server uses; http = `list_members`), `useReportMembers`, `useReportFacetRows` (filter choices).
