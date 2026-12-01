@@ -162,7 +162,8 @@ export function WorldMap({ title, ports, vessels = [], lanes = [], onSelectPort,
       m[e.key]();
     }
   };
-  const scale = view.w / W; // marker sizes stay constant on screen
+  // Marker sizes and strokes stay constant in screen pixels whatever the zoom.
+  const scale = size ? Math.max(view.w / size.w, view.h / size.h) : view.w / W;
   const onDown = (e: PointerEvent<SVGSVGElement>) => {
     if ((e.target as Element).closest("[data-marker]")) return;
     drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
@@ -194,9 +195,9 @@ export function WorldMap({ title, ports, vessels = [], lanes = [], onSelectPort,
           role="img"
           aria-label={title}
         >
-          <g fill="var(--color-ink-6)" opacity="0.75">
+          <g fill="var(--color-ink-5)" opacity="0.45">
             {dots().map(([x, y], i) => (
-              <circle key={i} cx={x} cy={y} r={1.5} />
+              <circle key={i} cx={x} cy={y} r={1.6} />
             ))}
           </g>
           {allLanes.map((l, i) => {

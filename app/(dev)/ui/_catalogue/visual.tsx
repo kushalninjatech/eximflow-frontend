@@ -87,8 +87,8 @@ export function MapSection() {
   const toast = useToast();
   const [sel, setSel] = useState<string | undefined>();
   return (
-    <Section id="map" title={t("catalogue.groups.map")} description={t("catalogue.desc.map")} className="lg:grid-cols-1 2xl:grid-cols-1">
-      <Specimen title="WorldMap" note={t("catalogue.notes.map")}>
+    <Section id="map" title={t("catalogue.groups.map")} description={t("catalogue.desc.map")}>
+      <Specimen title="WorldMap" note={t("catalogue.notes.map")} wide>
         <WorldMap
           title="Vessels and ports this week"
           ports={PORTS}
@@ -103,6 +103,7 @@ export function MapSection() {
             setSel(c);
             toast(`Port ${c}`, { tone: "info" });
           }}
+          height={420}
           onSelectVessel={(id) => {
             setSel(id);
             toast(`Vessel ${id}`, { tone: "info" });

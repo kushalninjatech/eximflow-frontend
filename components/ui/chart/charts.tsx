@@ -126,8 +126,8 @@ function ChartFrame({ title, legend, table, children, className, refetching, act
   return (
     <figure className={cn(s.viz, "m-0 flex min-w-0 flex-col gap-3", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        {legend ?? <span />}
-        <div className="flex items-center gap-1">
+        <div className="min-w-0">{legend}</div>
+        <div className="ms-auto flex items-center gap-1">
           {actions}
           <button type="button" aria-pressed={showTable} onClick={() => setShowTable((v) => !v)} className="h-7 rounded-md px-2 text-[12px] font-medium text-ink-4 hover:bg-subtle hover:text-ink max-md:h-10">
             {showTable ? t("chart.showChart") : t("chart.showTable")}

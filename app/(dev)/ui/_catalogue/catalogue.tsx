@@ -80,13 +80,13 @@ export function Catalogue() {
 
   return (
     <div className="min-h-dvh bg-canvas">
-      <header className="sticky top-0 z-40 border-b border-hairline bg-canvas/80 backdrop-blur-md backdrop-saturate-150">
+      <header className="z-40 border-b border-hairline bg-canvas/80 backdrop-blur-md backdrop-saturate-150 md:sticky md:top-0">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 md:px-8">
           <div className="me-auto min-w-0">
             <h1 className="m-0 text-heading text-ink">
               {t("catalogue.title")}
             </h1>
-            <p className="m-0 text-[12px] text-ink-4">
+            <p className="m-0 text-[12px] text-ink-4 max-md:hidden">
               {t("catalogue.subtitle")}
             </p>
           </div>
