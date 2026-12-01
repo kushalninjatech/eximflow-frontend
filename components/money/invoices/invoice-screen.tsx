@@ -166,7 +166,7 @@ export function InvoiceScreen({ id }: { id: string }) {
                   value: (
                     <span className={cn("tabular-nums", (inv.status === "open" || inv.status === "partially_paid") && dueTone(inv.due_date, today) === "block" && "text-block-ink", dueTone(inv.due_date, today) === "warn" && "text-warn-ink")}>
                       {formatDate(inv.due_date, { day: "numeric", month: "short", year: "numeric" })}
-                      {inv.days_overdue > 0 && (inv.status === "open" || inv.status === "partially_paid") && ` · ${t("reminder.daysLate", { count: inv.days_overdue })}`}
+                      {inv.days_overdue > 0 && (inv.status === "open" || inv.status === "partially_paid") && <span className="block text-[12px] font-medium">{t("reminder.daysLate", { count: inv.days_overdue })}</span>}
                     </span>
                   ),
                 },

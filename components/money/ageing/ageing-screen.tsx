@@ -150,7 +150,7 @@ function AgeingTable({ report, rows }: { report: AgeingReport; rows: Rows }) {
         <caption className="sr-only">{t("ageing.title")}</caption>
         <thead className="sticky top-0 bg-subtle text-[12px] text-ink-4">
           <tr className="border-b border-line-soft">
-            <th scope="col" className="px-2.5 py-2.5 text-start font-medium">
+            <th scope="col" className="sticky start-0 z-[1] bg-subtle px-2.5 py-2.5 text-start font-medium">
               {grouped ? t("ageing.buyer") : t("common.currency")}
             </th>
             {BUCKET_ORDER.map((b) => (
@@ -175,8 +175,8 @@ function AgeingTable({ report, rows }: { report: AgeingReport; rows: Rows }) {
               {row.currencies.map((c, i) => (
                 <tr key={c.currency} className={cn(i === 0 && "border-t border-line-soft", "hover:bg-subtle/60")}>
                   {i === 0 ? (
-                    <th scope="row" rowSpan={row.currencies.length + (grouped ? 1 : 0)} className="px-3 py-2.5 text-start align-top font-medium">
-                      <span className="block max-w-56 truncate">{row.label}</span>
+                    <th scope="row" rowSpan={row.currencies.length + (grouped ? 1 : 0)} className="sticky start-0 z-[1] bg-panel px-3 py-2.5 text-start align-top font-medium shadow-[1px_0_0_var(--color-line-soft)]">
+                      <span className="block max-w-48 truncate" title={row.label}>{row.label}</span>
                       {row.shares && <ShareBar shares={row.shares} />}
                     </th>
                   ) : null}
@@ -196,7 +196,7 @@ function AgeingTable({ report, rows }: { report: AgeingReport; rows: Rows }) {
             {report.totals.map((c, i) => (
               <tr key={c.currency}>
                 {i === 0 && (
-                  <th scope="row" rowSpan={report.totals.length + (report.base ? 1 : 0)} className="px-3 py-2.5 text-start align-top">
+                  <th scope="row" rowSpan={report.totals.length + (report.base ? 1 : 0)} className="sticky start-0 z-[1] bg-subtle px-3 py-2.5 text-start align-top">
                     {t("ageing.total")}
                   </th>
                 )}
@@ -218,7 +218,7 @@ function AgeingTable({ report, rows }: { report: AgeingReport; rows: Rows }) {
 function ShareBar({ shares }: { shares: Record<string, string> }) {
   const tone: Record<string, string> = { current: "bg-ink-5", "1_30": "bg-warn", "31_60": "bg-warn", "61_90": "bg-block/80", "90_plus": "bg-block" };
   return (
-    <span aria-hidden="true" className="mt-1.5 flex h-1 w-40 overflow-hidden rounded-full bg-line/60">
+    <span aria-hidden="true" className="mt-1.5 flex h-1 w-36 overflow-hidden rounded-full bg-line/60">
       {BUCKET_ORDER.map((b) => (Number(shares[b]) > 0 ? <span key={b} className={tone[b]} style={{ width: `${shares[b]}%` }} /> : null))}
     </span>
   );
