@@ -1,5 +1,7 @@
 "use client";
 
+import type { BillingInvoice } from "./api";
+
 import { useQuery } from "@tanstack/react-query";
 import { useCursorList } from "@/lib/api/core/pagination";
 import { billingApi } from "./index";
@@ -12,5 +14,5 @@ export function useBilling(options: { enabled?: boolean } = {}) {
 }
 
 export function useBillingInvoices(options: { enabled?: boolean } = {}) {
-  return useCursorList({ queryKey: billingKeys.invoices, fetchPage: (cursor) => billingApi().invoices({ cursor }), enabled: options.enabled });
+  return useCursorList<BillingInvoice, { items: BillingInvoice[]; next_cursor: string | null }>({ queryKey: billingKeys.invoices, fetchPage: (cursor) => billingApi().invoices({ cursor }), enabled: options.enabled });
 }

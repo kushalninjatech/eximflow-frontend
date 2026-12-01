@@ -1102,5 +1102,146 @@
       "title": "No sites yet",
       "body": "Add your offices, factories and warehouses so shipments and documents pick the right address and tax id."
     }
+  },
+  "audit": {
+    "subjects": {
+      "tenant": "Company",
+      "company_registration": "Registration",
+      "company_bank_account": "Bank account",
+      "membership": "User",
+      "invitation": "Invitation",
+      "approval_limits": "Approval limits",
+      "numbering_series": "Numbering",
+      "payment_term": "Payment term",
+      "document_template": "Document template",
+      "message_template": "Message template",
+      "fx_rate": "Exchange rate",
+      "rule_pack": "Rule pack",
+      "rule_suggestion": "Rule suggestion",
+      "check_rule": "Document check",
+      "integration": "Integration",
+      "import": "Import",
+      "export": "Export",
+      "tenant_data_request": "Workspace data",
+      "location": "Location",
+      "role": "Role",
+      "shipment": "Shipment",
+      "party": "Party",
+      "invoice": "Invoice",
+      "document": "Document"
+    },
+    "intro": "Every change in the workspace: who made it (a person, AI or the system), when, and what changed field by field. Entries can't be edited or removed.",
+    "export": "Export CSV",
+    "search": "Search the log",
+    "searchPlaceholder": "Search what changed",
+    "kind": "Who",
+    "kinds": {
+      "all": "All",
+      "human": "People",
+      "ai": "AI",
+      "system": "System"
+    },
+    "person": "Person",
+    "anyone": "Anyone",
+    "record": "Record type",
+    "anyRecord": "Any record",
+    "clear": "Clear filters",
+    "loadedOnly": "Search and the Who filter apply to the entries loaded so far. Load more to search further back.",
+    "noMatch": "No entries match these filters.",
+    "empty": "Nothing has changed yet.",
+    "loadMore": "Load older entries",
+    "someone": "Someone",
+    "ai": "AI",
+    "system": "EximFlow",
+    "seeRun": "See the AI run",
+    "changes": "{count, plural, one {# change} other {# changes}}",
+    "hidden": "Changed (hidden for your role)"
+  },
+  "security": {
+    "intro": "How people sign in to this workspace, where its data lives, and the devices you're signed in on.",
+    "readOnly": "Only an owner changes the sign-in policy.",
+    "policy": {
+      "title": "Sign-in policy",
+      "meta": "Applies to everyone in this workspace"
+    },
+    "twoFactor": "Require two-step sign-in",
+    "twoFactorHelp": "Everyone confirms sign-in with an authenticator app or a passkey.",
+    "lockOut": "{count, plural, one {# person hasn't} other {# people haven't}} set up two-step sign-in yet. They'll be asked to before they can continue.",
+    "methods": "Ways to sign in",
+    "methodsError": "Keep at least one way to sign in.",
+    "methodNames": {
+      "password": "Email and password",
+      "email_code": "Email code",
+      "google": "Google",
+      "microsoft": "Microsoft",
+      "saml_sso": "Single sign-on (SAML)"
+    },
+    "sessionLength": "Sign people out after",
+    "sessionHelp": "Of inactivity. Shorter is safer on shared computers.",
+    "hours": "{count, plural, one {# hour} other {# hours}}",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "region": "Data region",
+    "training": "Used to train AI models",
+    "trainingValue": "Never. Your data is only used to do your work.",
+    "save": "Save policy",
+    "saved": "Sign-in policy saved",
+    "conflict": "Someone else changed the policy. Reload to see their change.",
+    "sessions": {
+      "title": "Where you're signed in",
+      "meta": "Your devices only",
+      "device": "{device} · {browser}",
+      "thisDevice": "This device",
+      "activeNow": "active now",
+      "lastActive": "last active {when}",
+      "signOut": "Sign out",
+      "signedOut": "Signed out of {device}",
+      "signOutOthers": "Sign out everywhere else",
+      "allOut": "Signed out of your other devices"
+    },
+    "danger": {
+      "title": "Delete workspace",
+      "meta": "Owners only",
+      "body": "Removes every record, file and message after a 30-day grace period. Download a full export first if you may need your data."
+    }
+  },
+  "billing": {
+    "intro": "Your plan, what you've used this period, and your invoices.",
+    "currentPlan": "Current plan",
+    "status": {
+      "trialing": "Trial",
+      "active": "Active",
+      "past_due": "Payment due",
+      "cancelled": "Cancelled"
+    },
+    "per": {
+      "month": "per month",
+      "year": "per year"
+    },
+    "renews": "renews {date}",
+    "trial": "{count, plural, =0 {Your trial ends today} one {# day left in your trial} other {# days left in your trial}}",
+    "trialBody": "Add a payment method to keep your workspace running after the trial.",
+    "pastDue": "Your last payment didn't go through",
+    "pastDueBody": "Update the payment method to avoid interruption.",
+    "paymentMethod": "Payment method",
+    "card": "{brand} ending {last4}, expires {expires}",
+    "email": "Billing email",
+    "changePlan": "To change plan or payment method, contact us. Self-serve billing is coming soon.",
+    "usage": "Usage this period",
+    "period": "{from} to {to}",
+    "seats": "Seats",
+    "shipments": "Active shipments",
+    "aiRuns": "AI runs",
+    "ofIncluded": "{used} of {included}",
+    "extraSeats": "{count, plural, one {# seat} other {# seats}} above your plan",
+    "aiNote": "No per-token charges on your plan.",
+    "invoices": "Invoices",
+    "noInvoices": "No invoices yet.",
+    "olderInvoices": "Show older invoices",
+    "downloadInvoice": "Download invoice {number}",
+    "invoiceStatus": {
+      "paid": "Paid",
+      "open": "Open",
+      "void": "Void"
+    }
   }
 }
