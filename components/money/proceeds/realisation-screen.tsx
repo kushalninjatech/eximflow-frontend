@@ -106,7 +106,7 @@ function Register() {
             <span title={r.status === "open" ? (r.stages.find((s) => !s.done)?.name ?? "") : r.current_stage_label} className={cn("block truncate text-[12px]", r.status === "cancelled" ? "text-ink-4 line-through" : "text-ink-3")}>{r.status === "open" ? t("realisation.next", { stage: r.stages.find((s) => !s.done)?.name ?? "" }) : r.current_stage_label}</span>
           </span>
         ),
-        card: "meta",
+        card: "subtitle",
       },
       {
         id: "deadline",
@@ -128,7 +128,7 @@ function Register() {
             <NotStated />
           );
         },
-        card: "meta",
+        card: "subtitle",
       },
       { id: "status", header: t("realisation.statusLabel"), kind: "status", value: (r) => r.status, cell: (r) => <StatusPill tone={tone(r.status)}>{t(`realisation.status.${r.status}`)}</StatusPill>, card: "badge" },
     ],

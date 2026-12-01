@@ -57,7 +57,7 @@ export function ForwardsScreen() {
     () => [
       { id: "ref", header: t("forward.ref"), kind: "ref", width: 140, hideable: false, value: (r) => r.ref, cell: (r) => <span className="mono text-[12.5px] font-medium">{r.ref}</span>, card: "title" },
       { id: "bank", header: t("forward.bank"), width: 150, value: (r) => r.bank_name, cell: (r) => <span className="truncate">{r.bank_name}</span>, card: "subtitle" },
-      { id: "pair", header: t("forward.pair"), width: 110, value: (r) => `${r.base}${r.quote}`, cell: (r) => <span className="mono text-[12.5px]">{r.base} → {r.quote}</span>, card: "meta" },
+      { id: "pair", header: t("forward.pair"), width: 110, value: (r) => `${r.base}${r.quote}`, cell: (r) => <span className="mono text-[12.5px]">{r.base} → {r.quote}</span>, card: "subtitle" },
       { id: "amount", hidden: true, header: t("forward.booked"), kind: "money", money: (r) => ({ amount: r.amount, currency: r.base }), card: "hidden" },
       { id: "rate", header: t("forward.rate"), kind: "number", width: 100, value: (r) => r.rate, cell: (r) => <span className="mono text-[12.5px]">{r.rate}</span>, card: "hidden" },
       {
@@ -75,7 +75,7 @@ export function ForwardsScreen() {
           ) : (
             <DateText value={r.maturity_date} />
           ),
-        card: "meta",
+        card: "subtitle",
       },
       { id: "balance", width: 150, header: t("forward.balance"), kind: "money", money: (r) => ({ amount: r.balance_amount, currency: r.base }), sum: true, card: "meta" },
       {

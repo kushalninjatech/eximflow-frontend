@@ -62,7 +62,7 @@ export function ScripsScreen() {
             </span>
           );
         },
-        card: "meta",
+        card: "subtitle",
       },
       { id: "face", header: t("scrip.face"), kind: "money", money: (r) => (r.amounts_visible ? { amount: r.face_value, currency: r.currency } : null), card: "hidden" },
       { id: "used", hidden: true, header: t("scrip.utilised"), kind: "money", money: (r) => (r.amounts_visible ? { amount: r.utilised_amount, currency: r.currency } : null), card: "hidden" },

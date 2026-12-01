@@ -113,7 +113,7 @@ function Claims() {
           const tone = claimDeadlineTone(r, today);
           return <DateText value={r.claim_deadline} className={cn(tone === "block" && "font-medium text-block-ink", tone === "warn" && "font-medium text-warn-ink")} />;
         },
-        card: "meta",
+        card: "subtitle",
       },
       { id: "status", width: 130, header: t("incentive.statusLabel"), kind: "status", value: (r) => r.status, cell: (r) => <StatusPill tone={claimTone(r.status)}>{t(`incentive.status.${r.status}`)}</StatusPill>, card: "badge" },
       {

@@ -62,7 +62,7 @@ export function ReceiptsScreen() {
 
   const columns = useMemo<TableColumn<Payment>[]>(
     () => [
-      { id: "value_date", header: t("receipt.valueDate"), kind: "date", width: 128, value: (r) => r.value_date, cell: (r) => <DateText value={r.value_date} />, card: "meta" },
+      { id: "value_date", header: t("receipt.valueDate"), kind: "date", width: 128, value: (r) => r.value_date, cell: (r) => <DateText value={r.value_date} />, card: "subtitle" },
       {
         id: "payer",
         header: t("receipt.payer"),

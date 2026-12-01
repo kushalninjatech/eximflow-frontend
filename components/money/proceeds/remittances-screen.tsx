@@ -75,7 +75,7 @@ function Remittances() {
   const columns = useMemo<TableColumn<Remittance>[]>(
     () => [
       { id: "reference", header: refLabel, kind: "ref", width: 170, hideable: false, value: (r) => r.reference, cell: (r) => <span className="mono text-[12.5px] font-medium">{r.reference}</span>, card: "title" },
-      { id: "remittance_date", header: t("remittance.date"), kind: "date", value: (r) => r.remittance_date, cell: (r) => <DateText value={r.remittance_date} />, card: "meta" },
+      { id: "remittance_date", header: t("remittance.date"), kind: "date", value: (r) => r.remittance_date, cell: (r) => <DateText value={r.remittance_date} />, card: "subtitle" },
       {
         id: "remitter",
         header: t("remittance.remitter"),

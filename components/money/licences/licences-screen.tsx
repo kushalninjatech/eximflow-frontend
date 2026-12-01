@@ -52,7 +52,7 @@ export function LicencesScreen() {
             </span>
           );
         },
-        card: "meta",
+        card: "subtitle",
       },
       {
         id: "import_used",

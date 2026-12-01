@@ -99,7 +99,7 @@ export function InvoicesScreen() {
             </span>
           );
         },
-        card: "meta",
+        card: "subtitle",
       },
       { id: "total", width: 150, header: t("invoice.total"), kind: "money", money: (r) => (r.amounts_visible && r.total_amount ? { amount: r.adjusted_total ?? r.total_amount, currency: r.currency } : null), card: "hidden" },
       {

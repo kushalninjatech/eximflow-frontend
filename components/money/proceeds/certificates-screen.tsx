@@ -52,7 +52,7 @@ function Certificates() {
   const columns = useMemo<TableColumn<Certificate>[]>(
     () => [
       { id: "number", header: t("certificate.number", { name }), kind: "ref", width: 190, hideable: false, value: (r) => r.number, cell: (r) => <span className="mono text-[12.5px] font-medium">{r.number}</span>, card: "title" },
-      { id: "issued_on", header: t("certificate.issued"), kind: "date", value: (r) => r.issued_on, cell: (r) => <DateText value={r.issued_on} />, card: "meta" },
+      { id: "issued_on", header: t("certificate.issued"), kind: "date", value: (r) => r.issued_on, cell: (r) => <DateText value={r.issued_on} />, card: "subtitle" },
       { id: "declaration", width: 140, header: declaration, value: (r) => r.declaration_ref, cell: (r) => (r.declaration_ref ? <span className="mono text-[12.5px]">{r.declaration_ref}</span> : <NotStated />), card: "subtitle" },
       { id: "bill", width: 150, header: t("certificate.bill"), value: (r) => r.bill_ref, cell: (r) => (r.bill_ref ? <span className="mono text-[12.5px] text-ink-3">{r.bill_ref}</span> : <NotStated />), card: "hidden" },
       { id: "realised", width: 150, header: t("certificate.realised"), kind: "money", money: (r) => ({ amount: r.realised_amount, currency: r.currency }), card: "meta" },

@@ -83,7 +83,7 @@ export function RemindersScreen() {
             {r.days_overdue > 0 ? t("reminder.daysLate", { count: r.days_overdue }) : r.days_overdue === 0 ? t("reminder.dueToday") : t("reminder.dueIn", { count: -r.days_overdue })}
           </span>
         ),
-        card: "meta",
+        card: "subtitle",
       },
       { id: "outstanding", header: t("invoice.outstanding"), kind: "money", money: (r) => (r.invoice.outstanding_amount ? { amount: r.invoice.outstanding_amount, currency: r.invoice.currency } : null), cell: (r) => <TableMoney amount={r.invoice.outstanding_amount} currency={r.invoice.currency} visible={r.invoice.amounts_visible} />, sum: true, card: "meta" },
       {
@@ -150,7 +150,7 @@ export function RemindersScreen() {
             btn
           );
         },
-        card: "meta",
+        card: "subtitle",
       },
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- draft helpers are stable enough for the cell renderers

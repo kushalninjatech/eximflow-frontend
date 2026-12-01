@@ -49,7 +49,7 @@ export function CostsScreen() {
       { id: "vendor", header: t("costs.vendor"), kind: "party", width: 210, value: (r) => r.vendor_name, cell: (r) => <PartyChip name={r.vendor_name ?? ""} size="sm" />, card: "subtitle" },
       { id: "category", hidden: true, header: t("costs.category.label"), value: (r) => r.lines[0]?.category ?? null, cell: (r) => <span className="text-ink-3">{[...new Set(r.lines.map((l) => t(`costs.category.${l.category}`)))].join(", ")}</span>, card: "hidden" },
       { id: "bill_date", hidden: true, header: t("costs.billDate"), kind: "date", value: (r) => r.bill_date, cell: (r) => <DateText value={r.bill_date} />, card: "hidden" },
-      { id: "due_date", header: t("costs.dueDate"), kind: "date", value: (r) => r.due_date, cell: (r) => <DateText value={r.due_date} />, card: "meta" },
+      { id: "due_date", header: t("costs.dueDate"), kind: "date", value: (r) => r.due_date, cell: (r) => <DateText value={r.due_date} />, card: "subtitle" },
       { id: "total", width: 150, header: t("costs.total"), kind: "money", money: (r) => (r.amounts_visible ? { amount: r.total, currency: r.currency } : null), sum: true, card: "meta" },
       { id: "outstanding", width: 150, header: t("costs.outstanding"), kind: "money", money: (r) => (r.amounts_visible ? { amount: r.outstanding_amount, currency: r.currency } : null), sum: true, card: "hidden" },
       {
