@@ -196,7 +196,7 @@ function referenceHit(inv: AllocInvoice, haystack: string): { code: "reference_m
     const n = alnum(r);
     if (n.length >= 4 && haystack.includes(n)) return { code: "reference_match", reference: r!, weight: W_REFERENCE };
   }
-  const tail = /(\d{3,})$/.exec(alnum(inv.ref))?.[1];
+  const tail = /(\d{3,})\D*$/.exec(inv.ref ?? "")?.[1]?.replace(/^0+(?=\d{3})/, "");
   if (tail && new RegExp(`(^|\\D)0*${tail}(\\D|$)`).test(haystack.replace(/[A-Z]/g, " "))) return { code: "reference_match", reference: inv.ref!, weight: W_REFERENCE_TAIL };
   return null;
 }
