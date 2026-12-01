@@ -446,6 +446,15 @@ export const messagesMock: MessagesApi = {
     return mockResponse(row);
   },
 
+  party: async (partyId) => {
+    const p = state.parties.find((x) => x.id === partyId);
+    if (!p) throw notFound("We couldn't find that party.");
+    return mockResponse({ id: p.id, name: p.name, country: p.country, language: null });
+  },
+  recordParty: async (subject) => {
+    if (subject.type === "party") return mockResponse(subject.id);
+    return mockResponse(state.subjects.find((x) => x.id === subject.id && x.type === subject.type)?.party_id ?? null);
+  },
   recipients: async (partyId) => {
     const p = state.parties.find((x) => x.id === partyId);
     if (!p) throw notFound("We couldn't find that party.");

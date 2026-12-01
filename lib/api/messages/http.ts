@@ -1,5 +1,5 @@
 /** Messages over the real API: typed client, real paths from openapi.json. */
-import { api, type Schema } from "@/lib/api/core";
+import { api, callOp, type Schema } from "@/lib/api/core";
 import type { MessagesApi } from "./api";
 import type { AttachmentOption, RecipientOption } from "./types";
 
@@ -49,6 +49,28 @@ export const messagesHttp: MessagesApi = {
   listInteractions: (q, signal) => api.get("/interactions", { query: q, signal }),
   logInteraction: (body, opts) => api.post("/interactions", { body, idempotencyKey: opts?.idempotencyKey, signal: opts?.signal }),
 
+  party: async (partyId, signal) => {
+    const p = await api.get("/parties/{party_id}", { path: { party_id: partyId }, signal });
+    return { id: p.id, name: p.display_name ?? p.legal_name, country: p.country ?? null, language: p.language ?? null };
+  },
+  recordParty: async (subject, signal) => {
+    switch (subject.type) {
+      case "party":
+        return subject.id;
+      case "shipment":
+        return (await callOp("get_shipment", { path: { shipment_id: subject.id }, signal })).customer_id ?? null;
+      case "sales_order":
+        return (await callOp("get_sales_order", { path: { sales_order_id: subject.id }, signal })).customer_id ?? null;
+      case "quotation":
+        return (await callOp("get_quotation", { path: { quotation_id: subject.id }, signal })).customer_id ?? null;
+      case "invoice":
+        return (await callOp("get_invoice", { path: { invoice_id: subject.id }, signal })).customer_id ?? null;
+      case "purchase_order":
+        return (await callOp("get_purchase_order", { path: { purchase_order_id: subject.id }, signal })).supplier_id ?? null;
+      default:
+        return null;
+    }
+  },
   recipients: async (partyId, signal) => (await api.get("/parties/{party_id}/contacts", { path: { party_id: partyId }, signal })).filter((c) => !c.archived_at).map(recipientFromContact),
   attachments: async (subject, signal) => {
     const key = DOCUMENT_FILTER[subject.type];

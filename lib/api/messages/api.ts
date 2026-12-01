@@ -19,6 +19,7 @@ import type {
   TemplateRender,
   TemplateRenderRequest,
   UndoResult,
+  PartyBrief,
 } from "./types";
 
 /** Options every write accepts: `Idempotency-Key` for creates, `If-Match` for versioned records. */
@@ -59,6 +60,10 @@ export interface MessagesApi {
   /** `POST /interactions` (log_interaction). */
   logInteraction(body: InteractionCreate, opts?: WriteOpts): Promise<Interaction>;
 
+  /** `GET /parties/{id}` (get_party): the party's name, country and language. */
+  party(partyId: string, signal?: AbortSignal): Promise<PartyBrief>;
+  /** The party a record is with (shipment/order/quotation/invoice customer, PO supplier), or null. */
+  recordParty(subject: Subject, signal?: AbortSignal): Promise<string | null>;
   /** Composer recipients: the party's contacts (`GET /parties/{id}/contacts`, list_contacts). */
   recipients(partyId: string, signal?: AbortSignal): Promise<RecipientOption[]>;
   /** Composer attachments: the record's current documents (`GET /documents?shipment_id=…`, list_documents). */

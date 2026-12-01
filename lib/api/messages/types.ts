@@ -36,6 +36,14 @@ export type { Subject };
 
 /* ------------------------------------------------------------------ composer view models (./logic.ts) */
 
+/** The party a conversation or message is with (name and country for chips and the thread rail). */
+export interface PartyBrief {
+  id: string;
+  name: string;
+  country: string | null;
+  language: string | null;
+}
+
 /** A contact the composer can pick (recipients come from master data only, hard rule 3). */
 export interface RecipientOption {
   id: string;

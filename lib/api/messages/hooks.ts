@@ -107,6 +107,14 @@ export function useArchiveMessageTemplate() {
 
 /* ------------------------------------------------------------------ composer (MSG-01) */
 
+export function useParty(partyId: string | null) {
+  return useQuery({ queryKey: ["messages", "party", partyId ?? ""], queryFn: ({ signal }) => messagesApi.party(partyId!, signal), enabled: !!partyId, staleTime: 5 * 60_000 });
+}
+
+export function useRecordParty(subject: Subject | null) {
+  return useQuery({ queryKey: ["messages", "record-party", subject?.type ?? "", subject?.id ?? ""], queryFn: ({ signal }) => messagesApi.recordParty(subject!, signal), enabled: !!subject });
+}
+
 export function useRecipients(partyId: string | null) {
   return useQuery({ queryKey: messagesKeys.recipients(partyId ?? ""), queryFn: ({ signal }) => messagesApi.recipients(partyId!, signal), enabled: !!partyId });
 }

@@ -1,7 +1,7 @@
 /**
  * Home and work domain (group C): operations home, activity, my tasks, notifications page, deadlines calendar and
  * playbooks. Each API is one interface with two adapters (mock, http) chosen per call by the API mode; screens use
- * `@/lib/api/operations/hooks`. The pre-F0 Operations screen still runs on `./legacy` until stage 2 rebuilds HOM-01.
+ * `@/lib/api/operations/hooks`. `./legacy` keeps only the old fixtures other domains' tests import.
  */
 import { defineMockOp, hasMockOp } from "@/lib/api/core";
 import { byMode } from "./mock-kit";

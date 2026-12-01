@@ -2,8 +2,6 @@
  * Inbox domain (INB-01..06): conversations by channel, thread detail, link, assign/archive/read, smart-inbox card,
  * AI reply drafts (into Approvals) and manual replies (through the outbox). One interface (`InboxApi`), two
  * adapters (`inboxHttp`, `inboxMock`) chosen per call by the API mode. Screens use `@/lib/api/inbox/hooks`.
- *
- * The pre-F0 Inbox screen still runs on `@/lib/api/inbox/legacy` until stage 2 rebuilds it on this module.
  */
 import { defineMockOp, hasMockOp } from "@/lib/api/core";
 import { byMode } from "@/lib/api/operations/mock-kit";
