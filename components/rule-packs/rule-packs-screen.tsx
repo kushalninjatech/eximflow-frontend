@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useState } from "react";
-import { isSearch, useRulePacks, type PackCountry, type RulePackSummary } from "@/lib/api/rule-packs";
+import { isSearch, useRulePacks, type PackCountry, type RulePackSummary } from "@/lib/api/rule-packs/legacy";
 import { cn } from "@/lib/cn";
 import { PageBody, PageHeader } from "@/components/shell/panel";
 import { SearchField } from "@/components/search/find";

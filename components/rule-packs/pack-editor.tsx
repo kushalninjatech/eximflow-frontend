@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { errorMessage } from "@/lib/api/core/errors";
-import { isSearch, ruleMatches, toInput, useRulePack, useRuleSuggestions, useUpdateRulePack, type Rule, type RuleInput, type RulePack } from "@/lib/api/rule-packs";
+import { isSearch, ruleMatches, toInput, useRulePack, useRuleSuggestions, useUpdateRulePack, type Rule, type RuleInput, type RulePack } from "@/lib/api/rule-packs/legacy";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";

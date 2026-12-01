@@ -1,7 +1,7 @@
 import { cleanup, configure, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { resetOnboardingMock } from "@/lib/api/onboarding";
+import { resetOnboardingMock } from "@/lib/api/onboarding/legacy";
 import { resetSettingsMock } from "@/lib/api/settings";
 import { renderWithProviders } from "@/components/settings/__tests__/test-utils";
 import { OnboardingScreen } from "../onboarding-screen";

@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import type { IfMissing, RuleInput } from "@/lib/api/rule-packs";
-import { FIELDS, parseCondition } from "@/lib/api/rule-packs/conditions";
+import type { IfMissing, RuleInput } from "@/lib/api/rule-packs/legacy";
+import { FIELDS, parseCondition } from "@/lib/api/rule-packs/legacy/conditions";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/overlay";

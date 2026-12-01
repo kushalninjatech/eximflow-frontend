@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { integrationsFixture } from "@/lib/api/integrations/fixtures";
+import { integrationsFixture } from "@/lib/api/integrations/legacy/fixtures";
 import { matchesIntegration } from "../view";
 
 const names = (q: string) => integrationsFixture().filter((i) => matchesIntegration(i, q)).map((i) => i.name);

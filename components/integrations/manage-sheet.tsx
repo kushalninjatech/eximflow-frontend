@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Integration } from "@/lib/api/integrations";
+import type { Integration } from "@/lib/api/integrations/legacy";
 import { useNow } from "@/lib/use-now";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/overlay";

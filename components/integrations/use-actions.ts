@@ -8,7 +8,7 @@ import {
   useJoinWaitlist,
   useSyncIntegration,
   type Integration,
-} from "@/lib/api/integrations";
+} from "@/lib/api/integrations/legacy";
 import { useToast } from "@/components/ui/toast";
 
 function useBusy() {

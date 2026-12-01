@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { errorMessage } from "@/lib/api/core/errors";
-import { useAddFromLibrary, useCreateRulePack, useRuleLibrary, type PackCountry, type RulePack } from "@/lib/api/rule-packs";
+import { useAddFromLibrary, useCreateRulePack, useRuleLibrary, type PackCountry, type RulePack } from "@/lib/api/rule-packs/legacy";
 import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/combobox";
 import { Dialog, Sheet } from "@/components/ui/overlay";

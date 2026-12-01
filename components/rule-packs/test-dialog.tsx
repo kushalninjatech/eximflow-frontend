@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { usePreviewSamples, useRulePreview, type PreviewOverrides, type RulePack } from "@/lib/api/rule-packs";
+import { usePreviewSamples, useRulePreview, type PreviewOverrides, type RulePack } from "@/lib/api/rule-packs/legacy";
 import { cn } from "@/lib/cn";
 import { Select } from "@/components/ui/combobox";
 import { Dialog } from "@/components/ui/overlay";

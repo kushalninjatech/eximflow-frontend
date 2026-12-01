@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { integrationsApi, resetIntegrationsMock } from "@/lib/api/integrations";
-import { integrationsFixture } from "@/lib/api/integrations/fixtures";
+import { integrationsApi, resetIntegrationsMock } from "@/lib/api/integrations/legacy";
+import { integrationsFixture } from "@/lib/api/integrations/legacy/fixtures";
 import { ago, connectedCount, cta, footerMeta, visibleIntegrations } from "@/components/integrations/view";
 
 const find = async (provider: string) => (await integrationsApi.list()).items.find((i) => i.provider === provider)!;

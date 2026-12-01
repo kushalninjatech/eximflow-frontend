@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useIntegrations, type Integration } from "@/lib/api/integrations";
+import { useIntegrations, type Integration } from "@/lib/api/integrations/legacy";
 import { cn } from "@/lib/cn";
 import { useNow } from "@/lib/use-now";
 import { PageBody, PageHeader } from "@/components/shell/panel";

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { onboardingApi, resetOnboardingMock } from "@/lib/api/onboarding";
-import { CANNED_HEADERS, countDuplicates, mappingSummary, parseCsv, parseCsvLine, proposeMapping, targetsFor, validateMapping } from "@/lib/api/onboarding/mapping";
+import { onboardingApi, resetOnboardingMock } from "@/lib/api/onboarding/legacy";
+import { CANNED_HEADERS, countDuplicates, mappingSummary, parseCsv, parseCsvLine, proposeMapping, targetsFor, validateMapping } from "@/lib/api/onboarding/legacy/mapping";
 
 describe("AI column mapping (mock)", () => {
   it("maps the canned party sheet: 11 of 12, Notify needs a choice", () => {

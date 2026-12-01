@@ -2,7 +2,7 @@
 
 import { useImperativeHandle, useState, type Ref } from "react";
 import { errorMessage } from "@/lib/api/core";
-import { useLaneSuggestions, type LaneSuggestion } from "@/lib/api/onboarding";
+import { useLaneSuggestions, type LaneSuggestion } from "@/lib/api/onboarding/legacy";
 import { useTenant, useUpdateTenant } from "@/lib/api/settings";
 import { cn } from "@/lib/cn";
 import { IconCheck } from "@/components/ui/icons";

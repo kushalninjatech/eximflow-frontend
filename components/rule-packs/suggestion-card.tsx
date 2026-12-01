@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { errorMessage } from "@/lib/api/core/errors";
-import { useAcceptSuggestion, useRejectSuggestion, type RulePack, type RuleSuggestion } from "@/lib/api/rule-packs";
+import { useAcceptSuggestion, useRejectSuggestion, type RulePack, type RuleSuggestion } from "@/lib/api/rule-packs/legacy";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { AiMark, Confidence } from "@/components/ui/primitives";

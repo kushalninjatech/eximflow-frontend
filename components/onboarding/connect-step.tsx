@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useImperativeHandle, type Ref } from "react";
 import { errorMessage } from "@/lib/api/core";
-import { useConnect, useConnections, type ChannelProvider } from "@/lib/api/onboarding";
+import { useConnect, useConnections, type ChannelProvider } from "@/lib/api/onboarding/legacy";
 import { cn } from "@/lib/cn";
 import { IconCheck } from "@/components/ui/icons";
 import { ErrorState, Skeleton } from "@/components/ui/primitives";

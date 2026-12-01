@@ -13,7 +13,7 @@ import {
   type ImportKind,
   type ImportProposal,
   type ImportResult,
-} from "@/lib/api/onboarding";
+} from "@/lib/api/onboarding/legacy";
 import { cn } from "@/lib/cn";
 import { formatNumber } from "@/lib/format";
 import { Button } from "@/components/ui/button";

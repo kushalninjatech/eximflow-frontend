@@ -1,6 +1,6 @@
 "use client";
 
-import type { Integration } from "@/lib/api/integrations";
+import type { Integration } from "@/lib/api/integrations/legacy";
 import { cn } from "@/lib/cn";
 import { useNow } from "@/lib/use-now";
 import { Button } from "@/components/ui/button";

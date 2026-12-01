@@ -1,4 +1,4 @@
-import type { Integration, IntegrationCategory, IntegrationStatus } from "@/lib/api/integrations";
+import type { Integration, IntegrationCategory, IntegrationStatus } from "@/lib/api/integrations/legacy";
 import type { Tone } from "@/lib/api/core/types";
 import { formatDate, formatTime } from "@/lib/format";
 

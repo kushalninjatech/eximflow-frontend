@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { rulePacksApi } from "@/lib/api/rule-packs";
-import * as m from "@/lib/api/rule-packs/mock";
+import { rulePacksApi } from "@/lib/api/rule-packs/legacy";
+import * as m from "@/lib/api/rule-packs/legacy/mock";
 import { visibleRules } from "../pack-editor";
 
 beforeEach(() => m.resetRulePacksMock());
