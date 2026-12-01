@@ -436,6 +436,7 @@ export function ApprovalsScreen() {
               </div>
             )}
           </div>
+          <UndoTray inline items={recent} onUndo={(a) => void doUndo(a)} onDismiss={dismissRecent} onOpen={(id) => select(id)} />
           <div className="hidden items-center gap-3 border-t border-hairline px-4 py-2 text-[11.5px] text-ink-4 shell:flex">
             <KeyHint k="J" label={t("approvals.keyboard.next")} />
             <KeyHint k="K" label={t("approvals.keyboard.previous")} />
@@ -461,7 +462,6 @@ export function ApprovalsScreen() {
       </div>
       <RejectDialog approval={rejecting} open={!!rejecting} onClose={() => setRejecting(null)} onReject={(r, c) => void doReject(r, c)} busy={reject.isPending} error={rejectError} />
       <BatchDialog open={batchOpen} onClose={() => setBatchOpen(false)} eligible={eligible} excluded={excluded} onConfirm={() => void doBatch()} busy={batch.isPending} />
-      <UndoTray items={recent} onUndo={(a) => void doUndo(a)} onDismiss={dismissRecent} onOpen={(id) => select(id)} />
     </div>
   );
 }

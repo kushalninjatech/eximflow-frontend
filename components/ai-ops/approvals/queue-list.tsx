@@ -123,7 +123,7 @@ export interface RecentDecision {
 }
 
 /** "Sending in 0:28 · Undo", then "Sent for you". Internal decisions read "Done" at once. */
-export function UndoTray({ items, onUndo, onDismiss, onOpen }: { items: RecentDecision[]; onUndo: (a: Approval) => void; onDismiss: (id: string) => void; onOpen: (id: string) => void }) {
+export function UndoTray({ items, onUndo, onDismiss, onOpen, inline }: { items: RecentDecision[]; onUndo: (a: Approval) => void; onDismiss: (id: string) => void; onOpen: (id: string) => void; inline?: boolean }) {
   const { t, tx } = useAiT();
   const now = useNow(items.length ? 250 : 60_000);
   const [hover, setHover] = useState(false);
@@ -137,7 +137,7 @@ export function UndoTray({ items, onUndo, onDismiss, onOpen }: { items: RecentDe
   }, [items, live, onDismiss]);
   if (!live.length) return null;
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[max(16px,env(safe-area-inset-bottom))] z-40 flex flex-col items-center gap-2 px-4 max-shell:bottom-[calc(76px+env(safe-area-inset-bottom))]" onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+    <div className={inline ? "flex flex-col gap-2 border-t border-hairline p-3" : "pointer-events-none fixed inset-x-0 bottom-[max(16px,env(safe-area-inset-bottom))] z-40 flex flex-col items-center gap-2 px-4 max-shell:bottom-[calc(76px+env(safe-area-inset-bottom))]"} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
       {live.slice(-3).map((d) => {
         const a = d.approval;
         const u = undoState(a, now);
