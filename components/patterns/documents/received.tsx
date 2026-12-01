@@ -114,8 +114,10 @@ export function ReceivedDocumentReview({ screen = "DOC-05", documentId, title, r
   if (fields.error) return <ErrorPanel error={fields.error} onRetry={() => fields.refetch()} />;
 
   const viewer = (
-    <section aria-label={t("review.page")} className="min-h-[560px] min-w-0 overflow-hidden rounded-card border border-hairline bg-sunken">
-      {file.data ? <PdfViewer src={file.data} title={title} boxes={boxes} activeBox={active} onBoxClick={(id) => setActive(id)} height="min(78vh, 900px)" /> : file.error ? <ErrorPanel error={file.error} compact /> : <span className="block h-[560px] animate-pulse bg-canvas" />}
+    // One fixed height for the placeholder, the lazy viewer's skeleton and the viewer, so the fields below it (stacked
+    // layout under xl) don't shift while pdf.js loads.
+    <section aria-label={t("review.page")} className="min-w-0 overflow-hidden rounded-card border border-hairline bg-sunken" style={{ height: "max(560px, min(78vh, 900px))" }}>
+      {file.data ? <PdfViewer src={file.data} title={title} boxes={boxes} activeBox={active} onBoxClick={(id) => setActive(id)} height="100%" /> : file.error ? <ErrorPanel error={file.error} compact /> : <span className="block h-full animate-pulse bg-canvas" />}
     </section>
   );
 
@@ -188,18 +190,18 @@ export function ReceivedDocumentReview({ screen = "DOC-05", documentId, title, r
                         </span>
                       </form>
                     ) : (
-                      <span className={cn("break-words text-[14px] text-ink", (f.data_type === "code" || f.data_type === "money") && "mono")}>{f.value ?? <span className="text-ink-5">{t("common.notStated")}</span>}</span>
+                      <span className={cn("break-words text-[14px] text-ink", (f.data_type === "code" || f.data_type === "money") && "mono")}>{f.value ?? <span className="text-ink-4">{t("common.notStated")}</span>}</span>
                     )}
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                       {ai ? (
                         <span className="inline-flex items-center gap-1.5 text-ink-3">
                           <AiMark size={11} />
                           {t("review.readByAi", { pct: Math.round((f.confidence ?? 0) * 100) })}
-                          {f.evidence[0] && <span className="truncate text-ink-5">· “{f.evidence[0].quote}”</span>}
+                          {f.evidence[0] && <span className="truncate text-ink-4">· “{f.evidence[0].quote}”</span>}
                         </span>
                       ) : (
                         <span className="text-ink-3">
-                          {f.status === "corrected" ? t("review.typedBy", { who: who ?? t("history.someone") }) : t("review.confirmedBy", { who: who ?? t("history.someone") })} {f.reviewed_at && <DateText value={f.reviewed_at} mode="relative" className="text-ink-5" />}
+                          {f.status === "corrected" ? t("review.typedBy", { who: who ?? t("history.someone") }) : t("review.confirmedBy", { who: who ?? t("history.someone") })} {f.reviewed_at && <DateText value={f.reviewed_at} mode="relative" className="text-ink-4" />}
                         </span>
                       )}
                       {!readOnly && editing !== f.key && (
@@ -226,7 +228,7 @@ export function ReceivedDocumentReview({ screen = "DOC-05", documentId, title, r
                 {t("review.missing", { fields: fields.data.missing.map((m) => m.label).join(", ") })}
               </div>
             )}
-            <p className="m-0 border-t border-line-soft px-4 py-2.5 text-[11.5px] text-ink-5 max-md:hidden">{t("review.keys")}</p>
+            <p className="m-0 border-t border-line-soft px-4 py-2.5 text-[11.5px] text-ink-4 max-md:hidden">{t("review.keys")}</p>
           </section>
         )}
       </div>

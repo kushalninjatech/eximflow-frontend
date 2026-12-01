@@ -11,10 +11,10 @@ import { cn } from "@/lib/cn";
 import { IconPlus } from "@/components/ui/icons";
 import { ViewTabs, type ViewKey } from "@/components/views";
 import type { ExportResource } from "@/lib/api/exports";
-import { Menu, type MenuItem } from "../_standin/menu";
+import { Menu, type MenuItem } from "../_adapters/menu";
 import { ExportDialog, type ExportColumn } from "../export/export-dialog";
 import { usePatternsT } from "../i18n";
-import { IconArchive, IconDownload, IconMore } from "../icons";
+import { IconArchive, IconDownload, IconMore } from "@/components/ui/icons";
 import { useWorkspacePacks } from "../packs";
 import { ErrorPanel, ListEmpty, ListPageSkeleton, type ActionLink } from "../states/states";
 import { IconUpload } from "@/components/ui/icons";
@@ -184,7 +184,7 @@ export function ListPage<Row>(p: ListPageProps<Row>) {
               {title}
             </h1>
             {count !== undefined && count !== null && (
-              <span className="mono rounded-full bg-canvas px-2 py-0.5 text-[12px] text-ink-4" aria-label={t("list.countLabel", { count })}>
+              <span className="mono rounded-full bg-canvas px-2 py-0.5 text-[12px] text-ink-3" aria-label={t("list.countLabel", { count })}>
                 {count}
               </span>
             )}
