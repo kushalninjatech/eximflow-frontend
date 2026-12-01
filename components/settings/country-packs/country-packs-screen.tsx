@@ -80,7 +80,6 @@ function PackRow({ pack: p, canEdit, onOpen, onToggle }: { pack: CountryPackSumm
 }
 
 function PackDetail({ code }: { code: string }) {
-  const { t } = useSettingsT();
   const q = usePackDetail(code);
   return (
     <DrawerBody>
@@ -104,7 +103,7 @@ function DetailBody({ pack }: { pack: CountryPackDetail }) {
           {items.map((x) => (
             <li key={x.code}>
               <Pill>
-                {x.name} <span className="mono font-normal text-ink-4">{x.code}</span>
+                {x.name} {x.name !== x.code && <span className="mono font-normal text-ink-4">{x.code}</span>}
               </Pill>
             </li>
           ))}

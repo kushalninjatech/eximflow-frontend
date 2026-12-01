@@ -1,8 +1,8 @@
 "use client";
 
 // SET-08 Approval limits: per-role limits, margin floor, payments the owner approves, and a live "who can approve this?" check.
-import { useEffect, useMemo, useState } from "react";
-import { canApproveAlone, LIMITABLE_ROLES, toUpdate, validateLimits, type ApprovalLimits, type ApprovalLimitsUpdate } from "@/lib/api/approval-limits";
+import { useMemo, useState } from "react";
+import { canApproveAlone, LIMITABLE_ROLES, validateLimits, type ApprovalLimits, type ApprovalLimitsUpdate } from "@/lib/api/approval-limits";
 import { useApprovalLimits, useSetApprovalLimits } from "@/lib/api/approval-limits/hooks";
 import { useMembers } from "@/lib/api/members/hooks";
 import { useWorkspace } from "@/lib/api/workspace/hooks";
@@ -62,11 +62,12 @@ function LimitsForm({ limits }: { limits: ApprovalLimits }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [conflict, setConflict] = useState(false);
   const pristine = useMemo(() => JSON.stringify(toBody(toDraft(limits, base))) === JSON.stringify(toBody(draft)), [limits, base, draft]);
-  useEffect(() => {
-    // Someone else saved (live update): follow the server when nothing is being edited here.
+  // Someone else saved (live update): follow the server when nothing is being edited here.
+  const [seenVersion, setSeenVersion] = useState(limits.version);
+  if (seenVersion !== limits.version) {
+    setSeenVersion(limits.version);
     if (pristine) setDraft(toDraft(limits, base));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [limits.version]);
+  }
 
   const setRow = (i: number, patch: Partial<Draft["role_limits"][number]>) => setDraft((d) => ({ ...d, role_limits: d.role_limits.map((r, j) => (j === i ? { ...r, ...patch } : r)) }));
   const submit = async () => {
