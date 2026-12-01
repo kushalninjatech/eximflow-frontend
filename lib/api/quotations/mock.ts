@@ -8,6 +8,7 @@ import { defineMockOp, hasMockOp } from "@/lib/api/core/ops";
 import { ROLE_PERMISSIONS } from "@/lib/permissions-map";
 import { dec } from "@/lib/api/sales/decimal";
 import { mocked, switchable } from "@/lib/api/sales/adapter";
+import { registerSalesStream, withEvents } from "@/lib/api/sales/stream";
 import { applyLadder, calculateCosting } from "@/lib/api/sales/costing";
 import { chargeRules } from "@/lib/api/sales/incoterms";
 import { roundMoney } from "@/lib/api/sales/pricing";
@@ -657,7 +658,7 @@ function lookupPrice(query: PriceLookupQuery): PriceLookup {
 
 /* ------------------------------------------------------------------ the adapter */
 
-export const quotationsMock: QuotationsApi = {
+const quotationsBase: QuotationsApi = {
   list: (q) =>
     mocked(() => {
       const p = page(filtered(q), q);
@@ -696,6 +697,26 @@ export const quotationsMock: QuotationsApi = {
     ),
   lookupPrice: (query) => mocked(() => lookupPrice(query)),
 };
+
+const quo = (type: string) => ([id]: [string]): [string, "quotation", string][] => [[`quotation.${type}`, "quotation", id]];
+
+/** The mock adapter; each write is announced on the mock stream like the backend's event bus does. */
+export const quotationsMock: QuotationsApi = withEvents(quotationsBase, {
+  create: (_a: unknown, q: Quotation) => [["quotation.created", "quotation", q.id]],
+  update: quo("updated"),
+  archive: quo("archived"),
+  restore: quo("restored"),
+  transition: quo("status_changed"),
+  send: quo("status_changed"),
+  reject: quo("status_changed"),
+  revise: ([id]: [string], q: Quotation) => [["quotation.status_changed", "quotation", id], ["quotation.revised", "quotation", q.id]],
+  accept: ([id]: [string], r: AcceptResult) => [["quotation.status_changed", "quotation", id], ["sales_order.created", "sales_order", r.sales_order.id]],
+  decideMargin: ([id, body]: [string, MarginApprovalRequest]) => [[`quotation.margin_approval_${body.decision}`, "quotation", id]],
+  recordResponse: quo("response_recorded"),
+  saveCostSheet: quo("costed"),
+});
+
+registerSalesStream();
 
 export const quotationsApi: QuotationsApi = switchable({ mock: quotationsMock, http: quotationsHttp });
 

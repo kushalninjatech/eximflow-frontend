@@ -71,7 +71,7 @@ Hide actions a role can't take (`usePermission`); disable with the reason from t
 - RTL: numbers, refs and amounts stay LTR inside RTL; grid columns mirror.
 
 ### Live updates
-`lib/api/sales/stream.ts`: `salesKeysFor(subject_type, id)` / `invalidateForEvent()` for `requirement`, `quotation`, `sales_order` events (F0-STANDIN until the stream registry exists in fe/f0-core).
+`lib/api/sales/stream.ts` registers with the F0 stream registry (`registerSalesStream()`, on module load): `requirement.*`, `quotation.*`, `sales_order.*` events refresh the `"orders"` prefix (lists, records, boards, pipeline) besides the default subject domain, plus the record's audit and follow-ups; a margin awaiting approval raises an attention toast. Mock adapters announce every write on the mock stream (`withEvents`), so other open screens refresh as they would from `GET /stream`.
 
 ---
 
@@ -442,4 +442,3 @@ Buyers: Germany (EUR), UAE, Brazil, Kenya, Vietnam, USA, UK (GBP), Japan (JPY, 0
 4. QUO-06 diff endpoint is P1/new; compare is client-side.
 5. `/ai/drafts` and `/parties/{id}/exposure` are `// MOCK:`.
 6. Approval-limit settings and payment terms are read through other modules' endpoints (Settings/Q); the margin floor comes back on each quotation (`margin_approval.floor_pct`).
-7. Live updates: keys ready (`salesKeysFor`); registration waits for the F0 stream registry.

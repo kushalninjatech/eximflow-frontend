@@ -6,6 +6,7 @@
 import { defineMockOp, type OpInit } from "@/lib/api/core/ops";
 import { dec } from "@/lib/api/sales/decimal";
 import { switchable, mocked } from "@/lib/api/sales/adapter";
+import { registerSalesStream, withEvents } from "@/lib/api/sales/stream";
 import { customerById, productById, USD_PER } from "@/lib/api/sales/fixtures/directory";
 import {
   board,
@@ -353,7 +354,7 @@ function logFollowUp(body: OpInit<"log_interaction">["body"]): Interaction {
   return row;
 }
 
-export const enquiriesMock: EnquiriesApi = {
+const enquiriesBase: EnquiriesApi = {
   list: (q) => mocked(() => {
     const p = page(filtered(q), q);
     return { items: p.items.map(requirementRow), next_cursor: p.next_cursor };
@@ -371,6 +372,22 @@ export const enquiriesMock: EnquiriesApi = {
   followUps: (id, query) => mocked(() => followUps(id, query)),
   logFollowUp: (body) => mocked(() => logFollowUp(body)),
 };
+
+type R = Requirement;
+const req = (type: string) => ([id]: [string]): [string, "requirement", string][] => [[`requirement.${type}`, "requirement", id]];
+
+/** The mock adapter; each write is announced on the mock stream like the backend's event bus does. */
+export const enquiriesMock: EnquiriesApi = withEvents(enquiriesBase, {
+  create: (_a: unknown, r: R) => [["requirement.created", "requirement", r.id]],
+  update: req("updated"),
+  archive: req("archived"),
+  restore: req("restored"),
+  transition: req("status_changed"),
+  analyse: req("analysed"),
+  draftQuotation: (_a: unknown, q: { id: string }) => [["quotation.created", "quotation", q.id]],
+});
+
+registerSalesStream();
 
 export const enquiriesApi: EnquiriesApi = switchable({ mock: enquiriesMock, http: enquiriesHttp });
 

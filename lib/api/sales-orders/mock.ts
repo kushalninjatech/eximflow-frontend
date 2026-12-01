@@ -7,6 +7,7 @@
 import { defineMockOp } from "@/lib/api/core/ops";
 import { dec, Dec, sum } from "@/lib/api/sales/decimal";
 import { mocked, switchable } from "@/lib/api/sales/adapter";
+import { registerSalesStream, withEvents } from "@/lib/api/sales/stream";
 import { customerById, productById, supplierById, USD_PER } from "@/lib/api/sales/fixtures/directory";
 import {
   board,
@@ -609,7 +610,7 @@ function creditExposure(partyId: string): CreditExposure {
 
 /* ------------------------------------------------------------------ the adapter */
 
-export const salesOrdersMock: SalesOrdersApi = {
+const salesOrdersBase: SalesOrdersApi = {
   list: (q) =>
     mocked(() => {
       const p = page(filtered(q), q);
@@ -632,6 +633,24 @@ export const salesOrdersMock: SalesOrdersApi = {
   createShipment: (id, body, picks) => mocked(() => createShipment(id, body, picks)),
   creditExposure: (partyId) => mocked(() => creditExposure(partyId)),
 };
+
+const so = (type: string) => ([id]: [string]): [string, "sales_order", string][] => [[`sales_order.${type}`, "sales_order", id]];
+
+/** The mock adapter; each write is announced on the mock stream like the backend's event bus does. */
+export const salesOrdersMock: SalesOrdersApi = withEvents(salesOrdersBase, {
+  create: (_a: unknown, r: SalesOrder) => [["sales_order.created", "sales_order", r.id]],
+  update: so("updated"),
+  archive: so("archived"),
+  restore: so("restored"),
+  transition: ([id, body]: [string, { to: string }]) => [[`sales_order.${body.to}`, "sales_order", id]],
+  amend: so("amended"),
+  cancelLine: so("line_cancelled"),
+  issueProforma: so("pi_issued"),
+  createPurchaseOrders: so("updated"),
+  createShipment: so("updated"),
+});
+
+registerSalesStream();
 
 export const salesOrdersApi: SalesOrdersApi = switchable({ mock: salesOrdersMock, http: salesOrdersHttp });
 

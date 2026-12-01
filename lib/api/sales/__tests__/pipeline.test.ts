@@ -6,7 +6,9 @@ import { sid } from "../fixtures/directory";
 import { resetSalesMock, salesDb } from "../mock/db";
 import { columnTone, pipelineApi, pipelineView } from "../pipeline";
 import { latestRevision, nextStep, salesChain, SALES_ROUTES } from "../conversions";
-import { invalidateForEvent, salesKeysFor } from "../stream";
+import { invalidateForEvent, registerSalesStream, salesKeysFor } from "../stream";
+import { keysForEvent, subscribeMockStream, type StreamEvent } from "@/lib/api/stream";
+import { quotationsApi } from "@/lib/api/quotations/mock";
 import { moveInBoard, patchEverywhere } from "../query";
 
 beforeEach(() => {
@@ -90,6 +92,24 @@ describe("live updates and cache helpers", () => {
     qc.setQueryData(["orders", "get_quotation", { path: { quotation_id: "q1" } }], { id: "q1" });
     await invalidateForEvent(qc, { subject_type: "quotation", subject_id: "q1" });
     expect(qc.getQueryState(["orders", "get_quotation", { path: { quotation_id: "q1" } }])?.isInvalidated).toBe(true);
+  });
+
+  it("registers with the stream registry and announces mock writes", async () => {
+    registerSalesStream();
+    expect(keysForEvent({ id: "1", type: "quotation.updated", subject_type: "quotation", subject_id: "q1", payload: {} })).toEqual(
+      expect.arrayContaining([["orders"], ["quotations"], ["audit", "quotation", "q1"]]),
+    );
+    const seen: StreamEvent[] = [];
+    const stop = subscribeMockStream((e) => seen.push(e));
+    const q = await quotationsApi.get(sid("q", 5));
+    await quotationsApi.update(sid("q", 5), { notes: "x" }, q.version);
+    await quotationsApi.accept(sid("q", 1), null);
+    stop();
+    expect(seen.map((e) => [e.type, e.subject_id])).toEqual([
+      ["quotation.updated", sid("q", 5)],
+      ["quotation.status_changed", sid("q", 1)],
+      ["sales_order.created", expect.any(String)],
+    ]);
   });
 
   it("moves a card between stage columns and patches cached rows", () => {
