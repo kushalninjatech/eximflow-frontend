@@ -350,5 +350,20 @@
     },
     "record": "Reference or name",
     "recordHint": "Type a reference like EXP-0418 or a name"
+  },
+  "chart": {
+    "category": "Category",
+    "value": "Value",
+    "total": "Total",
+    "showTable": "Show table",
+    "showChart": "Show chart"
+  },
+  "map": {
+    "keys": "Arrow keys pan, plus and minus zoom, 0 resets.",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "reset": "Fit to markers",
+    "port": "{name} ({code})",
+    "vessel": "{name}, {from} to {to}, {pct}% of voyage. {label}"
   }
 }
