@@ -163,11 +163,11 @@ function PeopleTab({ canManage }: { canManage: boolean }) {
     () => [
       { id: "name", header: t("people.name"), minWidth: 220, value: (r) => r.name, cell: (r) => <span className="flex min-w-0 flex-col"><span className="truncate font-medium text-ink">{r.name}</span><span className="truncate text-[12px] text-ink-4">{r.email}</span></span>, card: "title", hideable: false },
       { id: "company", header: t("people.company"), minWidth: 200, value: (r) => r.party_name, cell: (r) => <PartyChip name={r.party_name} country={r.party_country} outside />, card: "subtitle" },
-      { id: "kind", header: t("people.kind"), width: 140, value: (r) => r.kind, cell: (r) => <span className="text-ink-2">{t(`portal.kind.${r.kind}`)}</span>, card: "meta" },
-      { id: "access", header: t("people.access"), width: 170, value: (r) => r.access.mode, cell: (r) => <span className="text-ink-3">{r.access.mode === "selected" ? t("people.selectedCount", { count: r.access.shipment_ids.length + r.access.purchase_order_ids.length }) : t("people.allForCompany")}</span>, card: "hidden" },
+      { id: "kind", header: t("people.kind"), width: 130, value: (r) => r.kind, cell: (r) => <span className="text-ink-2">{t(`portal.kind.${r.kind}`)}</span>, card: "meta" },
+      { id: "access", header: t("people.access"), width: 150, value: (r) => r.access.mode, cell: (r) => <span className="text-ink-3">{r.access.mode === "selected" ? t("people.selectedCount", { count: r.access.shipment_ids.length + r.access.purchase_order_ids.length }) : t("people.allForCompany")}</span>, card: "hidden" },
       { id: "status", header: t("people.status"), kind: "status", width: 160, value: (r) => r.status, cell: (r) => <StatusText tone={userStatusTone(r)}>{inviteExpired(r) ? t("people.inviteExpired") : t(`portal.userStatus.${r.status}`)}</StatusText>, card: "badge" },
       { id: "last_seen", header: t("people.lastSeen"), width: 130, value: (r) => r.last_seen_at, cell: (r) => <span className="text-ink-3">{r.last_seen_at ? formatRelative(r.last_seen_at) : t("people.never")}</span>, card: "hidden" },
-      { id: "pending", header: t("people.pending"), width: 110, align: "end", value: (r) => r.pending_uploads, cell: (r) => (r.pending_uploads ? <Pill tone="warn">{r.pending_uploads}</Pill> : <span className="text-ink-4">—</span>), card: "hidden" },
+      { id: "pending", header: t("people.pending"), width: 90, align: "end", value: (r) => r.pending_uploads, cell: (r) => (r.pending_uploads ? <Pill tone="warn">{r.pending_uploads}</Pill> : <span className="text-ink-4">—</span>), card: "hidden" },
     ],
     [t],
   );
