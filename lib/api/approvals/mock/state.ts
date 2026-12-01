@@ -18,7 +18,7 @@ import { APPROVAL_STATUS_LABELS, RISK_FLAG_LABELS } from "@/lib/api/autonomy/lab
 import { allowSimilarRefusal, demotes } from "@/lib/api/autonomy/logic/policy";
 import { mockActor, newId, requirePermission } from "@/lib/api/autonomy/mock/actor";
 import { allowSimilarPolicy, demotePolicy, findPolicyRow, getPolicyRow, recordPolicyDecision } from "@/lib/api/autonomy/mock/state";
-import { decideMemory, onMemoryDecided } from "@/lib/api/memory/mock/state";
+import { decideMemory, getMemory, onMemoryDecided } from "@/lib/api/memory/mock/state";
 import { countTabs, matchesTab } from "../logic/queue";
 import { finalMessage, scanMessage, validateEdits } from "../logic/payload";
 import { limitRefusal } from "../logic/risk";
@@ -51,6 +51,7 @@ function notify(a: Approval, change: Parameters<Listener>[1]) {
 
 /** Pending approvals past their expiry become expired (the backend's timer does this). */
 function sweepExpired(now = Date.now()) {
+  settleDecidedFacts();
   for (const a of approvals) {
     if (a.status === "pending" && a.expires_at && Date.parse(a.expires_at) <= now) {
       a.status = "expired";
@@ -272,9 +273,9 @@ export function proposeMock(a: Omit<Approval, "id" | "version" | "created_at" | 
 }
 
 // A fact confirmed on its own screen settles its pending confirm_memory approval (backend settle_internal).
-onMemoryDecided((m, approvedFact, note) => {
+function settleFact(factId: string, approvedFact: boolean, note: string | null) {
   for (const a of approvals) {
-    if (a.status !== "pending" || a.action_type !== "confirm_memory" || a.subject_id !== m.id) continue;
+    if (a.status !== "pending" || a.action_type !== "confirm_memory" || a.subject_id !== factId) continue;
     a.status = approvedFact ? "approved" : "rejected";
     a.status_label = APPROVAL_STATUS_LABELS[a.status];
     a.decided_by = mockActor().id;
@@ -284,4 +285,19 @@ onMemoryDecided((m, approvedFact, note) => {
     recordPolicyDecision(a.automation, a.action_type, a.recipient.effective_class ?? "other", approvedFact ? "approve_as_is" : "reject");
     notify(a, approvedFact ? "approved" : "rejected");
   }
-});
+}
+
+/** Facts decided before this module loaded (reads call it). */
+function settleDecidedFacts() {
+  for (const a of approvals) {
+    if (a.status !== "pending" || a.action_type !== "confirm_memory" || !a.subject_id) continue;
+    try {
+      const m = getMemory(a.subject_id);
+      if (m.status === "confirmed" || m.status === "rejected") settleFact(m.id, m.status === "confirmed", m.decision_note);
+    } catch {
+      // the fact is gone: leave the approval for a person
+    }
+  }
+}
+
+onMemoryDecided((m, approvedFact, note) => settleFact(m.id, approvedFact, note));

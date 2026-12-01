@@ -239,14 +239,14 @@ function pending(): Seed[] {
       confidence: "0.9300", expiresIn: 2 * DAY, createdAgo: 30 * MIN, reason: "always_ask", policyId: POLICY_IDS.documentsToCustomers, trigger: "deterministic", content: "ai_text", risk: ["ai_free_text"],
     },
     {
-      id: A.rfqAndes, automation: "smart_inbox", action: "send_message", desk: "sales", subject: { type: "requirement", id: OTHER_SUBJECT_IDS["ENQ-26-0144"], ref: "ENQ-26-0144" }, party: P.andesFoods, firstContact: true,
+      id: A.rfqAndes, automation: "smart_inbox", action: "send_message", desk: null, subject: { type: "requirement", id: OTHER_SUBJECT_IDS["ENQ-26-0144"], ref: "ENQ-26-0144" }, party: P.andesFoods, firstContact: true,
       summary: "Reply to Andes Foods' enquiry for cumin and black pepper",
       payload: { subject: "RE: Cotización comino y pimienta negra", body: "Estimada Lucía,\n\nGracias por su consulta. Para preparar la cotización necesitamos confirmar: cantidad por embarque, puerto de destino (¿Callao?) e Incoterm preferido.\n\nSaludos cordiales,\nMeridian Exports", language: "es" },
       reasoning: { trigger: "New enquiry by email from lucia.paredes@andes-foods.example", reasoning: "First message to this contact; the enquiry leaves out quantity and port.", if_approved: "Emails Lucía Paredes in Spanish." },
       confidence: "0.9000", expiresIn: 3 * DAY, createdAgo: 50 * MIN, reason: "first_contact", trigger: "ai_untrusted_input", content: "ai_text_untrusted_context", risk: ["untrusted_context"],
     },
     {
-      id: A.osakaLink, automation: "smart_inbox", action: "send_message", desk: "sales", subject: { type: "message_thread", id: OTHER_SUBJECT_IDS["THR-0931"], ref: "THR-0931" }, party: P.osakaTrading,
+      id: A.osakaLink, automation: "smart_inbox", action: "send_message", desk: null, subject: { type: "message_thread", id: OTHER_SUBJECT_IDS["THR-0931"], ref: "THR-0931" }, party: P.osakaTrading,
       summary: "Reply to Osaka Kitchen Trading about the sample shipment",
       payload: { subject: "RE: Samples for January", body: "Dear Mr Sato,\n\nThe samples left Nhava Sheva today. You can track them at https://track-parcel-now.example/7781 and we will confirm arrival.\n\nBest regards,\nMeridian Exports" },
       reasoning: { trigger: "Buyer asked for the sample tracking link", reasoning: "Drafted from the buyer's email; the link came from that email.", if_approved: "Emails Haruto Sato." },

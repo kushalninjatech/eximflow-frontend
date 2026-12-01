@@ -186,10 +186,10 @@ const JOB_SEEDS: Record<JobKey, JobSeed> = {
   live_tracking: { mode: "on", metrics: { approve_as_is: [102, 118], shadow_match: [91, 96] }, verdicts: { match: 91, partial: 2, miss: 2, false_positive: 1 } },
   collections: { mode: "on", metrics: { approve_as_is: [49, 59] }, critical: 1, lastCriticalDays: 1 },
   purser: { mode: "on", metrics: { approve_as_is: [38, 52] } },
-  documentation_desk: { mode: "shadow", metrics: { shadow_match: [143, 162] }, verdicts: { match: 143, partial: 9, miss: 6, false_positive: 4, no_human_action: 11 }, shadowDays: 24 },
-  logistics_desk: { mode: "shadow", metrics: { shadow_match: [211, 228] }, verdicts: { match: 211, partial: 7, miss: 6, false_positive: 4, no_human_action: 15 }, shadowDays: 31 },
-  collections_desk: { mode: "shadow", metrics: { shadow_match: [57, 70] }, verdicts: { match: 57, partial: 5, miss: 5, false_positive: 3 }, critical: 1, lastCriticalDays: 6, shadowDays: 12 },
-  sales_desk: { mode: "off", metrics: {}, shadowDays: undefined },
+  documentation_desk: { mode: "on", metrics: { shadow_match: [143, 162] }, verdicts: { match: 143, partial: 9, miss: 6, false_positive: 4, no_human_action: 11 }, shadowDays: 24 },
+  logistics_desk: { mode: "on", metrics: { shadow_match: [211, 228] }, verdicts: { match: 211, partial: 7, miss: 6, false_positive: 4, no_human_action: 15 }, shadowDays: 31 },
+  collections_desk: { mode: "on", metrics: { shadow_match: [57, 70] }, verdicts: { match: 57, partial: 5, miss: 5, false_positive: 3 }, critical: 1, lastCriticalDays: 6, shadowDays: 12 },
+  sales_desk: { mode: "shadow", metrics: { shadow_match: [38, 45] }, verdicts: { match: 38, partial: 3, miss: 2, no_human_action: 2 }, shadowDays: 9 },
 };
 
 export function jobLabel(job: JobKey): string {
