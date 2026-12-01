@@ -36,8 +36,10 @@ export interface DocumentFilters {
 }
 
 /** What the upload dialog (DOC-02) sends: the file plus its metadata (multipart). */
-export interface UploadDocumentInput extends Omit<UploadDocumentBody, "file"> {
+export interface UploadDocumentInput extends Omit<UploadDocumentBody, "file" | "source"> {
   file: Blob;
+  /** Defaults to "received". */
+  source?: DocumentSource;
   /** The file's name when `file` is a Blob without one. */
   filename?: string;
 }

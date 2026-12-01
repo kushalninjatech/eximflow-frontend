@@ -38,6 +38,14 @@ export interface CheckRuleDef {
   /** presence: the subject must state the value. */
   required?: boolean;
   suggested_fix?: string;
+  /** Skip the rule when this source exists (an order rule the LC's own rule replaces). */
+  skip_when?: string;
+}
+
+/** Rules that apply to these sources: the reference exists and nothing replaces them. */
+export function applicableRules(rules: readonly CheckRuleDef[], sources: readonly CheckSource[]): CheckRuleDef[] {
+  const has = new Set(sources.map((s) => s.source));
+  return rules.filter((r) => has.has(r.reference) && !(r.skip_when && has.has(r.skip_when)));
 }
 
 export interface CheckFinding {
@@ -149,7 +157,7 @@ export function humanSource(source: string): string {
 /** Run the rules over the sources. A source without the field is skipped unless the rule requires presence. */
 export function evaluate(rules: readonly CheckRuleDef[], sources: readonly CheckSource[]): CheckFinding[] {
   const out: CheckFinding[] = [];
-  for (const rule of rules) {
+  for (const rule of applicableRules(rules, sources)) {
     const ref = sources.find((s) => s.source === rule.reference);
     if (!ref || !(rule.field_key in ref.values)) continue;
     const refValue = ref.values[rule.field_key];
@@ -220,7 +228,7 @@ export function countOpen(discrepancies: readonly Pick<Discrepancy, "status" | "
 export function matrix(shipmentId: string, rules: readonly CheckRuleDef[], sources: readonly CheckSource[], discrepancies: readonly Discrepancy[] = [], checkRunId: string | null = null, now = new Date()): ConsistencyMatrix {
   const columns: ConsistencySourceColumn[] = sources.map((s) => ({ source: s.source, document_id: s.document_id, document_type_code: s.document_type_code, doc_number: s.doc_number }));
   const byField = new Map<string, CheckRuleDef[]>();
-  for (const r of rules) byField.set(r.field_key, [...(byField.get(r.field_key) ?? []), r]);
+  for (const r of applicableRules(rules, sources)) byField.set(r.field_key, [...(byField.get(r.field_key) ?? []), r]);
   const rows: ConsistencyRow[] = [];
   for (const [field, fieldRules] of byField) {
     const rule = fieldRules[0];

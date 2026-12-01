@@ -1,1 +1,198 @@
-{}
+{
+  "status": {
+    "not_started": "Not started",
+    "requested": "Requested",
+    "draft": "Draft",
+    "in_review": "In review",
+    "discrepancy": "Discrepancy",
+    "approved": "Approved",
+    "issued": "Issued",
+    "submitted": "Submitted",
+    "accepted": "Accepted",
+    "rejected": "Sent back",
+    "not_required": "Not needed"
+  },
+  "generated": {
+    "proposed": "Ready to finalise",
+    "blocked": "Blocked by the check",
+    "issued": "Issued",
+    "rejected": "Rejected",
+    "superseded": "Replaced by a newer version"
+  },
+  "source": {
+    "generated": "Generated here",
+    "received": "Received",
+    "extracted": "Read by AI",
+    "manual": "Entered by hand"
+  },
+  "board": {
+    "to_do": "To do",
+    "in_review": "In review",
+    "discrepancy": "Needs a fix",
+    "ready": "Ready",
+    "done": "Done"
+  },
+  "severity": {
+    "blocking": "Blocking",
+    "warning": "Warning",
+    "info": "Note"
+  },
+  "discrepancyStatus": {
+    "open": "Open",
+    "accepted": "Accepted",
+    "dismissed": "Dismissed",
+    "fixed": "Fixed"
+  },
+  "extraction": {
+    "queued": "Waiting to be read",
+    "running": "Reading…",
+    "succeeded": "Read",
+    "needs_review": "Read · needs your review",
+    "deferred": "Reading later",
+    "failed": "Couldn't read",
+    "skipped": "Not read by AI"
+  },
+  "fieldStatus": {
+    "auto_accepted": "Suggested by AI",
+    "needs_review": "Check this",
+    "confirmed": "Confirmed",
+    "corrected": "Corrected"
+  },
+  "fieldGroups": {
+    "parties": "Parties",
+    "references": "References",
+    "commercial": "Commercial",
+    "goods": "Goods",
+    "lines": "Lines",
+    "transport": "Transport",
+    "equipment": "Containers",
+    "dangerous_goods": "Dangerous goods",
+    "certificate": "Certificate",
+    "insurance": "Insurance",
+    "letter_of_credit": "Letter of credit",
+    "payment": "Payment",
+    "customs": "Customs"
+  },
+  "reasons": {
+    "not_calibrated": "No threshold set for this field yet",
+    "below_threshold": "Confidence is below the threshold",
+    "validator_failed": "The value failed a format check",
+    "no_evidence_box": "No place on the page shows this value",
+    "evidence_not_aligned": "The value and the text on the page differ",
+    "second_opinion_disagrees": "A second reading disagrees",
+    "second_opinion_unavailable": "No second reading available",
+    "instructions_in_document": "The document contains instructions; check it yourself",
+    "type_conflict": "The document type is unclear"
+  },
+  "requiredStatus": {
+    "missing": "Missing",
+    "received": "Received",
+    "in_review": "In review",
+    "approved": "Approved",
+    "waived": "Not needed"
+  },
+  "guards": {
+    "archived": "This document is archived. Restore it to change it.",
+    "locked": "This document is finalised. Revise it to make a new version.",
+    "not_current": "A newer version of this document exists. Open the latest one.",
+    "not_generated": "This document was received, not generated. Upload the corrected file as a new version.",
+    "not_finalized": "Only a finalised document is revised. Edit this draft's data instead.",
+    "blocking_open": "Resolve or accept the blocking findings first: {rules}.",
+    "generated_field": "This is a generated document: change {fields} through its data or its record.",
+    "reason_required": "Say why.",
+    "not_open": "This discrepancy has already been decided.",
+    "permission": "Your role can't do this.",
+    "rendering": "The pages are still being prepared.",
+    "superseded": "A newer version of this document exists. Finalise that one.",
+    "ai_off": "Document reading is off for this workspace. Type the fields yourself."
+  },
+  "editor": {
+    "locked": {
+      "identity": "The document's type and number are set when it's generated.",
+      "company": "Our company details come from Settings › Company.",
+      "bank": "Bank details are never changed on a document. Change them in Settings › Bank accounts.",
+      "lc": "LC terms come from the letter of credit. Record an amendment instead.",
+      "money": "Prices, amounts and currency come from the order, so every document agrees. Change the order.",
+      "record": "Record ids can't be changed.",
+      "invalid": "This value can't be changed here."
+    },
+    "backToMaster": "Back to master data"
+  },
+  "upload": {
+    "problems": {
+      "type": "Upload a PDF, PNG, JPEG or TIFF.",
+      "size": "The file is larger than 25 MB.",
+      "empty": "The file is empty.",
+      "subject_pair": "Choose the record type and the record.",
+      "subject_and_link": "Choose either a record or a shipment, order or purchase order."
+    }
+  },
+  "requirements": {
+    "problems": {
+      "already_required": "This document is already on the list.",
+      "code_required": "Choose the document.",
+      "stage_required": "Choose the checkpoint it's needed by.",
+      "rule_field": "The rules decide this for this document.",
+      "reason_required": "Say why it isn't needed.",
+      "approved": "This document is already approved.",
+      "not_waived": "This document isn't marked as not needed.",
+      "due_in_past": "Choose a due date from today."
+    }
+  },
+  "sets": {
+    "purpose": {
+      "bank_presentation": "Presentation to the bank",
+      "buyer": "To the buyer",
+      "customs_broker": "To the customs broker",
+      "insurer": "To the insurer",
+      "other": "Other"
+    },
+    "status": {
+      "draft": "Draft",
+      "merged": "Merged into one PDF",
+      "awaiting_approval": "Waiting for approval",
+      "sent": "Sent"
+    },
+    "problems": {
+      "duplicate": "This document is in the set twice.",
+      "originals_range": "Originals: 0 to 10.",
+      "copies_range": "Copies: 0 to 20.",
+      "nothing_to_send": "Send at least one original or copy.",
+      "not_found": "We couldn't find this document.",
+      "other_shipment": "This document belongs to another shipment.",
+      "archived": "This document is archived.",
+      "not_current": "A newer version of this document exists."
+    }
+  },
+  "courier": {
+    "names": {
+      "dhl": "DHL Express",
+      "fedex": "FedEx",
+      "ups": "UPS",
+      "aramex": "Aramex",
+      "tnt": "TNT",
+      "bluedart": "Blue Dart",
+      "other": "Other courier"
+    },
+    "status": {
+      "prepared": "Prepared",
+      "sent": "On the way",
+      "delivered": "Delivered",
+      "returned": "Returned"
+    },
+    "problems": {
+      "required": "Enter the tracking number.",
+      "format": "This isn't a tracking number for that courier.",
+      "check_digit": "The check digit is wrong. Check it against the waybill.",
+      "illegal_move": "A dispatch can't move to that status from here.",
+      "sent_at_required": "When was it sent?",
+      "sent_in_future": "The sent date can't be in the future.",
+      "delivered_before_sent": "Delivered can't be before sent.",
+      "delivered_in_future": "The delivered date can't be in the future.",
+      "in_transit": "The documents are on their way. Mark it delivered or returned first."
+    }
+  },
+  "stream": {
+    "readyForReview": "A document was read and needs your review"
+  }
+}

@@ -1,0 +1,168 @@
+/**
+ * The documents http adapter: the typed client (`api`, paths and types from openapi.json) for everything the backend
+ * publishes; `request()` with hand-written types for the P1 endpoints marked `// MOCK:`; and a small raw fetch for
+ * the three endpoints that answer HTML or a file instead of JSON.
+ */
+import { getAccessToken, getTenantId } from "@/lib/auth/token";
+import { apiBaseUrl, apiUrl, type Query } from "@/lib/api/core/config";
+import { apiErrorFrom, ApiError, type Problem } from "@/lib/api/core/errors";
+import { request } from "@/lib/api/core/http";
+import { api } from "@/lib/api/core/typed";
+import { getLocaleContext } from "@/lib/locale-context";
+import type { DocumentsApi } from "./api";
+import type { ConsistencyMatrix, CourierDispatch, DocumentSet, ProposalOutcome, TemplateVariant } from "./types";
+
+const enc = encodeURIComponent;
+
+/**
+ * F0-STANDIN: replace with a text/blob request helper in lib/api/core/http (`send` always parses JSON).
+ * Same headers and problem+json errors as `send`, returning the body as text or a Blob.
+ */
+async function raw(path: string, init: { method?: "GET" | "POST"; query?: Query; body?: unknown; as: "text" | "blob"; signal?: AbortSignal }): Promise<Response> {
+  const headers: Record<string, string> = { Accept: init.as === "text" ? "text/html" : "*/*", "Accept-Language": getLocaleContext().uiLocale };
+  const token = await getAccessToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const tenant = getTenantId();
+  if (tenant) headers["X-Tenant-Id"] = tenant;
+  if (init.body !== undefined) headers["Content-Type"] = "application/json";
+  let res: Response;
+  try {
+    res = await fetch(apiUrl(path, init.query), { method: init.method ?? "GET", headers, body: init.body === undefined ? undefined : JSON.stringify(init.body), signal: init.signal });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === "AbortError") throw err;
+    throw new ApiError({ title: "Network error", status: 0, detail: null });
+  }
+  if (!res.ok) {
+    let problem: Problem = { title: res.statusText || "Request failed", status: res.status };
+    try {
+      problem = { ...problem, ...((await res.json()) as Partial<Problem>), status: res.status };
+    } catch {
+      /* not JSON */
+    }
+    throw apiErrorFrom(problem);
+  }
+  return res;
+}
+
+const html = async (path: string, init: Omit<Parameters<typeof raw>[1], "as">) => (await raw(path, { ...init, as: "text" })).text();
+
+function form(file: Blob, filename: string | undefined, fields: Record<string, string | number | boolean | null | undefined> = {}): FormData {
+  const f = new FormData();
+  const name = filename ?? (file instanceof File ? file.name : "document");
+  f.append("file", file, name);
+  for (const [k, v] of Object.entries(fields)) if (v !== undefined && v !== null && v !== "") f.append(k, String(v));
+  return f;
+}
+
+export const httpDocumentsApi: DocumentsApi = {
+  documentTypes: (opts = {}) => api.get("/document-types", { signal: opts.signal }),
+  canonicalFields: (opts = {}) => api.get("/canonical-fields", { signal: opts.signal }),
+
+  list: (filters, opts = {}) => api.get("/documents", { query: { ...filters, cursor: opts.cursor ?? undefined, limit: opts.limit }, signal: opts.signal }),
+  get: (id, opts = {}) => api.get("/documents/{document_id}", { path: { document_id: id }, signal: opts.signal }),
+  upload: (input, opts = {}) => {
+    const { file, filename, ...meta } = input;
+    return api.post("/documents", { form: form(file, filename, meta as Record<string, string | null | undefined>), idempotencyKey: opts.idempotencyKey });
+  },
+  update: (id, body, opts) => api.patch("/documents/{document_id}", { path: { document_id: id }, body, ifMatch: opts.ifMatch }),
+  archive: async (id) => {
+    await api.delete("/documents/{document_id}", { path: { document_id: id } });
+  },
+  review: (id, body) => api.post("/documents/{document_id}/review", { path: { document_id: id }, body }),
+  download: (id) => api.get("/documents/{document_id}/download", { path: { document_id: id } }),
+  render: (id) => api.post("/documents/{document_id}/render", { path: { document_id: id } }),
+  pageImageUrl: (id, page) => `${apiBaseUrl}/documents/${enc(id)}/pages/${page}.png`,
+
+  fields: (id, opts = {}) => api.get("/documents/{document_id}/fields", { path: { document_id: id }, signal: opts.signal }),
+  correctField: (id, key, rowIndex, body, opts = {}) =>
+    api.patch("/documents/{document_id}/fields/{field_key}", { path: { document_id: id, field_key: key }, query: { row_index: rowIndex }, body, ifMatch: opts.ifMatch }),
+  confirmField: (id, key, rowIndex, opts) =>
+    api.post("/documents/{document_id}/fields/{field_key}/confirm", { path: { document_id: id, field_key: key }, query: { row_index: rowIndex }, ifMatch: opts.ifMatch }),
+  extraction: (id, opts = {}) => api.get("/documents/{document_id}/extraction", { path: { document_id: id }, signal: opts.signal }),
+  extract: (id) => api.post("/documents/{document_id}/extract", { path: { document_id: id } }),
+  thresholds: (opts = {}) => api.get("/extraction/thresholds", { signal: opts.signal }),
+  setThreshold: (fieldKey, body, opts = {}) => api.put("/extraction/thresholds/{field_key}", { path: { field_key: fieldKey }, body, ifMatch: opts.ifMatch }),
+  deleteThreshold: async (fieldKey) => {
+    await api.delete("/extraction/thresholds/{field_key}", { path: { field_key: fieldKey } });
+  },
+  calibrateThresholds: (body) => api.post("/extraction/thresholds/calibrate", { body }),
+
+  generate: (body, opts = {}) => api.post("/documents/generate", { body, idempotencyKey: opts.idempotencyKey }),
+  preview: (body, opts = {}) => html("/documents/generate/preview", { method: "POST", body, signal: opts.signal }),
+  generatedList: (filters, opts = {}) => api.get("/generated-documents", { query: { ...filters, cursor: opts.cursor ?? undefined, limit: opts.limit }, signal: opts.signal }),
+  generated: (id, opts = {}) => api.get("/generated-documents/{generated_document_id}", { path: { generated_document_id: id }, signal: opts.signal }),
+  generatedHtml: (id, opts = {}) => html(`/generated-documents/${enc(id)}/html`, { signal: opts.signal }),
+  exportGenerated: async (id, format) => (await raw(`/generated-documents/${enc(id)}/export`, { query: { format }, as: "blob" })).blob(),
+  data: (id, opts = {}) => api.get("/documents/{document_id}/data", { path: { document_id: id }, signal: opts.signal }),
+  updateData: (id, body, opts) => api.put("/documents/{document_id}/data", { path: { document_id: id }, body, ifMatch: opts.ifMatch }),
+  finalize: (id) => api.post("/documents/{document_id}/finalize", { path: { document_id: id } }),
+  revise: (id, reason, opts = {}) => api.post("/documents/{document_id}/revise", { path: { document_id: id }, body: { reason }, idempotencyKey: opts.idempotencyKey }),
+  versions: (id, opts = {}) => api.get("/documents/{document_id}/versions", { path: { document_id: id }, signal: opts.signal }),
+  diff: (id, against, opts = {}) => api.get("/documents/{document_id}/diff", { path: { document_id: id }, query: { against: against ?? undefined }, signal: opts.signal }),
+
+  runShipmentCheck: (shipmentId) => api.post("/shipments/{shipment_id}/check-runs", { path: { shipment_id: shipmentId } }),
+  createCheckRun: (body) => api.post("/check-runs", { body }),
+  checkRun: (id, opts = {}) => api.get("/check-runs/{check_run_id}", { path: { check_run_id: id }, signal: opts.signal }),
+  discrepancies: (filters, opts = {}) =>
+    api.get("/discrepancies", { query: { shipment_id: filters.shipment_id, status: filters.status ?? undefined, severity: filters.severity, cursor: opts.cursor ?? undefined, limit: opts.limit }, signal: opts.signal }),
+  discrepancy: (id, opts = {}) => api.get("/discrepancies/{discrepancy_id}", { path: { discrepancy_id: id }, signal: opts.signal }),
+  acceptDiscrepancy: (id, note) => api.post("/discrepancies/{discrepancy_id}/accept", { path: { discrepancy_id: id }, body: { note: note ?? null } }),
+  dismissDiscrepancy: (id, note) => api.post("/discrepancies/{discrepancy_id}/dismiss", { path: { discrepancy_id: id }, body: { note: note ?? null } }),
+  requestCorrection: (id, body, opts = {}) => api.post("/discrepancies/{discrepancy_id}/request-correction", { path: { discrepancy_id: id }, body, idempotencyKey: opts.idempotencyKey }),
+  aiCheckShipment: (shipmentId) => api.post("/shipments/{shipment_id}/ai-check", { path: { shipment_id: shipmentId } }),
+  // MOCK: GET /shipments/{shipment_id}/consistency not in openapi.json
+  consistency: (shipmentId, opts = {}) => request<ConsistencyMatrix>(`/shipments/${enc(shipmentId)}/consistency`, { signal: opts.signal }),
+
+  requirements: (shipmentId, opts = {}) => api.get("/shipments/{shipment_id}/requirements", { path: { shipment_id: shipmentId }, signal: opts.signal }),
+  addRequirement: (shipmentId, body, opts = {}) => api.post("/shipments/{shipment_id}/requirements", { path: { shipment_id: shipmentId }, body, ifMatch: opts.ifMatch, idempotencyKey: opts.idempotencyKey }),
+  updateRequirement: (shipmentId, code, body, opts = {}) =>
+    api.patch("/shipments/{shipment_id}/requirements/{document_type_code}", { path: { shipment_id: shipmentId, document_type_code: code }, body, ifMatch: opts.ifMatch }),
+  waiveRequirement: (shipmentId, code, reason, opts = {}) =>
+    api.post("/shipments/{shipment_id}/requirements/{document_type_code}/waive", { path: { shipment_id: shipmentId, document_type_code: code }, body: { reason }, ifMatch: opts.ifMatch }),
+  unwaiveRequirement: (shipmentId, code, opts = {}) => api.delete("/shipments/{shipment_id}/requirements/{document_type_code}/waive", { path: { shipment_id: shipmentId, document_type_code: code }, ifMatch: opts.ifMatch }),
+  refreshRequirements: (shipmentId, opts = {}) => api.post("/shipments/{shipment_id}/requirements/refresh", { path: { shipment_id: shipmentId }, ifMatch: opts.ifMatch }),
+
+  templates: (type, opts = {}) => api.get("/document-templates", { query: { type, cursor: opts.cursor ?? undefined, limit: opts.limit }, signal: opts.signal }),
+  template: (id, opts = {}) => api.get("/document-templates/{document_template_id}", { path: { document_template_id: id }, signal: opts.signal }),
+  builtinTemplates: (opts = {}) => api.get("/document-templates/builtin", { signal: opts.signal }),
+  createTemplate: (body, opts = {}) => api.post("/document-templates", { body, idempotencyKey: opts.idempotencyKey }),
+  updateTemplate: (id, body, opts) => api.patch("/document-templates/{document_template_id}", { path: { document_template_id: id }, body, ifMatch: opts.ifMatch }),
+  archiveTemplate: async (id, opts) => {
+    await api.delete("/document-templates/{document_template_id}", { path: { document_template_id: id }, ifMatch: opts.ifMatch });
+  },
+  restoreTemplate: (id) => api.post("/document-templates/{document_template_id}/restore", { path: { document_template_id: id } }),
+  previewTemplate: (body, opts = {}) => html("/document-templates/preview", { method: "POST", body, signal: opts.signal }),
+  brand: (opts = {}) => api.get("/workspace/brand", { signal: opts.signal }),
+  uploadLogo: (file, filename) => api.put("/workspace/logo", { form: form(file, filename) }),
+  uploadLetterhead: (file, filename) => api.put("/workspace/letterhead", { form: form(file, filename) }),
+
+  // MOCK: GET/POST /templates/{doc_type}/variants, PATCH/DELETE /templates/{doc_type}/variants/{id} not in openapi.json
+  variants: (type, opts = {}) => request<TemplateVariant[]>(`/templates/${enc(type)}/variants`, { signal: opts.signal }),
+  createVariant: (type, body, opts = {}) => request<TemplateVariant>(`/templates/${enc(type)}/variants`, { method: "POST", body, idempotencyKey: opts.idempotencyKey }),
+  updateVariant: (type, id, body, opts) => request<TemplateVariant>(`/templates/${enc(type)}/variants/${enc(id)}`, { method: "PATCH", body, ifMatch: opts.ifMatch }),
+  archiveVariant: async (type, id, opts) => {
+    await request<void>(`/templates/${enc(type)}/variants/${enc(id)}`, { method: "DELETE", ifMatch: opts.ifMatch });
+  },
+
+  // MOCK: /document-sets (CRUD, POST …/{id}/merge, POST …/{id}/send) not in openapi.json
+  documentSets: (shipmentId, opts = {}) =>
+    request<{ items: DocumentSet[]; next_cursor: string | null }>("/document-sets", { query: { shipment_id: shipmentId, cursor: opts.cursor ?? undefined, limit: opts.limit }, signal: opts.signal }),
+  documentSet: (id, opts = {}) => request<DocumentSet>(`/document-sets/${enc(id)}`, { signal: opts.signal }),
+  createDocumentSet: (body, opts = {}) => request<DocumentSet>("/document-sets", { method: "POST", body, idempotencyKey: opts.idempotencyKey }),
+  updateDocumentSet: (id, body, opts) => request<DocumentSet>(`/document-sets/${enc(id)}`, { method: "PATCH", body, ifMatch: opts.ifMatch }),
+  mergeDocumentSet: (id) => request<DocumentSet>(`/document-sets/${enc(id)}/merge`, { method: "POST" }),
+  sendDocumentSet: (id, body, opts = {}) => request<ProposalOutcome>(`/document-sets/${enc(id)}/send`, { method: "POST", body, idempotencyKey: opts.idempotencyKey }),
+  archiveDocumentSet: async (id, opts) => {
+    await request<void>(`/document-sets/${enc(id)}`, { method: "DELETE", ifMatch: opts.ifMatch });
+  },
+
+  // MOCK: /courier-dispatches (CRUD) not in openapi.json
+  dispatches: (shipmentId, opts = {}) =>
+    request<{ items: CourierDispatch[]; next_cursor: string | null }>("/courier-dispatches", { query: { shipment_id: shipmentId, cursor: opts.cursor ?? undefined, limit: opts.limit }, signal: opts.signal }),
+  dispatch: (id, opts = {}) => request<CourierDispatch>(`/courier-dispatches/${enc(id)}`, { signal: opts.signal }),
+  createDispatch: (body, opts = {}) => request<CourierDispatch>("/courier-dispatches", { method: "POST", body, idempotencyKey: opts.idempotencyKey }),
+  updateDispatch: (id, body, opts) => request<CourierDispatch>(`/courier-dispatches/${enc(id)}`, { method: "PATCH", body, ifMatch: opts.ifMatch }),
+  archiveDispatch: async (id, opts) => {
+    await request<void>(`/courier-dispatches/${enc(id)}`, { method: "DELETE", ifMatch: opts.ifMatch });
+  },
+};
