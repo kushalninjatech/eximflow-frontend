@@ -4,7 +4,6 @@
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
 import { PageBody, PageHeader } from "@/components/shell/panel";
-import { useBreadcrumb } from "@/components/shell/shell-context";
 import { usePaletteAction } from "@/components/shell/palette-actions";
 import { ArchiveDialog, DataTable, DateText, ErrorPanel, StatusText, type TableColumn } from "@/components/patterns";
 import { Button, DropdownMenu, EmptyState, IconButton, MoneyText, PartyChip, Pill, RefChip, Segmented, Select, Skeleton, StatusLabel, Switch, Tag, TextInput } from "@/components/ui";
@@ -21,11 +20,12 @@ import { PolicyDrawer } from "./policy-drawer";
 
 const STATUS_TONE = { upcoming: "info", active: "ok", expiring: "warn", expired: "neutral" } as const;
 const dateLong = (d: string) => formatDate(d, { day: "numeric", month: "short", year: "numeric" });
+const KIND_ORDER = { marine_open: 0, credit: 1, marine_single: 2 } as const;
 const STATUSES: DeclarationStatus[] = ["draft", "declared", "certified", "cancelled"];
 
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+function Fact({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
   return (
-    <div className="flex min-w-0 flex-col gap-0.5">
+    <div className={cn("flex min-w-0 flex-col gap-0.5", wide && "col-span-2")}>
       <dt className="text-[12px] text-ink-4">{label}</dt>
       <dd className="m-0 truncate text-[13.5px] text-ink tabular">{children}</dd>
     </div>
@@ -70,7 +70,7 @@ function PolicyCard({ p, canManage, onEdit, onArchive, onDeclare }: { p: Insuran
       </header>
       <div className="flex flex-1 flex-col gap-4 px-4 py-3.5">
         <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
-          <Fact label={t("insurance.period")}>
+          <Fact label={t("insurance.period")} wide>
             {dateLong(p.valid_from)} – {dateLong(p.valid_to)}
           </Fact>
           <Fact label={t("insurance.form.currency")}>{p.currency}</Fact>
@@ -163,12 +163,14 @@ export function InsuranceScreen() {
   const [policyFilter, setPolicyFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const current = tab === "declarations" ? "declarations" : "policies";
-  useBreadcrumb(t("insurance.title"));
 
   const policies = usePolicies({ include_archived: showArchived || undefined }, { limit: 100 });
   const declarations = useDeclarations({ q: q || undefined, policy_id: policyFilter || undefined, status: (statusFilter || undefined) as DeclarationStatus | undefined }, { limit: 200 });
   const archive = useArchivePolicy();
-  const sorted = useMemo(() => [...policies.items].sort((a, b) => Number(a.status === "expired" || !!a.archived_at) - Number(b.status === "expired" || !!b.archived_at)), [policies.items]);
+  const sorted = useMemo(() => {
+    const rank = (p: InsurancePolicy) => (p.archived_at ? 20 : p.status === "expired" ? 10 : 0) + KIND_ORDER[p.kind];
+    return [...policies.items].sort((a, b) => rank(a) - rank(b));
+  }, [policies.items]);
 
   usePaletteAction(canManage ? { id: "insurance-add-policy", label: t("insurance.actions.addPolicy"), icon: "plus", run: () => setEditing("new") } : null);
   usePaletteAction(canWrite ? { id: "insurance-declare", label: t("insurance.declaration.declareShipment"), icon: "plus", run: () => setDeclForm({ declaration: null }) } : null);
@@ -178,7 +180,7 @@ export function InsuranceScreen() {
       { id: "ref", header: t("insurance.declaration.ref"), kind: "ref", width: 140, value: (r) => r.ref, cell: (r) => <span className="mono text-[12.5px] text-ink-2">{r.ref}</span>, card: "title", hideable: false },
       { id: "shipment", header: t("claims.col.shipment"), width: 150, value: (r) => r.shipment_ref, cell: (r) => <RefChip value={r.shipment_ref} href={`/shipments/${r.shipment_ref}`} size="sm" />, card: "subtitle" },
       { id: "buyer", header: t("insurance.declaration.buyer"), minWidth: 180, value: (r) => r.buyer_name, cell: (r) => <span className="truncate">{r.buyer_name}</span>, card: "subtitle" },
-      { id: "route", header: t("insurance.declaration.route"), width: 200, value: (r) => `${r.origin} → ${r.destination}`, cell: (r) => <span className="truncate text-ink-3">{`${r.origin} → ${r.destination}`}</span>, card: "hidden" },
+      { id: "route", header: t("insurance.declaration.route"), width: 200, hidden: true, value: (r) => `${r.origin} → ${r.destination}`, cell: (r) => <span className="truncate text-ink-3">{`${r.origin} → ${r.destination}`}</span>, card: "hidden" },
       { id: "departure", header: t("insurance.declaration.departure"), kind: "date", width: 120, value: (r) => r.departure_date, cell: (r) => <DateText value={r.departure_date} />, card: "meta" },
       { id: "invoice", header: t("insurance.declaration.invoiceValue"), kind: "money", align: "end", width: 140, value: (r) => r.invoice_value.amount, cell: (r) => <MoneyText amount={r.invoice_value.amount} currency={r.invoice_value.currency} />, card: "hidden", hidden: true },
       { id: "insured", header: t("insurance.fields.insuredValue"), kind: "money", align: "end", width: 140, value: (r) => r.insured_value.amount, cell: (r) => <MoneyText amount={r.insured_value.amount} currency={r.insured_value.currency} />, card: "meta" },
@@ -187,7 +189,7 @@ export function InsuranceScreen() {
         id: "status",
         header: t("claims.col.status"),
         kind: "status",
-        width: 170,
+        width: 168,
         value: (r) => r.status,
         cell: (r) => (
           <span className="flex items-center gap-1.5">
