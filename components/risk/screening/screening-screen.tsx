@@ -7,6 +7,7 @@ import { Button, Callout, PartyChip, Pill, RefChip, Tooltip } from "@/components
 import { IconShield } from "@/components/ui/icons";
 import { usePaletteAction } from "@/components/shell/palette-actions";
 import { useShortcut } from "@/components/shell/shortcuts";
+import { useBreadcrumb } from "@/components/shell/shell-context";
 import { useT } from "@/lib/i18n";
 import { usePermission } from "@/lib/permissions";
 import { formatDateTime, formatRelative } from "@/lib/format";
@@ -26,6 +27,7 @@ export function ScreeningScreen() {
   const canDecide = useRiskCan("screening:decide");
   const [open, setOpen] = useUrlParam("screening");
   const [screening, setScreening] = useState(false);
+  useBreadcrumb(t("screening.title"));
 
   const fields = useMemo<FilterField<Screening>[]>(
     () => [
@@ -84,7 +86,7 @@ export function ScreeningScreen() {
         id: "party",
         header: t("screening.col.party"),
         kind: "party",
-        minWidth: 220,
+        minWidth: 280,
         value: (r) => r.party_name,
         cell: (r) => (
           <span className="flex min-w-0 items-center gap-2" dir="auto">
@@ -98,7 +100,7 @@ export function ScreeningScreen() {
       {
         id: "trigger",
         header: t("screening.col.trigger"),
-        width: 210,
+        width: 250,
         value: (r) => r.trigger,
         cell: (r) => (
           <span className="flex min-w-0 items-center gap-2">
@@ -111,7 +113,7 @@ export function ScreeningScreen() {
       {
         id: "lists",
         header: t("screening.col.lists"),
-        width: 110,
+        width: 92,
         value: (r) => r.lists.length,
         cell: (r) => (
           <Tooltip content={<span className="whitespace-pre-line">{listsLabel(r)}</span>}>
@@ -149,7 +151,7 @@ export function ScreeningScreen() {
       {
         id: "screened_by",
         header: t("screening.col.by"),
-        width: 150,
+        width: 130,
         value: (r) => r.screened_by_name ?? "",
         cell: (r) => <span className="truncate text-ink-3">{r.screened_by_name ?? t("screening.system")}</span>,
         card: "hidden",

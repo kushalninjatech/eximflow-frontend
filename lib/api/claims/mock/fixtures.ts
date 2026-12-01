@@ -30,7 +30,7 @@ const evidence = (kind: ClaimEvidence["kind"], file_name: string, agoDays: numbe
 
 const step = (agoDays: number, by: string | null, from: ClaimStatus | null, to: ClaimStatus | null, kind: ClaimEvent["kind"] = "status", text: string | null = null): ClaimEvent => ({ at: fromNow(-agoDays * DAY), by_name: by, kind, from, to, text });
 
-type Seed = Omit<ClaimDetail, "recovered" | "net" | "claimed_base" | "fx_rate" | "evidence_count" | "time_bar" | "version" | "created_at" | "updated_at" | "archived_at"> & {
+type Seed = Omit<ClaimDetail, "recovered" | "net" | "claimed_base" | "fx_rate" | "evidence_count" | "settlement_pending" | "time_bar" | "version" | "created_at" | "updated_at" | "archived_at"> & {
   ageDays: number;
   version?: number;
   archived?: boolean;

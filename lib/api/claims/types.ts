@@ -135,6 +135,8 @@ export interface Claim {
   owner_id: string | null;
   owner_name: string | null;
   evidence_count: number;
+  /** A refund or write-off waits for a second person's approval. */
+  settlement_pending: boolean;
   version: number;
   archived_at: string | null;
   created_at: string;

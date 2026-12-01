@@ -24,7 +24,7 @@ function claim(over: Partial<ClaimDetail> = {}): ClaimDetail {
     id: "c1", ref: "CLM-2026-0001", kind: "quality", direction: "received", status: "draft", title: "Moisture", counterparty: { party_id: "p", name: "Buyer GmbH", country: "DE", role: "buyer" },
     buyer_name: "Buyer GmbH", shipment_id: null, shipment_ref: null, sales_order_ref: null, invoice_ref: null, policy_id: null, policy_no: null,
     claimed: usd("1000.00"), assessed: null, agreed: null, settled: null, recovered: usd("0.00"), net: usd("0.00"), claimed_base: null, fx_rate: null,
-    incident_date: "2026-11-20", discovered_on: "2026-11-21", notified_on: "2026-11-22", time_bar: null, owner_id: null, owner_name: null, evidence_count: 1,
+    incident_date: "2026-11-20", discovered_on: "2026-11-21", notified_on: "2026-11-22", time_bar: null, owner_id: null, owner_name: null, evidence_count: 1, settlement_pending: false,
     version: 1, archived_at: null, created_at: "", updated_at: "", description: null, quantity_affected: null, root_cause: null, corrective_action: null,
     survey: null, settlement: null, recoveries: [], evidence: [{ id: "e1", kind: "photo", file_name: "a.jpg", size_bytes: 1, content_type: "image/jpeg", note: null, uploaded_at: "", uploaded_by_name: "x" }],
     rejection_reason: null, withdrawal_reason: null, due_date: null, events: [],

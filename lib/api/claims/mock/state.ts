@@ -61,7 +61,7 @@ function deadlineCtx(policyId: string | null) {
 }
 
 /** Recompute everything the server derives: recovered, net, base equivalent, evidence count, time bar. */
-function derive(c: Omit<ClaimDetail, "recovered" | "net" | "claimed_base" | "fx_rate" | "evidence_count" | "time_bar"> & Partial<ClaimDetail>): ClaimDetail {
+function derive(c: Omit<ClaimDetail, "recovered" | "net" | "claimed_base" | "fx_rate" | "evidence_count" | "time_bar" | "settlement_pending"> & Partial<ClaimDetail>): ClaimDetail {
   const cur = c.claimed.currency;
   const recovered = money(add(c.recoveries.map((r) => r.amount.amount), 8), cur);
   const rate = cur === BASE_CURRENCY ? null : (c.fx_rate ?? FX_TO_BASE[cur] ?? null);
@@ -71,6 +71,7 @@ function derive(c: Omit<ClaimDetail, "recovered" | "net" | "claimed_base" | "fx_
     claimed_base: rate ? convert(c.claimed, rate, BASE_CURRENCY) : null,
     fx_rate: rate,
     evidence_count: c.evidence.length,
+    settlement_pending: c.settlement?.approval.status === "pending",
     net: money("0", cur),
     time_bar: null,
   };

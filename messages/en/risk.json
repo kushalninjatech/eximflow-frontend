@@ -303,7 +303,12 @@
       "weather": "Weather",
       "insolvency": "Insolvency",
       "protracted_default": "Protracted default",
-      "unknown": "Not known yet"
+      "unknown": "Not known yet",
+      "add": "Record root cause",
+      "edit": "Edit root cause",
+      "help": "Needed before agreeing a buyer's claim.",
+      "corrective": "Corrective action",
+      "correctiveHelp": "What changes so it doesn't happen again."
     },
     "evidenceKind": {
       "photo": "Photo",
@@ -337,7 +342,11 @@
       "not_needed": "No approval needed",
       "pending": "Waiting for a second approval",
       "approved": "Approved",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "short": "approval",
+      "pendingBanner": "A {amount} payout proposed by {name} waits for a second approval. Nothing has been paid.",
+      "waitingBody": "{name} proposed this payout. Someone else with permission to settle claims approves it before it counts as settled.",
+      "noPermission": "An owner or a finance person approves payouts."
     },
     "deadline": {
       "respond_to_buyer": "Answer the buyer by",
@@ -372,7 +381,14 @@
       "addRecovery": "Record recovery",
       "addEvidence": "Add evidence",
       "newClaim": "New claim",
-      "draftWithAi": "Draft with AI"
+      "draftWithAi": "Draft with AI",
+      "create": "Create claim",
+      "edit": "Edit details",
+      "open": "Open claim",
+      "dispute": "Dispute the rejection",
+      "reopen": "Reopen negotiation",
+      "backToSurvey": "Back to survey",
+      "reviewPayout": "Review payout"
     },
     "payoutHelp": "Refunds and write-offs are approved by a second finance person before they count as settled.",
     "empty": "No claims. Record one when a buyer complains or when goods arrive damaged.",
@@ -423,12 +439,199 @@
         "direction_mismatch": "This kind of claim is one we file, not one we receive.",
         "fx_rate_invalid": "The exchange rate is a positive number."
       }
+    },
+    "noun": "claims",
+    "nounOne": "claim",
+    "nounOneTitle": "Claim",
+    "emptyTitle": "No claims yet",
+    "emptyFiltered": "No claims match these filters.",
+    "paletteKeywords": "claim complaint damage quality quantity insurance",
+    "boardBy": "Group the board by",
+    "boardLocked": "Claims move on their record, where each step checks what it needs.",
+    "createHelp": "Record a buyer's claim against us, or one we file with an insurer, a carrier or a supplier.",
+    "created": "{ref} created as a draft",
+    "titlePlaceholder": "Moisture above spec on 4 drums",
+    "useName": "Use “{name}”",
+    "roleLabel": "Their role",
+    "shipmentHelp": "Links the claim to its shipment, order and invoice.",
+    "policyPlaceholder": "Choose a policy",
+    "policyHelp": "Needed before an insurance claim can be lodged.",
+    "dueDateHelp": "The unpaid invoice's original due date. Sets the notification deadline.",
+    "conflict": "Someone changed this claim. It has been reloaded.",
+    "moved": "Claim moved to {status}",
+    "toLodge": "Before you can lodge this claim",
+    "railLabel": "Claim progress",
+    "deadlinesTitle": "Deadlines",
+    "noDeadlines": "No open deadlines.",
+    "daysLeft": "{count, plural, =0 {Today} one {# day left} other {# days left}}",
+    "daysPast": "{count, plural, one {# day past} other {# days past}}",
+    "timeBarredBanner": "The time bar has passed. This claim can't be lodged any more; withdraw it or archive it.",
+    "settlementApproved": "Payout approved. The claim is settled.",
+    "settlementRejected": "Payout rejected. The claim is back to Agreed.",
+    "settlementProposed": "Settlement recorded. It waits for a second approval before it counts.",
+    "recoveryAdded": "Recovery recorded",
+    "group": {
+      "money": "Money",
+      "dates": "Dates"
+    },
+    "quick": {
+      "open": "Open",
+      "needsApproval": "Needs approval",
+      "timeBar": "Time bar soon"
+    },
+    "col": {
+      "ref": "Claim",
+      "title": "Title",
+      "kind": "Kind",
+      "direction": "Direction",
+      "counterparty": "Claim with",
+      "shipment": "Shipment",
+      "status": "Status",
+      "agreedSettled": "Agreed / settled",
+      "owner": "Owner",
+      "created": "Created",
+      "open": "Open",
+      "needsApproval": "Payout waiting for approval",
+      "policy": "Policy",
+      "incident": "Loss happened",
+      "discovered": "Loss found",
+      "notified": "We notified them",
+      "notifiedUs": "Buyer told us",
+      "dueDate": "Invoice due date",
+      "description": "Description",
+      "buyer": "Buyer",
+      "invoice": "Invoice",
+      "salesOrder": "Sales order",
+      "currency": "Currency"
+    },
+    "summary": {
+      "againstUs": "{count, plural, =0 {Open against us} one {# open against us} other {# open against us}}",
+      "filedByUs": "{count, plural, =0 {Open, filed by us} one {# open, filed by us} other {# open, filed by us}}",
+      "exposureHint": "What they may cost us, per currency",
+      "receivableHint": "What they may bring in, per currency",
+      "recovered": "Recovered this year",
+      "recoveredHint": "From insurers, carriers and suppliers",
+      "timeBarSoon": "{count, plural, one {# time bar within 30 days} other {# time bars within 30 days}}",
+      "none": "None"
+    },
+    "agree": {
+      "title": "Record the agreement",
+      "body": "The amount both sides agreed, in the claim's currency. It can't be more than the {claimed} claimed."
+    },
+    "settle": {
+      "title": "Record the settlement",
+      "body": "How the agreed amount was settled.",
+      "method": "Settled by",
+      "amount": "Amount",
+      "amountHelp": "The agreed amount, in the claim's currency.",
+      "date": "Settled on",
+      "reference": "Reference",
+      "referenceCreditNote": "Credit note number",
+      "note": "Note",
+      "proposeAction": "Send for approval",
+      "creditNoteHelp": "The credit note is issued against the buyer's account and linked here.",
+      "proposedBy": "Recorded by",
+      "approval": "Approval",
+      "decidedBy": "Decided by",
+      "ready": "The amount is agreed. Record how it was settled.",
+      "notYet": "Settlement comes after the amount is agreed."
+    },
+    "recovery": {
+      "title": "Record a recovery",
+      "cap": "Up to {cap} can be recovered; {recovered} so far.",
+      "source": "From",
+      "from": "Who paid",
+      "fromRequired": "Say who paid.",
+      "amount": "Amount",
+      "date": "Received on",
+      "help": "Money recovered from insurers, carriers or suppliers. It reduces the net cost of the claim.",
+      "none": "Nothing recovered yet."
+    },
+    "amounts": {
+      "title": "Amounts",
+      "expectedInsurer": "Expected from insurer",
+      "marineNote": "Loss up to the insured value of {insured}, less the deductible",
+      "creditNote": "{pct}% of the loss, up to the buyer's limit",
+      "netReceived": "Net cost to us",
+      "netFiled": "Net loss not recovered"
+    },
+    "details": {
+      "title": "Details",
+      "edit": "Edit claim details",
+      "fxRate": "Rate to base currency",
+      "fxHelp": "Leave empty to use today's rate from Settings.",
+      "qtyAffected": "Quantity affected",
+      "qtyUnit": "Unit"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "evidence": "Evidence",
+      "survey": "Survey",
+      "rootCause": "Root cause",
+      "settlement": "Settlement",
+      "recoveries": "Recoveries",
+      "history": "History"
+    },
+    "evidence": {
+      "help": "Photos, survey and lab reports, delivery receipts and correspondence. Up to 25 MB each.",
+      "kind": "Kind of evidence",
+      "auto": "Work it out from the file",
+      "drop": "Drop files here or choose files",
+      "uploading": "Uploading…",
+      "limits": "PDF, photos, spreadsheets, Word documents or emails, up to 25 MB",
+      "tooLarge": "Files are up to 25 MB.",
+      "badType": "Upload a PDF, a photo, a spreadsheet, a Word document or an email.",
+      "added": "{name} added",
+      "none": "No evidence yet.",
+      "remove": "Remove {name}",
+      "removeShort": "Remove"
+    },
+    "survey": {
+      "help": "The surveyor's inspection and the loss they assessed.",
+      "add": "Add survey",
+      "edit": "Edit survey",
+      "none": "No survey recorded.",
+      "surveyor": "Surveyor",
+      "appointed": "Appointed on",
+      "inspected": "Inspected on",
+      "location": "Where",
+      "report": "Survey report",
+      "reportPill": "Survey report",
+      "findings": "Findings"
+    },
+    "reason": {
+      "label": "Why",
+      "withdrawHelp": "The claim stops here. Say why for the record.",
+      "rejectHelp": "Record why the claim was rejected.",
+      "disputeHelp": "Say why the rejection is wrong; the claim goes back to negotiation.",
+      "rejectPayoutHelp": "The payout isn't made and the claim goes back to Agreed."
+    },
+    "outcome": {
+      "settled": "Settled at {amount} by {method}.",
+      "rejected": "Rejected: {reason}",
+      "withdrawn": "Withdrawn: {reason}"
+    },
+    "history": {
+      "moved": "{from} → {to}",
+      "created": "Claim recorded",
+      "status": "Status changed",
+      "survey": "Survey updated",
+      "evidence": "Evidence changed",
+      "settlement": "Settlement recorded",
+      "recovery": "Recovery recorded",
+      "edit": "Details changed",
+      "none": "No history yet."
+    },
+    "shortcuts": {
+      "edit": "Edit the claim"
     }
   },
   "kit": {
     "cancel": "Cancel",
     "reasonCount": "{count} of at least {min} characters",
     "reasonShort": "Say why in at least {min} characters.",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "downloadCsv": "Download as CSV",
+    "fixFields": "{count, plural, one {# field needs attention} other {# fields need attention}}"
   }
 }

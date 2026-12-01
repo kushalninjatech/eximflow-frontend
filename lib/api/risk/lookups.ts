@@ -77,7 +77,8 @@ function worldShipment(s: WorldShipment): ShipmentOption {
 export async function searchParties(q: string, role?: string): Promise<PartyOption[]> {
   if (getApiMode() === "http") {
     const page = await callOp("list_parties", { query: { q: q || undefined, role: role as never, limit: 20 } });
-    return page.items.map((p) => ({ id: p.id, name: p.display_name || p.legal_name, country: p.country, roles: (p.roles ?? []) as string[] }));
+    const items = "items" in page ? page.items : page.groups.flatMap((g) => g.items);
+    return items.map((p) => ({ id: p.id, name: p.display_name || p.legal_name, country: p.country, roles: (p.roles ?? []) as string[] }));
   }
   return Object.values(PARTIES)
     .filter((p) => (!role || p.role === role) && has(q, p.name, p.country))
