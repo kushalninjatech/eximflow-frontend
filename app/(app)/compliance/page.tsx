@@ -6,7 +6,7 @@ import { getT } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT("proceeds");
-  return { title: t("calendar.title") };
+  return { title: t("compliance.title") };
 }
 
 export default function Page() {
