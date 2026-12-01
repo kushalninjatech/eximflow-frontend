@@ -21,8 +21,23 @@ export const VIEW_META: Record<ViewKey, { label: string; icon: ReactNode }> = {
   map: { label: "Map", icon: svg(<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" />) },
 };
 
-/** Pill tabs for switching a page's view. Arrow keys move between them. */
-export function ViewTabs({ views, value, onChange, label = "View" }: { views: ViewKey[]; value: ViewKey; onChange: (v: ViewKey) => void; label?: string }) {
+/**
+ * Pill tabs for switching a page's view. Arrow keys move between them.
+ * `labels` overrides the default names (ListPage passes translated ones, and "Table" for `list`).
+ */
+export function ViewTabs({
+  views,
+  value,
+  onChange,
+  label = "View",
+  labels,
+}: {
+  views: ViewKey[];
+  value: ViewKey;
+  onChange: (v: ViewKey) => void;
+  label?: string;
+  labels?: Partial<Record<ViewKey, string>>;
+}) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const onKey = (e: KeyboardEvent, i: number) => {
     const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -50,12 +65,12 @@ export function ViewTabs({ views, value, onChange, label = "View" }: { views: Vi
             onKeyDown={(e) => onKey(e, i)}
             className={cn(
               "press inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-full border border-control px-3 text-[13px] transition-colors max-shell:h-11 max-shell:px-4",
-              on ? "bg-[#F1F1EE] font-semibold text-ink" : "bg-white text-ink-3 hover:bg-[#F7F7F5] max-md:w-11 max-md:justify-center max-md:px-0",
+              on ? "bg-line-soft font-semibold text-ink" : "bg-panel text-ink-3 hover:bg-subtle max-md:w-11 max-md:justify-center max-md:px-0",
             )}
           >
             <span className={on ? "text-ink" : "text-ink-4"}>{VIEW_META[v].icon}</span>
             {/* Phones show only the icon for views that aren't selected, so every view fits on one row. */}
-            <span className={cn(!on && "max-md:sr-only")}>{VIEW_META[v].label}</span>
+            <span className={cn(!on && "max-md:sr-only")}>{labels?.[v] ?? VIEW_META[v].label}</span>
           </button>
         );
       })}

@@ -12,6 +12,8 @@ import { SessionGuard } from "@/lib/auth/guard";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { enMessages, type Messages } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/config";
+import type { DemoSubject } from "@/lib/auth/demo-subjects";
+import type { Density, ThemePreference } from "@/lib/theme/config";
 import { ThemeProvider } from "@/lib/theme/provider";
 
 /**
@@ -19,13 +21,28 @@ import { ThemeProvider } from "@/lib/theme/provider";
  * live updates → find bar. MeSync applies /me (workspace, zones, language) once signed in; SessionGuard sends
  * signed-out visitors of protected paths to /sign-in and handles expiry.
  */
-export function Providers({ children, locale = "en", messages }: { children: ReactNode; locale?: Locale; messages?: Messages }) {
+export function Providers({
+  children,
+  locale = "en",
+  messages,
+  theme,
+  density,
+  demo,
+}: {
+  children: ReactNode;
+  locale?: Locale;
+  messages?: Messages;
+  /** From the request's cookies, so server and client render the same first frame. */
+  theme?: ThemePreference;
+  density?: Density;
+  demo?: { subject: DemoSubject | null; org: string | null };
+}) {
   const [client] = useState(makeQueryClient);
   return (
-    <ThemeProvider>
+    <ThemeProvider initialTheme={theme} initialDensity={density}>
       <I18nProvider locale={locale} messages={messages ?? enMessages}>
         <QueryClientProvider client={client}>
-          <AuthProvider>
+          <AuthProvider demo={demo}>
             <MeSync />
             <ToastProvider>
               <StreamProvider>
