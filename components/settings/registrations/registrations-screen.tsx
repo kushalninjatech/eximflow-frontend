@@ -3,7 +3,16 @@
 // SET-03 Registrations: tax and trade ids from the country pack (PackForm), expiry, what prints on documents.
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { addableTypes, checkRegistrationNumber, needsAttention, registrationTone, validateRegistrationForm, registrationsApi, type Registration, type RegistrationCreate } from "@/lib/api/registrations";
+import {
+  addableTypes,
+  checkRegistrationNumber,
+  needsAttention,
+  registrationTone,
+  validateRegistrationForm,
+  registrationsApi,
+  type Registration,
+  type RegistrationCreate,
+} from "@/lib/api/registrations";
 import { registrationKeys, useArchiveRegistration, useCreateRegistration, useRegistrations, useRegistrationTypes, useUpdateRegistration } from "@/lib/api/registrations/hooks";
 import { useWorkspace } from "@/lib/api/workspace/hooks";
 import { DataTable, PackForm, SectionDrawer, type FieldSpec, type FormValues, type TableColumn } from "@/components/patterns";
@@ -11,7 +20,7 @@ import { Button, Callout, ConfirmDialog, CountryPicker, Drawer, Select, StatusLa
 import { countryName } from "@/components/ui/display";
 import { IconPlus, IconEdit, IconArchive } from "@/components/ui/icons";
 import { formatDate } from "@/lib/format";
-import { DATE_Y, Panel, ReadOnlyNote, SettingsPage, str, throwIfErrors, useHas, useRun, useSettingsT } from "../kit";
+import { DATE_Y, DrawerBody, Panel, ReadOnlyNote, SettingsPage, str, throwIfErrors, useHas, useRun, useSettingsT } from "../kit";
 
 export function RegistrationsScreen() {
   const { t, tx } = useSettingsT();
@@ -34,7 +43,9 @@ export function RegistrationsScreen() {
   const countries = new Set(rows.map((r) => r.country));
   const statusText = (r: Registration) =>
     r.status === "expired"
-      ? t("registrations.status.expired", { days: Math.abs(r.days_to_expiry ?? 0) })
+      ? t("registrations.status.expired", {
+          days: Math.abs(r.days_to_expiry ?? 0),
+        })
       : r.status === "expiring"
         ? t("registrations.status.expiring", { days: r.days_to_expiry ?? 0 })
         : tx(`registrations.status.${r.status}`);
@@ -54,10 +65,43 @@ export function RegistrationsScreen() {
         </span>
       ),
     },
-    { id: "number", header: t("registrations.col.number"), value: (r) => r.number, width: 200, card: "subtitle", cell: (r) => <RefChip value={r.number} size="sm" /> },
-    { id: "scope", header: t("registrations.col.scope"), value: (r) => r.scope ?? "", width: 160, cell: (r) => (r.scope ? <span className="truncate">{r.scope}</span> : <span className="text-ink-4">{t("registrations.wholeCompany")}</span>) },
-    { id: "valid", header: t("registrations.col.valid"), value: (r) => r.valid_to ?? "", width: 210, card: "meta", cell: (r) => <span className="tabular text-ink-3">{r.valid_from || r.valid_to ? `${r.valid_from ? formatDate(r.valid_from, DATE_Y) : "…"} – ${r.valid_to ? formatDate(r.valid_to, DATE_Y) : t("registrations.noExpiry")}` : t("registrations.noExpiry")}</span> },
-    { id: "status", header: t("registrations.col.status"), value: (r) => r.status, width: 160, card: "badge", cell: (r) => (r.archived_at ? <StatusLabel tone="neutral">{t("common.archived")}</StatusLabel> : <StatusLabel tone={registrationTone(r.status)}>{statusText(r)}</StatusLabel>) },
+    {
+      id: "number",
+      header: t("registrations.col.number"),
+      value: (r) => r.number,
+      width: 200,
+      card: "subtitle",
+      cell: (r) => <RefChip value={r.number} size="sm" />,
+    },
+    {
+      id: "scope",
+      header: t("registrations.col.scope"),
+      value: (r) => r.scope ?? "",
+      width: 160,
+      cell: (r) => (r.scope ? <span className="truncate">{r.scope}</span> : <span className="text-ink-4">{t("registrations.wholeCompany")}</span>),
+    },
+    {
+      id: "valid",
+      header: t("registrations.col.valid"),
+      value: (r) => r.valid_to ?? "",
+      width: 210,
+      card: "meta",
+      cell: (r) => (
+        <span className="tabular text-ink-3">
+          {r.valid_from || r.valid_to
+            ? `${r.valid_from ? formatDate(r.valid_from, DATE_Y) : "…"} – ${r.valid_to ? formatDate(r.valid_to, DATE_Y) : t("registrations.noExpiry")}`
+            : t("registrations.noExpiry")}
+        </span>
+      ),
+    },
+    {
+      id: "status",
+      header: t("registrations.col.status"),
+      value: (r) => r.status,
+      width: 160,
+      card: "badge",
+      cell: (r) => (r.archived_at ? <StatusLabel tone="neutral">{t("common.archived")}</StatusLabel> : <StatusLabel tone={registrationTone(r.status)}>{statusText(r)}</StatusLabel>),
+    },
     {
       id: "print",
       header: t("registrations.col.print"),
@@ -69,7 +113,18 @@ export function RegistrationsScreen() {
           checked={r.print_on_documents}
           disabled={!canEdit || !!r.archived_at}
           ariaLabel={t("registrations.printToggle", { name: r.type_name })}
-          onChange={(on) => run(() => update.mutateAsync({ registration: r, patch: { print_on_documents: on } }), { success: on ? t("registrations.willPrint", { name: r.type_name }) : t("registrations.wontPrint", { name: r.type_name }) })}
+          onChange={(on) =>
+            run(
+              () =>
+                update.mutateAsync({
+                  registration: r,
+                  patch: { print_on_documents: on },
+                }),
+              {
+                success: on ? t("registrations.willPrint", { name: r.type_name }) : t("registrations.wontPrint", { name: r.type_name }),
+              },
+            )
+          }
         />
       ),
     },
@@ -79,7 +134,9 @@ export function RegistrationsScreen() {
     <SettingsPage
       screen="SET-03"
       title={t("sections.registrations.label")}
-      description={t("registrations.intro", { country: home ? countryName(home) : "" })}
+      description={t("registrations.intro", {
+        country: home ? countryName(home) : "",
+      })}
       actions={
         canEdit ? (
           <>
@@ -114,7 +171,11 @@ export function RegistrationsScreen() {
       )}
       <Panel className="overflow-hidden">
         <div className="flex items-center justify-between gap-3 border-b border-line-soft px-4 py-2.5">
-          <span className="text-[12.5px] text-ink-4">{t("registrations.count", { count: rows.filter((r) => !r.archived_at).length })}</span>
+          <span className="text-[12.5px] text-ink-4">
+            {t("registrations.count", {
+              count: rows.filter((r) => !r.archived_at).length,
+            })}
+          </span>
           <Switch size="sm" checked={archived} onChange={setArchived} label={t("common.showArchived")} />
         </div>
         <DataTable
@@ -132,15 +193,34 @@ export function RegistrationsScreen() {
                   r.archived_at
                     ? []
                     : [
-                        { id: "edit", label: t("common.edit"), icon: <IconEdit size={14} />, onSelect: () => setEditing(r) },
-                        { id: "archive", label: t("common.archive"), icon: <IconArchive size={14} />, tone: "danger", onSelect: () => setArchiving(r) },
+                        {
+                          id: "edit",
+                          label: t("common.edit"),
+                          icon: <IconEdit size={14} />,
+                          onSelect: () => setEditing(r),
+                        },
+                        {
+                          id: "archive",
+                          label: t("common.archive"),
+                          icon: <IconArchive size={14} />,
+                          tone: "danger",
+                          onSelect: () => setArchiving(r),
+                        },
                       ]
               : undefined
           }
           empty={
             <div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
               <div className="text-[14px] font-medium text-ink">{t("registrations.empty.title")}</div>
-              <p className="m-0 max-w-md text-[13px] text-ink-4">{t("registrations.empty.body", { names: (types.data?.types ?? []).slice(0, 3).map((x) => x.name).join(", ") || t("registrations.empty.yourIds") })}</p>
+              <p className="m-0 max-w-md text-[13px] text-ink-4">
+                {t("registrations.empty.body", {
+                  names:
+                    (types.data?.types ?? [])
+                      .slice(0, 3)
+                      .map((x) => x.name)
+                      .join(", ") || t("registrations.empty.yourIds"),
+                })}
+              </p>
               {canEdit && (
                 <Button variant="primary" size="sm" onClick={() => setPackOpen(true)} className="mt-2">
                   {t("registrations.fillFromPack")}
@@ -157,12 +237,18 @@ export function RegistrationsScreen() {
         open={!!archiving}
         onClose={() => setArchiving(null)}
         tone="danger"
-        title={t("registrations.archiveTitle", { name: archiving?.type_name ?? "" })}
+        title={t("registrations.archiveTitle", {
+          name: archiving?.type_name ?? "",
+        })}
         confirmLabel={t("registrations.archiveConfirm")}
         onConfirm={async () => {
           const r = archiving!;
           setArchiving(null);
-          await run(() => archive.mutateAsync(r), { success: t("common.archivedToast", { name: `${r.type_name} ${r.number}` }) });
+          await run(() => archive.mutateAsync(r), {
+            success: t("common.archivedToast", {
+              name: `${r.type_name} ${r.number}`,
+            }),
+          });
         }}
       >
         {t("registrations.archiveBody")}
@@ -223,12 +309,43 @@ function RegistrationDrawer({ editing, home, held, onClose }: { editing: Registr
         return c.ok ? null : c.message;
       },
     },
-    { name: "valid_from", label: t("registrations.fields.validFrom"), type: "date" },
-    { name: "valid_to", label: t("registrations.fields.validTo"), type: "date", validate: (v, values) => (v && values.valid_from && v < String(values.valid_from) ? t("registrations.errors.dates") : null) },
-    { name: "issuer", label: t("registrations.fields.issuer"), type: "text", placeholder: t("registrations.placeholders.issuer") },
-    { name: "scope", label: t("registrations.fields.scope"), type: "text", placeholder: t("registrations.placeholders.scope"), help: t("registrations.help.scope") },
-    { name: "print_on_documents", label: t("registrations.fields.print"), type: "checkbox", span: 2, help: t("registrations.help.print") },
-    { name: "notes", label: t("registrations.fields.notes"), type: "textarea", span: 2 },
+    {
+      name: "valid_from",
+      label: t("registrations.fields.validFrom"),
+      type: "date",
+    },
+    {
+      name: "valid_to",
+      label: t("registrations.fields.validTo"),
+      type: "date",
+      validate: (v, values) => (v && values.valid_from && v < String(values.valid_from) ? t("registrations.errors.dates") : null),
+    },
+    {
+      name: "issuer",
+      label: t("registrations.fields.issuer"),
+      type: "text",
+      placeholder: t("registrations.placeholders.issuer"),
+    },
+    {
+      name: "scope",
+      label: t("registrations.fields.scope"),
+      type: "text",
+      placeholder: t("registrations.placeholders.scope"),
+      help: t("registrations.help.scope"),
+    },
+    {
+      name: "print_on_documents",
+      label: t("registrations.fields.print"),
+      type: "checkbox",
+      span: 2,
+      help: t("registrations.help.print"),
+    },
+    {
+      name: "notes",
+      label: t("registrations.fields.notes"),
+      type: "textarea",
+      span: 2,
+    },
   ];
 
   return (
@@ -241,8 +358,23 @@ function RegistrationDrawer({ editing, home, held, onClose }: { editing: Registr
       fields={fields}
       initial={
         r
-          ? { country: r.country, type_code: r.type_code, number: r.number, valid_from: r.valid_from ?? "", valid_to: r.valid_to ?? "", issuer: r.issuer ?? "", scope: r.scope ?? "", print_on_documents: r.print_on_documents, notes: r.notes ?? "" }
-          : { country: home, type_code: "", number: "", print_on_documents: true }
+          ? {
+              country: r.country,
+              type_code: r.type_code,
+              number: r.number,
+              valid_from: r.valid_from ?? "",
+              valid_to: r.valid_to ?? "",
+              issuer: r.issuer ?? "",
+              scope: r.scope ?? "",
+              print_on_documents: r.print_on_documents,
+              notes: r.notes ?? "",
+            }
+          : {
+              country: home,
+              type_code: "",
+              number: "",
+              print_on_documents: true,
+            }
       }
       onSave={async (v: FormValues) => {
         const country = str(v.country) || home;
@@ -257,8 +389,17 @@ function RegistrationDrawer({ editing, home, held, onClose }: { editing: Registr
           notes: str(v.notes) || null,
           print_on_documents: v.print_on_documents === true,
         };
-        const types = await client.ensureQueryData({ queryKey: registrationKeys.types(country), queryFn: () => registrationsApi().types(country) });
-        throwIfErrors(validateRegistrationForm(body, types.types.find((x) => x.code === body.type_code), country));
+        const types = await client.ensureQueryData({
+          queryKey: registrationKeys.types(country),
+          queryFn: () => registrationsApi().types(country),
+        });
+        throwIfErrors(
+          validateRegistrationForm(
+            body,
+            types.types.find((x) => x.code === body.type_code),
+            country,
+          ),
+        );
         if (r) {
           const { country: _c, type_code: _t, ...patch } = body;
           void _c;
@@ -270,15 +411,50 @@ function RegistrationDrawer({ editing, home, held, onClose }: { editing: Registr
   );
 }
 
-function TypeSelect({ id, country, value, onChange, disabled, invalid, held, keep }: { id: string; country: string; value: string; onChange: (v: string) => void; disabled?: boolean; invalid?: boolean; held: Registration[]; keep?: string }) {
+function TypeSelect({
+  id,
+  country,
+  value,
+  onChange,
+  disabled,
+  invalid,
+  held,
+  keep,
+}: {
+  id: string;
+  country: string;
+  value: string;
+  onChange: (v: string) => void;
+  disabled?: boolean;
+  invalid?: boolean;
+  held: Registration[];
+  keep?: string;
+}) {
   const { t } = useSettingsT();
   const types = useRegistrationTypes(country || null);
   const list = types.data?.types ?? [];
-  const options = (keep ? list : addableTypes(list, held.filter((r) => r.country === country))).map((x) => ({ value: x.code, label: x.name, hint: x.code }));
+  const options = (
+    keep
+      ? list
+      : addableTypes(
+          list,
+          held.filter((r) => r.country === country),
+        )
+  ).map((x) => ({ value: x.code, label: x.name, hint: x.code }));
   const hint = list.find((x) => x.code === value)?.hint;
   return (
     <div className="flex flex-col gap-1">
-      <Select id={id} label={t("registrations.fields.type")} labelHidden value={value} onChange={onChange} options={options} disabled={disabled || types.isPending} invalid={invalid} placeholder={types.isPending ? t("registrations.loadingTypes") : t("registrations.chooseType")} />
+      <Select
+        id={id}
+        label={t("registrations.fields.type")}
+        labelHidden
+        value={value}
+        onChange={onChange}
+        options={options}
+        disabled={disabled || types.isPending}
+        invalid={invalid}
+        placeholder={types.isPending ? t("registrations.loadingTypes") : t("registrations.chooseType")}
+      />
       {hint && <span className="text-[12px] leading-[17px] text-ink-4">{hint}</span>}
     </div>
   );
@@ -289,18 +465,28 @@ function PackDrawer({ open, onClose, country, held }: { open: boolean; onClose: 
   const { t } = useSettingsT();
   const save = usePackSave(country, held);
   return (
-    <Drawer open={open} onClose={onClose} title={t("registrations.packTitle", { country: country ? countryName(country) : "" })} description={t("registrations.packBody")} size="md">
+    <Drawer
+      open={open}
+      onClose={onClose}
+      title={t("registrations.packTitle", {
+        country: country ? countryName(country) : "",
+      })}
+      description={t("registrations.packBody")}
+      size="md"
+    >
       {open && country && (
-        <PackForm
-          country={country}
-          section="registrations"
-          initial={packInitial(held)}
-          saveLabel={t("registrations.packSave")}
-          onSave={async (values) => {
-            await save(values);
-            onClose();
-          }}
-        />
+        <DrawerBody>
+          <PackForm
+            country={country}
+            section="registrations"
+            initial={packInitial(held)}
+            saveLabel={t("registrations.packSave")}
+            onSave={async (values) => {
+              await save(values);
+              onClose();
+            }}
+          />
+        </DrawerBody>
       )}
     </Drawer>
   );
@@ -324,17 +510,35 @@ export function usePackSave(country: string, held: readonly Registration[]) {
     const codes = Object.keys(values).filter((k) => !k.includes("."));
     for (const code of codes) {
       const raw = typeof values[code] === "string" ? (values[code] as string) : "";
-      const numbers = raw.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean);
+      const numbers = raw
+        .split(/[\n,;]+/)
+        .map((x) => x.trim())
+        .filter(Boolean);
       const expires = (values[`${code}.expires_on`] as string | undefined) || null;
       const existing = held.filter((r) => r.type_code === code);
       for (const n of numbers) {
         const same = existing.find((r) => r.number === n);
         if (same) {
-          if (expires && same.valid_to !== expires) await update.mutateAsync({ registration: same, patch: { valid_to: expires } });
+          if (expires && same.valid_to !== expires)
+            await update.mutateAsync({
+              registration: same,
+              patch: { valid_to: expires },
+            });
           continue;
         }
-        if (existing.length === 1 && numbers.length === 1) await update.mutateAsync({ registration: existing[0], patch: { number: n, valid_to: expires ?? existing[0].valid_to } });
-        else await create.mutateAsync({ country, type_code: code, number: n, valid_to: expires, print_on_documents: true });
+        if (existing.length === 1 && numbers.length === 1)
+          await update.mutateAsync({
+            registration: existing[0],
+            patch: { number: n, valid_to: expires ?? existing[0].valid_to },
+          });
+        else
+          await create.mutateAsync({
+            country,
+            type_code: code,
+            number: n,
+            valid_to: expires,
+            print_on_documents: true,
+          });
       }
     }
   };

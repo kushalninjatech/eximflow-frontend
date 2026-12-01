@@ -29,13 +29,27 @@ export function DeletionBanner() {
         icon={<IconAlert size={14} />}
         action={
           canCancelDeletion(r) ? (
-            <Button size="sm" variant="secondary" loading={cancel.isPending} onClick={() => run(() => cancel.mutateAsync(undefined), { success: t("delete.cancelled") })}>
+            <Button
+              size="sm"
+              variant="secondary"
+              loading={cancel.isPending}
+              onClick={() =>
+                run(() => cancel.mutateAsync(undefined), {
+                  success: t("delete.cancelled"),
+                })
+              }
+            >
               {t("delete.cancel")}
             </Button>
           ) : undefined
         }
       >
-        {r.status === "running" ? t("delete.running") : t("delete.scheduled", { date: formatDate(r.scheduled_for ?? ""), count: days })}
+        {r.status === "running"
+          ? t("delete.running")
+          : t("delete.scheduled", {
+              date: formatDate(r.scheduled_for ?? ""),
+              count: days,
+            })}
       </Banner>
     </div>
   );

@@ -168,7 +168,16 @@ export function Section({ id, title, body, aside, children, className }: { id?: 
 }
 
 /** A quiet card. */
-export function Panel({ children, className, as: As = "div", ...rest }: { children: ReactNode; className?: string; as?: "div" | "section" | "article" | "li" } & Record<string, unknown>) {
+export function Panel({
+  children,
+  className,
+  as: As = "div",
+  ...rest
+}: {
+  children: ReactNode;
+  className?: string;
+  as?: "div" | "section" | "article" | "li";
+} & Record<string, unknown>) {
   return (
     <As className={cn("rounded-card border border-hairline bg-panel shadow-raise", className)} {...rest}>
       {children}
@@ -190,7 +199,17 @@ export function PanelHead({ title, meta, actions, className }: { title: ReactNod
 }
 
 /** Loading → skeleton, error → ErrorPanel (403 names the permission), else the content. */
-export function QueryGate({ query, children, skeleton, fields = 5 }: { query: { isPending: boolean; error: unknown; refetch: () => unknown }; children: () => ReactNode; skeleton?: ReactNode; fields?: number }) {
+export function QueryGate({
+  query,
+  children,
+  skeleton,
+  fields = 5,
+}: {
+  query: { isPending: boolean; error: unknown; refetch: () => unknown };
+  children: () => ReactNode;
+  skeleton?: ReactNode;
+  fields?: number;
+}) {
   if (query.error) return <ErrorPanel error={query.error} onRetry={() => query.refetch()} />;
   if (query.isPending) return <div aria-busy="true">{skeleton ?? <FormSkeleton fields={fields} />}</div>;
   return <>{children()}</>;
@@ -209,7 +228,12 @@ export function ReadOnlyNote({ children }: { children: ReactNode }) {
 /** Usage meter (billing, quotas). Tone follows `usageTone`. */
 export function Meter({ value, max, tone = "neutral", label }: { value: number; max: number; tone?: "neutral" | "warn" | "block" | "ok"; label: string }) {
   const pct = max ? Math.min(100, Math.round((value / max) * 100)) : 0;
-  const fill = { neutral: "bg-ink-3", ok: "bg-ok", warn: "bg-warn", block: "bg-block" }[tone];
+  const fill = {
+    neutral: "bg-ink-3",
+    ok: "bg-ok",
+    warn: "bg-warn",
+    block: "bg-block",
+  }[tone];
   return (
     <div role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={value} className="h-1.5 w-full overflow-hidden rounded-full bg-line">
       <div className={cn("h-full rounded-full transition-[width] duration-300 ease-out", fill)} style={{ width: `${pct}%` }} />
@@ -235,13 +259,20 @@ export function str(v: FormValues[string]): string {
 
 /** A 422 that lands on one field of a drawer's form (client-side checks that need the whole form). */
 export function fieldError(field: string, message: string) {
-  return apiErrorFrom({ title: message, status: 422, detail: message, errors: [{ loc: ["body", ...field.split(".")], msg: message, type: "value_error" }] });
+  return apiErrorFrom({
+    title: message,
+    status: 422,
+    detail: message,
+    errors: [{ loc: ["body", ...field.split(".")], msg: message, type: "value_error" }],
+  });
 }
 
 /** Rethrow a 422 with a nested object's prefix removed, so `registered_address.city` lands on `city`. */
 export function flattenErrors(prefix: string) {
   return (err: unknown): never => {
-    const e = err as { problem?: { errors?: { loc: (string | number)[] }[] | null } };
+    const e = err as {
+      problem?: { errors?: { loc: (string | number)[] }[] | null };
+    };
     for (const issue of e.problem?.errors ?? []) issue.loc = issue.loc.filter((x) => x !== prefix);
     throw err;
   };
@@ -251,8 +282,26 @@ export function flattenErrors(prefix: string) {
 export function throwIfErrors(errors: Record<string, string>) {
   const entries = Object.entries(errors);
   if (!entries.length) return;
-  throw apiErrorFrom({ title: entries[0][1], status: 422, detail: entries[0][1], errors: entries.map(([k, msg]) => ({ loc: ["body", ...k.split(".")], msg, type: "value_error" })) });
+  throw apiErrorFrom({
+    title: entries[0][1],
+    status: 422,
+    detail: entries[0][1],
+    errors: entries.map(([k, msg]) => ({
+      loc: ["body", ...k.split(".")],
+      msg,
+      type: "value_error",
+    })),
+  });
 }
 
 /** A calendar date with the year ("21 Dec 2026"), for validity periods that span years. */
-export const DATE_Y: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };
+export const DATE_Y: Intl.DateTimeFormatOptions = {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+};
+
+/** Padding for content inside a ui `Drawer` (the drawer itself adds none). */
+export function DrawerBody({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("px-5 py-4", className)}>{children}</div>;
+}

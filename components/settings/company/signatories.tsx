@@ -8,13 +8,17 @@ import { Button, Drawer, Select, TextInput } from "@/components/ui";
 import { IconPlus, IconTrash } from "@/components/ui/icons";
 import { useErrorText } from "@/lib/i18n/errors";
 import { cn } from "@/lib/cn";
-import { useSettingsT } from "../kit";
+import { DrawerBody, useSettingsT } from "../kit";
 
 export function SignatoriesDrawer({ open, onClose, tenant, onSave }: { open: boolean; onClose: () => void; tenant: Tenant; onSave: (list: SignatoryIn[]) => Promise<unknown> }) {
   const { t } = useSettingsT();
   return (
     <Drawer open={open} onClose={onClose} title={t("company.editSignatories")} description={t("company.signatoriesMeta")} size="md">
-      {open && <Editor tenant={tenant} onSave={onSave} onClose={onClose} />}
+      {open && (
+        <DrawerBody>
+          <Editor tenant={tenant} onSave={onSave} onClose={onClose} />
+        </DrawerBody>
+      )}
     </Drawer>
   );
 }
@@ -23,13 +27,30 @@ function Editor({ tenant, onSave, onClose }: { tenant: Tenant; onSave: (list: Si
   const { t } = useSettingsT();
   const members = useMembers();
   const errorText = useErrorText();
-  const [rows, setRows] = useState<SignatoryIn[]>(() => (tenant.signatories ?? []).map((s) => ({ id: s.id, name: s.name, designation: s.designation, is_default: s.is_default, membership_id: s.membership_id ?? null })));
+  const [rows, setRows] = useState<SignatoryIn[]>(() =>
+    (tenant.signatories ?? []).map((s) => ({
+      id: s.id,
+      name: s.name,
+      designation: s.designation,
+      is_default: s.is_default,
+      membership_id: s.membership_id ?? null,
+    })),
+  );
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
 
   const set = (i: number, patch: Partial<SignatoryIn>) => setRows((r) => r.map((x, j) => (j === i ? { ...x, ...patch } : patch.is_default ? { ...x, is_default: false } : x)));
-  const add = () => setRows((r) => [...r, { name: "", designation: "", is_default: r.length === 0, membership_id: null }]);
+  const add = () =>
+    setRows((r) => [
+      ...r,
+      {
+        name: "",
+        designation: "",
+        is_default: r.length === 0,
+        membership_id: null,
+      },
+    ]);
   const remove = (i: number) =>
     setRows((r) => {
       const next = r.filter((_, j) => j !== i);
@@ -37,7 +58,11 @@ function Editor({ tenant, onSave, onClose }: { tenant: Tenant; onSave: (list: Si
       return next;
     });
 
-  const problem = rows.some((r) => !r.name.trim() || !r.designation.trim()) ? t("company.errors.signatoryFields") : rows.length && rows.filter((r) => r.is_default).length !== 1 ? t("company.errors.signatoryDefault") : null;
+  const problem = rows.some((r) => !r.name.trim() || !r.designation.trim())
+    ? t("company.errors.signatoryFields")
+    : rows.length && rows.filter((r) => r.is_default).length !== 1
+      ? t("company.errors.signatoryDefault")
+      : null;
   const memberOptions = [{ value: "", label: t("company.notLinked") }, ...(members.data ?? []).filter((m) => m.status === "active").map((m) => ({ value: m.membership_id, label: m.full_name }))];
 
   return (
@@ -51,7 +76,13 @@ function Editor({ tenant, onSave, onClose }: { tenant: Tenant; onSave: (list: Si
         setBusy(true);
         setError(null);
         try {
-          await onSave(rows.map((r) => ({ ...r, name: r.name.trim(), designation: r.designation.trim() })));
+          await onSave(
+            rows.map((r) => ({
+              ...r,
+              name: r.name.trim(),
+              designation: r.designation.trim(),
+            })),
+          );
           onClose();
         } catch (err) {
           setError(errorText(err));
@@ -65,15 +96,53 @@ function Editor({ tenant, onSave, onClose }: { tenant: Tenant; onSave: (list: Si
         {rows.map((r, i) => (
           <li key={r.id ?? `new-${i}`} className={cn("rounded-card border bg-panel p-3", r.is_default ? "border-action/40" : "border-hairline")}>
             <div className="grid gap-3 sm:grid-cols-2">
-              <TextInput label={t("company.fields.signatoryName")} value={r.name} onChange={(v) => set(i, { name: v })} error={tried && !r.name.trim() ? t("company.errors.required", { field: t("company.fields.signatoryName") }) : null} autoComplete="name" />
-              <TextInput label={t("company.fields.designation")} value={r.designation} onChange={(v) => set(i, { designation: v })} error={tried && !r.designation.trim() ? t("company.errors.required", { field: t("company.fields.designation") }) : null} placeholder={t("company.designationPlaceholder")} />
-              <Select label={t("company.fields.linkedMember")} value={r.membership_id ?? ""} onChange={(v) => set(i, { membership_id: v || null })} options={memberOptions} hint={t("company.help.linkedMember")} />
+              <TextInput
+                label={t("company.fields.signatoryName")}
+                value={r.name}
+                onChange={(v) => set(i, { name: v })}
+                error={
+                  tried && !r.name.trim()
+                    ? t("company.errors.required", {
+                        field: t("company.fields.signatoryName"),
+                      })
+                    : null
+                }
+                autoComplete="name"
+              />
+              <TextInput
+                label={t("company.fields.designation")}
+                value={r.designation}
+                onChange={(v) => set(i, { designation: v })}
+                error={
+                  tried && !r.designation.trim()
+                    ? t("company.errors.required", {
+                        field: t("company.fields.designation"),
+                      })
+                    : null
+                }
+                placeholder={t("company.designationPlaceholder")}
+              />
+              <Select
+                label={t("company.fields.linkedMember")}
+                value={r.membership_id ?? ""}
+                onChange={(v) => set(i, { membership_id: v || null })}
+                options={memberOptions}
+                hint={t("company.help.linkedMember")}
+              />
               <div className="flex items-end justify-between gap-2">
                 <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-[13px] text-ink-2 md:min-h-9">
                   <input type="radio" name="default-signatory" checked={r.is_default} onChange={() => set(i, { is_default: true })} className="size-4 accent-[var(--color-action)]" />
                   {t("company.defaultSignatory")}
                 </label>
-                <Button variant="ghost" size="sm" icon={<IconTrash size={13} />} onClick={() => remove(i)} aria-label={t("company.removeSignatory", { name: r.name || t("company.thisSignatory") })}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  icon={<IconTrash size={13} />}
+                  onClick={() => remove(i)}
+                  aria-label={t("company.removeSignatory", {
+                    name: r.name || t("company.thisSignatory"),
+                  })}
+                >
                   {t("common.remove")}
                 </Button>
               </div>

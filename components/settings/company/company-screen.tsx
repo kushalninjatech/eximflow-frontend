@@ -2,7 +2,20 @@
 
 // SET-02 Company: identity, registered address, money and time, signatories, brand, data region.
 import { useState } from "react";
-import { companyGaps, fiscalYearLabel, formatAddress, isTimeZone, MONTHS, tenantPatch, checkBrandFile, BRAND_LIMITS, type Tenant, type TenantUpdate, type TradeRole, type BrandKind } from "@/lib/api/workspace";
+import {
+  companyGaps,
+  fiscalYearLabel,
+  formatAddress,
+  isTimeZone,
+  MONTHS,
+  tenantPatch,
+  checkBrandFile,
+  BRAND_LIMITS,
+  type Tenant,
+  type TenantUpdate,
+  type TradeRole,
+  type BrandKind,
+} from "@/lib/api/workspace";
 import { useBrand, useUpdateWorkspace, useUploadBrandImage, useWorkspace } from "@/lib/api/workspace/hooks";
 import { useMembers } from "@/lib/api/members/hooks";
 import { regionLabel } from "@/lib/api/security";
@@ -56,31 +69,110 @@ function CompanyBody({ tenant, canEdit }: { tenant: Tenant; canEdit: boolean }) 
   const required = (label: string) => (v: string) => (v.trim() ? null : t("company.errors.required", { field: label }));
 
   const identityFields: FieldSpec[] = [
-    { name: "name", label: t("company.fields.name"), type: "text", required: true, help: t("company.help.name"), validate: required(t("company.fields.name")) },
-    { name: "legal_name", label: t("company.fields.legalName"), type: "text", required: true, help: t("company.help.legalName") },
+    {
+      name: "name",
+      label: t("company.fields.name"),
+      type: "text",
+      required: true,
+      help: t("company.help.name"),
+      validate: required(t("company.fields.name")),
+    },
+    {
+      name: "legal_name",
+      label: t("company.fields.legalName"),
+      type: "text",
+      required: true,
+      help: t("company.help.legalName"),
+    },
     { name: "trade_name", label: t("company.fields.tradeName"), type: "text" },
-    ...TRADE_ROLES.map<FieldSpec>((r) => ({ name: `role_${r}`, label: tx(`company.roles.${r}`), type: "checkbox", section: t("company.fields.tradeRoles"), help: tx(`company.roleHelp.${r}`) })),
+    ...TRADE_ROLES.map<FieldSpec>((r) => ({
+      name: `role_${r}`,
+      label: tx(`company.roles.${r}`),
+      type: "checkbox",
+      section: t("company.fields.tradeRoles"),
+      help: tx(`company.roleHelp.${r}`),
+    })),
   ];
   const addressFields: FieldSpec[] = [
-    { name: "country", label: t("company.fields.country"), type: "custom", required: true, render: (p) => <CountryPicker id={p.id} label={t("company.fields.country")} labelHidden value={p.value} onChange={(v) => p.onChange(v)} invalid={p.invalid} disabled={p.disabled} /> },
-    { name: "line1", label: t("company.fields.line1"), type: "text", required: true, span: 2, autoComplete: "address-line1" },
-    { name: "line2", label: t("company.fields.line2"), type: "text", span: 2, autoComplete: "address-line2" },
-    { name: "city", label: t("company.fields.city"), type: "text", required: true, autoComplete: "address-level2" },
-    { name: "region", label: t("company.fields.region"), type: "text", autoComplete: "address-level1" },
-    { name: "postal_code", label: t("company.fields.postalCode"), type: "text", autoComplete: "postal-code" },
+    {
+      name: "country",
+      label: t("company.fields.country"),
+      type: "custom",
+      required: true,
+      render: (p) => <CountryPicker id={p.id} label={t("company.fields.country")} labelHidden value={p.value} onChange={(v) => p.onChange(v)} invalid={p.invalid} disabled={p.disabled} />,
+    },
+    {
+      name: "line1",
+      label: t("company.fields.line1"),
+      type: "text",
+      required: true,
+      span: 2,
+      autoComplete: "address-line1",
+    },
+    {
+      name: "line2",
+      label: t("company.fields.line2"),
+      type: "text",
+      span: 2,
+      autoComplete: "address-line2",
+    },
+    {
+      name: "city",
+      label: t("company.fields.city"),
+      type: "text",
+      required: true,
+      autoComplete: "address-level2",
+    },
+    {
+      name: "region",
+      label: t("company.fields.region"),
+      type: "text",
+      autoComplete: "address-level1",
+    },
+    {
+      name: "postal_code",
+      label: t("company.fields.postalCode"),
+      type: "text",
+      autoComplete: "postal-code",
+    },
   ];
   const moneyFields: FieldSpec[] = [
-    { name: "base_currency", label: t("company.fields.baseCurrency"), type: "custom", required: true, help: t("company.help.baseCurrency"), render: (p) => <CurrencyPicker id={p.id} label={t("company.fields.baseCurrency")} labelHidden value={p.value} onChange={(v) => p.onChange(v)} invalid={p.invalid} disabled={p.disabled} /> },
-    { name: "fiscal_year_start_month", label: t("company.fields.fyStart"), type: "select", required: true, options: MONTHS.map((m, i) => ({ value: String(i + 1), label: tx(`company.months.${m.toLowerCase()}`) })), help: t("company.help.fyStart") },
+    {
+      name: "base_currency",
+      label: t("company.fields.baseCurrency"),
+      type: "custom",
+      required: true,
+      help: t("company.help.baseCurrency"),
+      render: (p) => <CurrencyPicker id={p.id} label={t("company.fields.baseCurrency")} labelHidden value={p.value} onChange={(v) => p.onChange(v)} invalid={p.invalid} disabled={p.disabled} />,
+    },
+    {
+      name: "fiscal_year_start_month",
+      label: t("company.fields.fyStart"),
+      type: "select",
+      required: true,
+      options: MONTHS.map((m, i) => ({
+        value: String(i + 1),
+        label: tx(`company.months.${m.toLowerCase()}`),
+      })),
+      help: t("company.help.fyStart"),
+    },
     {
       name: "timezone",
       label: t("company.fields.timezone"),
       type: "custom",
       required: true,
       validate: (v) => (v && !isTimeZone(v) ? t("company.errors.timezone", { zone: v }) : null),
-      render: (p) => <Combobox id={p.id} label={t("company.fields.timezone")} labelHidden value={p.value} onChange={(v) => p.onChange(v)} options={timeZoneOptions()} invalid={p.invalid} disabled={p.disabled} />,
+      render: (p) => (
+        <Combobox id={p.id} label={t("company.fields.timezone")} labelHidden value={p.value} onChange={(v) => p.onChange(v)} options={timeZoneOptions()} invalid={p.invalid} disabled={p.disabled} />
+      ),
     },
-    { name: "locale", label: t("company.fields.locale"), type: "select", options: LOCALES.map((l) => ({ value: l, label: l })), help: t("company.help.locale") },
+    {
+      name: "locale",
+      label: t("company.fields.locale"),
+      type: "select",
+      options: LOCALES.map((l) => ({ value: l, label: l })),
+      help: t("company.help.locale"),
+    },
   ];
 
   const memberName = (id?: string | null) => members.data?.find((m) => m.membership_id === id)?.full_name;
@@ -99,10 +191,32 @@ function CompanyBody({ tenant, canEdit }: { tenant: Tenant; canEdit: boolean }) 
         <div className="p-4">
           <KeyValueList
             items={[
-              { key: "name", label: t("company.fields.name"), value: tenant.name },
-              { key: "legal", label: t("company.fields.legalName"), value: tenant.legal_name },
-              { key: "trade", label: t("company.fields.tradeName"), value: tenant.trade_name },
-              { key: "roles", label: t("company.fields.tradeRoles"), value: tenant.trade_roles.length ? <span className="flex flex-wrap gap-1">{tenant.trade_roles.map((r) => <Pill key={r}>{tx(`company.roles.${r}`)}</Pill>)}</span> : null },
+              {
+                key: "name",
+                label: t("company.fields.name"),
+                value: tenant.name,
+              },
+              {
+                key: "legal",
+                label: t("company.fields.legalName"),
+                value: tenant.legal_name,
+              },
+              {
+                key: "trade",
+                label: t("company.fields.tradeName"),
+                value: tenant.trade_name,
+              },
+              {
+                key: "roles",
+                label: t("company.fields.tradeRoles"),
+                value: tenant.trade_roles.length ? (
+                  <span className="flex flex-wrap gap-1">
+                    {tenant.trade_roles.map((r) => (
+                      <Pill key={r}>{tx(`company.roles.${r}`)}</Pill>
+                    ))}
+                  </span>
+                ) : null,
+              },
             ]}
           />
         </div>
@@ -113,8 +227,17 @@ function CompanyBody({ tenant, canEdit }: { tenant: Tenant; canEdit: boolean }) 
         <div className="p-4">
           <KeyValueList
             items={[
-              { key: "addr", label: t("company.address"), value: formatAddress(tenant.registered_address), wide: true },
-              { key: "country", label: t("company.fields.country"), value: countryName(tenant.country) },
+              {
+                key: "addr",
+                label: t("company.address"),
+                value: formatAddress(tenant.registered_address),
+                wide: true,
+              },
+              {
+                key: "country",
+                label: t("company.fields.country"),
+                value: countryName(tenant.country),
+              },
             ]}
           />
         </div>
@@ -125,10 +248,31 @@ function CompanyBody({ tenant, canEdit }: { tenant: Tenant; canEdit: boolean }) 
         <div className="p-4">
           <KeyValueList
             items={[
-              { key: "ccy", label: t("company.fields.baseCurrency"), value: tenant.base_currency, mono: true },
-              { key: "fy", label: t("company.fields.fyStart"), value: t("company.fyValue", { month: tx(`company.months.${MONTHS[tenant.fiscal_year_start_month - 1].toLowerCase()}`), fy }) },
-              { key: "tz", label: t("company.fields.timezone"), value: tenant.timezone },
-              { key: "locale", label: t("company.fields.locale"), value: tenant.locale, mono: true },
+              {
+                key: "ccy",
+                label: t("company.fields.baseCurrency"),
+                value: tenant.base_currency,
+                mono: true,
+              },
+              {
+                key: "fy",
+                label: t("company.fields.fyStart"),
+                value: t("company.fyValue", {
+                  month: tx(`company.months.${MONTHS[tenant.fiscal_year_start_month - 1].toLowerCase()}`),
+                  fy,
+                }),
+              },
+              {
+                key: "tz",
+                label: t("company.fields.timezone"),
+                value: tenant.timezone,
+              },
+              {
+                key: "locale",
+                label: t("company.fields.locale"),
+                value: tenant.locale,
+                mono: true,
+              },
             ]}
           />
         </div>
@@ -173,9 +317,22 @@ function CompanyBody({ tenant, canEdit }: { tenant: Tenant; canEdit: boolean }) 
         <div className="p-4">
           <KeyValueList
             items={[
-              { key: "cell", label: t("company.region"), value: regionLabel(tenant.home_cell) },
-              { key: "since", label: t("company.createdOn"), value: formatDate(tenant.created_at) },
-              { key: "slug", label: t("company.slug"), value: tenant.slug, mono: true },
+              {
+                key: "cell",
+                label: t("company.region"),
+                value: regionLabel(tenant.home_cell),
+              },
+              {
+                key: "since",
+                label: t("company.createdOn"),
+                value: formatDate(tenant.created_at),
+              },
+              {
+                key: "slug",
+                label: t("company.slug"),
+                value: tenant.slug,
+                mono: true,
+              },
             ]}
           />
         </div>
@@ -186,11 +343,21 @@ function CompanyBody({ tenant, canEdit }: { tenant: Tenant; canEdit: boolean }) 
         onClose={() => setOpen(null)}
         title={t("company.editIdentity")}
         fields={identityFields}
-        initial={{ name: tenant.name, legal_name: tenant.legal_name ?? "", trade_name: tenant.trade_name ?? "", ...Object.fromEntries(TRADE_ROLES.map((r) => [`role_${r}`, tenant.trade_roles.includes(r)])) }}
+        initial={{
+          name: tenant.name,
+          legal_name: tenant.legal_name ?? "",
+          trade_name: tenant.trade_name ?? "",
+          ...Object.fromEntries(TRADE_ROLES.map((r) => [`role_${r}`, tenant.trade_roles.includes(r)])),
+        }}
         onSave={async (v) => {
           const roles = TRADE_ROLES.filter((r) => v[`role_${r}`] === true);
           if (!roles.length) throw fieldError("role_exporter", t("company.errors.tradeRoles"));
-          await save({ name: str(v.name), legal_name: str(v.legal_name), trade_name: str(v.trade_name) || null, trade_roles: roles });
+          await save({
+            name: str(v.name),
+            legal_name: str(v.legal_name),
+            trade_name: str(v.trade_name) || null,
+            trade_roles: roles,
+          });
         }}
       />
       <SectionDrawer
@@ -198,17 +365,45 @@ function CompanyBody({ tenant, canEdit }: { tenant: Tenant; canEdit: boolean }) 
         onClose={() => setOpen(null)}
         title={t("company.editAddress")}
         fields={addressFields}
-        initial={{ country: tenant.registered_address?.country ?? tenant.country, line1: tenant.registered_address?.line1 ?? "", line2: tenant.registered_address?.line2 ?? "", city: tenant.registered_address?.city ?? "", region: tenant.registered_address?.region ?? "", postal_code: tenant.registered_address?.postal_code ?? "" }}
-        onSave={async (v) => save({ registered_address: { country: str(v.country), line1: str(v.line1), line2: str(v.line2) || null, city: str(v.city), region: str(v.region) || null, postal_code: str(v.postal_code) || null } }).catch(flattenErrors("registered_address"))}
+        initial={{
+          country: tenant.registered_address?.country ?? tenant.country,
+          line1: tenant.registered_address?.line1 ?? "",
+          line2: tenant.registered_address?.line2 ?? "",
+          city: tenant.registered_address?.city ?? "",
+          region: tenant.registered_address?.region ?? "",
+          postal_code: tenant.registered_address?.postal_code ?? "",
+        }}
+        onSave={async (v) =>
+          save({
+            registered_address: {
+              country: str(v.country),
+              line1: str(v.line1),
+              line2: str(v.line2) || null,
+              city: str(v.city),
+              region: str(v.region) || null,
+              postal_code: str(v.postal_code) || null,
+            },
+          }).catch(flattenErrors("registered_address"))
+        }
       />
       <SectionDrawer
         open={open === "money"}
         onClose={() => setOpen(null)}
         title={t("company.editMoney")}
         fields={moneyFields}
-        initial={{ base_currency: tenant.base_currency, fiscal_year_start_month: String(tenant.fiscal_year_start_month), timezone: tenant.timezone, locale: tenant.locale }}
+        initial={{
+          base_currency: tenant.base_currency,
+          fiscal_year_start_month: String(tenant.fiscal_year_start_month),
+          timezone: tenant.timezone,
+          locale: tenant.locale,
+        }}
         onSave={async (v: FormValues) => {
-          const patch: TenantUpdate = { base_currency: str(v.base_currency), fiscal_year_start_month: Number(v.fiscal_year_start_month), timezone: str(v.timezone), locale: str(v.locale) || tenant.locale };
+          const patch: TenantUpdate = {
+            base_currency: str(v.base_currency),
+            fiscal_year_start_month: Number(v.fiscal_year_start_month),
+            timezone: str(v.timezone),
+            locale: str(v.locale) || tenant.locale,
+          };
           // Changing the base currency or the financial year affects numbering and reports: confirm first.
           if (patch.base_currency !== tenant.base_currency || patch.fiscal_year_start_month !== tenant.fiscal_year_start_month) {
             setPendingMoney(patch);
@@ -248,7 +443,9 @@ function BrandPanel({ canEdit }: { canEdit: boolean }) {
     const problem = checkBrandFile(kind, file);
     if (problem) return setErrors((e) => ({ ...e, [kind]: problem }));
     setErrors((e) => ({ ...e, [kind]: undefined }));
-    run(() => upload.mutateAsync({ kind, file }), { success: kind === "logo" ? t("company.brand.logoSaved") : t("company.brand.letterheadSaved") });
+    run(() => upload.mutateAsync({ kind, file }), {
+      success: kind === "logo" ? t("company.brand.logoSaved") : t("company.brand.letterheadSaved"),
+    });
   };
   return (
     <Panel as="section" aria-label={t("company.brand.title")}>
@@ -275,9 +472,21 @@ function BrandPanel({ canEdit }: { canEdit: boolean }) {
                   accept="image/png,image/jpeg"
                   maxSize={BRAND_LIMITS[kind].maxBytes}
                   onFiles={(files) => files[0] && put(kind, files[0])}
-                  onReject={(r) => setErrors((e) => ({ ...e, [kind]: r[0]?.reason === "size" ? t("company.brand.tooLarge", { kb: Math.round(BRAND_LIMITS[kind].maxBytes / 1024) }) : t("company.brand.wrongType") }))}
+                  onReject={(r) =>
+                    setErrors((e) => ({
+                      ...e,
+                      [kind]:
+                        r[0]?.reason === "size"
+                          ? t("company.brand.tooLarge", {
+                              kb: Math.round(BRAND_LIMITS[kind].maxBytes / 1024),
+                            })
+                          : t("company.brand.wrongType"),
+                    }))
+                  }
                   title={img ? t("company.brand.replace") : t("company.brand.upload")}
-                  hint={t("company.brand.limit", { kb: Math.round(BRAND_LIMITS[kind].maxBytes / 1024) })}
+                  hint={t("company.brand.limit", {
+                    kb: Math.round(BRAND_LIMITS[kind].maxBytes / 1024),
+                  })}
                 />
               )}
               {errors[kind] && (

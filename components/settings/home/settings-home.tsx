@@ -26,10 +26,21 @@ export function SettingsHome() {
   const { permissions, ready } = usePermissions();
   const [q, setQ] = useState("");
   const search = useRef<HTMLInputElement>(null);
-  useShortcut({ id: "settings-search", keys: "/", group: "lists", label: t("home.searchShortcut"), run: () => search.current?.focus() });
+  useShortcut({
+    id: "settings-search",
+    keys: "/",
+    group: "lists",
+    label: t("home.searchShortcut"),
+    run: () => search.current?.focus(),
+  });
 
   const localised = useMemo(
-    () => visibleSections(permissions).map((s) => ({ ...s, label: label("sections", `${s.key}.label`, s.label), description: label("sections", `${s.key}.description`, s.description) })),
+    () =>
+      visibleSections(permissions).map((s) => ({
+        ...s,
+        label: label("sections", `${s.key}.label`, s.label),
+        description: label("sections", `${s.key}.description`, s.description),
+      })),
     [permissions, label],
   );
   const groups = groupSections(searchSections(localised, q));
@@ -117,7 +128,11 @@ function RegistrationsHint() {
   const regs = useRegistrations();
   const n = regs.data ? needsAttention(regs.data).length : 0;
   if (!n) return null;
-  return <Pill tone="warn" className="mt-1.5 self-start">{t("home.hints.registrations", { count: n })}</Pill>;
+  return (
+    <Pill tone="warn" className="mt-1.5 self-start">
+      {t("home.hints.registrations", { count: n })}
+    </Pill>
+  );
 }
 
 function IntegrationsHint() {
@@ -126,8 +141,18 @@ function IntegrationsHint() {
   const providers = q.data?.providers ?? [];
   const attention = providers.filter((p) => providerState(p) === "needs_attention").length;
   const connected = providers.filter((p) => providerState(p) === "connected").length;
-  if (attention) return <Pill tone="warn" className="mt-1.5 self-start">{t("home.hints.integrationsAttention", { count: attention })}</Pill>;
-  if (connected) return <Pill tone="ok" className="mt-1.5 self-start">{t("home.hints.integrationsConnected", { count: connected })}</Pill>;
+  if (attention)
+    return (
+      <Pill tone="warn" className="mt-1.5 self-start">
+        {t("home.hints.integrationsAttention", { count: attention })}
+      </Pill>
+    );
+  if (connected)
+    return (
+      <Pill tone="ok" className="mt-1.5 self-start">
+        {t("home.hints.integrationsConnected", { count: connected })}
+      </Pill>
+    );
   return null;
 }
 
@@ -151,7 +176,14 @@ function AiFeaturesCard() {
             {t("home.ai.title")}
           </span>
         }
-        meta={data.enabled ? t("home.ai.metaOn", { count: data.features.filter((f) => f.enabled).length, total: data.features.length }) : data.reason_label}
+        meta={
+          data.enabled
+            ? t("home.ai.metaOn", {
+                count: data.features.filter((f) => f.enabled).length,
+                total: data.features.length,
+              })
+            : data.reason_label
+        }
       />
       {!data.enabled && (
         <div className="px-4 pt-3">
@@ -175,7 +207,18 @@ function AiFeaturesCard() {
               checked={f.enabled}
               ariaLabel={t("home.ai.toggle", { name: f.name })}
               disabled={!canManage || !f.can_enable || set.isPending}
-              onChange={(on) => run(() => set.mutateAsync({ path: { key: f.key }, body: { enabled: on } }), { success: on ? t("home.ai.turnedOn", { name: f.name }) : t("home.ai.turnedOff", { name: f.name }) })}
+              onChange={(on) =>
+                run(
+                  () =>
+                    set.mutateAsync({
+                      path: { key: f.key },
+                      body: { enabled: on },
+                    }),
+                  {
+                    success: on ? t("home.ai.turnedOn", { name: f.name }) : t("home.ai.turnedOff", { name: f.name }),
+                  },
+                )
+              }
             />
           </li>
         ))}
