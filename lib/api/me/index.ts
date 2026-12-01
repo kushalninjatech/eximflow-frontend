@@ -139,3 +139,4 @@ export function useSetCountryPacks() {
 }
 
 export { setMockWorkspaceAi, resetMockGates } from "./mock";
+export { usePreferences, type Preferences } from "./preferences";
