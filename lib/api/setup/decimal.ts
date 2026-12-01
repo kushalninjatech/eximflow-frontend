@@ -12,7 +12,7 @@ const DECIMAL = /^([+-])?(\d+)?(?:\.(\d+))?$/;
 
 export function isDecimal(value: string | number | null | undefined): boolean {
   if (value === null || value === undefined) return false;
-  const s = String(value).trim();
+  const s = String(value).trim().replace(/,/g, "");
   if (!s || s === "." || s === "+" || s === "-") return false;
   const m = DECIMAL.exec(s);
   return !!m && (m[2] !== undefined || m[3] !== undefined);
