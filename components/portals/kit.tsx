@@ -51,10 +51,10 @@ export function CompanyMark({ name, logo }: { name: string; logo?: string | null
   );
 }
 
-export function PublicHeader({ company, country, logo, subtitle, children }: { company: string; country?: string | null; logo?: string | null; subtitle?: ReactNode; children?: ReactNode }) {
+export function PublicHeader({ company, country, logo, subtitle, children, narrow }: { company: string; country?: string | null; logo?: string | null; subtitle?: ReactNode; children?: ReactNode; narrow?: boolean }) {
   return (
     <header className="glass sticky top-0 z-20 border-b border-hairline">
-      <div className="mx-auto flex h-14 w-full max-w-[1080px] items-center gap-3 px-4 md:px-6">
+      <div className={cn("mx-auto flex h-14 w-full items-center gap-3 px-4 md:px-6", narrow ? "max-w-[960px]" : "max-w-[1080px]")}>
         <CompanyMark name={company} logo={logo} />
         <div className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="flex items-center gap-1.5 truncate text-[14px] font-semibold text-ink">

@@ -99,7 +99,10 @@
     "tabTasks": "Tasks",
     "tabShipments": "Shipments",
     "tabInbox": "Inbox",
-    "tabMore": "More"
+    "tabMore": "More",
+    "screening": "Screening",
+    "shareLinks": "Share links",
+    "outsidePeople": "Outside people"
   },
   "mobile": {
     "tabs": "Primary mobile",

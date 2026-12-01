@@ -109,7 +109,7 @@ function ShipmentsTab({ session }: { session: PortalSession }) {
                 {rows.map((s) => (
                   <tr key={s.id} className="group relative border-b border-hairline last:border-0 hover:bg-subtle">
                     <td className="px-4 py-3">
-                      <Link href={`/portal/shipments/${s.id}`} className="mono font-semibold text-ink after:absolute after:inset-0 hover:underline">
+                      <Link href={`/portal/shipments/${s.id}`} className="mono whitespace-nowrap font-semibold text-ink after:absolute after:inset-0 hover:underline">
                         {s.ref}
                       </Link>
                       {s.buyer_po_ref && session.user.kind === "buyer" && <div className="text-[12px] text-ink-4">{t("portal.shipments.yourPo", { ref: s.buyer_po_ref })}</div>}
@@ -119,14 +119,14 @@ function ShipmentsTab({ session }: { session: PortalSession }) {
                         <Flag country={s.origin.country} size={13} /> {s.origin.name} <span className="text-ink-4">→</span> <Flag country={s.destination.country} size={13} /> {s.destination.name}
                       </span>
                     </td>
-                    <td className="px-3 py-3 tabular text-ink-3">
+                    <td className="whitespace-nowrap px-3 py-3 tabular text-ink-3">
                       {s.etd ? dateShort(s.etd) : "—"} → {s.eta ? dateShort(s.eta) : "—"}
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="whitespace-nowrap px-3 py-3">
                       <PhasePill phase={s.phase} />
                     </td>
                     <td className="px-3 py-3 text-ink-3">{s.latest_milestone ? `${label(s.latest_milestone.code)} · ${formatDateTime(s.latest_milestone.actual_at)}` : "—"}</td>
-                    {partner && <td className="px-3 py-3">{s.open_requests > 0 ? <StatusLabel tone="warn">{t("portal.shipments.waiting", { count: s.open_requests })}</StatusLabel> : s.pending_uploads > 0 ? <StatusLabel tone="info">{t("portal.shipments.inReview", { count: s.pending_uploads })}</StatusLabel> : <span className="text-ink-4">—</span>}</td>}
+                    {partner && <td className="whitespace-nowrap px-3 py-3">{s.open_requests > 0 ? <StatusLabel tone="warn">{t("portal.shipments.requests", { count: s.open_requests })}</StatusLabel> : s.pending_uploads > 0 ? <StatusLabel tone="info">{t("portal.shipments.inReview", { count: s.pending_uploads })}</StatusLabel> : <span className="text-ink-4">—</span>}</td>}
                     <td className="pe-3 text-ink-4">
                       <IconChevronRight size={14} className="rtl:-scale-x-100" />
                     </td>

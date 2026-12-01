@@ -74,6 +74,21 @@ export function useUpdateExternalUser(id: string) {
   });
 }
 
+/** Pause or restore any account from a list row (optimistic; the row's version goes as If-Match). */
+export function useSetExternalUserStatus() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, status, version }: { id: string; status: "active" | "suspended"; version: number }) => portalsApi.updateExternalUser(id, { status }, { ifMatch: etagFor(version) }),
+    onMutate: async ({ id, status }) => {
+      const snap = await snapshot(qc, portalsKeys.externalUsers);
+      patchLists<ExternalUser>(qc, ["external-users", "list"], (u) => (u.id === id ? { ...u, status } : u));
+      return { snap };
+    },
+    onError: (_e, _v, ctx) => rollback(qc, ctx?.snap),
+    onSettled: () => invalidate(qc, portalsKeys.externalUsers),
+  });
+}
+
 export function useArchiveExternalUser() {
   const qc = useQueryClient();
   return useMutation({

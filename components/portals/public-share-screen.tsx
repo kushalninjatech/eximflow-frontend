@@ -39,7 +39,7 @@ export function PublicShareScreen({ token }: { token: string }) {
     const gone = q.gone;
     return (
       <div className="flex min-h-dvh flex-col" data-screen="POR-01">
-        <PublicHeader company={t("share.public.title")}>
+        <PublicHeader narrow company={t("share.public.title")}>
           <LanguageSwitch />
         </PublicHeader>
         <GoneState
@@ -55,7 +55,7 @@ export function PublicShareScreen({ token }: { token: string }) {
   if (q.isLoading || !s)
     return (
       <div className="flex min-h-dvh flex-col" data-screen="POR-01" aria-busy="true">
-        <PublicHeader company="…" />
+        <PublicHeader narrow company="…" />
         <main className="mx-auto flex w-full max-w-[960px] flex-col gap-4 px-4 py-6 md:px-6">
           <h1 className="sr-only">{t("share.public.loading")}</h1>
           <Skeleton className="h-44" rounded="card" />
@@ -83,7 +83,7 @@ export function PublicShareScreen({ token }: { token: string }) {
 
   return (
     <div className="flex min-h-dvh flex-col" data-screen="POR-01">
-      <PublicHeader company={s.workspace.name} country={s.workspace.country} logo={s.workspace.logo_url} subtitle={t("share.public.sharedWith", { name: s.link.recipient_name })}>
+      <PublicHeader narrow company={s.workspace.name} country={s.workspace.country} logo={s.workspace.logo_url} subtitle={t("share.public.sharedWith", { name: s.link.recipient_name })}>
         <LanguageSwitch />
       </PublicHeader>
       <main className="mx-auto flex w-full max-w-[960px] flex-col gap-4 px-4 py-6 md:px-6 md:py-8">

@@ -79,7 +79,9 @@ export const NAV: NavGroup[] = [
       { id: "lettersOfCredit", href: "/letters-of-credit", icon: "lc", permission: "trade:read", screens: ["LC-01"] },
       { id: "bankSubmissions", href: "/bank-submissions", icon: "bank", permission: "trade:read", screens: ["BNK-01"] },
       { id: "compliance", href: "/compliance", icon: "compliance", permission: "trade:read", screens: ["CMP-01", "SCR-01"] },
+      { id: "screening", href: "/compliance/screening", icon: "compliance", permission: "master:read", screens: ["SCR-01"] },
       { id: "claims", href: "/claims", icon: "claims", permission: "trade:read", screens: ["CLM-01"] },
+      { id: "shareLinks", href: "/share-links", icon: "external", permission: "trade:read", screens: ["SHP-21"] },
     ],
   },
   {
@@ -136,6 +138,7 @@ export const NAV: NavGroup[] = [
       { id: "bankAccounts", href: "/settings/bank-accounts", icon: "bank", permission: "settings:manage", screens: ["SET-04"] },
       { id: "locations", href: "/settings/locations", icon: "building", permission: "settings:manage", screens: ["SET-05"] },
       { id: "users", href: "/settings/users", icon: "parties", permission: "members:manage", screens: ["SET-06"] },
+      { id: "outsidePeople", href: "/settings/outside-people", icon: "parties", permission: "members:manage", screens: ["SET-06b"] },
       { id: "roles", href: "/settings/roles", icon: "lock", permission: "members:manage", screens: ["SET-07"] },
       { id: "approvalLimits", href: "/settings/approval-limits", icon: "approvals", permission: "settings:manage", screens: ["SET-08"] },
       { id: "numbering", href: "/settings/numbering", icon: "hash", permission: "settings:manage", screens: ["SET-09"] },

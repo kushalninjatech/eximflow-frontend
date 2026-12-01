@@ -12,14 +12,16 @@
     },
     "expiry": {
       "label": "Link expires",
-      "preset": "{days, plural, one {In # day} other {In # days}}"
+      "preset": "{days, plural, one {In # day} other {In # days}}",
+      "date": "Pick a date"
     },
     "fields": {
       "recipient": "Who it's for",
       "email": "Their email (optional)",
       "showCommercial": "Show prices and values",
       "allowDownload": "Allow downloads",
-      "note": "Message on the page"
+      "note": "Message on the page",
+      "shipment": "Shipment"
     },
     "views": "{count, plural, =0 {Not opened yet} one {Opened once} other {Opened # times}}",
     "actions": {
@@ -73,6 +75,43 @@
       "document_not_in_shipment": "That document isn't part of this shipment.",
       "document_not_final": "Only final documents can be shared, not drafts.",
       "commercial_not_allowed": "Turn on “Show prices and values” to share commercial documents."
+    },
+    "help": "A read-only page for someone outside, without an account. It shows only final documents.",
+    "createdTitle": "Link ready",
+    "createdFor": "For {name}, until {date}.",
+    "linkLabel": "Share link",
+    "copied": "Link copied",
+    "copiedShort": "Copied",
+    "done": "Done",
+    "what": "What to share",
+    "documents": "Documents",
+    "pickShipmentFirst": "Choose the shipment first.",
+    "loadingDocs": "Loading documents…",
+    "noDocs": "This shipment has no documents yet.",
+    "draft": "Draft",
+    "draftNote": "Only final documents can be shared",
+    "commercialNote": "Turn on “Show prices and values” to include it",
+    "commercialHelp": "Includes the commercial invoice, insurance certificate and the invoice value.",
+    "recipientPlaceholder": "Rheinwerk logistics desk",
+    "emailHelp": "For your records. We don't send anything.",
+    "existing": "Links for {ref}",
+    "expiresIn": "expires {when}",
+    "revoked": "Link for {name} turned off",
+    "listTitle": "Share links",
+    "listSubtitle": "Read-only links to shipments and documents for people outside",
+    "noun": "share links",
+    "new": "New share link",
+    "newForShipment": "New link for {ref}",
+    "emptyTitle": "No share links",
+    "empty": "Give a buyer, broker or bank a read-only link to a shipment or chosen documents.",
+    "docCount": "{count, plural, one {# document} other {# documents}}",
+    "withValues": "with values",
+    "col": {
+      "what": "Shares",
+      "created": "Created",
+      "expires": "Expires",
+      "views": "Opened",
+      "status": "Status"
     }
   },
   "portal": {
@@ -238,7 +277,8 @@
       "eta": "ETA {date}",
       "waiting": "{count, plural, one {# waiting for you} other {# waiting for you}}",
       "inReview": "{count, plural, one {# being reviewed} other {# being reviewed}}",
-      "yourPo": "Your PO {ref}"
+      "yourPo": "Your PO {ref}",
+      "requests": "{count, plural, one {# request} other {# requests}}"
     },
     "shipment": {
       "loading": "Loading the shipment",
@@ -370,5 +410,81 @@
     "DELIVERED": "Delivered",
     "DOCS_TO_BANK": "Documents to bank",
     "PAYMENT_RECEIVED": "Payment received"
+  },
+  "people": {
+    "title": "Outside people",
+    "subtitle": "Brokers, forwarders, buyers and suppliers with portal access",
+    "noun": "portal access",
+    "tabs": "Outside people sections",
+    "tabPeople": "People",
+    "tabUploads": "Uploads to review",
+    "inviteTitle": "Invite someone outside",
+    "inviteHelp": "They get an email to set up their portal sign-in. Sending it is your approval.",
+    "sendInvite": "Send invitation",
+    "invited": "Invitation sent to {email}",
+    "resent": "Invitation sent again to {email}",
+    "paused": "{name}'s access is paused",
+    "restored": "{name}'s access is restored",
+    "kind": "Kind of access",
+    "kindHelp": {
+      "cha": "Customs broker: shipments, customs uploads",
+      "forwarder": "Forwarder: shipments, milestones, booking and BL",
+      "buyer": "Buyer: their orders, shipments, documents, invoices",
+      "supplier": "Supplier: purchase orders, CoA, cargo ready"
+    },
+    "role": {
+      "customs_broker": "customs broker",
+      "freight_forwarder": "freight forwarder",
+      "customer": "customer",
+      "supplier": "supplier"
+    },
+    "email": "Email",
+    "name": "Name",
+    "company": "Company",
+    "companyHelp": "A party with the {role} role.",
+    "access": "What they can see",
+    "shipments": "Shipments",
+    "language": "Portal language",
+    "languageHelp": "The portal and its emails use this language.",
+    "lang": {
+      "en": "English",
+      "de": "German",
+      "es": "Spanish",
+      "fr": "French",
+      "pt_BR": "Portuguese (Brazil)",
+      "ar": "Arabic",
+      "zh_CN": "Chinese (Simplified)",
+      "vi": "Vietnamese",
+      "tr": "Turkish",
+      "hi": "Hindi"
+    },
+    "search": "Search people or companies",
+    "allKinds": "All kinds",
+    "status": "Status",
+    "lastSeen": "Last seen",
+    "never": "Never",
+    "pending": "To review",
+    "allForCompany": "Everything for their company",
+    "selectedCount": "{count, plural, one {# record} other {# records}}",
+    "inviteExpired": "Invitation expired",
+    "emptyTitle": "No one outside yet",
+    "empty": "Invite your broker, forwarder, buyers or suppliers to see what's shared with them.",
+    "emptyFiltered": "No one matches.",
+    "uploads": {
+      "title": "Uploads to review",
+      "filter": "Upload status",
+      "file": "File",
+      "record": "Record",
+      "from": "From",
+      "when": "Received",
+      "note": "Note",
+      "noneTitle": "Nothing to review",
+      "none": "Uploads from partners land here as “Received, pending review”.",
+      "noneOther": "No uploads in this state",
+      "accepted": "{name} accepted. It's now a document in review on the record.",
+      "rejected": "Sent back with your note",
+      "rejectHelp": "{company} sees your note and can upload a new version.",
+      "whatToChange": "What needs to change"
+    }
   }
 }
