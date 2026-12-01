@@ -1243,5 +1243,351 @@
       "open": "Open",
       "void": "Void"
     }
+  },
+  "rulePacks": {
+    "intro": "Rule packs decide which documents a shipment needs: for which lanes, when, and from whom. Edit a draft, test it on a lane, then publish a new version; shipments pick it up from then on.",
+    "readOnly": "Owners and admins change rule packs.",
+    "newPack": "New rule pack",
+    "create": "Create pack",
+    "allPacks": "All packs",
+    "packCount": "{count, plural, one {# pack} other {# packs}}",
+    "suggestionsBadge": "{count} suggested",
+    "tabs": {
+      "label": "Show",
+      "packs": "Rule packs",
+      "checks": "Document checks"
+    },
+    "origin": {
+      "starter": "Starter",
+      "custom": "Custom"
+    },
+    "state": {
+      "draftOnly": "Draft, not published",
+      "withDraft": "v{version} + draft",
+      "published": "Published v{version}"
+    },
+    "fields": {
+      "name": "Name",
+      "code": "Code",
+      "jurisdiction": "Applies in",
+      "description": "Description"
+    },
+    "placeholders": {
+      "name": "Vietnam food and agri"
+    },
+    "help": {
+      "code": "Short and unique, like vn_agri.",
+      "jurisdiction": "A country code, a region (EU, GCC, ASEAN, USMCA) or _global."
+    },
+    "errors": {
+      "code": "Use letters, digits, . _ or - (up to 40)."
+    },
+    "empty": {
+      "title": "No rule packs yet",
+      "body": "Start with the starter packs: core trade documents, the EU, the US, GCC and more. You can edit them or write your own.",
+      "install": "Install starter packs",
+      "installed": "Starter packs installed"
+    },
+    "stages": {
+      "planning": "Planning",
+      "booking": "Booking",
+      "docs": "Documents",
+      "customs": "Customs",
+      "at_sea": "At sea",
+      "arrived": "Arrived",
+      "payment": "Payment"
+    },
+    "providers": {
+      "seller": "Seller",
+      "buyer": "Buyer",
+      "supplier": "Supplier",
+      "forwarder": "Forwarder",
+      "carrier": "Carrier",
+      "broker": "Customs broker",
+      "authority": "Authority",
+      "inspection_agency": "Inspection agency",
+      "insurer": "Insurer",
+      "bank": "Bank",
+      "us": "Us",
+      "exporter": "Exporter",
+      "importer": "Importer"
+    },
+    "levels": {
+      "mandatory": "Required",
+      "conditional": "If applicable"
+    },
+    "sides": {
+      "any": "Either side",
+      "origin": "Origin side",
+      "destination": "Destination side"
+    },
+    "directions": {
+      "export": "Export",
+      "import": "Import"
+    },
+    "modes": {
+      "sea": "Sea",
+      "air": "Air",
+      "road": "Road",
+      "rail": "Rail",
+      "multimodal": "Multimodal"
+    },
+    "categories": {
+      "chemicals": "Chemicals",
+      "pharma": "Pharma",
+      "textiles": "Textiles",
+      "agri": "Agri",
+      "food": "Food",
+      "engineering": "Engineering",
+      "ceramics": "Ceramics",
+      "electronics": "Electronics",
+      "other": "Other"
+    },
+    "flags": {
+      "dangerous_goods": "Dangerous goods",
+      "perishable": "Perishable",
+      "organic": "Organic",
+      "plant_origin": "Plant origin",
+      "animal_origin": "Animal origin",
+      "food": "Food",
+      "pharma_api": "Pharma API",
+      "childrens_product": "Children's product",
+      "metal_scrap": "Metal scrap",
+      "temperature_controlled": "Temperature controlled"
+    },
+    "payments": {
+      "advance": "Advance",
+      "lc_sight": "LC at sight",
+      "lc_usance": "LC usance",
+      "dp": "D/P",
+      "da": "D/A",
+      "open_account": "Open account",
+      "mixed": "Mixed"
+    },
+    "packing": {
+      "wood": "Wood",
+      "non_wood": "No wood",
+      "mixed": "Mixed"
+    },
+    "tri": {
+      "any": "Doesn't matter",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "editor": {
+      "editingDraft": "Editing v{version} draft · started {when}",
+      "publishedMeta": "Published v{version} · {when}",
+      "empty": "No rules yet",
+      "test": "Test on a lane",
+      "versions": "Versions",
+      "publish": "Publish v{version}",
+      "rules": "{count, plural, one {# rule} other {# rules}}",
+      "addRule": "Add rule",
+      "noRules": "No rules yet. Add the first document this pack asks for.",
+      "lead": "{count, plural, one {# day ahead} other {# days ahead}}",
+      "dependencies": "Order of documents",
+      "dependenciesMeta": "A document can wait for another's data",
+      "cycle": "These documents wait for each other: {path}. Remove one of the links.",
+      "dependsOn": "{doc} needs {on} first",
+      "noDependencies": "No order set: documents can be prepared in any order.",
+      "document": "Document",
+      "needsFirst": "Needs first",
+      "choose": "Choose",
+      "addDependency": "Add",
+      "ruleSaved": "{name} saved to the draft",
+      "archiveTitle": "Archive {name}?",
+      "archiveConfirm": "Archive pack",
+      "archiveBody": "Shipments stop using it for new requirements. It can be restored."
+    },
+    "diff": {
+      "none": "No changes to the rules.",
+      "added": "Added",
+      "changed": "Changed",
+      "removed": "Removed"
+    },
+    "publish": {
+      "title": "Publish version {version}",
+      "body": "New and open shipments use this version from now on. Documents already issued don't change.",
+      "changes": "Changes since v{from}",
+      "notes": "What changed and why",
+      "notesPlaceholder": "Vietnam now asks for a phytosanitary certificate on wooden pallets.",
+      "confirm": "Publish v{version}",
+      "done": "{name} v{version} published",
+      "conflict": "Someone else changed this pack. Reload it, then publish."
+    },
+    "test": {
+      "title": "Test on a lane",
+      "body": "Runs version {version} (the draft if there is one) on the lane below, before anything is published.",
+      "from": "From",
+      "to": "To",
+      "mode": "Transport",
+      "incoterm": "Incoterm",
+      "payment": "Payment",
+      "hs": "HS codes",
+      "flags": "Product flags",
+      "wood": "Wooden packing (pallets, crates)",
+      "preference": "Preferential origin claimed",
+      "result": "{count, plural, =0 {No documents} one {# document needed} other {# documents needed}}",
+      "none": "This pack asks for nothing on this lane.",
+      "after": "after {list}"
+    },
+    "versions": {
+      "title": "{name} versions",
+      "version": "Version {version}",
+      "published": "Published {date}",
+      "draft": "Draft"
+    },
+    "rule": {
+      "newTitle": "New rule",
+      "editTitle": "Edit {name}",
+      "description": "When the conditions match a shipment, it needs this document.",
+      "save": "Save to draft",
+      "fields": {
+        "name": "Rule name",
+        "key": "Key",
+        "document": "Document",
+        "stage": "Needed by",
+        "provider": "Provided by",
+        "level": "Requirement",
+        "side": "Which side",
+        "lead": "Lead time (days)",
+        "active": "Active",
+        "note": "Note for the team",
+        "source": "Source",
+        "directions": "Direction",
+        "destCountries": "To countries",
+        "destRegions": "To regions",
+        "originCountries": "From countries",
+        "originRegions": "From regions",
+        "hs": "HS codes starting with",
+        "categories": "Product categories",
+        "flagsAny": "Products that are",
+        "incoterms": "Incoterms",
+        "payments": "Payment methods",
+        "modes": "Transport",
+        "packing": "Packing",
+        "lc": "Under a letter of credit",
+        "preference": "Preferential origin claimed"
+      },
+      "placeholders": {
+        "name": "Phytosanitary certificate for wooden pallets to Vietnam",
+        "source": "Circular 15/2018/TT-BNNPTNT"
+      },
+      "help": {
+        "key": "Set once; versions compare rules by key.",
+        "lead": "How many days before the stage it must be ready.",
+        "hs": "Prefixes or ranges, separated by commas: 29, 3301, 8501-8504."
+      },
+      "conditions": "Applies when",
+      "conditionsHelp": "Leave a field empty to match any shipment.",
+      "chooseDocument": "Choose a document",
+      "errors": {
+        "name": "Name the rule.",
+        "rule_key": "Use lowercase letters, digits, . _ or - (2 to 100); keys are unique within a pack.",
+        "document_type_code": "Choose the document this rule asks for.",
+        "needed_by_stage": "Choose when it's needed.",
+        "provider": "Choose who provides it.",
+        "lead_time_days": "Lead time is 0 to 365 days."
+      }
+    },
+    "ai": {
+      "title": "{count, plural, one {# suggested rule} other {# suggested rules}}",
+      "label": "Suggested by AI from your shipments",
+      "addTo": "Add to",
+      "choosePack": "Choose a pack",
+      "into": "Goes into {pack}'s draft",
+      "add": "Add to draft",
+      "editFirst": "Edit first",
+      "reject": "Reject",
+      "accepted": "Added to the {pack} draft. Publish to use it.",
+      "footer": "Accepting adds the rule to a draft. Nothing changes for shipments until someone publishes.",
+      "rejectTitle": "Reject this suggestion?",
+      "rejectBody": "Say why so the AI suggests better rules next time.",
+      "reason": "Reason",
+      "reasonPlaceholder": "Vietnam doesn't ask for this when pallets are heat-treated and stamped.",
+      "rejectConfirm": "Reject suggestion",
+      "rejected": "Suggestion rejected"
+    },
+    "checks": {
+      "title": "Document checks",
+      "meta": "What Document check compares across a shipment's documents",
+      "lcOnly": "LC only",
+      "severity": "Severity",
+      "saved": "Check updated",
+      "toggle": "Use {name}",
+      "on": "{name} is on",
+      "off": "{name} is off",
+      "severities": {
+        "blocking": "Blocks sending",
+        "warning": "Warns",
+        "info": "Notes only"
+      },
+      "operators": {
+        "exact": "must match exactly",
+        "normalized_text": "must match (ignoring case and spacing)",
+        "fuzzy_text": "must be close",
+        "numeric_tolerance": "must match within a tolerance",
+        "as_set": "same items in any order",
+        "date_order": "dates in order",
+        "presence": "must be present",
+        "lc_term": "must follow the LC",
+        "consistency": "must be consistent"
+      }
+    }
+  },
+  "integrations": {
+    "intro": "{count, plural, =0 {Nothing connected yet.} one {# connection.} other {# connections.}} AI only works with what you connect here, and nothing is sent without someone approving it.",
+    "readOnly": "Owners and admins connect services.",
+    "categories": {
+      "email": "Email",
+      "messaging": "Messaging",
+      "accounting": "Accounting",
+      "carriers": "Carriers and tracking",
+      "storage": "Files"
+    },
+    "states": {
+      "connected": "Connected",
+      "connecting": "Waiting to finish",
+      "needs_attention": "Needs reconnecting",
+      "not_connected": "Not connected",
+      "unavailable": "Not available yet"
+    },
+    "planned": {
+      "quickbooks": "Post invoices and payments to QuickBooks Online.",
+      "xero": "Post invoices and payments to Xero.",
+      "zoho_books": "Post invoices and payments to Zoho Books.",
+      "google_drive": "Keep shipment files in your Drive.",
+      "carrier_tracking": "Track containers and vessels from carriers directly."
+    },
+    "pendingAccount": "Account not confirmed yet",
+    "synced": "synced {when}",
+    "connect": "Connect {name}",
+    "finish": "Finish connecting",
+    "reconnect": "Reconnect",
+    "sync": "Sync now",
+    "syncStarted": "Sync started",
+    "disconnect": "Disconnect",
+    "connected": "{name} connected",
+    "notAvailable": "Not available in this workspace yet",
+    "disconnectTitle": "Disconnect {name}?",
+    "disconnectBody": "New messages stop arriving and drafts can't be sent from this account. Messages already in EximFlow stay.",
+    "disconnected": "{name} disconnected",
+    "footer": "Each person connects their own mailbox; EximFlow reads what's needed to file messages against trades. Replies and follow-ups are drafted for you and go out only after approval.",
+    "tally": {
+      "company": "Writing to {company}",
+      "noCompany": "Bridge not set up",
+      "lastSync": "last sync {when}",
+      "failed": "{count, plural, one {# failed} other {# failed}}",
+      "syncNow": "Sync now",
+      "syncing": "Sync queued",
+      "open": "Tally settings"
+    }
+  },
+  "tally": {
+    "bridge": {
+      "online": "Bridge online",
+      "offline": "Bridge offline",
+      "never_connected": "Not connected"
+    }
   }
 }

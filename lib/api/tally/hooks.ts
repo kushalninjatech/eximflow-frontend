@@ -24,7 +24,7 @@ export function useTallyMappings() {
 }
 
 export function useTallySyncLog(status?: SyncStatus) {
-  return useCursorList({ queryKey: tallyKeys.log(status), fetchPage: (cursor) => tallyApi().syncLog({ status, cursor }) });
+  return useCursorList<SyncLogEntry, { items: SyncLogEntry[]; next_cursor: string | null }>({ queryKey: tallyKeys.log(status), fetchPage: (cursor) => tallyApi().syncLog({ status, cursor }) });
 }
 
 export function useSaveTallyMappings() {

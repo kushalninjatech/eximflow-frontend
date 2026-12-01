@@ -1,7 +1,7 @@
 /**
  * Onboarding (ONB-01…08): wizard progress (`// MOCK:` endpoints), step logic and lanes → facts. Each step's
  * data goes through its own domain (workspace, registrations, bank-accounts, members, imports, integrations,
- * country-packs, rule-packs). The pre-rework screens still use `./legacy`.
+ * country-packs, rule-packs). 
  */
 import { byMode } from "@/lib/api/setup/adapter";
 import { onboardingHttp } from "./http";

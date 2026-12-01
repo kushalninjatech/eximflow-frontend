@@ -1,4 +1,4 @@
-/** Integrations (SET-13, ONB-05): interface, http + mock adapters; hooks in `./hooks`. Legacy screens use `./legacy`. */
+/** Integrations (SET-13, ONB-05): interface, http + mock adapters; hooks in `./hooks`. */
 import { byMode } from "@/lib/api/setup/adapter";
 import { integrationsHttp } from "./http";
 import { integrationsMock } from "./mock";
