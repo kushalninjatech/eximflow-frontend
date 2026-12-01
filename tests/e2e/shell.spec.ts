@@ -18,6 +18,9 @@ async function as(page: Page, subject: string, extra: Record<string, string> = {
 }
 
 async function axeClean(page: Page, include?: string) {
+  // Measure settled colours: entrance animations fade text in, which reads as low contrast mid-flight.
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForTimeout(250);
   const builder = new AxeBuilder({ page });
   if (include) builder.include(include);
   const r = await builder.withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
