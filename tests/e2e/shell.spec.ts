@@ -49,6 +49,7 @@ test.describe("desktop shell", () => {
   });
 
   test("settings pages open from the sidebar", async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) < 1280, "the icon rail links Settings home only");
     await page.goto("/");
     await page.getByRole("button", { name: "Show all settings" }).click();
     await page.getByRole("link", { name: "Profile and preferences" }).click();
