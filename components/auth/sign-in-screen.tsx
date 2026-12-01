@@ -28,10 +28,8 @@ export function SignInScreen() {
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
   return (
-    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-canvas px-4 py-10">
-      {/* a quiet horizon: the only decoration, in hairline tones */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[42vh] border-b border-hairline bg-subtle" />
-      <div className="relative w-full max-w-[440px]">
+    <main className="flex min-h-dvh items-center justify-center bg-canvas px-4 py-10">
+      <div className="w-full max-w-[440px]">
         <div className="mb-7 flex items-center justify-center gap-2.5">
           <LogoMark width={40} height={26} id="signin" />
           <Wordmark className="text-[22px]" />

@@ -14,10 +14,15 @@ function apply(subject: DemoSubject | null, org: string) {
   setTokenSource(async () => (subject ? demoToken(subject, org) : null));
 }
 
-function initial(): { subject: DemoSubject | null; org: string } {
-  if (typeof document === "undefined") return { subject: null, org: DEMO_ORG };
-  const fromCookie = readCookie(DEMO_SUBJECT_COOKIE);
-  const org = readCookie(DEMO_ORG_COOKIE) || DEMO_ORG;
+function initial(server?: { subject: DemoSubject | null; org: string | null }): { subject: DemoSubject | null; org: string } {
+  if (typeof document === "undefined") {
+    // Server render: the root layout passed the request's cookie (proxy.ts set it in mock mode).
+    const subject = server?.subject ?? null;
+    // No apply(): module state must not be shared between requests on the server.
+    return { subject, org: server?.org || DEMO_ORG };
+  }
+  const fromCookie = readCookie(DEMO_SUBJECT_COOKIE) ?? server?.subject ?? null;
+  const org = readCookie(DEMO_ORG_COOKIE) || server?.org || DEMO_ORG;
   // Mock mode with no session: sign in as the owner (proxy.ts does the same on the server).
   const subject = isDemoSubject(fromCookie) ? fromCookie : getApiMode() === "mock" ? "demo_owner" : null;
   if (subject && !fromCookie) writeCookie(DEMO_SUBJECT_COOKIE, subject);
@@ -33,9 +38,9 @@ function clearCookie(name: string) {
  * Demo sign-in: bearer `fake:<org>:<subject>` (the backend's fake auth). The subject lives in a cookie so a reload
  * keeps you signed in and proxy.ts can protect routes; the token itself is built in memory per request.
  */
-export function DemoSession({ children }: { children: ReactNode }) {
+export function DemoSession({ children, initial: server }: { children: ReactNode; initial?: { subject: DemoSubject | null; org: string | null } }) {
   const qc = useQueryClient();
-  const [{ subject, org }, setState] = useState(initial);
+  const [{ subject, org }, setState] = useState(() => initial(server));
   const [expired, setExpired] = useState(false);
 
   useEffect(() => {
