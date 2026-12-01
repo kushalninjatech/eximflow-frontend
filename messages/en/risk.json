@@ -1,1 +1,363 @@
-{}
+{
+  "screening": {
+    "title": "Screening log",
+    "subtitle": "Sanctions and denied-party checks across parties and shipments",
+    "lists": {
+      "us_csl": "US Consolidated Screening List",
+      "uk_sl": "UK Sanctions List",
+      "un_sc": "UN Security Council Consolidated List",
+      "eu_fsf": "EU Financial Sanctions Files",
+      "ca_sema": "Canada Consolidated Autonomous Sanctions List",
+      "au_dfat": "Australian Sanctions Consolidated List",
+      "ch_seco": "Swiss sanctions list (SECO)",
+      "fake": "Synthetic test list"
+    },
+    "listShort": {
+      "us_csl": "US CSL",
+      "uk_sl": "UK",
+      "un_sc": "UN",
+      "eu_fsf": "EU",
+      "ca_sema": "Canada",
+      "au_dfat": "Australia",
+      "ch_seco": "Switzerland",
+      "fake": "Test"
+    },
+    "trigger": {
+      "party_created": "Party added",
+      "party_changed": "Party changed",
+      "party_restored": "Party restored",
+      "list_update": "List update",
+      "manual": "Screened by hand",
+      "order_confirmation": "Order confirmation",
+      "document_finalization": "Document finalisation"
+    },
+    "status": {
+      "clear": "Clear",
+      "potential_match": "Potential match"
+    },
+    "matchType": {
+      "exact": "Exact",
+      "strong": "Strong",
+      "possible": "Possible"
+    },
+    "matchStatus": {
+      "pending": "Needs a decision",
+      "cleared": "Cleared",
+      "confirmed": "Confirmed"
+    },
+    "entityType": {
+      "individual": "Individual",
+      "entity": "Company",
+      "vessel": "Vessel",
+      "aircraft": "Aircraft",
+      "unknown": "Not stated"
+    },
+    "nameKind": {
+      "primary": "Listed name",
+      "alias": "Also known as",
+      "former": "Formerly known as",
+      "original_script": "Original script"
+    },
+    "partyState": {
+      "never": "Not screened",
+      "clear": "Clear",
+      "held": "On hold",
+      "confirmed": "Confirmed match",
+      "outdated": "Re-screen due"
+    },
+    "score": "{score}% similar",
+    "listVersion": "{list} · version {version}",
+    "actions": {
+      "screenNow": "Screen now",
+      "clear": "Clear match",
+      "confirm": "Confirm match",
+      "viewEntry": "View listing"
+    },
+    "decide": {
+      "title": "Decide this match",
+      "reasonLabel": "Why",
+      "reasonHelp": "A reviewer reads this later. Say what you checked (registry number, address, directors).",
+      "clearHelp": "Not the listed party. Orders and documents for this party can go ahead.",
+      "confirmHelp": "This is the listed party. Nothing is reported or rejected automatically; you decide what to do with the trade."
+    },
+    "hold": {
+      "title": "On hold for screening",
+      "body": "{party} has a possible sanctions match. Orders can't be confirmed and documents can't be finalised until an owner or finance person decides it.",
+      "cta": "Review the match"
+    },
+    "filters": {
+      "needsDecision": "Needs a decision",
+      "all": "All screenings"
+    },
+    "summary": {
+      "pending": "{count, plural, one {# match needs a decision} other {# matches need a decision}}",
+      "held": "{count, plural, one {# party on hold} other {# parties on hold}}"
+    },
+    "empty": "No screenings yet. Parties are screened when they're added and whenever a list updates.",
+    "noPermission": "Only an owner or a finance person can decide matches.",
+    "issues": {
+      "decision_required": "Choose whether this is the listed party.",
+      "reason_too_short": "Say why in at least 10 characters, so a reviewer can follow it later.",
+      "already_decided": "Someone already decided this match."
+    }
+  },
+  "insurance": {
+    "title": "Insurance policies",
+    "kind": {
+      "marine_open": "Marine open cover",
+      "marine_single": "Marine single voyage",
+      "credit": "Credit insurance"
+    },
+    "status": {
+      "upcoming": "Starts later",
+      "active": "Active",
+      "expiring": "Expiring soon",
+      "expired": "Expired"
+    },
+    "clause": {
+      "icc_a": "ICC (A)",
+      "icc_b": "ICC (B)",
+      "icc_c": "ICC (C)",
+      "icc_air": "ICC (Air)",
+      "war": "War",
+      "strikes": "Strikes"
+    },
+    "limitStatus": {
+      "approved": "Approved",
+      "pending": "Requested",
+      "refused": "Refused",
+      "cancelled": "Cancelled"
+    },
+    "declarationStatus": {
+      "draft": "Draft",
+      "declared": "Declared",
+      "certified": "Certificate issued",
+      "cancelled": "Cancelled"
+    },
+    "exposure": {
+      "within": "Within cover",
+      "over": "Over cover",
+      "no_cover": "No cover"
+    },
+    "fields": {
+      "insuredValue": "Insured value",
+      "premium": "Premium",
+      "cifValue": "CIF/CIP value",
+      "uplift": "Uplift",
+      "rate": "Premium rate",
+      "perShipmentLimit": "Per-shipment limit",
+      "annualLimit": "Annual limit",
+      "deductible": "Deductible",
+      "insuredPct": "Insured share",
+      "discretionaryLimit": "Discretionary limit",
+      "remaining": "Remaining cover"
+    },
+    "actions": {
+      "declare": "Declare to insurer",
+      "certify": "Record certificate",
+      "cancel": "Cancel declaration",
+      "addPolicy": "Add policy"
+    },
+    "late": "Declared late",
+    "usage": "{used}% of the annual limit used",
+    "empty": "No policies yet. Add your marine open cover or credit insurance policy.",
+    "issues": {
+      "policy": {
+        "policy_no_required": "Enter the policy number.",
+        "insurer_required": "Enter the insurer.",
+        "dates_reversed": "The policy ends after it starts.",
+        "terms_required": "Fill in the cover terms.",
+        "rate_out_of_range": "The premium rate is a percent between 0 and 10.",
+        "limit_required": "Enter the per-shipment limit.",
+        "annual_below_shipment": "The annual limit can't be below the per-shipment limit.",
+        "insured_pct_out_of_range": "The insured percentage is between 1 and 100.",
+        "currency_mismatch": "Use the policy currency.",
+        "uplift_out_of_range": "Uplift is between 0 and 100 percent."
+      },
+      "declaration": {
+        "policy_not_open": "Declarations are made under an open marine cover.",
+        "policy_archived": "This policy is archived.",
+        "outside_validity": "The departure date is outside the policy period.",
+        "mode_not_covered": "The policy doesn't cover this mode of transport.",
+        "currency_mismatch": "Declare in the policy currency.",
+        "invoice_value_required": "Enter the invoice value.",
+        "freight_required": "Enter the freight: the Incoterm doesn't include it.",
+        "over_shipment_limit": "The insured value is above the policy's per-shipment limit.",
+        "over_annual_limit": "The insured value would take the policy over its annual limit.",
+        "shipment_already_declared": "This shipment is already declared under this policy.",
+        "goods_required": "Describe the goods.",
+        "uplift_out_of_range": "Uplift is between 0 and 100 percent."
+      },
+      "transition": {
+        "not_allowed": "The declaration can't move to that state from here.",
+        "certificate_required": "Enter the certificate number the insurer issued.",
+        "reason_required": "Say why in at least 10 characters.",
+        "already_departed": "The goods have left: a certified declaration can't be cancelled after departure."
+      }
+    }
+  },
+  "claims": {
+    "title": "Claims",
+    "subtitle": "Quality, quantity, transit and credit-insurance claims",
+    "kind": {
+      "quality": "Quality",
+      "quantity": "Quantity",
+      "transit_damage": "Transit damage",
+      "credit_insurance": "Credit insurance",
+      "other": "Other"
+    },
+    "direction": {
+      "received": "Against us",
+      "filed": "Filed by us"
+    },
+    "counterpartyRole": {
+      "buyer": "Buyer",
+      "insurer": "Insurer",
+      "carrier": "Carrier",
+      "supplier": "Supplier",
+      "other": "Other"
+    },
+    "status": {
+      "draft": "Draft",
+      "lodged": "Lodged",
+      "surveying": "Survey",
+      "negotiating": "Negotiating",
+      "agreed": "Agreed",
+      "settled": "Settled",
+      "rejected": "Rejected",
+      "withdrawn": "Withdrawn"
+    },
+    "rootCause": {
+      "packing": "Packing",
+      "production": "Production",
+      "raw_material": "Raw material",
+      "handling_in_transit": "Handling in transit",
+      "carrier": "Carrier",
+      "documentation": "Documentation",
+      "buyer_side": "Buyer's side",
+      "weather": "Weather",
+      "insolvency": "Insolvency",
+      "protracted_default": "Protracted default",
+      "unknown": "Not known yet"
+    },
+    "evidenceKind": {
+      "photo": "Photo",
+      "survey_report": "Survey report",
+      "lab_report": "Lab report",
+      "invoice": "Invoice",
+      "packing_list": "Packing list",
+      "bill_of_lading": "Bill of lading",
+      "delivery_receipt": "Delivery receipt",
+      "correspondence": "Correspondence",
+      "credit_note": "Credit note",
+      "other": "Other"
+    },
+    "method": {
+      "credit_note": "Credit note",
+      "refund": "Refund",
+      "replacement": "Replacement goods",
+      "discount_next_order": "Discount on next order",
+      "insurer_payment": "Paid by insurer",
+      "carrier_payment": "Paid by carrier",
+      "supplier_credit": "Supplier credit",
+      "write_off": "Write-off"
+    },
+    "recoverySource": {
+      "insurer": "Insurer",
+      "carrier": "Carrier",
+      "supplier": "Supplier",
+      "other": "Other"
+    },
+    "approval": {
+      "not_needed": "No approval needed",
+      "pending": "Waiting for a second approval",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "deadline": {
+      "respond_to_buyer": "Answer the buyer by",
+      "notify_carrier": "Notify the carrier by",
+      "carrier_time_bar": "Time bar (carrier)",
+      "notify_insurer": "Notify the insurer by",
+      "insurer_time_bar": "Time bar (insurer)",
+      "notify_threatened_loss": "Notify threatened loss by",
+      "claim_from": "Claim can be filed from"
+    },
+    "fields": {
+      "claimed": "Claimed",
+      "assessed": "Assessed",
+      "agreed": "Agreed",
+      "settled": "Settled",
+      "recovered": "Recovered",
+      "net": "Net",
+      "timeBar": "Time bar",
+      "exposure": "Open exposure",
+      "receivable": "Expected in"
+    },
+    "actions": {
+      "lodge": "Lodge claim",
+      "survey": "Start survey",
+      "negotiate": "Move to negotiation",
+      "agree": "Record agreement",
+      "reject": "Mark rejected",
+      "withdraw": "Withdraw claim",
+      "settle": "Record settlement",
+      "approvePayout": "Approve payout",
+      "rejectPayout": "Reject payout",
+      "addRecovery": "Record recovery",
+      "addEvidence": "Add evidence",
+      "newClaim": "New claim",
+      "draftWithAi": "Draft with AI"
+    },
+    "payoutHelp": "Refunds and write-offs are approved by a second finance person before they count as settled.",
+    "empty": "No claims. Record one when a buyer complains or when goods arrive damaged.",
+    "issues": {
+      "transition": {
+        "not_allowed": "The claim can't move to that state from here.",
+        "claimed_required": "Enter the amount claimed.",
+        "incident_date_required": "Enter when the loss happened.",
+        "counterparty_required": "Say who the claim is with.",
+        "evidence_required": "Add at least one piece of evidence (photos, survey, delivery receipt).",
+        "policy_required": "Choose the insurance policy the claim is under.",
+        "time_barred": "The time bar has passed: the claim can't be lodged any more.",
+        "surveyor_required": "Name the surveyor.",
+        "survey_report_required": "Attach the survey report.",
+        "assessed_required": "Enter the loss the survey assessed.",
+        "agreed_required": "Enter the amount agreed.",
+        "agreed_above_claimed": "The agreed amount can't be more than the amount claimed, in the same currency.",
+        "root_cause_required": "Record the root cause before agreeing a buyer's claim.",
+        "reason_required": "Say why in at least 10 characters.",
+        "settlement_pending": "A settlement is waiting for approval."
+      },
+      "settlement": {
+        "not_agreed": "Agree the amount before recording the settlement.",
+        "method_not_allowed": "Choose how this claim is settled.",
+        "amount_mismatch": "The settlement equals the agreed amount, in the same currency.",
+        "date_in_future": "The settlement date can't be in the future.",
+        "date_required": "Enter the settlement date.",
+        "already_settled": "This claim is already settled."
+      },
+      "approval": {
+        "nothing_pending": "No settlement is waiting for approval.",
+        "same_person": "Someone other than the person who proposed the payout approves it.",
+        "reason_required": "Say why in at least 10 characters."
+      },
+      "recovery": {
+        "not_recoverable_yet": "Record recoveries once the claim is settled (or, for a claim we filed, agreed).",
+        "amount_required": "Enter the amount recovered.",
+        "currency_mismatch": "Record the recovery in the claim's currency.",
+        "over_recovery": "That would recover more than the loss.",
+        "date_in_future": "The date can't be in the future."
+      },
+      "create": {
+        "title_required": "Give the claim a short title.",
+        "counterparty_required": "Say who the claim is with.",
+        "claimed_required": "Enter the amount claimed.",
+        "dates_order": "The loss was found after it happened.",
+        "date_in_future": "The date can't be in the future.",
+        "direction_mismatch": "This kind of claim is one we file, not one we receive.",
+        "fx_rate_invalid": "The exchange rate is a positive number."
+      }
+    }
+  }
+}

@@ -1,1 +1,180 @@
-{}
+{
+  "share": {
+    "title": "Share link",
+    "subject": {
+      "shipment": "Whole shipment",
+      "document_set": "Chosen documents"
+    },
+    "status": {
+      "active": "Active",
+      "expired": "Expired",
+      "revoked": "Turned off"
+    },
+    "expiry": {
+      "label": "Link expires",
+      "preset": "{days, plural, one {In # day} other {In # days}}"
+    },
+    "fields": {
+      "recipient": "Who it's for",
+      "email": "Their email (optional)",
+      "showCommercial": "Show prices and values",
+      "allowDownload": "Allow downloads",
+      "note": "Message on the page"
+    },
+    "views": "{count, plural, =0 {Not opened yet} one {Opened once} other {Opened # times}}",
+    "actions": {
+      "create": "Create link",
+      "copy": "Copy link",
+      "revoke": "Turn off link"
+    },
+    "tokenOnce": "Copy the link now. For security it isn't shown again.",
+    "public": {
+      "sharedBy": "Shared by {company}",
+      "expires": "This page is available until {date}",
+      "download": "Download",
+      "progress": "{pct}% of the journey done",
+      "expired": "This link has expired. Ask {company} for a new one.",
+      "expiredGeneric": "This link has expired. Ask the sender for a new one.",
+      "revoked": "This link was turned off by the sender.",
+      "notFound": "This link doesn't exist. Check you copied all of it.",
+      "documents": "Documents",
+      "timeline": "Shipment progress",
+      "late": "Later than planned"
+    },
+    "issues": {
+      "shipment_required": "Choose the shipment to share.",
+      "recipient_required": "Say who the link is for.",
+      "email_invalid": "Check the email address.",
+      "expiry_required": "Choose when the link expires.",
+      "expiry_too_soon": "The link must stay open for at least an hour.",
+      "expiry_too_far": "Links expire within 90 days.",
+      "documents_required": "Choose at least one document.",
+      "document_not_in_shipment": "That document isn't part of this shipment.",
+      "document_not_final": "Only final documents can be shared, not drafts.",
+      "commercial_not_allowed": "Turn on “Show prices and values” to share commercial documents."
+    }
+  },
+  "portal": {
+    "title": "Partner portal",
+    "kind": {
+      "cha": "Customs broker",
+      "forwarder": "Forwarder",
+      "buyer": "Buyer",
+      "supplier": "Supplier"
+    },
+    "userStatus": {
+      "invited": "Invited",
+      "active": "Active",
+      "suspended": "Paused"
+    },
+    "access": {
+      "all_for_party": "Everything for their company",
+      "selected": "Only the records picked here"
+    },
+    "uploadKind": {
+      "checklist": "Checklist",
+      "shipping_bill": "Export declaration",
+      "bl_draft": "BL draft",
+      "booking_confirmation": "Booking confirmation",
+      "coa": "Certificate of analysis",
+      "packing_list": "Packing list",
+      "other": "Other document"
+    },
+    "uploadStatus": {
+      "received_pending_review": "Received, pending review",
+      "accepted": "Accepted",
+      "rejected": "Needs changes"
+    },
+    "requestState": {
+      "open": "Waiting for you",
+      "pending_review": "Being reviewed",
+      "done": "Done"
+    },
+    "orderStatus": {
+      "confirmed": "Confirmed",
+      "in_production": "In production",
+      "partly_shipped": "Partly shipped",
+      "shipped": "Shipped",
+      "completed": "Completed"
+    },
+    "invoiceStatus": {
+      "open": "Open",
+      "partly_paid": "Partly paid",
+      "paid": "Paid",
+      "overdue": "Overdue"
+    },
+    "poStatus": {
+      "sent": "Waiting for your answer",
+      "acknowledged": "Accepted",
+      "declined": "Declined",
+      "cargo_ready": "Cargo ready",
+      "shipped": "Shipped",
+      "closed": "Closed"
+    },
+    "nav": {
+      "shipments": "Shipments",
+      "orders": "Orders",
+      "invoices": "Invoices",
+      "purchaseOrders": "Purchase orders"
+    },
+    "actions": {
+      "upload": "Upload document",
+      "recordMilestone": "Update milestone",
+      "accept": "Accept order",
+      "decline": "Decline order",
+      "cargoReady": "Report cargo ready",
+      "invite": "Invite",
+      "resend": "Resend invitation",
+      "suspend": "Pause access",
+      "reactivate": "Restore access",
+      "revoke": "Remove access",
+      "acceptUpload": "Accept",
+      "rejectUpload": "Ask for changes"
+    },
+    "promisedLate": "Later than the date we need it",
+    "suspended": "Your access is paused. Contact the company that invited you.",
+    "ended": "Your access to this portal has ended.",
+    "empty": {
+      "shipments": "Nothing shared with you yet.",
+      "orders": "No orders yet.",
+      "invoices": "No invoices yet.",
+      "purchaseOrders": "No purchase orders yet."
+    },
+    "issues": {
+      "account": {
+        "email_invalid": "Check the email address.",
+        "name_required": "Enter the person's name.",
+        "party_required": "Choose their company.",
+        "party_role_mismatch": "That company isn't set up for this kind of access (check its roles on the party).",
+        "access_required": "Pick at least one record they can see.",
+        "records_not_for_kind": "This kind of account can't see those records."
+      },
+      "upload": {
+        "kind_not_allowed": "You can't upload this kind of document here.",
+        "file_required": "Choose a file.",
+        "file_too_large": "Files are up to 25 MB.",
+        "file_type": "Upload a PDF, a photo, a spreadsheet or a Word document."
+      },
+      "milestone": {
+        "code_not_allowed": "You can't record this milestone.",
+        "time_required": "Enter when it happened.",
+        "time_in_future": "The time can't be in the future.",
+        "out_of_order": "That time doesn't fit the order of the journey. Check the date and time zone.",
+        "correction_note_required": "This milestone is already recorded. Say what you are correcting."
+      },
+      "po": {
+        "not_open": "This order was already answered.",
+        "promised_date_required": "Enter the date you can deliver.",
+        "promised_date_past": "The delivery date can't be in the past.",
+        "reason_required": "Say why in at least 10 characters.",
+        "not_acknowledged": "Accept the order before reporting cargo ready.",
+        "ready_date_required": "Enter when the cargo is ready.",
+        "ready_before_ack": "The cargo can't be ready before you accepted the order.",
+        "ready_too_far": "Report cargo ready within 120 days.",
+        "coa_required": "Upload the certificate of analysis first.",
+        "packages_invalid": "Packages is a whole number above zero.",
+        "weight_invalid": "Enter the gross weight in kilograms."
+      }
+    }
+  }
+}
