@@ -21,6 +21,7 @@ export function Drawer({
   width = 420,
   side = "end",
   labelledBy,
+  label,
 }: {
   open: boolean;
   onClose: () => void;
@@ -31,6 +32,8 @@ export function Drawer({
   width?: number;
   side?: "end" | "bottom";
   labelledBy?: string;
+  /** Accessible name when the title isn't plain text. */
+  label?: string;
 }) {
   const t = useT("shell");
   const panel = useRef<HTMLDivElement>(null);
@@ -79,7 +82,7 @@ export function Drawer({
         ref={panel}
         role="dialog"
         aria-modal="true"
-        aria-label={typeof title === "string" && !labelledBy ? title : undefined}
+        aria-label={label ?? (typeof title === "string" && !labelledBy ? title : undefined)}
         aria-labelledby={labelledBy}
         style={bottom ? undefined : { maxWidth: width }}
         className={cn(

@@ -65,7 +65,7 @@ interface Visit {
   url: string | null;
 }
 
-const visits: Visit[] = [...new Set(routes)].sort().flatMap((route) => {
+const visits: Visit[] = [...new Set(routes)].sort().flatMap((route): Visit[] => {
   if (!route.includes("[")) return [{ route, url: route }];
   const values = samples[route];
   if (!values?.length) return [{ route, url: null }];

@@ -115,7 +115,7 @@ export function NotificationsDrawer() {
           {unread > 0 && <span className="rounded-full bg-action px-1.5 text-[11px] font-semibold leading-[18px] text-on-action tabular-nums">{unread}</span>}
         </span>
       }
-      labelledBy={undefined}
+      label={t("notifications.title")}
       headerExtra={
         <button
           type="button"

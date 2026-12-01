@@ -29,7 +29,12 @@ interface Row {
   run: () => void;
 }
 
-const SECTION_ORDER: Row["section"][] = ["ask", "records", "pages", "recent", "actions"];
+const SECTION_ORDER: Row["section"][] = ["records", "pages", "ask", "recent", "actions"];
+/** A question ("what could miss the vessel?") leads with Purser; anything else leads with what matches. */
+const QUESTION_ORDER: Row["section"][] = ["ask", "records", "pages", "recent", "actions"];
+export function isQuestion(q: string): boolean {
+  return q.trim().endsWith("?") || q.trim().split(/\s+/).length >= 4 || /^(what|which|who|when|where|why|how|show|list|summari[sz]e|is|are|can|do|does)\b/i.test(q.trim());
+}
 
 export function CommandPalette() {
   const t = useT("shell");
@@ -127,8 +132,8 @@ export function CommandPalette() {
       .slice(0, 6)
       .forEach(({ a }) => out.push({ key: `a-${a.id}`, section: "actions", label: <HitText text={a.label} query={q} />, text: a.label, icon: a.icon ?? "arrowRight", keys: a.keys, run: () => (close(), a.run()) }));
     out.push({ key: "search-all", section: "actions", label: t("palette.searchAll", { q }), text: q, icon: "search", run: nav(`/search?q=${encodeURIComponent(q)}`) });
-    // A typed number means "open that record": records lead; otherwise Purser leads.
-    const order = looksLikeRef(q) ? (["records", "pages", "ask", "recent", "actions"] as Row["section"][]) : SECTION_ORDER;
+    // A typed number opens that record; a question goes to Purser first; otherwise matches lead.
+    const order = !looksLikeRef(q) && isQuestion(q) ? QUESTION_ORDER : SECTION_ORDER;
     return out.sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, records.data, recents, actions, aiEnabled, session, t]);

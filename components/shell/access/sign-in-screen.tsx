@@ -8,7 +8,7 @@ import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { ShellIcon } from "../nav-icons";
 import { DEMO_IDENTITIES, DEMO_SUBJECTS, DEMO_WORKSPACES, useSession, type DemoIdentity } from "@/lib/auth";
-import { initialsOf } from "../session";
+import { clearSignedOutFlag, initialsOf, useJustSignedOut } from "../session";
 import { Avatar } from "../user-menu";
 import { useT } from "../i18n";
 import { ClerkWidget, clerkEnabled } from "./clerk";
@@ -30,9 +30,11 @@ export function SignInScreen() {
   const [pending, setPending] = useState<string | null>(null);
 
   const auth = useSession();
+  const justOut = useJustSignedOut();
   const people = DEMO_SUBJECTS.map((s) => DEMO_IDENTITIES[s]);
   const enter = (u: DemoIdentity) => {
     setPending(u.subject);
+    clearSignedOutFlag();
     client.clear();
     auth.signInDemo(u.subject, DEMO_WORKSPACES[0].org);
     router.push(next);
@@ -49,7 +51,7 @@ export function SignInScreen() {
   return (
     <AuthFrame>
       <AuthHeading title={t("access.signIn.title")} sub={t("access.signIn.sub")} />
-      {params.get("signedOut") && <Notice tone="ok">{t("access.signIn.signedOut")}</Notice>}
+      {(params.get("signedOut") || justOut) && <Notice tone="ok">{t("access.signIn.signedOut")}</Notice>}
       {params.get("reset") && <Notice tone="ok">{t("access.signIn.resetDone")}</Notice>}
       {clerkEnabled ? (
         <AuthCard>

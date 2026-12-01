@@ -1,9 +1,7 @@
 "use client";
 
 // SH-06 User menu: profile, language, theme, density, time zone, keyboard shortcuts, sign out.
-import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { LOCALES, LOCALE_NAMES, useLocale, useSetLocale, type Locale } from "@/lib/i18n";
@@ -13,8 +11,7 @@ import { ShellIcon, type ShellIconName } from "./nav-icons";
 import { Popover, menuKeyDown } from "./popover";
 import { useShell } from "./shell-context";
 import { Keys } from "./shortcuts";
-import { useSession as useAuth } from "@/lib/auth";
-import { useShellSession as useSession } from "./session";
+import { useShellSession as useSession, useSignOut } from "./session";
 import { useT } from "./i18n";
 
 export function Avatar({ initials, size = 28, className }: { initials: string; size?: number; className?: string }) {
@@ -77,19 +74,15 @@ export function UserMenuBody({ onDone }: { onDone: () => void }) {
   const t = useT("shell");
   const session = useSession();
   const shell = useShell();
-  const router = useRouter();
-  const client = useQueryClient();
   const theme = useTheme();
   const locale = useLocale();
   const setLocale = useSetLocale();
   const zone = session.user.timeZone;
-  const auth = useAuth();
+  const doSignOut = useSignOut();
 
   const signOut = () => {
     onDone();
-    void auth.signOut();
-    client.clear();
-    router.push("/sign-in?signedOut=1");
+    doSignOut();
   };
 
   return (
