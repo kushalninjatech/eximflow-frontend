@@ -17,7 +17,7 @@ import {
   type PartyChannel,
   type PartyRow,
   type PartyType,
-} from "@/lib/api/parties";
+} from "@/lib/api/parties/legacy";
 import { cn } from "@/lib/cn";
 import { useNow } from "@/lib/use-now";
 import { SearchField } from "@/components/search/find";

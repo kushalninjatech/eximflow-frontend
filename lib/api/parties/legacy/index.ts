@@ -1,3 +1,7 @@
+/**
+ * LEGACY parties layer (pre-contract shapes) kept so the current Parties screens compile until stage 2 rebuilds
+ * them on the typed layer in `lib/api/parties` (index.ts). Do not add to it; delete it with the old screens.
+ */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, mockNotFound, mockResponse, pickAdapter, request } from "@/lib/api/core";
 import { DAY } from "@/lib/api/core/mock";

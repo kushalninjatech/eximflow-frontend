@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { partiesFixture } from "@/lib/api/parties/fixtures";
+import { partiesFixture } from "@/lib/api/parties/legacy/fixtures";
 import { groupParties } from "../party-groups";
 
 describe("groupParties", () => {

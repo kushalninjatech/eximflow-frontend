@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetOrdersMock } from "@/lib/api/orders";
-import { partiesApi, resetPartiesMock } from "@/lib/api/parties";
+import { partiesApi, resetPartiesMock } from "@/lib/api/parties/legacy";
 import { FindProvider } from "@/components/search/find";
 import { ToastProvider } from "@/components/ui/toast";
 import { partyCalendarEvents, partyTimelineRows } from "../party-schedule";

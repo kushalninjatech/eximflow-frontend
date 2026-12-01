@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { errorMessage } from "@/lib/api/core";
-import { useDecideMemory, useParty, usePartyMemory, useUpdateParty, type MemoryItem, type PartyDetail } from "@/lib/api/parties";
+import { useDecideMemory, useParty, usePartyMemory, useUpdateParty, type MemoryItem, type PartyDetail } from "@/lib/api/parties/legacy";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Button, ButtonLink } from "@/components/ui/button";

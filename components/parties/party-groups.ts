@@ -1,4 +1,4 @@
-import { PARTY_TYPES, type PartiesGroupBy, type PartyChannel, type PartyRow, type PartyStat, type PartyType } from "@/lib/api/parties";
+import { PARTY_TYPES, type PartiesGroupBy, type PartyChannel, type PartyRow, type PartyStat, type PartyType } from "@/lib/api/parties/legacy";
 import { formatMoneyCompact } from "@/lib/format";
 import type { ViewGroup, ViewItem } from "@/components/orders/views/grouped";
 import { C, type Glyph } from "@/components/orders/views/parts";

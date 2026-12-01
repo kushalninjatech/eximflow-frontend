@@ -1,136 +1,186 @@
+/**
+ * Parties domain types (Group D). Everything the backend publishes comes from the generated contract
+ * (`lib/api/schema.d.ts`); only the P1 endpoints that aren't in openapi.json yet (merge, screenings, credit
+ * limits, exposure) are written by hand below, each marked `// MOCK:` with the endpoint it stands for.
+ */
+import type { QueryOf, Schema } from "@/lib/api/core/typed";
+import type { Dependent } from "@/lib/api/core/errors";
 import type { Money } from "@/lib/api/core/types";
 
-export type PartyType = "customer" | "supplier" | "forwarder" | "cha" | "bank" | "carrier";
-export type PartyChannel = "email" | "whatsapp" | "portal" | "phone";
-/** The page's view, saved with the person's view preferences. */
-export type PartiesLayout = "split" | "list" | "board" | "timeline" | "calendar";
-export type PartiesGroupBy = "type" | "channel";
+/* ---------------- parties ---------------- */
 
-/**
- * A registration or tax identifier. Labels come from the party's country pack
- * (e.g. "VAT", "EIN", "TRN"), so the UI renders whatever the data carries.
- */
-export interface PartyIdentifier {
-  label: string;
-  value: string;
+export type Party = Schema<"PartyRead">;
+export type PartyDetail = Schema<"PartyDetail">;
+export type PartyCreate = Schema<"PartyCreate">;
+export type PartyUpdate = Schema<"PartyUpdate">;
+export type PartyRole = Schema<"PartyRole">;
+export type PartyGroupBy = Schema<"PartyGroupBy">;
+export type PartyBoard = Schema<"PartyBoard">;
+export type PartyGroup = Schema<"PartyGroup">;
+export type PartyPage = Schema<"Page_PartyRead_">;
+export type PartySummary = Schema<"PartySummary">;
+export type MoneyTotal = Schema<"app__schemas__party__MoneyTotal">;
+export type TaxId = Schema<"TaxId">;
+export type Channel = Schema<"Channel">;
+export type Incoterm = Schema<"app__core__order_constants__IncotermCode">;
+
+/** `GET /parties` query (list or board). */
+export type PartiesQuery = QueryOf<"/parties">;
+/** The list filters a screen controls (cursor and limit belong to the infinite list). */
+export type PartyFilters = Omit<PartiesQuery, "cursor" | "limit" | "group_by" | "show_empty">;
+
+/* ---------------- contacts and addresses ---------------- */
+
+export type Contact = Schema<"ContactRead">;
+export type ContactCreate = Schema<"ContactCreate">;
+export type ContactUpdate = Schema<"ContactUpdate">;
+
+export type Address = Schema<"AddressRead">;
+export type AddressCreate = Schema<"AddressCreate">;
+export type AddressUpdate = Schema<"AddressUpdate">;
+export type AddressKind = Schema<"AddressKind">;
+
+/* ---------------- bank accounts ---------------- */
+
+export type PartyBankAccount = Schema<"PartyBankAccountRead">;
+export type PartyBankAccountCreate = Schema<"PartyBankAccountCreate">;
+export type PartyBankAccountUpdate = Schema<"PartyBankAccountUpdate">;
+export type BankVerify = Schema<"BankVerify">;
+export type BankVerificationMethod = Schema<"BankVerificationMethod">;
+export type BankVerificationStatus = Schema<"BankVerificationStatus">;
+
+/* ---------------- document requirements ---------------- */
+
+export type DocumentRequirement = Schema<"PartyDocumentRequirementRead">;
+export type DocumentRequirementCreate = Schema<"PartyDocumentRequirementCreate">;
+export type DocumentRequirementUpdate = Schema<"PartyDocumentRequirementUpdate">;
+export type DocumentRequirementWrite = Schema<"PartyDocumentRequirementWrite">;
+export type Legalisation = Schema<"Legalisation">;
+export type RequirementLevel = Schema<"RequirementLevel">;
+export type RequirementStage = Schema<"RequirementStage">;
+export type RuleProvider = Schema<"RuleProvider">;
+export type RuleConditions = Schema<"RuleConditions">;
+
+/* ---------------- learned facts (memory) ---------------- */
+
+export type LearnedFact = Schema<"MemoryRead">;
+export type MemoryDecision = Schema<"MemoryDecision">;
+export type MemoryStatus = Schema<"MemoryStatus">;
+export type MemoryKind = Schema<"MemoryKind">;
+export type MemorySource = Schema<"MemorySource">;
+
+/* ---------------- P1: merge, screening, credit (not in openapi.json yet) ---------------- */
+
+/** MOCK: POST /parties/{party_id}/merge not in openapi.json. Merges `party_id` (the duplicate) into `into_party_id`. */
+export interface PartyMergeRequest {
+  into_party_id: string;
+  /**
+   * Fields the surviving record takes from the duplicate instead of keeping its own (PTY-09 field compare).
+   * Lists (roles, tax ids, email domains) are unioned regardless.
+   */
+  take_from_duplicate?: MergeableField[];
 }
 
-/** A headline stat; money stays Money so it is formatted, never pre-rendered. */
-export type PartyStat = { label: string; value: string } | { label: string; money: Money };
+export type MergeableField =
+  | "legal_name"
+  | "display_name"
+  | "website"
+  | "default_currency"
+  | "default_incoterm"
+  | "default_incoterm_place"
+  | "payment_terms_days"
+  | "preferred_channel"
+  | "language"
+  | "notes";
 
-export interface PartyRow {
-  id: string;
-  name: string;
-  type: PartyType;
-  city: string;
-  /** ISO 3166-1 alpha-2. */
-  country: string;
-  identifiers: PartyIdentifier[];
-  /** Open shipments or jobs with this party; null when not applicable. */
-  open_count: number | null;
-  preferred_channel: PartyChannel;
-  /** Channels you have a contact on; the preferred channel is always one of them. */
-  reachable_channels: PartyChannel[];
-  languages: string[];
-  hours: string;
-  headline: PartyStat;
-  primary_contact: string | null;
-  /** Learned facts waiting for a person to confirm. */
-  memory_pending: number;
+/** MOCK: response of POST /parties/{party_id}/merge. */
+export interface PartyMergeResult {
+  party: Party;
+  /** The duplicate, now archived with a pointer to the survivor. */
+  merged_party_id: string;
+  /** Records re-pointed from the duplicate to the survivor. */
+  repointed: Dependent[];
+  contacts_moved: number;
+  addresses_moved: number;
+  bank_accounts_moved: number;
 }
 
-export interface PartyContact {
-  id: string;
-  name: string;
-  role: string;
-  address: string;
-  channel: PartyChannel;
-}
+export type ScreeningResult = "clear" | "potential_match" | "match";
 
-export interface DocumentRule {
-  id: string;
-  text: string;
-  source: string;
-  /** Rule that came from a learned fact; it only applies once that fact is confirmed. */
-  memory_id?: string;
-}
-
-export interface PartyDetail extends PartyRow {
-  stats: PartyStat[];
-  contacts: PartyContact[];
-  document_rules: DocumentRule[];
-}
-
-export type MemoryStatus = "proposed" | "confirmed" | "rejected";
-
-/** "Learned from your history": proposed facts are never used until a person confirms them. */
-export interface MemoryItem {
+/** MOCK: GET/POST /parties/{party_id}/screenings not in openapi.json. One sanctions / denied-party check (PTY-10). */
+export interface PartyScreening {
   id: string;
   party_id: string;
-  text: string;
-  /** The job that learned it, e.g. "Smart inbox", "Cross-check". */
-  learned_by: string;
-  /** What it was learned from, e.g. "your 3 corrections on EXP-0352, 0371, 0384". */
-  evidence: string;
-  confidence: number;
-  status: MemoryStatus;
-  decided_at: string | null;
-  /** When a proposed fact should be confirmed or forgotten by; null once decided. */
-  review_by: string | null;
+  /** Lists checked, e.g. "UN consolidated", "OFAC SDN", "EU consolidated", "UK OFSI". */
+  lists: string[];
+  screened_at: string;
+  result: ScreeningResult;
+  /** Required for a potential match or a match: what was found and why it is (not) the party. */
+  note: string | null;
+  /** Provider or tool reference for the check, when there is one. */
+  reference: string | null;
+  reviewer_id: string;
+  reviewer_name: string;
+  created_at: string;
 }
 
-export interface PartiesQuery {
-  type?: PartyType;
-  q?: string;
+export interface PartyScreeningCreate {
+  lists: string[];
+  screened_at: string;
+  result: ScreeningResult;
+  note?: string | null;
+  reference?: string | null;
 }
 
-export interface PartiesList {
-  items: PartyRow[];
-  next_cursor: string | null;
-  /** Counts per type over the whole directory, for the type filter. */
-  counts: Record<PartyType | "all", number>;
-}
+export type CreditLimitSource = "internal" | "credit_insurer" | "export_credit_agency" | "bank";
+export type CreditLimitStatus = "active" | "scheduled" | "expired" | "superseded";
 
-export interface PartyPatch {
-  /** Full replacement list; rules without an id are new. */
-  document_rules?: { id?: string; text: string; source?: string; memory_id?: string }[];
-  preferred_channel?: PartyChannel;
-  /** Reclassify the party. TODO(verify): not in backend brief §5 (PATCH there edits rules and channel only). */
-  type?: PartyType;
-}
-
-export interface PartiesViewPreferences {
-  layout: PartiesLayout;
-  group_by: PartiesGroupBy;
-  show_empty: boolean;
-}
-
-/** A stretch of time a party is involved in: an open order or a shipment. */
-export interface PartyWindow {
+/** MOCK: GET/POST /parties/{party_id}/credit-limits, PATCH …/{credit_limit_id} not in openapi.json (PTY-11). */
+export interface PartyCreditLimit {
   id: string;
-  kind: "order" | "shipment";
-  ref: string;
-  label: string;
-  start: string;
-  end: string;
-}
-
-export type PartyEventKind = "follow_up" | "payment_due" | "sailing" | "arrival" | "fact_review";
-
-/** A dated thing to do or watch with a party. `at` is an ISO instant or a YYYY-MM-DD day. */
-export interface PartyEvent {
-  id: string;
-  kind: PartyEventKind;
-  at: string;
-  title: string;
-  /** Order or shipment reference, when there is one. */
-  ref: string | null;
-  amount?: Money;
-}
-
-/** `GET /parties/schedule` — per party, its open orders and shipments and what is due. TODO(verify): not in backend brief §5. */
-export interface PartySchedule {
   party_id: string;
-  windows: PartyWindow[];
-  events: PartyEvent[];
+  /** Decimal string, never a float. */
+  amount: string;
+  currency: string;
+  source: CreditLimitSource;
+  /** Insurer or agency name (e.g. a credit insurer or export credit agency) when the source isn't internal. */
+  provider: string | null;
+  policy_ref: string | null;
+  valid_from: string;
+  valid_to: string | null;
+  conditions: string | null;
+  status: CreditLimitStatus;
+  version: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PartyCreditLimitCreate {
+  amount: string;
+  currency: string;
+  source: CreditLimitSource;
+  provider?: string | null;
+  policy_ref?: string | null;
+  valid_from: string;
+  valid_to?: string | null;
+  conditions?: string | null;
+}
+
+export type PartyCreditLimitUpdate = Partial<PartyCreditLimitCreate>;
+
+export type ExposureStatus = "no_limit" | "ok" | "near" | "over";
+
+/** MOCK: GET /parties/{party_id}/exposure not in openapi.json. Open orders + receivables against the active limit. */
+export interface PartyExposure {
+  party_id: string;
+  currency: string;
+  limit: Money | null;
+  open_orders: Money;
+  receivables: Money;
+  overdue: Money;
+  exposure: Money;
+  available: Money | null;
+  /** "62.40" (percent, 2 decimals) or null without a limit. */
+  utilisation_pct: string | null;
+  status: ExposureStatus;
 }

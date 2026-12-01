@@ -1,4 +1,4 @@
-import type { PartyEvent, PartyRow, PartySchedule } from "@/lib/api/parties";
+import type { PartyEvent, PartyRow, PartySchedule } from "@/lib/api/parties/legacy";
 import { dayKey, formatDay } from "@/lib/dates";
 import { formatMoneyCompact } from "@/lib/format";
 import type { BarTone, CalendarEvent, TimelineMark, TimelineRow } from "@/components/views";
