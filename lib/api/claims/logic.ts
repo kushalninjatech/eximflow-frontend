@@ -295,9 +295,10 @@ function deadline(code: DeadlineCode, due: string, hard: boolean, today: string)
   return { code, due, hard, days_left: left, tone: left < 0 ? "block" : left <= 7 ? "warn" : "neutral" };
 }
 
-/** Every deadline that applies to a claim, earliest first. Settled/withdrawn/rejected claims have none. */
+/** Every deadline that applies to a claim, earliest first. */
 export function claimDeadlines(c: Pick<ClaimDetail, "kind" | "direction" | "status" | "counterparty" | "incident_date" | "discovered_on" | "notified_on" | "due_date">, ctx: DeadlineContext = {}, today: string = new Date().toISOString().slice(0, 10)): Deadline[] {
-  if (TERMINAL.has(c.status)) return [];
+  // Settled and withdrawn claims are done; a rejected claim we filed can still be disputed until the time bar.
+  if (c.status === "settled" || c.status === "withdrawn" || (c.status === "rejected" && c.direction === "received")) return [];
   const out: Deadline[] = [];
   if (c.direction === "received") {
     if (c.notified_on) out.push(deadline("respond_to_buyer", addDays(c.notified_on, RESPONSE_DAYS), false, today));
