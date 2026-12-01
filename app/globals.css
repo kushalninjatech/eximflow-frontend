@@ -1,8 +1,25 @@
 @import "tailwindcss";
 
-/* ---------- Brand tokens (design canvas "Design tokens v3") ---------- */
+/*
+ * EximFlow design tokens (plan §3; canvas "Design tokens v3").
+ *
+ * Light values live in @theme; dark values redefine the same --color-* variables under
+ * :root[data-theme="dark"], so every existing utility (bg-panel, text-ink-3, border-line…)
+ * adapts without a `dark:` prefix. Use `dark:` only for the rare case a token can't express.
+ *
+ * The <html> element carries:
+ *   data-theme="light|dark"            resolved theme (set before paint by lib/theme/script.ts)
+ *   data-theme-pref="system|light|dark" the user's choice
+ *   data-density="comfortable|compact" table row density (44 / 36 px)
+ *   dir="ltr|rtl"                      from the locale; use logical utilities (ms-, pe-, start-)
+ */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant compact (&:where([data-density="compact"], [data-density="compact"] *));
+@custom-variant rtl (&:where([dir="rtl"], [dir="rtl"] *));
+
 @theme {
-  /* surfaces */
+  /* ---------- surfaces ---------- */
   --color-canvas: #f4f4f1;
   --color-panel: #ffffff;
   --color-subtle: #fafaf8;
@@ -12,28 +29,43 @@
   --color-line-soft: #f0f0ec;
   --color-control: #e4e4df;
   --color-hover: #eaeae5;
+  --color-press: #e2e2dc;
+  --color-scrim: rgb(15 21 32 / 0.32);
   --color-navy: #253042;
   --color-navy-ink: #1f2a3a;
+  /* brand navy: constant in both themes (wordmark, sidebar head in dark) */
+  --color-brand-navy: #253042;
+  /* `white` follows the panel so legacy bg-white / border-white adapt in dark */
+  --color-white: #ffffff;
+  --color-paper: #ffffff; /* always white: printed documents, PDFs */
 
-  /* ink */
+  /* ---------- ink (text hierarchy) ---------- */
   --color-ink: #1f2a3a;
   --color-ink-2: #3f3f46;
   --color-ink-3: #52525b;
   --color-ink-4: #71717a;
   --color-ink-5: #a1a1aa;
   --color-ink-6: #d4d4d0;
+  /* text on filled ink / action / status surfaces */
+  --color-on-ink: #ffffff;
+  --color-on-action: #ffffff;
+  --color-on-status: #ffffff;
 
-  /* action */
+  /* ---------- action (one blue) ---------- */
   --color-action: #1673c8;
   --color-action-hover: #115ea6;
   --color-action-tint: #e8f3fb;
+  --color-action-line: #b9ddf4;
+  --color-focus: #1673c8;
+  --color-selection: #cfe5f7;
 
-  /* AI gradient stops (AI-only) */
+  /* ---------- AI gradient stops (AI-only) ---------- */
   --color-ai-cyan: #12c8e6;
   --color-ai-blue: #1586d2;
   --color-ai-coral: #f97d5b;
+  --color-ai-tint: #eef8fd;
 
-  /* status: colour = meaning only */
+  /* ---------- status: colour = meaning only ---------- */
   --color-block: #dc2626;
   --color-block-ink: #b91c1c;
   --color-block-tint: #fef1f1;
@@ -46,31 +78,112 @@
   --color-ok-ink: #15803d;
   --color-ok-tint: #ecfdf3;
   --color-ok-line: #bbf7d0;
+  --color-highlight: #fde68a;
+  --color-highlight-strong: #f59e0b;
 
-  --font-sans: var(--font-geist), Inter, ui-sans-serif, system-ui, sans-serif;
+  /* ---------- type ---------- */
+  --font-sans: var(--font-geist), var(--font-locale, ui-sans-serif), Inter, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
   --font-logo: var(--font-poppins), var(--font-geist), sans-serif;
 
+  /* scale (plan §3.3): text-display, text-title, text-heading, text-body, text-body-strong,
+     text-small, text-caption, text-code. Each sets size, line height and weight. */
+  --text-display: 28px;
+  --text-display--line-height: 34px;
+  --text-display--font-weight: 600;
+  --text-display--letter-spacing: -0.02em;
+  --text-title: 20px;
+  --text-title--line-height: 28px;
+  --text-title--font-weight: 600;
+  --text-title--letter-spacing: -0.015em;
+  --text-heading: 16px;
+  --text-heading--line-height: 24px;
+  --text-heading--font-weight: 600;
+  --text-heading--letter-spacing: -0.01em;
+  --text-body: 14px;
+  --text-body--line-height: 20px;
+  --text-body--font-weight: 400;
+  --text-body-strong: 14px;
+  --text-body-strong--line-height: 20px;
+  --text-body-strong--font-weight: 500;
+  --text-small: 13px;
+  --text-small--line-height: 18px;
+  --text-small--font-weight: 400;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--font-weight: 500;
+  --text-code: 13px;
+  --text-code--line-height: 18px;
+  --text-code--font-weight: 450;
+
+  /* ---------- layout ---------- */
   /* the sidebar shows from 900px up (design breakpoint) */
   --breakpoint-shell: 56.25rem;
+  --breakpoint-wide: 80rem;
+  --breakpoint-ultra: 105rem;
 
+  --spacing-sidebar: 248px;
+  --spacing-sidebar-collapsed: 64px;
+  --spacing-topbar: 56px;
+  --spacing-drawer-sm: 480px;
+  --spacing-drawer-md: 720px;
+  --spacing-drawer-lg: 960px;
+  --container-content: 1440px;
+
+  /* density (data-density on <html>): h-row, min-h-row, px-cell, py-cell */
+  --spacing-row: 44px;
+  --spacing-cell: 16px;
+  --spacing-cell-y: 12px;
+
+  /* ---------- shape ---------- */
   --radius-panel: 14px;
   --radius-card: 12px;
   --radius-control: 8px;
+  --radius-chip: 6px;
 
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-
+  /* ---------- depth: flat (hairline), raise, lift, overlay ---------- */
   --shadow-raise: 0 1px 2px rgb(24 24 27 / 0.06);
   --shadow-tab: 0 1px 2px rgb(24 24 27 / 0.08);
-  --shadow-lift: 0 8px 24px -8px rgb(24 24 27 / 0.12);
+  --shadow-lift: 0 8px 24px -8px rgb(24 24 27 / 0.12), 0 1px 2px rgb(24 24 27 / 0.04);
+  --shadow-overlay: 0 24px 64px -16px rgb(24 24 27 / 0.22), 0 2px 6px rgb(24 24 27 / 0.06);
+  --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --shadow-focus: 0 0 0 3px rgb(22 115 200 / 0.18);
+
+  /* ---------- motion: 120–320 ms, ease-out-expo ---------- */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+  --default-transition-duration: 160ms;
+  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 
   --animate-up: up 0.42s var(--ease-out-expo) both;
+  --animate-fade: fade 0.2s var(--ease-out-expo) both;
+  --animate-pop: pop 0.18s var(--ease-out-expo) both;
+  --animate-drawer: drawer 0.24s var(--ease-out-expo) both;
+  --animate-sheet: sheet 0.28s var(--ease-out-expo) both;
   --animate-live: live 1.8s ease-out infinite;
+  --animate-live-once: live 1.2s ease-out 1;
   --animate-sail: sail 2.4s ease-in-out infinite;
+  --animate-skeleton: skeleton 1.4s ease-in-out infinite;
 
   @keyframes up {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: none; }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes drawer {
+    from { opacity: 0.4; transform: translateX(calc(24px * var(--dir-sign, 1))); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes sheet {
+    from { transform: translateY(100%); }
+    to { transform: none; }
   }
   @keyframes live {
     0% { box-shadow: 0 0 0 0 rgb(220 38 38 / 0.45); }
@@ -85,30 +198,146 @@
     from { background-position: 200% 0; }
     to { background-position: -200% 0; }
   }
+  @keyframes skeleton {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.55; }
+  }
 }
 
+/* ---------- dark theme (plan §3.2): same names, new values ---------- */
 @layer base {
-  html { -webkit-text-size-adjust: 100%; }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-canvas: #0f1520;
+    --color-panel: #161e2b;
+    --color-subtle: #1b2433;
+    --color-sunken: #131a26;
+    --color-hairline: #253042;
+    --color-line: #2c384c;
+    --color-line-soft: #1f2837;
+    --color-control: #334058;
+    --color-hover: #212b3b;
+    --color-press: #283346;
+    --color-scrim: rgb(5 8 14 / 0.62);
+    /* `navy` is used as "deepest ink" (hover on filled ink buttons, wordmark); invert it */
+    --color-navy: #ffffff;
+    --color-navy-ink: #e6eaf0;
+    --color-white: #161e2b;
+
+    --color-ink: #e6eaf0;
+    --color-ink-2: #c8d0db;
+    --color-ink-3: #a7b1bf;
+    --color-ink-4: #8a96a8;
+    --color-ink-5: #5f6c80;
+    --color-ink-6: #3a465a;
+    --color-on-ink: #0f1520;
+    --color-on-action: #0b1422;
+    --color-on-status: #0f1520;
+
+    --color-action: #4c9be8;
+    --color-action-hover: #6fb0f0;
+    --color-action-tint: #14304d;
+    --color-action-line: #1f4a75;
+    --color-focus: #6fb0f0;
+    --color-selection: #1f4a75;
+
+    --color-ai-tint: #10283a;
+
+    --color-block: #f87171;
+    --color-block-ink: #fca5a5;
+    --color-block-tint: #3a1a20;
+    --color-block-line: #7a2e33;
+    --color-warn: #f5b041;
+    --color-warn-ink: #fcd34d;
+    --color-warn-tint: #352915;
+    --color-warn-line: #6e5216;
+    --color-ok: #4ade80;
+    --color-ok-ink: #86efac;
+    --color-ok-tint: #12301f;
+    --color-ok-line: #1f5d38;
+    --color-highlight: #6e5216;
+    --color-highlight-strong: #b7791f;
+
+    --shadow-raise: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-tab: 0 1px 2px rgb(0 0 0 / 0.45);
+    --shadow-lift: 0 10px 28px -8px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.04);
+    --shadow-overlay: 0 28px 72px -16px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.05);
+    --shadow-inset: inset 0 1px 0 rgb(255 255 255 / 0.04);
+    --shadow-focus: 0 0 0 3px rgb(76 155 232 / 0.28);
+  }
+
+  /* density: comfortable (default) 44 px rows, compact 36 px rows */
+  :root[data-density="compact"] {
+    --spacing-row: 36px;
+    --spacing-cell: 12px;
+    --spacing-cell-y: 8px;
+  }
+
+  :root { color-scheme: light; --dir-sign: 1; }
+  :root[dir="rtl"] { --dir-sign: -1; }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    background: var(--color-canvas);
+  }
   body {
     margin: 0;
+    min-height: 100dvh;
     background: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: 14px;
+    line-height: 20px;
     letter-spacing: -0.005em;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv11", "ss01";
+  }
+  /* theme switches cross-fade instead of snapping (only while switching) */
+  :root[data-theme-switching] *, :root[data-theme-switching] *::before, :root[data-theme-switching] *::after {
+    transition: background-color 0.24s var(--ease-out-expo), border-color 0.24s var(--ease-out-expo), color 0.24s var(--ease-out-expo), fill 0.24s, stroke 0.24s !important;
   }
   a { color: var(--color-action); text-decoration: none; }
   a:hover { color: var(--color-action-hover); }
   button { cursor: pointer; font: inherit; }
   button:disabled { cursor: not-allowed; }
-  :focus-visible { outline: 2px solid var(--color-action); outline-offset: 2px; }
+  input, textarea, select { font: inherit; color: inherit; }
+  ::placeholder { color: var(--color-ink-5); opacity: 1; }
+  ::selection { background: var(--color-selection); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  :focus:not(:focus-visible) { outline: none; }
+  hr { border: 0; border-top: 1px solid var(--color-hairline); }
+
+  /* calm, thin scrollbars that follow the theme */
+  * { scrollbar-width: thin; scrollbar-color: var(--color-ink-6) transparent; }
+
+  /* numbers and references stay LTR inside RTL text (plan §7) */
+  [dir="rtl"] .mono, [dir="rtl"] bdi[data-ltr] { direction: ltr; unicode-bidi: isolate; }
 }
+
+/* ---------- utilities ---------- */
 
 /* Tabular mono for codes, references and money. */
 @utility mono {
   font-family: var(--font-mono);
   font-feature-settings: "tnum";
+}
+/* Tabular figures in the UI face (numbers that line up but aren't codes). */
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+/* Eyebrow: the only uppercase text in the product (caption + tracking). */
+@utility eyebrow {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-ink-4);
 }
 
 /* AI-only gradient. Never decoration for non-AI content. */
@@ -124,8 +353,15 @@
   background-clip: text;
   color: transparent;
 }
+/* AI-authored surface: a hairline in the AI gradient around a panel. */
+@utility ring-ai {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--color-panel), var(--color-panel)) padding-box,
+    linear-gradient(120deg, var(--color-ai-cyan), var(--color-ai-blue) 55%, var(--color-ai-coral)) border-box;
+}
 @utility ai-shimmer {
-  background: linear-gradient(90deg, #52525b 0%, #52525b 40%, #12c8e6 50%, #1586d2 55%, #52525b 65%, #52525b 100%);
+  background: linear-gradient(90deg, var(--color-ink-3) 0%, var(--color-ink-3) 40%, var(--color-ai-cyan) 50%, var(--color-ai-blue) 55%, var(--color-ink-3) 65%, var(--color-ink-3) 100%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -134,7 +370,7 @@
 }
 
 @utility press {
-  transition: transform 0.1s, background-color 0.12s, border-color 0.12s;
+  transition: transform 0.1s, background-color 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s;
   &:active:not(:disabled) { transform: scale(0.98); }
 }
 
@@ -143,10 +379,51 @@
   &:hover { transform: translateY(-2px); box-shadow: var(--shadow-lift); }
 }
 
-/* ⌘F find bar matches (components/search/find.tsx) */
-::highlight(find) { background-color: #fde68a; color: inherit; }
-::highlight(find-current) { background-color: #f59e0b; color: #1f2a3a; }
+/* Focus ring for composite controls (input wrappers, cards) that can't use outline. */
+@utility focus-ring {
+  &:focus-visible, &:focus-within:has(:focus-visible) {
+    outline: none;
+    border-color: var(--color-action);
+    box-shadow: var(--shadow-focus);
+  }
+}
 
+/* Glassy top bar over scrolling content. */
+@utility glass {
+  background-color: color-mix(in srgb, var(--color-canvas) 78%, transparent);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  backdrop-filter: saturate(1.6) blur(14px);
+}
+@utility glass-panel {
+  background-color: color-mix(in srgb, var(--color-panel) 82%, transparent);
+  -webkit-backdrop-filter: saturate(1.6) blur(18px);
+  backdrop-filter: saturate(1.6) blur(18px);
+}
+
+/* Skeleton block that matches the layout it stands in for. */
+@utility skeleton {
+  background-color: var(--color-line-soft);
+  border-radius: 6px;
+  animation: var(--animate-skeleton);
+}
+
+/* Stagger list entry 20 ms per row, max 8 rows (set --i on each row). */
+@utility stagger {
+  animation: var(--animate-up);
+  animation-delay: calc(min(var(--i, 0), 8) * 20ms);
+}
+
+/* Hide scrollbars on horizontal chip rails while keeping scroll. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* ⌘F find bar matches (components/search/find.tsx) */
+::highlight(find) { background-color: var(--color-highlight); color: inherit; }
+::highlight(find-current) { background-color: var(--color-highlight-strong); color: var(--color-ink); }
+
+/* TV / ultra-wide: scale up, nothing stretched thin */
 @media (min-width: 2200px) { body { zoom: 1.35; } }
 @media (min-width: 3200px) { body { zoom: 1.8; } }
 
@@ -156,4 +433,9 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+@media print {
+  :root, :root[data-theme="dark"] { color-scheme: light; }
+  body { background: #fff; }
 }
