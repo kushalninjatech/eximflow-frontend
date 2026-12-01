@@ -15,7 +15,7 @@ import {
   type AnswerBlock,
   type Conversation,
   type PurserMessage,
-} from "@/lib/api/purser";
+} from "@/lib/api/purser/legacy";
 import { errorMessage } from "@/lib/api/core/errors";
 import { Button } from "@/components/ui/button";
 import { IconMenu, IconPlus } from "@/components/ui/icons";

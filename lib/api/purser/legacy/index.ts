@@ -1,3 +1,7 @@
+/**
+ * F0-STANDIN: legacy Purser module (pre-contract shapes) kept only so the current /purser screen compiles.
+ * Replace with the contract module `@/lib/api/purser` when AI-01 is rebuilt in stage 2, then delete this folder.
+ */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { mockLatencyMs, mockNotFound, mockResponse, pickAdapter, request } from "@/lib/api/core";
 import { conversationsFixture, findSeed, genericAnswer } from "./fixtures";

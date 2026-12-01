@@ -1,4 +1,4 @@
-import type { ConversationSummary } from "@/lib/api/purser";
+import type { ConversationSummary } from "@/lib/api/purser/legacy";
 import { demoTenant } from "@/lib/auth/session";
 
 export interface ConversationGroup {

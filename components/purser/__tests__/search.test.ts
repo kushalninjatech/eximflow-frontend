@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { purserApi, resetPurserMock } from "@/lib/api/purser";
+import { purserApi, resetPurserMock } from "@/lib/api/purser/legacy";
 
 beforeEach(() => resetPurserMock());
 

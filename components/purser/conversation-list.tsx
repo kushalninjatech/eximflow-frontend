@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ConversationSummary } from "@/lib/api/purser";
+import type { ConversationSummary } from "@/lib/api/purser/legacy";
 import { cn } from "@/lib/cn";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/primitives";
 import { SearchField } from "@/components/search/find";

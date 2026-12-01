@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useApproveActions, type AnswerBlock, type Citation, type DraftedActionStatus } from "@/lib/api/purser";
+import { useApproveActions, type AnswerBlock, type Citation, type DraftedActionStatus } from "@/lib/api/purser/legacy";
 import { errorMessage } from "@/lib/api/core/errors";
 import { formatDuration, formatTime } from "@/lib/format";
 import { useNow } from "@/lib/use-now";

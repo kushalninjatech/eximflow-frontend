@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { applyEvent, purserApi, resetPurserMock, type AnswerBlock, type PurserEvent } from "@/lib/api/purser";
-import { findSeed, genericAnswer } from "@/lib/api/purser/fixtures";
-import { frameToEvent, replayAnswer, tokenize } from "@/lib/api/purser/stream";
+import { applyEvent, purserApi, resetPurserMock, type AnswerBlock, type PurserEvent } from "@/lib/api/purser/legacy";
+import { findSeed, genericAnswer } from "@/lib/api/purser/legacy/fixtures";
+import { frameToEvent, replayAnswer, tokenize } from "@/lib/api/purser/legacy/stream";
 
 beforeEach(() => resetPurserMock());
 
