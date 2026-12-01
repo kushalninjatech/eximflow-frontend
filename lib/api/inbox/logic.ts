@@ -177,10 +177,10 @@ export function lastInboundAt(d: Pick<ThreadDetail, "messages">): string | null 
   return last;
 }
 
-export function replyBlocker(t: Pick<ThreadSummary, "party_id" | "archived_at" | "last_message_at" | "read_at">, can: { tradeWrite: boolean; decide: boolean }): ReplyBlocker | null {
+/** Why a manual reply can't be written (the backend allows replies to archived conversations; a reply brings them back on the next message). */
+export function replyBlocker(t: Pick<ThreadSummary, "party_id">, can: { tradeWrite: boolean; decide: boolean }): ReplyBlocker | null {
   if (!can.tradeWrite || !can.decide) return "no_permission";
   if (!t.party_id) return "no_party";
-  if (isArchived(t)) return "archived";
   return null;
 }
 

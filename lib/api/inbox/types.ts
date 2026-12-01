@@ -97,7 +97,17 @@ export interface PromiseView {
 }
 
 /** Why a manual reply can't be written yet, or null when it can (INB-04). */
-export type ReplyBlocker = "no_party" | "archived" | "no_permission";
+export type ReplyBlocker = "no_party" | "no_permission";
 
 /** Why AI can't draft a reply, or null when it can (INB-06). */
 export type DraftBlocker = "ai_off" | "held" | "no_party" | "no_permission";
+
+/** A shipment or sales order a conversation can be linked to (INB-03). */
+export interface LinkTargetOption {
+  kind: "shipment" | "order";
+  id: string;
+  /** "EXP-0418", "SO-26-0231" */
+  label: string;
+  /** "Rhein Chemie Handel GmbH · INNSA → DEHAM" */
+  line: string;
+}
