@@ -2,9 +2,10 @@
 
 // POR-03 Upload (lands as "Received, pending review"; never becomes a document by itself) and POR-04 Update
 // milestone (journey order and time checked before sending).
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button, DateTimeInput, Dialog, DialogFooter, FileDrop, Select, TextInput, Textarea, formatBytes } from "@/components/ui";
 import { IconFile } from "@/components/ui/icons";
+import { useResetOnOpen } from "@/components/risk/kit";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { isApiError } from "@/lib/api/core/errors";
@@ -22,15 +23,12 @@ export function UploadDialog({ open, onClose, kind, kinds, recordRef, defaultKin
   const [note, setNote] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (open) {
+  useResetOnOpen(open, () => {
       setDocKind(defaultKind ?? kinds[0]);
       setFile(null);
       setNote("");
       setErrors({});
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset on open
-  }, [open]);
+  });
   const submit = async () => {
     const issues = uploadIssues(kind, { kind: docKind, file: file ? { name: file.name, size: file.size, type: file.type } : null });
     if (issues.length) return setErrors(Object.fromEntries(issues.map((i) => [i.field, t(`portal.issues.upload.${i.code}`)])));
@@ -111,16 +109,13 @@ export function MilestoneDialog({ open, onClose, kind, existing, recordRef, onSu
   const [note, setNote] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (open) {
+  useResetOnOpen(open, () => {
       setCode(ordered[0]);
       setAt(new Date().toISOString());
       setLocation(existing.find((m) => m.code === ordered[0])?.location ?? "");
       setNote("");
       setErrors({});
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset on open
-  }, [open]);
+  });
   const correction = existing.some((m) => m.code === code && m.actual_at);
   const submit = async () => {
     const input: MilestoneInput = { code, actual_at: at ?? "", location: location.trim() || null, note: note.trim() || null };

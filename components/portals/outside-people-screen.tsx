@@ -2,7 +2,7 @@
 
 // Outside people (portal accounts) and the review of what they upload. No inventory id yet (module spec S:
 // "Outside access" and "Review of partner uploads"); lives under Settings.
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { PageBody, PageHeader } from "@/components/shell/panel";
 import { usePaletteAction } from "@/components/shell/palette-actions";
 import { ArchiveDialog, DataTable, ErrorPanel, StatusText, type TableColumn } from "@/components/patterns";
@@ -28,7 +28,7 @@ import {
 } from "@/lib/api/portals";
 import { PARTY_ROLE_FOR_KIND, inviteExpired, uploadTone, userStatusTone, validateExternalUser } from "@/lib/api/portals/logic";
 import { usePartySearch, useShipmentSearch } from "@/lib/api/risk/lookups";
-import { ReasonDialog, useUrlParam } from "@/components/risk/kit";
+import { ReasonDialog, useUrlParam, useResetOnOpen } from "@/components/risk/kit";
 
 const KINDS: ExternalUserKind[] = ["cha", "forwarder", "buyer", "supplier"];
 const LANGS = ["en", "de", "es", "fr", "pt-BR", "ar", "zh-CN", "vi", "tr", "hi"];
@@ -51,8 +51,7 @@ function InviteDrawer({ open, onClose }: { open: boolean; onClose: () => void })
   const [errors, setErrors] = useState<Record<string, string>>({});
   const parties = usePartySearch(partyQ, PARTY_ROLE_FOR_KIND[kind]);
   const ships = useShipmentSearch(shipQ);
-  useEffect(() => {
-    if (open) {
+  useResetOnOpen(open, () => {
       setKind("forwarder");
       setEmail("");
       setName("");
@@ -61,8 +60,7 @@ function InviteDrawer({ open, onClose }: { open: boolean; onClose: () => void })
       setShipments([]);
       setLanguage("en");
       setErrors({});
-    }
-  }, [open]);
+  });
   const submit = async () => {
     const body = { email: email.trim(), name: name.trim(), kind, party_id: party?.id ?? "", access: { mode, shipment_ids: mode === "selected" && kind !== "supplier" ? shipments : [], purchase_order_ids: [] }, language };
     const issues = validateExternalUser(body, party?.roles);
@@ -142,7 +140,7 @@ function InviteDrawer({ open, onClose }: { open: boolean; onClose: () => void })
           <RadioGroup label={t("people.access")} value={mode} onChange={setMode} options={(["all_for_party", "selected"] as const).map((m) => ({ value: m, label: t(`portal.access.${m}`), disabled: m === "selected" && kind === "supplier" }))} />
         </div>
         {mode === "selected" && kind !== "supplier" && (
-          <MultiSelect label={t("people.shipments")} value={shipments} onChange={setShipments} options={shipOptions} error={errors["access.shipment_ids"]} />
+          <MultiSelect label={t("people.shipments")} value={shipments} onChange={setShipments} options={shipOptions} onQueryChange={setShipQ} serverFiltered loading={ships.isFetching} error={errors["access.shipment_ids"]} />
         )}
         <Select label={t("people.language")} value={language} onChange={setLanguage} options={LANGS.map((l) => ({ value: l, label: t(`people.lang.${l.replace("-", "_") as "en"}`) }))} hint={t("people.languageHelp")} />
       </form>

@@ -1,8 +1,9 @@
 "use client";
 
 // SCR-01 Screen a party (by hand): pick a party, screen it against every list now, open the result.
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button, Combobox, Dialog, DialogFooter, Flag, useToast, type Option } from "@/components/ui";
+import { useResetOnOpen } from "../kit";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { useRunScreening, type ScreeningContext } from "@/lib/api/risk";
@@ -25,13 +26,11 @@ export function ScreenPartyDialog({ open, onClose, onScreened, partyId }: { open
   const [error, setError] = useState<string | null>(null);
   const parties = usePartySearch(q);
   const run = useRunScreening();
-  useEffect(() => {
-    if (open) {
+  useResetOnOpen(open, () => {
       setValue(partyId ?? "");
       setError(null);
       setQ("");
-    }
-  }, [open, partyId]);
+  });
 
   const options = (parties.data ?? []).map((p) => ({ value: p.id, label: p.name, hint: p.country, leading: <Flag country={p.country} size={14} /> }));
 

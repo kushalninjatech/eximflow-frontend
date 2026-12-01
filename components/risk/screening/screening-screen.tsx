@@ -2,7 +2,7 @@
 
 // SCR-01 Screening log
 import { useMemo, useState } from "react";
-import { DataTable, DateText, ListPage, StatusText, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
+import { DataTable, ListPage, StatusText, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
 import { Button, Callout, PartyChip, Pill, RefChip, Tooltip } from "@/components/ui";
 import { IconShield } from "@/components/ui/icons";
 import { usePaletteAction } from "@/components/shell/palette-actions";

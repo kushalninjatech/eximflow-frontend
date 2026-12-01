@@ -5,7 +5,7 @@
  * code, per-currency money lines, a reason dialog, summary tiles and section cards. Built on the F0 primitives;
  * nothing here is imported by another module (cross-module links go by URL).
  */
-import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
+import { useCallback, useId, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { getApiMode } from "@/lib/api/core/config";
@@ -151,13 +151,11 @@ export function ReasonDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [touched, setTouched] = useState(false);
-  useEffect(() => {
-    if (open) {
+  useResetOnOpen(open, () => {
       setReason(initial);
       setError(null);
       setTouched(false);
-    }
-  }, [open, initial]);
+  });
   const short = reason.trim().length < min;
   const submit = async () => {
     setTouched(true);
@@ -219,6 +217,18 @@ export function ReasonDialog({
       </form>
     </Dialog>
   );
+}
+
+/**
+ * Reset a form's state each time its dialog opens. Runs during render (React's "adjust state when a prop changes"
+ * pattern), so the first open frame already shows the fresh values and no effect cascades.
+ */
+export function useResetOnOpen(open: boolean, reset: () => void): void {
+  const [prev, setPrev] = useState(open);
+  if (open !== prev) {
+    setPrev(open);
+    if (open) reset();
+  }
 }
 
 /** One search param as state (an open drawer's id, a tab): replaces the URL without scrolling. */

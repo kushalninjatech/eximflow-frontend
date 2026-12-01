@@ -3,7 +3,7 @@
 // INS-01 Declare a shipment under an open cover (create / edit a draft). Figures recalculate as you type with
 // the same rules as the server (CIF/CIP from the Incoterm, uplift, rate, minimum premium) and every limit is
 // checked before saving.
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Button, Combobox, DateInput, Drawer, MoneyInput, PercentInput, Select, TextInput, useToast, type Option } from "@/components/ui";
 import { DraftWithAiButton } from "@/components/ai";
 import { usePhone } from "@/components/patterns";
@@ -15,7 +15,7 @@ import { declarationFigures, incotermBasis, validateDeclaration } from "@/lib/ap
 import { subMoney } from "@/lib/api/risk/decimal";
 import { registerRiskDraftFixtures } from "@/lib/api/claims/drafts";
 import { useShipmentSearch, type ShipmentOption } from "@/lib/api/risk/lookups";
-import { CalcRow, fieldErrorsOf } from "../kit";
+import { CalcRow, fieldErrorsOf, useResetOnOpen } from "../kit";
 
 registerRiskDraftFixtures();
 
@@ -68,14 +68,11 @@ export function DeclarationForm({ open, onClose, declaration, policies, initialP
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [summary, setSummary] = useState<string | null>(null);
   const busy = create.isPending || update.isPending;
-  useEffect(() => {
-    if (open) {
+  useResetOnOpen(open, () => {
       setF(fromDecl(declaration, initialPolicyId ?? open_covers[0]?.id ?? ""));
       setErrors({});
       setSummary(null);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset on open
-  }, [open, declaration]);
+  });
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((s) => ({ ...s, [k]: v }));
   const policy = policies.find((p) => p.id === f.policy_id) ?? null;
   const cur = policy?.currency ?? "USD";

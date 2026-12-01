@@ -2,7 +2,7 @@
 
 // INS-01 Add / edit a policy: kind first, then the terms that kind needs. Checked with the same rules as the
 // server before saving.
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button, Checkbox, Combobox, CurrencyPicker, DateInput, Drawer, Flag, MoneyInput, NumberInput, PercentInput, RadioGroup, Select, TextInput, Textarea, useToast, type Option } from "@/components/ui";
 import { IconPlus, IconTrash } from "@/components/ui/icons";
 import { usePhone } from "@/components/patterns";
@@ -11,7 +11,7 @@ import { useErrorText } from "@/lib/i18n/errors";
 import { useCreatePolicy, useUpdatePolicy, type BuyerLimitStatus, type CoverClause, type InsurancePolicy, type PolicyCreate, type PolicyKind, type TransportMode } from "@/lib/api/risk";
 import { validatePolicy } from "@/lib/api/risk/logic";
 import { usePartySearch } from "@/lib/api/risk/lookups";
-import { fieldErrorsOf } from "../kit";
+import { fieldErrorsOf, useResetOnOpen } from "../kit";
 
 const CLAUSES: CoverClause[] = ["icc_a", "icc_b", "icc_c", "icc_air", "war", "strikes"];
 const MODES: TransportMode[] = ["sea", "air", "road", "rail", "multimodal"];
@@ -174,13 +174,11 @@ export function PolicyDrawer({ open, onClose, policy }: { open: boolean; onClose
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [summary, setSummary] = useState<string | null>(null);
   const busy = create.isPending || update.isPending;
-  useEffect(() => {
-    if (open) {
+  useResetOnOpen(open, () => {
       setF(fromPolicy(policy));
       setErrors({});
       setSummary(null);
-    }
-  }, [open, policy]);
+  });
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((s) => ({ ...s, [k]: v }));
   const toggle = <V extends string>(list: V[], v: V, on: boolean) => (on ? [...new Set([...list, v])] : list.filter((x) => x !== v));
 

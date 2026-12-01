@@ -2,7 +2,7 @@
 
 // CLM-01 New claim (create drawer): kind and direction first, then who it's with, the shipment, the amount and
 // the dates. "Draft with AI" fills it from a complaint or a surveyor's report as suggestions; nothing saves itself.
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Button, Combobox, DateInput, Drawer, Flag, MoneyInput, Segmented, Select, TextInput, Textarea, useToast, type Option } from "@/components/ui";
 import { DraftWithAiButton } from "@/components/ai";
 import { usePhone } from "@/components/patterns";
@@ -13,7 +13,7 @@ import { CLAIM_KINDS, DIRECTIONS_BY_KIND, validateClaim, type ClaimIssueCode } f
 import { registerRiskDraftFixtures } from "@/lib/api/claims/drafts";
 import { usePolicies } from "@/lib/api/risk";
 import { usePartySearch, useShipmentSearch, worldPartyOption, worldShipmentOption, type ShipmentOption } from "@/lib/api/risk/lookups";
-import { fieldErrorsOf } from "../kit";
+import { fieldErrorsOf, useResetOnOpen } from "../kit";
 
 registerRiskDraftFixtures();
 
@@ -78,15 +78,13 @@ export function ClaimCreateDrawer({ open, onClose, onCreated }: { open: boolean;
   const ships = useShipmentSearch(shipQ);
   const policies = usePolicies({}, { enabled: open });
 
-  useEffect(() => {
-    if (open) {
+  useResetOnOpen(open, () => {
       setV(blank());
       setErrors({});
       setSummary(null);
       setPartyPicked(undefined);
       setShipPicked(undefined);
-    }
-  }, [open]);
+  });
 
   const set = <K extends keyof Values>(k: K, value: Values[K]) => setV((s) => ({ ...s, [k]: value }));
   const directions = DIRECTIONS_BY_KIND[v.kind];

@@ -2,7 +2,7 @@
 
 // CLM-02 dialogs: record the agreement, record the settlement (payouts wait for a second person), record a
 // recovery. Each runs the same rules as the server first, so problems show before anything is sent.
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Button, Callout, DateInput, Dialog, DialogFooter, MoneyInput, Select, TextInput, Textarea } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
@@ -10,7 +10,7 @@ import type { ClaimDetail, Money, RecoverySource, SettlementMethod } from "@/lib
 import { METHODS_BY_DIRECTION, recoverableCap, recoveryIssues, settlementIssues, settlementNeedsApproval } from "@/lib/api/claims/logic";
 import { compare } from "@/lib/api/risk/decimal";
 import { formatMoney } from "@/lib/format";
-import { fieldErrorsOf } from "../kit";
+import { fieldErrorsOf, useResetOnOpen } from "../kit";
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
@@ -61,13 +61,10 @@ export function AgreeDialog({ open, onClose, claim, onConfirm }: { open: boolean
   const [amount, setAmount] = useState<Money>(start);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (open) {
+  useResetOnOpen(open, () => {
       setAmount({ amount: start.amount, currency: claim.claimed.currency });
       setError(null);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset on open
-  }, [open]);
+  });
   const submit = async () => {
     if (!amount.amount || Number(amount.amount) <= 0) return setError(t("claims.issues.transition.agreed_required"));
     if (compare(amount.amount, claim.claimed.amount) > 0) return setError(t("claims.issues.transition.agreed_above_claimed"));
@@ -102,17 +99,14 @@ export function SettleDialog({ open, onClose, claim, onConfirm }: { open: boolea
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const amount = claim.agreed ?? claim.claimed;
-  useEffect(() => {
-    if (open) {
+  useResetOnOpen(open, () => {
       setMethod(claim.direction === "filed" && claim.counterparty.role === "insurer" ? "insurer_payment" : claim.direction === "filed" && claim.counterparty.role === "carrier" ? "carrier_payment" : methods[0]);
       setDate(todayIso());
       setReference("");
       setNote("");
       setErrors({});
       setError(null);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset on open
-  }, [open]);
+  });
   const submit = async () => {
     const input = { method, amount, settled_on: date ?? "", reference: reference.trim() || null, note: note.trim() || null };
     const issues = settlementIssues(claim, input);
@@ -163,8 +157,7 @@ export function RecoveryDialog({ open, onClose, claim, onConfirm }: { open: bool
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const cap = recoverableCap(claim);
-  useEffect(() => {
-    if (open) {
+  useResetOnOpen(open, () => {
       setSource(claim.direction === "filed" ? (claim.counterparty.role === "carrier" ? "carrier" : "insurer") : "insurer");
       setFrom("");
       setAmount({ amount: "", currency: claim.claimed.currency });
@@ -172,9 +165,7 @@ export function RecoveryDialog({ open, onClose, claim, onConfirm }: { open: bool
       setReference("");
       setErrors({});
       setError(null);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset on open
-  }, [open]);
+  });
   const submit = async () => {
     const input = { source, from_name: from.trim(), amount, received_on: date ?? "", reference: reference.trim() || null };
     const issues = recoveryIssues(claim, input);

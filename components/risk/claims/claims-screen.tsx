@@ -8,6 +8,7 @@ import { Board, type BoardColumn } from "@/components/views";
 import { Countdown, MoneyText, PartyChip, Pill, RefChip, Segmented } from "@/components/ui";
 import { usePaletteAction } from "@/components/shell/palette-actions";
 import { useT } from "@/lib/i18n";
+import { useNow } from "@/lib/use-now";
 import { usePermission } from "@/lib/permissions";
 import { formatMoney } from "@/lib/format";
 import { useClaims, type Claim, type ClaimGroupBy, type ClaimStatus } from "@/lib/api/claims";
@@ -162,7 +163,7 @@ export function ClaimsScreen() {
 
   usePaletteAction(canCreate ? { id: "claims-new", label: t("claims.actions.newClaim"), keywords: t("claims.paletteKeywords"), icon: "claims", run: () => setCreating("1") } : null);
 
-  const now = Date.now();
+  const now = useNow(60_000);
   const soon = claims.items.filter((c) => isOpen(c) && c.time_bar && Date.parse(`${c.time_bar}T23:59:59Z`) - now < 30 * DAY).length;
 
   return (

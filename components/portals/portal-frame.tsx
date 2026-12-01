@@ -4,7 +4,7 @@
 // out) and the tabs the person's kind may use. Access states (paused, ended) replace the page with no data.
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/cn";
 import { DropdownMenu, Select, Skeleton } from "@/components/ui";
@@ -34,6 +34,7 @@ const KINDS: ExternalUserKind[] = ["forwarder", "cha", "buyer", "supplier"];
 /** Mock mode only: look at the portal as another kind of outside person (the demo's stand-in for their sign-in). */
 function ViewAs({ kind }: { kind: ExternalUserKind }) {
   const t = useT("portals");
+  const router = useRouter();
   const qc = useQueryClient();
   return (
     <Select
@@ -45,7 +46,7 @@ function ViewAs({ kind }: { kind: ExternalUserKind }) {
         document.cookie = `ef_portal_viewer=${v}; path=/; max-age=${60 * 60 * 24 * 30}; samesite=lax`;
         setPortalMockViewer(v as ExternalUserKind);
         void qc.resetQueries({ queryKey: ["portal"] });
-        window.location.assign("/portal");
+        router.push("/portal");
       }}
       options={KINDS.map((k) => ({ value: k, label: t("portal.viewAsKind", { kind: t(`portal.kind.${k}`) }) }))}
       className="w-48 max-md:hidden"

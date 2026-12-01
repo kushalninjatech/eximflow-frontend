@@ -2,11 +2,13 @@
 
 // SHP-21 Share link: a read-only, expiring link to a shipment or to chosen documents for someone outside.
 // Creating it is the person's own act (their click is the approval). The token is shown once.
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
 import { Button, Checkbox, Combobox, DateInput, Dialog, DialogFooter, EmailInput, Pill, Segmented, StatusLabel, Switch, TextInput, Textarea, useToast, type Option } from "@/components/ui";
 import { IconCheck, IconCopy, IconLink } from "@/components/ui/icons";
+import { useResetOnOpen } from "@/components/risk/kit";
 import { useT } from "@/lib/i18n";
+import { useNow } from "@/lib/use-now";
 import { useErrorText } from "@/lib/i18n/errors";
 import { usePermission } from "@/lib/permissions";
 import { formatDate, formatRelative } from "@/lib/format";
@@ -39,10 +41,10 @@ export function ShareLinkDialog({ open, onClose, shipment: fixed }: { open: bool
   const docs = useShipmentDocumentOptions(shipment?.id);
   const links = useShareLinks({ shipment_id: shipment?.id }, { enabled: open && !!shipment });
   const create = useCreateShareLink();
+  const now = useNow(60_000);
   const revoke = useRevokeShareLink();
 
-  useEffect(() => {
-    if (open) {
+  useResetOnOpen(open, () => {
       setShipment(fixed ?? null);
       setSubject("shipment");
       setDocIds([]);
@@ -56,11 +58,9 @@ export function ShareLinkDialog({ open, onClose, shipment: fixed }: { open: bool
       setErrors({});
       setCreated(null);
       setCopied(false);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset when opened or the shipment changes
-  }, [open, fixed?.id]);
+  });
 
-  const expiresAt = expiry === "date" ? (date ? new Date(`${date}T23:59:59Z`).toISOString() : "") : expiryFromPreset(Number(expiry));
+  const expiresAt = expiry === "date" ? (date ? new Date(`${date}T23:59:59Z`).toISOString() : "") : expiryFromPreset(Number(expiry), now);
   const body = (): ShareLinkCreate => ({
     subject_type: subject,
     shipment_id: shipment?.id ?? "",
@@ -209,7 +209,7 @@ export function ShareLinkDialog({ open, onClose, shipment: fixed }: { open: bool
             <span className="text-[12.5px] font-medium text-ink-2">{t("share.expiry.label")}</span>
             <div className="flex flex-wrap items-center gap-2">
               <Segmented label={t("share.expiry.label")} value={expiry} onChange={setExpiry} items={[...EXPIRY_PRESETS.map((d) => ({ key: String(d) as Expiry, label: t("share.expiry.preset", { days: d }) })), { key: "date" as Expiry, label: t("share.expiry.date") }]} />
-              {expiry === "date" && <DateInput label={t("share.expiry.date")} labelHidden value={date} onChange={setDate} min={new Date().toISOString().slice(0, 10)} max={new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10)} />}
+              {expiry === "date" && <DateInput label={t("share.expiry.date")} labelHidden value={date} onChange={setDate} min={new Date(now).toISOString().slice(0, 10)} max={new Date(now + 90 * 86_400_000).toISOString().slice(0, 10)} />}
             </div>
             {errors.expires_at && <span className="text-[12px] text-block-ink">{errors.expires_at}</span>}
           </div>
