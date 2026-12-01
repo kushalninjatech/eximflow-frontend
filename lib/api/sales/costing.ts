@@ -383,22 +383,22 @@ export function calculateCosting(data: CostingInput): CostingOutcome {
         unit_price: unitPrice.toFixed(4),
         line_total: lineTotal.toFixed(d),
         unit_cost: price.mul(Dec.ONE.sub(ln.margin)).div(ln.quantity).round(4).toFixed(4),
-        _total: lineTotal,
       };
     });
+    const lineTotals = lineReads.map((l) => dec(l.line_total));
     exact.set(term, exactLines);
     const order = (k: string) => (k === GOODS ? -1 : ELEMENT_ORDER.indexOf(k as CostElementCode));
     const components = [...comps.entries()]
       .sort((a, b) => order(a[0]) - order(b[0]))
       .map(([code, [stage, amount, isPct]]) => ({ code, stage, label: COST_ELEMENT_LABELS[code] ?? code, amount: money(amount), percent: isPct }));
-    const priceTotal = sum(lineReads.map((l) => l._total));
+    const priceTotal = sum(lineTotals);
     const costTotal = sum(components.filter((c) => !c.percent).map((c) => c.amount));
     const percentTotal = sum(components.filter((c) => c.percent).map((c) => c.amount));
     const marginAmount = priceTotal.sub(costTotal).sub(percentTotal);
     return {
       incoterm: term,
       selected: term === data.incoterm,
-      lines: lineReads.map(({ _total: _unused, ...rest }) => rest),
+      lines: lineReads,
       components: components.map((c) => ({ ...c, amount: c.amount.toFixed(d) })),
       cost_total: costTotal.toFixed(d),
       percent_total: percentTotal.toFixed(d),
