@@ -1,0 +1,95 @@
+/**
+ * Sales orders and proforma invoices (SO-01…SO-08, PI-01, PI-02): list and board, the record and its
+ * tabs, amendments with versions, cancel/short-close, the PI, supplier POs, shipments and the
+ * credit check.
+ */
+import type { OpInit } from "@/lib/api/core/ops";
+import type {
+  BoardQuery,
+  Fulfilment,
+  LineCancelRequest,
+  OrderRequirements,
+  PageQuery,
+  ProformaIssue,
+  PurchaseOrderSplit,
+  PurchaseOrderSplitRequest,
+  SalesOrder,
+  SalesOrderAmend,
+  SalesOrderBoard,
+  SalesOrderCreate,
+  SalesOrderPage,
+  SalesOrderQuery,
+  SalesOrderTransition,
+  SalesOrderUpdate,
+  SalesOrderVersions,
+  ShipmentFromOrder,
+  ShipmentRead,
+  TransportMode,
+} from "@/lib/api/sales/types";
+
+export type SalesOrderListQuery = PageQuery<SalesOrderQuery>;
+export type SalesOrderBoardQuery = BoardQuery<SalesOrderQuery>;
+export type ShipmentLineCreate = NonNullable<OpInit<"add_line">["body"]>;
+
+export interface WriteOptions {
+  idempotencyKey?: string;
+}
+
+/** SO-06: a line (of this or another order of the same buyer) and the quantity to ship now. */
+export interface ShipmentPick {
+  sales_order_id: string;
+  line_id: string;
+  quantity: string;
+}
+
+/**
+ * SO-08 credit check: the buyer's exposure against their limit.
+ * MOCK: GET /parties/{party_id}/exposure not in openapi.json (API_PLAN: P1, "new").
+ */
+export interface CreditExposure {
+  party_id: string;
+  currency: string;
+  limit: string | null;
+  open_orders_amount: string;
+  open_invoices_amount: string;
+  overdue_amount: string;
+  exposure: string;
+  available: string | null;
+  over_limit: boolean;
+  orders: { id: string; ref: string; status: string; amount: string; currency: string }[];
+  as_of: string;
+}
+
+export interface SalesOrdersApi {
+  list(query: SalesOrderListQuery): Promise<SalesOrderPage>;
+  board(query: SalesOrderBoardQuery): Promise<SalesOrderBoard>;
+  get(id: string): Promise<SalesOrder>;
+  create(body: SalesOrderCreate, opts?: WriteOptions): Promise<SalesOrder>;
+  /** Draft: prices and terms; later: only non-price fields (PO number, dates, notes). */
+  update(id: string, body: SalesOrderUpdate, version: number): Promise<SalesOrder>;
+  /** Archive a hand-typed draft (orders from a quotation are cancelled instead). */
+  archive(id: string, version: number): Promise<void>;
+  restore(id: string): Promise<SalesOrder>;
+  /** Confirm, cancel (reason), mark shipped, close. `to: pi_issued` issues the PI. */
+  transition(id: string, body: SalesOrderTransition, version?: number): Promise<SalesOrder>;
+  /** SO-04 change an agreed order with a reason: a new version; an issued PI is drafted again. */
+  amend(id: string, body: SalesOrderAmend, version: number): Promise<SalesOrder>;
+  versions(id: string): Promise<SalesOrderVersions>;
+  /** SO-05 cancel part of a line, or short-close its open balance (no `qty`). */
+  cancelLine(id: string, lineId: string, body: LineCancelRequest, version?: number): Promise<SalesOrder>;
+  /** SO-02b ordered, shipped and balance per line. */
+  fulfilment(id: string): Promise<Fulfilment>;
+  /** SO-02c documents required, from rule packs, buyer profile and LC. */
+  requiredDocuments(id: string, mode?: TransportMode): Promise<OrderRequirements>;
+  /** PI-01 allocate the PI number and draft the PI document. */
+  issueProforma(id: string, body: ProformaIssue | null, version?: number): Promise<SalesOrder>;
+  /** SO-07 one PO per supplier from the order's lines. */
+  createPurchaseOrders(id: string, body: PurchaseOrderSplitRequest | null, opts?: WriteOptions): Promise<PurchaseOrderSplit>;
+  /**
+   * SO-06 create a shipment. Without `picks` every line is copied; with `picks` the shipment starts
+   * empty and gets exactly those lines and quantities (lines of other orders of the same buyer too).
+   */
+  createShipment(id: string, body: ShipmentFromOrder, picks?: ShipmentPick[], opts?: WriteOptions): Promise<ShipmentRead>;
+  /** SO-08 the buyer's exposure vs limit. */
+  creditExposure(partyId: string): Promise<CreditExposure>;
+}

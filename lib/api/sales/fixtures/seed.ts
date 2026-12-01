@@ -479,11 +479,10 @@ function salesOrder(s: SoSpec, quotes: Quotation[]): SalesOrder {
   } satisfies Omit<SalesOrder, "lines">;
   const priced = applyPricing({ ...header, minor_units: s.currency === "JPY" ? 0 : s.currency === "KWD" ? 3 : 2 }, lines);
   const out: SalesOrder = { ...priced.header, lines: priced.lines };
-  if (out.advance_pct && out.total_amount) {
-    const places = out.minor_units;
-    out.advance_amount = dec(out.total_amount).mul(out.advance_pct).div(100).round(places).toFixed(places);
-    out.balance_amount = dec(out.total_amount).sub(out.advance_amount).toFixed(places);
-  }
+  const places = out.minor_units;
+  if (out.advance_pct && out.total_amount) out.advance_amount = dec(out.total_amount).mul(out.advance_pct).div(100).round(places).toFixed(places);
+  // Balance after the advance (the backend's `balance_amount`), as the mock's applyAdvance keeps it.
+  out.balance_amount = out.total_amount && out.advance_amount ? dec(out.total_amount).sub(out.advance_amount).toFixed(places) : out.total_amount;
   return out;
 }
 
