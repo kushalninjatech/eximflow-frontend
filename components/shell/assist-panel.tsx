@@ -247,7 +247,7 @@ export function AssistPanel() {
                 aria-controls="assist-tabpanel"
                 onClick={() => shell.openAssist(x.id)}
                 className={cn(
-                  "flex h-8 shrink-0 items-center gap-1.5 rounded-[7px] px-2 text-[12.5px] font-medium transition-colors max-shell:h-11",
+                  "flex h-8 shrink-0 items-center gap-1.5 rounded-[7px] px-2 text-[12.5px] font-medium transition-colors max-shell:h-11 [&[aria-selected=false]>svg]:hidden",
                   x.id === current.id ? "bg-hover text-ink" : "text-ink-4 hover:text-ink",
                 )}
               >

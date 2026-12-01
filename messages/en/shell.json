@@ -196,7 +196,7 @@
     "close": "Close the assist panel",
     "tab": {
       "purser": "Purser",
-      "activity": "AI activity",
+      "activity": "Activity",
       "suggestions": "Suggestions",
       "comments": "Comments"
     },
