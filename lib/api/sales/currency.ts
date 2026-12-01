@@ -2,8 +2,9 @@
  * ISO 4217 minor units for pricing (backend app/validators/iso.py). Every printed amount is
  * rounded once to its currency's minor unit: JPY 0, USD 2, KWD 3.
  *
- * F0-STANDIN: replace with the currency reference from lib/api/reference (F0 ui) once it carries
- * minor units; the table below covers the currencies EximFlow prices in today.
+ * Display formatting uses `currencyMinorUnits` from lib/format (Intl, unknown → 2). Pricing needs
+ * more: an unknown code must be refused, as the backend does, so this keeps its own table.
+ * F0-STANDIN: replace KNOWN with the currency list from lib/api/reference (F0 ui) once it lands.
  */
 const ZERO_DECIMAL = new Set(["BIF", "CLP", "DJF", "GNF", "ISK", "JPY", "KMF", "KRW", "PYG", "RWF", "UGX", "UYI", "VND", "VUV", "XAF", "XOF", "XPF"]);
 const THREE_DECIMAL = new Set(["BHD", "IQD", "JOD", "KWD", "LYD", "OMR", "TND"]);
