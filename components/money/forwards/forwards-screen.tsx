@@ -200,6 +200,7 @@ function ForwardDrawer({ id, onClose, canWrite }: { id: string | null; onClose: 
       <Drawer
         open={!!id}
         onClose={onClose}
+        modal={!action}
         size="md"
         title={c ? c.ref : t("forward.one")}
         description={c ? `${c.bank_name} · ${c.base} → ${c.quote}` : undefined}

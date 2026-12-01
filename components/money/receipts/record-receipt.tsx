@@ -132,7 +132,8 @@ export function RecordReceiptDrawer({
     setDraft((d) => {
       const next = { ...d, ...patch };
       // Propose the converted amount from amount × rate (rounded once); the person can correct it.
-      if (next.converted && ("fx_rate" in patch || "amount" in patch || "converted_currency" in patch) && next.converted_currency) {
+      const moved = (k: keyof Draft) => k in patch && patch[k] !== d[k];
+      if (next.converted && !("converted_amount" in patch && moved("converted_amount")) && (moved("fx_rate") || moved("amount") || moved("converted_currency")) && next.converted_currency) {
         const c = suggestConverted(next.amount, next.fx_rate, next.converted_currency);
         if (c) next.converted_amount = c;
       }

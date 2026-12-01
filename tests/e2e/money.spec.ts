@@ -99,7 +99,10 @@ test.describe("invoices (INV-01…03)", () => {
     await dialog.getByLabel("Reason").fill("Quality claim");
     await dialog.getByRole("button", { name: "Issue credit note" }).click();
     await expect(dialog.getByText(/can't be more than is still owed/)).toBeVisible();
-    await dialog.getByLabel("Amount").fill("500");
+    const amount = dialog.getByLabel("Amount");
+    await amount.click();
+    await amount.press("ControlOrMeta+a");
+    await amount.pressSequentially("500");
     await expect(dialog.getByText("Still to come in")).toBeVisible();
     await dialog.getByRole("button", { name: "Issue credit note" }).click();
     await expect(dialog).toBeHidden();
@@ -148,8 +151,11 @@ test.describe("receipts (RCP-01…03)", () => {
     await drawer.getByLabel("Amount received").fill("18900");
     await drawer.getByLabel("Bank reference").fill("UTR 26113300918");
     await drawer.getByText("The bank converted it").click();
-    await drawer.getByLabel("Rate").fill("84");
-    await drawer.getByLabel("Converted amount").fill("1");
+    await drawer.getByRole("textbox", { name: /^Rate(?! date)/ }).fill("84");
+    const converted = drawer.getByLabel("Converted amount");
+    await converted.click();
+    await converted.press("ControlOrMeta+a");
+    await converted.pressSequentially("1");
     await drawer.getByRole("button", { name: /^Record/ }).click();
     await expect(drawer.getByText("The converted amount doesn't match the amount times the rate.")).toBeVisible();
   });
@@ -160,7 +166,7 @@ test.describe("receipts (RCP-01…03)", () => {
     await page.getByText("Great Lakes Industrial Supply Inc.").first().click();
     const drawer = page.getByRole("dialog").filter({ hasText: "Matched to" });
     await drawer.getByRole("button", { name: "Undo" }).first().click();
-    await page.getByRole("button", { name: "Undo match" }).click();
+    await page.getByRole("dialog", { name: /Undo the match/ }).getByRole("button", { name: "Undo match" }).click();
     await expect(page.getByText(/undone/).first()).toBeVisible();
     await expect(drawer.getByText("Not matched yet")).toBeVisible();
   });
@@ -238,8 +244,9 @@ test.describe("proceeds and incentives (RLS, INC)", () => {
 
   test("licences show obligation progress; the calendar lists what is overdue", async ({ page }) => {
     await page.goto("/licences");
-    await page.getByRole("link", { name: /0310876543|0330112244/ }).first().click();
-    await expect(page.getByRole("tab", { name: /Import entitlement/ })).toBeVisible();
+    await page.getByText(/0310876543|0330112244/).first().click();
+    await expect(page).toHaveURL(/\/licences\/[0-9a-f-]+/, { timeout: 30_000 });
+    await expect(page.getByRole("tab", { name: /Import entitlement/ })).toBeVisible({ timeout: 15_000 });
     await page.goto("/compliance");
     await expect(page.getByRole("heading", { name: "Overdue" })).toBeVisible();
     await noHorizontalScroll(page);

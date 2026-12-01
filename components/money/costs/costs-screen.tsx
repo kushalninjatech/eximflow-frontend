@@ -88,7 +88,15 @@ export function CostsScreen() {
       >
         <DataTable label={t("costs.title")} list={list} rows={rows} columns={columns} getRowId={(r) => r.id} sorting="client" onRowOpen={(r) => setOpenId(r.id)} rowMuted={(r) => !!r.archived_at} persistKey="money-vendor-bills" />
       </ListPage>
-      <BillDrawer id={openId} onClose={() => setOpenId(null)} canWrite={canWrite} onEdit={setEditing} />
+      <BillDrawer
+        id={openId}
+        onClose={() => setOpenId(null)}
+        canWrite={canWrite}
+        onEdit={(b) => {
+          setOpenId(null);
+          setEditing(b);
+        }}
+      />
       <VendorBillDialog open={!!creating} onClose={() => setParams({ new: null })} onSaved={(b) => setParams({ new: null, id: b.id })} />
       <VendorBillDialog open={!!editing} bill={editing} onClose={() => setEditing(null)} />
     </>
@@ -124,6 +132,7 @@ function BillDrawer({ id, onClose, canWrite, onEdit }: { id: string | null; onCl
       <Drawer
         open={!!id}
         onClose={onClose}
+        modal={!archiving}
         size="md"
         title={b ? `${b.bill_no} · ${b.vendor_name ?? ""}` : t("costs.one")}
         actions={

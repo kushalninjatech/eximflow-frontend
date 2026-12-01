@@ -8,8 +8,8 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, type ReactNode } from "react";
-import { MoneyText as PatternsMoneyText } from "@/components/patterns";
-import { Dialog as UiDialog, DialogBody, Drawer as UiDrawer, type DrawerProps, HiddenForRole, MoneyText, NotStated, StatusLabel, type DialogProps } from "@/components/ui";
+import { MoneyText as PatternsMoneyText, StatusText } from "@/components/patterns";
+import { Dialog as UiDialog, DialogBody, Drawer as UiDrawer, type DrawerProps, HiddenForRole, MoneyText, NotStated, type DialogProps } from "@/components/ui";
 import type { Tone } from "@/lib/api/core/types";
 import { useCountryPack, useCountryPacks, useMe } from "@/lib/api/me";
 import type { RuleProblem } from "@/lib/api/payments/logic";
@@ -120,12 +120,9 @@ export function toTone(t: string | null | undefined): Tone {
   return t === "block" || t === "warn" || t === "ok" || t === "info" ? t : "neutral";
 }
 
-export function StatusPill({ tone, children, live }: { tone: Tone | "muted"; children: ReactNode; live?: boolean }) {
-  return (
-    <StatusLabel tone={toTone(tone)} live={live}>
-      {children}
-    </StatusLabel>
-  );
+/** Status in tables, rails and headers: a dot in the status colour, the label in its readable ink (≥ 4.5:1). */
+export function StatusPill({ tone, children }: { tone: Tone | "muted"; children: ReactNode }) {
+  return <StatusText tone={toTone(tone)}>{children}</StatusText>;
 }
 
 export interface SectionTab {

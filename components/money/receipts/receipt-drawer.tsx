@@ -28,6 +28,7 @@ export function ReceiptDrawer({ id, onClose }: { id: string | null; onClose: () 
       <Drawer
         open={!!id}
         onClose={onClose}
+        modal={!matching && !undoing}
         size="md"
         title={p ? p.payer_name ?? p.remitter_text ?? t("receipt.unknownPayer") : t("receipt.one")}
         description={p ? <span className="mono">{p.bank_reference ?? t("receipt.noReference")}</span> : undefined}

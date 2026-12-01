@@ -244,6 +244,7 @@ function RemittanceDrawer({ id, onClose, canWrite }: { id: string | null; onClos
       <Drawer
         open={!!id}
         onClose={onClose}
+        modal={!mapping && !undoing}
         size="md"
         title={r ? r.reference : t("remittance.one")}
         description={r ? `${r.reference_label} · ${r.remitter_name ?? ""}` : undefined}
