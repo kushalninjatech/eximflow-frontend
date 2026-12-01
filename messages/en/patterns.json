@@ -579,5 +579,21 @@
     "intro": "Quotation and order lines. Move with the arrow keys, type to edit, paste rows straight from Excel, pick products in the cell. Totals are exact decimals.",
     "trySample": "Try pasting this from a spreadsheet",
     "sampleHint": "Copy the block (it is tab-separated), click a cell in the first column, then press ⌘V. The header row opens the column mapping; the unknown SKU is flagged."
+  },
+  "create": {
+    "draftFound": "You have an unsaved draft from",
+    "discardDraft": "Discard",
+    "restoreDraft": "Restore draft",
+    "draftSaved": "Draft saved",
+    "notSavedYet": "Not saved yet",
+    "title": "New {noun}",
+    "createdRef": "Created {noun} {ref}",
+    "created": "Created the {noun}",
+    "open": "Open",
+    "discardQuestion": "Discard this new {noun}?",
+    "keysAnother": "⌘Enter creates · ⇧⌘Enter creates and adds another",
+    "andAnother": "Create and add another",
+    "creating": "Creating…",
+    "create": "Create {noun}"
   }
 }
