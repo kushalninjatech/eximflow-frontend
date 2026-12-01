@@ -35,7 +35,7 @@ const FIELDS: FilterField<SalesOrderRow>[] = [
   { id: "total", label: "Total (base)", type: "money", value: (r) => r.total_base.amount, group: "Money" },
   { id: "order_date", label: "Order date", type: "date", value: (r) => r.order_date, group: "Dates" },
   // Pack-aware: the label follows the workspace's country pack ("Shipping bill" in India, "EEI" in the US).
-  { id: "declaration_no", label: "Export declaration", packTerm: "export_declaration", type: "text", group: "Customs" },
+  { id: "declaration_no", label: "Export declaration", packTerm: "exportDeclaration", type: "text", group: "Customs" },
 ];
 
 const QUICK: QuickFilter[] = [

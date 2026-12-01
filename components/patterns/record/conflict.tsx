@@ -171,7 +171,7 @@ export function ConflictDialog<R extends object>({
           <button type="button" onClick={onCancel} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
             {t("conflict.discardMine")}
           </button>
-          <button type="button" disabled={busy} onClick={() => onResolve(resolvePatch(state, choices))} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-panel disabled:opacity-50 max-md:h-11">
+          <button type="button" disabled={busy} onClick={() => onResolve(resolvePatch(state, choices))} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11">
             {busy ? t("common.saving") : mineCount === 0 && state.clashes.length > 0 ? t("conflict.useTheirs") : t("conflict.saveMerged")}
           </button>
         </div>

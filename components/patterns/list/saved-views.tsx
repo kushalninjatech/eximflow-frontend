@@ -96,7 +96,7 @@ function SaveViewDialog({ open, onClose, onSave, saving, initialName = "", canTe
           <button type="button" onClick={onClose} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
             {t("common.cancel")}
           </button>
-          <button type="submit" disabled={!name.trim() || saving} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-panel disabled:opacity-50 max-md:h-11">
+          <button type="submit" disabled={!name.trim() || saving} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11">
             {saving ? t("common.saving") : t("views.save")}
           </button>
         </div>

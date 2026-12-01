@@ -153,7 +153,7 @@ export function DemoLines({ embedded, readOnly }: { embedded?: boolean; readOnly
               setSaved(clean);
               toast(t("gridDemo.saved"));
             }}
-            className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-panel disabled:opacity-40 max-md:h-11"
+            className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-40 max-md:h-11"
           >
             {t("gridDemo.save")}
           </button>

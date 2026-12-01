@@ -166,7 +166,7 @@ export function FilesPanel({ subject, readOnly, className }: { subject: Subject;
                       }}
                     >
                       <input autoFocus value={label} onChange={(e) => setLabel(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setEditing(null)} aria-label={t("files.label")} placeholder={f.original_filename} className="h-8 min-w-0 flex-1 rounded-control border border-action bg-panel px-2 text-[13px] outline-none max-md:h-11" />
-                      <button type="submit" className="h-8 rounded-control bg-ink px-2.5 text-[12px] font-medium text-panel max-md:h-11">
+                      <button type="submit" className="h-8 rounded-control bg-ink px-2.5 text-[12px] font-medium text-on-ink max-md:h-11">
                         {t("record.save")}
                       </button>
                     </form>

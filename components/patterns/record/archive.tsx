@@ -108,7 +108,7 @@ export function ArchiveDialog({ open, onClose, mode = "archive", label, noun, re
           <p className="m-0 text-[13.5px] leading-5 text-ink-2">{t("archive.dependentsBody", { noun })}</p>
           <DependentsList dependents={dependents} hrefOf={dependentHref} />
           <div className="flex justify-end">
-            <button type="button" onClick={onClose} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-panel max-md:h-11">
+            <button type="button" onClick={onClose} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink max-md:h-11">
               {t("archive.gotIt")}
             </button>
           </div>
@@ -130,7 +130,7 @@ export function ArchiveDialog({ open, onClose, mode = "archive", label, noun, re
                   type="button"
                   aria-pressed={reason === r}
                   onClick={() => setReason(r)}
-                  className={cn("h-8 rounded-full border px-3 text-[12.5px] max-md:h-11", reason === r ? "border-ink bg-ink text-panel" : "border-control bg-panel text-ink-3 hover:bg-subtle")}
+                  className={cn("h-8 rounded-full border px-3 text-[12.5px] max-md:h-11", reason === r ? "border-ink bg-ink text-on-ink" : "border-control bg-panel text-ink-3 hover:bg-subtle")}
                 >
                   {r}
                 </button>

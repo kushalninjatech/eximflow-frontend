@@ -1,23 +1,15 @@
 /**
- * Translator for the `patterns` namespace (messages/en/patterns.json). ICU syntax, typed keys:
+ * Translator for the `patterns` namespace (messages/en/patterns.json), from F0 core's lib/i18n.
  *   const t = usePatternsT();  t("list.count", { count: 3 })
- *
- * F0-STANDIN: replace with `useT("patterns")` from @/lib/i18n once F0 core lands it. Until then this uses
- * next-intl's `createTranslator` over the English catalogue, so messages already use the final ICU format.
  */
-import { createTranslator } from "next-intl";
-import messages from "@/messages/en/patterns.json";
+import { makeTranslator, useT, type T } from "@/lib/i18n";
 
-export type PatternsMessages = typeof messages;
+export type PatternsT = T<"patterns">;
 
-const translator = createTranslator({ locale: "en", messages: { patterns: messages }, namespace: "patterns" });
-
-export type PatternsT = typeof translator;
-
-/** The `patterns` translator. A hook so the call sites don't change when the real `useT` (locale-aware) lands. */
+/** The `patterns` translator for the current locale. */
 export function usePatternsT(): PatternsT {
-  return translator;
+  return useT("patterns");
 }
 
-/** Same translator for non-React code (column factories, mappers). */
-export const patternsT: PatternsT = translator;
+/** English translator for code outside React (fallback copy only; UI uses the hook). */
+export const patternsT: PatternsT = makeTranslator("patterns");

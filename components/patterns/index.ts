@@ -67,4 +67,4 @@ export { useOptimisticMutation, type OptimisticOptions } from "./states/optimist
 export { sumDecimals, addDecimals, mulDecimals, compareDecimals, parseDecimalInput, formatDecimal, formatMoneyExact, minorUnits, isDecimal } from "./decimal";
 export { usePatternsT } from "./i18n";
 export { useMediaQuery, usePhone, useLocalState, isTyping, useDebounced } from "./hooks";
-export { packTerm, useWorkspacePacks, PACK_TERMS } from "./packs";
+export { packTerm, useWorkspacePacks, type PackTerm, type WorkspacePacks } from "./packs";

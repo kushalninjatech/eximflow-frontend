@@ -17,7 +17,8 @@
     "yes": "Yes",
     "no": "No",
     "optional": "optional",
-    "required": "Required"
+    "required": "Required",
+    "changed": "Changed"
   },
   "time": {
     "now": "just now",

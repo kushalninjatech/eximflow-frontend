@@ -154,7 +154,7 @@ function PasteMapping<R extends GridRow>({ data, columns, onCancel, onApply }: {
           <button type="button" onClick={onCancel} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
             {t("common.cancel")}
           </button>
-          <button type="button" disabled={!mapped || !body.length} onClick={() => onApply(body, mapping)} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-panel disabled:opacity-50 max-md:h-11">
+          <button type="button" disabled={!mapped || !body.length} onClick={() => onApply(body, mapping)} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11">
             {t("grid.pasteRows", { count: body.length, columns: mapped })}
           </button>
         </div>
@@ -422,7 +422,7 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
     if (next.length === 0) next = [newRow()];
     commit(next);
     move({ r: Math.min(r0, next.length - 1), c: active.c });
-    toast(t("grid.rowsDeleted", { count: r1 - r0 + 1 }), { action: { label: t("common.undo"), onClick: undo } });
+    toast(t("grid.rowsDeleted", { count: r1 - r0 + 1 }), { undo });
   };
   const duplicateRow = (r: number) => {
     const next = [...rows];

@@ -168,7 +168,7 @@ export function TasksPanel({ subject, readOnly, className }: { subject: Subject;
               </option>
             ))}
           </select>
-          <button type="submit" disabled={!title.trim() || create.isPending} className="h-8 rounded-[6px] bg-ink px-2.5 text-[12.5px] font-medium text-panel disabled:opacity-40 max-md:h-11">
+          <button type="submit" disabled={!title.trim() || create.isPending} className="h-8 rounded-[6px] bg-ink px-2.5 text-[12.5px] font-medium text-on-ink disabled:opacity-40 max-md:h-11">
             {t("tasks.add")}
           </button>
         </form>

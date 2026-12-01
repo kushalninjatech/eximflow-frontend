@@ -113,7 +113,7 @@ function ActionButton({ action, variant }: { action: RecordAction; variant: "pri
     variant === "primary"
       ? action.tone === "ai"
         ? "bg-gradient-to-r from-ai-cyan to-ai-blue font-medium text-white hover:text-white"
-        : "bg-ink font-medium text-panel hover:bg-navy hover:text-panel"
+        : "bg-ink font-medium text-on-ink hover:bg-ink-2 hover:text-on-ink"
       : action.tone === "danger"
         ? "border border-block-line bg-panel text-block-ink hover:bg-block-tint"
         : "border border-control bg-panel text-ink-2 hover:bg-subtle hover:text-ink",
@@ -340,7 +340,7 @@ export function RecordPage(p: RecordPageProps) {
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="flex min-w-0 flex-col gap-1.5">
             <h1 className="m-0 text-[20px] font-semibold leading-7 tracking-[-0.01em] md:text-[22px]">{h.title}</h1>
-            {h.party && <PartyChip {...h.party} />}
+            {h.party && <PartyChip name={h.party.name} country={h.party.country ?? undefined} role={h.party.role ?? undefined} href={h.party.href} />}
           </div>
           {(primary || secondary.length > 0) && (
             <div className="flex flex-wrap items-center gap-2 max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(64px+env(safe-area-inset-bottom))] max-md:z-[60] max-md:flex-nowrap max-md:border-t max-md:border-line max-md:bg-panel/95 max-md:px-4 max-md:py-2 max-md:backdrop-blur">
@@ -389,7 +389,7 @@ export function RecordPage(p: RecordPageProps) {
                 )}
               >
                 {x.label}
-                {x.count !== undefined && x.count !== null && <span className={cn("mono rounded-full px-1.5 text-[11px]", on ? "bg-ink text-panel" : "bg-canvas text-ink-4")}>{x.count}</span>}
+                {x.count !== undefined && x.count !== null && <span className={cn("mono rounded-full px-1.5 text-[11px]", on ? "bg-ink text-on-ink" : "bg-canvas text-ink-4")}>{x.count}</span>}
               </button>
             );
           })}

@@ -124,7 +124,7 @@ export function InlineField({ label, display, value, field = { type: "text" }, o
               </p>
             )}
             <div className="flex gap-1.5">
-              <button type="button" onClick={() => void commit()} className="h-8 rounded-control bg-ink px-3 text-[12.5px] font-medium text-panel max-md:h-11">
+              <button type="button" onClick={() => void commit()} className="h-8 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink max-md:h-11">
                 {t("record.save")}
               </button>
               <button
@@ -253,7 +253,7 @@ export function SectionDrawer({ open, onClose, title, fields, initial, onSave, s
             <button type="button" onClick={close} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
               {t("common.cancel")}
             </button>
-            <button type="submit" disabled={busy} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-panel disabled:opacity-50 max-md:h-11 max-md:flex-1">
+            <button type="submit" disabled={busy} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11 max-md:flex-1">
               {busy ? t("common.saving") : (saveLabel ?? t("record.saveSection", { section: title }))}
             </button>
           </div>

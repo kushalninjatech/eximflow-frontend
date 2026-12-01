@@ -101,7 +101,7 @@ export function DraftBanner({ draft }: { draft: ReturnType<typeof useDraft> }) {
         <button type="button" onClick={draft.discard} className="h-8 rounded-control px-2.5 text-ink-3 hover:bg-panel max-md:h-11">
           {t("create.discardDraft")}
         </button>
-        <button type="button" onClick={draft.restore} className="h-8 rounded-control bg-ink px-3 font-medium text-panel max-md:h-11">
+        <button type="button" onClick={draft.restore} className="h-8 rounded-control bg-ink px-3 font-medium text-on-ink max-md:h-11">
           {t("create.restoreDraft")}
         </button>
       </span>
@@ -253,7 +253,7 @@ export function CreateDrawer({ open, onClose, noun, title, addAnother = true, on
                 {t("create.andAnother")}
               </button>
             )}
-            <button type="submit" disabled={busy} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-panel disabled:opacity-50 max-md:h-11 max-md:flex-1">
+            <button type="submit" disabled={busy} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11 max-md:flex-1">
               {busy ? t("create.creating") : t("create.create", { noun })}
             </button>
           </div>
@@ -340,7 +340,7 @@ export function CreatePage({
             {t("common.cancel")}
           </Link>
         )}
-        <button type="submit" disabled={busy} className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-panel disabled:opacity-50 max-md:h-11 max-md:flex-1">
+        <button type="submit" disabled={busy} className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11 max-md:flex-1">
           {busy ? t("create.creating") : (submitLabel ?? t("create.create", { noun }))}
         </button>
       </div>
