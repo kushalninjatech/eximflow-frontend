@@ -9,7 +9,6 @@ import type {
   GoodsReceiptCreate,
   Inspection,
   InspectionCreate,
-  LotAllocation,
   LotCreate,
   LotDetail,
   LotQuery,
