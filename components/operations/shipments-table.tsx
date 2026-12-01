@@ -1,44 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import type { OperationsView, ShipmentRow } from "@/lib/api/operations";
+import type { ReactNode } from "react";
+import type { ShipmentRow } from "@/lib/api/operations";
 import { formatDuration } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { toneText } from "@/lib/tone";
 import { cn } from "@/lib/cn";
-import { Avatar, DocPips, EmptyState, RouteBar, Segmented, Skeleton, StatusLabel, Tag } from "@/components/ui/primitives";
-import { ButtonLink } from "@/components/ui/button";
+import { Avatar, DocPips, EmptyState, RouteBar, Skeleton, StatusLabel, Tag } from "@/components/ui/primitives";
 
 const COLS = "grid-cols-[1.5fr_1.4fr_1.6fr_.9fr_1fr_.8fr_.9fr_40px]";
 
-export function ShipmentsTable({
-  rows,
-  loading,
-  views,
-  view,
-  onView,
-}: {
-  rows?: ShipmentRow[];
-  loading: boolean;
-  views: { key: OperationsView; label: string; count: number }[];
-  view: OperationsView;
-  onView: (v: OperationsView) => void;
-}) {
+export function ShipmentsTable({ rows, loading, searching, header }: { rows?: ShipmentRow[]; loading: boolean; searching?: boolean; header?: ReactNode }) {
   const now = useNow(30_000);
   return (
     <section aria-label="Shipments" className="animate-up overflow-hidden rounded-card border border-hairline" style={{ animationDelay: "0.25s" }}>
-      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-line-soft px-4 py-3">
-        <Segmented label="Views" items={views.map((v) => ({ key: v.key, label: v.label, count: v.count }))} value={view} onChange={onView} />
-        <div className="flex gap-1.5">
-          <ButtonLink href="/shipments" variant="dashed" size="sm">+ Filter</ButtonLink>
-          <ButtonLink href="/shipments" variant="secondary" size="sm">Display</ButtonLink>
-        </div>
-      </div>
+      {header}
 
       {loading && !rows ? (
         <div className="flex flex-col gap-2 p-4">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-11" />)}</div>
       ) : rows && rows.length === 0 ? (
-        <EmptyState title="Nothing here right now">Shipments that match this view will show up here.</EmptyState>
+        searching ? (
+          <EmptyState title="No shipments match your search">Try a ref, customer, cargo or port code.</EmptyState>
+        ) : (
+          <EmptyState title="Nothing here right now">Shipments that match this view will show up here.</EmptyState>
+        )
       ) : (
         <>
           {/* table ≥ 900px */}

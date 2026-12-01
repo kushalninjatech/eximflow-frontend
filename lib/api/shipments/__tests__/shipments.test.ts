@@ -161,10 +161,15 @@ describe("mock adapter", () => {
     expect((await shipmentsApi.tasks("EXP-0418")).find((x) => x.id === t.id)!.done).toBe(true);
   });
 
-  it("buckets calendar events into the tenant week", async () => {
-    const cal = await shipmentsApi.calendar("2026-12-02", {});
-    expect(cal.week).toBe("2026-11-30");
-    expect(cal.days).toHaveLength(7);
-    expect(cal.days[0].date).toBe("2026-11-30");
+  it("lists calendar events inside a range, in time order", async () => {
+    const from = new Date(Date.now() - 7 * 86_400_000).toISOString();
+    const to = new Date(Date.now() + 7 * 86_400_000).toISOString();
+    const { events } = await shipmentsApi.events({}, from, to);
+    expect(events.length).toBeGreaterThan(0);
+    expect(events.every((e) => e.at >= from && e.at <= to)).toBe(true);
+    expect(events.map((e) => Date.parse(e.at))).toEqual([...events.map((e) => Date.parse(e.at))].sort((a, b) => a - b));
+    expect(events.some((e) => e.ref === "EXP-0418" && e.label === "DG declaration cut-off")).toBe(true);
+    const only = await shipmentsApi.events({ q: "EXP-0418" }, from, to);
+    expect(only.events.every((e) => e.ref === "EXP-0418")).toBe(true);
   });
 });

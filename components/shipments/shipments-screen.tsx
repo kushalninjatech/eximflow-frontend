@@ -9,12 +9,8 @@ import {
   RISK_META,
   STAGES,
   STAGE_META,
-  TIMELINE_WINDOW,
-  addDays,
-  currentWeek,
-  dayKey,
   useSaveViewPreference,
-  useShipmentCalendar,
+  useShipmentEvents,
   useShipmentMap,
   useShipmentTimeline,
   useShipments,
@@ -30,17 +26,19 @@ import {
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/cn";
 import { PageBody, PageHeader } from "@/components/shell/panel";
+import { SearchField } from "@/components/search/find";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { Select } from "@/components/ui/combobox";
 import { IconClose } from "@/components/ui/icons";
 import { Dialog } from "@/components/ui/overlay";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
+import { ViewTabs } from "@/components/views";
 import { Popover, SegButtons, Switch } from "./bits";
-import { CalendarView } from "./calendar-view";
-import { BoardView, ListView } from "./list-view";
+import { ListView, ShipmentBoard } from "./list-view";
 import { MapView } from "./map-view";
 import { NewShipmentDialog } from "./new-shipment-dialog";
-import { TimelineView } from "./timeline-view";
+import { ShipmentCalendarView, ShipmentTimelineView } from "./time-views";
 
 const LAYOUTS: { key: ShipmentLayout; label: string }[] = [
   { key: "list", label: "List" },
@@ -49,6 +47,7 @@ const LAYOUTS: { key: ShipmentLayout; label: string }[] = [
   { key: "calendar", label: "Calendar" },
   { key: "map", label: "Map" },
 ];
+const VIEWS = LAYOUTS.map((l) => l.key);
 const GROUPS: { key: ShipmentGroupBy; label: string }[] = [
   { key: "stage", label: "Stage" },
   { key: "risk", label: "Risk" },
@@ -57,6 +56,8 @@ const GROUPS: { key: ShipmentGroupBy; label: string }[] = [
 
 const EMPTY: Required<ShipmentFilters> = { view: "all", stage: "", risk: "", customer: "", cargo: "", port: "", q: "" };
 const DAY = 86_400_000;
+/** Timeline and Calendar move their own window; fetch enough around today for that. */
+const WINDOW = { before: 120 * DAY, after: 180 * DAY };
 
 /** Drop empty values so equal filters share one query key. */
 function clean(f: ShipmentFilters): ShipmentFilters {
@@ -82,17 +83,16 @@ export function ShipmentsScreen() {
   const [pop, setPop] = useState<null | "display" | "filter" | "port" | "customer">(null);
   const [saveOpen, setSaveOpen] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
-  const [week, setWeek] = useState(() => currentWeek());
 
   const q = useMemo(() => clean(filters), [filters]);
   const layout = pref.layout;
   const dayStart = Math.floor(now / DAY) * DAY;
-  const from = new Date(dayStart - TIMELINE_WINDOW.before).toISOString();
-  const to = new Date(dayStart + TIMELINE_WINDOW.after).toISOString();
+  const from = new Date(dayStart - WINDOW.before).toISOString();
+  const to = new Date(dayStart + WINDOW.after).toISOString();
 
   const list = useShipments(q, pref.group_by);
   const timeline = useShipmentTimeline(q, from, to, layout === "timeline");
-  const calendar = useShipmentCalendar(week, q, layout === "calendar");
+  const calendar = useShipmentEvents(q, from, to, layout === "calendar");
   const map = useShipmentMap(q, layout === "map");
   const data = list.data;
 
@@ -121,10 +121,12 @@ export function ShipmentsScreen() {
     }
   };
   const activeView = customKey ?? filters.view;
-  const extraFilters = [filters.stage, filters.risk, filters.q].filter(Boolean).length;
+  const extraFilters = [filters.stage, filters.risk].filter(Boolean).length;
   const anyFilter = Object.keys(q).some((k) => k !== "view") || filters.view !== "all";
 
   const groups = data ? visibleGroups(data.groups, pref.show_empty) : [];
+  // Every stage stays on the board, empty or not: they are where cards get dropped.
+  const boardGroups = data ? (pref.group_by === "stage" ? data.groups : groups) : [];
   const countLabel = data ? `${data.total} ${data.total === 1 ? "item" : "items"}${layout === "list" || layout === "board" ? ` · grouped by ${pref.group_by}` : ""}` : "";
 
   return (
@@ -146,28 +148,10 @@ export function ShipmentsScreen() {
       <PageBody className="gap-4">
         {/* layout + display */}
         <div className="relative z-30 flex animate-up flex-wrap items-center justify-between gap-2">
-          <div role="tablist" aria-label="Layout" className="flex flex-wrap items-center gap-1.5">
-            {LAYOUTS.map((l) => {
-              const on = layout === l.key;
-              return (
-                <button
-                  key={l.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={on}
-                  onClick={() => updatePref({ layout: l.key })}
-                  className={cn(
-                    "inline-flex h-[30px] items-center rounded-full border border-control px-3 text-[13px] transition-colors max-md:h-11 max-md:px-3.5",
-                    on ? "bg-[#f1f1ee] font-semibold text-ink" : "bg-white text-ink-3 hover:bg-[#f7f7f5]",
-                  )}
-                >
-                  {l.label}
-                </button>
-              );
-            })}
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="mr-1 text-[12.5px] text-ink-4 max-md:hidden">{countLabel}</span>
+          <ViewTabs label="Layout" views={VIEWS} value={layout} onChange={(v) => updatePref({ layout: v as ShipmentLayout })} />
+          <div className="flex items-center gap-1.5 max-md:w-full">
+            <span className="mr-1 text-[12.5px] text-ink-4 max-lg:hidden">{countLabel}</span>
+            <SearchField value={filters.q} onChange={(v) => set({ q: v })} placeholder="Ref, customer, cargo or port" label="Search shipments" className="w-[260px] max-md:w-auto max-md:flex-1" />
             <button type="button" data-popover-trigger aria-label="Filter" aria-expanded={pop === "filter"} onClick={() => toggle("filter")} className={cn(iconBtn, "relative", pop === "filter" ? "bg-[#f1f1ee]" : "bg-white")}>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                 <path d="M4 6h16M7 12h10M10 18h4" />
@@ -200,39 +184,29 @@ export function ShipmentsScreen() {
           </Popover>
 
           <Popover open={pop === "filter"} onClose={closePop} label="Filters" className="right-0 top-10 w-[300px] max-w-[calc(100vw-32px)] max-md:top-12">
-            <label className="flex flex-col gap-1.5 text-[12px] text-ink-4">
-              Search
-              <input
-                type="search"
-                value={filters.q}
-                onChange={(e) => set({ q: e.target.value })}
-                placeholder="Ref, customer, cargo or port"
-                className="h-8 rounded-control border border-control px-2.5 text-[13px] text-ink outline-none focus:border-action max-md:h-11"
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="shipments-filter-stage" className="text-[12px] text-ink-4">
+                Stage
+              </label>
+              <Select
+                id="shipments-filter-stage"
+                value={filters.stage}
+                onChange={(v) => set({ stage: v as ShipmentStage | "" })}
+                options={[{ value: "", label: "Any stage" }, ...STAGES.map((st) => ({ value: st, label: STAGE_META[st].label }))]}
               />
-            </label>
-            <label className="flex flex-col gap-1.5 text-[12px] text-ink-4">
-              Stage
-              <select value={filters.stage} onChange={(e) => set({ stage: e.target.value as ShipmentStage | "" })} className="h-8 rounded-control border border-control bg-white px-2 text-[13px] text-ink max-md:h-11">
-                <option value="">Any stage</option>
-                {STAGES.map((s) => (
-                  <option key={s} value={s}>
-                    {STAGE_META[s].label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="flex flex-col gap-1.5 text-[12px] text-ink-4">
-              Risk
-              <select value={filters.risk} onChange={(e) => set({ risk: e.target.value as ShipmentRisk | "" })} className="h-8 rounded-control border border-control bg-white px-2 text-[13px] text-ink max-md:h-11">
-                <option value="">Any risk</option>
-                {RISKS.map((r) => (
-                  <option key={r} value={r}>
-                    {RISK_META[r].label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <Button size="sm" onClick={() => set({ stage: "", risk: "", q: "" })} disabled={extraFilters === 0} className="max-md:h-11">
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="shipments-filter-risk" className="text-[12px] text-ink-4">
+                Risk
+              </label>
+              <Select
+                id="shipments-filter-risk"
+                value={filters.risk}
+                onChange={(v) => set({ risk: v as ShipmentRisk | "" })}
+                options={[{ value: "", label: "Any risk" }, ...RISKS.map((r) => ({ value: r, label: RISK_META[r].label }))]}
+              />
+            </div>
+            <Button size="sm" onClick={() => set({ stage: "", risk: "" })} disabled={extraFilters === 0} className="max-md:h-11">
               Clear these filters
             </Button>
           </Popover>
@@ -282,15 +256,18 @@ export function ShipmentsScreen() {
               );
             })}
           </div>
-          <label className="md:hidden">
-            <span className="sr-only">Cargo</span>
-            <select value={filters.cargo} onChange={(e) => set({ cargo: e.target.value })} className="h-11 rounded-full border border-control bg-white px-3.5 text-[13px] text-ink-2">
-              <option value="">All cargo</option>
-              {(data?.facets.cargo ?? []).map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </label>
+          <div className="w-[170px] md:hidden">
+            <label htmlFor="shipments-cargo-phone" className="sr-only">
+              Cargo
+            </label>
+            <Select
+              id="shipments-cargo-phone"
+              value={filters.cargo}
+              onChange={(v) => set({ cargo: v })}
+              options={[{ value: "", label: "All cargo" }, ...(data?.facets.cargo ?? []).map((c) => ({ value: c, label: c }))]}
+              className="rounded-full"
+            />
+          </div>
           <span className="mx-1.5 h-[18px] w-px bg-control max-md:hidden" aria-hidden="true" />
           <FacetButton
             label="Port"
@@ -353,19 +330,17 @@ export function ShipmentsScreen() {
         ) : layout === "list" ? (
           <ListView groups={groups} groupBy={pref.group_by} onNew={() => setNewOpen(true)} />
         ) : layout === "board" ? (
-          <BoardView groups={groups} groupBy={pref.group_by} onNew={() => setNewOpen(true)} />
+          <ShipmentBoard groups={boardGroups} groupBy={pref.group_by} />
         ) : layout === "timeline" ? (
-          <QueryBody q={timeline}>{(d) => <TimelineView data={d} now={now} />}</QueryBody>
+          <QueryBody q={timeline}>{(d) => <ShipmentTimelineView data={d} now={now} />}</QueryBody>
         ) : layout === "calendar" ? (
-          <QueryBody q={calendar}>
-            {(d) => <CalendarView data={d} today={dayKey(now)} loading={calendar.isPlaceholderData} onWeek={(delta) => setWeek((w) => (delta === 0 ? currentWeek() : addDays(w, delta * 7)))} />}
-          </QueryBody>
+          <QueryBody q={calendar}>{(d) => <ShipmentCalendarView data={d} now={now} />}</QueryBody>
         ) : (
           <QueryBody q={map}>{(d) => <MapView data={d} />}</QueryBody>
         )}
       </PageBody>
 
-      <NewShipmentDialog open={showNew} onClose={closeNew} customers={data?.facets.customers ?? []} />
+      <NewShipmentDialog open={showNew} onClose={closeNew} />
       <SaveViewDialog
         open={saveOpen}
         onClose={() => setSaveOpen(false)}

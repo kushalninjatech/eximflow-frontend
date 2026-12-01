@@ -55,6 +55,48 @@ export const INCOTERMS = ["EXW", "FCA", "FOB", "CFR", "CIF", "CPT", "CIP", "DAP"
 export const PAYMENT_TERMS = ["Advance", "CAD", "DP", "DA 60 days", "LC at sight", "LC 60 days"];
 export const CARGO_CLASSES = ["Chemicals", "Pharma", "Textiles", "Spices", "Engineering", "Building materials", "Food"];
 
+/** One line per Incoterm (2020), for pickers. */
+export const INCOTERM_INFO: Record<string, string> = {
+  EXW: "Ex works, buyer collects",
+  FCA: "Free carrier, we hand over",
+  FOB: "Free on board, we load the vessel",
+  CFR: "Cost and freight, we pay freight",
+  CIF: "Cost, insurance and freight",
+  CPT: "Carriage paid to destination",
+  CIP: "Carriage and insurance paid",
+  DAP: "Delivered at place",
+  DPU: "Delivered and unloaded",
+  DDP: "Delivered, duty paid",
+};
+
+export const PAYMENT_TERM_INFO: Record<string, string> = {
+  Advance: "Paid before shipping",
+  CAD: "Cash against documents",
+  DP: "Documents against payment",
+  "DA 60 days": "Docs against acceptance",
+  "LC at sight": "Letter of credit, at sight",
+  "LC 60 days": "Letter of credit, 60 days",
+};
+
+/** IMDG hazard classes and divisions. */
+export const DG_CLASSES: { value: string; label: string }[] = [
+  { value: "1", label: "Explosives" },
+  { value: "2.1", label: "Flammable gases" },
+  { value: "2.2", label: "Non-flammable gases" },
+  { value: "2.3", label: "Toxic gases" },
+  { value: "3", label: "Flammable liquids" },
+  { value: "4.1", label: "Flammable solids" },
+  { value: "4.2", label: "Spontaneously combustible" },
+  { value: "4.3", label: "Dangerous when wet" },
+  { value: "5.1", label: "Oxidisers" },
+  { value: "5.2", label: "Organic peroxides" },
+  { value: "6.1", label: "Toxic substances" },
+  { value: "6.2", label: "Infectious substances" },
+  { value: "7", label: "Radioactive" },
+  { value: "8", label: "Corrosives" },
+  { value: "9", label: "Miscellaneous" },
+];
+
 interface Seed {
   ref: string;
   customer: string;
@@ -299,7 +341,9 @@ function buildSteps(s: Seed, now: number): TimelineStep[] {
 
 type DocDef = [key: string, name: string, owner: string, group: string, readyStep: string];
 
-function docDefs(s: Seed): DocDef[] {
+type DocRuleInput = Pick<Seed, "ref" | "cls" | "dg" | "pod" | "incoterm" | "terms">;
+
+function docDefs(s: DocRuleInput): DocDef[] {
   const defs: DocDef[] = [
     ["ci", "Commercial invoice", "Us", "Commercial", "booking"],
     ["pl", "Packing list", "Us", "Commercial", "booking"],
@@ -323,7 +367,7 @@ function docDefs(s: Seed): DocDef[] {
 
 const GROUP_ORDER = ["Commercial", "Dangerous goods", "Quality", "Transport & customs", "Origin & finance"];
 
-function rulePack(s: Seed): string {
+function rulePack(s: DocRuleInput): string {
   const region: Record<string, string> = { DE: "EU", NL: "EU", BE: "EU", PL: "EU", FR: "EU", PT: "EU", GB: "UK", US: "US", AE: "GCC", SA: "GCC", KR: "Korea", JP: "Japan", BR: "Mercosur", ZA: "SACU" };
   const to = region[s.pod.slice(0, 2)] ?? s.pod.slice(0, 2);
   const what = s.dg ? "DG chemicals" : s.cls === "Spices" || s.cls === "Food" ? "Food & agri" : s.cls;
@@ -413,6 +457,7 @@ function buildFile(s: Seed, steps: TimelineStep[], req: ShipmentRequirements, no
   const preDone = pre.filter((x) => x.state === "done").length;
   const leo = steps.find((x) => x.key === "leo");
   const sailed = steps.find((x) => x.key === "sailed")?.state === "done";
+  const mismatches = req.groups.flatMap((g) => g.docs).filter((d) => d.status === "mismatch");
   const arrived = steps.find((x) => x.key === "arrival")?.state === "done";
   const paid = steps.find((x) => x.key === "payment")?.state === "done";
   const phases: ShipmentDetail["phases"] = [
@@ -482,6 +527,12 @@ function buildFile(s: Seed, steps: TimelineStep[], req: ShipmentRequirements, no
     value: usd(s.usd),
     incoterm: s.incoterm,
     payment_terms: s.terms,
+    gates: {
+      blocking_findings: mismatches.length,
+      finding_document_id: mismatches[0]?.document_id ?? null,
+      leo: leo?.state === "done",
+      sailed,
+    },
 
     pol_name: PORTS[s.pol]?.name ?? s.pol,
     pod_name: PORTS[s.pod]?.name ?? s.pod,
@@ -573,10 +624,27 @@ export function shipmentBundles(now = Date.now()): ShipmentBundle[] {
   return SEEDS.map((s) => bundle(s, now));
 }
 
+/**
+ * What the rule packs will ask for on a lane, before the shipment exists (New shipment form).
+ * Same rules the demo files are built with: cargo class, DG, destination, Incoterm and payment terms.
+ */
+export function requiredDocuments(input: { cargo_class: string; dg: boolean; pod: string; incoterm: string; payment_terms: string }): { rule_pack: string; count: number; names: string[] } {
+  const s: DocRuleInput = {
+    ref: "new",
+    cls: input.cargo_class,
+    dg: input.dg ? { un: "", class: "", pg: "", name: "" } : undefined,
+    pod: input.pod,
+    incoterm: input.incoterm,
+    terms: input.payment_terms,
+  };
+  const defs = docDefs(s);
+  return { rule_pack: rulePack(s), count: defs.length, names: defs.map((d) => d[1]) };
+}
+
 /** A new shipment in planning, from the "New shipment" form. */
 export function newShipmentBundle(
   ref: string,
-  input: { customer: string; cargo: string; cargo_class: string; pol: string; pod: string; incoterm: string; payment_terms: string; usd: number },
+  input: { customer: string; cargo: string; cargo_class: string; pol: string; pod: string; incoterm: string; payment_terms: string; usd: number; dg?: { un: string; class: string } | null },
   owner: keyof typeof PEOPLE,
   now = Date.now(),
 ): ShipmentBundle {
@@ -586,6 +654,7 @@ export function newShipmentBundle(
       customer: input.customer,
       cargo: input.cargo,
       cls: input.cargo_class,
+      dg: input.dg ? { un: input.dg.un, class: input.dg.class, pg: "Not stated", name: input.cargo } : undefined,
       pol: input.pol,
       pod: input.pod,
       stage: "planning",

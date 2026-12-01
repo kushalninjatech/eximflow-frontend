@@ -59,3 +59,10 @@ export interface OperationsSummary {
   ai: { automations_on: number; recent: { text: string; at: string }[] };
   views: { key: OperationsView; label: string; count: number }[];
 }
+
+/** Views of the shipments block on Operations. */
+export type OperationsLayout = "list" | "board" | "timeline";
+
+export interface OperationsViewPreference {
+  layout: OperationsLayout;
+}

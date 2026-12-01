@@ -1,15 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { DAY, mockNotFound, mockResponse, pickAdapter, request } from "@/lib/api/core";
+import { ApiError, DAY, mockNotFound, mockResponse, pickAdapter, request } from "@/lib/api/core";
 import { demoTenant, demoUser } from "@/lib/auth/session";
 import { newShipmentBundle, PEOPLE, PORTS, shipmentBundles, type ShipmentBundle } from "./fixtures";
-import { BUILT_IN_VIEWS, DEFAULT_PREFERENCE, bucketEvents, dayKey, filterShipments, groupShipments, timelineRow, weekStart } from "./logic";
+import { BUILT_IN_VIEWS, DEFAULT_PREFERENCE, STAGE_META, dayKey, filterShipments, groupShipments, moveInList, timelineRow, transitionRefusal, weekStart, withStage } from "./logic";
 import type {
   ActionResult,
   CalendarEvent,
   CheckResult,
   NewShipmentInput,
-  ShipmentCalendar,
   ShipmentDetail,
+  ShipmentEvents,
   ShipmentFilters,
   ShipmentGroupBy,
   ShipmentList,
@@ -20,21 +20,24 @@ import type {
   ShipmentTask,
   ShipmentTimeline,
   TimelineStep,
+  TransitionInput,
   ViewPreference,
 } from "./types";
 
 export type * from "./types";
 export * from "./logic";
-export { CARGO_CLASSES, INCOTERMS, ORIGIN_PORTS, PAYMENT_TERMS, PORTS } from "./fixtures";
+export { CARGO_CLASSES, DG_CLASSES, INCOTERMS, INCOTERM_INFO, ORIGIN_PORTS, PAYMENT_TERMS, PAYMENT_TERM_INFO, PORTS, requiredDocuments, transitDays } from "./fixtures";
 
 export interface ShipmentsApi {
   list(filters: ShipmentFilters, groupBy: ShipmentGroupBy): Promise<ShipmentList>;
   timeline(filters: ShipmentFilters, from: string, to: string): Promise<ShipmentTimeline>;
-  calendar(week: string, filters: ShipmentFilters): Promise<ShipmentCalendar>;
+  events(filters: ShipmentFilters, from: string, to: string): Promise<ShipmentEvents>;
   map(filters: ShipmentFilters): Promise<ShipmentMap>;
   preference(): Promise<ViewPreference>;
   savePreference(pref: ViewPreference): Promise<ViewPreference>;
   create(input: NewShipmentInput): Promise<ShipmentSummary>;
+  /** Move to another stage. The backend refuses illegal steps (409) and unmet guards (422). */
+  transition(id: string, input: TransitionInput): Promise<ShipmentSummary>;
 
   get(id: string): Promise<ShipmentDetail>;
   steps(id: string): Promise<TimelineStep[]>;
@@ -53,11 +56,13 @@ const q = (f: ShipmentFilters) => ({ view: f.view, stage: f.stage, risk: f.risk,
 const http: ShipmentsApi = {
   list: (f, groupBy) => request("/shipments", { query: { ...q(f), group_by: groupBy } }),
   timeline: (f, from, to) => request("/shipments/timeline", { query: { ...q(f), from, to } }),
-  calendar: (week, f) => request("/shipments/calendar", { query: { ...q(f), week } }),
+  // TODO(verify): brief §5 has `/shipments/calendar?week=`; the shared calendar needs a from/to range.
+  events: (f, from, to) => request("/shipments/calendar", { query: { ...q(f), from, to } }),
   map: (f) => request("/shipments/map", { query: q(f) }),
   preference: () => request("/me/view-preferences/shipments"),
   savePreference: (pref) => request("/me/view-preferences/shipments", { method: "PUT", body: pref }),
   create: (input) => request("/shipments", { method: "POST", body: input }),
+  transition: (id, input) => request(`/shipments/${enc(id)}/transitions`, { method: "POST", body: input }),
 
   get: (id) => request(`/shipments/${enc(id)}`),
   steps: (id) => request(`/shipments/${enc(id)}/timeline`),
@@ -132,6 +137,7 @@ function summaryOf(d: ShipmentDetail): ShipmentSummary {
     value: d.value,
     incoterm: d.incoterm,
     payment_terms: d.payment_terms,
+    gates: d.gates,
   };
 }
 
@@ -177,6 +183,8 @@ function timeLabel(iso: string): string {
   return clock.format(new Date(iso));
 }
 
+const STAGE_PILL_TONE: Record<ShipmentDetail["stage"], ShipmentDetail["pills"][number]["tone"]> = { planning: "neutral", booking: "info", docs: "info", customs: "warn", at_sea: "info", arrived: "ok", payment: "ok" };
+
 const mock: ShipmentsApi = {
   list: (f, groupBy) => {
     const all = allSummaries();
@@ -211,9 +219,13 @@ const mock: ShipmentsApi = {
       .sort((a, b) => Date.parse(a.etd) - Date.parse(b.etd));
     return mockResponse({ from, to, rows });
   },
-  calendar: (week, f) => {
-    const w = weekStart(week);
-    return mockResponse({ week: w, days: bucketEvents(w, calendarEvents(filtered(f))) });
+  events: (f, from, to) => {
+    const lo = Date.parse(from);
+    const hi = Date.parse(to);
+    const events = calendarEvents(filtered(f))
+      .filter((e) => Date.parse(e.at) >= lo && Date.parse(e.at) <= hi)
+      .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+    return mockResponse({ from, to, events });
   },
   map: (f) => {
     const rows = filtered(f);
@@ -252,11 +264,21 @@ const mock: ShipmentsApi = {
     const ref = `EXP-0${s.seq++}`;
     const b = newShipmentBundle(
       ref,
-      { ...input, usd: Math.round(Number(input.value?.amount ?? "0")) },
+      // Whole dollars for the demo plan; the decimal string itself is never parsed as a float.
+      { ...input, usd: Number((input.value?.amount ?? "0").split(".")[0] || "0") },
       demoUser.initials in PEOPLE ? (demoUser.initials as keyof typeof PEOPLE) : "PK",
     );
     s.bundles = new Map([[ref, b], ...s.bundles]);
     return mockResponse(summaryOf(b.detail));
+  },
+  transition: async (id, { to }) => {
+    const b = bundleOf(id);
+    const refusal = transitionRefusal(b.detail, to);
+    if (refusal) throw new ApiError({ title: refusal.status === 409 ? "Invalid transition" : "Transition blocked", status: refusal.status, detail: refusal.detail });
+    const d = withStage(b.detail, to);
+    d.pills = [{ label: STAGE_META[to].label, tone: STAGE_PILL_TONE[to] }, ...d.pills.slice(1)];
+    b.detail = d;
+    return mockResponse(summaryOf(d));
   },
 
   get: async (id) => mockResponse(bundleOf(id).detail),
@@ -333,7 +355,7 @@ export const shipmentsKeys = {
   all: ["shipments"] as const,
   list: (f: ShipmentFilters, g: ShipmentGroupBy) => [...shipmentsKeys.all, "list", f, g] as const,
   timeline: (f: ShipmentFilters, from: string) => [...shipmentsKeys.all, "timeline", f, from] as const,
-  calendar: (week: string, f: ShipmentFilters) => [...shipmentsKeys.all, "calendar", week, f] as const,
+  events: (f: ShipmentFilters, from: string) => [...shipmentsKeys.all, "events", f, from] as const,
   map: (f: ShipmentFilters) => [...shipmentsKeys.all, "map", f] as const,
   preference: () => ["me", "view-preferences", "shipments"] as const,
   detail: (id: string) => [...shipmentsKeys.all, "detail", id] as const,
@@ -351,8 +373,8 @@ export function useShipmentTimeline(filters: ShipmentFilters, from: string, to: 
   return useQuery({ queryKey: shipmentsKeys.timeline(filters, from), queryFn: () => shipmentsApi.timeline(filters, from, to), placeholderData: (p) => p, enabled });
 }
 
-export function useShipmentCalendar(week: string, filters: ShipmentFilters, enabled = true) {
-  return useQuery({ queryKey: shipmentsKeys.calendar(week, filters), queryFn: () => shipmentsApi.calendar(week, filters), placeholderData: (p) => p, enabled });
+export function useShipmentEvents(filters: ShipmentFilters, from: string, to: string, enabled = true) {
+  return useQuery({ queryKey: shipmentsKeys.events(filters, from), queryFn: () => shipmentsApi.events(filters, from, to), placeholderData: (p) => p, enabled });
 }
 
 export function useShipmentMap(filters: ShipmentFilters, enabled = true) {
@@ -380,6 +402,41 @@ export function useCreateShipment() {
   return useMutation({
     mutationFn: shipmentsApi.create,
     onSuccess: () => qc.invalidateQueries({ queryKey: shipmentsKeys.all }),
+  });
+}
+
+type ListKey = ReturnType<typeof shipmentsKeys.list>;
+
+/**
+ * Move a shipment to another stage (board drag and drop). Lists and the open file change at once;
+ * if the server refuses, they go back. Everything is refetched when it settles.
+ */
+export function useMoveShipment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, to, reason }: { id: string } & TransitionInput) => shipmentsApi.transition(id, { to, reason }),
+    onMutate: async ({ id, to }) => {
+      const lists = [...shipmentsKeys.all, "list"];
+      await qc.cancelQueries({ queryKey: lists });
+      await qc.cancelQueries({ queryKey: shipmentsKeys.detail(id), exact: true });
+      const prev = qc.getQueriesData<ShipmentList>({ queryKey: lists });
+      for (const [key, data] of prev) {
+        const [, , filters, groupBy] = key as unknown as ListKey;
+        if (data) qc.setQueryData(key, moveInList(data, filters, groupBy, id, to, demoUser.initials));
+      }
+      const file = qc.getQueryData<ShipmentDetail>(shipmentsKeys.detail(id));
+      if (file) qc.setQueryData(shipmentsKeys.detail(id), withStage(file, to));
+      return { prev, file };
+    },
+    onError: (_err, { id }, ctx) => {
+      for (const [key, data] of ctx?.prev ?? []) qc.setQueryData(key, data);
+      if (ctx?.file) qc.setQueryData(shipmentsKeys.detail(id), ctx.file);
+    },
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: shipmentsKeys.all });
+      // Operations shows the same shipments (its own module imports this one, so name the key here).
+      void qc.invalidateQueries({ queryKey: ["operations"] });
+    },
   });
 }
 

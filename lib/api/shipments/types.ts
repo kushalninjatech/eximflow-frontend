@@ -45,6 +45,26 @@ export interface ShipmentSummary {
   value: Money;
   incoterm: string;
   payment_terms: string;
+  /** What the stage guards look at, so the board can say why a move won't go through before asking. */
+  gates: ShipmentGates;
+}
+
+// TODO(verify): `gates` is not in backend brief §5. The server re-checks every transition either way.
+export interface ShipmentGates {
+  /** Open blocking findings from document review (e.g. a BL draft that disagrees with the invoice). */
+  blocking_findings: number;
+  /** The document to open to resolve the first blocking finding. */
+  finding_document_id: string | null;
+  /** Let export order granted by customs. */
+  leo: boolean;
+  /** A "sailed" tracking event from the carrier. */
+  sailed: boolean;
+}
+
+/** Body of `POST /shipments/{id}/transitions` (backend brief §5). */
+export interface TransitionInput {
+  to: ShipmentStage;
+  reason: string;
 }
 
 export interface ShipmentFilters {
@@ -131,6 +151,13 @@ export interface ShipmentCalendar {
   /** Monday, YYYY-MM-DD. */
   week: string;
   days: CalendarDay[];
+}
+
+/** Every cut-off, sailing, arrival and payment date between two instants (Calendar view). */
+export interface ShipmentEvents {
+  from: string;
+  to: string;
+  events: CalendarEvent[];
 }
 
 // ---------- Map ----------
@@ -297,6 +324,8 @@ export interface NewShipmentInput {
   incoterm: string;
   payment_terms: string;
   value?: Money;
+  /** Dangerous goods: UN number (4 digits) and IMDG class, e.g. { un: "1173", class: "3" }. */
+  dg?: { un: string; class: string } | null;
 }
 
 export interface ActionResult {
