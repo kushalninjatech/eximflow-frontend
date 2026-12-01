@@ -78,6 +78,7 @@ describe("follow-ups and value", () => {
     subject_type: "requirement",
     subject_id: "r",
     kind: "call",
+    kind_label: "Call",
     direction: "outbound",
     summary: "",
     outcome: null,
