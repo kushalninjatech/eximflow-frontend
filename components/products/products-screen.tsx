@@ -106,8 +106,8 @@ export function ProductsScreen() {
           ),
         card: "meta",
       },
-      { id: "unit", header: t("fields.unit"), width: 80, value: (r) => r.unit, cell: (r) => <span className="mono text-[12.5px] text-ink-3">{r.unit}</span>, card: "hidden" },
-      { id: "weight", header: t("fields.netWeightShort"), width: 130, align: "end", value: (r) => r.net_weight_per_unit, cell: (r) => { const row = toProductRow(r); return row.netWeight ? <span className="mono tabular text-ink-2">{row.netWeight}</span> : <NotStated />; }, card: "hidden" },
+      { id: "unit", header: t("fields.unitShort"), width: 80, value: (r) => r.unit, cell: (r) => <span className="mono text-[12.5px] text-ink-3">{r.unit}</span>, card: "hidden" },
+      { id: "weight", header: t("fields.netWeightShort"), width: 150, align: "end", value: (r) => r.net_weight_per_unit, cell: (r) => { const row = toProductRow(r); return row.netWeight ? <span className="mono tabular text-ink-2">{row.netWeight}</span> : <NotStated />; }, card: "hidden" },
       { id: "updated", header: t("fields.updated"), kind: "date", width: 130, value: (r) => r.updated_at, cell: (r) => <DateText value={r.updated_at} mode="relative" />, card: "hidden" },
     ],
     [t, lt],
@@ -247,6 +247,32 @@ export function ProductsScreen() {
               loadingMore={products.isLoadingMore}
               onLoadMore={() => void products.loadMore()}
               persistKey="products"
+              renderCard={(r) => (
+                <span className="flex min-w-0 flex-col gap-1">
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="mono text-[12px] font-medium text-ink-3">{r.sku}</span>
+                    {r.is_dg && <Pill tone="warn">{t("list.dgPill")}</Pill>}
+                  </span>
+                  <span className="flex min-w-0 items-center gap-1.5 text-[14px] font-medium leading-snug text-ink">
+                    <span className="truncate">{r.name}</span>
+                    {r.variant_of_id && <Tag>{t("list.variant")}</Tag>}
+                  </span>
+                  <span className="flex items-center gap-2 text-[12.5px] text-ink-4">
+                    <span>{lt(`category.${r.category}`)}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="mono">{r.hs_code ? formatHs(r.hs_code) : t("list.noHs")}</span>
+                    {r.origin_country && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="inline-flex items-center gap-1">
+                          <Flag country={r.origin_country} size={12} />
+                          {r.origin_country}
+                        </span>
+                      </>
+                    )}
+                  </span>
+                </span>
+              )}
             />
           )
         }

@@ -3,7 +3,7 @@
 // PRD-03c Units and packing (opens PRD-04)
 import { useMemo, useState } from "react";
 import { ArchiveDialog, NotStated } from "@/components/patterns";
-import { Button, DropdownMenu, IconBox, IconMore, IconPlus, IconTrash, NumberInput, Pill, Skeleton, Switch, UnitPicker, useToast } from "@/components/ui";
+import { Button, DropdownMenu, IconBox, IconMore, IconPlus, IconTrash, NumberInput, Pill, Select, Skeleton, Switch, UnitPicker, useToast } from "@/components/ui";
 import { isConflictError } from "@/lib/api/core/errors";
 import { useT } from "@/lib/i18n";
 import { checkConversions, planPacking, specOf, type PackingRead, type ProductDetail } from "@/lib/api/products";
@@ -65,9 +65,9 @@ export function PackingTab({ product: p, readOnly }: { product: ProductDetail; r
         ) : (
           <>
             <div className="overflow-x-auto max-md:hidden">
-              <table className="w-full min-w-[860px] border-collapse text-[13px]">
+              <table className="w-full min-w-[900px] border-collapse text-[13px] [&_td.mono]:whitespace-nowrap">
                 <thead>
-                  <tr className="border-b border-line-soft text-[12px] text-ink-4">
+                  <tr className="whitespace-nowrap border-b border-line-soft text-[12px] text-ink-4">
                     <th className="px-4 py-2 text-start font-medium md:ps-5">{t("packing.name")}</th>
                     <th className="px-2 py-2 text-start font-medium">{t("packing.packageType")}</th>
                     <th className="px-2 py-2 text-end font-medium">{t("packing.qtyPerPackage")}</th>
@@ -84,12 +84,12 @@ export function PackingTab({ product: p, readOnly }: { product: ProductDetail; r
                     <tr key={k.id} className={`h-row border-b border-line-soft last:border-0 ${k.archived_at ? "text-ink-4" : ""}`}>
                       <td className="px-4 py-2 md:ps-5">
                         <span className="flex items-center gap-2">
-                          <span className="font-medium text-ink">{k.name}</span>
+                          <span className="whitespace-nowrap font-medium text-ink">{k.name}</span>
                           {k.is_default && <Pill tone="info">{t("packing.default")}</Pill>}
                           {k.archived_at && <Pill>{t("packing.archived")}</Pill>}
                         </span>
                       </td>
-                      <td className="px-2 py-2 text-ink-2">
+                      <td className="whitespace-nowrap px-2 py-2 text-ink-2">
                         <span className="mono text-[12px] text-ink-4">{k.package_type}</span> {k.package_type_name ?? ref.packageName(k.package_type)}
                         {k.inner_package_type && <span className="text-ink-4"> · {t("packing.inner", { count: k.inner_count ?? 0, type: ref.packageName(k.inner_package_type) })}</span>}
                       </td>
@@ -295,16 +295,7 @@ function PlanSection({ packings }: { packings: PackingRead[] }) {
     <Section id="prd-plan" title={t("plan.title")} description={t("plan.subtitle")}>
       <div className="grid gap-4 px-4 py-4 md:grid-cols-[minmax(0,320px)_minmax(0,1fr)] md:px-5">
         <div className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1.5 text-[13px] font-medium text-ink-2">
-            {t("plan.packing")}
-            <select value={packing.id} onChange={(e) => setPackingId(e.target.value)} className="h-9 rounded-control border border-control bg-panel px-2.5 text-[13.5px] text-ink max-md:h-11">
-              {packings.map((k) => (
-                <option key={k.id} value={k.id}>
-                  {k.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select label={t("plan.packing")} value={packing.id} onChange={setPackingId} options={packings.map((k) => ({ value: k.id, label: k.name }))} />
           <NumberInput label={t("plan.quantity", { unit: packing.quantity_unit })} value={qty} onChange={setQty} scale={6} min="0" suffix={<span className="text-[12px] text-ink-4">{packing.quantity_unit}</span>} />
         </div>
         <div aria-live="polite" className="min-w-0">

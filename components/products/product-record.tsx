@@ -12,7 +12,6 @@ import { useT } from "@/lib/i18n";
 import { dgSummaryParts, formatHs, nextVariantSku, normalizeCas, PRODUCT_CATEGORIES, productGuards, productPatch, productsApi, toProductRow, validateCas, validateHs, validateSku, type ProductDetail, type ProductUpdate } from "@/lib/api/products";
 import { useArchiveProduct, useDangerousGoods, useDuplicateProduct, useProduct, useProducts, useRestoreProduct, usePackings } from "@/lib/api/products/hooks";
 import { usePriceLists } from "@/lib/api/price-lists/hooks";
-import { usePurchaseOrders } from "@/lib/api/purchasing/hooks";
 import { useLooseT, useIssueText, usePermSet, useApiErrorText } from "./shared";
 import { DetailsTab } from "./tabs/details-tab";
 import { ClassificationTab } from "./tabs/classification-tab";
@@ -45,7 +44,6 @@ export function ProductRecordScreen({ id, tab }: { id: string; tab?: ProductTab 
   useBreadcrumb(p ? `${p.sku} · ${p.name}` : null);
 
   const lists = usePriceLists({ product: id }, { enabled: !!p });
-  const orders = usePurchaseOrders({}, { enabled: !!p && perms.has("trade:read") });
 
   const write = useRecordWrite<ProductDetail>({
     record: p,
@@ -97,8 +95,6 @@ export function ProductRecordScreen({ id, tab }: { id: string; tab?: ProductTab 
     { id: "history", label: t("tabs.history"), content: <HistoryList subject={subject} /> },
   ];
 
-  const openPos = orders.items.filter((o) => !["closed", "cancelled"].includes(o.status)).length;
-
   return (
     <>
       <RecordPage
@@ -142,7 +138,6 @@ export function ProductRecordScreen({ id, tab }: { id: string; tab?: ProductTab 
             },
             { label: t("fields.unit"), value: <span className="mono">{p.unit}</span> },
             { label: t("fields.netWeightShort"), value: row.netWeight ? <span className="mono tabular">{row.netWeight}</span> : <span className="text-ink-4">{t("list.notStated")}</span> },
-            ...(perms.has("trade:read") ? [{ label: t("record.openPos"), value: <span className="mono tabular">{openPos}</span> }] : []),
           ],
           primary: guards.canEdit ? { label: t("record.edit"), icon: <IconEdit size={14} />, onClick: () => setEditing(true), shortcut: "E" } : null,
           secondary: [{ label: t("record.history"), icon: <IconHistory size={14} />, onClick: () => setHistory(true) }],

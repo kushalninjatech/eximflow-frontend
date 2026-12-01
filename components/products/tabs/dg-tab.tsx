@@ -6,7 +6,7 @@ import { DraftWithAiButton } from "@/components/ai";
 import { Button, Checkbox, ConfirmDialog, IconAlert, IconShield, MultiSelect, NumberInput, Pill, Segmented, Select, Skeleton, TextInput, useToast } from "@/components/ui";
 import { useOp } from "@/lib/api/core/hooks";
 import { useT } from "@/lib/i18n";
-import { checkDangerousGoods, dgSummaryParts, dgWrite, usesPackingGroup, type DGInfoRead, type ImdgClassRead, type ProductDetail } from "@/lib/api/products";
+import { checkDangerousGoods, dgWrite, usesPackingGroup, type DGInfoRead, type ImdgClassRead, type ProductDetail } from "@/lib/api/products";
 import { useDangerousGoods, useSaveDangerousGoods, useUpdateProduct } from "@/lib/api/products/hooks";
 import { useApiFieldErrors, issuesByField, Section, useApiErrorText, useIssueText } from "../shared";
 import "../ai-fixtures";
@@ -71,7 +71,7 @@ export function DangerousGoodsTab({ product: p, readOnly }: { product: ProductDe
         title={
           <span className="inline-flex items-center gap-2">
             <IconAlert size={15} className="text-warn-ink" />
-            {dgSummaryParts(d).join(" · ")}
+            {[t("dg.summary", { un: d.un_number, cls: d.subsidiary_risks.length ? `${d.imdg_class} (${d.subsidiary_risks.join(", ")})` : d.imdg_class }), d.packing_group ? t("dg.packingGroup", { pg: d.packing_group }) : null, d.marine_pollutant ? t("dg.marinePollutant") : null].filter(Boolean).join(" · ")}
           </span>
         }
         description={d.proper_shipping_name}
