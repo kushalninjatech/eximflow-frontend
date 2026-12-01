@@ -416,7 +416,7 @@ export function ApprovalsScreen() {
               )}
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-testid="approval-queue">
+          <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain" data-testid="approval-queue" data-queue-scroll>
             {queue.query.isLoading ? (
               <QueueSkeleton />
             ) : queue.query.error ? (

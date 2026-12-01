@@ -199,3 +199,30 @@ Per action × recipient class (`useReadiness(key)`): current level, gate checks 
 ## 15. Tests (stage 2)
 
 `tests/e2e/ai-ops.spec.ts`: the acceptance flows above at desktop and phone; keyboard path J/K/A/E/R; undo; batch; AI off (`ef_mock_ai=off`) hides AI surfaces and keeps manual paths; viewer role read-only; dark + RTL snapshot of the queue; axe on each route.
+
+---
+
+## 16. Stage 2 — what is built where
+
+| Scope | Route | Implementation |
+|---|---|---|
+| AI-02 queue, AI-03 detail, AI-04 reject, batch, undo tray | `/approvals` (`?id=`, `?tab=`, `?group=urgency`, `?view=history`) | `components/ai-ops/approvals/approvals-screen.tsx`, `approval-detail.tsx`, `preview.tsx` (message + editor, quotes, decision fields, edit diff), `dialogs.tsx`, `queue-list.tsx` |
+| AI-05 phone approvals (< 900 px) | `/approvals` | `components/ai-ops/approvals/phone-queue.tsx` (swipe toward the end approves; risky asks; tier C opens), detail in a full-screen drawer |
+| AI-06 automations, AI-13 readiness | `/automations` (`?key=` opens readiness) | `components/ai-ops/automations/automations-screen.tsx`, `readiness.tsx` |
+| AI-07 learned facts | panel on `/automations`, page `/ai/memory` | `components/ai-ops/memory/memory-review.tsx`, `memory-screen.tsx` |
+| Desks overview and desk page | `/ai/desks`, `/ai/desks/[desk]` | `components/ai-ops/desks/desks-screen.tsx`, `desk-screen.tsx`, `parts.tsx` |
+| AI-11 desk case view | `/ai/desks/cases/[caseId]` | `components/ai-ops/desks/case-screen.tsx` |
+| AI-10 next steps (for record rails) | mounted by record pages | `components/ai-ops/next-steps.tsx` → `<NextStepsPanel subjectType="shipment" subjectId={id} />` in `rail.extra` |
+| AI activity feed | assist panel "AI activity" tab on record routes; record rail | `components/ai-ops/activity/activity-feed.tsx` (`AiActivityFeed`, `useAiActivityTab`, `AiActivityAssist` mounted once in `app/(app)/layout.tsx`) |
+| Runs list and run detail | `/ai/activity`, `/ai/activity/[runId]` | `components/ai-ops/activity/runs-screen.tsx`, `run-screen.tsx` |
+| AI-12 accuracy and shadow mode | `/ai/accuracy` (`?job=` opens disagreements) | `components/ai-ops/accuracy/accuracy-screen.tsx` |
+| Autonomy matrix, Never automatic, proposals, workspace limits | `/ai/autonomy` | `components/ai-ops/autonomy/autonomy-screen.tsx`, `never-list.tsx` |
+| AI off (every surface) | — | `components/ai-ops/ai-off.tsx` |
+
+Record pages mount the AI pieces like this (no import of this module's internals beyond these components):
+
+```tsx
+rail={{ ai: <AiActivityFeed subject={{ type: "shipment", id }} limit={6} />, extra: <NextStepsPanel subjectType="shipment" subjectId={id} /> }}
+```
+
+The legacy screens (`components/approvals`, `components/automations`) and `lib/api/automations/legacy` are gone. `components/approvals/use-hotkeys.ts` stays for Document review; `lib/api/approvals/legacy` stays behind `lib/api/approvals/mock-state.ts` for Document review's correction requests, which are also proposed into the Approvals 2.0 store with the same id.

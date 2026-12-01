@@ -21,7 +21,13 @@ export function QueueRow({ a, selected, onSelect, now, aiOn }: { a: Approval; se
   const expired = u === "expired";
   const ref = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (selected) ref.current?.scrollIntoView({ block: "nearest" });
+    // Scroll only the queue's own box (scrollIntoView would also move the page under the sticky header).
+    const el = ref.current;
+    const box = el?.closest<HTMLElement>("[data-queue-scroll]");
+    if (!selected || !el || !box) return;
+    const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    if (top < box.scrollTop + 32) box.scrollTop = Math.max(0, top - 32);
+    else if (top + el.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = top + el.offsetHeight - box.clientHeight;
   }, [selected]);
   return (
     <li>

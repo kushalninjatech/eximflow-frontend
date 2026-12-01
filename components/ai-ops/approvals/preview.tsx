@@ -127,7 +127,7 @@ export function QuotesTable({ payload, canSeeCosts }: { payload: Record<string, 
   if (!quotes.length) return null;
   return (
     <div className="overflow-x-auto rounded-control border border-hairline focus-visible:outline-2 focus-visible:outline-action" tabIndex={0} role="region" aria-label={t("approvals.quotes.caption")}>
-      <table className="w-full min-w-[520px] border-collapse text-[12.5px]">
+      <table className="w-full min-w-[600px] border-collapse whitespace-nowrap text-[12.5px]">
         <caption className="sr-only">{t("approvals.quotes.caption")}</caption>
         <thead className="bg-subtle text-start text-[11.5px] text-ink-4">
           <tr>
