@@ -239,7 +239,7 @@ function ImportDialog({ open, onClose }: { open: boolean; onClose: () => void })
       }
     >
       <div className="flex flex-col gap-3">
-        <Textarea label={t("fx.pasteLabel")} value={text} onChange={setText} rows={7} placeholder={"2026-12-01, USD, INR, 84.62\n2026-12-01, EUR, USD, 1.0563\n2026-12-01, USD, AED, 3.6725"} className="mono" />
+        <Textarea label={t("fx.pasteLabel")} value={text} onChange={setText} rows={7} placeholder={"2026-12-01, USD, INR, 84.62\n2026-12-01, EUR, USD, 1.0563\n2026-12-01, USD, AED, 3.6725"} className="[&_textarea]:font-mono" />
         {text.trim() && (
           <p aria-live="polite" className="m-0 text-[12.5px] text-ink-3">
             {t("fx.parsed", { count: parsed.rows.length })}

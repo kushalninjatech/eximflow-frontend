@@ -13,6 +13,7 @@ import { Button, ConfirmDialog, Pill, Segmented, Switch, TextInput, Textarea, Ca
 import { IconPlus } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { useUnsavedWork } from "@/components/shell/system-banners";
+import { useBreadcrumb } from "@/components/shell/shell-context";
 import { Panel, PanelHead, QueryGate, ReadOnlyNote, SettingsPage, useHas, useRun, useSettingsT } from "../kit";
 import { docTypeFromSlug, docTypeSlug } from "./templates-screen";
 
@@ -34,6 +35,7 @@ export function TemplateEditorScreen({ type: slug }: { type: string }) {
   const selected = mine.find((m) => m.id === id) ?? (id ? null : (mine.find((m) => !m.archived_at && m.is_default) ?? null));
   const select = (tid: string | null) => router.replace(`/settings/templates/${docTypeSlug(type)}${tid ? `?id=${tid}` : ""}`, { scroll: false });
   const label = tx(`templates.types.${type}`);
+  useBreadcrumb(label);
   const copy = async (b: BuiltinTemplate) => {
     const c = await run(() => create.mutateAsync(copyOfBuiltin(b, t("templates.copyName", { name: label }))), { success: t("templates.copied") });
     if (c) select(c.id);
@@ -217,7 +219,7 @@ function Editor({ template, canEdit, onArchived }: { template: DocumentTemplate;
                 <Switch checked={v.is_default} onChange={(is_default) => setV((x) => ({ ...x, is_default }))} label={t("templates.fields.default")} description={t("templates.help.default", { locale: template.locale })} disabled={!canEdit} />
                 <Switch checked={v.is_active} onChange={(is_active) => setV((x) => ({ ...x, is_active }))} label={t("templates.fields.active")} description={t("templates.help.active")} disabled={!canEdit} />
               </div>
-              <Textarea label={t("templates.fields.source")} value={v.source} onChange={(source) => setV((x) => ({ ...x, source }))} rows={18} className="mono text-[12px]" error={problem ? t("templates.errors.source") : undefined} hint={problem ? undefined : t("templates.help.source")} disabled={!canEdit} spellCheck={false} />
+              <Textarea label={t("templates.fields.source")} value={v.source} onChange={(source) => setV((x) => ({ ...x, source }))} rows={18} className="[&_textarea]:font-mono [&_textarea]:text-[12px]" error={problem ? t("templates.errors.source") : undefined} hint={problem ? undefined : t("templates.help.source")} disabled={!canEdit} spellCheck={false} />
               {problem && <p className="m-0 -mt-2 font-mono text-[12px] text-block-ink">{problem}</p>}
               {error && (
                 <p role="alert" className="m-0 text-[12.5px] text-block-ink">
