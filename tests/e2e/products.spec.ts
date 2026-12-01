@@ -145,7 +145,7 @@ test.describe("PRD-03 record and tabs", () => {
     test.skip(isPhone(page), "more menu on desktop");
     await as(page, "demo_owner");
     await page.goto(`/products/${IPA}`);
-    await page.getByRole("button", { name: /More/ }).first().click();
+    await page.getByRole("button", { name: "More actions", exact: true }).first().click();
     await page.getByRole("menuitem", { name: /Duplicate/ }).click();
     const dialog = page.getByRole("dialog", { name: /Duplicate CHM-IPA-99/ });
     await expect(dialog.getByLabel("SKU")).toHaveValue("CHM-IPA-99-V2");

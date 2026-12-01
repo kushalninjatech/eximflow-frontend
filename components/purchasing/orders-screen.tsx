@@ -248,6 +248,22 @@ export function PurchaseOrdersScreen() {
               loadingMore={orders.isLoadingMore}
               onLoadMore={() => void orders.loadMore()}
               persistKey="purchase-orders"
+              renderCard={(r) => {
+                const row = toPurchaseOrderRow(r, today);
+                return (
+                  <span className="flex min-w-0 flex-col gap-1">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="mono text-[12px] font-medium text-ink-3">{r.ref}</span>
+                      <PoStatus status={r.status} />
+                    </span>
+                    <span className="truncate text-[14px] font-medium text-ink">{r.supplier_name}</span>
+                    <span className="flex items-center justify-between gap-2 text-[12.5px] text-ink-4">
+                      <CargoReady date={r.cargo_ready_date} days={row.cargoReadyInDays} />
+                      {r.pricing_status === "incomplete" && r.costs_visible ? <Tag>{t("list.pricesMissing")}</Tag> : <Amount amount={r.total_amount} currency={r.currency} hidden={!r.costs_visible} />}
+                    </span>
+                  </span>
+                );
+              }}
             />
           )
         }

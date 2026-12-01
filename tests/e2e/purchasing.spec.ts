@@ -94,7 +94,10 @@ test.describe("PO-02 record", () => {
   test("cancelling needs a reason, which then shows under the status", async ({ page }) => {
     await as(page, "demo_owner");
     await page.goto(`/purchasing/orders/${po(10)}`);
-    await page.getByRole("button", { name: "Cancel order" }).first().click();
+    if (isPhone(page)) {
+      await page.getByRole("button", { name: "More actions", exact: true }).first().click();
+      await page.getByRole("menuitem", { name: "Cancel order" }).click();
+    } else await page.getByRole("button", { name: "Cancel order" }).first().click();
     const dialog = page.getByRole("dialog", { name: "Cancel PO-26-0040?" });
     const confirm = dialog.getByRole("button", { name: "Cancel PO-26-0040" });
     await confirm.click();
