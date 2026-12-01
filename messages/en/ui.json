@@ -365,5 +365,61 @@
     "reset": "Fit to markers",
     "port": "{name} ({code})",
     "vessel": "{name}, {from} to {to}, {pct}% of voyage. {label}"
+  },
+  "pdf": {
+    "prevPage": "Previous page",
+    "nextPage": "Next page",
+    "pageOf": "Page {page} of {total}",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "fitWidth": "Fit to width",
+    "fit": "Fit",
+    "download": "Download PDF",
+    "failed": "This PDF couldn’t be opened. Download it to view it, or try again.",
+    "pageLabel": "Page {page} of {total}, {title}"
+  },
+  "paper": {
+    "draft": "Draft",
+    "billTo": "Bill to",
+    "date": "Date",
+    "description": "Description",
+    "hs": "HS code",
+    "qty": "Quantity",
+    "price": "Unit price",
+    "amount": "Amount ({currency})"
+  },
+  "fields": {
+    "title": "Read by AI",
+    "needReview": "{count, plural, one {# to review} other {# to review}}",
+    "allGood": "All fields check out",
+    "mismatch": "Doesn’t match",
+    "matches": "Matches the record",
+    "save": "Save",
+    "edit": "Edit {label}",
+    "expected": "Record says {value}"
+  },
+  "upload": {
+    "hint": "PDF, images, Office files or emails, up to {max} each",
+    "listLabel": "Uploads",
+    "progress": "Uploading {name}",
+    "failed": "Upload failed. Check your connection and retry.",
+    "cancelled": "Upload cancelled",
+    "type": "Type",
+    "typeFor": "Document type for {name}",
+    "cancel": "Cancel upload of {name}",
+    "retry": "Retry {name}",
+    "remove": "Remove {name}",
+    "done": "Uploaded",
+    "kind": {
+      "commercial_invoice": "Commercial invoice",
+      "packing_list": "Packing list",
+      "bill_of_lading": "Bill of lading",
+      "certificate_of_origin": "Certificate of origin",
+      "purchase_order": "Purchase order",
+      "letter_of_credit": "Letter of credit",
+      "insurance": "Insurance certificate",
+      "shipping_bill": "Export declaration",
+      "other": "Other document"
+    }
   }
 }
