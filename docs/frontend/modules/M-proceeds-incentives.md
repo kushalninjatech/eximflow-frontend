@@ -219,3 +219,20 @@ received; pack without scheme shows empty states; viewer hidden amounts; phone.
 | Programmes and blocker rules per pack, claim guards, totals, scrips, licences, calendar | `lib/api/incentives/logic.ts` (`PROGRAMMES`, `evaluateBlockers`, `incentiveUpdateProblem`) |
 | Hooks | `lib/api/proceeds/hooks.ts`, `lib/api/incentives/hooks.ts` |
 | Mock state | shared money mock (`lib/api/payments/mock/db.ts`; P1 in `p1.ts`) |
+
+## Stage-2 screens (built) — where things are
+
+| Id | Route | Component |
+|---|---|---|
+| RLS-01 | `/payments/realisation` (`?invoice=` filters to one invoice) | `components/money/proceeds/realisation-screen.tsx` (record next step, filing-data drawer with copy/CSV) |
+| RLS-02/03 | `/payments/realisation/irm` (`?new=1&payment=` prefills from a receipt) | `components/money/proceeds/remittances-screen.tsx` (record, map to invoices or declarations, undo) |
+| RLS-04 | `/payments/realisation/certificates` | `components/money/proceeds/certificates-screen.tsx` (upload and match, enter a number) |
+| RLS-05 | `/payments/realisation/requests` | `components/money/proceeds/requests-screen.tsx` (draft → Approvals → sent → bank decision; letter at `/print/bank-letter/<id>`) |
+| INC-01/02 | `/payments/incentives` | `components/money/incentives/incentives-screen.tsx`, `claim-dialogs.tsx` |
+| INC-03 | `/payments/incentives/scrips` | `components/money/incentives/scrips-screen.tsx` |
+| LIC-01 | `/licences` | `components/money/licences/licences-screen.tsx` |
+| LIC-02/03 | `/licences/[id]` | `components/money/licences/licence-screen.tsx` |
+| CMP-01 | `/compliance` | `components/money/licences/compliance-screen.tsx` (agenda by urgency, month calendar on desktop) |
+
+Packs without a realisation scheme, remittance messages or programmes get an empty state (`NoScheme`, "No
+programmes for your country"), never an error. Stage names and codes come from each record, labels from the pack.

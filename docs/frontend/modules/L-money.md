@@ -325,3 +325,24 @@ amounts; phone layout; keyboard path for Record payment; axe.
 | Mock database (shared, seeded from the mock's own operations) | `lib/api/payments/mock/` (`resetAllMoneyMocks()` in tests) |
 | Live-update rules | `lib/api/payments/stream.ts` (`registerMoneyStream`, `moneyKeysFor`) |
 | Directory reads for forms (customers, vendors, orders, shipments, bank accounts) | `lib/api/payments/directory.ts` |
+
+## Stage-2 screens (built) — where things are
+
+| Id | Route | Component |
+|---|---|---|
+| PAY-01 | `/payments` | `components/money/overview/overview-screen.tsx` (KPI tiles per currency, ageing strip → INV-01 by bucket, due this week, recent receipts, still-to-do rail; `N` record payment, `U` upload statement) |
+| INV-01 | `/payments/invoices` | `components/money/invoices/invoices-screen.tsx` (table + board by age/customer, quick filters, bulk "Draft reminders", export, `C` new invoice → `invoice-create.tsx`) |
+| INV-02 | `/payments/invoices/[id]` | `components/money/invoices/invoice-screen.tsx` (draft inline edit with conflict dialog, finalise, record payment `P` → match, notes, reminders, files, history, rail: deadline, related, buyer pattern, realisation) |
+| INV-03 | dialog | `components/money/invoices/note-dialog.tsx` (credit/debit, edit, cancel; live preview) |
+| RCP-01 | `/payments/receipts` | `components/money/receipts/receipts-screen.tsx` + `receipt-drawer.tsx` (`?id=` opens a receipt) |
+| RCP-02 | drawer | `components/money/receipts/record-receipt.tsx` (FX checks, auto-match toast with Undo; AI twin `?advice=<message_id>` reads a bank advice when `smart_inbox` is on) |
+| RCP-03 | dialog | `components/money/receipts/allocate-dialog.tsx` (suggestions, lines with bank charges, running "left" bar) |
+| — | dialog | `components/money/receipts/statement-dialog.tsx` (CSV/MT940 upload, per-line issues) |
+| AGE-01 | `/payments/ageing` | `components/money/ageing/ageing-screen.tsx` (buyer/currency, base currency, rate source in the URL; missing-rate banner → `/settings/fx-rates`) |
+| REM-01 | `/payments/reminders` | `components/money/reminders/reminders-screen.tsx` (+ `settings-dialog.tsx`: reminder spacing, auto-match threshold, charges tolerance) |
+| FX-02 | `/payments/forwards` | `components/money/forwards/forwards-screen.tsx` (book, utilise, roll over, cancel) |
+| CST-01/02 | `/payments/costs` | `components/money/costs/costs-screen.tsx`, `vendor-bill-dialog.tsx` |
+| MRG-01 | `/payments/margin?shipment=<id>` | `components/money/margin/margin-screen.tsx` (`ShipmentMarginPanel`; the shipment's Money tab links here by URL) |
+
+Shared: `components/money/shared.tsx` (access, workspace day, home pack, `Amount`/`TableMoney`, section tabs, padded
+`Dialog`/`Drawer`, `useUrlFlag`/`useSetParams`). Directory reads for forms: `lib/api/payments/directory.ts`.
