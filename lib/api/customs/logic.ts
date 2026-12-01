@@ -8,6 +8,7 @@
  * the mock passes the pack's full schema (patterns and cross-field rules) and gets the server's exact issues.
  * No I/O; `today` is passed in. Values are exact decimal strings.
  */
+import type { FieldSpec as PatternFieldSpec } from "@/components/patterns/form/form";
 import type { Money, Tone } from "@/lib/api/core/types";
 import { abs, add, cmp, gt, money, mul, sub, sum, toFixed, toPlain, tryDec } from "@/lib/api/lc/decimal";
 import { addDays, daysUntil } from "@/lib/api/lc/logic";
@@ -516,19 +517,8 @@ export function packFormFields(type: Pick<DeclarationType, "fields" | "line_fiel
  * Header fields take the pack's labels and hints (number, office, value basis); pack fields follow, then notes.
  * Names are form paths: `number`, `data.igst_status`; line fields come from `packFormFields(type, n)`.
  */
-// F0-STANDIN: replace with `FieldSpec` from @/components/patterns once fe/f0-patterns lands (same shape).
-export interface DeclarationFieldSpec {
-  name: string;
-  label: string;
-  type: "text" | "textarea" | "decimal" | "money" | "date" | "select" | "checkbox";
-  required?: boolean;
-  help?: string;
-  options?: { value: string; label: string }[];
-  section?: string;
-  span?: 1 | 2;
-  currencyField?: string;
-  readOnly?: boolean;
-}
+/** The declaration form's fields are the patterns' `FieldSpec` (RecordForm renders them). */
+export type DeclarationFieldSpec = PatternFieldSpec;
 
 const KIND_TO_TYPE: Record<FieldSpec["kind"], DeclarationFieldSpec["type"]> = { text: "text", bool: "checkbox", date: "date", decimal: "decimal", choice: "select" };
 

@@ -363,5 +363,8 @@
       "due_before_drawn": "The due date can't be before the drawdown.",
       "facility_archived": "This facility is archived."
     }
+  },
+  "shared": {
+    "reasonRequired": "Give a reason."
   }
 }

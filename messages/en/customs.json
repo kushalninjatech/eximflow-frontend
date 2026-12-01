@@ -27,10 +27,33 @@
       "cleared": "Cleared",
       "exited": "Exited",
       "flags": "Schemes",
-      "status": "Status"
+      "status": "Status",
+      "stage": "Stage",
+      "country": "Country",
+      "currency": "Currency",
+      "baseCurrency": "Customs currency",
+      "exitRef": "Exit reference"
     },
     "stuck": "Filed {days, plural, one {# day} other {# days}} ago and not cleared yet",
-    "total": "Customs value of live declarations"
+    "total": "Customs value of live declarations",
+    "nounPlural": "declarations",
+    "search": "Search number, shipment or type",
+    "meta": "{filed} awaiting clearance · {exit} awaiting exit",
+    "emptyFiltered": "No declarations match these filters",
+    "exportCsv": "Export CSV",
+    "boardLocked": "Declarations move when customs events are recorded, not by dragging.",
+    "noNumber": "Not filed yet",
+    "noFlags": "No scheme claimed",
+    "notApplicable": "Not needed",
+    "warnings": "{count, plural, one {# thing} other {# things}} to check",
+    "stuckChip": "Stuck",
+    "stuckHint": "Filed more than 3 days ago and not cleared: chase the broker.",
+    "open": "Open declaration",
+    "openJob": "Open broker job",
+    "openShipment": "Open shipment",
+    "groups": {
+      "dates": "Dates"
+    }
   },
   "status": {
     "draft": "Draft",
@@ -86,7 +109,28 @@
     "issues": "{count, plural, one {# field needs} other {# fields need}} attention",
     "warnings": "{count, plural, one {# thing} other {# things}} to check against the filed copy",
     "save": "Save declaration",
-    "saveDraft": "Save as draft"
+    "saveDraft": "Save as draft",
+    "declaration": "Declaration",
+    "type": "Declaration type",
+    "forShipment": "For {ref} · {country}",
+    "noTypeTitle": "No declaration type for this shipment",
+    "filedOn": "Filed by your broker on {system}",
+    "willFile": "Number and date given: this saves as filed.",
+    "baseValueHelp": "Worked out from value × rate when left blank.",
+    "computedBase": "Value × rate = {value}",
+    "linesHint": "Paste from Excel; Tab adds a row.",
+    "lineNoun": "line",
+    "lineN": "Line {n}:",
+    "linesTotal": "Lines total",
+    "yes": "Yes",
+    "no": "No",
+    "cancel": "Cancel",
+    "close": "Close",
+    "reload": "Load the latest",
+    "conflictTitle": "Someone else changed this declaration",
+    "conflictBody": "Your changes weren't saved. Load the latest version, then make your change again.",
+    "saved": "{name} saved",
+    "recorded": "{name} recorded as {status}"
   },
   "events": {
     "title": "Record what customs did",
@@ -95,13 +139,24 @@
     "ref": "Reference",
     "note": "Note",
     "save": "Record event",
-    "none": "Nothing to record until the declaration is filed."
+    "none": "Nothing to record until the declaration is filed.",
+    "allDone": "Clearance and exit are recorded. Amendments are recorded from the declaration once customs approves them.",
+    "clearedHint": "Clearance moves the shipment's customs step; the exit (EGM or equivalent) follows once the goods leave.",
+    "dateRequired": "Give the date.",
+    "progress": "Progress",
+    "recorded": "{name} recorded",
+    "saveKind": "Record {name}"
   },
   "cancel": {
     "title": "Cancel this declaration?",
     "body": "Only before clearance. The shipment's customs step goes back to waiting.",
     "reason": "Reason",
-    "confirm": "Cancel declaration"
+    "confirm": "Cancel declaration",
+    "reasons": {
+      "refiled": "Filed again under a new number",
+      "shipmentCancelled": "The shipment was cancelled",
+      "wrongShipment": "Recorded on the wrong shipment"
+    }
   },
   "guards": {
     "declaration_cancelled": "This declaration is cancelled and can't be changed.",
@@ -153,7 +208,28 @@
       "required": "Required",
       "not_a_number": "Enter a number",
       "negative": "Can't be negative"
-    }
+    },
+    "brokerHint": "Parties with the customs broker role.",
+    "chargeIssue": "Charge {n}: {field} — {problem}",
+    "chargeNoun": "charge",
+    "chargesHint": "The broker's charges in any currency; totals are exact per currency.",
+    "checklistLabel": "Checklist",
+    "conflictTitle": "Someone else saved this broker job",
+    "conflictBody": "Your changes weren't saved. Load the latest version, then make your change again.",
+    "discard": "Discard changes",
+    "firstSave": "Not saved yet: saving starts the broker job.",
+    "noDeclarations": "No declarations recorded for this shipment yet.",
+    "noDocuments": "Nothing sent to the broker yet.",
+    "removeDocument": "Remove {name}",
+    "review": "Review checklist v{n}",
+    "saved": "Broker job saved",
+    "tabs": {
+      "job": "Broker job",
+      "checklist": "Checklist",
+      "declarations": "Declarations"
+    },
+    "totalIn": "Total {currency}",
+    "unsaved": "Unsaved changes"
   },
   "via": {
     "email": "Email",
@@ -182,7 +258,45 @@
       "superseded": "Superseded"
     },
     "notLatest": "A newer version exists; review that one.",
-    "aiCompare": "Compared by AI"
+    "aiCompare": "Compared by AI",
+    "add": "Add checklist version",
+    "aiHint": "The checklist's values are read and compared with the invoice when you review it.",
+    "alreadyDecided": "This version is already decided.",
+    "approved": "Checklist version {n} approved",
+    "returned": "Version {n} returned with {count, plural, one {# correction} other {# corrections}}",
+    "chooseSource": "Upload the file or choose a document we hold.",
+    "composerHint": "After returning it, send the corrections to the broker from the shipment's messages.",
+    "correct": "Ask to correct",
+    "correctField": "Ask the broker to correct {field}",
+    "decided": "decided",
+    "drop": "Drop the checklist PDF here, or choose a file",
+    "dropHint": "PDF or a scan, up to 25 MB",
+    "field": "Field",
+    "fields": {
+      "value": "Invoice value",
+      "currency": "Currency",
+      "port": "Port code",
+      "consignee": "Consignee",
+      "cargo": "Goods"
+    },
+    "file": "Checklist",
+    "foundField": "What the checklist says for {field}",
+    "keysMove": "move",
+    "keysToggle": "correct",
+    "manualHint": "Type what the checklist says; differences are marked for correction.",
+    "needCorrection": "Tick at least one field to correct.",
+    "none": "No checklist from the broker yet.",
+    "notRead": "Not found on the checklist",
+    "noteFor": "Note on {field}",
+    "noteLabel": "Note",
+    "notePlaceholder": "What should it say? (optional)",
+    "pickDocument": "Choose a document",
+    "reading": "Reading the checklist…",
+    "received": "Received",
+    "review": "Review",
+    "typeInstead": "Type a different value",
+    "uploaded": "Checklist version {n} added",
+    "versions": "Checklist versions"
   },
   "errors": {
     "declaration_invalid": "Some fields need attention.",
@@ -192,5 +306,50 @@
     "broker_role": "That party isn't marked as a customs broker; add the role to it first.",
     "checklist_duplicate": "This file is already a checklist version.",
     "checklist_source": "Upload a file or choose a document, not both."
+  },
+  "direction": {
+    "export": "Export",
+    "import": "Import"
+  },
+  "picker": {
+    "shipment": "Shipment",
+    "shipmentPlaceholder": "Search by reference or buyer",
+    "noShipments": "No shipments match",
+    "chooseShipment": "Choose the shipment the declaration is for.",
+    "newHelp": "The shipment's country pack decides the declaration type and its fields.",
+    "continue": "Continue",
+    "direction": "{direction} shipment"
+  },
+  "record": {
+    "buyer": "Buyer",
+    "seller": "Seller",
+    "brokerJob": "Broker job",
+    "cancelled": "Cancelled. {reason}",
+    "readOnly": "Your role can view customs records but not change them.",
+    "completeFiling": "Add number and date",
+    "recordEvent": "Record {name}",
+    "edit": "Edit declaration",
+    "direction": "Direction",
+    "valueBasis": "Value basis",
+    "facts": "What this declaration means for incentives",
+    "factsHint": "Derived from the pack's rules; refunds and incentives read these.",
+    "noEvents": "Nothing recorded from customs yet.",
+    "noLines": "No lines on this declaration.",
+    "tabs": {
+      "overview": "Overview",
+      "lines": "Lines",
+      "events": "Customs events",
+      "files": "Files",
+      "history": "History"
+    }
+  },
+  "facts": {
+    "rodtep_claimed": "RoDTEP claimed",
+    "drawback_claimed": "Drawback claimed",
+    "licence_claimed": "Licence used",
+    "leo_granted": "Cleared (LEO)",
+    "egm_filed": "Exit filed (EGM)",
+    "igst_status": "IGST",
+    "ooc_granted": "Out of charge"
   }
 }
