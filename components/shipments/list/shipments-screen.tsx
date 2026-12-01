@@ -125,7 +125,7 @@ export function ShipmentsScreen() {
       header: t("list.col.customer"),
       kind: "party",
       value: (r) => r.customer_name ?? "",
-      minWidth: 180,
+      minWidth: 170,
       card: "subtitle",
       cell: (r) => (
         <span className="flex min-w-0 items-center gap-1.5">
@@ -135,12 +135,12 @@ export function ShipmentsScreen() {
         </span>
       ),
     },
-    { id: "route", header: t("list.col.route"), value: (r) => `${r.pol ?? ""}${r.pod ?? ""}`, width: 150, card: "meta", cell: (r) => <span className="mono text-[12.5px] text-ink-3">{[r.pol ?? "—", r.pod ?? "—"].join(" → ")}</span> },
-    { id: "tracks", header: t("list.col.tracks"), value: (r) => r.phase, width: 220, sortable: false, card: "hidden", cell: (r) => <TrackLanes tracks={r.tracks} onHold={r.status === "on_hold"} /> },
-    { id: "risk", header: t("list.col.risk"), kind: "status", value: (r) => RISK_ORDER.indexOf(r.risk_level), minWidth: 200, card: "hidden", cell: (r) => <RiskChip level={r.risk_level} reasons={r.risk_reasons} variant="inline" refLabel={r.ref} /> },
-    { id: "etd", header: t("list.col.etd"), kind: "date", value: (r) => r.etd ?? "", width: 100, card: "hidden", cell: (r) => (r.etd ? <span suppressHydrationWarning title={formatRelative(r.etd)} className="tabular-nums">{formatDate(r.etd)}</span> : <span className="text-ink-5">—</span>) },
-    { id: "eta", header: t("list.col.eta"), kind: "date", value: (r) => r.eta ?? "", width: 100, card: "hidden", cell: (r) => (r.eta ? <span suppressHydrationWarning title={formatRelative(r.eta)} className="tabular-nums">{formatDate(r.eta)}</span> : <span className="text-ink-5">—</span>) },
-    { id: "value", header: t("list.col.value"), kind: "money", align: "end", value: (r) => r.value_amount ?? "", width: 140, card: "hidden", money: (r) => (canSeeValue && r.value_amount && r.value_currency ? { amount: r.value_amount, currency: r.value_currency } : null), sum: canSeeValue, cell: (r) => (r.value_amount && r.value_currency ? <MoneyText amount={r.value_amount} currency={r.value_currency} size="sm" hidden={!canSeeValue} /> : <span className="text-ink-5">—</span>) },
+    { id: "route", header: t("list.col.route"), value: (r) => `${r.pol ?? ""}${r.pod ?? ""}`, width: 132, card: "meta", cell: (r) => <span className="mono text-[12.5px] text-ink-3">{[r.pol ?? "—", r.pod ?? "—"].join(" → ")}</span> },
+    { id: "tracks", header: t("list.col.tracks"), value: (r) => r.phase, width: 172, sortable: false, card: "hidden", cell: (r) => <TrackLanes tracks={r.tracks} onHold={r.status === "on_hold"} /> },
+    { id: "risk", header: t("list.col.risk"), kind: "status", value: (r) => RISK_ORDER.indexOf(r.risk_level), width: 190, card: "hidden", cell: (r) => <RiskChip level={r.risk_level} reasons={r.risk_reasons} variant="inline" refLabel={r.ref} /> },
+    { id: "etd", header: t("list.col.etd"), kind: "date", value: (r) => r.etd ?? "", width: 84, card: "hidden", cell: (r) => (r.etd ? <span suppressHydrationWarning title={formatRelative(r.etd)} className="tabular-nums">{formatDate(r.etd)}</span> : <span className="text-ink-5">—</span>) },
+    { id: "eta", header: t("list.col.eta"), kind: "date", value: (r) => r.eta ?? "", width: 84, card: "hidden", cell: (r) => (r.eta ? <span suppressHydrationWarning title={formatRelative(r.eta)} className="tabular-nums">{formatDate(r.eta)}</span> : <span className="text-ink-5">—</span>) },
+    { id: "value", header: t("list.col.value"), kind: "money", align: "end", value: (r) => r.value_amount ?? "", width: 128, card: "hidden", money: (r) => (canSeeValue && r.value_amount && r.value_currency ? { amount: r.value_amount, currency: r.value_currency } : null), sum: canSeeValue, cell: (r) => (r.value_amount && r.value_currency ? <MoneyText amount={r.value_amount} currency={r.value_currency} size="sm" hidden={!canSeeValue} /> : <span className="text-ink-5">—</span>) },
     { id: "owner", header: t("list.col.owner"), value: (r) => people.nameOf(r.owner_user_id) ?? "", width: 130, hidden: true, card: "hidden", cell: (r) => <span className="truncate text-ink-3">{people.nameOf(r.owner_user_id) ?? "—"}</span> },
   ];
 
@@ -149,6 +149,12 @@ export function ShipmentsScreen() {
       <span>{t("list.meta.active", { count: rows.length })}</span>
       {attention > 0 && <span className="text-warn-ink">· {t("list.meta.attention", { count: attention })}</span>}
       {atSea > 0 && <span>· {t("list.meta.atSea", { count: atSea })}</span>}
+      {purser.enabled && (
+        <button type="button" onClick={() => shell.openAssist("purser")} className="ms-2 inline-flex items-center gap-1.5 rounded-full text-[12.5px] text-ink-3 hover:text-ink max-md:hidden">
+          <AiMark size={12} />
+          {t("list.askPurser")}
+        </button>
+      )}
     </span>
   );
 
@@ -180,14 +186,6 @@ export function ShipmentsScreen() {
         onRetry={() => shipments.query.refetch()}
         isEmpty={rows.length === 0}
         empty={{ title: t("list.empty.title"), body: t("list.empty.body"), primary: canWrite ? { label: t("list.new"), onClick: () => setCreating(true) } : null }}
-        toolbarExtra={
-          purser.enabled ? (
-            <button type="button" onClick={() => shell.openAssist("purser")} className="press inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-panel px-3 text-[12.5px] text-ink-3 hover:bg-subtle hover:text-ink max-md:hidden">
-              <AiMark size={12} />
-              {t("list.askPurser")}
-            </button>
-          ) : undefined
-        }
       >
         {(view) =>
           view === "board" ? (

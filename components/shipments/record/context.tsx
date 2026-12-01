@@ -34,6 +34,8 @@ export interface ShipmentRecordCtx {
   /** Closed or cancelled: everything is read-only. */
   readOnly: boolean;
   href: (tab: ShipmentTab) => string;
+  /** The right rail (deadlines, related, comments) is showing beside the tabs. */
+  railVisible: boolean;
   open: (d: ShipmentDialog) => void;
 }
 

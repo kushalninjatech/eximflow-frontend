@@ -382,8 +382,6 @@ function Rail({ ctx }: { ctx: ShipmentRecordCtx }) {
 
   const deadlines: Deadline[] = (ctx.summary?.next_deadlines ?? []).slice(0, 6).map((x, i) => ({ id: `${x.kind}-${i}`, label: x.label, at: x.at, place: x.kind === "cutoff" && d.pol ? `${L.deadline(x.kind)} · ${d.pol}` : L.deadline(x.kind) }));
   const related: RelatedRecord[] = [
-    d.sales_order_id && { id: "so", ref: t("record.rail.salesOrder"), label: "", href: relatedHref.salesOrder(d.sales_order_id), type: "sales_order" },
-    d.lc_id && { id: "lc", ref: t("record.rail.lc"), label: "", href: relatedHref.letterOfCredit(d.lc_id), type: "letter_of_credit" },
     ...(invoices.data?.items ?? []).slice(0, 4).map((inv) => ({ id: inv.id, ref: inv.ref ?? t("record.rail.invoice"), label: t("record.rail.invoice"), href: relatedHref.invoice(inv.id), type: "invoice" })),
     ...(declarations.data?.items ?? []).slice(0, 3).map((dec) => ({ id: dec.id, ref: dec.number ?? dec.type_code, label: dec.type_name, href: relatedHref.declaration(dec.id), type: "customs_declaration" })),
   ].filter(Boolean) as RelatedRecord[];
@@ -409,7 +407,28 @@ function Rail({ ctx }: { ctx: ShipmentRecordCtx }) {
 
   return (
     <aside aria-label={t("record.rail.label")} className="flex flex-col">
-      <RecordRail rail={{ deadlines, ai: aiNode, related, comments: <CommentsPanel subject={{ type: "shipment", id: ctx.id }} compact readOnly={ctx.readOnly} /> }} />
+      <RecordRail
+        rail={{
+          deadlines,
+          ai: aiNode,
+          related,
+          comments: <CommentsPanel subject={{ type: "shipment", id: ctx.id }} compact readOnly={ctx.readOnly} />,
+        }}
+      />
+      {(d.sales_order_id || d.lc_id) && (
+        <div className="-mt-px flex flex-wrap gap-x-4 gap-y-1 border-t border-line-soft px-4 py-3 text-[12.5px]">
+          {d.sales_order_id && (
+            <Link href={relatedHref.salesOrder(d.sales_order_id)} className="text-action hover:underline">
+              {t("record.rail.openSalesOrder")}
+            </Link>
+          )}
+          {d.lc_id && (
+            <Link href={relatedHref.letterOfCredit(d.lc_id)} className="text-action hover:underline">
+              {t("record.rail.openLc")}
+            </Link>
+          )}
+        </div>
+      )}
     </aside>
   );
 }
@@ -455,8 +474,9 @@ export function ShipmentRecord({ routeKey, children }: { routeKey: string; child
       readOnly,
       href: (tab) => tabHref(d.ref, tab),
       open: setDialog,
+      railVisible: wide && railOpen,
     };
-  }, [d, summary.data, canTrade, canFinance]);
+  }, [d, summary.data, canTrade, canFinance, wide, railOpen]);
 
   useShortcut(ctx?.canWrite ? { id: "shipment-status", keys: "s", group: "records", label: t("record.shortcuts.status"), run: () => setDialog({ kind: "status" }) } : null);
   useShortcut(ctx?.canWrite ? { id: "shipment-milestone", keys: "m", group: "records", label: t("record.shortcuts.milestone"), run: () => setDialog({ kind: "milestone" }) } : null);

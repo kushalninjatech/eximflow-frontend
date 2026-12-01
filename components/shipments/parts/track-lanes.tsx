@@ -43,7 +43,7 @@ export function PhasePill({ phase, label, size = "md", className }: { phase: Shi
 function Pips({ lane, onHold, size }: { lane: Lane; onHold: boolean; size: "row" | "header" | "phone" }) {
   const skipped = lane.pips.every((p) => p.pip === "skipped");
   return (
-    <span aria-hidden="true" className={cn("flex min-w-0 flex-1", size === "row" ? "gap-[2px]" : "gap-[3px]")}>
+    <span aria-hidden="true" className={cn("flex min-w-0 flex-1", size === "row" ? "gap-px" : "gap-[3px]")}>
       {lane.pips.map((p, i) => {
         const current = p.pip === "current";
         const done = p.pip === "done";
@@ -51,8 +51,8 @@ function Pips({ lane, onHold, size }: { lane: Lane; onHold: boolean; size: "row"
           <span
             key={`${p.state}-${i}`}
             className={cn(
-              "min-w-[5px] flex-1 rounded-full transition-colors duration-300 [transition-timing-function:var(--ease-out-expo)]",
-              size === "row" ? "h-[5px]" : "h-1.5",
+              "flex-1 transition-colors duration-300 [transition-timing-function:var(--ease-out-expo)]",
+              size === "row" ? "h-1 min-w-[3px] first:rounded-s-full last:rounded-e-full" : "h-1.5 min-w-[5px] rounded-full",
               skipped
                 ? "bg-[repeating-linear-gradient(135deg,var(--color-line)_0_2px,transparent_2px_4px)]"
                 : lane.complete
@@ -62,7 +62,7 @@ function Pips({ lane, onHold, size }: { lane: Lane; onHold: boolean; size: "row"
                     : current
                       ? onHold
                         ? "bg-warn"
-                        : "bg-ink-3 shadow-[0_0_0_2px_var(--color-panel),0_0_0_3px_var(--color-ink-5)]"
+                        : "bg-action"
                       : "bg-line",
             )}
           />
@@ -98,7 +98,7 @@ export function TrackLanes({ tracks, size = "row", onHold = false, realisationRe
 
   if (size === "row")
     return (
-      <span role="group" aria-label={t("tracks.lanesLabel")} className={cn("grid w-full min-w-[148px] max-w-[220px] grid-cols-4 gap-2", className)}>
+      <span role="group" aria-label={t("tracks.lanesLabel")} className={cn("grid w-full min-w-[132px] max-w-[200px] grid-cols-4 gap-2.5", className)}>
         {lanes.map((lane) => (
           <Tooltip key={lane.track} content={`${L.track(lane.track)} · ${L.state(lane.track, lane.state, lane.state_label)}`}>
             <span role="img" aria-label={name(lane)} tabIndex={-1} className="flex min-w-0 items-center">

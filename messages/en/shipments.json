@@ -248,7 +248,7 @@
     "tabs": {
       "label": "Shipment sections",
       "plan": "Plan",
-      "parties": "Parties and terms",
+      "parties": "Parties",
       "cargo": "Cargo",
       "booking": "Booking",
       "containers": "Containers",
@@ -257,7 +257,7 @@
       "tracking": "Tracking",
       "freight": "Freight",
       "money": "Money",
-      "compliance": "Realisation and incentives",
+      "compliance": "Realisation",
       "tasks": "Tasks",
       "messages": "Messages",
       "history": "History"
@@ -275,7 +275,9 @@
       "salesOrder": "Sales order",
       "lc": "Letter of credit",
       "invoice": "Invoice",
-      "declaration": "Declaration"
+      "declaration": "Declaration",
+      "openSalesOrder": "Open sales order",
+      "openLc": "Open letter of credit"
     },
     "shortcuts": {
       "status": "Change status",

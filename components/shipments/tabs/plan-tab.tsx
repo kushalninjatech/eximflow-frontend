@@ -97,16 +97,16 @@ function CutoffClocks() {
       {cut.length === 0 ? (
         <p className="m-0 text-[13px] text-ink-4">{t("plan.cutoffs.none")}</p>
       ) : (
-        <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2">
           {cut.map((c) => {
             const z = zone ? formatInZones(c.at, zone) : null;
             const passed = !c.done && Date.parse(c.at) < now;
             return (
               <li key={c.kind} className={cn("flex flex-col gap-1 rounded-control border px-3 py-2.5", c.done ? "border-hairline bg-subtle/60" : passed ? "border-block-line bg-block-tint/40" : "border-line bg-panel")}>
                 <span className="flex items-center justify-between gap-2">
-                  <span className={cn("text-[12.5px] font-medium", c.done ? "text-ink-4" : "text-ink-2")}>{L.cutoff(c.kind, c.label)}</span>
+                  <span className={cn("min-w-0 truncate text-[12.5px] font-medium", c.done ? "text-ink-4" : "text-ink-2")}>{L.cutoff(c.kind, c.label)}</span>
                   {c.done ? (
-                    <span className="inline-flex items-center gap-1 text-[12px] font-medium text-ok-ink">
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[12px] font-medium text-ok-ink">
                       <IconCheck size={12} />
                       {t("plan.cutoffs.done")}
                     </span>
@@ -293,7 +293,7 @@ export function PlanTab() {
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <DocumentsProgress />
-          <Section title={t("deadline.title")}>
+          <Section title={t("deadline.title")} className={cn(ctx.railVisible && "hidden")}>
             <DeadlineList deadlines={s?.next_deadlines ?? []} placeZone={portTimeZone(d.pol) ?? undefined} placeLabel={d.pol ?? undefined} limit={8} />
           </Section>
         </div>

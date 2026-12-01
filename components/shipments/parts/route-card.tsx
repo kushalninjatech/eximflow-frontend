@@ -56,6 +56,8 @@ export function RouteCard(p: RouteCardProps) {
   const raw = voyageProgress({ etd: p.etd, eta: p.eta }, now);
   const progress = p.arrived ? 1 : p.sailed ? Math.min(0.97, Math.max(0.03, raw ?? 0.5)) : 0;
   const [x, y] = at(progress);
+  // The travelled part of the arc: the quadratic split at `progress` (de Casteljau).
+  const sub = { c: [P0[0] + (P1[0] - P0[0]) * progress, P0[1] + (P1[1] - P0[1]) * progress], e: [x, y] };
   const caption = [p.carrier, p.vessel, p.etd && p.eta ? t("route.transitDays", { days: Math.max(1, Math.round((Date.parse(p.eta) - Date.parse(p.etd)) / 86_400_000)) }) : null].filter(Boolean).join(" · ");
   const country = (code: string | null) => (code && code.length >= 2 ? code.slice(0, 2) : null);
 
@@ -80,7 +82,7 @@ export function RouteCard(p: RouteCardProps) {
           <div className="relative h-10">
             <svg viewBox="0 0 100 36" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
               <path d={`M${P0} Q${P1} ${P2}`} fill="none" stroke="var(--color-action)" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="5 5" vectorEffect="non-scaling-stroke" />
-              {progress > 0 && <path d={`M${P0} Q${P1} ${P2}`} fill="none" stroke="var(--color-action)" strokeWidth="2" pathLength={1} strokeDasharray={`${progress} 1`} vectorEffect="non-scaling-stroke" />}
+              {progress > 0 && <path d={`M${P0} Q${sub.c} ${sub.e}`} fill="none" stroke="var(--color-action)" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
             </svg>
             <span
               className={cn("absolute flex size-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-panel shadow-lift transition-[left,top] duration-700 [transition-timing-function:var(--ease-out-expo)] rtl:translate-x-1/2", p.sailed && !p.arrived ? "bg-ink text-on-ink" : "bg-subtle text-ink-3")}
