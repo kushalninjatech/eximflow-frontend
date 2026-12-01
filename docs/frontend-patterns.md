@@ -8,7 +8,7 @@ The plan (`docs/FRONTEND_PLAN.md`) says *what* to build; these pages say *how*, 
 | [Core](patterns/core.md) | Data modules (typed http + mock adapters + hooks), errors, i18n, formatting, permissions, AI gates, country packs, live updates, theme and density, auth | F0 core |
 | [UI primitives](patterns/ui.md) | `components/ui`, `components/ai`, reference data, the `(dev)/ui` catalogue | F0 ui |
 | [Shell](patterns/shell.md) | Navigation, page header/body, ⌘K, search, notifications, layouts | F0 shell |
-| [Shared patterns](patterns/patterns.md) | List page, record page, create flows, history, files/comments/tasks, grid editor, archive, export | F0 patterns |
+| [Shared patterns](patterns/patterns.md) | List page, data table, board/calendar/timeline, record page, create flows, history, files/comments/tasks, grid editor, document surfaces, archive, bulk edit, import/export, system states, PackForm, accessibility | F0 patterns |
 
 ## The ten rules (short form)
 

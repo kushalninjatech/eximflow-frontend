@@ -21,9 +21,9 @@ import {
   type ViewFilters,
   type ViewLayout,
 } from "@/lib/api/saved-views";
-import { Menu, type MenuItem } from "../_standin/menu";
+import { Menu, type MenuItem } from "../_adapters/menu";
 import { usePatternsT } from "../i18n";
-import { IconBookmark, IconTeam, IconUser } from "../icons";
+import { IconBookmark, IconUsers as IconTeam, IconUser } from "@/components/ui/icons";
 import { decodeClause, encodeClause, type FilterClause } from "./filters";
 import { decodeSort, encodeSort, type ListSnapshot, type ListState } from "./url-state";
 
@@ -192,7 +192,7 @@ export function SavedViewsMenu<Row>({ list, allLabel, canManageTeam = true, clas
             <IconBookmark size={14} className="text-ink-4" />
             <span className="truncate font-medium">{current ? current.name : l.isFiltered ? t("views.unsaved") : allLabel}</span>
             {modified && <span className="size-1.5 shrink-0 rounded-full bg-action" aria-label={t("views.modified")} />}
-            <IconChevronDown size={12} className="text-ink-5" />
+            <IconChevronDown size={12} className="text-ink-4" />
           </button>
         )}
         items={items}
