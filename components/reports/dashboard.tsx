@@ -166,7 +166,9 @@ export function WidgetView({
     (widget.kind === "kpi" && measureCol
       ? labels.column(measureCol)
       : entry
-        ? labels.title(widget.report_key)
+        ? widget.kind === "chart" && widget.group_by
+          ? tl("dashboard.byTitle", { report: labels.title(widget.report_key), by: labels.group(widget.group_by) })
+          : labels.title(widget.report_key)
         : widget.report_key);
   const href = widgetHref(widget, entry);
   const result = data.current.data;

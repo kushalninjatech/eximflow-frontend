@@ -870,7 +870,8 @@
     "widgetFailed": "This widget didn't load.",
     "widgetTitle": "Title",
     "explain": "Explain with Purser",
-    "explainQuestion": "Explain the {name} dashboard: what changed and what needs attention?"
+    "explainQuestion": "Explain the {name} dashboard: what changed and what needs attention?",
+    "byTitle": "{report} by {by}"
   },
   "ai": {
     "ask": "Ask in words",
