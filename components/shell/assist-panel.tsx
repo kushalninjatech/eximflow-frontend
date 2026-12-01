@@ -5,7 +5,7 @@
  * Purser · AI activity · Suggestions · Comments. The shell ships quiet defaults; modules fill a tab by
  * registering the same id while their screen is mounted:
  *
- *   useAssistTab({ id: "comments", order: 40, label: t("…"), render: () => <Comments subject={…} /> });
+ *   useAssistTab({ id: "comments", order: 40, label: tc("title"), render: () => <Comments subject={…} /> });
  *
  * Pushes the content aside from 1280 px, overlays it below that, full screen on phones.
  */
@@ -224,7 +224,7 @@ export function AssistPanel() {
   const overlay = !wide;
   return (
     <>
-      {overlay && <div aria-hidden="true" onClick={shell.closeAssist} className="fixed inset-0 z-[75] bg-scrim motion-safe:animate-[fade-in_160ms_ease-out] max-shell:hidden" />}
+      {overlay && <div aria-hidden="true" onClick={shell.closeAssist} className="fixed inset-0 z-[75] bg-scrim motion-safe:animate-fade max-shell:hidden" />}
       <aside
         ref={panel}
         aria-label={t("assist.title")}

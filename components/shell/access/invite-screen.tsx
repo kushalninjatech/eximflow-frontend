@@ -3,6 +3,7 @@
 // ACC-03 Accept invitation: shows the workspace and role, then joins (signing up when the person is new).
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { TextInput } from "@/components/ui/text-input";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { mockResponse } from "@/lib/api/core";
@@ -13,7 +14,7 @@ import { initialsOf } from "../session";
 import { Avatar } from "../user-menu";
 import { WorkspaceMark } from "../workspace-switcher";
 import { useT } from "../i18n";
-import { AuthCard, AuthFrame, AuthHeading, Notice, TextField, authPrimary, authSecondary } from "./frame";
+import { AuthCard, AuthFrame, AuthHeading, Notice, authPrimary, authSecondary } from "./frame";
 
 interface Invitation {
   token: string;
@@ -130,9 +131,9 @@ export function InviteScreen({ token }: { token: string }) {
       ) : (
         <AuthCard>
           <form onSubmit={join} noValidate className="flex flex-col gap-4">
-            <TextField label={t("access.fields.email")} value={inv.email} readOnly disabled />
-            <TextField label={t("access.fields.name")} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} />
-            <TextField label={t("access.fields.password")} type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} hint={t("access.signUp.passwordHint")} />
+            <TextInput label={t("access.fields.email")} value={inv.email} readOnly disabled onChange={() => {}} />
+            <TextInput label={t("access.fields.name")} autoComplete="name" value={name} onChange={(v: string) => setName(v)} error={errors.name} />
+            <TextInput label={t("access.fields.password")} type="password" autoComplete="new-password" value={password} onChange={(v: string) => setPassword(v)} error={errors.password} hint={t("access.signUp.passwordHint")} />
             <button type="submit" className={authPrimary} disabled={busy}>
               {busy ? t("access.invite.joining") : t("access.invite.join", { workspace: inv.workspace.name })}
             </button>

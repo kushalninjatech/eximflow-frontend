@@ -29,7 +29,12 @@ interface Row {
   run: () => void;
 }
 
-const SECTION_ORDER: Row["section"][] = ["ask", "records", "pages", "recent", "actions"];
+const SECTION_ORDER: Row["section"][] = ["records", "pages", "ask", "recent", "actions"];
+/** A question ("what could miss the vessel?") leads with Purser; anything else leads with what matches. */
+const QUESTION_ORDER: Row["section"][] = ["ask", "records", "pages", "recent", "actions"];
+export function isQuestion(q: string): boolean {
+  return q.trim().endsWith("?") || q.trim().split(/\s+/).length >= 4 || /^(what|which|who|when|where|why|how|show|list|summari[sz]e|is|are|can|do|does)\b/i.test(q.trim());
+}
 
 export function CommandPalette() {
   const t = useT("shell");
@@ -127,8 +132,8 @@ export function CommandPalette() {
       .slice(0, 6)
       .forEach(({ a }) => out.push({ key: `a-${a.id}`, section: "actions", label: <HitText text={a.label} query={q} />, text: a.label, icon: a.icon ?? "arrowRight", keys: a.keys, run: () => (close(), a.run()) }));
     out.push({ key: "search-all", section: "actions", label: t("palette.searchAll", { q }), text: q, icon: "search", run: nav(`/search?q=${encodeURIComponent(q)}`) });
-    // A typed number means "open that record": records lead; otherwise Purser leads.
-    const order = looksLikeRef(q) ? (["records", "pages", "ask", "recent", "actions"] as Row["section"][]) : SECTION_ORDER;
+    // A typed number opens that record; a question goes to Purser first; otherwise matches lead.
+    const order = !looksLikeRef(q) && isQuestion(q) ? QUESTION_ORDER : SECTION_ORDER;
     return out.sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [q, records.data, recents, actions, aiEnabled, session, t]);
@@ -143,12 +148,12 @@ export function CommandPalette() {
   const headers = rows.map((r, i) => (i === 0 || rows[i - 1].section !== r.section ? r.section : null));
   return (
     <div className="fixed inset-0 z-[100] flex items-start justify-center px-3 pt-[min(12vh,120px)] max-md:p-0" onMouseDown={(e) => e.target === e.currentTarget && close()}>
-      <div aria-hidden="true" className="fixed inset-0 bg-scrim backdrop-blur-[2px] motion-safe:animate-[fade-in_160ms_ease-out]" onMouseDown={close} />
+      <div aria-hidden="true" className="fixed inset-0 bg-scrim backdrop-blur-[2px] motion-safe:animate-fade" onMouseDown={close} />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={t("palette.title")}
-        className="relative flex max-h-[min(640px,76vh)] w-full max-w-[640px] flex-col overflow-hidden rounded-panel border border-line bg-panel shadow-[0_24px_64px_-16px_rgb(15_21_32/0.38)] motion-safe:animate-[pop_180ms_var(--ease-out-expo)] max-md:h-dvh max-md:max-h-none max-md:max-w-none max-md:rounded-none max-md:border-0"
+        className="relative flex max-h-[min(640px,76vh)] w-full max-w-[640px] flex-col overflow-hidden rounded-panel border border-line bg-panel shadow-[0_24px_64px_-16px_rgb(15_21_32/0.38)] md:motion-safe:animate-pop max-md:h-dvh max-md:max-h-none max-md:max-w-none max-md:rounded-none max-md:border-0"
         onKeyDown={(e) => {
           if (e.key === "Escape") {
             e.preventDefault();
@@ -161,7 +166,7 @@ export function CommandPalette() {
             setActive((i) => Math.max(i - 1, 0));
           } else if (e.key === "Enter") {
             e.preventDefault();
-            if ((e.metaKey || e.ctrlKey) && aiEnabled && q) rows.find((r) => r.key === "ask")?.run();
+            if ((e.metaKey || e.ctrlKey) && aiEnabled && query.trim()) nav(`/purser?q=${encodeURIComponent(query.trim())}`)();
             else rows[safeActive]?.run();
           }
         }}

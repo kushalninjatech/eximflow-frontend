@@ -127,7 +127,7 @@ function Chrome({ children }: { children: ReactNode }) {
   return (
     <>
       <ShellActions focus />
-      <ConnectionBanner />
+      <ConnectionBanner top="edge" />
       {children}
       {shell.surface === "palette" && <CommandPalette />}
       <ShortcutsDialog />
