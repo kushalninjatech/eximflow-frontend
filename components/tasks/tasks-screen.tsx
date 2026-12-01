@@ -119,10 +119,16 @@ export function TasksScreen() {
   const groups = useMemo(() => {
     if (list.group === "record") return groupByRecord(rows).map((g) => ({ key: g.key, label: g.tasks[0]?.subject?.label ?? t("groups.noRecord"), tasks: g.tasks }));
     if (list.group === "status") return groupByStatus(rows).map((g) => ({ key: g.key, label: t(`status.${g.key}`), tasks: g.tasks }));
-    if (list.group === "due" || !list.group)
-      return groupByDue(rows, now, tz)
-        .sort((a, b) => DUE_BUCKETS.indexOf(a.key) - DUE_BUCKETS.indexOf(b.key))
-        .map((g) => ({ key: g.key, label: t(`buckets.${g.key}`), tasks: g.tasks }));
+    if (list.group === "due" || !list.group) {
+      // Finished tasks (the Done tab, or archived ones shown) group last, most recently completed first.
+      const closed = rows.filter((x) => isClosed(x.status)).sort((a, b) => (b.completed_at ?? "").localeCompare(a.completed_at ?? ""));
+      return [
+        ...groupByDue(rows, now, tz)
+          .sort((a, b) => DUE_BUCKETS.indexOf(a.key) - DUE_BUCKETS.indexOf(b.key))
+          .map((g) => ({ key: g.key as string, label: t(`buckets.${g.key}`), tasks: g.tasks })),
+        ...(closed.length ? [{ key: "closed", label: t("buckets.closed"), tasks: closed }] : []),
+      ];
+    }
     return [{ key: "all", label: "", tasks: rows }];
   }, [rows, list.group, now, tz, t]);
   const ordered = useMemo(() => groups.flatMap((g) => g.tasks), [groups]);

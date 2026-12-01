@@ -12,7 +12,7 @@ export function ThreadRow({ row, active, focused, assignee, linkLabel, now, onOp
   const t = useT("inbox");
   const ChannelIcon = row.channel === "whatsapp" ? IconChat : IconMail;
   return (
-    <li role="option" aria-selected={active} data-thread-id={row.id} className="relative">
+    <li data-thread-id={row.id} className="relative">
       <button
         type="button"
         onClick={onOpen}

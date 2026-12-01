@@ -30,7 +30,9 @@ import {
   type MessageChannel,
   type OutboundMessage,
 } from "@/lib/api/messages";
-import { useAttachmentOptions, useMessageTemplates, useParty, useRecipients, useRecordParty, useRenderedTemplate, useSendMessage, useUndoSend } from "@/lib/api/messages/hooks";
+import { useAttachmentOptions, useMessageTemplates, useParty, useRecipients, useRecordParty, useRenderedTemplate, useSendMessage } from "@/lib/api/messages/hooks";
+import { messagesApi } from "@/lib/api/messages";
+import { useQueryClient } from "@tanstack/react-query";
 import { rememberUndo } from "./undo";
 
 export type ComposerMode = { kind: "reply"; threadId: string } | { kind: "record"; subject: { type: SubjectType; id: string }; partyId?: string | null; channel?: MessageChannel | null };
@@ -112,7 +114,7 @@ function ComposerForm({
   const templates = useMessageTemplates({});
   const send = useSendMessage();
   const reply = useReplyToThread();
-  const undo = useUndoSend();
+  const qc = useQueryClient();
   const tz = getLocaleContext().timeZone;
 
   const [channel, setChannel] = useState<MessageChannel>(initialChannel);
@@ -193,7 +195,16 @@ function ComposerForm({
   const done = (m: OutboundMessage) => {
     rememberUndo(m.outbox_item_id, m.undo_until);
     const label = m.status === "scheduled" && m.send_at ? t("composer.scheduledToast", { time: formatTime(m.send_at) }) : t("composer.sentToast");
-    toast(label, { tone: "ok", duration: 30_000, undo: () => undo.mutate(m.outbox_item_id, { onSuccess: () => toast(t("undo.done"), { tone: "ok" }), onError: (e) => toast(errorText(e), { tone: "block" }) }) });
+    // The composer closes now, so the undo runs outside its hooks (callbacks of an unmounted mutation never fire).
+    const takeBack = () =>
+      messagesApi
+        .undo(m.outbox_item_id)
+        .then(() => {
+          toast(t("undo.done"), { tone: "ok" });
+          return Promise.all([qc.invalidateQueries({ queryKey: ["messages"] }), qc.invalidateQueries({ queryKey: ["inbox"] }), qc.invalidateQueries({ queryKey: ["approvals"] })]);
+        })
+        .catch((e: unknown) => toast(errorText(e), { tone: "block" }));
+    toast(label, { tone: "ok", duration: 30_000, undo: () => void takeBack() });
     onClose();
   };
   const fail = (e: unknown) => {

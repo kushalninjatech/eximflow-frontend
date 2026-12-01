@@ -29,7 +29,8 @@
     "tomorrow": "Tomorrow",
     "this_week": "This week",
     "later": "Later",
-    "no_date": "No due date"
+    "no_date": "No due date",
+    "closed": "Finished"
   },
   "status": {
     "open": "Open",

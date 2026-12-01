@@ -188,7 +188,7 @@ export function InboxScreen() {
                 {q ? t("empty.searchBody") : t("empty.body")}
               </EmptyState>
             ) : (
-              <ul role="listbox" aria-label={t("listLabel")} className="m-0 list-none p-0">
+              <ul aria-label={t("listLabel")} className="m-0 list-none p-0">
                 {rows.map((thr) => {
                   const row = toRowView(thr, OUR_DOMAINS);
                   return (
