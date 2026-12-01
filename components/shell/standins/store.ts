@@ -69,7 +69,6 @@ export function createStore<T>(key: string, initial: T, opts: { merge?: (stored:
       };
     },
     use() {
-      // eslint-disable-next-line react-hooks/rules-of-hooks
       return useSyncExternalStore(store.subscribe, store.get, () => initial);
     },
     reload() {

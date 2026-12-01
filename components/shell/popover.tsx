@@ -1,7 +1,7 @@
 "use client";
 
 // F0-STANDIN: replace with Popover from @/components/ui (F0 ui) once it lands; keep the anchor/placement props.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 
@@ -33,43 +33,35 @@ export function Popover({
   const panel = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
 
-  const place = useCallback(() => {
-    const a = anchor.current?.getBoundingClientRect();
-    const p = panel.current;
-    if (!a || !p) return;
-    const w = p.offsetWidth;
-    const h = p.offsetHeight;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const gap = 6;
-    let top = 0;
-    let left = 0;
-    if (placement.startsWith("bottom")) {
-      top = a.bottom + gap;
-      left = placement === "bottom-end" ? a.right - w : a.left;
-      if (top + h > vh - 8) top = Math.max(8, a.top - gap - h);
-    } else if (placement.startsWith("right")) {
-      left = a.right + gap;
-      top = placement === "right-end" ? a.bottom - h : a.top;
-    } else {
-      top = a.top - gap - h;
-      left = a.left;
-    }
-    left = Math.min(Math.max(8, left), vw - w - 8);
-    top = Math.min(Math.max(8, top), vh - h - 8);
-    setPos({ top, left });
-  }, [anchor, placement]);
-
   useLayoutEffect(() => {
-    if (!open) {
-      setPos(null);
-      return;
-    }
-    place();
-  }, [open, place]);
-
-  useEffect(() => {
     if (!open) return;
+    const place = () => {
+      const a = anchor.current?.getBoundingClientRect();
+      const p = panel.current;
+      if (!a || !p) return;
+      const w = p.offsetWidth;
+      const h = p.offsetHeight;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const gap = 6;
+      let top = 0;
+      let left = 0;
+      if (placement.startsWith("bottom")) {
+        top = a.bottom + gap;
+        left = placement === "bottom-end" ? a.right - w : a.left;
+        if (top + h > vh - 8) top = Math.max(8, a.top - gap - h);
+      } else if (placement.startsWith("right")) {
+        left = a.right + gap;
+        top = placement === "right-end" ? a.bottom - h : a.top;
+      } else {
+        top = a.top - gap - h;
+        left = a.left;
+      }
+      left = Math.min(Math.max(8, left), vw - w - 8);
+      top = Math.min(Math.max(8, top), vh - h - 8);
+      setPos({ top, left });
+    };
+    place();
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
       if (panel.current?.contains(t) || anchor.current?.contains(t)) return;
@@ -82,21 +74,20 @@ export function Popover({
         anchor.current?.focus();
       }
     };
-    const onResize = () => place();
     document.addEventListener("pointerdown", onDown, true);
     document.addEventListener("keydown", onKey, true);
-    window.addEventListener("resize", onResize);
-    window.addEventListener("scroll", onResize, true);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", place, true);
     // Move focus into the panel for keyboard users.
     const first = panel.current?.querySelector<HTMLElement>("[data-autofocus], button:not([disabled]), a[href], input, select, [tabindex]:not([tabindex='-1'])");
     first?.focus({ preventScroll: true });
     return () => {
       document.removeEventListener("pointerdown", onDown, true);
       document.removeEventListener("keydown", onKey, true);
-      window.removeEventListener("resize", onResize);
-      window.removeEventListener("scroll", onResize, true);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", place, true);
     };
-  }, [open, onClose, anchor, place]);
+  }, [open, onClose, anchor, placement]);
 
   if (!open || typeof document === "undefined") return null;
   return createPortal(

@@ -10,7 +10,7 @@ import { useToast } from "@/components/ui/toast";
 import { ShellIcon } from "./nav-icons";
 import { Popover, menuKeyDown } from "./popover";
 import { switchWorkspace, useSession, type Workspace } from "./standins/session";
-import { useT } from "./standins/i18n";
+import { useT } from "./i18n";
 
 function regionName(code: string): string {
   try {

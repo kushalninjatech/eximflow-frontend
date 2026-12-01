@@ -13,7 +13,7 @@ import { useShell } from "./shell-context";
 import { patchShell, useShellState } from "./shell-state";
 import { useShortcut } from "./shortcuts";
 import { useSession } from "./standins/session";
-import { useT } from "./standins/i18n";
+import { useT } from "./i18n";
 import { useCounts } from "./use-counts";
 import { WorkspaceSwitcher } from "./workspace-switcher";
 

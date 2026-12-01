@@ -11,6 +11,7 @@
  * Entries without `run` are listed only (shortcuts a screen handles itself, e.g. J/K on lists).
  */
 import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useT } from "./i18n";
 
 export type ShortcutGroup = "general" | "navigation" | "lists" | "records" | "approvals";
 
@@ -173,4 +174,30 @@ export function useShortcutListener(): void {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+}
+
+const noSubscribe = () => () => {};
+/** Apple keyboard? Server render assumes yes (⌘), the client corrects after hydration. */
+export function useIsApple(): boolean {
+  return useSyncExternalStore(noSubscribe, isApple, () => true);
+}
+
+/** Renders a key combo as <kbd> chips. */
+export function Keys({ keys, className }: { keys: string; className?: string }) {
+  const apple = useIsApple();
+  const t = useT("shell");
+  return (
+    <span className={["inline-flex items-center gap-1", className].filter(Boolean).join(" ")}>
+      {keyParts(keys, apple).map((step, i) => (
+        <span key={i} className="inline-flex items-center gap-0.5">
+          {i > 0 && <span className="px-0.5 text-[11px] text-ink-5">{t("shortcuts.then")}</span>}
+          {step.map((k) => (
+            <kbd key={k} className="inline-flex h-5 min-w-5 items-center justify-center rounded-[5px] border border-line bg-subtle px-1 font-sans text-[11px] font-medium text-ink-3 shadow-[inset_0_-1px_0_var(--color-line)]">
+              {k}
+            </kbd>
+          ))}
+        </span>
+      ))}
+    </span>
+  );
 }

@@ -33,7 +33,7 @@ export function LogoMark({ width = 35, height = 23, id = "lg" }: { width?: numbe
 export function Wordmark({ className = "text-[17px]" }: { className?: string }) {
   return (
     <span className={`font-logo font-semibold leading-none tracking-[-0.01em] ${className}`}>
-      <span className="text-navy">exim</span>
+      <span className="text-navy dark:text-ink">exim</span>
       <span className="bg-gradient-to-r from-[#14d0e4] to-ai-blue bg-clip-text text-transparent">flow</span>
     </span>
   );
