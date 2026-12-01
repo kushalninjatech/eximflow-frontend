@@ -91,3 +91,18 @@ Kind (call, meeting, visit, email, WhatsApp, follow-up, note), direction, contac
 ## Definition of done (all N screens)
 
 Plan §12: tokens and primitives; strings in the `inbox` catalogue; states incl. held/fraud, AI off, archived, permission-hidden, 412, offline; responsive 360 → 3840 (two panes ≥ 1024, single pane with back below); keyboard complete; axe clean; RTL message rendering; screen id comments; unit tests for logic and adapters (done in stage 1: `lib/api/inbox/__tests__`, `lib/api/messages/__tests__`); Playwright `tests/e2e/inbox.spec.ts`: filter, archive/unread, link, manual reply with undo, AI draft into approvals, held thread blocked, templates editor preview, at desktop and phone.
+
+## Built (stage 2) and how other modules link in
+
+| Screen | File | Entry by URL |
+|---|---|---|
+| INB-01 | `components/inbox/inbox-screen.tsx` | `/inbox?filter=…&channel=email\|whatsapp` |
+| INB-02 | `components/inbox/thread-pane.tsx` | `/inbox?thread=<id>` |
+| INB-03 | `components/inbox/link-dialog.tsx` | from INB-02 (`L`) |
+| INB-04 | `components/messages/composer.tsx` (reply mode) | from INB-02 (`R`) |
+| INB-05 | `components/messages/log-interaction-dialog.tsx` | `/inbox?log=<type>:<id>[&party=<id>][&return=/path]` (party and record pages link here) |
+| INB-06 | `components/inbox/smart-card.tsx` | in INB-02 when Smart inbox is on |
+| MSG-01 | `components/messages/composer.tsx` | `/inbox?compose=<type>:<id>[&party=<id>][&compose_channel=email\|whatsapp][&return=/path]` (a record's Messages tab links here; `return` brings the person back on close) |
+| MSG-02 | `components/messages/templates-screen.tsx` | `/settings/message-templates[?template=<id>\|new]` |
+
+Added in stage 2: `MessagesApi.party` (`GET /parties/{id}`), `MessagesApi.recordParty` (the customer or supplier of a shipment, order, quotation, invoice or PO), hooks `useParty`, `useRecordParty`. Undo windows of messages sent from this tab: `components/messages/undo.tsx`.

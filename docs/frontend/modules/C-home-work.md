@@ -116,3 +116,18 @@ Same data as HOM-01, stacked: greeting → countdown card → "5 decisions need 
 ## Definition of done (all C screens)
 
 Plan §12: tokens and primitives only; every string in `home`/`tasks` catalogues; all states (loading, empty, error, archived, permission-hidden, cost-hidden where money shows, 412, AI off, offline); responsive matrix 360 → 3840 (PARALLEL_BUILD); keyboard complete; axe clean; screen id comment; unit tests for logic (done in stage 1: `lib/api/operations/__tests__`); one Playwright spec `tests/e2e/home.spec.ts` covering HOM-01 tiles, TSK-01 complete/bulk/drawer, notifications mark-all, calendar filter, at desktop and phone.
+
+## Built (stage 2) and how other modules link in
+
+| Screen | File | Entry by URL |
+|---|---|---|
+| HOM-01/02 | `components/operations/home-screen.tsx` | `/` |
+| HOM-03 | `components/operations/activity-screen.tsx` | `/activity` (`qf=ai`, filters in the URL) |
+| TSK-01 | `components/tasks/tasks-screen.tsx` | `/tasks?scope=mine\|team\|unassigned\|overdue\|done`, `v=board` |
+| TSK-02 | `components/tasks/task-drawer.tsx` | `/tasks?task=<id>` (also `?id=`, the shell's subject link); create: `/tasks?new=1&subject_type=<type>&subject_id=<id>[&title=]` |
+| TSK-03 | `components/tasks/playbooks-screen.tsx` | `/settings/playbooks[?playbook=<id>\|new]` |
+| TSK-04 | `components/tasks/apply-playbook-dialog.tsx` | `/tasks?apply=playbook&shipment=<shipment id>` (the shipment page links here) |
+| CAL-01 | `components/operations/calendar-screen.tsx` | `/calendar?month=YYYY-MM&kind=cutoff,etd&view=month\|agenda&day=` |
+| Notifications | `components/operations/notifications-screen.tsx` | `/notifications[?tab=unread]` |
+
+Added in stage 2: `OperationsApi.shipmentPlan` (`GET /shipments/{id}`: booking dates and owner for the TSK-04 preview), `useWorkspacePeople`, `useMeId`, `useShipmentPlan`. The tasks mock now also serves F0's `/tasks` operations (one store for a record's TasksPanel and My tasks). Attention toasts (`components/operations/attention.ts`): `inbox.thread_held`, `task.reminder_due` (for me), `inbox.commitment_overdue`, while Home, Tasks or Inbox is open.
