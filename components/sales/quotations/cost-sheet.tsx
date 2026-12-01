@@ -103,7 +103,7 @@ function CostSheetEditor({ q, sheet, canEdit }: { q: Quotation; sheet: CostSheet
   const programs = sheet.available_incentives;
 
   const outcome = useMemo(() => {
-    if (!st.lines.length) return { result: null, error: null };
+    if (!st.lines.length) return { result: null, error: null } as { result: null; error: null; hint?: string };
     try {
       const out = calculateCosting({
         currency,
@@ -119,6 +119,7 @@ function CostSheetEditor({ q, sheet, canEdit }: { q: Quotation; sheet: CostSheet
       });
       return { result: out.read, error: null };
     } catch (err) {
+      if (err instanceof CostingError && err.code === "margin_required") return { result: null, error: null, hint: err.message };
       return { result: null, error: err instanceof CostingError ? err.message : String(err) };
     }
   }, [st, currency, q.incoterm, programs]);
@@ -249,6 +250,8 @@ function CostSheetEditor({ q, sheet, canEdit }: { q: Quotation; sheet: CostSheet
             <p role="alert" className="m-4 rounded-control bg-block-tint px-3 py-2 text-[13px] text-block-ink md:m-5">
               {outcome.error}
             </p>
+          ) : "hint" in outcome && outcome.hint ? (
+            <p className="m-4 rounded-control bg-subtle px-3 py-2 text-[13px] text-ink-3 md:m-5">{outcome.hint}</p>
           ) : outcome.result ? (
             <div className="overflow-x-auto">
               <table className="w-full min-w-[520px] border-collapse text-[12.5px]" data-testid="ladder">

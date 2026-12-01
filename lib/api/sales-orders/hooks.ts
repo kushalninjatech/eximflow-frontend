@@ -2,7 +2,8 @@
 
 /** TanStack Query hooks for sales orders and proforma invoices. Keys from `opKey`; `["orders"]` refreshes all sales. */
 import { keepPreviousData, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { opKey } from "@/lib/api/core/ops";
+import { callOp, defineMockOp, hasMockOp, opKey, type OpResult } from "@/lib/api/core/ops";
+import { mockResponse } from "@/lib/api/core/mock";
 import { useCursorList } from "@/lib/api/core/pagination";
 import { useIdempotencyKey } from "@/lib/api/core/mutations";
 import { requestAiDraft } from "@/lib/api/sales/ai-drafts";
@@ -188,4 +189,53 @@ export function useRestoreSalesOrder() {
 /** "Draft with AI" on the proforma editor: ghost values to review; nothing is saved. */
 export function useDraftProformaWithAi() {
   return useMutation({ mutationFn: (salesOrderId: string) => requestAiDraft({ kind: "proforma", subject: { type: "sales_order", id: salesOrderId } }) });
+}
+
+/**
+ * PI-02 "Send proforma": `POST /messages` with the PI document attached (subject: the sales order). The person's
+ * send is the approval; the outbox holds it for the undo window. Mock: answers like the outbox when the messages
+ * domain hasn't registered `send_message`.
+ */
+if (!hasMockOp("send_message"))
+  defineMockOp("send_message", ({ body }) => {
+    const now = Date.now();
+    return mockResponse({
+      id: crypto.randomUUID(),
+      approval_id: crypto.randomUUID(),
+      outbox_item_id: crypto.randomUUID(),
+      status: "scheduled",
+      status_label: "Sending",
+      channel: body!.channel,
+      party_id: body!.party_id,
+      party_name: null,
+      contacts: body!.contact_ids.map((id) => ({ id, name: null })),
+      subject_type: body!.subject_type,
+      subject_id: body!.subject_id,
+      subject: body!.subject ?? null,
+      body: body!.body ?? "",
+      attachments: (body!.document_ids ?? []).map((document_id) => ({ document_id, document_type_code: "PI", filename: "proforma.pdf" })),
+      template_id: null,
+      whatsapp_template_name: null,
+      thread_id: null,
+      send_at: body!.send_at ?? null,
+      sent_at: null,
+      sent_by: null,
+      undo_until: new Date(now + 60_000).toISOString(),
+      error: null,
+      created_at: new Date(now).toISOString(),
+    } as unknown as OpResult<"send_message">);
+  });
+
+export function useSendProforma() {
+  const qc = useQueryClient();
+  const idem = useIdempotencyKey();
+  return useMutation({
+    mutationFn: ({ so, channel, contactIds, subject, body }: { so: SalesOrder; channel: "email" | "whatsapp"; contactIds: string[]; subject: string | null; body: string }) =>
+      callOp("send_message", {
+        body: { channel, contact_ids: contactIds, party_id: so.customer_id, subject_type: "sales_order", subject_id: so.id, subject, body, document_ids: so.proforma_document ? [so.proforma_document.document_id] : [], confirm_first_contact: false },
+        idempotencyKey: idem.key(),
+      }),
+    onSuccess: () => idem.reset(),
+    onSettled: () => invalidateSales(qc, [["interactions"], ["messages"], ["outbox"]]),
+  });
 }

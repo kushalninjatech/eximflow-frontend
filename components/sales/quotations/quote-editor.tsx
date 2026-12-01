@@ -15,6 +15,7 @@ import { productBySkuSync, searchProducts, directorySku, supplierName } from "@/
 import { emptyGridRow, isBlankRow, liveTotals, parseNumberCell, rowsFromLines, termsFrom, updateBody, validateRow, type QuoteGridRow, type QuoteTerms } from "@/lib/api/quotations/logic";
 import { quotationsApi, useUpdateQuotation } from "@/lib/api/quotations";
 import { minorUnits } from "@/lib/api/sales/currency";
+import { formatMoney } from "@/lib/format";
 import { useSalesT } from "../shared";
 
 export type QRow = QuoteGridRow & GridRow;
@@ -277,7 +278,7 @@ export function QuoteEditor({
         readOnly={!editable}
         minRows={editable ? 3 : 0}
         totals={() => [
-          { label: t("fields.subtotal"), value: a?.subtotal_amount ? `${a.subtotal_amount} ${currency}` : "—" },
+          { label: t("fields.subtotal"), value: a?.subtotal_amount ? formatMoney({ amount: a.subtotal_amount, currency }, { display: "code" }) : "—", emphasis: true },
           ...(totals.missingText && totals.missingText !== "lines" ? [{ label: t("quotation.stillMissing"), value: totals.missingText }] : []),
         ]}
       />
@@ -287,15 +288,15 @@ export function QuoteEditor({
           <h2 id="quote-terms" className="m-0 text-[14px] font-semibold">
             {t("enquiry.terms")}
           </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
             <CurrencyPicker label={t("fields.currency")} value={currency} onChange={(v) => setTerms({ currency: v })} disabled={!editable} />
             <Select label={t("fields.incoterm")} value={state.terms.incoterm ?? ""} onChange={(v) => setTerms({ incoterm: (v || null) as QuoteTerms["incoterm"] })} options={INCOTERM_CODES.map((c) => ({ value: c, label: c }))} disabled={!editable} />
             <TextInput label={t("fields.namedPlace")} value={state.header.incoterm_place} onChange={(v) => setHeader({ incoterm_place: v })} disabled={!editable} error={placeIssue && placeIssue.code === "incoterm_place_required" ? placeIssue.message : undefined} placeholder={t("enquiry.namedPlaceHint")} />
-            <TextInput className="lg:col-span-2" label={t("fields.paymentTerms")} value={state.header.payment_terms} onChange={(v) => setHeader({ payment_terms: v })} disabled={!editable} />
+            <TextInput className="sm:col-span-2" label={t("fields.paymentTerms")} value={state.header.payment_terms} onChange={(v) => setHeader({ payment_terms: v })} disabled={!editable} />
             <DateInput label={t("fields.validUntil")} value={state.header.valid_until || null} onChange={(v) => setHeader({ valid_until: v ?? "" })} disabled={!editable} />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 border-t border-line-soft pt-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 border-t border-line-soft pt-4 sm:grid-cols-2">
             {rules.freight === "forbidden" ? (
               <p className="m-0 self-end text-[12.5px] text-ink-4">{t("quotation.freightNotPart", { incoterm: state.terms.incoterm ?? "" })}</p>
             ) : (
@@ -304,7 +305,7 @@ export function QuoteEditor({
             {rules.insurance === "forbidden" ? (
               <p className="m-0 self-end text-[12.5px] text-ink-4">{t("quotation.insuranceNotPart", { incoterm: state.terms.incoterm ?? "" })}</p>
             ) : (
-              <div className="flex flex-col gap-1.5 lg:col-span-2">
+              <div className="flex flex-col gap-1.5 sm:col-span-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[12.5px] font-medium text-ink-2">
                     {t("fields.insurance")}

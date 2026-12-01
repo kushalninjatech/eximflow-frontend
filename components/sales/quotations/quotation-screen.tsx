@@ -216,7 +216,7 @@ export function QuotationScreen({ id }: { id: string }) {
             ? [
                 {
                   id: "lines",
-                  label: t("tabs.lines"),
+                  label: t("tabs.quoteLines"),
                   count: q.lines.length || null,
                   content: (
                     <QuoteEditor
