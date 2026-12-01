@@ -1,0 +1,64 @@
+// Generated list of English catalogues, one per namespace (see lib/i18n/config.ts NAMESPACES).
+// Add a namespace: create messages/en/<ns>.json, add it to NAMESPACES and import it here.
+
+import common from "./common.json";
+import shell from "./shell.json";
+import auth from "./auth.json";
+import ui from "./ui.json";
+import patterns from "./patterns.json";
+import onboarding from "./onboarding.json";
+import settings from "./settings.json";
+import data from "./data.json";
+import home from "./home.json";
+import tasks from "./tasks.json";
+import inbox from "./inbox.json";
+import parties from "./parties.json";
+import products from "./products.json";
+import purchasing from "./purchasing.json";
+import sales from "./sales.json";
+import shipments from "./shipments.json";
+import shipmentOps from "./shipment-ops.json";
+import documents from "./documents.json";
+import print from "./print.json";
+import customs from "./customs.json";
+import lc from "./lc.json";
+import money from "./money.json";
+import proceeds from "./proceeds.json";
+import reports from "./reports.json";
+import risk from "./risk.json";
+import portals from "./portals.json";
+import ai from "./ai.json";
+import purser from "./purser.json";
+
+const en = {
+  common,
+  shell,
+  auth,
+  ui,
+  patterns,
+  onboarding,
+  settings,
+  data,
+  home,
+  tasks,
+  inbox,
+  parties,
+  products,
+  purchasing,
+  sales,
+  shipments,
+  "shipment-ops": shipmentOps,
+  documents,
+  print,
+  customs,
+  lc,
+  money,
+  proceeds,
+  reports,
+  risk,
+  portals,
+  ai,
+  purser,
+};
+
+export default en;
