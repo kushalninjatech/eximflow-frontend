@@ -1,26 +1,31 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 import { cn } from "@/lib/cn";
-import { IconChevronDown, IconClose } from "./icons";
+import { useFieldControl, withField, type FieldProps } from "./field";
+import { useUiT } from "./i18n";
+import { IconCheck, IconChevronsUpDown, IconClose } from "./icons";
+import { Spinner } from "./button";
+import { controlBorder, controlBox, controlFocusWithin, controlInvalid } from "./styles";
 
 export interface Option {
   value: string;
   label: string;
-  /** Secondary text on the right, e.g. a country or code. */
+  /** Secondary text on the end, e.g. a country or code. */
   hint?: string;
+  /** A second line under the label (address, description). */
+  description?: string;
   /** Options with the same group are listed under that heading. */
   group?: string;
   /** Extra words that should match a search (codes, aliases). */
   keywords?: string;
   disabled?: boolean;
+  /** Leading visual (flag, avatar, icon). */
+  leading?: ReactNode;
 }
 
-const FIELD =
-  "flex h-10 w-full items-center gap-2 rounded-control border bg-white px-3 text-left text-[13.5px] text-ink outline-none transition-colors focus-within:border-action focus-within:shadow-[0_0_0_3px_rgb(22_115_200/0.12)] max-md:h-11";
-
-/** Keeps a top-layer list under (or above) its field, matching its width. */
-function useAnchored(anchor: RefObject<HTMLElement | null>, open: boolean) {
+/** Keeps a top-layer list under (or above) its field, matching its width (min 280 px on wide pickers). */
+function useAnchored(anchor: RefObject<HTMLElement | null>, open: boolean, minWidth = 0) {
   const list = useRef<HTMLUListElement>(null);
   useLayoutEffect(() => {
     const el = list.current;
@@ -33,13 +38,16 @@ function useAnchored(anchor: RefObject<HTMLElement | null>, open: boolean) {
     }
     const place = () => {
       const r = a.getBoundingClientRect();
+      const width = Math.min(Math.max(r.width, minWidth), window.innerWidth - 16);
       const below = window.innerHeight - r.bottom - 12;
       const above = r.top - 12;
-      const want = Math.min(300, el.scrollHeight || 300);
+      const want = Math.min(320, el.scrollHeight || 320);
       const up = below < want && above > below;
-      el.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - r.width - 8))}px`;
-      el.style.width = `${r.width}px`;
-      el.style.maxHeight = `${Math.max(120, Math.min(300, up ? above : below))}px`;
+      const rtl = getComputedStyle(a).direction === "rtl";
+      const left = rtl ? r.right - width : r.left;
+      el.style.left = `${Math.max(8, Math.min(left, window.innerWidth - width - 8))}px`;
+      el.style.width = `${width}px`;
+      el.style.maxHeight = `${Math.max(140, Math.min(320, up ? above : below))}px`;
       el.style.top = up ? "" : `${r.bottom + 4}px`;
       el.style.bottom = up ? `${window.innerHeight - r.top + 4}px` : "";
     };
@@ -61,7 +69,7 @@ function useAnchored(anchor: RefObject<HTMLElement | null>, open: boolean) {
         /* closed already */
       }
     };
-  }, [open, anchor]);
+  }, [open, anchor, minWidth]);
   return list;
 }
 
@@ -70,22 +78,27 @@ function ListBox({
   listRef,
   options,
   active,
-  value,
+  isSelected,
   onPick,
   onHover,
   empty,
   footer,
+  multi,
+  loading,
 }: {
   id: string;
   listRef: RefObject<HTMLUListElement | null>;
   options: Option[];
   active: number;
-  value: string;
+  isSelected: (v: string) => boolean;
   onPick: (o: Option) => void;
   onHover: (i: number) => void;
   empty: ReactNode;
   footer?: ReactNode;
+  multi?: boolean;
+  loading?: boolean;
 }) {
+  const t = useUiT();
   useEffect(() => {
     listRef.current?.querySelector<HTMLElement>(`[data-index="${active}"]`)?.scrollIntoView({ block: "nearest" });
   }, [active, listRef]);
@@ -95,37 +108,47 @@ function ListBox({
       id={id}
       ref={listRef}
       role="listbox"
+      aria-multiselectable={multi || undefined}
+      aria-busy={loading || undefined}
       popover="manual"
       onMouseDown={(e) => e.preventDefault()}
-      className="fixed inset-auto z-[130] m-0 flex list-none flex-col overflow-y-auto rounded-card border border-control bg-white p-1 text-ink shadow-[0_18px_44px_-14px_rgb(24_24_27/0.28)]"
+      className="fixed inset-auto z-[130] m-0 flex list-none flex-col overflow-y-auto overscroll-contain rounded-card border border-line bg-panel p-1 text-ink shadow-[0_18px_44px_-14px_rgb(15_21_32/0.3)]"
     >
-      {options.length === 0 && !footer && <li className="px-3 py-2.5 text-[13px] text-ink-4">{empty}</li>}
+      {loading && options.length === 0 && (
+        <li className="flex items-center gap-2 px-3 py-2.5 text-[13px] text-ink-4">
+          <Spinner size={13} />
+          {t("combobox.loading")}
+        </li>
+      )}
+      {!loading && options.length === 0 && !footer && <li className="px-3 py-2.5 text-[13px] text-ink-4">{empty}</li>}
       {options.map((o, i) => {
         const heading = headings[i];
+        const sel = isSelected(o.value);
         return (
           <li key={o.value} role="presentation">
-            {heading && <div className="px-2.5 pb-1 pt-2 text-[11px] font-medium uppercase tracking-[0.04em] text-ink-4">{heading}</div>}
+            {heading && <div className="px-2.5 pb-1 pt-2 text-[11px] font-medium uppercase tracking-[0.06em] text-ink-4">{heading}</div>}
             <div
               id={`${id}-${i}`}
               data-index={i}
               role="option"
-              aria-selected={o.value === value}
+              aria-selected={sel}
               aria-disabled={o.disabled || undefined}
               onClick={() => !o.disabled && onPick(o)}
               onMouseMove={() => onHover(i)}
-              className={cn(
-                "flex min-h-9 cursor-pointer items-center gap-2 rounded-md px-2.5 py-1.5 text-[13.5px] max-md:min-h-11",
-                i === active && "bg-canvas",
-                o.disabled && "cursor-not-allowed opacity-50",
-              )}
+              className={cn("flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13.5px] max-md:min-h-11", i === active && "bg-subtle", o.disabled && "cursor-not-allowed opacity-50")}
             >
-              <span className="min-w-0 flex-1 truncate">{o.label}</span>
-              {o.hint && <span className="mono shrink-0 text-[12px] text-ink-4">{o.hint}</span>}
-              {o.value === value && (
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" className="shrink-0 text-action" aria-hidden="true">
-                  <path d="M20 6 9 17l-5-5" />
-                </svg>
+              {multi && (
+                <span aria-hidden="true" className={cn("flex size-4 shrink-0 items-center justify-center rounded-[5px] border", sel ? "border-action bg-action text-white" : "border-ink-6 bg-panel")}>
+                  {sel && <IconCheck size={11} strokeWidth={3.4} />}
+                </span>
               )}
+              {o.leading && <span className="flex shrink-0 items-center">{o.leading}</span>}
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate">{o.label}</span>
+                {o.description && <span className="truncate text-[12px] text-ink-4">{o.description}</span>}
+              </span>
+              {o.hint && <span className="mono shrink-0 text-[12px] text-ink-4">{o.hint}</span>}
+              {!multi && sel && <IconCheck size={14} strokeWidth={2.2} className="shrink-0 text-action" />}
             </div>
           </li>
         );
@@ -135,29 +158,16 @@ function ListBox({
   );
 }
 
-function matches(o: Option, q: string) {
-  const hay = `${o.label} ${o.hint ?? ""} ${o.keywords ?? ""}`.toLowerCase();
-  return q
-    .toLowerCase()
+export function optionMatches(o: Option, q: string) {
+  const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const hay = fold(`${o.label} ${o.hint ?? ""} ${o.description ?? ""} ${o.keywords ?? ""}`);
+  return fold(q)
     .split(/\s+/)
     .filter(Boolean)
     .every((w) => hay.includes(w));
 }
 
-/** Type-to-filter picker (WAI-ARIA combobox with a listbox). Optional "Add …" row for values not in the list. */
-export function Combobox({
-  id,
-  value,
-  onChange,
-  options,
-  placeholder = "Search",
-  emptyText = "No matches",
-  invalid,
-  describedBy,
-  create,
-  leading,
-}: {
-  id?: string;
+export interface ComboboxProps extends FieldProps {
   value: string;
   onChange: (value: string, option?: Option) => void;
   options: Option[];
@@ -168,20 +178,51 @@ export function Combobox({
   /** Offer to add what was typed when nothing matches exactly. */
   create?: { label: (query: string) => string; onCreate: (query: string) => void };
   leading?: ReactNode;
-}) {
-  const autoId = useId();
-  const inputId = id ?? autoId;
-  const listId = `${inputId}-list`;
+  /** Async: called as the person types (debounced 200 ms); pass server-filtered `options` back. */
+  onQueryChange?: (query: string) => void;
+  /** Options are already filtered by the server (async pickers). */
+  serverFiltered?: boolean;
+  loading?: boolean;
+  /** The selected option when it isn't in `options` (async results). */
+  selectedOption?: Option;
+  disabled?: boolean;
+  /** Minimum list width for pickers whose rows carry more detail. */
+  listMinWidth?: number;
+  clearable?: boolean;
+  className?: string;
+}
+
+/** Debounce a value change callback. */
+function useDebounced(fn: ((q: string) => void) | undefined, ms = 200) {
+  const ref = useRef(fn);
+  useEffect(() => {
+    ref.current = fn;
+  });
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return (q: string) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => ref.current?.(q), ms);
+  };
+}
+
+/** Type-to-filter picker (WAI-ARIA combobox + listbox), sync or async, with an optional "Add …" row. */
+export function Combobox(props: ComboboxProps) {
+  const { value, onChange, options, placeholder, emptyText, describedBy, create, leading, onQueryChange, serverFiltered, loading, selectedOption, disabled, listMinWidth, clearable = true, className } = props;
+  const t = useUiT();
+  const f = useFieldControl({ ...props, describedBy });
+  const listId = `${f.id}-list`;
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState<string | null>(null);
   const [active, setActive] = useState(0);
-  const selected = options.find((o) => o.value === value);
-  const filtered = useMemo(() => (query ? options.filter((o) => matches(o, query)) : options), [options, query]);
+  const notify = useDebounced(onQueryChange);
+  const selected = options.find((o) => o.value === value) ?? (selectedOption?.value === value ? selectedOption : undefined);
+  const filtered = useMemo(() => (query && !serverFiltered ? options.filter((o) => optionMatches(o, query)) : options), [options, query, serverFiltered]);
   const q = query?.trim() ?? "";
   const canCreate = !!create && q.length > 1 && !options.some((o) => o.label.toLowerCase() === q.toLowerCase());
-  const listRef = useAnchored(wrapRef, open);
+  const listRef = useAnchored(wrapRef, open, listMinWidth);
 
   const pick = (o: Option) => {
     onChange(o.value, o);
@@ -199,63 +240,82 @@ export function Combobox({
       e.preventDefault();
       if (!open) setOpen(true);
       else if (count) setActive((a) => (a + (e.key === "ArrowDown" ? 1 : -1) + count) % count);
+    } else if (e.key === "Home" && open && query === null) {
+      e.preventDefault();
+      setActive(0);
+    } else if (e.key === "End" && open && query === null) {
+      e.preventDefault();
+      setActive(Math.max(0, count - 1));
     } else if (e.key === "Enter" && open) {
       e.preventDefault();
-      if (active < filtered.length) pick(filtered[active]);
-      else if (canCreate) add();
+      if (active < filtered.length) {
+        if (!filtered[active].disabled) pick(filtered[active]);
+      } else if (canCreate) add();
     } else if (e.key === "Escape" && open) {
       e.preventDefault();
+      e.stopPropagation();
       setOpen(false);
       setQuery(null);
+    } else if (e.key === "Tab" && open && query && filtered[active] && !filtered[active].disabled) {
+      pick(filtered[active]);
     }
   };
 
-  return (
-    <div ref={wrapRef} className={cn(FIELD, invalid ? "border-block" : "border-control")}>
-      {leading}
+  const node = (
+    <div ref={wrapRef} aria-disabled={disabled || undefined} className={cn(controlBox, controlFocusWithin, f.invalid ? controlInvalid : controlBorder, disabled && "bg-subtle text-ink-4", !props.label && className)}>
+      {(selected?.leading && query === null) ? <span className="flex shrink-0 items-center">{selected.leading}</span> : leading && <span className="flex shrink-0 items-center text-ink-4">{leading}</span>}
       <input
         ref={inputRef}
-        id={inputId}
+        id={f.id}
         role="combobox"
         aria-expanded={open}
         aria-controls={listId}
         aria-autocomplete="list"
         aria-activedescendant={open && active < filtered.length ? `${listId}-${active}` : open && canCreate ? `${listId}-create` : undefined}
-        aria-invalid={invalid || undefined}
-        aria-describedby={describedBy}
+        aria-invalid={f.invalid || undefined}
+        aria-describedby={f.describedBy}
+        aria-required={f.required || undefined}
         autoComplete="off"
+        disabled={disabled}
         value={query ?? selected?.label ?? ""}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t("combobox.search")}
         onChange={(e) => {
           setQuery(e.target.value);
           setActive(0);
           setOpen(true);
+          notify(e.target.value);
         }}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          setOpen(true);
+          if (onQueryChange && query === null) onQueryChange("");
+        }}
         onClick={() => setOpen(true)}
         onBlur={() => {
           setOpen(false);
           setQuery(null);
         }}
         onKeyDown={onKey}
-        className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-[13.5px] text-ink outline-none placeholder:text-ink-5"
+        className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-[13.5px] text-ink outline-none placeholder:text-ink-5 disabled:cursor-not-allowed"
       />
-      {value && !query ? (
+      {selected?.hint && query === null && <span className="mono shrink-0 text-[12px] text-ink-4">{selected.hint}</span>}
+      {loading && open ? (
+        <Spinner size={13} className="shrink-0 text-ink-4" />
+      ) : value && !query && clearable && !disabled ? (
         <button
           type="button"
           tabIndex={-1}
-          aria-label="Clear"
+          aria-label={t("input.clear")}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
             onChange("");
             inputRef.current?.focus();
           }}
-          className="flex size-6 items-center justify-center rounded-md text-ink-4 hover:bg-canvas hover:text-ink"
+          className="flex size-6 shrink-0 items-center justify-center rounded-md text-ink-4 hover:bg-subtle hover:text-ink"
         >
           <IconClose size={12} />
         </button>
       ) : (
-        <IconChevronDown size={14} className="shrink-0 text-ink-4" />
+        <IconChevronsUpDown size={14} className="shrink-0 text-ink-5" />
       )}
       {open && (
         <ListBox
@@ -263,10 +323,11 @@ export function Combobox({
           listRef={listRef}
           options={filtered}
           active={active}
-          value={value}
+          isSelected={(v) => v === value}
           onPick={pick}
           onHover={setActive}
-          empty={emptyText}
+          empty={emptyText ?? t("combobox.noMatches")}
+          loading={loading}
           footer={
             canCreate ? (
               <li role="presentation">
@@ -276,9 +337,9 @@ export function Combobox({
                   aria-selected={false}
                   onClick={add}
                   onMouseMove={() => setActive(filtered.length)}
-                  className={cn("mt-1 flex min-h-9 cursor-pointer items-center gap-2 rounded-md border-t border-line-soft px-2.5 py-1.5 text-[13.5px] font-medium text-action max-md:min-h-11", active === filtered.length && "bg-canvas")}
+                  className={cn("mt-1 flex min-h-9 cursor-pointer items-center gap-2 rounded-md border-t border-hairline px-2.5 py-1.5 text-[13.5px] font-medium text-action max-md:min-h-11", active === filtered.length && "bg-subtle")}
                 >
-                  + {create!.label(q)}
+                  <span>+ {create!.label(q)}</span>
                 </div>
               </li>
             ) : undefined
@@ -287,21 +348,10 @@ export function Combobox({
       )}
     </div>
   );
+  return withField(props, f.id, node);
 }
 
-/** Select-only combobox: a styled replacement for `<select>` with the same keyboard behaviour and type-ahead. */
-export function Select({
-  id,
-  value,
-  onChange,
-  options,
-  placeholder = "Choose",
-  invalid,
-  describedBy,
-  className,
-  disabled,
-}: {
-  id?: string;
+export interface SelectProps extends FieldProps {
   value: string;
   onChange: (value: string) => void;
   options: Option[];
@@ -310,10 +360,15 @@ export function Select({
   describedBy?: string;
   className?: string;
   disabled?: boolean;
-}) {
-  const autoId = useId();
-  const btnId = id ?? autoId;
-  const listId = `${btnId}-list`;
+  size?: "sm" | "md";
+}
+
+/** Select-only combobox: a styled `<select>` with the same keyboard behaviour and type-ahead. */
+export function Select(props: SelectProps) {
+  const { value, onChange, options, placeholder, describedBy, className, disabled, size = "md" } = props;
+  const t = useUiT();
+  const f = useFieldControl({ ...props, describedBy });
+  const listId = `${f.id}-list`;
   const btnRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -344,10 +399,11 @@ export function Select({
       if (options[active] && !options[active].disabled) pick(options[active]);
     } else if (e.key === "Escape" && open) {
       e.preventDefault();
+      e.stopPropagation();
       setOpen(false);
     } else if (e.key.length === 1 && /\S/.test(e.key)) {
-      const t = Date.now();
-      typed.current = { text: (t - typed.current.at < 700 ? typed.current.text : "") + e.key.toLowerCase(), at: t };
+      const now = Date.now();
+      typed.current = { text: (now - typed.current.at < 700 ? typed.current.text : "") + e.key.toLowerCase(), at: now };
       const i = options.findIndex((o) => o.label.toLowerCase().startsWith(typed.current.text));
       if (i >= 0) {
         if (open) setActive(i);
@@ -356,30 +412,157 @@ export function Select({
     }
   };
 
-  return (
+  const node = (
     <>
       <button
         ref={btnRef}
-        id={btnId}
+        id={f.id}
         type="button"
         role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
         aria-activedescendant={open ? `${listId}-${active}` : undefined}
-        aria-invalid={invalid || undefined}
-        aria-describedby={describedBy}
+        aria-invalid={f.invalid || undefined}
+        aria-describedby={f.describedBy}
         disabled={disabled}
         onClick={() => (open ? setOpen(false) : show())}
         onBlur={() => setOpen(false)}
         onKeyDown={onKey}
-        className={cn(FIELD, "cursor-pointer disabled:cursor-not-allowed disabled:bg-subtle disabled:text-ink-4 focus:border-action focus:shadow-[0_0_0_3px_rgb(22_115_200/0.12)]", invalid ? "border-block" : "border-control", className)}
+        className={cn(
+          controlBox,
+          "cursor-pointer outline-none focus-visible:border-action focus-visible:ring-3 focus-visible:ring-action/15 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-ink-4",
+          size === "sm" && "h-8 text-[13px] in-data-[density=compact]:h-7",
+          f.invalid ? controlInvalid : controlBorder,
+          !props.label && className,
+        )}
       >
-        <span className={cn("min-w-0 flex-1 truncate", !selected && "text-ink-5")}>{selected?.label ?? placeholder}</span>
+        {selected?.leading && <span className="flex shrink-0 items-center">{selected.leading}</span>}
+        <span className={cn("min-w-0 flex-1 truncate", !selected && "text-ink-5")}>{selected?.label ?? placeholder ?? t("combobox.choose")}</span>
         {selected?.hint && <span className="mono shrink-0 text-[12px] text-ink-4">{selected.hint}</span>}
-        <IconChevronDown size={14} className="shrink-0 text-ink-4" />
+        <IconChevronsUpDown size={14} className="shrink-0 text-ink-5" />
       </button>
-      {open && <ListBox id={listId} listRef={listRef} options={options} active={active} value={value} onPick={pick} onHover={setActive} empty="Nothing to choose" />}
+      {open && <ListBox id={listId} listRef={listRef} options={options} active={active} isSelected={(v) => v === value} onPick={pick} onHover={setActive} empty={t("combobox.nothingToChoose")} />}
     </>
   );
+  return withField(props, f.id, node);
 }
+
+export interface MultiSelectProps extends FieldProps {
+  value: string[];
+  onChange: (value: string[]) => void;
+  options: Option[];
+  placeholder?: string;
+  invalid?: boolean;
+  disabled?: boolean;
+  /** Collapse to "+3" after this many chips. */
+  maxChips?: number;
+  onQueryChange?: (q: string) => void;
+  serverFiltered?: boolean;
+  loading?: boolean;
+  /** Options for selected values not in `options` (async). */
+  selectedOptions?: Option[];
+  className?: string;
+}
+
+/** Several values as chips + type-to-filter list. Backspace removes the last chip. */
+export function MultiSelect(props: MultiSelectProps) {
+  const { value, onChange, options, placeholder, disabled, maxChips = 6, onQueryChange, serverFiltered, loading, selectedOptions, className } = props;
+  const t = useUiT();
+  const f = useFieldControl(props);
+  const listId = `${f.id}-list`;
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
+  const notify = useDebounced(onQueryChange);
+  const known = useMemo(() => new Map([...(selectedOptions ?? []), ...options].map((o) => [o.value, o])), [options, selectedOptions]);
+  const filtered = useMemo(() => (query && !serverFiltered ? options.filter((o) => optionMatches(o, query)) : options), [options, query, serverFiltered]);
+  const listRef = useAnchored(wrapRef, open);
+  const toggle = (v: string) => onChange(value.includes(v) ? value.filter((x) => x !== v) : [...value, v]);
+  const shown = value.slice(0, maxChips);
+  const more = value.length - shown.length;
+  const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!open) setOpen(true);
+      else if (filtered.length) setActive((a) => (a + (e.key === "ArrowDown" ? 1 : -1) + filtered.length) % filtered.length);
+    } else if (e.key === "Enter" && open) {
+      e.preventDefault();
+      const o = filtered[active];
+      if (o && !o.disabled) toggle(o.value);
+    } else if (e.key === "Backspace" && !query && value.length) {
+      onChange(value.slice(0, -1));
+    } else if (e.key === "Escape" && open) {
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+    }
+  };
+  const node = (
+    <div
+      ref={wrapRef}
+      onMouseDown={(e) => {
+        if (e.target !== inputRef.current) {
+          e.preventDefault();
+          inputRef.current?.focus();
+        }
+      }}
+      aria-disabled={disabled || undefined}
+      className={cn(controlBox, "h-auto min-h-9 flex-wrap gap-1 py-1 in-data-[density=compact]:h-auto in-data-[density=compact]:min-h-8 max-md:h-auto max-md:min-h-11", controlFocusWithin, f.invalid ? controlInvalid : controlBorder, disabled && "bg-subtle", !props.label && className)}
+    >
+      {shown.map((v) => {
+        const o = known.get(v);
+        return (
+          <span key={v} className="inline-flex h-6 max-w-[200px] items-center gap-1 rounded-[6px] bg-subtle ps-2 pe-0.5 text-[12.5px] text-ink-2 ring-1 ring-line">
+            {o?.leading}
+            <span className="truncate">{o?.label ?? v}</span>
+            {!disabled && (
+              <button type="button" tabIndex={-1} aria-label={t("multiselect.remove", { label: o?.label ?? v })} onClick={() => toggle(v)} className="flex size-5 items-center justify-center rounded text-ink-4 hover:bg-line hover:text-ink">
+                <IconClose size={10} />
+              </button>
+            )}
+          </span>
+        );
+      })}
+      {more > 0 && <span className="text-[12.5px] text-ink-4">{t("multiselect.more", { count: more })}</span>}
+      <input
+        ref={inputRef}
+        id={f.id}
+        role="combobox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={open && filtered[active] ? `${listId}-${active}` : undefined}
+        aria-invalid={f.invalid || undefined}
+        aria-describedby={f.describedBy}
+        autoComplete="off"
+        disabled={disabled}
+        value={query}
+        placeholder={value.length ? "" : (placeholder ?? t("combobox.search"))}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setActive(0);
+          setOpen(true);
+          notify(e.target.value);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => {
+          setOpen(false);
+          setQuery("");
+        }}
+        onKeyDown={onKey}
+        className="h-7 min-w-[80px] flex-1 border-0 bg-transparent p-0 text-[13.5px] text-ink outline-none placeholder:text-ink-5"
+      />
+      {open && <ListBox id={listId} listRef={listRef} options={filtered} active={active} isSelected={(v) => value.includes(v)} onPick={(o) => toggle(o.value)} onHover={setActive} empty={t("combobox.noMatches")} multi loading={loading} />}
+    </div>
+  );
+  return withField(props, f.id, node);
+}
+
+/** Resolve an option label for display outside a picker. */
+export function useOptionLabel(options: Option[], value: string): string | undefined {
+  return useMemo(() => options.find((o) => o.value === value)?.label, [options, value]);
+}
+

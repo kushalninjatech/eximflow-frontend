@@ -1,0 +1,291 @@
+/*
+ * Paper: the printed-document typography system (group U, PRN-01..20). Paper is paper in both themes — the
+ * document is what the buyer receives, so it never follows dark mode; the canvas around it does (Tailwind tokens).
+ * All sizes are physical (mm, pt) so a sheet prints 1:1 on A4 or Letter.
+ */
+
+.pr-sheet {
+  --pp-bg: #ffffff;
+  --pp-ink: #1b2434;
+  --pp-ink-2: #3a3f4b;
+  --pp-ink-3: #5a606c;
+  --pp-ink-4: #737985;
+  --pp-rule: #cfd2d6;
+  --pp-hair: #e4e5e3;
+  --pp-sunken: #f5f5f2;
+  --pp-navy: #253042;
+  --pp-seal: #2f4a7a;
+
+  position: relative;
+  box-sizing: border-box;
+  background: var(--pp-bg);
+  color: var(--pp-ink);
+  font-family: var(--font-geist), "Noto Sans", "Noto Sans Arabic", "Geeza Pro", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 8.4pt;
+  line-height: 1.42;
+  letter-spacing: 0;
+  font-feature-settings: "tnum" 1, "cv11" 1;
+  -webkit-font-smoothing: antialiased;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+  overflow: hidden;
+}
+.pr-sheet *,
+.pr-measure * { box-sizing: border-box; }
+.pr-sheet:lang(ar) { font-family: "Noto Sans Arabic", "Geeza Pro", var(--font-geist), system-ui, sans-serif; line-height: 1.55; }
+.pr-sheet:lang(zh) { font-family: var(--font-geist), "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+
+.pr-page { position: absolute; inset: 0; padding: 14mm 14mm 12mm; display: flex; flex-direction: column; }
+.pr-body { flex: none; overflow: hidden; display: flex; flex-direction: column; gap: 0; }
+.pr-foot {
+  margin-top: auto;
+  height: 7mm;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4mm;
+  border-top: 0.5pt solid var(--pp-hair);
+  padding-top: 1.6mm;
+  font-size: 6.8pt;
+  color: var(--pp-ink-4);
+}
+.pr-foot b { color: var(--pp-ink-2); font-weight: 600; }
+
+/* --- text helpers ------------------------------------------------------- */
+.pr-mono { font-family: var(--font-geist-mono), ui-monospace, monospace; font-size: 0.94em; letter-spacing: 0; unicode-bidi: isolate; direction: ltr; }
+.pr-num { font-variant-numeric: tabular-nums; white-space: nowrap; unicode-bidi: isolate; direction: ltr; }
+.pr-cap {
+  display: block;
+  font-size: 6.3pt;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--pp-ink-4);
+  margin-bottom: 0.8mm;
+}
+.pr-sheet:lang(ar) .pr-cap,
+.pr-sheet:lang(zh) .pr-cap { letter-spacing: 0; font-size: 6.8pt; }
+.pr-muted { color: var(--pp-ink-3); }
+.pr-strong { font-weight: 600; color: var(--pp-ink); }
+.pr-small { font-size: 7.2pt; line-height: 1.4; }
+.pr-end { text-align: end; }
+.pr-center { text-align: center; }
+.pr-pre { white-space: pre-line; }
+
+/* --- letterhead --------------------------------------------------------- */
+.pr-lh { display: grid; grid-template-columns: 1fr auto; gap: 6mm; align-items: start; padding-bottom: 4mm; border-bottom: 1.2pt solid var(--pp-navy); }
+.pr-lh-co { display: flex; gap: 3.6mm; align-items: flex-start; min-width: 0; }
+.pr-mark {
+  flex: none;
+  width: 12.5mm;
+  height: 12.5mm;
+  border-radius: 2.6mm;
+  background: var(--pp-navy);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-poppins), var(--font-geist), sans-serif;
+  font-weight: 600;
+  font-size: 11pt;
+  letter-spacing: 0.02em;
+}
+.pr-co-name { font-size: 12.5pt; line-height: 1.2; font-weight: 650; letter-spacing: -0.01em; color: var(--pp-ink); }
+.pr-co-addr { margin-top: 1mm; font-size: 7.4pt; color: var(--pp-ink-3); line-height: 1.45; }
+.pr-co-ids { margin-top: 1mm; display: flex; flex-wrap: wrap; gap: 0.6mm 3.2mm; font-size: 7pt; color: var(--pp-ink-3); }
+.pr-co-ids span b { font-weight: 600; color: var(--pp-ink-2); margin-inline-end: 1mm; }
+.pr-lh-doc { text-align: end; min-width: 52mm; }
+.pr-title { font-size: 15pt; line-height: 1.15; font-weight: 650; letter-spacing: 0.01em; color: var(--pp-navy); text-transform: uppercase; }
+.pr-sheet:lang(ar) .pr-title,
+.pr-sheet:lang(zh) .pr-title { text-transform: none; letter-spacing: 0; }
+.pr-subtitle { margin-top: 0.6mm; font-size: 7.4pt; color: var(--pp-ink-3); }
+.pr-docno { margin-top: 2mm; display: inline-grid; grid-template-columns: auto auto; gap: 0.4mm 3mm; text-align: start; font-size: 7.6pt; }
+.pr-docno dt { color: var(--pp-ink-4); }
+.pr-docno dd { margin: 0; font-weight: 600; }
+
+/* continuation header (pages 2+) */
+.pr-cont { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; padding-bottom: 2mm; border-bottom: 0.8pt solid var(--pp-navy); margin-bottom: 3mm; }
+.pr-cont-title { font-weight: 650; font-size: 9pt; color: var(--pp-navy); }
+.pr-cont-meta { font-size: 7.4pt; color: var(--pp-ink-3); }
+
+/* --- blocks ------------------------------------------------------------- */
+.pr-block { padding-top: 3.2mm; }
+.pr-grid { display: grid; border: 0.6pt solid var(--pp-rule); border-radius: 1.2mm; overflow: hidden; }
+.pr-grid > .pr-cell { padding: 2mm 2.4mm; min-width: 0; overflow-wrap: anywhere; border-inline-start: 0.6pt solid var(--pp-hair); border-top: 0.6pt solid var(--pp-hair); }
+.pr-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pr-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pr-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pr-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.pr-grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+/* hide the duplicated edges: first column has no start border, first row no top border */
+.pr-grid-2 > .pr-cell:nth-child(2n + 1),
+.pr-grid-3 > .pr-cell:nth-child(3n + 1),
+.pr-grid-4 > .pr-cell:nth-child(4n + 1),
+.pr-grid-5 > .pr-cell:nth-child(5n + 1),
+.pr-grid-6 > .pr-cell:nth-child(6n + 1),
+.pr-grid-1 > .pr-cell { border-inline-start: 0; }
+.pr-grid-1 > .pr-cell:first-child,
+.pr-grid-2 > .pr-cell:nth-child(-n + 2),
+.pr-grid-3 > .pr-cell:nth-child(-n + 3),
+.pr-grid-4 > .pr-cell:nth-child(-n + 4),
+.pr-grid-5 > .pr-cell:nth-child(-n + 5),
+.pr-grid-6 > .pr-cell:nth-child(-n + 6) { border-top: 0; }
+.pr-cell.pr-span-2 { grid-column: span 2; }
+.pr-cell.pr-span-3 { grid-column: span 3; }
+.pr-cell.pr-span-all { grid-column: 1 / -1; }
+
+.pr-party-name { font-weight: 600; font-size: 8.6pt; color: var(--pp-ink); }
+.pr-party-lines { color: var(--pp-ink-2); }
+.pr-party-ids { margin-top: 0.8mm; font-size: 7pt; color: var(--pp-ink-3); }
+.pr-party-ids b { font-weight: 600; color: var(--pp-ink-2); margin-inline-end: 0.8mm; }
+
+.pr-kv { font-size: 8pt; font-weight: 500; color: var(--pp-ink); }
+
+/* --- line table --------------------------------------------------------- */
+.pr-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; border: 0.6pt solid var(--pp-rule); border-radius: 1.2mm; overflow: hidden; }
+.pr-table th {
+  background: var(--pp-sunken);
+  font-size: 6.4pt;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--pp-ink-3);
+  text-align: start;
+  padding: 1.7mm 1.8mm;
+  border-bottom: 0.6pt solid var(--pp-rule);
+  vertical-align: bottom;
+}
+.pr-sheet:lang(ar) .pr-table th,
+.pr-sheet:lang(zh) .pr-table th,
+.pr-measure:lang(ar) .pr-table th,
+.pr-measure:lang(zh) .pr-table th { text-transform: none; letter-spacing: 0; font-size: 6.9pt; }
+.pr-table td { padding: 1.6mm 1.8mm; vertical-align: top; border-top: 0.5pt solid var(--pp-hair); overflow-wrap: anywhere; }
+.pr-table tbody tr:first-child td { border-top: 0; }
+.pr-table th.pr-end, .pr-table td.pr-end { text-align: end; }
+.pr-table th.pr-center, .pr-table td.pr-center { text-align: center; }
+.pr-table .pr-desc { font-weight: 500; color: var(--pp-ink); }
+.pr-table .pr-detail { font-size: 7.2pt; color: var(--pp-ink-3); margin-top: 0.4mm; }
+.pr-table tr.pr-carry td { background: var(--pp-sunken); font-size: 7.2pt; color: var(--pp-ink-2); font-weight: 600; font-style: italic; border-top: 0.6pt solid var(--pp-rule); }
+.pr-table tr.pr-foot-row td { background: var(--pp-sunken); font-weight: 650; border-top: 0.8pt solid var(--pp-ink-3); }
+.pr-table tr.pr-empty td { text-align: center; color: var(--pp-ink-4); padding: 6mm; }
+
+/* --- totals and words --------------------------------------------------- */
+.pr-sum { display: grid; grid-template-columns: 1fr 76mm; gap: 5mm; align-items: start; }
+.pr-totals { width: 100%; border-collapse: collapse; font-size: 8.2pt; }
+.pr-totals td { padding: 1.1mm 1.8mm; }
+.pr-totals td:last-child { text-align: end; white-space: nowrap; }
+.pr-totals tr.pr-grand td { border-top: 1pt solid var(--pp-navy); font-weight: 700; font-size: 10pt; padding-top: 1.8mm; color: var(--pp-ink); }
+.pr-totals .pr-ccy { color: var(--pp-ink-4); font-weight: 500; font-size: 0.8em; margin-inline-start: 1mm; }
+.pr-words { border-inline-start: 1.4pt solid var(--pp-navy); padding-block: 0.6mm; padding-inline: 3mm 0; font-weight: 500; font-size: 8.2pt; line-height: 1.45; color: var(--pp-ink); }
+
+/* --- declarations, terms ------------------------------------------------ */
+.pr-list { margin: 0; padding: 0; list-style: none; counter-reset: pr; display: grid; gap: 1.1mm; }
+.pr-list > li { counter-increment: pr; display: grid; grid-template-columns: 4.2mm 1fr; font-size: 7.4pt; line-height: 1.45; color: var(--pp-ink-2); }
+.pr-list > li::before { content: counter(pr) "."; color: var(--pp-ink-4); font-variant-numeric: tabular-nums; }
+.pr-statement { font-size: 8.6pt; line-height: 1.6; color: var(--pp-ink); }
+.pr-statement p { margin: 0 0 2.4mm; }
+.pr-checks { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.6mm; }
+.pr-checks li { display: grid; grid-template-columns: 4.5mm 1fr; gap: 1mm; font-size: 8.4pt; line-height: 1.5; }
+.pr-box { width: 3.2mm; height: 3.2mm; border: 0.7pt solid var(--pp-ink-2); border-radius: 0.5mm; margin-top: 0.6mm; display: grid; place-items: center; font-size: 6.4pt; font-weight: 700; line-height: 1; }
+
+/* --- signature and seal ------------------------------------------------- */
+.pr-sign { display: grid; grid-template-columns: 1fr 74mm; gap: 6mm; align-items: end; }
+.pr-sign-box { text-align: start; }
+.pr-sign-for { font-size: 7.6pt; color: var(--pp-ink-2); font-weight: 600; }
+.pr-sign-area { position: relative; height: 18mm; border-bottom: 0.7pt solid var(--pp-ink-2); margin-top: 1.5mm; }
+.pr-seal {
+  position: absolute;
+  inset-inline-end: 2mm;
+  top: 0.5mm;
+  width: 17mm;
+  height: 17mm;
+  border-radius: 50%;
+  border: 0.9pt solid var(--pp-seal);
+  outline: 0.4pt solid var(--pp-seal);
+  outline-offset: -1.6mm;
+  display: grid;
+  place-items: center;
+  color: var(--pp-seal);
+  font-size: 4.2pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.15;
+  padding: 2.4mm;
+  overflow: hidden;
+  opacity: 0.82;
+  transform: rotate(-9deg);
+}
+.pr-seal b { display: block; font-family: var(--font-poppins), var(--font-geist), sans-serif; font-size: 8pt; letter-spacing: 0.02em; }
+.pr-sig-script { position: absolute; inset-inline-start: 2mm; bottom: 1.5mm; font-family: var(--font-geist); font-style: italic; font-size: 13pt; color: var(--pp-seal); opacity: 0.85; letter-spacing: -0.02em; transform: skewX(-8deg); }
+.pr-sign-name { margin-top: 1.2mm; font-weight: 600; }
+.pr-sign-meta { font-size: 7.2pt; color: var(--pp-ink-3); }
+
+/* --- letters ------------------------------------------------------------ */
+.pr-letter-to { font-size: 8.4pt; line-height: 1.5; }
+.pr-letter-subject { font-weight: 650; font-size: 8.8pt; color: var(--pp-ink); }
+.pr-letter-body { font-size: 8.6pt; line-height: 1.62; color: var(--pp-ink); }
+.pr-letter-body p { margin: 0 0 2.6mm; }
+
+/* --- bill of exchange --------------------------------------------------- */
+.pr-boe { border: 1pt solid var(--pp-navy); border-radius: 1.6mm; padding: 6mm 7mm; position: relative; }
+.pr-boe::after { content: ""; position: absolute; inset: 1.4mm; border: 0.4pt solid var(--pp-rule); border-radius: 1mm; pointer-events: none; }
+.pr-boe-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4mm; }
+.pr-boe-amt { font-size: 13pt; font-weight: 700; }
+.pr-boe-body { margin-top: 5mm; font-size: 9.4pt; line-height: 1.75; }
+.pr-boe-fill { border-bottom: 0.6pt dotted var(--pp-ink-3); font-weight: 600; padding: 0 1mm; }
+
+/* --- labels ------------------------------------------------------------- */
+.pr-labels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4mm; }
+.pr-label { border: 1.2pt solid var(--pp-ink); border-radius: 1.5mm; padding: 3mm 3.4mm; display: grid; gap: 1.6mm; break-inside: avoid; }
+.pr-label-big { font-size: 15pt; font-weight: 750; letter-spacing: -0.01em; line-height: 1.1; }
+.pr-label-row { display: flex; justify-content: space-between; gap: 2mm; border-top: 0.6pt solid var(--pp-rule); padding-top: 1.4mm; }
+.pr-bars { height: 9mm; display: flex; align-items: stretch; gap: 0; }
+.pr-bars i { display: block; background: var(--pp-ink); }
+.pr-handling { display: flex; gap: 1.6mm; flex-wrap: wrap; }
+.pr-handling span { border: 0.7pt solid var(--pp-ink); border-radius: 0.8mm; padding: 0.4mm 1.4mm; font-size: 6.4pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* --- results ------------------------------------------------------------ */
+.pr-pass { font-weight: 650; }
+.pr-fail { font-weight: 700; text-decoration: underline; text-decoration-thickness: 0.6pt; }
+.pr-stamp { display: inline-block; border: 0.9pt solid var(--pp-navy); color: var(--pp-navy); border-radius: 1mm; padding: 0.6mm 2mm; font-size: 7pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* --- measuring container: same width as a sheet's content, off screen ---- */
+.pr-measure { position: absolute; inset-inline-start: -10000px; top: 0; visibility: hidden; pointer-events: none; contain: layout style; }
+
+/* --- print ------------------------------------------------------------- */
+@media print {
+  html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; zoom: 1 !important; }
+  .pr-chrome, .pr-measure { display: none !important; }
+  .pr-canvas { padding: 0 !important; margin: 0 !important; background: none !important; display: block !important; min-height: 0 !important; }
+  .pr-stack { display: block !important; gap: 0 !important; zoom: 1 !important; transform: none !important; padding: 0 !important; }
+  .pr-sheet { box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; break-after: page; page-break-after: always; outline: 0 !important; }
+  .pr-sheet:last-child { break-after: auto; page-break-after: auto; }
+}
+
+/* --- on screen: sheets sit on the canvas like paper ------------------- */
+@media screen {
+  .pr-stack > .pr-sheet {
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgb(24 24 27 / 0.06), 0 1px 2px rgb(24 24 27 / 0.06), 0 18px 40px -18px rgb(24 24 27 / 0.28);
+    animation: pr-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  [data-theme="dark"] .pr-stack > .pr-sheet { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 24px 48px -20px rgb(0 0 0 / 0.7); }
+  .pr-thumb .pr-sheet { box-shadow: none; }
+}
+@keyframes pr-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pr-stack > .pr-sheet { animation: none; }
+}
+
+/* --- right-to-left documents: data in Latin script keeps its own direction, aligned to the start ---- */
+.pr-sheet[dir="rtl"] :is(.pr-party-name, .pr-party-lines > div, .pr-party-ids, .pr-kv, .pr-desc, .pr-detail, .pr-co-name, .pr-co-addr, .pr-letter-to > div, .pr-sign-name, .pr-sign-meta, .pr-sign-for, .pr-cont-title, .pr-small, .pr-pre),
+.pr-measure[dir="rtl"] :is(.pr-party-name, .pr-party-lines > div, .pr-party-ids, .pr-kv, .pr-desc, .pr-detail, .pr-co-name, .pr-co-addr, .pr-letter-to > div, .pr-sign-name, .pr-sign-meta, .pr-sign-for, .pr-cont-title, .pr-small, .pr-pre) {
+  unicode-bidi: plaintext;
+  text-align: right;
+}
