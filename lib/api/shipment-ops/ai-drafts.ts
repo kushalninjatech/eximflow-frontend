@@ -111,7 +111,10 @@ registerDraftFixture("bl_draft", ({ subject }) => {
   const air = s.mode === "air";
   const doc = `doc_bl_${s.ref.toLowerCase()}`;
   const label = `${s.carrier?.name ?? "Carrier"} ${air ? "air waybill" : "bill of lading"} draft`;
-  const number = air ? "17644712032" : (b?.booking_number ? `${(s.carrier?.name ?? "CARR").replace(/[^A-Z]/gi, "").slice(0, 4).toUpperCase()}${b.booking_number.replace(/\W/g, "")}` : null);
+  // Carriers print the booking number as the BL number, with their SCAC prefix when it has none.
+  const bookingNo = b?.booking_number?.replace(/\W/g, "") ?? null;
+  const scac = (s.carrier?.name ?? "CARR").replace(/[^A-Z]/gi, "").slice(0, 4).toUpperCase();
+  const number = air ? "17644712032" : bookingNo ? (/^[A-Z]{4}/.test(bookingNo) ? bookingNo : `${scac}${bookingNo}`) : null;
   const toOrder = !!s.lc && /to the order/i.test(s.lc.consignee_wording);
   const freight = s.freight_terms ?? (["CIF", "CFR", "CPT", "CIP", "DAP", "DPU", "DDP"].includes(s.incoterm) ? "prepaid" : "collect");
   const fields: DraftField[] = [

@@ -149,6 +149,46 @@ test.describe("SHP-03d Booking", () => {
   });
 });
 
+test.describe("SHP-07 / SHP-14 more", () => {
+  test("SHP-07: clearing the CY cut-off saves one change", async ({ page }) => {
+    await ready(page, "/shipments/EXP-0418/booking", "Northern Star · 0471W");
+    await page.getByRole("button", { name: "Edit cut-offs" }).first().click();
+    const dlg = page.getByRole("dialog", { name: "Cut-offs" });
+    await expect(dlg.getByRole("button", { name: "No changes" })).toBeDisabled();
+    await dlg.getByRole("button", { name: "Clear · CY cut-off" }).click();
+    await dlg.getByRole("button", { name: "Save 1 change" }).click();
+    await expect(page.getByText("1 cut-off saved")).toBeVisible();
+    await expect(page.getByTestId("cutoff-cy")).toContainText("Not set");
+  });
+
+  test("SHP-14: Read BL draft fills the new transport document", async ({ page }) => {
+    test.skip(isPhone(page), "same flow on desktop");
+    await ready(page, "/shipments/EXP-0418/booking", "Northern Star · 0471W");
+    await page.getByTestId("td-card").getByRole("button", { name: "Record draft BL" }).click();
+    const drawer = page.getByRole("dialog", { name: "New transport document" });
+    await drawer.getByRole("button", { name: "Read BL draft" }).click();
+    const review = page.getByRole("dialog", { name: "Draft with AI" });
+    await expect(review).toContainText("BL number");
+    await review.getByRole("button", { name: /^Use \d+ fields?$/ }).click();
+    await expect(drawer.getByRole("textbox", { name: /^Number/ })).toHaveValue(/^HAPA/);
+    await drawer.getByRole("button", { name: "Record draft BL" }).click();
+    await expect(page.getByText("Draft BL recorded")).toBeVisible();
+  });
+});
+
+test.describe("Closed shipment", () => {
+  test("EXP-0379 is closed: everything read-only", async ({ page }) => {
+    await ready(page, "/shipments/EXP-0379/booking", "ONE Harmony · 0218E");
+    await expect(page.getByText("This shipment is closed")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Edit cut-offs" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "More booking actions" })).toHaveCount(0);
+    await page.goto("/shipments/EXP-0379/containers");
+    await expect(page.getByText("This shipment is closed")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByRole("button", { name: "Add container" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /Allocate cargo/ })).toHaveCount(0);
+  });
+});
+
 test.describe("SHP-03e Containers and packing", () => {
   test("EXP-0418: two 20′ GP, VGM states, removing a used container lists dependents", async ({ page }) => {
     await ready(page, "/shipments/EXP-0418/containers", "2 containers · 2 TEU");
@@ -206,6 +246,16 @@ test.describe("SHP-03e Containers and packing", () => {
     await cell.press("Enter");
     await expect(dlg.getByRole("alert")).toContainText("Line 1 has 80");
     await expect(cell).toHaveValue("40");
+  });
+
+  test("phone: allocation as cards per cargo line", async ({ page }) => {
+    test.skip(!isPhone(page), "phone layout");
+    await ready(page, "/shipments/EXP-0418/containers", "2 containers · 2 TEU");
+    await page.getByRole("button", { name: "Allocate cargo" }).first().click();
+    const dlg = page.getByRole("dialog", { name: "Allocate cargo to containers" });
+    await expect(dlg.getByRole("table")).toBeHidden();
+    await expect(dlg.getByRole("textbox", { name: /^Line 1 packages in HLXU/ })).toHaveCount(2);
+    await noHorizontalScroll(page);
   });
 
   test("phone: cards and sticky actions without horizontal scroll", async ({ page }) => {

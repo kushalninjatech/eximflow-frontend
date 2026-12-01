@@ -97,7 +97,7 @@ export function BookingTab({ facts }: { facts: ShipmentFacts }) {
 
   return (
     <PageBody className="pb-28 md:pb-10">
-      <ClosedNotice facts={facts} className="mb-5" />
+      <ClosedNotice facts={facts} />
       <div data-screen="SHP-03d" className="grid items-start gap-5 wide:grid-cols-[minmax(0,1fr)_minmax(340px,400px)]">
         <div className="flex min-w-0 flex-col gap-5">
           {booking ? (

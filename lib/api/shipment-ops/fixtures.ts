@@ -243,7 +243,7 @@ export function SHIPMENT_FIXTURES(): OpsShipment[] {
       pol: PORTS.INNSA, pod: PORTS.KRPUS, customer_name: P.busan.name,
       consignee: P.busan, notify: P.busan, forwarder: P.atlas, carrier: P.one,
       gated_in_at: new Date(Date.now() - 40 * DAY).toISOString(),
-      lines: lines(379, [{ n: 1, product: 112, description: "Basmati rice, 1121 sella, in 25 kg PP bags", hs: "1006.30", qty: "24000", qtyUnit: "KGM", packages: 960, pkgType: "BG", net: "24000.0000", gross: "24192.0000", volume: "36.0000", value: "26400.00", currency: "USD", marks: "BSN/PUS\n1-960" }]),
+      lines: lines(379, [{ n: 1, product: 112, description: "Cotton grey fabric, 63 in width, in bales", hs: "5208.12", qty: "24000", qtyUnit: "KGM", packages: 960, pkgType: "BL", net: "24000.0000", gross: "24192.0000", volume: "36.0000", value: "86400.00", currency: "USD", marks: "BTC/PUS\nBALE 1-960" }]),
     },
   ];
 }

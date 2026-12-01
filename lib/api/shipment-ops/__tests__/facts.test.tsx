@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/api/core/errors";
 import { createAiDraft } from "@/lib/api/ai-drafts";
 import { validateContainerNumber } from "@/lib/api/containers/iso6346";
 import { imoCheck } from "@/lib/api/bookings/logic";
+import { validateAwbNumber } from "@/lib/api/transport-documents";
 import { SHIPMENT_IDS } from "@/lib/api/shipment-ops/fixtures";
 import { resetShipmentOps } from "@/lib/api/shipment-ops/state";
 import { mockPartyDirectory, partyFromFacts, portZone, useShipmentFacts } from "@/lib/api/shipment-ops/facts";
@@ -77,6 +78,24 @@ describe("AI drafts (mock)", () => {
     const d = await createAiDraft("weighbridge_ticket", { subject: { type: "shipment", id: SHIPMENT_IDS.s0418 }, current: { container_id: c.id } });
     const vgm = Number(d.fields.find((f) => f.path === "verified_gross_mass")!.value);
     expect(vgm).toBeGreaterThan(Number(c.tare_weight));
+  });
+
+  it("reads a BL draft: number, to-order form and originals from the LC", async () => {
+    const d = await createAiDraft("bl_draft", { subject: { type: "shipment", id: SHIPMENT_IDS.s0415 } });
+    const byPath = Object.fromEntries(d.fields.map((f) => [f.path, f.value]));
+    expect(byPath.document_type_code).toBe("BL");
+    expect(byPath.bl_form).toBe("order");
+    expect(byPath.originals_count).toBe("3");
+    expect(byPath.number).toBe("MEDUNH948120");
+    expect(d.fields.every((f) => f.evidence.length > 0)).toBe(true);
+  });
+
+  it("reads an AWB draft with a valid mod-7 number for an air shipment", async () => {
+    const d = await createAiDraft("bl_draft", { subject: { type: "shipment", id: SHIPMENT_IDS.s0431 } });
+    const n = d.fields.find((f) => f.path === "number")!.value;
+    expect(d.fields.find((f) => f.path === "document_type_code")!.value).toBe("AWB");
+    expect(validateAwbNumber(n).ok).toBe(true);
+    expect(d.fields.some((f) => f.path === "bl_form")).toBe(false);
   });
 
   it("proposes packing ranges from the product packings", async () => {
