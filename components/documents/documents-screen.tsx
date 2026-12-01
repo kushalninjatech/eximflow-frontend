@@ -9,7 +9,7 @@ import {
   useViewPreference,
   type DocumentListFilter,
   type DocumentsViewPreference,
-} from "@/lib/api/documents";
+} from "@/lib/api/documents/legacy";
 import { useNow } from "@/lib/use-now";
 import { PageBody, PageHeader } from "@/components/shell/panel";
 import { SearchField } from "@/components/search/find";

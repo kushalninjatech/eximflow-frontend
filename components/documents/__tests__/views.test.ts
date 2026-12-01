@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { listDocumentsMock, resetDocumentsMock } from "@/lib/api/documents/mock-state";
+import { listDocumentsMock, resetDocumentsMock } from "@/lib/api/documents/legacy/mock-state";
 import { byShipment, byStatus, calendarEvents, timelineRows } from "../views";
 
 beforeEach(() => resetDocumentsMock());

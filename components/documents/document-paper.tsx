@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment } from "react";
-import { pageImageUrl, type DocumentDetail, type Finding, type PaperRow, type PaperSpan } from "@/lib/api/documents";
+import { pageImageUrl, type DocumentDetail, type Finding, type PaperRow, type PaperSpan } from "@/lib/api/documents/legacy";
 import { cn } from "@/lib/cn";
 import styles from "./review.module.css";
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, errorMessage } from "@/lib/api/core";
-import { useDecideFinding, useDocument, useSendCorrection, type DocumentDetail, type FindingDecision } from "@/lib/api/documents";
+import { useDecideFinding, useDocument, useSendCorrection, type DocumentDetail, type FindingDecision } from "@/lib/api/documents/legacy";
 import { cn } from "@/lib/cn";
 import { formatTime } from "@/lib/format";
 import { ButtonLink, buttonClass } from "@/components/ui/button";

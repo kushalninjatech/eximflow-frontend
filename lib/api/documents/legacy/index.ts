@@ -1,3 +1,8 @@
+/**
+ * The pre-contract Documents layer the current Documents screens (DOC-01 board, DOC-13 review) still use. Stage 2
+ * replaces those screens with ones on `@/lib/api/documents` (typed on openapi.json); then this folder goes.
+ */
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { approvalsKeys } from "@/lib/api/approvals";
 import { ApiError, apiBaseUrl, mockResponse, pickAdapter, request, type Page } from "@/lib/api/core";

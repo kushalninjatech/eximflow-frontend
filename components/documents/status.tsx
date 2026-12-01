@@ -1,5 +1,5 @@
 import type { Tone } from "@/lib/api/core/types";
-import type { DocumentSummary } from "@/lib/api/documents";
+import type { DocumentSummary } from "@/lib/api/documents/legacy";
 import { cn } from "@/lib/cn";
 import { formatDate, formatTime } from "@/lib/format";
 import { Pill, StatusLabel } from "@/components/ui/primitives";

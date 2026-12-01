@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resetApprovalsMock } from "@/lib/api/approvals/mock-state";
 import type { Page } from "@/lib/api/core";
-import { documentsApi, documentsKeys, matchesDocument, reviewMoveRefusal, useMoveDocument, type DocumentSummary } from "@/lib/api/documents";
-import { decideFindingMock, getDocumentMock, listDocumentsMock, resetDocumentsMock, setReviewMock } from "@/lib/api/documents/mock-state";
+import { documentsApi, documentsKeys, matchesDocument, reviewMoveRefusal, useMoveDocument, type DocumentSummary } from "@/lib/api/documents/legacy";
+import { decideFindingMock, getDocumentMock, listDocumentsMock, resetDocumentsMock, setReviewMock } from "@/lib/api/documents/legacy/mock-state";
 
 beforeEach(() => {
   resetDocumentsMock();

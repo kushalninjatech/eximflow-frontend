@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { needsDecisions, reviewMoveRefusal, useMoveDocument, type DocumentSummary, type DocumentsViewPreference, type ManualReviewStatus, type ReviewStatus } from "@/lib/api/documents";
+import { needsDecisions, reviewMoveRefusal, useMoveDocument, type DocumentSummary, type DocumentsViewPreference, type ManualReviewStatus, type ReviewStatus } from "@/lib/api/documents/legacy";
 import { Board, type BoardColumn } from "@/components/views";
 import { Dot } from "@/components/ui/primitives";
 import { FindingsPill, ReviewStatus as ReviewLabel, sourceLine } from "./status";

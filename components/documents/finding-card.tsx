@@ -1,7 +1,7 @@
 "use client";
 
 import type { Ref } from "react";
-import { DECISION_LABEL, SEVERITY, type DocumentField, type Finding, type FindingDecision } from "@/lib/api/documents";
+import { DECISION_LABEL, SEVERITY, type DocumentField, type Finding, type FindingDecision } from "@/lib/api/documents/legacy";
 import { cn } from "@/lib/cn";
 import { toneBorder, toneSoft } from "@/lib/tone";
 import { Button } from "@/components/ui/button";

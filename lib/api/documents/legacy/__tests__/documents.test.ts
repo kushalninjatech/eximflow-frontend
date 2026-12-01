@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { getApprovalMock, listApprovalsMock, resetApprovalsMock } from "@/lib/api/approvals/mock-state";
-import { documentsApi } from "@/lib/api/documents";
-import { decideFindingMock, getDocumentMock, listDocumentsMock, resetDocumentsMock, sendCorrectionMock } from "@/lib/api/documents/mock-state";
+import { documentsApi } from "@/lib/api/documents/legacy";
+import { decideFindingMock, getDocumentMock, listDocumentsMock, resetDocumentsMock, sendCorrectionMock } from "@/lib/api/documents/legacy/mock-state";
 
 beforeEach(() => {
   resetDocumentsMock();

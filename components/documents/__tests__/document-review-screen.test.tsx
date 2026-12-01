@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetApprovalsMock } from "@/lib/api/approvals/mock-state";
-import { resetDocumentsMock } from "@/lib/api/documents/mock-state";
+import { resetDocumentsMock } from "@/lib/api/documents/legacy/mock-state";
 import { ToastProvider } from "@/components/ui/toast";
 import { DocumentReviewScreen } from "../document-review-screen";
 

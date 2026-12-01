@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { DocumentSummary } from "@/lib/api/documents";
+import type { DocumentSummary } from "@/lib/api/documents/legacy";
 import { cn } from "@/lib/cn";
 import { IconDoc } from "@/components/ui/icons";
 import { Confidence } from "@/components/ui/primitives";

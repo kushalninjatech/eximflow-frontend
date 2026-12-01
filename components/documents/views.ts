@@ -1,6 +1,6 @@
 // Pure builders for the Documents index views (board columns, timeline rows, calendar events).
 import type { Tone } from "@/lib/api/core/types";
-import type { DocumentSummary, ReviewStatus } from "@/lib/api/documents";
+import type { DocumentSummary, ReviewStatus } from "@/lib/api/documents/legacy";
 import { formatDate, formatTime } from "@/lib/format";
 import type { BarTone, CalendarEvent, TimelineBar, TimelineRow } from "@/components/views";
 import { reviewState, sourceLine } from "./status";
