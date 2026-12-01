@@ -10,11 +10,11 @@ export * from "./engine";
 
 export type RulePack = Schema<"RulePackRead">;
 export type RulePackDetail = Schema<"RulePackDetail">;
-export type RulePackCreate = Defaulted<Schema<"RulePackCreate">, "dependencies" | "rules">;
-export type RulePackUpdate = Defaulted<Schema<"RulePackUpdate">, "dependencies">;
+export type RulePackCreate = Omit<Schema<"RulePackCreate">, "dependencies" | "rules"> & { rules?: RuleSpec[]; dependencies?: DependencySpec[] };
+export type RulePackUpdate = Omit<Schema<"RulePackUpdate">, "dependencies" | "rules"> & { rules: RuleSpec[]; dependencies?: DependencySpec[] };
 export type RulePackVersion = Schema<"RulePackVersionRead">;
 export type RuleSuggestion = Schema<"RuleSuggestionRead">;
-export type RuleSuggestionCreate = Defaulted<Schema<"RuleSuggestionCreate">, "source">;
+export type RuleSuggestionCreate = Omit<Defaulted<Schema<"RuleSuggestionCreate">, "source">, "proposed_rule"> & { proposed_rule: RuleSpec };
 export type CheckRule = Schema<"CheckRuleRead">;
 export type CheckRuleUpdate = Schema<"CheckRuleUpdate">;
 export type RequiredDocumentsPreview = Schema<"RequiredDocumentsPreview">;
@@ -74,7 +74,7 @@ export function ruleErrors(r: Partial<RuleSpec>, others: readonly RuleSpec[] = [
   return e;
 }
 
-export function packErrors(v: { code?: string; name?: string; jurisdiction?: string; rules?: RuleSpec[]; dependencies?: DependencySpec[] }): string[] {
+export function packErrors(v: { code?: string; name?: string; jurisdiction?: string; rules?: readonly RuleSpec[]; dependencies?: readonly DependencySpec[] }): string[] {
   const out: string[] = [];
   if (v.code !== undefined && !PACK_CODE_RE.test(v.code)) out.push("The pack code uses letters, digits, . _ or - (up to 40).");
   if (v.name !== undefined && !v.name.trim()) out.push("Name the pack.");

@@ -3,7 +3,7 @@ import { DAY, fromNow } from "@/lib/api/core/mock";
 import { act, audit, checkIfMatch, invalidField, mockActor, mockTable, mockUuid, nowIso, pageOf, problem, requirePermission, respond } from "@/lib/api/setup/mock-kit";
 import type { RulePacksApi } from "./api";
 import { checkRuleFixtures, packSeeds, STARTER_CODES, suggestionFixtures, type PackSeed } from "./fixtures";
-import { packErrors, requiredDocuments, snapshotOf, upsertRule, type RulePack, type RulePackDetail, type RulePackVersion } from "./logic";
+import { packErrors, requiredDocuments, snapshotOf, upsertRule, withDependencyDefaults, withRuleDefaults, type DependencySpec, type RulePack, type RulePackDetail, type RulePackVersion, type RuleSpec } from "./logic";
 
 interface PackRow {
   pack: RulePack;
@@ -29,7 +29,7 @@ function detail(row: PackRow): RulePackDetail {
   return { ...row.pack, draft, published };
 }
 
-function validate(rules: RulePackVersion["rules"], deps: RulePackVersion["dependencies"]) {
+function validate(rules: readonly RuleSpec[], deps: readonly DependencySpec[]) {
   const problems = packErrors({ rules, dependencies: deps });
   if (problems.length) throw problem(422, problems[0], { code: "rule_pack_invalid", details: { problems } });
 }
@@ -67,7 +67,7 @@ export const rulePacksMock: RulePacksApi = {
       if (rulePacksTable.all().some((r) => !r.pack.archived_at && r.pack.code === body.code)) throw problem(409, "A rule pack with this code already exists.", { code: body.code });
       const now = nowIso();
       const row: PackRow = { pack: { id: mockUuid(), code: body.code, name: body.name, description: body.description ?? null, jurisdiction: body.jurisdiction, origin: "custom", status: "active", archived_at: null, published_version_no: null, created_at: now, updated_at: now, version: 1 }, versions: [] };
-      row.versions.push({ ...newVersion(row, null, body.notes ?? null), rules: body.rules ?? [], dependencies: body.dependencies ?? [] });
+      row.versions.push({ ...newVersion(row, null, body.notes ?? null), rules: (body.rules ?? []).map(withRuleDefaults), dependencies: (body.dependencies ?? []).map(withDependencyDefaults) });
       rulePacksTable.insert(row);
       audit({ subject_type: "rule_pack", subject_id: row.pack.id, action: "create", summary: `Created rule pack ${row.pack.code}` });
       return detail(row);
@@ -79,7 +79,7 @@ export const rulePacksMock: RulePacksApi = {
       checkIfMatch(row.pack.version, ifMatch);
       validate(body.rules, body.dependencies ?? []);
       const existing = row.versions.find((v) => v.status === "draft");
-      const draft = { ...(existing ?? newVersion(row)), rules: body.rules, dependencies: body.dependencies ?? [], notes: body.notes ?? null };
+      const draft = { ...(existing ?? newVersion(row)), rules: body.rules.map(withRuleDefaults), dependencies: (body.dependencies ?? []).map(withDependencyDefaults), notes: body.notes ?? null };
       const next = bump({ ...row, versions: existing ? row.versions.map((v) => (v.id === existing.id ? draft : v)) : [...row.versions, draft] }, { name: body.name, description: body.description ?? null, jurisdiction: body.jurisdiction });
       rulePacksTable.put(next);
       audit({ subject_type: "rule_pack", subject_id: id, action: "update", summary: `Edited draft v${draft.version_no} of ${row.pack.code}` });
@@ -159,7 +159,7 @@ export const rulePacksMock: RulePacksApi = {
   createSuggestion: (body) =>
     act(() => {
       requirePermission("settings:manage");
-      const row = { id: mockUuid(), title: body.title, proposed_rule: body.proposed_rule, evidence: body.evidence, rule_pack_id: body.rule_pack_id ?? null, source: body.source ?? "manual", confidence: body.confidence == null ? null : String(body.confidence), status: "proposed" as const, accepted_version_id: null, decided_at: null, decided_by: null, decision_note: null, created_at: nowIso(), version: 1 };
+      const row = { id: mockUuid(), title: body.title, proposed_rule: withRuleDefaults(body.proposed_rule), evidence: body.evidence, rule_pack_id: body.rule_pack_id ?? null, source: body.source ?? "manual", confidence: body.confidence == null ? null : String(body.confidence), status: "proposed" as const, accepted_version_id: null, decided_at: null, decided_by: null, decision_note: null, created_at: nowIso(), version: 1 };
       suggestionsTable.insert(row);
       return row;
     }),
@@ -174,7 +174,7 @@ export const rulePacksMock: RulePacksApi = {
       const base = row.versions.find((v) => v.status === "draft") ?? null;
       const published = row.versions.find((v) => v.version_no === row.pack.published_version_no) ?? null;
       const draft = base ?? newVersion(row, published);
-      const nextDraft = { ...draft, rules: upsertRule(draft.rules, s.proposed_rule) };
+      const nextDraft = { ...draft, rules: upsertRule(draft.rules, s.proposed_rule).map(withRuleDefaults) };
       validate(nextDraft.rules, nextDraft.dependencies);
       rulePacksTable.put(bump({ ...row, versions: base ? row.versions.map((v) => (v.id === base.id ? nextDraft : v)) : [...row.versions, nextDraft] }));
       const next = { ...s, status: "accepted" as const, rule_pack_id: packId, accepted_version_id: nextDraft.id, decided_at: nowIso(), decided_by: mockActor().user_id, decision_note: body.note ?? null, version: s.version + 1 };

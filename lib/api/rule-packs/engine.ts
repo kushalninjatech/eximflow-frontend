@@ -4,12 +4,26 @@
  * `POST /required-documents/preview` stays the authority for published packs.
  */
 import type { Schema } from "@/lib/api/core/typed";
+import type { Defaulted } from "@/lib/api/setup/adapter";
 
-export type RuleSpec = Schema<"RuleSpec">;
+/** A rule as written (server defaults: active, mandatory, priority 100, either side). */
+export type RuleSpec = Defaulted<Schema<"RuleSpec">, "is_active" | "level" | "priority" | "side">;
 export type RuleConditions = Schema<"RuleConditions">;
-export type DependencySpec = Schema<"DependencySpec">;
-export type ShipmentFacts = Schema<"ShipmentFacts">;
+export type DependencySpec = Defaulted<Schema<"DependencySpec">, "kind">;
+export type ShipmentFacts = Defaulted<Schema<"ShipmentFacts">, "preference_claimed" | "trade_direction" | "transport_mode">;
 export type RequiredDocument = Schema<"RequiredDocument">;
+/** A rule / dependency as the API returns it (defaults filled in). */
+export type StoredRule = Schema<"RuleSpec">;
+export type StoredDependency = Schema<"DependencySpec">;
+
+/** Fill the server's defaults (what a saved rule looks like when read back). */
+export function withRuleDefaults(r: RuleSpec): StoredRule {
+  return { conditions: {}, lead_time_days: null, note: null, source_citation: null, ...r, is_active: r.is_active ?? true, level: r.level ?? "mandatory", priority: r.priority ?? 100, side: r.side ?? "any" };
+}
+
+export function withDependencyDefaults(d: DependencySpec): StoredDependency {
+  return { ...d, kind: d.kind ?? "needs_data" };
+}
 export type RequirementStage = Schema<"RequirementStage">;
 
 export const GLOBAL = "_global";
