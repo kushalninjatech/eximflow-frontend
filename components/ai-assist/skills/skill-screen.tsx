@@ -298,14 +298,14 @@ export function SkillScreen({ id }: { id: string }) {
         title={t("skills.addVersionTitle", { name: skill.name })}
         description={t("skills.addVersionHint")}
         footer={
-          <div className="flex justify-end gap-2">
+          <>
             <Button variant="ghost" onClick={() => setAdding(false)}>
               {t("common.cancel")}
             </Button>
             <Button variant="primary" onClick={submit} loading={add.isPending}>
               {t("skills.saveVersion")}
             </Button>
-          </div>
+          </>
         }
       >
         {values && (

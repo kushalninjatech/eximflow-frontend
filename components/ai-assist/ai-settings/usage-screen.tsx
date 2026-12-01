@@ -12,6 +12,7 @@ import { Button, RadioGroup, Select, Skeleton, TextInput, useToast } from "@/com
 import { IconAlert, IconDownload, IconPause } from "@/components/ui/icons";
 import { ErrorPanel, HiddenForRole } from "@/components/patterns";
 import { PageBody, PageHeader } from "@/components/shell/panel";
+import { useBreadcrumb } from "@/components/shell/shell-context";
 import { Section } from "../shared";
 
 type T = ReturnType<typeof useT<"purser">>;
@@ -23,25 +24,27 @@ function quantity(t: T, unit: MeterView["unit"], value: string): string {
 
 const NOT_BILLED = ["shadow_runs", "evals", "regulatory_watch"] as const;
 const TONE_BAR = { neutral: "bg-action", warn: "bg-warn", block: "bg-block" } as const;
+const TONE_FILL = { neutral: "fill-action/70", warn: "fill-warn/80", block: "fill-block/80" } as const;
 
 /** Daily bars for one meter (a small multiple: same height scale per tile, hairline baseline). */
-function Bars({ daily, tone, label }: { daily: string[]; tone: MeterView["tone"]; label: string }) {
+function Bars({ daily, tone, label, days }: { daily: string[]; tone: MeterView["tone"]; label: string; days: number }) {
   const values = daily.map(Number);
   const max = Math.max(1, ...values);
   if (!values.length) return null;
-  const w = 100 / values.length;
+  // One slot per day of the month, so early in the month the bars stay narrow and start at the left.
+  const w = 100 / Math.max(days, values.length);
   return (
     <svg viewBox="0 0 100 28" preserveAspectRatio="none" role="img" aria-label={label} className="h-8 w-full">
       <line x1="0" x2="100" y1="27.5" y2="27.5" stroke="currentColor" strokeWidth="0.5" className="text-line" vectorEffect="non-scaling-stroke" />
       {values.map((v, i) => {
         const h = Math.max(0.6, (v / max) * 26);
-        return <rect key={i} x={i * w + w * 0.15} y={27 - h} width={w * 0.7} height={h} rx={0.6} className={cn(TONE_BAR[tone], "opacity-70")} />;
+        return <rect key={i} x={i * w + w * 0.15} y={27 - h} width={w * 0.7} height={h} rx={0.6} className={TONE_FILL[tone]} />;
       })}
     </svg>
   );
 }
 
-function MeterTile({ m, daily }: { m: MeterView; daily: string[] }) {
+function MeterTile({ m, daily, days }: { m: MeterView; daily: string[]; days: number }) {
   const t = useT("purser");
   const pct = m.pct ? Math.min(100, Number(m.pct)) : null;
   return (
@@ -60,7 +63,7 @@ function MeterTile({ m, daily }: { m: MeterView; daily: string[] }) {
           <div className={cn("h-full rounded-full transition-[width] duration-500 [transition-timing-function:var(--ease-out-expo)]", TONE_BAR[m.tone])} style={{ width: `${pct}%` }} />
         </div>
       )}
-      <Bars daily={daily} tone={m.tone} label={t("usage.dailyLabel", { meter: t(`usage.meter.${m.meter}`) })} />
+      <Bars daily={daily} days={days} tone={m.tone} label={t("usage.dailyLabel", { meter: t(`usage.meter.${m.meter}`) })} />
       <p className={cn("m-0 text-[12px] leading-[17px]", m.projectedOver ? "text-warn-ink" : "text-ink-4")}>
         {t("usage.projected", { value: quantity(t, m.unit, m.projected) })}
         {m.overage !== "0" && Number(m.overage) > 0 && <span className="block text-block-ink">{t("usage.overAllowance", { value: quantity(t, m.unit, m.overage) })}</span>}
@@ -146,6 +149,7 @@ export function UsageScreen() {
   const exportUrl = useUsageExportUrl(u?.month ?? month ?? "");
   const months = useMemo(() => (u ? monthOptions(u.month) : []), [u]);
   const left = u ? budgetLeftToday(u) : null;
+  useBreadcrumb(t("usage.title"));
   const daily = new Map(u?.meters.map((m) => [m.meter, m.daily]) ?? []);
 
   return (
@@ -216,7 +220,7 @@ export function UsageScreen() {
             </div>
             <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 wide:grid-cols-3">
               {usage.meters.map((m) => (
-                <MeterTile key={m.meter} m={m} daily={daily.get(m.meter) ?? []} />
+                <MeterTile key={m.meter} m={m} daily={daily.get(m.meter) ?? []} days={new Date(`${u.period_end}T00:00:00Z`).getUTCDate()} />
               ))}
             </ul>
             {u.not_billed.length > 0 && (

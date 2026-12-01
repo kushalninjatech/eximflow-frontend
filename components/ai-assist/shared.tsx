@@ -6,7 +6,7 @@ import { useCallback, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
 import { isApiError, isConflictError } from "@/lib/api/core/errors";
-import { Button, ButtonLink, Dialog, DialogFooter, Skeleton } from "@/components/ui";
+import { Button, ButtonLink, Dialog, Skeleton } from "@/components/ui";
 import { IconRefresh } from "@/components/ui/icons";
 import { AiMark } from "@/components/ai";
 
@@ -104,7 +104,7 @@ export function StaleDialog({ open, onClose, onReload, noun }: { open: boolean; 
       title={t("common.staleTitle")}
       description={t("common.staleBody", { noun })}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={onClose}>
             {t("common.close")}
           </Button>
@@ -118,7 +118,7 @@ export function StaleDialog({ open, onClose, onReload, noun }: { open: boolean; 
           >
             {t("common.reload")}
           </Button>
-        </DialogFooter>
+        </>
       }
     />
   );

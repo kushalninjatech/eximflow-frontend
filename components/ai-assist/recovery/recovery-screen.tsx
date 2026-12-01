@@ -9,7 +9,7 @@ import { isApiError } from "@/lib/api/core/errors";
 import { usePermission } from "@/lib/permissions";
 import { exceptionTone, useExceptions, usePlannableShipments, useShipmentExceptions, type ExceptionListItem } from "@/lib/api/exception-planner";
 import { citationHref } from "@/lib/api/purser";
-import { Button, Dialog, DialogFooter, Drawer, EmptyState, PartyChip, Select } from "@/components/ui";
+import { Button, Dialog, Drawer, EmptyState, PartyChip, Select } from "@/components/ui";
 import { IconChevronRight, IconPlus } from "@/components/ui/icons";
 import { ErrorPanel, HiddenForRole, StatusText } from "@/components/patterns";
 import { PageBody, PageHeader } from "@/components/shell/panel";
@@ -58,14 +58,14 @@ function PlanNewDialog({ open, onClose }: { open: boolean; onClose: () => void }
       title={t("exceptions.planTitle")}
       description={t("exceptions.planHint")}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button variant="primary" disabled={!id} onClick={() => setNext(true)}>
             {t("exceptions.continue")}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
       <div className="p-5">

@@ -5,7 +5,7 @@ import { useT } from "@/lib/i18n";
 import { clock } from "./player";
 import { isApiError } from "@/lib/api/core/errors";
 import { MAX_DURATION_SECONDS, MAX_SIZE_BYTES, uploadProblem, useUploadVoiceNote, type VoiceNote } from "@/lib/api/voice-notes";
-import { Button, Dialog, DialogFooter, FileDrop, Select, formatBytes } from "@/components/ui";
+import { Button, Dialog, FileDrop, Select, formatBytes } from "@/components/ui";
 import { IconFile, IconPlay } from "@/components/ui/icons";
 import { useErrorText } from "@/lib/i18n/errors";
 
@@ -134,14 +134,14 @@ export function UploadDialog({ open, onClose, mode, onUploaded }: { open: boolea
       title={useRecorder ? t("voice.record") : t("voice.upload")}
       description={t("voice.uploadHint")}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={close}>
             {t("common.cancel")}
           </Button>
           <Button variant="primary" onClick={save} disabled={!file || recording} loading={upload.isPending}>
             {t("voice.saveNote")}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
       <div className="flex flex-col gap-4 p-5">

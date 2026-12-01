@@ -168,14 +168,14 @@ export function SkillsScreen() {
         title={t("skills.new")}
         description={t("skills.newHint")}
         footer={
-          <div className="flex justify-end gap-2">
+          <>
             <Button variant="ghost" onClick={() => setOpen(false)}>
               {t("common.cancel")}
             </Button>
             <Button variant="primary" onClick={submit} loading={create.isPending}>
               {t("skills.createSkill")}
             </Button>
-          </div>
+          </>
         }
       >
         <form

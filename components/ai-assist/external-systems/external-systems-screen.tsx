@@ -38,7 +38,7 @@ import {
   type McpScope,
   type PartnerConnection,
 } from "@/lib/api/external-systems";
-import { Button, Checkbox, ConfirmDialog, Dialog, DialogFooter, PartyChip, Segmented, Select, Switch, Textarea, TextInput, useToast } from "@/components/ui";
+import { Button, Checkbox, ConfirmDialog, Dialog, PartyChip, Segmented, Select, Switch, Textarea, TextInput, useToast } from "@/components/ui";
 import { IconAlert, IconCheckCircle, IconExternal, IconLock, IconPlug, IconPlus, IconXCircle } from "@/components/ui/icons";
 import { DependentsList, ErrorPanel, StatusText } from "@/components/patterns";
 import { PageBody, PageHeader } from "@/components/shell/panel";
@@ -153,7 +153,7 @@ function GrantRow({ g, isOwner }: { g: McpGrant; isOwner: boolean }) {
         title={t("external.externalTitle", { client: g.client_name })}
         description={t("external.externalBody")}
         footer={
-          <DialogFooter>
+          <>
             <Button variant="ghost" onClick={() => setConfirmExternal(false)}>
               {t("common.cancel")}
             </Button>
@@ -168,7 +168,7 @@ function GrantRow({ g, isOwner }: { g: McpGrant; isOwner: boolean }) {
             >
               {t("external.allowExternal")}
             </Button>
-          </DialogFooter>
+          </>
         }
       >
         <div className="p-5">
@@ -254,14 +254,14 @@ function ConnectDialog({ open, onClose }: { open: boolean; onClose: () => void }
       title={t("external.connect")}
       description={t("external.connectHint")}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={close}>
             {t("common.cancel")}
           </Button>
           <Button variant="primary" onClick={submit} loading={connect.isPending}>
             {t("external.connectConfirm")}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
       <form
@@ -411,11 +411,11 @@ function PartnerCard({ c }: { c: PartnerConnection }) {
         title={t("external.cantDisconnect", { name: c.party.name })}
         description={t("external.cantDisconnectBody")}
         footer={
-          <DialogFooter>
+          <>
             <Button variant="primary" onClick={() => setDependents(null)}>
               {t("common.close")}
             </Button>
-          </DialogFooter>
+          </>
         }
       >
         <div className="p-5">

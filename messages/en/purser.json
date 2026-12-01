@@ -332,7 +332,7 @@
     "decided": "{status} by {name} · {date}",
     "detected": "Found {date}",
     "disagrees": "Second reading disagrees",
-    "effectiveLabel": "In force",
+    "effectiveLabel": "Takes effect",
     "emptyStatus": "No proposals in “{status}”.",
     "emptyTitle": "Nothing to review",
     "impactTitle": "What it touches here",

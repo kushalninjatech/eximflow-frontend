@@ -23,7 +23,7 @@ import {
   type RecoveryOptionKey,
   type ShipmentException,
 } from "@/lib/api/exception-planner";
-import { Button, ConfirmDialog, Dialog, DialogFooter, Select, Skeleton, Textarea, useToast } from "@/components/ui";
+import { Button, ConfirmDialog, Dialog, Select, Skeleton, Textarea, useToast } from "@/components/ui";
 import { IconCheck, IconCheckCircle, IconChevronDown, IconClock, IconMail, IconRefresh, IconClipboard } from "@/components/ui/icons";
 import { ErrorPanel, HiddenForRole } from "@/components/patterns";
 import { StaleDialog, isStale } from "../shared";
@@ -152,7 +152,7 @@ export function ReplanDialog({ open, onClose, shipmentId, kind }: { open: boolea
       title={t("exceptions.replanTitle")}
       description={t("exceptions.replanHint")}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
@@ -174,7 +174,7 @@ export function ReplanDialog({ open, onClose, shipmentId, kind }: { open: boolea
           >
             {t("exceptions.plan")}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
       <div className="flex flex-col gap-4 p-5">

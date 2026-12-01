@@ -82,7 +82,7 @@ export function ProposalDrawer({ id, onClose, onOpen }: { id: string | null; onC
 
   const footer =
     p && open && canManage ? (
-      <div className="flex flex-col gap-3">
+      <div className="flex w-full flex-col gap-3">
         {!p.second_opinion.agrees && !rejecting && <Textarea label={t("regwatch.overrideNote")} hint={t("regwatch.overrideHint")} value={note} onChange={setNote} rows={2} maxLength={500} />}
         {rejecting && <Textarea label={t("regwatch.rejectReason")} hint={t("regwatch.rejectHint")} value={reason} onChange={setReason} rows={2} maxLength={500} autoFocus />}
         {(problem || (blocker && blocker !== "override_note" && !rejecting)) && (
