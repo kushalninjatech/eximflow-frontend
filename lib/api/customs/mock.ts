@@ -361,7 +361,10 @@ function update(id: string, body: DeclarationUpdate, version: number): Declarati
   const merged = { ...Object.fromEntries(GENERIC.map((f) => [f, d[f]])), ...updates };
   const values = computeValues({ value: merged.value, currency: merged.currency, exchange_rate: merged.exchange_rate, base_value: merged.base_value }, d.base_currency);
   const data: Record<string, FieldValue> = { ...d.data };
-  if (body.data) for (const [k, v] of Object.entries(body.data)) v === null ? delete data[k] : (data[k] = v as FieldValue);
+  for (const [k, v] of Object.entries(body.data ?? {})) {
+    if (v === null) delete data[k];
+    else data[k] = v as FieldValue;
+  }
   const lines = body.lines ? numbered(body.lines) : d.lines;
   const next = { ...d, ...merged, value: str(values.value), exchange_rate: str(values.exchange_rate), base_value: str(values.base_value), data, lines };
   const result = validated(d.country, d.type_code, inputOf(next), decl.name);

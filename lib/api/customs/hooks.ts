@@ -123,7 +123,7 @@ export function useAddDeclarationEvent(id: string) {
   const client = useQueryClient();
   const idem = useIdempotencyKey();
   return useMutation<Declaration, Error, DeclarationEventIn & { effect?: "cleared" | "exited" | "amended" }, Snapshot>({
-    mutationFn: ({ effect: _e, ...body }) => customsApi.addEvent(id, body, { idempotencyKey: idem.key() }),
+    mutationFn: ({ kind, date, ref, note }) => customsApi.addEvent(id, { kind, date, ref, note }, { idempotencyKey: idem.key() }),
     onMutate: async ({ effect, date, ref }) => {
       const snap = await snapshot(client, [customsKeys.detail(id)]);
       if (effect) {
