@@ -8,7 +8,7 @@ const rates: RateRow[] = [{ id: "r1", base: "EUR", quote: "GBP", rate: "0.8420",
 const inv = (o: Partial<AllocInvoice>): AllocInvoice => ({ id: "i", ref: "INV-2026-0144", status: "open", currency: "USD", outstanding: "18900.00", customer_id: "c4", customer_name: "Savannah Agro Supplies Ltd", due_date: "2026-08-14", ...o });
 
 describe("record receipt checks", () => {
-  const base = { amount: "63955.00", currency: "USD", value_date: T };
+  const base = { amount: "63955.00", currency: "USD", value_date: T, source: "manual" as const };
   it("accepts a plain receipt", () => {
     expect(receiptProblem(base)).toBeNull();
   });

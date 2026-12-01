@@ -1,1 +1,140 @@
-{}
+{
+  "nav": {
+    "realisation": "Realisation",
+    "remittances": "Inward remittances",
+    "certificates": "Certificates",
+    "incentives": "Incentives",
+    "scrips": "Scrips",
+    "licences": "Licences",
+    "compliance": "Compliance calendar"
+  },
+  "realisation": {
+    "title": "Realisation",
+    "noScheme": "Your country pack doesn't track proceeds realisation.",
+    "deadline": "Realise by",
+    "deadlinePassed": "Deadline passed",
+    "recordStep": "Record {stage}",
+    "filingDraft": "Prepare {name} data",
+    "filingNote": "{name} data is drafted for you to check; it is never filed automatically.",
+    "status": {
+      "open": "In progress",
+      "complete": "Complete",
+      "cancelled": "Cancelled (payment match undone)"
+    },
+    "quick": {
+      "open": "Open",
+      "dueSoon": "Deadline in 30 days",
+      "passed": "Past deadline",
+      "complete": "Complete"
+    }
+  },
+  "remittance": {
+    "title": "Inward remittances",
+    "record": "Record {short}",
+    "map": "Map to invoices",
+    "unmap": "Undo mapping",
+    "available": "Available",
+    "mapped": "Mapped",
+    "purpose": "Purpose",
+    "eligible": "Can back a certificate",
+    "notInPack": "Your country pack has no inward remittance messages.",
+    "status": {
+      "unallocated": "Not mapped yet",
+      "partially_allocated": "Partly mapped",
+      "allocated": "Mapped"
+    }
+  },
+  "certificate": {
+    "title": "Certificates",
+    "enter": "Enter number",
+    "upload": "Upload file",
+    "result": "{matched} matched, {unmatched} not matched, {duplicates} already imported",
+    "match": {
+      "matched": "Matched",
+      "unmatched": "Not matched yet",
+      "ambiguous": "Matches more than one way",
+      "skipped": "Not matched (cancelled)"
+    }
+  },
+  "request": {
+    "title": "Extension or write-off",
+    "kind": {
+      "extension": "Extension of time",
+      "write_off": "Write-off",
+      "reduction": "Reduction in value"
+    },
+    "status": {
+      "draft": "Draft",
+      "sent": "Sent to the bank",
+      "approved": "Approved by the bank",
+      "rejected": "Rejected by the bank",
+      "withdrawn": "Withdrawn"
+    },
+    "letterNote": "The letter to the bank goes to Approvals before it is sent."
+  },
+  "incentive": {
+    "title": "Incentives",
+    "noProgrammes": "No export incentive programmes in your country pack.",
+    "update": "Update claim",
+    "expected": "Expected",
+    "claimed": "Claimed",
+    "received": "Received",
+    "scrip": "Scrip or scroll no.",
+    "claimDeadline": "Claim by",
+    "askBroker": "Ask the customs broker to amend",
+    "waitingApproval": "Correction request waiting for approval",
+    "status": {
+      "eligible": "Ready to claim",
+      "blocked": "Blocked",
+      "claimed": "Claimed",
+      "sanctioned": "Sanctioned",
+      "received": "Received",
+      "rejected": "Rejected",
+      "expired": "Expired"
+    }
+  },
+  "scrip": {
+    "title": "Scrips",
+    "utilise": "Use against an import",
+    "transfer": "Transfer",
+    "balance": "Balance",
+    "expires": "Expires",
+    "status": {
+      "active": "Active",
+      "partly_used": "Partly used",
+      "used": "Fully used",
+      "transferred": "Transferred",
+      "expired": "Expired"
+    }
+  },
+  "licence": {
+    "title": "Licences",
+    "link": "Link to licence",
+    "entitlement": "Import entitlement",
+    "obligation": "Export obligation",
+    "eoDue": "Obligation due",
+    "status": {
+      "active": "Active",
+      "eo_fulfilled": "Export obligation met",
+      "eodc_applied": "EODC applied",
+      "closed": "Closed (EODC issued)",
+      "expired": "Export obligation period over"
+    }
+  },
+  "compliance": {
+    "title": "Compliance calendar",
+    "overdue": "Overdue",
+    "thisWeek": "This week",
+    "thisMonth": "This month",
+    "later": "Later",
+    "kind": {
+      "registration_renewal": "Registration renewal",
+      "licence_expiry": "Licence import validity ends",
+      "eo_due": "Export obligation due",
+      "realisation_deadline": "Realisation deadline",
+      "scrip_expiry": "Scrip expires",
+      "claim_deadline": "Claim deadline",
+      "certificate_expiry": "Certificate expires"
+    }
+  }
+}

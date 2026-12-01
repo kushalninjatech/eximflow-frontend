@@ -18,6 +18,7 @@ import type {
   InvoiceNoteUpdate,
   InvoicePage,
   InvoiceUpdate,
+  ReminderListItem,
   ReminderPage,
   ReminderQuery,
 } from "./api";
@@ -55,7 +56,7 @@ export function useInvoiceNotes(id: string | null | undefined) {
 
 /** REM-01. */
 export function useReminderList(query: ReminderQuery = {}, opts: { enabled?: boolean } = {}) {
-  return useCursorList({ queryKey: invoiceKeys.reminders(query), fetchPage: (cursor) => invoicesApi.reminders({ ...query, cursor }) as Promise<ReminderPage>, enabled: opts.enabled });
+  return useCursorList<ReminderListItem, ReminderPage>({ queryKey: invoiceKeys.reminders(query), fetchPage: (cursor) => invoicesApi.reminders({ ...query, cursor }), enabled: opts.enabled });
 }
 
 /** Patch one invoice wherever it is cached: detail, list pages, board groups. */
