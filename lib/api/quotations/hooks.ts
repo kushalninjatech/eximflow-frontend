@@ -2,7 +2,8 @@
 
 /** TanStack Query hooks for quotations (QUO-01…QUO-09). Keys from `opKey`; `["orders"]` refreshes all sales. */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { opKey } from "@/lib/api/core/ops";
+import { callOp, defineMockOp, hasMockOp, opKey } from "@/lib/api/core/ops";
+import { mockResponse } from "@/lib/api/core/mock";
 import { useCursorList } from "@/lib/api/core/pagination";
 import { useIdempotencyKey } from "@/lib/api/core/mutations";
 import { requestAiDraft } from "@/lib/api/sales/ai-drafts";
@@ -224,4 +225,19 @@ export function useSaveCostSheet(id: string) {
 /** "Draft with AI" on the quotation editor: ghost values to review; nothing is saved. */
 export function useDraftQuotationWithAi() {
   return useMutation({ mutationFn: (id: string) => requestAiDraft({ kind: "quotation", subject: { type: "quotation", id } }) });
+}
+
+/**
+ * "Undo" on a just-sent quotation message (the outbox holds it until `undo_until`): `POST /outbox/{id}/undo`.
+ * The quotation stays marked sent; only the message is called back. Mock: registered here only if the
+ * outbox domain hasn't registered its own.
+ */
+if (!hasMockOp("undo")) defineMockOp("undo", ({ path }) => mockResponse({ id: path?.outbox_item_id, status: "cancelled" } as never));
+
+export function useUndoSend() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (outboxItemId: string) => callOp("undo", { path: { outbox_item_id: outboxItemId } }),
+    onSettled: () => invalidateSales(qc, [["interactions"], ["outbox"], ["messages"]]),
+  });
 }

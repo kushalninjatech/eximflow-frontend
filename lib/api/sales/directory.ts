@@ -102,3 +102,27 @@ export function supplierName(id: string | null | undefined): string | null {
 }
 
 export { SUPPLIERS as MOCK_SUPPLIERS };
+
+export interface BuyerContact {
+  id: string;
+  name: string;
+  email: string | null;
+}
+
+/** Who at the buyer receives a quotation or proforma (send dialogs). */
+export function useBuyerContacts(partyId: string | null | undefined) {
+  return useQuery({
+    queryKey: ["orders", "directory", "contacts", partyId],
+    enabled: !!partyId,
+    staleTime: 60_000,
+    queryFn: async (): Promise<BuyerContact[]> => {
+      if (getApiMode() === "mock") {
+        const c = customerById(partyId);
+        return mockResponse(c ? [{ id: c.contact.id, name: c.contact.name, email: c.contact.email }] : []);
+      }
+      const list = await callOp("list_contacts", { path: { party_id: partyId as string } });
+      const items = (Array.isArray(list) ? list : []) as { id: string; name: string; email: string | null }[];
+      return items.map((x) => ({ id: x.id, name: x.name, email: x.email ?? null }));
+    },
+  });
+}
