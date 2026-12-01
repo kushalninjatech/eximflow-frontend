@@ -2,9 +2,14 @@
 
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { formatClock } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { IconPause, IconPlay } from "@/components/ui/icons";
+
+/** "0:48", "12:05": minutes and seconds of a recording (never longer than 10 minutes). */
+export function clock(ms: number): string {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
 
 export interface PlayerHandle {
   /** Jump to a position (ms) and play from there. */
@@ -103,7 +108,7 @@ export const VoicePlayer = forwardRef<PlayerHandle, { src: string; durationMs: n
       >
         {playing ? <IconPause size={15} /> : <IconPlay size={15} className="translate-x-px" />}
       </button>
-      <span className="mono w-10 shrink-0 text-end text-[12px] text-ink-3">{formatClock(pos)}</span>
+      <span className="mono w-10 shrink-0 text-end text-[12px] text-ink-3">{clock(pos)}</span>
       <input
         type="range"
         min={0}
@@ -111,7 +116,7 @@ export const VoicePlayer = forwardRef<PlayerHandle, { src: string; durationMs: n
         step={100}
         value={Math.min(pos, total)}
         aria-label={label}
-        aria-valuetext={`${formatClock(pos)} / ${formatClock(total)}`}
+        aria-valuetext={`${clock(pos)} / ${clock(total)}`}
         onChange={(e) => {
           const v = Number(e.target.value);
           if (audio.current && !simulated) audio.current.currentTime = v / 1000;
@@ -119,7 +124,7 @@ export const VoicePlayer = forwardRef<PlayerHandle, { src: string; durationMs: n
         }}
         className={cn("h-1.5 min-w-0 flex-1 cursor-pointer accent-[var(--color-ink)]")}
       />
-      <span className="mono w-10 shrink-0 text-[12px] text-ink-4">{formatClock(total)}</span>
+      <span className="mono w-10 shrink-0 text-[12px] text-ink-4">{clock(total)}</span>
     </div>
   );
 });

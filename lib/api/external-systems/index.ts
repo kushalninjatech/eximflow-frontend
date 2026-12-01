@@ -5,6 +5,6 @@
  */
 export type * from "./types";
 export * from "./logic";
-export { externalSystemsApi, httpExternalSystems, mockExternalSystems, type ExternalSystemsApi } from "./api";
+export { externalSystemsApi, httpExternalSystems, mockExternalSystems, type ExternalSystemsApi, type PartnerCandidate, PARTNER_ROLES } from "./api";
 export * from "./hooks";
 export { resetExternalSystemsMock } from "./mock";

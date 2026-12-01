@@ -35,6 +35,8 @@ export function useExceptions(q: ExceptionListQuery = {}) {
   });
 }
 
+export const usePlannableShipments = (enabled = true) => useQuery({ queryKey: ["exceptions", "plannable"], queryFn: () => exceptionPlannerApi.plannable(), enabled, staleTime: 60_000 });
+
 export function useShipmentExceptions(shipmentId: string | null) {
   return useQuery({ queryKey: exceptionKeys.forShipment(shipmentId ?? ""), queryFn: () => exceptionPlannerApi.forShipment(shipmentId!), enabled: !!shipmentId });
 }

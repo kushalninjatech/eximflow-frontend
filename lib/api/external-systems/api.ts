@@ -1,5 +1,7 @@
 /** External systems data access. Not in openapi.json yet (backend wave AG4); every http call is marked. */
 import { request } from "@/lib/api/core/http";
+import { callOp } from "@/lib/api/core/ops";
+import { PARTIES } from "@/lib/api/ai-admin/world";
 import { byMode } from "@/lib/api/ai-admin/adapter";
 import { externalSystemsMock as m } from "./mock";
 import type { AgentEndpoint, ExternalLogPage, LogQuery, McpGrant, McpGrantUpdate, PartnerConnect, PartnerConnection } from "./types";
@@ -17,7 +19,20 @@ export interface ExternalSystemsApi {
   verifyEndpoint(id: string, ifMatch?: string): Promise<AgentEndpoint>;
   rejectEndpoint(id: string, reason: string, ifMatch?: string): Promise<AgentEndpoint>;
   logs(q?: LogQuery): Promise<ExternalLogPage>;
+  /** Parties that can be connected as partners: forwarders, suppliers, carriers and customs brokers. */
+  partnerCandidates(): Promise<PartnerCandidate[]>;
 }
+
+export interface PartnerCandidate {
+  id: string;
+  name: string;
+  country: string;
+  role: string;
+}
+
+export const PARTNER_ROLES = ["forwarder", "supplier", "carrier", "customs_broker"] as const;
+/** The contract's party roles that count as partners (PartyRole). */
+const CONTRACT_PARTNER_ROLES = ["freight_forwarder", "shipping_line", "customs_broker", "supplier", "trucker"] as const;
 
 const e = encodeURIComponent;
 const BASE = "/external-systems";
@@ -47,6 +62,13 @@ export const httpExternalSystems: ExternalSystemsApi = {
   rejectEndpoint: (id, reason, ifMatch) => request(`${BASE}/party-endpoints/${e(id)}/reject`, { method: "POST", body: { reason }, ifMatch }),
   // MOCK: GET /external-systems/logs not in openapi.json
   logs: (q = {}) => request(`${BASE}/logs`, { query: { connector_id: q.connector_id ?? undefined, connector_type: q.connector_type ?? undefined, status: q.status ?? undefined, cursor: q.cursor ?? undefined, limit: q.limit } }),
+  partnerCandidates: async () => {
+    const page = await callOp("list_parties", { query: { limit: 200 } });
+    const items = "items" in page ? page.items : [];
+    return items
+      .map((p) => ({ id: p.id, name: p.display_name ?? p.legal_name, country: p.country, role: p.roles.find((r) => (CONTRACT_PARTNER_ROLES as readonly string[]).includes(r)) ?? "" }))
+      .filter((p) => p.role);
+  },
 };
 
 export const mockExternalSystems: ExternalSystemsApi = {
@@ -62,6 +84,7 @@ export const mockExternalSystems: ExternalSystemsApi = {
   verifyEndpoint: (id, ifMatch) => m.verifyEndpoint(id, ifMatch),
   rejectEndpoint: (id, reason, ifMatch) => m.rejectEndpoint(id, reason, ifMatch),
   logs: (q) => m.logs(q),
+  partnerCandidates: async () => PARTIES.filter((p) => (PARTNER_ROLES as readonly string[]).includes(p.role)).map((p) => ({ id: p.id, name: p.name, country: p.country, role: p.role })),
 };
 
 export const externalSystemsApi: ExternalSystemsApi = byMode({ http: httpExternalSystems, mock: mockExternalSystems });

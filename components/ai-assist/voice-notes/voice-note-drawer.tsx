@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { formatClock, formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { useMe } from "@/lib/api/me";
@@ -31,11 +32,12 @@ import { ArchiveDialog, ErrorPanel } from "@/components/patterns";
 import { CitationChip } from "@/components/purser/citation-chip";
 import { citationHref } from "@/lib/api/purser";
 import { DrawerSection, StaleDialog, isStale } from "../shared";
-import { VoicePlayer, type PlayerHandle } from "./player";
+import { VoicePlayer, clock, type PlayerHandle } from "./player";
 import { languageName } from "./upload-dialog";
 
 function ProposalCard({ note, p, onSeek, canDecide }: { note: VoiceNote; p: VoiceProposal; onSeek: (ms: number) => void; canDecide: (p: VoiceProposal, text?: string) => string | null }) {
   const t = useT("purser");
+  const router = useRouter();
   const toast = useToast();
   const errorText = useErrorText();
   const accept = useAcceptProposal(note.id);
@@ -54,7 +56,7 @@ function ProposalCard({ note, p, onSeek, canDecide }: { note: VoiceNote; p: Voic
         onSuccess: (n) => {
           const done = n.proposals.find((x) => x.id === p.id);
           const href = done?.result ? (done.result.type === "approval" ? `/approvals?id=${encodeURIComponent(done.result.id)}` : done.result.type === "task" ? `/tasks?id=${encodeURIComponent(done.result.id)}` : citationHref(done.result.type, done.result.id)) : null;
-          toast(t(`voice.outcome.${acceptOutcome(p.kind)}`), { tone: "ok", action: href ? { label: t("voice.openResult"), onClick: () => window.location.assign(href) } : undefined });
+          toast(t(`voice.outcome.${acceptOutcome(p.kind)}`), { tone: "ok", action: href ? { label: t("voice.openResult"), onClick: () => router.push(href) } : undefined });
         },
         onError: (e) => toast(errorText(e), { tone: "block" }),
       },
@@ -103,9 +105,9 @@ function ProposalCard({ note, p, onSeek, canDecide }: { note: VoiceNote; p: Voic
         type="button"
         onClick={() => onSeek(p.evidence.start_ms)}
         className="mt-3 flex w-full items-start gap-2 rounded-control border-s-2 border-ai-blue/50 bg-subtle px-3 py-2 text-start text-[12.5px] italic leading-[18px] text-ink-3 hover:bg-hover"
-        aria-label={t("voice.playEvidence", { at: formatClock(p.evidence.start_ms) })}
+        aria-label={t("voice.playEvidence", { at: clock(p.evidence.start_ms) })}
       >
-        <span className="mono shrink-0 not-italic text-ink-4">{formatClock(p.evidence.start_ms)}</span>
+        <span className="mono shrink-0 not-italic text-ink-4">{clock(p.evidence.start_ms)}</span>
         <span dir="auto">“{p.evidence.quote}”</span>
       </button>
       {open && (
@@ -151,7 +153,7 @@ function Transcript({ note, position, onSeek, canEdit, aiOn }: { note: VoiceNote
   const [view, setView] = useState<"original" | "translated">("original");
   const [stale, setStale] = useState(false);
   const tr = note.transcript;
-  const active = tr ? segmentAt(tr.segments, position) : -1;
+  const active = tr && position > 0 ? segmentAt(tr.segments, position) : -1;
 
   const save = () =>
     update.mutate(draft, {

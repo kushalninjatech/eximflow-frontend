@@ -3,8 +3,8 @@
 
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
-import { formatClock } from "@/lib/format";
 import { useT } from "@/lib/i18n";
+import { clock } from "./player";
 import { useMe } from "@/lib/api/me";
 import { useAnyAiFeature } from "@/lib/api/ai-admin";
 import { proposalProgress, useVoiceNotes, type VoiceNote, type VoiceNoteOrigin, type VoiceNoteStatus } from "@/lib/api/voice-notes";
@@ -75,7 +75,7 @@ export function VoiceNotesScreen() {
         id: "recorded",
         header: t("voice.col.recorded"),
         kind: "date",
-        width: 150,
+        width: 124,
         value: (r) => r.created_at,
         cell: (r) => <DateText value={r.created_at} mode="relative" />,
         card: "meta",
@@ -83,7 +83,7 @@ export function VoiceNotesScreen() {
       {
         id: "who",
         header: t("voice.col.who"),
-        minWidth: 200,
+        minWidth: 170,
         value: (r) => r.party?.name ?? r.recorded_by?.name ?? "",
         cell: (r) =>
           r.party ? (
@@ -99,11 +99,11 @@ export function VoiceNotesScreen() {
       {
         id: "snippet",
         header: t("voice.col.snippet"),
-        minWidth: 260,
+        minWidth: 220,
         value: (r) => r.transcript?.translated_text ?? r.transcript?.text ?? "",
         cell: (r) =>
           r.transcript ? (
-            <span dir="auto" className="line-clamp-1 text-ink-3">
+            <span dir="auto" className="block min-w-0 max-w-full truncate text-ink-3">
               {r.transcript.translated_text ?? r.transcript.text}
             </span>
           ) : (
@@ -111,17 +111,17 @@ export function VoiceNotesScreen() {
           ),
         card: "subtitle",
       },
-      { id: "language", header: t("voice.col.language"), width: 130, value: (r) => r.language, cell: (r) => <span className="text-ink-3">{languageName(r.language)}</span>, card: "hidden" },
+      { id: "language", header: t("voice.col.language"), width: 150, hidden: true, value: (r) => r.language, cell: (r) => <span className="text-ink-3">{languageName(r.language)}</span>, card: "hidden" },
       {
         id: "length",
         header: t("voice.col.length"),
-        width: 90,
+        width: 84,
         align: "end",
         value: (r) => Number(r.duration_seconds),
         cell: (r) => (
           <span className="mono inline-flex items-center gap-1 text-[12.5px] text-ink-3">
             <IconPlay size={10} />
-            {formatClock(Number(r.duration_seconds) * 1000)}
+            {clock(Number(r.duration_seconds) * 1000)}
           </span>
         ),
         card: "meta",
@@ -138,7 +138,7 @@ export function VoiceNotesScreen() {
         id: "status",
         header: t("voice.col.status"),
         kind: "status",
-        width: 150,
+        width: 148,
         value: (r) => r.status,
         cell: (r) => (r.untrusted ? <StatusText tone="neutral">{t("voice.status.inInbox")}</StatusText> : <StatusText tone={STATUS_TONE[r.status]}>{t(`voice.status.${r.status}`)}</StatusText>),
         card: "badge",

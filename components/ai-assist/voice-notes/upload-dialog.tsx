@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { formatClock } from "@/lib/format";
 import { useT } from "@/lib/i18n";
+import { clock } from "./player";
 import { isApiError } from "@/lib/api/core/errors";
 import { MAX_DURATION_SECONDS, MAX_SIZE_BYTES, uploadProblem, useUploadVoiceNote, type VoiceNote } from "@/lib/api/voice-notes";
 import { Button, Dialog, DialogFooter, FileDrop, Select, formatBytes } from "@/components/ui";
@@ -60,17 +60,16 @@ export function UploadDialog({ open, onClose, mode, onUploaded }: { open: boolea
   const recordable = canRecord();
   const useRecorder = mode === "record" && recordable;
 
-  useEffect(() => {
-    if (!open) {
-      setFile(null);
-      setProblem(null);
-      setLanguage("");
-      setElapsed(0);
-      recorder.current?.stream.getTracks().forEach((tr) => tr.stop());
-      recorder.current = null;
-      setRecording(false);
-    }
-  }, [open]);
+  const close = () => {
+    setFile(null);
+    setProblem(null);
+    setLanguage("");
+    setElapsed(0);
+    recorder.current?.stream.getTracks().forEach((tr) => tr.stop());
+    recorder.current = null;
+    setRecording(false);
+    onClose();
+  };
 
   useEffect(() => {
     if (!recording) return;
@@ -120,7 +119,7 @@ export function UploadDialog({ open, onClose, mode, onUploaded }: { open: boolea
       {
         onSuccess: (n) => {
           onUploaded(n);
-          onClose();
+          close();
         },
         onError: (e) => setProblem(isApiError(e, "validation") ? Object.values(e.fieldErrors)[0] ?? errorText(e) : errorText(e)),
       },
@@ -130,13 +129,13 @@ export function UploadDialog({ open, onClose, mode, onUploaded }: { open: boolea
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={close}
       dismissible={!upload.isPending && !recording}
       title={useRecorder ? t("voice.record") : t("voice.upload")}
       description={t("voice.uploadHint")}
       footer={
         <DialogFooter>
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="ghost" onClick={close}>
             {t("common.cancel")}
           </Button>
           <Button variant="primary" onClick={save} disabled={!file || recording} loading={upload.isPending}>
@@ -158,7 +157,7 @@ export function UploadDialog({ open, onClose, mode, onUploaded }: { open: boolea
               {recording && <span aria-hidden="true" className="absolute inset-0 animate-ping rounded-full bg-block/30" />}
             </button>
             <span className="mono text-[15px] text-ink tabular-nums" aria-live="polite">
-              {formatClock(elapsed * 1000)} / {formatClock(MAX_DURATION_SECONDS * 1000)}
+              {clock(elapsed * 1000)} / {clock(MAX_DURATION_SECONDS * 1000)}
             </span>
             <span className="text-[12.5px] text-ink-4">{recording ? t("voice.recordingNow") : t("voice.pressToRecord")}</span>
           </div>
@@ -172,7 +171,7 @@ export function UploadDialog({ open, onClose, mode, onUploaded }: { open: boolea
               <div className="min-w-0 flex-1">
                 <p className="m-0 truncate text-[13.5px] font-medium">{file.name}</p>
                 <p className="m-0 text-[12px] text-ink-4">
-                  {formatClock(Number(file.duration) * 1000)} · {formatBytes(file.blob.size)}
+                  {clock(Number(file.duration) * 1000)} · {formatBytes(file.blob.size)}
                 </p>
               </div>
               <Button size="sm" variant="ghost" onClick={() => setFile(null)}>

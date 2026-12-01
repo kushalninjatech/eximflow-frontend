@@ -25,6 +25,8 @@ export const useMcpGrants = () => useQuery({ queryKey: externalKeys.grants(), qu
 export const usePartnerConnections = () => useQuery({ queryKey: externalKeys.partners(), queryFn: () => externalSystemsApi.partners() });
 export const useAgentEndpoints = () => useQuery({ queryKey: externalKeys.endpoints(), queryFn: () => externalSystemsApi.endpoints() });
 
+export const usePartnerCandidates = (enabled = true) => useQuery({ queryKey: ["external-systems", "candidates"], queryFn: () => externalSystemsApi.partnerCandidates(), enabled, staleTime: 5 * 60_000 });
+
 export function useExternalLogs(q: LogQuery = {}) {
   const list = useCursorList<ExternalLogEntry, ExternalLogPage>({ queryKey: externalKeys.logs(q), fetchPage: (cursor) => externalSystemsApi.logs({ ...q, cursor, limit: q.limit ?? 50 }) });
   const summary = useMemo(() => summarizeLogs(list.items), [list.items]);

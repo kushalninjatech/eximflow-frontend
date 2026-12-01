@@ -31,6 +31,26 @@ export function useParam(name: string): [string | null, (value: string | null, o
   return [value, set];
 }
 
+/** Set several search params at once (one navigation). */
+export function useSetParams(): (patch: Record<string, string | null>, opts?: { push?: boolean }) => void {
+  const router = useRouter();
+  const pathname = usePathname();
+  return useCallback(
+    (patch, opts = {}) => {
+      const p = new URLSearchParams(window.location.search);
+      for (const [k, v] of Object.entries(patch)) {
+        if (v === null || v === "") p.delete(k);
+        else p.set(k, v);
+      }
+      const qs = p.toString();
+      const url = `${pathname}${qs ? `?${qs}` : ""}`;
+      if (opts.push) router.push(url, { scroll: false });
+      else router.replace(url, { scroll: false });
+    },
+    [pathname, router],
+  );
+}
+
 /** A titled section on a settings-style page. */
 export function Section({ title, description, actions, children, className, id }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; id?: string }) {
   return (
