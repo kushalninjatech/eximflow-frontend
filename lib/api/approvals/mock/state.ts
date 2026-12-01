@@ -265,8 +265,8 @@ export function outboxItem(id: string): OutboxItemRead {
 }
 
 /** Other mocks propose through here (desks' ProposeApproval), as `ApprovalService.propose`. */
-export function proposeMock(a: Omit<Approval, "id" | "version" | "created_at" | "status" | "status_label">): Approval {
-  const row: Approval = { ...a, id: newId(), version: 1, created_at: new Date().toISOString(), status: "pending", status_label: APPROVAL_STATUS_LABELS.pending } as Approval;
+export function proposeMock(a: Omit<Approval, "id" | "version" | "created_at" | "status" | "status_label"> & { id?: string }): Approval {
+  const row: Approval = { ...a, id: a.id ?? newId(), version: 1, created_at: new Date().toISOString(), status: "pending", status_label: APPROVAL_STATUS_LABELS.pending } as Approval;
   approvals = [row, ...approvals];
   notify(row, "created");
   return structuredClone(row);

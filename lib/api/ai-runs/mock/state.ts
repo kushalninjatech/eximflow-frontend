@@ -59,7 +59,7 @@ export function listRuns(f: RunFilters = {}, cursor?: string | null, limit?: num
   if (f.status) rows = rows.filter((r) => r.status === f.status);
   if (f.mode) rows = rows.filter((r) => r.mode === f.mode);
   if (f.subject_type) rows = rows.filter((r) => r.subject?.type === f.subject_type);
-  if (f.subject_id) rows = rows.filter((r) => r.subject?.id === f.subject_id);
+  if (f.subject_id) rows = rows.filter((r) => r.subject?.id === f.subject_id || r.subject?.ref === f.subject_id);
   rows = [...rows].sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
   return mockPage(rows.map(summaryOf), { cursor, limit: limit ?? 50 });
 }
@@ -81,7 +81,7 @@ const ACTIVITY_OUTCOME: Partial<Record<RunOutcome, ActivityEntry["outcome"]>> = 
 export function activityFor(subjectType: string, subjectId: string, cursor?: string | null, limit?: number | null): ActivityPage {
   const approvals = new Map(allApprovals().map((a) => [a.id, a]));
   const entries: ActivityEntry[] = live()
-    .filter((r) => r.subject?.type === subjectType && r.subject.id === subjectId)
+    .filter((r) => r.subject?.type === subjectType && (r.subject.id === subjectId || r.subject.ref === subjectId)) // record routes may use the reference (EXP-0418)
     .flatMap((r): ActivityEntry[] => {
       const a = r.approval_id ? approvals.get(r.approval_id) : undefined;
       const source = r.desk ? DESK_NAMES[r.desk] : r.job_label;

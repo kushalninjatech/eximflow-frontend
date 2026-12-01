@@ -67,7 +67,41 @@
     "manualWay": "The manual way: {manual}",
     "today": "{count, plural, one {# today} other {# today}}",
     "pending": "{count} waiting",
-    "automatic": "{count} done automatically"
+    "automatic": "{count} done automatically",
+    "subtitle": "Choose what runs on its own and what waits for you",
+    "on": "On",
+    "accuracy": "Accuracy",
+    "approvedAsIs": "Approved as is",
+    "beforeItActs": "Before it acts",
+    "levelFor": "Before it acts: {what}",
+    "noPolicies": "Everything it proposes waits for you.",
+    "openDesk": "Open desk",
+    "readiness": "Readiness",
+    "suggestions": "{count, plural, one {# suggested change} other {# suggested changes}}",
+    "pauseAll": "Pause all automations",
+    "pauseAllTitle": "Pause every automation?",
+    "pauseAllBody": "Every AI surface disappears for everyone in this workspace, and work goes back to the manual way. Nothing already approved is undone. You can turn AI back on from here or in Settings.",
+    "pausedAll": "All automations paused. Everything works by hand.",
+    "pauseName": "Pause {name}",
+    "resumeName": "Resume {name}",
+    "pausedToast": "{name} paused. The manual way carries on.",
+    "resumed": "{name} is running again.",
+    "sideLabel": "Learned facts and limits",
+    "conditions": {
+      "channels": "by {channels} only",
+      "maxAmount": "up to {amount}",
+      "parties": "{count, plural, one {# party} other {# parties}}",
+      "threshold": "asks below {pct}% confident"
+    },
+    "kpi": {
+      "today": "Today",
+      "waiting": "Waiting for you",
+      "automatic": "Done automatically",
+      "automaticSub": "with a 30 s undo window",
+      "accuracy": "Accuracy",
+      "accuracySub": "{count, plural, one {across # decision} other {across # decisions}}",
+      "paused": "Paused"
+    }
   },
   "automationNames": {
     "smart_inbox": "Smart inbox",
@@ -123,7 +157,82 @@
       "dry_run": "Would have (shadow mode)"
     },
     "nextSteps": "Next steps",
-    "nextStepsManual": "Checklist (AI is off for this desk)"
+    "nextStepsManual": "Checklist (AI is off for this desk)",
+    "subtitle": "AI workers shaped like your team's roles",
+    "purpose": {
+      "documentation": "Reads, checks and drafts documents; chases corrections and filings.",
+      "logistics": "Bookings, cut-offs, forwarder follow-ups and buyer updates.",
+      "collections": "Invoices, reminders, payment matching and realisation.",
+      "sales": "Enquiries, missing details and quotation follow-ups."
+    },
+    "stats": {
+      "open": "Open plans",
+      "waiting": "Waiting",
+      "scheduled": "Scheduled",
+      "done7d": "Done, 7 days"
+    },
+    "totals": {
+      "on": "Desks on",
+      "shadow": "{count} in shadow mode",
+      "open": "Open plans",
+      "waiting": "Waiting for you",
+      "done7d": "Done in 7 days"
+    },
+    "spend": "Spend this month",
+    "overBudget": "{count, plural, one {# plan over budget} other {# plans over budget}}",
+    "lastTurn": "Last ran",
+    "never": "Not yet",
+    "open": "Open desk",
+    "oneWriter": "Desks never change a record themselves: every change goes through the record's own rules, and anything outward waits for approval unless you allowed it.",
+    "oneWriterShort": "Changes still go through the record and your approvals.",
+    "modeFor": "{desk} mode",
+    "modeSet": "{desk}: {mode}.",
+    "manualWay": "Work from each record's Next steps checklist.",
+    "manualShipments": "Shipments",
+    "manualTasks": "Tasks",
+    "offNote": "This desk is off. Its plans stay readable and each record's Next steps checklist works by hand.",
+    "shadowNote": "Shadow mode: the desk plans without showing or sending anything, so its accuracy can be measured.",
+    "noCases": "Not working on anything right now.",
+    "noTurns": "Nothing yet.",
+    "changeAutonomy": "Change",
+    "progress": "{done} of {total} done",
+    "waitingCount": "{count} waiting for you",
+    "nextWake": "next {when}",
+    "caseStatuses": {
+      "active": "Active",
+      "paused": "Paused",
+      "closed": "Closed"
+    },
+    "overdue": "Overdue {time}",
+    "due": "Due in {time}",
+    "waitsFor": "Waits for: {steps}",
+    "scheduledFor": "Scheduled {when}",
+    "nextAction": "Next:",
+    "doneByDesk": "Done by {desk}",
+    "doneBy": "Done by {name}",
+    "replanned": "Re-planned: the record changed",
+    "trigger": "Started by: {trigger}",
+    "usedModel": "chose with AI",
+    "noModel": "no model call",
+    "openRun": "See the run",
+    "caseTitle": "Desk plan",
+    "caseHeading": "{ref} · {desk}",
+    "caseNotFound": "This plan wasn't found.",
+    "caseSummary": "Plan summary",
+    "linked": "Linked:",
+    "planDone": "Progress",
+    "nextWakeLabel": "Next run",
+    "turnsToday": "Runs today",
+    "turnsOf": "{count} of 12",
+    "budgetLabel": "Budget",
+    "plan": "Plan",
+    "turns": "What it did",
+    "created": "Started {when}",
+    "pausedToast": "Plan paused. Nothing runs until someone resumes it.",
+    "resumedToast": "Plan resumed.",
+    "ran": "Running now.",
+    "ranShadow": "Running now in shadow mode: nothing is sent.",
+    "nothingNext": "Nothing to do next."
   },
   "risks": {
     "first_contact": "First message to this recipient",
@@ -179,7 +288,9 @@
     "count": "{count, plural, one {# waiting} other {# waiting}}",
     "groupBy": {
       "desk": "By desk",
-      "urgency": "By urgency"
+      "urgency": "By urgency",
+      "deskShort": "Desk",
+      "urgencyShort": "Urgency"
     },
     "approve": {
       "send": "Approve & send",
@@ -194,7 +305,9 @@
       "delete": "Approve deletion",
       "remember": "Remember this",
       "addRule": "Add rule",
-      "submitSi": "Approve & submit"
+      "submitSi": "Approve & submit",
+      "editedSend": "Approve edited & send",
+      "confirmShort": "Approve"
     },
     "edit": "Edit",
     "reject": "Reject",
@@ -216,18 +329,30 @@
       "undo": "Undo",
       "sent": "Sent for you",
       "undone": "Undone",
-      "tooLate": "Too late to undo: it has already gone."
+      "tooLate": "Too late to undo: it has already gone.",
+      "restored": "Undone. Nothing was sent."
     },
     "batch": {
       "action": "Approve {count, plural, one {# low-risk item} other {# low-risk items}}",
       "confirm": "Approve {count, plural, one {# item} other {# items}} as they are?",
       "excluded": "{count, plural, one {# item needs its own look} other {# items need their own look}}",
-      "result": "{ok, plural, one {# approved} other {# approved}}{failed, plural, =0 {} other {, # not approved}}"
+      "result": "{ok, plural, one {# approved} other {# approved}}{failed, plural, =0 {} other {, # not approved}}",
+      "description": "Each one is approved on its own; if one can't go, the rest still do.",
+      "keywords": "approve all low risk batch",
+      "exclusions": {
+        "not_pending": "{count} already decided",
+        "expired": "{count} expired",
+        "risky": "{count} with something to check",
+        "needs_edit": "{count} that need an edit"
+      }
     },
     "swipe": {
       "approve": "Swipe to approve",
       "confirm": "Approve this? It has something to check.",
-      "open": "Open to decide"
+      "open": "Open to decide",
+      "check": "Check first",
+      "confirmHint": "Swipe to approve after a check",
+      "tierC": "Decide this on the web: it needs a second check."
     },
     "blocks": {
       "decided": "Someone already decided this one.",
@@ -251,7 +376,92 @@
     "evidence": "Evidence",
     "doneForYou": "Done for you",
     "decidedBy": "{action} by {name}",
-    "proposedBy": "Proposed by {desk} · approved by {name}"
+    "proposedBy": "Proposed by {desk} · approved by {name}",
+    "meta": "{count, plural, one {# waiting} other {# waiting}} · {auto, plural, =0 {nothing done automatically today} one {# done automatically today} other {# done automatically today}}",
+    "historyTitle": "Decided",
+    "historyMeta": "Recent decisions",
+    "history": "Decided",
+    "backToWaiting": "Waiting for you",
+    "historyEmpty": "No decisions yet.",
+    "noMatches": "Nothing matches your search.",
+    "search": "Search approvals",
+    "loadMore": "Show more",
+    "detailTitle": "Approval",
+    "queueLabel": "Approvals queue",
+    "tabsLabel": "Filter approvals",
+    "groupByLabel": "Group approvals",
+    "notFoundTitle": "This approval wasn't found",
+    "notFoundBody": "It may have been removed, or the link is wrong. Everything still waiting for you is on the left.",
+    "aiOffNote": "AI is off for this workspace. Decisions people send for approval still arrive here.",
+    "suggestedBy": "Suggested by AI · {source}",
+    "draftedByPerson": "Drafted by a person",
+    "hiddenAmount": "Amount hidden for your role",
+    "to": "To",
+    "risksLabel": "Things to check",
+    "moreRisks": "+{count}",
+    "draft": "Draft",
+    "draftOn": "{channel} draft",
+    "editing": "Editing",
+    "subject": "Subject",
+    "body": "Message",
+    "bodyEmpty": "The message can't be empty.",
+    "attachments": "Attachments",
+    "removeAttachment": "Remove {name}",
+    "recipientsLocked": "Recipients can't be changed here. To write to someone else, reject it and draft again.",
+    "changesTo": "changes to",
+    "whatChanged": "What you changed",
+    "rejectedBecause": "Rejected because",
+    "openRun": "See what AI did",
+    "openPlan": "Open the desk's plan",
+    "byPolicy": "Done automatically",
+    "decidedByAt": "{name} · {time}",
+    "doneEditing": "Done editing",
+    "skip": "Skip",
+    "undoHint": "You can undo for 30 seconds after approving.",
+    "allowSimilarDone": "Similar messages to {name} will now go out without asking.",
+    "openItem": "Open {title}",
+    "openToDecide": "Open to decide",
+    "quotes": {
+      "caption": "Freight quotes compared",
+      "provider": "Forwarder",
+      "price": "Price",
+      "transit": "Transit",
+      "freeDays": "Free days",
+      "validUntil": "Valid until",
+      "recommended": "Recommended",
+      "days": "{count, plural, one {# day} other {# days}}"
+    },
+    "blockHints": {
+      "decided": "Someone already decided this one.",
+      "expired": "It's past its deadline. If it's still needed, start it again from the record.",
+      "scan_findings": "The outbound check found something in the message. Edit it out before approving.",
+      "permission": "Your role can read approvals but not decide them.",
+      "over_limit": "This is above your approval limit. Someone with a higher limit, or the owner, can approve it.",
+      "limit_currency": "Your approval limit is in another currency, so it can't be checked. Ask someone with a limit in this currency.",
+      "owner_required": "Payments this large need the owner."
+    },
+    "editErrors": {
+      "subject_too_long": "The subject is too long (300 characters at most).",
+      "body_empty": "The message can't be empty.",
+      "body_too_long": "The message is too long.",
+      "too_many_attachments": "Up to 20 attachments.",
+      "not_editable": "Only the subject, message and attachments can be changed."
+    },
+    "rejectDialog": {
+      "title": "Reject this suggestion",
+      "cancel": "Cancel",
+      "confirm": "Reject suggestion",
+      "required": "Say why, in a few words.",
+      "tooLong": "Keep it under 1,000 characters.",
+      "whatWasWrong": "What was wrong? (optional)",
+      "criticalTitle": "This lowers similar actions to Always ask",
+      "criticalBody": "A wrong recipient, record, fact or language is a serious mistake, so the AI will ask you about every similar action until someone raises it again."
+    },
+    "tray": {
+      "rejected": "Rejected",
+      "done": "Done",
+      "dismiss": "Dismiss"
+    }
   },
   "runs": {
     "title": "AI runs",
@@ -293,7 +503,92 @@
       "wait": "Waited"
     },
     "activity": "AI activity",
-    "activityEmpty": "No AI activity on this record yet."
+    "activityEmpty": "No AI activity on this record yet.",
+    "model": "Model",
+    "prompt": "Prompt",
+    "runId": "Run id",
+    "subtitle": "Every AI run: what it was for, what came of it, timing and cost",
+    "empty": "No AI runs yet.",
+    "noMatches": "No runs match these filters.",
+    "allForRecord": "All AI activity",
+    "forRecord": "For record",
+    "filters": {
+      "label": "Filter runs",
+      "any": "Any",
+      "desk": "Desk",
+      "job": "Job",
+      "outcome": "Outcome",
+      "status": "Status",
+      "mode": "Mode",
+      "attention": "Needs attention",
+      "clear": "Clear filters",
+      "clearRecord": "Show every record"
+    },
+    "totals": {
+      "runs": "Runs",
+      "waiting": "{count} waiting for you",
+      "cost": "Cost",
+      "costSub": "USD, exact",
+      "costHidden": "Hidden for your role",
+      "tokens": "Tokens",
+      "tokensSub": "{input} in · {output} out",
+      "cache": "From cache",
+      "cacheSub": "Input tokens reused"
+    },
+    "cols": {
+      "when": "When",
+      "job": "Job",
+      "summary": "What it did",
+      "outcome": "Outcome",
+      "duration": "Time"
+    },
+    "duration": {
+      "ms": "{n} ms",
+      "s": "{n} s",
+      "min": "{m} min {s} s"
+    },
+    "deskPlanner": {
+      "documentation": "Documentation desk",
+      "logistics": "Logistics desk",
+      "collections": "Collections desk",
+      "sales": "Sales desk"
+    },
+    "notFound": "This run wasn't found.",
+    "overview": "Run summary",
+    "openApproval": "Open the approval",
+    "attempts": "{count, plural, one {# attempt} other {# attempts}}",
+    "tokens": "Tokens",
+    "cached": "{pct}% from cache",
+    "confidence": "Confidence",
+    "tiers": {
+      "decide": "Small model",
+      "fast": "Fast model",
+      "frontier": "Large model"
+    },
+    "output": "What it produced",
+    "stepTiming": "Took {time}",
+    "noTools": "No tools used.",
+    "noEvidence": "No evidence recorded.",
+    "noCalls": "No model calls: rules decided.",
+    "purpose": "Purpose",
+    "purposes": {
+      "primary": "Primary",
+      "fallback": "Fallback",
+      "second_opinion": "Second opinion",
+      "repair": "Repair",
+      "judge": "Check"
+    },
+    "callStatus": "Result",
+    "callStatuses": {
+      "succeeded": "OK",
+      "failed": "Failed",
+      "refused": "Refused",
+      "invalid": "Invalid output"
+    },
+    "latency": "Time",
+    "workflow": "Workflow",
+    "traceId": "Trace id",
+    "noPrompts": "Prompts and raw model output are never shown."
   },
   "accuracy": {
     "title": "Accuracy",
@@ -318,7 +613,33 @@
       "precision_blocking": "Precision on blocking findings",
       "field_accuracy": "Fields read right",
       "coverage": "Coverage"
-    }
+    },
+    "range": "{lower}–{upper}% · {n, plural, one {# item} other {# items}}",
+    "earlyShort": "Early",
+    "subtitle": "Last {days} days, measured in this workspace",
+    "intro": "How often each job's work is approved as is, or (in shadow mode) matches what your team did. Every rate shows its range and how many items it rests on.",
+    "synthetic": "Demo numbers: synthetic, not published accuracy.",
+    "jobs": "Jobs",
+    "compared": "Compared with what staff did",
+    "critical": "{count, plural, one {# critical error} other {# critical errors}}",
+    "criticalBadge": "Critical",
+    "noCritical": "No critical errors",
+    "shadowWindow": "Shadow mode {start} – {end}",
+    "trend": "14-day trend",
+    "open": "Accuracy",
+    "planner": "Planner",
+    "samplesTitle": "{job} · disagreements",
+    "samplesHint": "Where AI would have done something different from your team.",
+    "noDisagreements": "No disagreements to review.",
+    "promoteHint": "Ready to let it do more? Change its level from its readiness.",
+    "nothing": "Nothing",
+    "field": "Field",
+    "aiValue": "AI",
+    "personValue": "Person",
+    "reviewNote": "Note (optional)",
+    "markReviewed": "Mark reviewed",
+    "reviewedToast": "Marked reviewed.",
+    "publishing": "Accuracy is only ever published across many workspaces and at least 30 days; these numbers are for this workspace only."
   },
   "autonomy": {
     "title": "Autonomy",
@@ -348,6 +669,40 @@
       "never_automatic": "Never automatic",
       "sensitive_recipient": "Always asks",
       "no_gate": "No gate yet"
+    },
+    "subtitle": "{count, plural, =0 {Everything asks first} one {# kind of action runs on its own} other {# kinds of action run on their own}}",
+    "matrixHint": "Each cell is the level for that action and kind of recipient. Select one to see what it has earned.",
+    "actionColumn": "Action",
+    "notUsed": "Not used",
+    "demotedShort": "Lowered after a mistake",
+    "hasProposal": "A suggested change is waiting",
+    "neverRow": "Always asks a person, for every recipient.",
+    "neverFirstContact": "First message to a new recipient",
+    "noProposals": "No suggested changes right now.",
+    "ownerOnly": "Only the owner or an admin can apply these.",
+    "applied": "{what} now: {level}.",
+    "levelSet": "Set to {level}.",
+    "levelSetFor": "{what} set to {level}.",
+    "limits": {
+      "title": "Workspace limits",
+      "hint": "Safety limits on top of every level.",
+      "cap": "Automatic actions per day",
+      "capHint": "Across the whole workspace. After this, everything waits for a person until tomorrow.",
+      "capError": "A whole number from 0 to 500.",
+      "budget": "Monthly budget per desk plan",
+      "budgetHint": "Over it, a plan keeps going in its default order without a model.",
+      "hold": "Hold automatic actions on an unusual day",
+      "holdHint": "If a day goes over three times the usual volume, the rest wait for a person.",
+      "digest": "\"Done for you\" summary",
+      "digests": {
+        "off": "Off",
+        "daily": "Daily",
+        "twice_daily": "Twice a day",
+        "weekly": "Weekly"
+      },
+      "save": "Save limits",
+      "saved": "Limits saved.",
+      "conflict": "Someone changed these limits after you opened them. The latest values are shown; make your change again."
     }
   },
   "memory": {
@@ -382,11 +737,79 @@
       "confirmed": "Confirmed",
       "rejected": "Rejected",
       "expired": "Expired"
-    }
+    },
+    "subtitle": "What the AI learned from your work. Nothing is used until a person confirms it.",
+    "panelHint": "From your edits and replies · nothing changes until you confirm",
+    "confident": "{pct}% confident",
+    "confirmed": "Confirmed: {text}",
+    "rejectedToast": "Rejected. It won't be used.",
+    "addNote": "Add a note",
+    "noteShown": "Note: {note}",
+    "thisFact": "This suggestion",
+    "confirmedBefore": "Confirmed before",
+    "conflictNotLoaded": "The confirmed fact isn't in this list.",
+    "reviewAll": "Review all learned facts",
+    "emptyHint": "New facts appear here when the AI learns something from your decisions.",
+    "statusFilter": "Filter by status",
+    "scopeFilter": "Filter by what it is about",
+    "all": "All",
+    "allScopes": "Everything",
+    "readOnly": "Your role can read learned facts but not confirm them.",
+    "manualWay": "Keep notes on the party or product record.",
+    "manualParties": "Parties"
   },
   "off": {
     "title": "AI is off",
     "body": "{feature} is off for this workspace. Everything works by hand.",
-    "manual": "Do it by hand"
+    "manual": "Do it by hand",
+    "settings": "AI settings",
+    "turnOn": "Turn AI back on",
+    "turnedOn": "AI is on again for this workspace."
+  },
+  "common": {
+    "noData": "No data yet",
+    "manualWay": "The manual way",
+    "retry": "Try again",
+    "viewAll": "View all",
+    "openFull": "Open full page",
+    "close": "Close",
+    "notStated": "Not stated",
+    "loadMore": "Show more",
+    "loadFailed": "Couldn't load this.",
+    "loading": "Loading…",
+    "open": "Open"
+  },
+  "channels": {
+    "email": "Email",
+    "whatsapp": "WhatsApp",
+    "phone": "Phone",
+    "portal": "Portal"
+  },
+  "readiness": {
+    "title": "{name} · readiness",
+    "description": "What each action has earned in this workspace. Raising a level is always a person's decision.",
+    "empty": "Nothing measured yet.",
+    "progress": "Samples towards the gate",
+    "gateTitle": "To run on its own (up to {level})",
+    "noGateTitle": "No gate",
+    "volume": "Last 30 days",
+    "edited": "Edited",
+    "rejected": "Rejected",
+    "shadow": "Agrees with staff",
+    "undone": "Undone",
+    "coverage": "Coverage",
+    "minutes": "Median time, AI vs person",
+    "minutesValue": "{ai} min vs {person} min",
+    "costPerItem": "Cost per item",
+    "rejectsBy": "Rejected for",
+    "examples": "Recent examples",
+    "canRaise": "Can go up to {level}",
+    "outcomes": {
+      "approved": "Approved",
+      "edited": "Edited",
+      "rejected": "Rejected",
+      "shadow_match": "Same as staff",
+      "shadow_miss": "Differed"
+    }
   }
 }

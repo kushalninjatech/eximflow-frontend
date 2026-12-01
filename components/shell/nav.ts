@@ -123,6 +123,9 @@ export const NAV: NavGroup[] = [
       { id: "desks", href: "/ai/desks", icon: "desks", ai: true },
       { id: "automations", href: "/automations", icon: "automations", ai: true, screens: ["AI-06"] },
       { id: "aiActivity", href: "/ai/activity", icon: "aiActivity", ai: true },
+      { id: "aiAccuracy", href: "/ai/accuracy", icon: "pulse", ai: true, screens: ["AI-12"] },
+      { id: "aiAutonomy", href: "/ai/autonomy", icon: "rules", ai: true },
+      { id: "aiMemory", href: "/ai/memory", icon: "check", ai: true, screens: ["AI-07"] },
     ],
   },
   {

@@ -4,7 +4,7 @@
  * TanStack Query hooks for autonomy (plan §6.7–6.8). Screens use only these. Level changes apply optimistically
  * to the automations list and roll back if the API refuses (409 gate not met, 400 never-automatic, 403 role).
  */
-import { useMutation, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { etagFor } from "@/lib/api/core/etag";
 import { useCursorList } from "@/lib/api/core/pagination";
 import type { Schema } from "@/lib/api/core/typed";
@@ -24,6 +24,14 @@ export function useAutonomySuggestions(enabled = true) {
 /** AI-13: gate progress and evidence for one automation. */
 export function useReadiness(key: AutomationKey | null | undefined) {
   return useQuery({ queryKey: autonomyKeys.readiness(key ?? ("" as AutomationKey)), queryFn: ({ signal }) => autonomyApi.readiness(key!, { signal }), enabled: !!key });
+}
+
+/** Readiness for several automations at once (the autonomy matrix's gate progress). Rows of every loaded one. */
+export function useReadinessFor(keys: readonly AutomationKey[], enabled = true) {
+  const results = useQueries({
+    queries: keys.map((key) => ({ queryKey: autonomyKeys.readiness(key), queryFn: ({ signal }: { signal: AbortSignal }) => autonomyApi.readiness(key, { signal }), enabled })),
+  });
+  return { rows: results.flatMap((r) => r.data?.rows ?? []), loading: results.some((r) => r.isLoading) };
 }
 
 /** AI-12: accuracy per job (automations and desks), shadow mode included. */

@@ -99,7 +99,10 @@
     "tabTasks": "Tasks",
     "tabShipments": "Shipments",
     "tabInbox": "Inbox",
-    "tabMore": "More"
+    "tabMore": "More",
+    "aiAccuracy": "Accuracy",
+    "aiAutonomy": "Autonomy",
+    "aiMemory": "Learned facts"
   },
   "mobile": {
     "tabs": "Primary mobile",
