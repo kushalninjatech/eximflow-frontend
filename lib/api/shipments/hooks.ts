@@ -276,6 +276,38 @@ export function useTransitionShipment(id: string) {
   });
 }
 
+/** SHP-01 bulk edit (assign owner): update any listed shipment against the row's version. */
+export function useUpdateAnyShipment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, version, body }: { id: string; version: number; body: ShipmentUpdate }) => shipmentsApi.update(id, body, { ifMatch: etagFor(version) }),
+    onSettled: (_d, _e, v) => invalidate(qc, [shipmentsKeys.lists(), shipmentsKeys.detail(v.id)]),
+  });
+}
+
+/**
+ * SHP-01 board drag: move a track on any shipment in the list (the id travels with the move). Optimistic on the
+ * lists; a refusal (409 with `details.missing`) rolls the card back.
+ */
+export function useTransitionAnyShipment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, version, ...body }: TransitionRequest & { id: string; version: number }) => shipmentsApi.transition(id, body, { ifMatch: etagFor(version) }),
+    onMutate: async (vars) => {
+      const move: TransitionRequest = { track: vars.track, to: vars.to, reason: vars.reason };
+      const snap = await snapshot(qc, [shipmentsKeys.lists()]);
+      for (const [key, data] of qc.getQueriesData<ShipmentList | { pages: ShipmentList[] }>({ queryKey: shipmentsKeys.lists() })) {
+        if (!data) continue;
+        const patchList = (l: ShipmentList): ShipmentList => ({ ...l, items: l.items.map((r) => (r.id === vars.id ? withTrackMove(r, move) : r)), groups: l.groups?.map((g) => ({ ...g, items: g.items.map((r) => (r.id === vars.id ? withTrackMove(r, move) : r)) })) ?? l.groups });
+        qc.setQueryData(key, "pages" in data ? { ...data, pages: data.pages.map(patchList) } : patchList(data));
+      }
+      return { snap };
+    },
+    onError: (_e, _v, ctx) => restore(qc, ctx?.snap),
+    onSettled: () => invalidate(qc, [shipmentsKeys.all, ["operations"]]),
+  });
+}
+
 /* =============================== cargo lines =============================== */
 
 export function useShipmentLines(id: string, options: { enabled?: boolean } = {}) {

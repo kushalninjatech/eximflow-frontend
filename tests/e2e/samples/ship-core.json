@@ -1,0 +1,16 @@
+{
+  "/shipments/[id]": ["EXP-0418", "IMP-0052", "EXP-0380"],
+  "/shipments/[id]/parties": ["EXP-0418"],
+  "/shipments/[id]/cargo": ["EXP-0418"],
+  "/shipments/[id]/booking": ["EXP-0418"],
+  "/shipments/[id]/containers": ["EXP-0418"],
+  "/shipments/[id]/documents": ["EXP-0418"],
+  "/shipments/[id]/customs": ["EXP-0418"],
+  "/shipments/[id]/tracking": ["EXP-0391"],
+  "/shipments/[id]/freight": ["EXP-0415"],
+  "/shipments/[id]/money": ["EXP-0418"],
+  "/shipments/[id]/compliance": ["EXP-0396"],
+  "/shipments/[id]/tasks": ["EXP-0418"],
+  "/shipments/[id]/messages": ["EXP-0418"],
+  "/shipments/[id]/history": ["EXP-0418"]
+}

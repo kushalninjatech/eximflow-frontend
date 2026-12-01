@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ShipmentsScreen } from "@/components/shipments/shipments-screen";
+import { ListPageSkeleton } from "@/components/patterns";
+import { ShipmentsScreen } from "@/components/shipments/list/shipments-screen";
+import { getT } from "@/lib/i18n/server";
 
-export const metadata: Metadata = { title: "Shipments" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT("shipments");
+  return { title: t("list.title") };
+}
 
+// SHP-01 Shipments
 export default function Page() {
   return (
-    <Suspense>
+    <Suspense fallback={<ListPageSkeleton />}>
       <ShipmentsScreen />
     </Suspense>
   );

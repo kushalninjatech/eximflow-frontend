@@ -1068,5 +1068,129 @@
     "someone": "someone",
     "derived": "Moved by the recorded facts:",
     "aiNote": "Changes made by AI carry this mark and link to what it did."
+  },
+  "list": {
+    "title": "Shipments",
+    "new": "New shipment",
+    "search": "Search by reference, buyer, vessel or port",
+    "notStated": "Not stated",
+    "askPurser": "What could miss the vessel this week?",
+    "meta": {
+      "active": "{count, plural, one {# shipment} other {# shipments}}",
+      "attention": "{count} need attention",
+      "atSea": "{count} at sea"
+    },
+    "quick": {
+      "attention": "Needs attention",
+      "atSea": "At sea",
+      "imports": "Imports",
+      "mine": "Mine"
+    },
+    "filter": {
+      "phase": "Phase",
+      "tracks": "Status tracks",
+      "risk": "Risk",
+      "customer": "Buyer or supplier",
+      "cargo": "Cargo",
+      "direction": "Direction",
+      "owner": "Owner"
+    },
+    "cargo": {
+      "chemicals": "Chemicals",
+      "pharma": "Pharmaceuticals",
+      "textiles": "Textiles",
+      "agri": "Agricultural",
+      "food": "Food",
+      "engineering": "Engineering goods",
+      "ceramics": "Ceramics",
+      "electronics": "Electronics",
+      "other": "Other"
+    },
+    "group": {
+      "phase": "Phase",
+      "risk": "Risk",
+      "customer": "Buyer or supplier",
+      "noCustomer": "No buyer"
+    },
+    "col": {
+      "ref": "Shipment",
+      "customer": "Buyer or supplier",
+      "route": "Route",
+      "tracks": "Status",
+      "risk": "Risk",
+      "etd": "ETD",
+      "eta": "ETA",
+      "value": "Value",
+      "owner": "Owner"
+    },
+    "views": {
+      "list": "List",
+      "board": "Board",
+      "timeline": "Timeline",
+      "calendar": "Calendar",
+      "map": "Map"
+    },
+    "shortcuts": {
+      "view": "Show as {view}"
+    },
+    "bulk": {
+      "assign": "Assign owner"
+    },
+    "empty": {
+      "title": "No shipments yet",
+      "body": "Start one from a confirmed sales order, or import your open shipments."
+    },
+    "board": {
+      "viewOnly": "You can view shipments; moving them needs trade access.",
+      "computed": "Group by one status track to move shipments between columns.",
+      "notAState": "That isn't a step on this track.",
+      "open": "Open {ref}",
+      "empty": "Nothing here"
+    },
+    "timeline": {
+      "row": "{ref}, {phase}",
+      "shipment": "Shipment",
+      "preparing": "Preparing",
+      "atSea": "At sea",
+      "watch": "Watch",
+      "blocked": "Blocked",
+      "cutoff": "Cut-off",
+      "empty": "No shipments in this window."
+    },
+    "calendar": {
+      "zone": "Times in {zone}",
+      "kind": {
+        "cutoff": "Cut-off",
+        "sailing": "Sails",
+        "arrival": "Arrives",
+        "task_due": "Task due"
+      }
+    },
+    "map": {
+      "title": "Shipments by lane",
+      "unplaced": "{count, plural, one {# shipment has no known ports yet.} other {# shipments have no known ports yet.}}",
+      "count": "{count, plural, one {# shipment} other {# shipments}}"
+    }
+  },
+  "create": {
+    "title": "New shipment",
+    "fromOrderDescription": "Parties, terms and cargo come from the order.",
+    "blankDescription": "Start from scratch, for an export or an import.",
+    "source": "Start from",
+    "fromOrder": "From a sales order",
+    "blank": "Blank",
+    "order": "Sales order",
+    "orderHint": "Confirmed or partly shipped orders.",
+    "copyLines": "Copy the order's lines",
+    "copyLinesHint": "Quantities still to ship become cargo lines.",
+    "direction": "Direction",
+    "destinationCountry": "Destination country",
+    "originCountry": "Origin country",
+    "ownerPlaceholder": "Choose an owner",
+    "required": "Needed to create the shipment.",
+    "etaBeforeEtd": "ETA is before ETD.",
+    "action": "Create shipment",
+    "created": "Created {ref}",
+    "useOrder": "Start from a sales order instead"
   }
 }
