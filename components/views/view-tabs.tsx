@@ -50,7 +50,7 @@ export function ViewTabs({ views, value, onChange, label = "View" }: { views: Vi
             onKeyDown={(e) => onKey(e, i)}
             className={cn(
               "press inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-full border border-control px-3 text-[13px] transition-colors max-shell:h-11 max-shell:px-4",
-              on ? "bg-[#F1F1EE] font-semibold text-ink" : "bg-white text-ink-3 hover:bg-[#F7F7F5] max-md:w-11 max-md:justify-center max-md:px-0",
+              on ? "bg-line-soft font-semibold text-ink" : "bg-white text-ink-3 hover:bg-subtle max-md:w-11 max-md:justify-center max-md:px-0",
             )}
           >
             <span className={on ? "text-ink" : "text-ink-4"}>{VIEW_META[v].icon}</span>

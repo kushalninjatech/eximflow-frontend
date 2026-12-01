@@ -53,7 +53,7 @@ interface Drag<T> {
 }
 
 const CARD =
-  "relative flex select-none flex-col gap-[9px] rounded-[10px] border border-[#e9e9e5] bg-white px-[13px] py-3 text-left text-ink shadow-[0_1px_2px_rgb(24_24_27/0.04)] transition-[border-color,box-shadow,transform,opacity] duration-200 [-webkit-touch-callout:none] hover:border-ink-6 hover:text-ink hover:shadow-[0_8px_20px_-10px_rgb(24_24_27/0.18)]";
+  "relative flex select-none flex-col gap-[9px] rounded-[10px] border border-hairline bg-white px-[13px] py-3 text-left text-ink shadow-[0_1px_2px_rgb(24_24_27/0.04)] transition-[border-color,box-shadow,transform,opacity] duration-200 [-webkit-touch-callout:none] hover:border-ink-6 hover:text-ink hover:shadow-[0_8px_20px_-10px_rgb(24_24_27/0.18)]";
 
 const START_PX = 5;
 const LONG_PRESS_MS = 220;
@@ -302,7 +302,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
                 role="group"
                 aria-label={`${c.label}, ${c.items.length}`}
                 className={cn(
-                  "relative flex w-[84vw] shrink-0 flex-col gap-2 rounded-card bg-[#f6f6f3] px-2 pb-2.5 pt-2 outline-2 outline-offset-[-2px] transition-[outline-color,background-color] md:max-w-[360px] md:flex-[1_0_264px]",
+                  "relative flex w-[84vw] shrink-0 flex-col gap-2 rounded-card bg-canvas px-2 pb-2.5 pt-2 outline-2 outline-offset-[-2px] transition-[outline-color,background-color] md:max-w-[360px] md:flex-[1_0_264px]",
                   isTarget ? (targetReason ? "bg-block-tint outline outline-block-line" : "bg-action-tint outline outline-action") : "outline-transparent",
                 )}
               >
