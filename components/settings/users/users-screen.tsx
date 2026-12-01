@@ -86,7 +86,8 @@ function MembersTable({ canManage }: { canManage: boolean }) {
   const update = useUpdateMember();
   const remove = useRemoveMember();
   const run = useRun();
-  const [search, setSearch] = useState("");
+  const params = useSearchParams();
+  const [search, setSearch] = useState(params.get("q") ?? "");
   const [changing, setChanging] = useState<{ member: Member; to: Role } | null>(null);
   const [limitFor, setLimitFor] = useState<Member | null>(null);
   const [removing, setRemoving] = useState<Member | null>(null);

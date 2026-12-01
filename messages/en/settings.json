@@ -546,5 +546,58 @@
     "sendN": "{count, plural, one {Send # invitation} other {Send # invitations}}",
     "sendNone": "Send invitations",
     "sentCount": "{count, plural, one {# invitation sent} other {# invitations sent}}"
+  },
+  "roles": {
+    "intro": "Roles decide what each person can see, change and approve. The server enforces every one; AI acts with the permissions of the person it works for.",
+    "newRole": "New custom role",
+    "create": "Create role",
+    "editTitle": "Edit {name}",
+    "members": "{count, plural, =0 {No one} one {# person} other {# people}}",
+    "seesBank": "Sees full bank numbers",
+    "matrixTitle": "What each role can do",
+    "matrixMeta": "Same rules as the server",
+    "permission": "Permission",
+    "yes": "Allowed",
+    "no": "Not allowed",
+    "customTitle": "Custom roles",
+    "customMeta": "Start from a role, adjust permissions and hide sensitive fields",
+    "customEmpty": "No custom roles yet. The seven roles above cover most teams.",
+    "basedOn": "Based on {role}",
+    "hides": "Hides {what}",
+    "permCount": "{count} permissions",
+    "drawerBody": "A custom role starts from a fixed role. People holding it act with exactly the permissions you tick.",
+    "fields": {
+      "name": "Role name",
+      "description": "What it's for",
+      "basedOn": "Start from",
+      "permissions": "Permissions",
+      "hidden": "Hide from this role"
+    },
+    "placeholders": {
+      "name": "Logistics coordinator"
+    },
+    "help": {
+      "basedOn": "Picks the starting permissions; change them below.",
+      "ownerOnly": "Exporting or deleting the workspace stays with owners."
+    },
+    "hidden": {
+      "costs": "supplier costs",
+      "margins": "margins",
+      "supplier_identity": "supplier names",
+      "bank_details": "bank details"
+    },
+    "hiddenHelp": {
+      "costs": "Purchase prices and landed cost show as hidden.",
+      "margins": "Margin and profit figures show as hidden.",
+      "supplier_identity": "Supplier names are replaced with a code.",
+      "bank_details": "Bank numbers stay masked."
+    },
+    "errors": {
+      "name": "Give the role a name."
+    },
+    "archiveTitle": "Archive {name}?",
+    "archiveConfirm": "Archive role",
+    "archiveBody": "No one holds this role. It can be restored later.",
+    "archiveInUse": "{count, plural, one {# person holds} other {# people hold}} this role. Move them to another role first."
   }
 }
