@@ -291,11 +291,11 @@ export function updatePolicy(id: string, body: PolicyUpdate, ifMatch?: string): 
   checkVersion(p, ifMatch);
   if (p.archived_at) archivedRefusal("policy");
   const merged = { ...p, ...Object.fromEntries(Object.entries(body).filter(([, v]) => v !== undefined)) } as InsurancePolicy;
-  const issues = validatePolicy({ ...merged, credit: merged.credit ? { ...merged.credit, buyer_limits: merged.credit.buyer_limits } : null });
-  if (issues.length) policyInvalid(issues);
   if (merged.currency !== p.currency && db.declarations.some((d) => d.policy_id === id && d.status !== "cancelled")) {
     refuse("currency_locked", "The currency can't change once shipments are declared under the policy.");
   }
+  const issues = validatePolicy({ ...merged, credit: merged.credit ? { ...merged.credit, buyer_limits: merged.credit.buyer_limits } : null });
+  if (issues.length) policyInvalid(issues);
   const next: InsurancePolicy = { ...merged, id, kind: p.kind, version: p.version + 1, updated_at: nowIso() };
   db.policies = db.policies.map((x) => (x.id === id ? next : x));
   emit("insurance_policy.updated", "insurance_policy", id);

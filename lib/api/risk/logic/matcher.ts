@@ -26,7 +26,7 @@ const LEGAL_FORMS = new Set([
   "ltd", "limited", "llc", "llp", "inc", "incorporated", "corp", "corporation", "co", "company", "plc", "pvt", "private",
   "gmbh", "ag", "kg", "ohg", "ug", "sa", "sas", "sarl", "srl", "spa", "bv", "nv", "oy", "ab", "as", "aps", "kk",
   "pte", "pty", "bhd", "sdn", "fze", "fzco", "fzc", "fzllc", "wll", "jsc", "ojsc", "pjsc", "ooo", "zao", "tbk", "cv",
-  "ltda", "eireli", "me", "sl", "lda", "jsc", "dmcc", "est", "establishment",
+  "ltda", "eireli", "me", "sl", "lda", "dmcc", "est", "establishment", "ou", "as", "sro", "zrt", "kft", "doo", "sp", "zoo", "ad", "ood", "eood",
 ]);
 
 /** Generic business words: they still count, but at a quarter weight. */
@@ -43,8 +43,13 @@ export interface NormalisedName {
 }
 
 /** Fold, lower-case, strip punctuation and legal forms. "Al-Noor Petrochemical Trading L.L.C." → [al, noor, petrochemical, trading]. */
+/** Letters NFKD doesn't decompose. */
+const FOLD: Record<string, string> = { ı: "i", ß: "ss", ø: "o", æ: "ae", œ: "oe", đ: "d", ð: "d", ł: "l", þ: "th", ħ: "h" };
+
 export function normaliseName(name: string): NormalisedName {
   const folded = name
+    .toLowerCase()
+    .replace(/[ıßøæœđðłþħ]/g, (c) => FOLD[c] ?? c)
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()

@@ -63,7 +63,7 @@ export const ENTRIES: EntrySeed[] = [
   { entry_id: "us_csl:SYN-40117", list_code: "us_csl", primary_name: "Kaspian Petroleum Shipping Holding", names: [{ name: "Kaspian Petroleum Shipping Holding", kind: "primary" }, { name: "KPS Holding", kind: "alias", strength: "weak" }], entity_type: "entity", programmes: ["Synthetic programme A (demo)"], countries: ["AZ", "AE"], listed_on: dayFromNow(-420), remarks: "Synthetic demo entry. Vessel operator.", source_url: null },
   { entry_id: "uk_sl:SYN-RUS0981", list_code: "uk_sl", primary_name: "Baltic Petro Logistics", names: [{ name: "Baltic Petro Logistics", kind: "primary" }, { name: "Petrotrade Baltic OU", kind: "former" }], entity_type: "entity", programmes: ["Synthetic regime B (demo)"], countries: ["EE", "LV"], listed_on: dayFromNow(-160), remarks: "Synthetic demo entry.", source_url: null },
   { entry_id: "eu_fsf:SYN-EU-22841", list_code: "eu_fsf", primary_name: "Al-Noor Polymer Trading Company", names: [{ name: "Al-Noor Polymer Trading Company", kind: "primary" }], entity_type: "entity", programmes: ["Synthetic regime C (demo)"], countries: ["SY"], listed_on: dayFromNow(-900), remarks: "Synthetic demo entry. Registered in a different country than the party.", source_url: null },
-  { entry_id: "un_sc:SYN-QDe.311", list_code: "un_sc", primary_name: "Savannah Agro Supply Network", names: [{ name: "Savannah Agro Supply Network", kind: "primary" }], entity_type: "entity", programmes: ["Synthetic committee D (demo)"], countries: ["SO"], listed_on: dayFromNow(-2100), remarks: "Synthetic demo entry.", source_url: null },
+  { entry_id: "un_sc:SYN-QDe.311", list_code: "un_sc", primary_name: "Savanna Agro Supplies Network", names: [{ name: "Savanna Agro Supplies Network", kind: "primary" }], entity_type: "entity", programmes: ["Synthetic committee D (demo)"], countries: ["SO"], listed_on: dayFromNow(-2100), remarks: "Synthetic demo entry.", source_url: null },
   { entry_id: "ca_sema:SYN-7731", list_code: "ca_sema", primary_name: "Anadolu Kimya Sanayi Holding", names: [{ name: "Anadolu Kimya Sanayi Holding", kind: "primary" }], entity_type: "entity", programmes: ["Synthetic measure E (demo)"], countries: ["TR"], listed_on: dayFromNow(-75), remarks: "Synthetic demo entry.", source_url: null },
   { entry_id: "au_dfat:SYN-1290", list_code: "au_dfat", primary_name: "Mekong Strategic Materials Corporation", names: [{ name: "Mekong Strategic Materials Corporation", kind: "primary" }], entity_type: "entity", programmes: ["Synthetic regime F (demo)"], countries: ["KP"], listed_on: dayFromNow(-1300), remarks: "Synthetic demo entry.", source_url: null },
   { entry_id: "ch_seco:SYN-55102", list_code: "ch_seco", primary_name: "Viktor Andrejevich Stolnik", names: [{ name: "Viktor Andrejevich Stolnik", kind: "primary" }, { name: "Виктор Андреевич Стольник", kind: "original_script" }], entity_type: "individual", programmes: ["Synthetic ordinance G (demo)"], countries: ["BY"], listed_on: dayFromNow(-500), remarks: "Synthetic demo entry.", source_url: null },
@@ -144,7 +144,7 @@ export function screeningsSeed(): ScreeningsSeed {
   add("verde", "party_created", 190, { previous: true });
   add("savanna", "party_created", 160, {
     previous: true,
-    hits: [{ entry: 3, score: "0.86", type: "possible", status: "cleared", by: finance, reason: "Different company: listed entity is in Somalia, ours is registered in Nairobi (KE company no. PVT-2019-88412) with a different address and directors." }],
+    hits: [{ entry: 3, score: "0.90", type: "possible", status: "cleared", by: finance, reason: "Different company: listed entity is in Somalia, ours is registered in Nairobi (KE company no. PVT-2019-88412) with a different address and directors." }],
   });
   add("mekong", "party_created", 150, { previous: true });
   add("lakeshore", "party_created", 140, { previous: true });
@@ -167,7 +167,7 @@ export function screeningsSeed(): ScreeningsSeed {
   add("rhein", "list_update", 1);
   add("verde", "list_update", 1);
   add("savanna", "list_update", 1, {
-    hits: [{ entry: 3, score: "0.86", type: "possible", status: "cleared", by: finance, decidedAgo: 0.8, reason: "Same entry cleared before (16 Jun): Somalia-registered entity, unrelated to our Nairobi buyer." }],
+    hits: [{ entry: 3, score: "0.90", type: "possible", status: "cleared", by: finance, decidedAgo: 0.8, reason: "Same entry cleared before (16 Jun): Somalia-registered entity, unrelated to our Nairobi buyer." }],
   });
   add("mekong", "list_update", 2, {
     hits: [{ entry: 5, score: "0.87", type: "possible", status: "pending" }],
