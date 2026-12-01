@@ -12,7 +12,7 @@ import { toneDot, toneInk } from "@/lib/tone";
 import { getLocaleContext } from "@/lib/locale-context";
 import { useNow } from "@/lib/use-now";
 import { formatDecimal, minorUnits } from "../decimal";
-import { LockGlyph } from "../_standin/display";
+import { IconLock } from "@/components/ui/icons";
 import { usePatternsT, type PatternsT } from "../i18n";
 import type { TotalValue } from "./totals";
 
@@ -38,7 +38,7 @@ export function HiddenForRole({ className, permission }: { className?: string; p
   const t = usePatternsT();
   return (
     <span className={cn("inline-flex items-center gap-1 text-[12.5px] text-ink-4", className)} title={permission ? t("common.needsPermission", { permission }) : undefined}>
-      <LockGlyph />
+      <IconLock size={12} />
       {t("common.hiddenForRole")}
     </span>
   );

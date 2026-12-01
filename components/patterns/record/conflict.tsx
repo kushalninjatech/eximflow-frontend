@@ -8,7 +8,7 @@ import { isConflictError, errorMessage } from "@/lib/api/core/errors";
 import { cn } from "@/lib/cn";
 import { Dialog } from "@/components/ui/overlay";
 import { useToast } from "@/components/ui/toast";
-import { displayValue } from "../_standin/display";
+import { displayValue } from "../_adapters/display";
 import { usePatternsT } from "../i18n";
 
 export interface ConflictField {

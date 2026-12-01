@@ -9,11 +9,11 @@ import { getLocaleContext } from "@/lib/locale-context";
 import { IconPlus } from "@/components/ui/icons";
 import { Dialog } from "@/components/ui/overlay";
 import { useToast } from "@/components/ui/toast";
-import { Menu, Popover } from "../_standin/menu";
+import { Menu, Popover } from "../_adapters/menu";
 import { formatDecimal } from "../decimal";
 import { usePhone } from "../hooks";
 import { usePatternsT, type PatternsT } from "../i18n";
-import { IconMore, IconRedo, IconUndo } from "../icons";
+import { IconMore, IconRedo, IconUndo } from "@/components/ui/icons";
 import {
   allErrors,
   applyPaste,
