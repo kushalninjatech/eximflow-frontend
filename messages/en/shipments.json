@@ -1,1 +1,169 @@
-{}
+{
+  "noun": {
+    "one": "shipment",
+    "other": "shipments"
+  },
+  "tracks": {
+    "name": {
+      "ops": "Operations",
+      "documents": "Documents",
+      "money": "Money",
+      "regulatory": "Regulatory",
+      "shipment": "Shipment"
+    },
+    "short": {
+      "ops": "Ops",
+      "documents": "Docs",
+      "money": "Money",
+      "regulatory": "Reg."
+    },
+    "state": {
+      "ops": {
+        "planning": "Planning",
+        "booked": "Booked",
+        "cargo_ready": "Cargo ready",
+        "gated_in": "Gated in",
+        "sailed": "Sailed",
+        "arrived": "Arrived",
+        "delivered": "Delivered"
+      },
+      "documents": {
+        "not_started": "Not started",
+        "in_progress": "In progress",
+        "approved": "Approved",
+        "released": "Released"
+      },
+      "money": {
+        "not_invoiced": "Not invoiced",
+        "invoiced": "Invoiced",
+        "partly_paid": "Partly paid",
+        "paid": "Paid",
+        "realised": "Realised"
+      },
+      "regulatory": {
+        "not_started": "Not started",
+        "filed": "Declaration filed",
+        "cleared": "Cleared",
+        "post_shipment": "Post-shipment pending",
+        "complete": "Complete",
+        "not_applicable": "Not applicable"
+      },
+      "shipment": {
+        "open": "Open",
+        "on_hold": "On hold",
+        "closed": "Closed",
+        "cancelled": "Cancelled"
+      }
+    },
+    "laneLabel": "{track}: {state}, step {step} of {steps}",
+    "laneSkipped": "{track}: not applicable",
+    "since": "Since {when}",
+    "open": "Change {track} status",
+    "lanesLabel": "Status tracks"
+  },
+  "phase": {
+    "planning": "Planning",
+    "pre_shipment": "Pre-shipment",
+    "in_transit": "In transit",
+    "post_shipment": "Post-shipment",
+    "ready_to_close": "Ready to close",
+    "on_hold": "On hold",
+    "closed": "Closed",
+    "cancelled": "Cancelled"
+  },
+  "risk": {
+    "level": {
+      "blocking": "Blocked",
+      "watch": "Watch",
+      "on_track": "On track"
+    },
+    "reasons": "Why",
+    "reasonsTitle": "Risk on {ref}",
+    "more": "+{count} more",
+    "none": "Nothing at risk right now.",
+    "computed": "Checked {when}"
+  },
+  "milestone": {
+    "CARGO_READY": "Cargo ready",
+    "EMPTY_PICKUP": "Empty container picked up",
+    "STUFFED": "Container stuffed",
+    "SI_SUBMITTED": "Shipping instructions sent",
+    "VGM_SUBMITTED": "VGM submitted",
+    "DG_SUBMITTED": "DG declaration submitted",
+    "DOCS_SUBMITTED": "Documents submitted",
+    "GATE_IN": "Gated in at port",
+    "CUSTOMS_CLEARED": "Cleared by customs",
+    "LOADED": "Loaded on vessel",
+    "SAILED": "Sailed",
+    "TRANSHIPMENT": "Transhipment",
+    "ARRIVED": "Arrived",
+    "DISCHARGED": "Discharged",
+    "IMPORT_CLEARED": "Cleared for import",
+    "DELIVERED": "Delivered",
+    "DOCS_TO_BANK": "Documents sent to bank",
+    "PAYMENT_RECEIVED": "Payment received"
+  },
+  "cutoff": {
+    "si": "SI cut-off",
+    "vgm": "VGM cut-off",
+    "dg": "DG cut-off",
+    "cy": "Gate-in cut-off",
+    "doc": "Documents cut-off"
+  },
+  "docStatus": {
+    "missing": "Missing",
+    "received": "Received",
+    "in_review": "In review",
+    "approved": "Approved",
+    "waived": "Waived"
+  },
+  "direction": {
+    "export": "Export",
+    "import": "Import"
+  },
+  "mode": {
+    "sea": "Sea",
+    "air": "Air",
+    "road": "Road",
+    "rail": "Rail",
+    "multimodal": "Multimodal"
+  },
+  "load": {
+    "fcl": "FCL",
+    "lcl": "LCL"
+  },
+  "requirement": {
+    "fixDocument": "Open in Documents",
+    "fixMilestone": "Record the milestone",
+    "fixTrack": "Move {track}",
+    "fixCargo": "Add cargo",
+    "fixBooking": "Open Booking",
+    "fixFacts": "Check the recorded facts",
+    "needs": "Needs"
+  },
+  "deadline": {
+    "kind": {
+      "cutoff": "Cut-off",
+      "sailing": "Sailing",
+      "arrival": "Arrival",
+      "document_due": "Document due",
+      "invoice_due": "Invoice due",
+      "realisation_due": "Realisation due",
+      "task_due": "Task due"
+    },
+    "overdue": "Overdue",
+    "none": "No dates coming up.",
+    "title": "Next deadlines"
+  },
+  "route": {
+    "title": "Route",
+    "etd": "ETD",
+    "eta": "ETA",
+    "notSet": "not set",
+    "placeTime": "Port time: {time}",
+    "yourTime": "Your time: {time}",
+    "transitDays": "{days, plural, one {# day} other {# days}}",
+    "portUnknown": "Port not stated",
+    "late": "{hours} h later than first planned"
+  }
+}

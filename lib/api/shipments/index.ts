@@ -19,3 +19,4 @@ export { SHIPMENT_PARTY_CHOICES, PORTS as SHIPMENT_PORTS, DOCUMENT_TYPES } from 
 export { shipmentsKeys, shipmentKeysForEvent, registerShipmentsStream, type ShipmentPart } from "./keys";
 export * from "./hooks";
 export * from "./related";
+export { useShipmentPeople, type Person } from "./people";
