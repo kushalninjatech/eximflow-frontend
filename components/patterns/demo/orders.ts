@@ -140,8 +140,8 @@ export const ORDER_FIELDS: FilterField<DemoOrder>[] = [
   { id: "due", label: "Due", type: "date", value: (r) => r.due, group: "Dates" },
   { id: "created", label: "Created", type: "date", value: (r) => r.created_at, group: "Dates" },
   { id: "incoterm", label: "Incoterm", type: "enum", options: INCOTERMS.map((i) => ({ value: i, label: i })), value: (r) => r.incoterm },
-  { id: "declaration", label: "Export declaration", packTerm: "export_declaration", type: "text", value: () => null, group: "Customs" },
-  { id: "drawback", label: "Export incentive claimed", packTerm: "export_incentive", packs: ["IN", "BR"], type: "boolean", value: () => false, group: "Customs" },
+  { id: "declaration", label: "Export declaration", packTerm: "exportDeclaration", type: "text", value: () => null, group: "Customs" },
+  { id: "drawback", label: "Export incentive claimed", packTerm: "proceedsCertificate", packs: ["IN"], type: "boolean", value: () => false, group: "Customs" },
 ];
 
 export interface DemoListQuery {

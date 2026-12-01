@@ -60,7 +60,7 @@ export function useOptimisticMutation<TVars, TData = unknown, TCache = unknown>(
     },
     onSuccess: (data, vars) => {
       const s = o.success?.(data, vars);
-      if (s) toast(s.text, s.undo ? { action: { label: patternsT("common.undo"), onClick: s.undo } } : undefined);
+      if (s) toast(s.text, s.undo ? { undo: s.undo } : undefined);
     },
     onSettled: () => Promise.all((o.invalidate ?? keys).map((k) => client.invalidateQueries({ queryKey: k }))),
   });
