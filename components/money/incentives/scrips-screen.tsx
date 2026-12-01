@@ -1,6 +1,7 @@
 "use client";
 
 // INC-03 Duty credit scrips — balance and expiry; transfer (sell) or use against imports.
+import { useBreadcrumb } from "@/components/shell/shell-context";
 import { useMemo, useState } from "react";
 import { DataTable, DateText, ListPage, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
 import { Button, Callout, DateInput, Dialog, MoneyInput, Select, TextInput, useToast } from "@/components/ui";
@@ -9,13 +10,14 @@ import * as D from "@/lib/api/payments/decimal";
 import { cn } from "@/lib/cn";
 import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate } from "@/lib/format";
-import { Amount, IncentiveTabs, Meter, StatusPill, useHomePack, useMoneyAccess, useMoneyT, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { Amount, IncentiveTabs, TableMoney, Meter, StatusPill, useHomePack, useMoneyAccess, useMoneyT, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
 
 const STATUSES: ScripStatus[] = ["active", "partly_used", "used", "transferred", "expired"];
 const tone = (s: ScripStatus) => (s === "active" ? "ok" : s === "partly_used" ? "info" : s === "expired" ? "block" : "neutral");
 
 export function ScripsScreen() {
   const t = useProceedsT();
+  useBreadcrumb(t("scrip.title"));
   const { canWrite } = useMoneyAccess();
   const { today } = useWorkspaceDay();
   const q = useScrips();
@@ -42,9 +44,9 @@ export function ScripsScreen() {
 
   const columns = useMemo<TableColumn<Scrip>[]>(
     () => [
-      { id: "number", header: t("scrip.number"), kind: "ref", width: 220, hideable: false, value: (r) => r.number, cell: (r) => <span className="mono text-[12.5px] font-medium">{r.number}</span>, card: "title" },
-      { id: "programme", header: t("scrip.programme"), value: (r) => r.programme_name, card: "subtitle" },
-      { id: "issued_on", header: t("scrip.issued"), kind: "date", value: (r) => r.issued_on, cell: (r) => <DateText value={r.issued_on} />, card: "hidden" },
+      { id: "number", header: t("scrip.number"), kind: "ref", width: 210, hideable: false, value: (r) => r.number, cell: (r) => <span className="mono text-[12.5px] font-medium">{r.number}</span>, card: "title" },
+      { id: "programme", width: 130, header: t("scrip.programme"), value: (r) => r.programme_name, card: "subtitle" },
+      { id: "issued_on", hidden: true, header: t("scrip.issued"), kind: "date", value: (r) => r.issued_on, cell: (r) => <DateText value={r.issued_on} />, card: "hidden" },
       {
         id: "expires_on",
         header: t("scrip.expires"),
@@ -63,16 +65,17 @@ export function ScripsScreen() {
         card: "meta",
       },
       { id: "face", header: t("scrip.face"), kind: "money", money: (r) => (r.amounts_visible ? { amount: r.face_value, currency: r.currency } : null), card: "hidden" },
-      { id: "used", header: t("scrip.utilised"), kind: "money", money: (r) => (r.amounts_visible ? { amount: r.utilised_amount, currency: r.currency } : null), card: "hidden" },
+      { id: "used", hidden: true, header: t("scrip.utilised"), kind: "money", money: (r) => (r.amounts_visible ? { amount: r.utilised_amount, currency: r.currency } : null), card: "hidden" },
       { id: "transferred", header: t("scrip.transferred"), kind: "money", money: (r) => (r.amounts_visible ? { amount: r.transferred_amount, currency: r.currency } : null), hidden: true, card: "hidden" },
       {
         id: "balance",
+        width: 150,
         header: t("scrip.balance"),
         kind: "money",
         money: (r) => (r.amounts_visible ? { amount: r.balance_amount, currency: r.currency } : null),
         cell: (r) => (
           <span className="flex w-28 flex-col items-end gap-1">
-            <Amount amount={r.balance_amount} currency={r.currency} visible={r.amounts_visible} className="font-medium" />
+            <TableMoney amount={r.balance_amount} currency={r.currency} visible={r.amounts_visible} className="font-medium" />
             <Meter pct={D.isPositive(r.face_value) ? Number(D.share(r.balance_amount, r.face_value, 1)) : 0} label={t("scrip.balance")} tone={tone(r.status) === "block" ? "block" : "ok"} />
           </span>
         ),

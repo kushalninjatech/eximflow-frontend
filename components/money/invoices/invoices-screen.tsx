@@ -12,7 +12,7 @@ import { invoiceTone, useDraftReminder, useInvoiceBoard, useInvoiceList, type In
 import { BUCKET_ORDER, dueTone, useCustomers } from "@/lib/api/payments";
 import { cn } from "@/lib/cn";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Amount, CurrencyStack, MoneyTabs, StatusPill, inValues, useMoneyAccess, useMoneyT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { Amount, CurrencyStack, TableMoney, MoneyTabs, StatusPill, inValues, useMoneyAccess, useMoneyT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
 import { NewInvoiceDrawer } from "./invoice-create";
 
 const STATUSES: InvoiceStatus[] = ["draft", "open", "partially_paid", "paid", "credited", "cancelled"];
@@ -81,7 +81,7 @@ export function InvoicesScreen() {
   const columns = useMemo<TableColumn<Invoice>[]>(
     () => [
       { id: "ref", header: t("invoice.ref"), kind: "ref", width: 150, hideable: false, value: (r) => r.ref, cell: (r) => <RefChip value={r.ref ?? t("invoice.draft")} href={`/payments/invoices/${r.id}`} size="sm" />, card: "title" },
-      { id: "customer", header: t("invoice.customer"), kind: "party", minWidth: 220, value: (r) => r.customer_name, cell: (r) => <PartyChip name={r.customer_name ?? ""} size="sm" />, card: "subtitle" },
+      { id: "customer", header: t("invoice.customer"), kind: "party", width: 210, value: (r) => r.customer_name, cell: (r) => <PartyChip name={r.customer_name ?? ""} size="sm" />, card: "subtitle" },
       { id: "kind", header: t("invoice.kindLabel"), value: (r) => r.kind, cell: (r) => <span className="text-ink-3">{t(`invoice.kindShort.${r.kind}`)}</span>, hidden: true, card: "hidden" },
       { id: "issue_date", header: t("invoice.issueDate"), kind: "date", value: (r) => r.issue_date, cell: (r) => <DateText value={r.issue_date} />, card: "hidden" },
       {
@@ -101,18 +101,19 @@ export function InvoicesScreen() {
         },
         card: "meta",
       },
-      { id: "total", header: t("invoice.total"), kind: "money", money: (r) => (r.amounts_visible && r.total_amount ? { amount: r.adjusted_total ?? r.total_amount, currency: r.currency } : null), card: "hidden" },
+      { id: "total", width: 150, header: t("invoice.total"), kind: "money", money: (r) => (r.amounts_visible && r.total_amount ? { amount: r.adjusted_total ?? r.total_amount, currency: r.currency } : null), card: "hidden" },
       {
         id: "outstanding",
+        width: 150,
         header: t("invoice.outstanding"),
         kind: "money",
         money: (r) => (r.amounts_visible && r.outstanding_amount ? { amount: r.outstanding_amount, currency: r.currency } : null),
-        cell: (r) => <Amount amount={r.outstanding_amount} currency={r.currency} visible={r.amounts_visible} className="font-medium" />,
+        cell: (r) => <TableMoney amount={r.outstanding_amount} currency={r.currency} visible={r.amounts_visible} className="font-medium" />,
         sum: true,
         card: "meta",
       },
-      { id: "status", header: t("invoice.statusLabel"), kind: "status", value: (r) => r.status, cell: (r) => <StatusPill tone={invoiceTone(r)}>{t(`status.${r.status}`)}</StatusPill>, card: "badge" },
-      { id: "bucket", header: t("invoice.bucketLabel"), value: (r) => r.bucket, cell: (r) => (r.bucket ? <span className="text-ink-3">{t(`bucket.${r.bucket}`)}</span> : <span className="text-ink-5">—</span>), card: "hidden" },
+      { id: "status", width: 130, header: t("invoice.statusLabel"), kind: "status", value: (r) => r.status, cell: (r) => <StatusPill tone={invoiceTone(r)}>{t(`status.${r.status}`)}</StatusPill>, card: "badge" },
+      { id: "bucket", header: t("invoice.bucketLabel"), hidden: true, value: (r) => r.bucket, cell: (r) => (r.bucket ? <span className="text-ink-3">{t(`bucket.${r.bucket}`)}</span> : <span className="text-ink-5">—</span>), card: "hidden" },
       { id: "buyer_reference", header: t("invoice.buyerReference"), value: (r) => r.buyer_reference, cell: (r) => <span className="mono text-[12.5px] text-ink-3">{r.buyer_reference ?? "—"}</span>, hidden: true, card: "hidden" },
     ],
     [t, today],

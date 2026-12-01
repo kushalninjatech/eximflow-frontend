@@ -1,6 +1,7 @@
 "use client";
 
 // RLS-05 Extension or write-off request — ask the bank for more time, or to write off / reduce an unrealised amount.
+import { useBreadcrumb } from "@/components/shell/shell-context";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { DataTable, DateText, ListPage, NotStated, useListState, type FilterField, type TableColumn } from "@/components/patterns";
@@ -34,6 +35,7 @@ export function RequestsScreen() {
 
 function Requests() {
   const t = useProceedsT();
+  useBreadcrumb(t("request.title"));
   const pack = useHomePack();
   const { canWrite } = useMoneyAccess();
   const [creating] = useUrlFlag("new");

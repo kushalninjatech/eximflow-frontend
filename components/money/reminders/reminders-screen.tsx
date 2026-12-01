@@ -1,6 +1,7 @@
 "use client";
 
 // REM-01 Reminders — due and overdue invoices, the next reminder for each, and the history.
+import { useBreadcrumb } from "@/components/shell/shell-context";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { DataTable, ListPage, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
@@ -13,10 +14,11 @@ import { cn } from "@/lib/cn";
 import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate } from "@/lib/format";
 import { PaymentSettingsDialog } from "../settings-dialog";
-import { Amount, MoneyTabs, StatusPill, inValues, useMoneyAccess, useMoneyT } from "../shared";
+import { MoneyTabs, TableMoney, StatusPill, inValues, useMoneyAccess, useMoneyT } from "../shared";
 
 export function RemindersScreen() {
   const t = useMoneyT();
+  useBreadcrumb(t("reminder.title"));
   const { canWrite } = useMoneyAccess();
   const customers = useCustomers();
   const settings = usePaymentSettings();
@@ -68,8 +70,8 @@ export function RemindersScreen() {
 
   const columns = useMemo<TableColumn<ReminderListItem>[]>(
     () => [
-      { id: "ref", header: t("invoice.ref"), kind: "ref", width: 150, hideable: false, value: (r) => r.invoice.ref, cell: (r) => <RefChip value={r.invoice.ref ?? ""} href={`/payments/invoices/${r.invoice.id}`} size="sm" />, card: "title" },
-      { id: "customer", header: t("invoice.customer"), kind: "party", minWidth: 200, value: (r) => r.invoice.customer_name, cell: (r) => <PartyChip name={r.invoice.customer_name ?? ""} size="sm" />, card: "subtitle" },
+      { id: "ref", header: t("invoice.ref"), kind: "ref", width: 156, hideable: false, value: (r) => r.invoice.ref, cell: (r) => <RefChip value={r.invoice.ref ?? ""} href={`/payments/invoices/${r.invoice.id}`} size="sm" />, card: "title" },
+      { id: "customer", header: t("invoice.customer"), kind: "party", minWidth: 180, value: (r) => r.invoice.customer_name, cell: (r) => <PartyChip name={r.invoice.customer_name ?? ""} size="sm" />, card: "subtitle" },
       {
         id: "days",
         header: t("reminder.when"),
@@ -83,11 +85,11 @@ export function RemindersScreen() {
         ),
         card: "meta",
       },
-      { id: "outstanding", header: t("invoice.outstanding"), kind: "money", money: (r) => (r.invoice.outstanding_amount ? { amount: r.invoice.outstanding_amount, currency: r.invoice.currency } : null), cell: (r) => <Amount amount={r.invoice.outstanding_amount} currency={r.invoice.currency} visible={r.invoice.amounts_visible} />, sum: true, card: "meta" },
+      { id: "outstanding", header: t("invoice.outstanding"), kind: "money", money: (r) => (r.invoice.outstanding_amount ? { amount: r.invoice.outstanding_amount, currency: r.invoice.currency } : null), cell: (r) => <TableMoney amount={r.invoice.outstanding_amount} currency={r.invoice.currency} visible={r.invoice.amounts_visible} />, sum: true, card: "meta" },
       {
         id: "last",
         header: t("reminder.last"),
-        minWidth: 200,
+        width: 190,
         value: (r) => r.last_reminder?.drafted_on ?? null,
         cell: (r) =>
           r.last_reminder ? (
@@ -126,7 +128,7 @@ export function RemindersScreen() {
       {
         id: "action",
         header: t("reminder.action"),
-        width: 170,
+        width: 120,
         sortable: false,
         hideable: false,
         value: () => null,
@@ -135,7 +137,7 @@ export function RemindersScreen() {
           const reason = whyNot(r);
           const btn = (
             <Button size="sm" variant={reason ? "secondary" : "action"} disabled={!!reason} loading={busyId === r.invoice.id} onClick={(e) => (e.stopPropagation(), void draftOne(r))}>
-              {r.last_reminder?.approval_status === "pending" ? t("invoice.waitingApproval") : t("invoice.draftReminder")}
+              {r.last_reminder?.approval_status === "pending" ? t("reminder.waiting") : t("reminder.draft")}
             </Button>
           );
           return reason ? (

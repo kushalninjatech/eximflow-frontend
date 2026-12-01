@@ -1,6 +1,7 @@
 "use client";
 
 // MRG-01 Shipment margin — costed (cost sheet) vs actual (bills, bank charges, FX, incentives) for one shipment.
+import { useBreadcrumb } from "@/components/shell/shell-context";
 import Link from "next/link";
 import { ErrorPanel } from "@/components/patterns";
 import { PageBody, PageHeader } from "@/components/shell/panel";
@@ -12,6 +13,7 @@ import { MoneyTabs, useMoneyAccess, useMoneyT, useSetParams, useUrlFlag } from "
 
 export function MarginScreen() {
   const t = useMoneyT();
+  useBreadcrumb(t("margin.title"));
   const shipments = useShipmentRefs();
   const [shipment] = useUrlFlag("shipment");
   const setParams = useSetParams();

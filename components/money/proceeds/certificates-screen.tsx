@@ -1,6 +1,7 @@
 "use client";
 
 // RLS-04 Record e-BRC (pack's proceeds certificate) — enter a certificate number, or upload the issuer's file and match it.
+import { useBreadcrumb } from "@/components/shell/shell-context";
 import { useMemo, useState } from "react";
 import { DataTable, DateText, ListPage, NotStated, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
 import { Button, Callout, DateInput, Dialog, FileDrop, IconFile, IconUpload, Select, TextInput, formatBytes, useToast } from "@/components/ui";
@@ -22,6 +23,7 @@ export function CertificatesScreen() {
 
 function Certificates() {
   const t = useProceedsT();
+  useBreadcrumb(t("certificate.title"));
   const pack = useHomePack();
   const { canWrite } = useMoneyAccess();
   const [mode] = useUrlFlag("record");
@@ -51,9 +53,9 @@ function Certificates() {
     () => [
       { id: "number", header: t("certificate.number", { name }), kind: "ref", width: 190, hideable: false, value: (r) => r.number, cell: (r) => <span className="mono text-[12.5px] font-medium">{r.number}</span>, card: "title" },
       { id: "issued_on", header: t("certificate.issued"), kind: "date", value: (r) => r.issued_on, cell: (r) => <DateText value={r.issued_on} />, card: "meta" },
-      { id: "declaration", header: declaration, value: (r) => r.declaration_ref, cell: (r) => (r.declaration_ref ? <span className="mono text-[12.5px]">{r.declaration_ref}</span> : <NotStated />), card: "subtitle" },
-      { id: "bill", header: t("certificate.bill"), value: (r) => r.bill_ref, cell: (r) => (r.bill_ref ? <span className="mono text-[12.5px] text-ink-3">{r.bill_ref}</span> : <NotStated />), card: "hidden" },
-      { id: "realised", header: t("certificate.realised"), kind: "money", money: (r) => ({ amount: r.realised_amount, currency: r.currency }), card: "meta" },
+      { id: "declaration", width: 140, header: declaration, value: (r) => r.declaration_ref, cell: (r) => (r.declaration_ref ? <span className="mono text-[12.5px]">{r.declaration_ref}</span> : <NotStated />), card: "subtitle" },
+      { id: "bill", width: 150, header: t("certificate.bill"), value: (r) => r.bill_ref, cell: (r) => (r.bill_ref ? <span className="mono text-[12.5px] text-ink-3">{r.bill_ref}</span> : <NotStated />), card: "hidden" },
+      { id: "realised", width: 150, header: t("certificate.realised"), kind: "money", money: (r) => ({ amount: r.realised_amount, currency: r.currency }), card: "meta" },
       { id: "realised_on", header: t("certificate.realisedOn"), kind: "date", value: (r) => r.realised_on, cell: (r) => <DateText value={r.realised_on} />, hidden: true, card: "hidden" },
       {
         id: "match",

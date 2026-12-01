@@ -35,8 +35,8 @@ export function LicencesScreen() {
   const columns = useMemo<TableColumn<Licence>[]>(
     () => [
       { id: "number", header: t("licence.number"), kind: "ref", width: 170, hideable: false, value: (r) => r.number, cell: (r) => <span className="mono text-[12.5px] font-medium">{r.number}</span>, card: "title" },
-      { id: "scheme", header: t("licence.scheme"), value: (r) => r.scheme_label, card: "subtitle" },
-      { id: "issued_on", header: t("licence.issued"), kind: "date", value: (r) => r.issued_on, cell: (r) => <DateText value={r.issued_on} />, card: "hidden" },
+      { id: "scheme", width: 170, header: t("licence.scheme"), value: (r) => r.scheme_label, card: "subtitle" },
+      { id: "issued_on", hidden: true, header: t("licence.issued"), kind: "date", value: (r) => r.issued_on, cell: (r) => <DateText value={r.issued_on} />, card: "hidden" },
       { id: "import_valid_until", header: t("licence.importValidity"), kind: "date", value: (r) => r.import_valid_until, cell: (r) => <DateText value={r.import_valid_until} />, card: "hidden" },
       {
         id: "eo_due_on",

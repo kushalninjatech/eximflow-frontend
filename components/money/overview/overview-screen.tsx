@@ -160,7 +160,7 @@ function Tile({ label, href, children, loading, tone, hidden }: { label: string;
   return (
     <Link
       href={href}
-      className="group relative flex min-h-[132px] flex-col gap-2 overflow-hidden rounded-card border border-line-soft bg-panel p-4 shadow-raise transition-[border-color,transform] duration-200 ease-[var(--ease-out-expo)] hover:-translate-y-px hover:border-line focus-visible:outline-2 focus-visible:outline-action"
+      className="group relative flex min-h-[132px] flex-col gap-2 overflow-hidden rounded-card text-ink border border-line-soft bg-panel p-4 shadow-raise transition-[border-color,transform] duration-200 ease-[var(--ease-out-expo)] hover:-translate-y-px hover:border-line focus-visible:outline-2 focus-visible:outline-action"
     >
       <span className="flex items-center justify-between gap-2 text-[12.5px] font-medium text-ink-4">
         <span className="inline-flex items-center gap-1.5">
@@ -261,7 +261,7 @@ function DueRow({ r }: { r: ReminderListItem }) {
   const inv = r.invoice;
   return (
     <li>
-      <Link href={`/payments/invoices/${inv.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-subtle max-md:min-h-14">
+      <Link href={`/payments/invoices/${inv.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-ink transition-colors hover:bg-subtle max-md:min-h-14">
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="flex items-center gap-2">
             <span className="mono text-[12.5px] font-medium text-ink-2">{inv.ref}</span>
@@ -281,7 +281,7 @@ function ReceiptRow({ p }: { p: Payment }) {
   const t = useMoneyT();
   return (
     <li>
-      <Link href={`/payments/receipts?id=${p.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-subtle max-md:min-h-14">
+      <Link href={`/payments/receipts?id=${p.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 text-ink transition-colors hover:bg-subtle max-md:min-h-14">
         <span className="flex min-w-0 flex-col gap-0.5">
           {p.payer_name ? <PartyChip name={p.payer_name} size="sm" /> : <span className="truncate text-[13px] text-ink-2">{p.remitter_text ?? t("receipt.unknownPayer")}</span>}
           <span className="text-[12px] text-ink-4">{formatDate(p.value_date)}</span>
@@ -297,7 +297,7 @@ function ReceiptRow({ p }: { p: Payment }) {
 
 function RailItem({ href, title, children, loading, tone }: { href: string; title: string; children?: ReactNode; loading?: boolean; tone?: "warn" }) {
   return (
-    <Link href={href} className="flex items-center justify-between gap-3 rounded-card border border-line-soft bg-panel px-4 py-3 shadow-raise transition-colors hover:border-line max-md:min-h-14">
+    <Link href={href} className="flex items-center justify-between gap-3 rounded-card border border-line-soft bg-panel px-4 py-3 text-ink shadow-raise transition-colors hover:border-line max-md:min-h-14">
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="text-[13.5px] font-semibold">{title}</span>
         {loading ? <Skeleton className="h-4 w-28" /> : <span className={cn("text-[12.5px]", tone === "warn" ? "font-medium text-warn-ink" : "text-ink-4")}>{children}</span>}

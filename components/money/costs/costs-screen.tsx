@@ -46,20 +46,21 @@ export function CostsScreen() {
   const columns = useMemo<TableColumn<VendorBill>[]>(
     () => [
       { id: "bill_no", header: t("costs.billNo"), kind: "ref", width: 140, hideable: false, value: (r) => r.bill_no, cell: (r) => <span className="mono text-[12.5px] font-medium">{r.bill_no}</span>, card: "title" },
-      { id: "vendor", header: t("costs.vendor"), kind: "party", minWidth: 220, value: (r) => r.vendor_name, cell: (r) => <PartyChip name={r.vendor_name ?? ""} size="sm" />, card: "subtitle" },
-      { id: "category", header: t("costs.category.label"), value: (r) => r.lines[0]?.category ?? null, cell: (r) => <span className="text-ink-3">{[...new Set(r.lines.map((l) => t(`costs.category.${l.category}`)))].join(", ")}</span>, card: "hidden" },
-      { id: "bill_date", header: t("costs.billDate"), kind: "date", value: (r) => r.bill_date, cell: (r) => <DateText value={r.bill_date} />, card: "hidden" },
+      { id: "vendor", header: t("costs.vendor"), kind: "party", width: 210, value: (r) => r.vendor_name, cell: (r) => <PartyChip name={r.vendor_name ?? ""} size="sm" />, card: "subtitle" },
+      { id: "category", hidden: true, header: t("costs.category.label"), value: (r) => r.lines[0]?.category ?? null, cell: (r) => <span className="text-ink-3">{[...new Set(r.lines.map((l) => t(`costs.category.${l.category}`)))].join(", ")}</span>, card: "hidden" },
+      { id: "bill_date", hidden: true, header: t("costs.billDate"), kind: "date", value: (r) => r.bill_date, cell: (r) => <DateText value={r.bill_date} />, card: "hidden" },
       { id: "due_date", header: t("costs.dueDate"), kind: "date", value: (r) => r.due_date, cell: (r) => <DateText value={r.due_date} />, card: "meta" },
-      { id: "total", header: t("costs.total"), kind: "money", money: (r) => (r.amounts_visible ? { amount: r.total, currency: r.currency } : null), sum: true, card: "meta" },
-      { id: "outstanding", header: t("costs.outstanding"), kind: "money", money: (r) => (r.amounts_visible ? { amount: r.outstanding_amount, currency: r.currency } : null), sum: true, card: "hidden" },
+      { id: "total", width: 150, header: t("costs.total"), kind: "money", money: (r) => (r.amounts_visible ? { amount: r.total, currency: r.currency } : null), sum: true, card: "meta" },
+      { id: "outstanding", width: 150, header: t("costs.outstanding"), kind: "money", money: (r) => (r.amounts_visible ? { amount: r.outstanding_amount, currency: r.currency } : null), sum: true, card: "hidden" },
       {
         id: "shipments",
+        width: 150,
         header: t("costs.shipments"),
         value: (r) => r.allocations.map((a) => a.shipment_ref).join(", "),
-        cell: (r) => (r.allocations.length ? <span className="mono text-[12px] text-ink-3">{r.allocations.map((a) => a.shipment_ref).join(", ")}</span> : <span className="text-warn-ink text-[12.5px]">{t("costs.notAllocated")}</span>),
+        cell: (r) => (r.allocations.length ? <span className="mono block truncate text-[12px] text-ink-3">{r.allocations.map((a) => a.shipment_ref).join(", ")}</span> : <span className="text-warn-ink text-[12.5px]">{t("costs.notAllocated")}</span>),
         card: "hidden",
       },
-      { id: "status", header: t("costs.statusLabel"), kind: "status", value: (r) => r.status, cell: (r) => <StatusPill tone={tone(r.status)}>{t(`costs.status.${r.status}`)}</StatusPill>, card: "badge" },
+      { id: "status", width: 130, header: t("costs.statusLabel"), kind: "status", value: (r) => r.status, cell: (r) => <StatusPill tone={tone(r.status)}>{t(`costs.status.${r.status}`)}</StatusPill>, card: "badge" },
     ],
     [t],
   );

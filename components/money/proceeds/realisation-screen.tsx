@@ -11,7 +11,7 @@ import { packTerm } from "@/lib/packs";
 import { cn } from "@/lib/cn";
 import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate } from "@/lib/format";
-import { Amount, ProceedsTabs, StagePips, StatusPill, inValues, useHomePack, useMoneyAccess, useProceedsT, useUrlFlag, useWorkspaceDay } from "../shared";
+import { ProceedsTabs, TableMoney, StagePips, StatusPill, inValues, useHomePack, useMoneyAccess, useProceedsT, useUrlFlag, useWorkspaceDay } from "../shared";
 
 const tone = (s: Realisation["status"]) => (s === "complete" ? "ok" : s === "cancelled" ? "neutral" : "info");
 
@@ -93,17 +93,17 @@ function Register() {
         card: "title",
       },
       { id: "invoice", header: t("realisation.invoice"), kind: "ref", width: 150, value: (r) => r.invoice_ref, cell: (r) => <RefChip value={r.invoice_ref ?? ""} href={`/payments/invoices/${r.invoice_id}`} size="sm" />, card: "subtitle" },
-      { id: "amount", header: t("realisation.amount"), kind: "money", money: (r) => (r.amount ? { amount: r.amount, currency: r.currency } : null), cell: (r) => <Amount amount={r.amount} currency={r.currency} visible={r.amounts_visible} />, sum: true, card: "meta" },
-      { id: "realised_on", header: t("realisation.realisedOn"), kind: "date", value: (r) => r.realised_on, cell: (r) => <DateText value={r.realised_on} />, card: "hidden" },
+      { id: "amount", width: 150, header: t("realisation.amount"), kind: "money", money: (r) => (r.amount ? { amount: r.amount, currency: r.currency } : null), cell: (r) => <TableMoney amount={r.amount} currency={r.currency} visible={r.amounts_visible} />, sum: true, card: "meta" },
+      { id: "realised_on", hidden: true, header: t("realisation.realisedOn"), kind: "date", value: (r) => r.realised_on, cell: (r) => <DateText value={r.realised_on} />, card: "hidden" },
       {
         id: "stage",
         header: t("realisation.progress"),
-        minWidth: 220,
+        width: 250,
         value: (r) => r.stages.filter((s) => s.done).length,
         cell: (r) => (
-          <span className="flex flex-col gap-1">
+          <span className="flex min-w-0 flex-col gap-1">
             <StagePips stages={r.stages} />
-            <span className={cn("text-[12px]", r.status === "cancelled" ? "text-ink-4 line-through" : "text-ink-3")}>{r.status === "open" ? t("realisation.next", { stage: r.stages.find((s) => !s.done)?.name ?? "" }) : r.current_stage_label}</span>
+            <span title={r.status === "open" ? (r.stages.find((s) => !s.done)?.name ?? "") : r.current_stage_label} className={cn("block truncate text-[12px]", r.status === "cancelled" ? "text-ink-4 line-through" : "text-ink-3")}>{r.status === "open" ? t("realisation.next", { stage: r.stages.find((s) => !s.done)?.name ?? "" }) : r.current_stage_label}</span>
           </span>
         ),
         card: "meta",

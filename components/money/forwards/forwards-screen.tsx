@@ -22,7 +22,7 @@ import * as D from "@/lib/api/payments/decimal";
 import { cn } from "@/lib/cn";
 import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate } from "@/lib/format";
-import { Amount, Meter, MoneyTabs, StatusPill, inValues, useMoneyAccess, useMoneyT, useRuleText, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { Amount, Meter, MoneyTabs, TableMoney, StatusPill, inValues, useMoneyAccess, useMoneyT, useRuleText, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
 
 const STATUSES: ForwardStatus[] = ["booked", "partly_utilised", "utilised", "rolled_over", "cancelled", "expired"];
 const tone = (s: ForwardStatus) => (s === "utilised" ? "ok" : s === "cancelled" ? "neutral" : s === "expired" ? "block" : s === "partly_utilised" ? "info" : "neutral");
@@ -55,13 +55,14 @@ export function ForwardsScreen() {
 
   const columns = useMemo<TableColumn<ForwardContract>[]>(
     () => [
-      { id: "ref", header: t("forward.ref"), kind: "ref", width: 160, hideable: false, value: (r) => r.ref, cell: (r) => <span className="mono text-[12.5px] font-medium">{r.ref}</span>, card: "title" },
-      { id: "bank", header: t("forward.bank"), minWidth: 170, value: (r) => r.bank_name, cell: (r) => <span className="truncate">{r.bank_name}</span>, card: "subtitle" },
+      { id: "ref", header: t("forward.ref"), kind: "ref", width: 140, hideable: false, value: (r) => r.ref, cell: (r) => <span className="mono text-[12.5px] font-medium">{r.ref}</span>, card: "title" },
+      { id: "bank", header: t("forward.bank"), width: 150, value: (r) => r.bank_name, cell: (r) => <span className="truncate">{r.bank_name}</span>, card: "subtitle" },
       { id: "pair", header: t("forward.pair"), width: 110, value: (r) => `${r.base}${r.quote}`, cell: (r) => <span className="mono text-[12.5px]">{r.base} → {r.quote}</span>, card: "meta" },
-      { id: "amount", header: t("forward.booked"), kind: "money", money: (r) => ({ amount: r.amount, currency: r.base }), card: "hidden" },
+      { id: "amount", hidden: true, header: t("forward.booked"), kind: "money", money: (r) => ({ amount: r.amount, currency: r.base }), card: "hidden" },
       { id: "rate", header: t("forward.rate"), kind: "number", width: 100, value: (r) => r.rate, cell: (r) => <span className="mono text-[12.5px]">{r.rate}</span>, card: "hidden" },
       {
         id: "maturity_date",
+        width: 130,
         header: t("forward.maturity"),
         kind: "date",
         value: (r) => r.maturity_date,
@@ -76,17 +77,18 @@ export function ForwardsScreen() {
           ),
         card: "meta",
       },
-      { id: "balance", header: t("forward.balance"), kind: "money", money: (r) => ({ amount: r.balance_amount, currency: r.base }), sum: true, card: "meta" },
+      { id: "balance", width: 150, header: t("forward.balance"), kind: "money", money: (r) => ({ amount: r.balance_amount, currency: r.base }), sum: true, card: "meta" },
       {
         id: "gain_loss",
+        width: 140,
         header: t("forward.gainLoss"),
         kind: "money",
         money: (r) => ({ amount: r.gain_loss, currency: r.quote }),
-        cell: (r) => <Amount amount={r.gain_loss} currency={r.quote} signed visible={r.amounts_visible} className={cn(D.isNegative(r.gain_loss) ? "text-block-ink" : D.isPositive(r.gain_loss) ? "text-ok-ink" : "")} />,
+        cell: (r) => <TableMoney amount={r.gain_loss} currency={r.quote} visible={r.amounts_visible} className={cn(D.isNegative(r.gain_loss) ? "[&>span:first-child]:text-block-ink" : D.isPositive(r.gain_loss) ? "[&>span:first-child]:text-ok-ink" : "")} />,
         sum: true,
         card: "hidden",
       },
-      { id: "status", header: t("forward.statusLabel"), kind: "status", value: (r) => r.status, cell: (r) => <StatusPill tone={tone(r.status)}>{t(`forward.status.${r.status}`)}</StatusPill>, card: "badge" },
+      { id: "status", width: 130, header: t("forward.statusLabel"), kind: "status", value: (r) => r.status, cell: (r) => <StatusPill tone={tone(r.status)}>{t(`forward.status.${r.status}`)}</StatusPill>, card: "badge" },
     ],
     [t],
   );

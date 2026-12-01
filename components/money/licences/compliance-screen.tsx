@@ -89,7 +89,7 @@ export function ComplianceScreen() {
           </div>
         ) : null}
         {!q.isLoading && !q.error && items.length > 0 && (
-          <div className={cn("grid gap-4 lg:grid-cols-2", view === "calendar" && "md:hidden")}>
+          <div className={cn("grid items-start gap-4 lg:grid-cols-2", view === "calendar" && "md:hidden")}>
             {BUCKETS.map((b) => (
               <Card key={b} className="flex flex-col p-0">
                 <h2 className={cn("m-0 flex items-center justify-between border-b border-line-soft px-4 py-3 text-[14px] font-semibold", b === "overdue" && buckets[b].length > 0 && "text-block-ink")}>
@@ -119,7 +119,7 @@ function Item({ item: i, today }: { item: ComplianceItem; today: string }) {
   const days = Math.round((Date.parse(i.due_on) - Date.parse(today)) / 86_400_000);
   return (
     <li>
-      <Link href={i.href} className="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-subtle max-md:min-h-14">
+      <Link href={i.href} className="flex items-center justify-between gap-3 px-4 py-3 text-ink transition-colors hover:bg-subtle max-md:min-h-14">
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="truncate text-[13.5px] font-medium">{i.title}</span>
           <span className="text-[12px] text-ink-4">{t(`compliance.kind.${i.kind}`)}</span>

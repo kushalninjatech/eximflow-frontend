@@ -13,7 +13,7 @@ import { useAiFeature } from "@/lib/api/me";
 import { packTerm } from "@/lib/packs";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
-import { Amount, IncentiveTabs, StatusPill, inValues, useHomePack, useMoneyAccess, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { Amount, IncentiveTabs, TableMoney, StatusPill, inValues, useHomePack, useMoneyAccess, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
 import { NewClaimDialog, UpdateClaimDialog, claimTone } from "./claim-dialogs";
 
 const STATUSES: IncentiveStatus[] = ["eligible", "blocked", "claimed", "sanctioned", "received", "rejected", "expired"];
@@ -98,11 +98,11 @@ function Claims() {
           ),
         card: "title",
       },
-      { id: "programme", header: t("incentive.programme"), value: (r) => r.programme_name, cell: (r) => <span className="font-medium">{r.programme_name}</span>, card: "subtitle" },
+      { id: "programme", header: t("incentive.programme"), width: 140, value: (r) => r.programme_name, cell: (r) => <span className="font-medium">{r.programme_name}</span>, card: "subtitle" },
       { id: "shipment", header: t("incentive.shipment"), value: (r) => r.shipment_id, cell: (r) => <Link className="text-[12.5px] text-action hover:underline" href={`/shipments/${r.shipment_id}`}>{t("incentive.openShipment")}</Link>, hidden: true, card: "hidden" },
-      { id: "expected", header: t("incentive.expected"), kind: "money", money: (r) => (r.expected_amount && r.currency && r.amounts_visible ? { amount: r.expected_amount, currency: r.currency } : null), sum: true, card: "meta" },
-      { id: "claimed", header: t("incentive.claimed"), kind: "money", money: (r) => (r.claimed_amount && r.currency && r.amounts_visible ? { amount: r.claimed_amount, currency: r.currency } : null), card: "hidden" },
-      { id: "received", header: t("incentive.received"), kind: "money", money: (r) => (r.received_amount && r.currency && r.amounts_visible ? { amount: r.received_amount, currency: r.currency } : null), sum: true, card: "hidden" },
+      { id: "expected", width: 140, header: t("incentive.expected"), kind: "money", money: (r) => (r.expected_amount && r.currency && r.amounts_visible ? { amount: r.expected_amount, currency: r.currency } : null), cell: (r) => <TableMoney amount={r.expected_amount} currency={r.currency} visible={r.amounts_visible} />, sum: true, card: "meta" },
+      { id: "claimed", hidden: true, header: t("incentive.claimed"), kind: "money", money: (r) => (r.claimed_amount && r.currency && r.amounts_visible ? { amount: r.claimed_amount, currency: r.currency } : null), cell: (r) => <TableMoney amount={r.claimed_amount} currency={r.currency} visible={r.amounts_visible} />, card: "hidden" },
+      { id: "received", width: 140, header: t("incentive.received"), kind: "money", money: (r) => (r.received_amount && r.currency && r.amounts_visible ? { amount: r.received_amount, currency: r.currency } : null), cell: (r) => <TableMoney amount={r.received_amount} currency={r.currency} visible={r.amounts_visible} />, sum: true, card: "hidden" },
       { id: "scrip", header: t("incentive.scrip"), value: (r) => r.scrip_ref, cell: (r) => (r.scrip_ref ? <span className="mono text-[12px] text-ink-3">{r.scrip_ref}</span> : <span className="text-ink-5">—</span>), hidden: true, card: "hidden" },
       {
         id: "claim_deadline",
@@ -115,31 +115,31 @@ function Claims() {
         },
         card: "meta",
       },
-      { id: "status", header: t("incentive.statusLabel"), kind: "status", value: (r) => r.status, cell: (r) => <StatusPill tone={claimTone(r.status)}>{t(`incentive.status.${r.status}`)}</StatusPill>, card: "badge" },
+      { id: "status", width: 130, header: t("incentive.statusLabel"), kind: "status", value: (r) => r.status, cell: (r) => <StatusPill tone={claimTone(r.status)}>{t(`incentive.status.${r.status}`)}</StatusPill>, card: "badge" },
       {
         id: "blockers",
         header: t("incentive.blockers"),
-        minWidth: 260,
+        width: 250,
         sortable: false,
         value: (r) => r.blockers.length,
         cell: (r) =>
           r.blockers.length === 0 ? (
             <span className="text-ink-5">—</span>
+          ) : r.amendment_approval_id ? (
+            <Link
+              href={subjectHref("approval", r.amendment_approval_id) ?? "/approvals"}
+              title={r.blockers.map((x) => x.message).join("\n")}
+              className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-medium text-warn-ink hover:underline"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {collections.enabled && <AiLabel size="xs">{t("incentive.drafted")}</AiLabel>}
+              <span className="truncate">{t("incentive.waitingApproval")}</span>
+            </Link>
           ) : (
-            <span className="flex min-w-0 flex-col gap-0.5">
-              <span className="flex items-start gap-1.5 text-[12.5px] text-block-ink">
-                <IconAlert size={13} className="mt-0.5 shrink-0" />
-                <span className="line-clamp-2">{r.blockers[0].message}</span>
-              </span>
-              {r.amendment_approval_id ? (
-                <Link href={subjectHref("approval", r.amendment_approval_id) ?? "/approvals"} className="inline-flex items-center gap-1 text-[12px] font-medium text-warn-ink hover:underline">
-                  {collections.enabled && <AiLabel size="xs">{t("incentive.drafted")}</AiLabel>}
-                  {t("incentive.waitingApproval")}
-                </Link>
-              ) : r.blockers.some((b) => b.action === "amend_declaration") ? (
-                <span className="text-[12px] text-ink-4">{t("incentive.askBroker")}</span>
-              ) : null}
-              {r.blockers.length > 1 && <span className="text-[11.5px] text-ink-4">{t("incentive.moreBlockers", { count: r.blockers.length - 1 })}</span>}
+            <span title={r.blockers.map((x) => x.message).join("\n")} className="flex min-w-0 items-center gap-1.5 text-[12.5px] text-block-ink">
+              <IconAlert size={13} className="shrink-0" />
+              <span className="truncate">{r.blockers[0].message}</span>
+              {r.blockers.length > 1 && <span className="shrink-0 text-[11.5px] text-ink-4">{t("incentive.moreBlockers", { count: r.blockers.length - 1 })}</span>}
             </span>
           ),
         card: "hidden",

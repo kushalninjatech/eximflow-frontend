@@ -1,6 +1,7 @@
 "use client";
 
 // RLS-02 Inward remittances — bank-reported remittances with amounts and mapping status. RLS-03 maps them.
+import { useBreadcrumb } from "@/components/shell/shell-context";
 import { useMemo, useState } from "react";
 import { DataTable, DateText, ErrorPanel, ListPage, NotStated, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
 import {
@@ -62,6 +63,7 @@ export function RemittancesScreen() {
 
 function Remittances() {
   const t = useProceedsT();
+  useBreadcrumb(t("remittance.title"));
   const pack = useHomePack();
   const { canWrite } = useMoneyAccess();
   const customers = useCustomers();
@@ -99,7 +101,7 @@ function Remittances() {
       {
         id: "remitter",
         header: t("remittance.remitter"),
-        minWidth: 220,
+        width: 200,
         value: (r) => r.remitter_name,
         cell: (r) => (
           <span className="flex min-w-0 items-center gap-1.5">
@@ -109,11 +111,11 @@ function Remittances() {
         ),
         card: "subtitle",
       },
-      { id: "amount", header: t("remittance.amount"), kind: "money", money: (r) => ({ amount: r.amount, currency: r.currency }), sum: true, card: "meta" },
-      { id: "purpose", header: t("remittance.purpose"), value: (r) => r.purpose_code, cell: (r) => (r.purpose_code ? <span className="mono text-[12.5px]" title={r.purpose_label ?? undefined}>{r.purpose_code}</span> : <NotStated />), card: "hidden" },
-      { id: "mapped", header: t("remittance.mapped"), kind: "money", money: (r) => ({ amount: r.allocated_amount, currency: r.currency }), card: "hidden" },
-      { id: "available", header: t("remittance.available"), kind: "money", money: (r) => ({ amount: r.available_amount, currency: r.currency }), sum: true, card: "hidden" },
-      { id: "status", header: t("remittance.statusLabel"), kind: "status", value: (r) => r.status, cell: (r) => <StatusPill tone={tone(r.status)}>{t(`remittance.status.${r.status}`)}</StatusPill>, card: "badge" },
+      { id: "amount", width: 150, header: t("remittance.amount"), kind: "money", money: (r) => ({ amount: r.amount, currency: r.currency }), sum: true, card: "meta" },
+      { id: "purpose", width: 100, header: t("remittance.purpose"), value: (r) => r.purpose_code, cell: (r) => (r.purpose_code ? <span className="mono text-[12.5px]" title={r.purpose_label ?? undefined}>{r.purpose_code}</span> : <NotStated />), card: "hidden" },
+      { id: "mapped", hidden: true, header: t("remittance.mapped"), kind: "money", money: (r) => ({ amount: r.allocated_amount, currency: r.currency }), card: "hidden" },
+      { id: "available", width: 150, header: t("remittance.available"), kind: "money", money: (r) => ({ amount: r.available_amount, currency: r.currency }), sum: true, card: "hidden" },
+      { id: "status", width: 140, header: t("remittance.statusLabel"), kind: "status", value: (r) => r.status, cell: (r) => <StatusPill tone={tone(r.status)}>{t(`remittance.status.${r.status}`)}</StatusPill>, card: "badge" },
       { id: "eligible", header: t("remittance.eligible"), value: (r) => (r.certificate_eligible ? 1 : 0), cell: (r) => <span className={r.certificate_eligible ? "text-ok-ink" : "text-ink-4"}>{r.certificate_eligible ? t("common.yes") : t("common.no")}</span>, hidden: true, card: "hidden" },
     ],
     [t, refLabel],
@@ -124,7 +126,7 @@ function Remittances() {
       <ListPage
         list={list}
         screen="RLS-02"
-        title={pack.remittance?.name ?? t("remittance.title")}
+        title={t("remittance.title")}
         noun={t("remittance.noun")}
         meta={<ProceedsTabs />}
         count={rows.length}
@@ -225,20 +227,20 @@ function RecordRemittanceDialog({ open, onClose, onCreated, paymentId }: { open:
       }
     >
       <form noValidate className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => (e.preventDefault(), void submit())}>
-        <TextInput className="sm:col-span-2" label={R?.reference_label ?? t("remittance.reference")} required mono value={f.reference} onChange={(v) => setF({ ...f, reference: v })} error={err("reference")} />
+        <TextInput className="sm:col-span-2" label={scheme?.reference_label ?? R?.reference_label ?? t("remittance.reference")} required mono value={f.reference} onChange={(v) => setF({ ...f, reference: v })} error={err("reference")} />
         <MoneyInput label={t("remittance.amount")} required value={{ amount: f.amount, currency: f.currency }} onChange={(m) => setF({ ...f, amount: m.amount, currency: m.currency })} error={err("amount") ?? err("payment_id")} />
         <DateInput label={t("remittance.date")} required value={f.remittance_date} onChange={(v) => setF({ ...f, remittance_date: v })} max={today} error={err("remittance_date")} />
-        <TextInput label={R?.bank_code_label ?? t("remittance.bankCode")} optional mono value={f.bank_code} onChange={(v) => setF({ ...f, bank_code: v })} error={err("bank_code")} />
-        <TextInput label={R?.branch_code_label ?? t("remittance.branchCode")} optional mono value={f.branch_code} onChange={(v) => setF({ ...f, branch_code: v })} error={err("branch_code")} />
+        <TextInput label={scheme?.bank_code_label ?? R?.bank_code_label ?? t("remittance.bankCode")} optional mono value={f.bank_code} onChange={(v) => setF({ ...f, bank_code: v })} error={err("bank_code")} />
+        <TextInput label={scheme?.branch_code_label ?? R?.branch_code_label ?? t("remittance.branchCode")} optional mono value={f.branch_code} onChange={(v) => setF({ ...f, branch_code: v })} error={err("branch_code")} />
         <Combobox
           className="sm:col-span-2"
           label={t("remittance.purpose")}
           value={f.purpose_code}
           onChange={(v) => setF({ ...f, purpose_code: v })}
-          options={(R?.purpose_codes ?? []).map((c) => ({ value: c.code, label: c.code, description: c.name }))}
+          options={(scheme?.purpose_codes ?? R?.purpose_codes ?? []).map((c) => ({ value: c.code, label: c.code, description: c.name }))}
           clearable
           error={err("purpose_code")}
-          hint={f.purpose_code && R?.purpose_codes.find((c) => c.code === f.purpose_code)?.certificate_eligible === false ? t("remittance.notEligibleHint") : undefined}
+          hint={f.purpose_code && (scheme?.purpose_codes ?? R?.purpose_codes ?? []).find((c) => c.code === f.purpose_code)?.certificate_eligible === false ? t("remittance.notEligibleHint") : undefined}
         />
         <TextInput label={t("remittance.remitter")} optional value={f.remitter_name} onChange={(v) => setF({ ...f, remitter_name: v })} />
         <CountryPicker label={t("remittance.remitterCountry")} optional value={f.remitter_country} onChange={(v) => setF({ ...f, remitter_country: v })} />
@@ -305,8 +307,8 @@ function RemittanceDrawer({ id, onClose, canWrite }: { id: string | null; onClos
               items={[
                 { key: "date", label: t("remittance.date"), value: <DateText value={r.remittance_date} /> },
                 { key: "purpose", label: t("remittance.purpose"), value: r.purpose_code ? `${r.purpose_code}${r.purpose_label ? ` · ${r.purpose_label}` : ""}` : <NotStated />, wide: true },
-                { key: "bank", label: pack.remittance?.bank_code_label ?? t("remittance.bankCode"), value: r.bank_code ?? <NotStated />, mono: true },
-                { key: "branch", label: pack.remittance?.branch_code_label ?? t("remittance.branchCode"), value: r.branch_code ?? <NotStated />, mono: true },
+                { key: "bank", label: remittanceSchemeFor(pack.code)?.bank_code_label ?? pack.remittance?.bank_code_label ?? t("remittance.bankCode"), value: r.bank_code ?? <NotStated />, mono: true },
+                { key: "branch", label: remittanceSchemeFor(pack.code)?.branch_code_label ?? pack.remittance?.branch_code_label ?? t("remittance.branchCode"), value: r.branch_code ?? <NotStated />, mono: true },
                 { key: "eligible", label: t("remittance.eligible"), value: r.certificate_eligible ? t("common.yes") : t("common.no") },
                 ...(r.payment_id ? [{ key: "payment", label: t("remittance.payment"), value: <RefChip value={t("remittance.openPayment")} href={`/payments/receipts?id=${r.payment_id}`} size="sm" /> }] : []),
               ]}

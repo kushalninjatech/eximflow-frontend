@@ -10,7 +10,7 @@ import { useCustomers } from "@/lib/api/payments";
 import * as D from "@/lib/api/payments/decimal";
 import { useReceiptList, type Payment } from "@/lib/api/receipts";
 import { formatDate } from "@/lib/format";
-import { Amount, MoneyTabs, StatusPill, inValues, useMoneyAccess, useMoneyT, useSetParams, useUrlFlag } from "../shared";
+import { MoneyTabs, TableMoney, StatusPill, inValues, useMoneyAccess, useMoneyT, useSetParams, useUrlFlag } from "../shared";
 import { AllocateDialog } from "./allocate-dialog";
 import { ReceiptDrawer, receiptTone } from "./receipt-drawer";
 import { RecordReceiptDrawer } from "./record-receipt";
@@ -62,38 +62,39 @@ export function ReceiptsScreen() {
 
   const columns = useMemo<TableColumn<Payment>[]>(
     () => [
-      { id: "value_date", header: t("receipt.valueDate"), kind: "date", width: 120, value: (r) => r.value_date, cell: (r) => <DateText value={r.value_date} />, card: "meta" },
+      { id: "value_date", header: t("receipt.valueDate"), kind: "date", width: 128, value: (r) => r.value_date, cell: (r) => <DateText value={r.value_date} />, card: "meta" },
       {
         id: "payer",
         header: t("receipt.payer"),
         kind: "party",
-        minWidth: 220,
+        width: 200,
         value: (r) => r.payer_name ?? r.remitter_text,
         cell: (r) => (r.payer_name ? <PartyChip name={r.payer_name} size="sm" /> : <span className="truncate text-ink-3">{r.remitter_text ?? t("receipt.unknownPayer")}</span>),
         card: "title",
       },
-      { id: "bank_reference", header: t("receipt.bankReference"), value: (r) => r.bank_reference, cell: (r) => (r.bank_reference ? <span className="mono truncate text-[12.5px] text-ink-3">{r.bank_reference}</span> : <NotStated />), card: "subtitle" },
-      { id: "amount", header: t("receipt.amountShort"), kind: "money", money: (r) => ({ amount: r.amount, currency: r.currency }), sum: true, card: "meta" },
-      { id: "charges", header: t("receipt.chargesShort"), kind: "money", money: (r) => (r.bank_charges ? { amount: r.bank_charges, currency: r.currency } : null), hidden: false, card: "hidden" },
+      { id: "bank_reference", width: 160, header: t("receipt.bankReference"), value: (r) => r.bank_reference, cell: (r) => (r.bank_reference ? <span className="mono truncate text-[12.5px] text-ink-3">{r.bank_reference}</span> : <NotStated />), card: "subtitle" },
+      { id: "amount", width: 150, header: t("receipt.amountShort"), kind: "money", money: (r) => ({ amount: r.amount, currency: r.currency }), sum: true, card: "meta" },
+      { id: "charges", header: t("receipt.chargesShort"), kind: "money", money: (r) => (r.bank_charges ? { amount: r.bank_charges, currency: r.currency } : null), hidden: true, card: "hidden" },
       {
         id: "base",
+        width: 150,
         header: t("receipt.baseEquivalent"),
         kind: "money",
         money: (r) => (r.converted_amount && r.converted_currency ? { amount: r.converted_amount, currency: r.converted_currency } : null),
         cell: (r) =>
           r.converted_amount && r.converted_currency ? (
             <span className="flex flex-col items-end leading-tight" title={t("receipt.atRateOn", { rate: r.fx_rate ?? "", date: r.fx_rate_date ? formatDate(r.fx_rate_date) : "" })}>
-              <Amount amount={r.converted_amount} currency={r.converted_currency} />
+              <TableMoney amount={r.converted_amount} currency={r.converted_currency} />
               <span className="text-[11.5px] text-ink-4">{t("receipt.atRate", { rate: r.fx_rate ?? "" })}</span>
             </span>
           ) : (
-            <NotStated />
+            <span className="text-ink-5">—</span>
           ),
         card: "hidden",
       },
-      { id: "matched", header: t("receipt.matched"), kind: "money", money: (r) => ({ amount: r.allocated_amount, currency: r.currency }), card: "hidden" },
-      { id: "left", header: t("receipt.left"), kind: "money", money: (r) => ({ amount: r.unallocated_amount, currency: r.currency }), sum: true, card: "hidden" },
-      { id: "status", header: t("receipt.statusLabel"), kind: "status", value: (r) => r.status, cell: (r) => <StatusPill tone={receiptTone(r.status)}>{t(`receipt.status.${r.status}`)}</StatusPill>, card: "badge" },
+      { id: "matched", header: t("receipt.matched"), kind: "money", money: (r) => ({ amount: r.allocated_amount, currency: r.currency }), hidden: true, card: "hidden" },
+      { id: "left", width: 140, header: t("receipt.left"), kind: "money", money: (r) => ({ amount: r.unallocated_amount, currency: r.currency }), sum: true, card: "hidden" },
+      { id: "status", width: 140, header: t("receipt.statusLabel"), kind: "status", value: (r) => r.status, cell: (r) => <StatusPill tone={receiptTone(r.status)}>{t(`receipt.status.${r.status}`)}</StatusPill>, card: "badge" },
       { id: "source", header: t("receipt.sourceLabel"), value: (r) => r.source, cell: (r) => <span className="text-ink-3">{t(`receipt.source.${r.source}`)}</span>, hidden: true, card: "hidden" },
     ],
     [t],

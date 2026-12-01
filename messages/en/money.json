@@ -370,7 +370,9 @@
       "pending": "Waiting for approval",
       "approved": "Approved and sent",
       "rejected": "Rejected"
-    }
+    },
+    "draft": "Draft",
+    "waiting": "Waiting"
   },
   "forward": {
     "title": "Forward contracts",

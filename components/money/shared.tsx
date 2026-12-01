@@ -8,6 +8,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, type ReactNode } from "react";
+import { MoneyText as PatternsMoneyText } from "@/components/patterns";
 import { HiddenForRole, MoneyText, NotStated, StatusLabel } from "@/components/ui";
 import type { Tone } from "@/lib/api/core/types";
 import { useCountryPack, useCountryPacks, useMe } from "@/lib/api/me";
@@ -297,4 +298,11 @@ export function useSetParams() {
     },
     [pathname, router],
   );
+}
+
+/** An amount inside a data table: the table's own mono figures, "Hidden for your role" when withheld, a dash when none. */
+export function TableMoney({ amount, currency, visible = true, className }: { amount: string | null | undefined; currency: string | null | undefined; visible?: boolean; className?: string }) {
+  if (!visible) return <HiddenForRole />;
+  if (amount === null || amount === undefined || !currency) return <span className="text-ink-5">—</span>;
+  return <PatternsMoneyText value={{ amount, currency }} className={className} />;
 }
