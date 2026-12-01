@@ -10,9 +10,9 @@ import { visibleNav } from "./nav";
 import { ShellIcon, type ShellIconName } from "./nav-icons";
 import { score, usePaletteActions } from "./palette-actions";
 import { HitText } from "./record-lookup";
-import { useShell } from "./shell-context";
+import { ShellContextProvider, useShell } from "./shell-context";
 import { pushRecent, useShellState } from "./shell-state";
-import { Keys } from "./shortcuts";
+import { Keys, useShortcut, useShortcutListener } from "./shortcuts";
 import { useShellSession as useSession } from "./session";
 import { SUBJECT_ICON, subjectHref } from "./subject-links";
 import { useT } from "./i18n";
@@ -251,4 +251,35 @@ export function CommandPalette() {
       </div>
     </div>
   );
+}
+
+function PaletteOnly({ children }: { children: ReactNode }) {
+  const t = useT("shell");
+  const shell = useShell();
+  useShortcutListener();
+  useShortcut({ id: "palette", keys: "mod+k", group: "general", label: t("shortcuts.palette"), allowInInput: true, run: () => (shell.surface === "palette" ? shell.close() : shell.openPalette()) });
+  return (
+    <>
+      {children}
+      {shell.surface === "palette" && <CommandPalette />}
+    </>
+  );
+}
+
+/**
+ * @deprecated Wrap screens in `AppShell` (components/shell/app-shell) instead. Kept so frames built before the
+ * F0 shell landed (e.g. the dev catalogue) still get ⌘K.
+ */
+export function CommandPaletteProvider({ children }: { children: ReactNode }) {
+  return (
+    <ShellContextProvider>
+      <PaletteOnly>{children}</PaletteOnly>
+    </ShellContextProvider>
+  );
+}
+
+/** @deprecated Use `useShell().openPalette`. */
+export function useCommandPalette(): { open: () => void } {
+  const shell = useShell();
+  return { open: () => shell.openPalette() };
 }
