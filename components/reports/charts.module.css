@@ -52,7 +52,9 @@
 }
 
 .mark {
-  transition: opacity 160ms var(--ease-out-expo), filter 160ms;
+  transition:
+    opacity 160ms var(--ease-out-expo),
+    filter 160ms;
 }
 .dim .mark:not(.active) {
   opacity: 0.35;

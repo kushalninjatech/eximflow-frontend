@@ -258,7 +258,8 @@ export function WidgetView({
             {text}
           </span>
           {widget.compare === "previous_period" && (
-            <span dir="ltr"
+            <span
+              dir="ltr"
               className={cn(
                 "inline-flex items-center gap-1 text-[12.5px] font-medium tabular-nums",
                 k.change === null

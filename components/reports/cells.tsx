@@ -145,8 +145,11 @@ function Deadline({
     const c = formatCountdown(value, now);
     return (
       <span className="inline-flex flex-col leading-tight">
-        <span dir="ltr" className="tabular-nums text-ink-2">{formatDateTime(value)}</span>
-        <span dir="ltr"
+        <span dir="ltr" className="tabular-nums text-ink-2">
+          {formatDateTime(value)}
+        </span>
+        <span
+          dir="ltr"
           className={cn(
             "text-[11.5px] font-medium tabular-nums",
             muted ? "text-ink-4" : DEADLINE_INK[c.tone],
@@ -163,9 +166,12 @@ function Deadline({
   const s = deadlineState(value, today, warn, block);
   return (
     <span className="inline-flex flex-col leading-tight">
-      <span dir="ltr" className="tabular-nums text-ink-2">{formatDay(value)}</span>
+      <span dir="ltr" className="tabular-nums text-ink-2">
+        {formatDay(value)}
+      </span>
       {!muted && s.days <= warn && (
-        <span dir="ltr"
+        <span
+          dir="ltr"
           className={cn(
             "text-[11.5px] font-medium tabular-nums",
             DEADLINE_INK[s.tone],
@@ -301,7 +307,8 @@ export function ReportCell({
       if (!isMoney(value) || value.amount === null)
         return <NotStated className="text-[12.5px]" />;
       return (
-        <span dir="ltr"
+        <span
+          dir="ltr"
           className={cn(
             "tabular-nums",
             isNegative(value.amount)
@@ -315,13 +322,15 @@ export function ReportCell({
             display: "code",
             negative: "parens",
           }).replace(` ${value.currency}`, "")}
-          <span className="ms-1 text-[11px] text-ink-4">{value.currency}</span>
+          <span className="ms-1 text-[11px] text-ink-3">{value.currency}</span>
         </span>
       );
     }
     case "quantity":
       return isQuantity(value) ? (
-        <span dir="ltr" className="tabular-nums text-ink">{formatQuantity(value)}</span>
+        <span dir="ltr" className="tabular-nums text-ink">
+          {formatQuantity(value)}
+        </span>
       ) : (
         String(value)
       );
@@ -337,7 +346,8 @@ export function ReportCell({
     case "days": {
       const n = Number(value);
       return (
-        <span dir="ltr"
+        <span
+          dir="ltr"
           className={cn(
             "tabular-nums",
             n > 0 && col.key === "delay_days" ? "text-warn-ink" : "text-ink",
@@ -349,7 +359,8 @@ export function ReportCell({
     }
     case "percent":
       return (
-        <span dir="ltr"
+        <span
+          dir="ltr"
           className={cn(
             "tabular-nums",
             isNegative(String(value)) ? "text-block-ink" : "text-ink",
@@ -415,7 +426,9 @@ export function TotalCell({
   if (!total) return null;
   if (total.kind === "count")
     return (
-      <span dir="ltr" className="tabular-nums font-semibold text-ink">{total.value}</span>
+      <span dir="ltr" className="tabular-nums font-semibold text-ink">
+        {total.value}
+      </span>
     );
   if (total.kind === "number") {
     if (col.type === "percent")
@@ -450,7 +463,7 @@ export function TotalCell({
           {isMoney(v) ? (
             <>
               {moneyText(v, { code: true }).replace(` ${v.currency}`, "")}
-              <span className="ms-1 text-[11px] font-normal text-ink-4">
+              <span className="ms-1 text-[11px] font-normal text-ink-3">
                 {v.currency}
               </span>
             </>

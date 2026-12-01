@@ -12,8 +12,16 @@ import { codeTone } from "../context";
 
 const NOW = Date.parse("2026-12-02T06:00:00Z");
 const ds = buildDataset(NOW);
-const ctx: EngineContext = { now: NOW, timeZone: "Asia/Kolkata", baseCurrency: "INR", permissions: ROLE_PERMISSIONS.owner, fiscalStartMonth: 4, realisationDays: 270 };
-const run = (key: ReportKey, query = {}) => runReport(ds, key, { limit: 500, ...query }, ctx);
+const ctx: EngineContext = {
+  now: NOW,
+  timeZone: "Asia/Kolkata",
+  baseCurrency: "INR",
+  permissions: ROLE_PERMISSIONS.owner,
+  fiscalStartMonth: 4,
+  realisationDays: 270,
+};
+const run = (key: ReportKey, query = {}) =>
+  runReport(ds, key, { limit: 500, ...query }, ctx);
 
 const labels: ReportLabels = {
   title: (k) => k,
@@ -45,12 +53,24 @@ describe("chart data for report results", () => {
     const result = run("shipment-register", { group_by: "etd_month" });
     const d = buildChartData(def, def.chart!, result, labels, "Other");
     expect(d.chronological).toBe(true);
-    const order = ["planning", "pre_shipment", "in_transit", "post_shipment", "closed", "on_hold"];
+    const order = [
+      "planning",
+      "pre_shipment",
+      "in_transit",
+      "post_shipment",
+      "closed",
+      "on_hold",
+    ];
     const keys = d.series.map((s) => s.key);
-    expect([...keys].sort((a, b) => order.indexOf(a) - order.indexOf(b))).toEqual(keys);
+    expect(
+      [...keys].sort((a, b) => order.indexOf(a) - order.indexOf(b)),
+    ).toEqual(keys);
     expect(d.series.length).toBeLessThanOrEqual(8);
     // every shipment counted once
-    const total = d.series.reduce((a, s) => a + s.values.reduce<number>((x, v) => x + (v ?? 0), 0), 0);
+    const total = d.series.reduce(
+      (a, s) => a + s.values.reduce<number>((x, v) => x + (v ?? 0), 0),
+      0,
+    );
     expect(total).toBe(result.total_count);
   });
 
@@ -58,18 +78,47 @@ describe("chart data for report results", () => {
     const def = reportDefinition("ageing")!;
     const result = run("ageing", { group_by: null });
     const d = buildChartData(def, def.chart!, result, labels, "Other");
-    expect(d.series.map((s) => s.key).every((k) => ["current", "1_30", "31_60", "61_90", "90_plus", OTHER_KEY].includes(k))).toBe(true);
-    const first = result.rows.find((r) => d.categoryKeys[0] === (r.cells.buyer as { id: string }).id && r.cells.total_base);
+    expect(
+      d.series
+        .map((s) => s.key)
+        .every((k) =>
+          ["current", "1_30", "31_60", "61_90", "90_plus", OTHER_KEY].includes(
+            k,
+          ),
+        ),
+    ).toBe(true);
+    const first = result.rows.find(
+      (r) =>
+        d.categoryKeys[0] === (r.cells.buyer as { id: string }).id &&
+        r.cells.total_base,
+    );
     if (first) {
       const plotted = d.series.reduce((a, s) => a + (s.values[0] ?? 0), 0);
-      expect(Math.abs(plotted - Number((first.cells.total_base as { amount: string }).amount))).toBeLessThan(1);
+      expect(
+        Math.abs(
+          plotted -
+            Number((first.cells.total_base as { amount: string }).amount),
+        ),
+      ).toBeLessThan(1);
     }
   });
 
   it("sales: the comparison rides along for the dumbbell when a period is set", () => {
     const def = reportDefinition("sales")!;
-    const result = run("sales", { group_by: "country", filters: { period: { from: "2026-04-01", to: "2027-03-31" }, compare: "previous_year" } });
-    const d = buildChartData(def, { ...def.chart!, dimension: "dimension" }, result, labels, "Other");
+    const result = run("sales", {
+      group_by: "country",
+      filters: {
+        period: { from: "2026-04-01", to: "2027-03-31" },
+        compare: "previous_year",
+      },
+    });
+    const d = buildChartData(
+      def,
+      { ...def.chart!, dimension: "dimension" },
+      result,
+      labels,
+      "Other",
+    );
     expect(d.compare).not.toBeNull();
     expect(d.compare!.length).toBe(d.categories.length);
     expect(isChronological("dimension", { group_by: "month" })).toBe(true);
@@ -82,7 +131,9 @@ describe("chart data for report results", () => {
     const d = buildChartData(def, def.chart!, result, labels, "Other");
     expect(d.totals).not.toBeNull();
     expect(d.totals!.every((v) => v === null || v > 0)).toBe(true);
-    expect(d.series[0].values.every((v) => v === null || (v >= 0 && v <= 1))).toBe(true);
+    expect(
+      d.series[0].values.every((v) => v === null || (v >= 0 && v <= 1)),
+    ).toBe(true);
   });
 });
 
@@ -90,10 +141,16 @@ describe("drill-down from a chart category to a filter", () => {
   const ob = reportDefinition("order-book")!;
   const sr = reportDefinition("shipment-register")!;
   it("maps a buyer bar to the buyer filter", () => {
-    expect(drillFilter(ob, "buyer", "pty_1")).toEqual({ key: "buyer", value: ["pty_1"] });
+    expect(drillFilter(ob, "buyer", "pty_1")).toEqual({
+      key: "buyer",
+      value: ["pty_1"],
+    });
   });
   it("maps a month bar to the whole month on the date filter", () => {
-    expect(drillFilter(sr, "etd_month", "2026-02")).toEqual({ key: "etd", value: { from: "2026-02-01", to: "2026-02-28" } });
+    expect(drillFilter(sr, "etd_month", "2026-02")).toEqual({
+      key: "etd",
+      value: { from: "2026-02-01", to: "2026-02-28" },
+    });
   });
   it("never drills on Other, unknown codes or unfilterable dimensions", () => {
     expect(drillFilter(ob, "buyer", OTHER_KEY)).toBeNull();
@@ -108,12 +165,18 @@ describe("filter choices come from the report's own rows", () => {
     const rows = run("order-book", { group_by: null }).rows;
     const buyers = facetOptions(def, "buyer", rows, labels);
     expect(buyers.length).toBeGreaterThan(5);
-    expect(buyers.every((b) => b.value && b.label && b.value !== b.label)).toBe(true);
+    expect(buyers.every((b) => b.value && b.label && b.value !== b.label)).toBe(
+      true,
+    );
     const countries = facetOptions(def, "country", rows, labels);
     expect(countries.every((c) => /^[A-Z]{2}$/.test(c.value))).toBe(true);
-    const currencies = facetOptions(def, "currency", rows, labels).map((c) => c.value);
+    const currencies = facetOptions(def, "currency", rows, labels).map(
+      (c) => c.value,
+    );
     expect(currencies).toEqual(expect.arrayContaining(["EUR", "USD"]));
-    expect(facetOptions(def, "status", rows, labels).map((o) => o.value)).toEqual(["confirmed", "part_shipped"]);
+    expect(
+      facetOptions(def, "status", rows, labels).map((o) => o.value),
+    ).toEqual(["confirmed", "part_shipped"]);
     expect(facetOptions(def, "nope", rows, labels)).toEqual([]);
   });
 });

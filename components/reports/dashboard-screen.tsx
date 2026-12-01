@@ -385,12 +385,20 @@ export function DashboardScreen({ id }: { id: string }) {
                       {tl("dashboard.edit")}
                     </Button>
                   )}
-{ai.enabled && (
-                    <Button variant="ai" onClick={() => shell.openPalette(tl("dashboard.explainQuestion", { name: d.name }))} className="max-md:hidden">
+                  {ai.enabled && (
+                    <Button
+                      variant="ai"
+                      onClick={() =>
+                        shell.openPalette(
+                          tl("dashboard.explainQuestion", { name: d.name }),
+                        )
+                      }
+                      className="max-md:hidden"
+                    >
                       {tl("dashboard.explain")}
                     </Button>
                   )}
-                                    <Button
+                  <Button
                     icon={<IconCalendar size={14} />}
                     onClick={() => actions.setScheduling(true)}
                     className="max-md:hidden"

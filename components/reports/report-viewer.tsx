@@ -133,7 +133,10 @@ function FactValue({
     );
   }
   return (
-    <span dir="ltr" className="text-[22px] font-semibold leading-7 tracking-[-0.01em] [&_*]:!text-[inherit]">
+    <span
+      dir="ltr"
+      className="text-[22px] font-semibold leading-7 tracking-[-0.01em] [&_*]:!text-[inherit]"
+    >
       <TotalCell total={total} col={col} />
     </span>
   );
@@ -161,7 +164,10 @@ function ReportFacts({
     >
       <div className="flex flex-col gap-1 bg-panel px-4 py-3">
         <dt className="text-[12px] text-ink-4">{tl("viewer.matching")}</dt>
-        <dd dir="ltr" className="m-0 text-start text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink tabular-nums rtl:text-end">
+        <dd
+          dir="ltr"
+          className="m-0 text-start text-[22px] font-semibold leading-7 tracking-[-0.01em] text-ink tabular-nums rtl:text-end"
+        >
           {formatDecimal(String(result.total_count), 0)}
         </dd>
       </div>

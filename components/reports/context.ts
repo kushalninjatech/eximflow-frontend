@@ -11,15 +11,26 @@ import { getLocaleContext } from "@/lib/locale-context";
 import { useT } from "@/lib/i18n";
 import { packCodeFor, packTerm } from "@/lib/packs";
 import type { Tone } from "@/lib/api/core/types";
-import type { GroupOption, ReportColumn, ReportFilterDef, ReportKey } from "@/lib/api/reports";
+import type {
+  GroupOption,
+  ReportColumn,
+  ReportFilterDef,
+  ReportKey,
+} from "@/lib/api/reports";
 
-type Values = Record<string, string | number | boolean | Date | null | undefined>;
+type Values = Record<
+  string,
+  string | number | boolean | Date | null | undefined
+>;
 export type LooseT = (key: string, values?: Values) => string;
 
 /** `t` (typed keys) plus `tl` for keys built at runtime and `has` to test them. */
 export function useReportsT() {
   const t = useT("reports");
-  const loose = t as unknown as { (k: string, v?: Values): string; has: (k: string) => boolean };
+  const loose = t as unknown as {
+    (k: string, v?: Values): string;
+    has: (k: string) => boolean;
+  };
   const has = useCallback((k: string) => loose.has(k), [loose]);
   const tl = useCallback<LooseT>((k, v) => loose(k, v), [loose]);
   return { t, tl, has };
@@ -75,11 +86,19 @@ export interface ReportLabels {
   /** A code in a status/enum column or filter ("in_transit" → "In transit"). */
   code: (field: string, code: string) => string;
   /** A group key's label: codes are translated, anything else keeps the server's label. */
-  groupKey: (groupBy: string | null, key: string, serverLabel: string) => string;
+  groupKey: (
+    groupBy: string | null,
+    key: string,
+    serverLabel: string,
+  ) => string;
 }
 
 /** Labels for one report (or the catalogue when `reportKey` is null), in the home pack's words. */
-export function useReportLabels(reportKey: ReportKey | null, homePack: string | null, groups: readonly GroupOption[] = []): ReportLabels {
+export function useReportLabels(
+  reportKey: ReportKey | null,
+  homePack: string | null,
+  groups: readonly GroupOption[] = [],
+): ReportLabels {
   const { tl, has } = useReportsT();
   return useMemo(() => {
     const pack = homePack ?? "_global";
@@ -91,7 +110,8 @@ export function useReportLabels(reportKey: ReportKey | null, homePack: string | 
     };
     return {
       title: (k) => (has(`reports.${k}.title`) ? tl(`reports.${k}.title`) : k),
-      description: (k) => (has(`reports.${k}.description`) ? tl(`reports.${k}.description`) : ""),
+      description: (k) =>
+        has(`reports.${k}.description`) ? tl(`reports.${k}.description`) : "",
       column: (c) => {
         if (c.pack_term) return packTerm(pack, c.pack_term);
         const k = `columns.${reportKey}.${c.key}`;
@@ -107,23 +127,67 @@ export function useReportLabels(reportKey: ReportKey | null, homePack: string | 
         const key = typeof g === "string" ? g : g.key;
         const k = `groupBy.${reportKey}.${key}`;
         if (reportKey && has(k)) return tl(k);
-        return typeof g === "string" ? (groups.find((x) => x.key === g)?.label ?? g) : g.label;
+        return typeof g === "string"
+          ? (groups.find((x) => x.key === g)?.label ?? g)
+          : g.label;
       },
       code,
       groupKey: (groupBy, key, serverLabel) => {
         if (!groupBy || !key) return serverLabel;
         const section = codeSection(reportKey, groupBy);
         const direct = `${section}.${key}`;
-        if (["status", "phase", "document", "scheme", "type", "mode", "variance_driver", "realisation", "category"].includes(groupBy) && (has(direct) || has(`status.${key}`))) return code(groupBy, key);
+        if (
+          [
+            "status",
+            "phase",
+            "document",
+            "scheme",
+            "type",
+            "mode",
+            "variance_driver",
+            "realisation",
+            "category",
+          ].includes(groupBy) &&
+          (has(direct) || has(`status.${key}`))
+        )
+          return code(groupBy, key);
         return serverLabel;
       },
     };
   }, [tl, has, reportKey, homePack, groups]);
 }
 
-const BLOCK = new Set(["overdue", "rejected", "missing", "expired", "lapsed", "on_hold", "failed"]);
-const WARN = new Set(["part_shipped", "part_realised", "extension_requested", "draft", "in_review", "claimed", "partly_utilised", "pending_approval", "advised"]);
-const OK = new Set(["credited", "realised", "eo_fulfilled", "redeemed", "fully_utilised", "sanctioned", "active", "sent", "confirmed_lc"]);
+const BLOCK = new Set([
+  "overdue",
+  "rejected",
+  "missing",
+  "expired",
+  "lapsed",
+  "on_hold",
+  "failed",
+]);
+const WARN = new Set([
+  "part_shipped",
+  "part_realised",
+  "extension_requested",
+  "draft",
+  "in_review",
+  "claimed",
+  "partly_utilised",
+  "pending_approval",
+  "advised",
+]);
+const OK = new Set([
+  "credited",
+  "realised",
+  "eo_fulfilled",
+  "redeemed",
+  "fully_utilised",
+  "sanctioned",
+  "active",
+  "sent",
+  "confirmed_lc",
+]);
 
 /** Tone of a status code: block can't proceed, warn needs attention, ok done; everything else is neutral. */
 export function codeTone(code: string): Tone {
@@ -136,7 +200,10 @@ export function codeTone(code: string): Tone {
 /** "Asia/Kolkata" → "IST" (short zone name in the UI locale). */
 export function zoneShort(timeZone: string, at: number = Date.now()): string {
   try {
-    const parts = new Intl.DateTimeFormat(getLocaleContext().formatLocale || "en", { timeZone, timeZoneName: "short" }).formatToParts(at);
+    const parts = new Intl.DateTimeFormat(
+      getLocaleContext().formatLocale || "en",
+      { timeZone, timeZoneName: "short" },
+    ).formatToParts(at);
     return parts.find((p) => p.type === "timeZoneName")?.value ?? timeZone;
   } catch {
     return timeZone;
@@ -147,18 +214,32 @@ export function zoneShort(timeZone: string, at: number = Date.now()): string {
 export function countryName(code: string): string {
   if (!code) return "";
   try {
-    return new Intl.DisplayNames([getLocaleContext().formatLocale || "en"], { type: "region" }).of(code.toUpperCase()) ?? code;
+    return (
+      new Intl.DisplayNames([getLocaleContext().formatLocale || "en"], {
+        type: "region",
+      }).of(code.toUpperCase()) ?? code
+    );
   } catch {
     return code;
   }
 }
 
 /** A date-only value (YYYY-MM-DD) formatted without shifting through a time zone. */
-export function formatDay(date: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" }): string {
+export function formatDay(
+  date: string,
+  opts: Intl.DateTimeFormatOptions = {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  },
+): string {
   const [y, m, d] = date.slice(0, 10).split("-").map(Number);
   if (!y || !m || !d) return date;
   try {
-    return new Intl.DateTimeFormat(getLocaleContext().formatLocale || "en", { ...opts, timeZone: "UTC" }).format(Date.UTC(y, m - 1, d));
+    return new Intl.DateTimeFormat(getLocaleContext().formatLocale || "en", {
+      ...opts,
+      timeZone: "UTC",
+    }).format(Date.UTC(y, m - 1, d));
   } catch {
     return date;
   }
@@ -166,6 +247,7 @@ export function formatDay(date: string, opts: Intl.DateTimeFormatOptions = { day
 
 /** "2026-12" → "Dec 2026"; "FY2026-Q3" stays. */
 export function formatMonthKey(key: string): string {
-  if (/^\d{4}-\d{2}$/.test(key)) return formatDay(`${key}-01`, { month: "short", year: "numeric" });
+  if (/^\d{4}-\d{2}$/.test(key))
+    return formatDay(`${key}-01`, { month: "short", year: "numeric" });
   return key;
 }
