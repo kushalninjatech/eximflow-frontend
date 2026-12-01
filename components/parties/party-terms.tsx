@@ -211,7 +211,7 @@ function LimitRow({ limit: l }: { limit: PartyCreditLimit }) {
       <span className="min-w-0 flex-1 text-ink-3">
         {t(`credit.sources.${l.source}`)}
         {l.provider && ` · ${l.provider}`}
-        {l.policy_ref && <span className="mono ms-1.5 text-[12px] text-ink-4">{l.policy_ref}</span>}
+        {l.policy_ref && <span className="mono ms-1.5 whitespace-nowrap text-[12px] text-ink-4">{l.policy_ref}</span>}
       </span>
       <span className="text-[12.5px] text-ink-4">
         <DateText value={l.valid_from} /> – {l.valid_to ? <DateText value={l.valid_to} /> : t("credit.openEnded")}

@@ -37,6 +37,8 @@ export function documentName(t: PartiesT, code: string, override?: string | null
   return code in DOCUMENT_TYPES ? t(`documentTypes.${code as "CI"}`) : code;
 }
 
+const humanise = (code: string) => code.replace(/_/g, " ").toLowerCase();
+
 /** Plain-language "when": Always, or "Only for CIF, CIP · to Germany · sea · under an LC". */
 export function whenText(t: PartiesT, level: RequirementLevel, c: RuleConditions | Record<string, unknown>): string {
   if (level === "mandatory" || conditionCount(c) === 0) return t("documentRules.levels.mandatory");
@@ -52,7 +54,13 @@ export function whenText(t: PartiesT, level: RequirementLevel, c: RuleConditions
   if (x.lc_present === true) parts.push(t("documentRules.when.lc"));
   if (x.lc_present === false) parts.push(t("documentRules.when.noLc"));
   if (x.preference_claimed === true) parts.push(t("documentRules.when.preference"));
-  return t("documentRules.when.only", { list: parts.join(" · ") });
+  if (x.product_flags_any?.length) parts.push(t("documentRules.when.flags", { list: x.product_flags_any.map(humanise).join(", ") }));
+  if (x.product_flags_none?.length) parts.push(t("documentRules.when.notFlags", { list: x.product_flags_none.map(humanise).join(", ") }));
+  if (x.destination_regions?.length) parts.push(t("documentRules.when.to", { list: x.destination_regions.map(humanise).join(", ") }));
+  if (x.origin_regions?.length) parts.push(t("documentRules.when.from", { list: x.origin_regions.map(humanise).join(", ") }));
+  if (x.packing_materials?.length) parts.push(t("documentRules.when.packing", { list: x.packing_materials.map(humanise).join(", ") }));
+  if (x.trade_directions?.length) parts.push(x.trade_directions.map(humanise).join(", "));
+  return parts.length ? t("documentRules.when.only", { list: parts.join(" · ") }) : t("documentRules.levels.conditional");
 }
 
 function setsText(t: PartiesT, r: Pick<DocumentRequirement, "originals" | "copies">): string | null {

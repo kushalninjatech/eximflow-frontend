@@ -12,6 +12,13 @@ import { normalizeTaxId, taxIdTypesFor, tradeDocumentIds, validateTaxId, type Ta
 import type { TaxId } from "@/lib/api/parties";
 import { usePartiesT, type PartiesT } from "./shared";
 
+/** "CORPORATE_NUMBER" → "Corporate number"; short codes (VAT, GSTIN) stay as they are. */
+export function shortType(code: string): string {
+  if (code.length <= 6 && !code.includes("_")) return code;
+  const s = code.replace(/_/g, " ").toLowerCase();
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
 export const OTHER_FIELD = "tax:OTHER";
 export const taxField = (code: string) => `tax:${code}`;
 
@@ -114,8 +121,8 @@ export function RegistrationsList({ country, taxIds }: { country: string; taxIds
         const name = types.find((y) => y.code === x.type)?.name;
         return (
           <li key={`${x.type}:${x.value}`} className="flex min-w-0 flex-wrap items-center gap-2">
-            <span className="w-14 shrink-0 text-[12px] font-medium text-ink-3" title={name}>
-              {x.type === "OTHER" || x.type === "TAX" ? t("taxIds.otherShort") : x.type}
+            <span className="min-w-14 shrink-0 text-[12px] font-medium text-ink-3" title={name}>
+              {x.type === "OTHER" || x.type === "TAX" ? t("taxIds.otherShort") : shortType(x.type)}
             </span>
             <RefChip value={x.value} size="sm" label={name ? `${name} ${x.value}` : x.value} />
             {x.onDocs && <span className="text-[11.5px] text-ink-4">{t("taxIds.onDocuments")}</span>}

@@ -4,7 +4,7 @@
 // email domains are combined, contacts, addresses, bank accounts and open work move over, the duplicate is archived.
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Button, Callout, Dialog, DialogFooter, PartyPicker, RadioGroup, Skeleton, useToast } from "@/components/ui";
+import { Button, Callout, Dialog, DialogBody, PartyPicker, RadioGroup, Skeleton, useToast } from "@/components/ui";
 import { NotStated } from "@/components/patterns";
 import { useErrorText } from "@/lib/i18n/errors";
 import { useMergeParties, useParty, usePartyActor, type MergeableField, type Party } from "@/lib/api/parties";
@@ -68,16 +68,17 @@ export function MergeDialog({ open, onClose, survivorId, duplicateId }: { open: 
       title={t("merge.title")}
       description={t("merge.description")}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="secondary" onClick={onClose}>
             {t("form.cancel")}
           </Button>
           <Button variant="primary" loading={merge.isPending} disabled={!survivor || !duplicate || !!refusal} onClick={() => void run()}>
             {survivor && duplicate ? t("merge.submit", { from: partyName(duplicate), into: partyName(survivor) }) : t("merge.submitEmpty")}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
+      <DialogBody className="flex flex-col gap-4" >
       <div data-screen="PTY-09" className="flex flex-col gap-4">
         {!duplicateId && (
           <PartyPicker label={t("merge.pickDuplicate")} value={otherId} allowCreate={false} onChange={(v) => setOtherId(v)} />
@@ -169,6 +170,7 @@ export function MergeDialog({ open, onClose, survivorId, duplicateId }: { open: 
           </>
         ) : null}
       </div>
+      </DialogBody>
     </Dialog>
   );
 }

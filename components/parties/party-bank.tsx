@@ -4,7 +4,7 @@
 // a second person confirming them. PTY-06 Bank account (add/edit) and PTY-07 Verify bank change.
 import { useMemo, useState, type ReactNode } from "react";
 import { AiLabel, AiMark, Confidence } from "@/components/ai";
-import { Button, Callout, CountryPicker, CurrencyPicker, Dialog, DialogFooter, DropdownMenu, EmptyState, IconButton, Skeleton, Tooltip, countryName, useToast } from "@/components/ui";
+import { Button, Callout, CountryPicker, CurrencyPicker, Dialog, DialogBody, DropdownMenu, EmptyState, IconButton, Skeleton, Tooltip, countryName, useToast } from "@/components/ui";
 import { IconCheckCircle, IconLock, IconMore, IconPlus, IconShield } from "@/components/ui/icons";
 import { DateText, ErrorPanel, RecordForm, StatusText, useForm, type FieldSpec, type FormValues } from "@/components/patterns";
 import { useErrorText } from "@/lib/i18n/errors";
@@ -493,16 +493,17 @@ export function VerifyDialog({ party, account, onClose }: { party: PartyDetail; 
       title={t("verify.title", { label: account.label })}
       description={t("verify.description", { party: party.display_name ?? party.legal_name })}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="secondary" onClick={onClose}>
             {t("form.cancel")}
           </Button>
           <Button variant="primary" loading={verify.isPending} disabled={!!refusal} onClick={() => void submit()} icon={<IconShield size={14} />}>
             {t("verify.submit")}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
+      <DialogBody>
       <form
         noValidate
         data-screen="PTY-07"
@@ -548,6 +549,7 @@ export function VerifyDialog({ party, account, onClose }: { party: PartyDetail; 
         {refusal && <Callout tone="block">{t(`bank.refusals.${refusal}`)}</Callout>}
         <RecordForm fields={fields} form={form} disabled={verify.isPending || !!refusal} summary={summary} />
       </form>
+      </DialogBody>
     </Dialog>
   );
 }

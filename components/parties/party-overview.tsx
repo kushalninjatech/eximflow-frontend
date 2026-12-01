@@ -55,7 +55,7 @@ export function PartyOverview({ party: p, readOnly }: { party: PartyDetail; read
         </ul>
       )}
 
-      <div className={`grid gap-3 ${stats.length >= 4 ? "grid-cols-2 lg:grid-cols-4" : stats.length === 3 ? "grid-cols-2 lg:grid-cols-3" : "grid-cols-2"}`}>
+      <div className={`grid gap-3 max-lg:[&>*:last-child:nth-child(odd)]:col-span-2 ${stats.length >= 4 ? "grid-cols-2 lg:grid-cols-4" : stats.length === 3 ? "grid-cols-2 lg:grid-cols-3" : "grid-cols-2"}`}>
         {stats.map((s) => (
           <Stat key={s.key} label={s.label} value={s.value ?? "–"} href={s.href} hint={s.hint} loading={summary.isLoading} />
         ))}

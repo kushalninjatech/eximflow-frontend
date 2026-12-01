@@ -4,7 +4,7 @@
 // registrations (rendered from the country's pack and checked as typed), contact points and defaults.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CountryPicker, CurrencyPicker, IncotermPicker, MultiSelect, Callout, Button, useToast } from "@/components/ui";
 import { DraftWithAiButton } from "@/components/ai";
 import { useDebounced, type FieldSpec, type FormState, type FormValues } from "@/components/patterns";
@@ -189,6 +189,7 @@ export function NewPartyDrawer({ open, onClose, defaultRole, initialName }: { op
   const [country, setCountry] = useState("");
   const [ack, setAck] = useState(false);
   const [probable, setProbable] = useState(false);
+  const openAfter = useRef<string | null>(null);
   const fields = usePartyFields(country, { mode: "create", onCountry: setCountry });
   const initial = useMemo<FormValues>(() => ({ roles: defaultRole ?? "customer", legal_name: initialName ?? "" }), [defaultRole, initialName]);
 
@@ -198,7 +199,11 @@ export function NewPartyDrawer({ open, onClose, defaultRole, initialName }: { op
       onClose={() => {
         setAck(false);
         setCountry("");
-        onClose();
+        // After "Add party" the record opens; closing must not put the list URL back over it.
+        const to = openAfter.current;
+        openAfter.current = null;
+        if (to) router.push(to);
+        else onClose();
       }}
       screen="PTY-02"
       title={t("create.title")}
@@ -254,7 +259,7 @@ export function NewPartyDrawer({ open, onClose, defaultRole, initialName }: { op
           const party = await create.mutateAsync(r.value as PartyCreate);
           toast(t("create.created", { name: partyName(party) }), { tone: "ok", action: { label: t("create.open"), onClick: () => router.push(`/parties/${party.id}`) } });
           setAck(false);
-          if (!another) router.push(`/parties/${party.id}`);
+          if (!another) openAfter.current = `/parties/${party.id}`;
         } catch (err) {
           throw remapServerErrors(err, body);
         }

@@ -28,6 +28,7 @@ import { useCountries, useCurrencies, useIncoterms } from "@/lib/api/reference";
 import { useArchiveParty, useParties, usePartyBoard, usePatchParty, type Party, type PartyFilters, type PartyGroupBy, type PartyRole } from "@/lib/api/parties";
 import { PARTY_ROLES, matchesQuery, partyName, partyStatus, tradeDocumentIds, type PartyStatus } from "@/lib/api/parties/logic";
 import { NewPartyDrawer } from "./new-party-drawer";
+import { shortType } from "./registrations";
 import { MergeDialog } from "./merge-dialog";
 import { PartyStatusText, RoleChips, usePartiesT } from "./shared";
 
@@ -169,19 +170,19 @@ export function PartiesScreen() {
           </span>
         ),
       },
-      { id: "roles", header: t("columns.roles"), width: 220, value: (p) => p.roles.map(roleLabel).join(", "), cell: (p) => <RoleChips roles={p.roles} max={2} />, card: "subtitle", sortable: false },
-      { id: "country", header: t("columns.country"), width: 150, value: (p) => countryName(p.country), cell: (p) => <span className="truncate">{countryName(p.country)}</span>, card: "meta" },
+      { id: "roles", header: t("columns.roles"), width: 200, value: (p) => p.roles.map(roleLabel).join(", "), cell: (p) => <RoleChips roles={p.roles} max={1} nowrap />, card: "subtitle", sortable: false },
+      { id: "country", header: t("columns.country"), width: 150, value: (p) => countryName(p.country), cell: (p) => <span className="truncate">{countryName(p.country)}</span>, card: "hidden" },
       {
         id: "registration",
         header: t("columns.registration"),
-        width: 210,
+        width: 200,
         sortable: false,
         value: (p) => tradeDocumentIds(p.country, p.tax_ids)[0]?.value ?? null,
         cell: (p) => {
           const id = tradeDocumentIds(p.country, p.tax_ids)[0];
           return id ? (
             <span className="flex min-w-0 items-baseline gap-1.5">
-              <span className="text-[11.5px] text-ink-4">{id.type === "OTHER" ? t("taxIds.otherShort") : id.type}</span>
+              <span className="shrink-0 text-[11.5px] text-ink-4">{id.type === "OTHER" || id.type === "TAX" ? t("taxIds.otherShort") : shortType(id.type)}</span>
               <span className="mono truncate text-[12.5px] text-ink-2">{id.value}</span>
             </span>
           ) : (
@@ -193,7 +194,7 @@ export function PartiesScreen() {
       {
         id: "defaults",
         header: t("columns.defaults"),
-        width: 170,
+        width: 160,
         value: (p) => [p.default_currency, p.default_incoterm].filter(Boolean).join(" "),
         cell: (p) =>
           p.default_currency || p.default_incoterm ? (
@@ -214,10 +215,10 @@ export function PartiesScreen() {
         value: (p) => p.credit_limit_amount,
         cell: (p) => (p.credit_limit_amount && p.credit_limit_currency ? <MoneyText value={{ amount: p.credit_limit_amount, currency: p.credit_limit_currency }} /> : <NotStated />),
         card: "hidden",
-        hidden: false,
+        hidden: true,
       },
       { id: "channel", header: t("columns.channel"), width: 120, value: (p) => p.preferred_channel, cell: (p) => (p.preferred_channel ? t(`channels.${p.preferred_channel}`) : <NotStated />), card: "hidden", hidden: true },
-      { id: "status", header: t("columns.status"), kind: "status", width: 110, value: (p) => partyStatus(p), cell: (p) => <PartyStatusText status={partyStatus(p)} />, card: "badge" },
+      { id: "status", header: t("columns.status"), kind: "status", width: 104, value: (p) => partyStatus(p), cell: (p) => <PartyStatusText status={partyStatus(p)} />, card: "badge" },
     ],
     [t, roleLabel],
   );
@@ -370,7 +371,6 @@ export function PartiesScreen() {
               groups={groups}
               sorting="server"
               rowHref={(p) => `/parties/${p.id}`}
-              rowMuted={(p) => !!p.archived_at || !p.is_active}
               rowActions={(p) => [
                 { id: "open", label: t("actions.open"), href: `/parties/${p.id}` },
                 { id: "edit", label: t("actions.edit"), href: `/parties/${p.id}?edit=1`, disabled: !canWrite || !!p.archived_at },

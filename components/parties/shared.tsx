@@ -27,12 +27,12 @@ export function PartyStatusText({ status }: { status: PartyStatus }) {
 }
 
 /** Role chips, collapsed to "+2" past `max`. */
-export function RoleChips({ roles, max = 3, className }: { roles: readonly PartyRole[]; max?: number; className?: string }) {
+export function RoleChips({ roles, max = 3, className, nowrap }: { roles: readonly PartyRole[]; max?: number; className?: string; nowrap?: boolean }) {
   const t = usePartiesT();
   const shown = roles.slice(0, max);
   const rest = roles.length - shown.length;
   return (
-    <span className={cn("inline-flex min-w-0 flex-wrap items-center gap-1", className)}>
+    <span className={cn("inline-flex min-w-0 items-center gap-1", nowrap ? "flex-nowrap overflow-hidden" : "flex-wrap", className)}>
       {shown.map((r) => (
         <span key={r} className="inline-flex h-[22px] items-center whitespace-nowrap rounded-chip border border-hairline bg-subtle px-1.5 text-[11.5px] font-medium text-ink-3">
           {t(`roles.${r}`)}
@@ -201,7 +201,7 @@ function FormDrawerInner({ open, onClose, title, description, fields, initial, c
         id={`${form.formId}-form`}
         noValidate
         data-screen={screen}
-        className="flex flex-col gap-5"
+        className="flex flex-col gap-5 px-5 py-5 max-md:px-4"
         onSubmit={submit}
         onKeyDown={(e) => {
           if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {

@@ -15,12 +15,11 @@ import {
   useBankAccounts,
   useDocumentRequirements,
   useParty,
-  usePartyFacts,
   usePartyScreenings,
   usePartySummary,
   useRestoreParty,
 } from "@/lib/api/parties";
-import { canHaveDocumentRules, isCustomer, partyName, partyStatus, pendingCount, screeningState, tradeDocumentIds } from "@/lib/api/parties/logic";
+import { canHaveDocumentRules, isCustomer, partyName, partyStatus, screeningState, tradeDocumentIds } from "@/lib/api/parties/logic";
 import type { Subject } from "@/lib/api/core/keys";
 import { PartyOverview } from "./party-overview";
 import { PartyContacts } from "./party-contacts";
@@ -50,7 +49,6 @@ export function PartyRecordScreen({ id }: { id: string }) {
   const summary = usePartySummary(id);
   const bank = useBankAccounts(id);
   const memory = useAiFeature("memory");
-  const facts = usePartyFacts(id, memory.enabled);
   const screenings = usePartyScreenings(id);
   const p = party.data;
   const rules = useDocumentRequirements(p && canHaveDocumentRules(p) ? id : null);
@@ -106,7 +104,6 @@ export function PartyRecordScreen({ id }: { id: string }) {
   }, [p, t]);
 
   const firstId = p ? tradeDocumentIds(p.country, p.tax_ids)[0] : undefined;
-  const pending = facts.data ? pendingCount(facts.data) : 0;
 
   return (
     <>
@@ -195,14 +192,17 @@ export function PartyRecordScreen({ id }: { id: string }) {
         rail={
           p
             ? {
+                // Learned facts lead the rail (they wait for a person), then screening, then comments.
                 extra: (
                   <>
                     {memory.enabled && <LearnedFacts partyId={p.id} canDecide={canWrite && !archived} />}
                     <ScreeningCard partyId={p.id} onRecord={readOnly ? undefined : () => setScreening(true)} />
+                    <section aria-label={t("record.comments")} className="flex flex-col gap-2.5 px-4 py-4">
+                      <h2 className="m-0 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-4">{t("record.comments")}</h2>
+                      <CommentsPanel subject={subject} compact readOnly={archived} />
+                    </section>
                   </>
                 ),
-                ai: memory.enabled && pending ? <p className="m-0 text-[13px] text-ink-3">{t("facts.pending", { count: pending })}</p> : undefined,
-                comments: <CommentsPanel subject={subject} compact readOnly={archived} />,
               }
             : undefined
         }

@@ -1,146 +1,321 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
 
-const shot = (name: string) => `tests/e2e/.screens/${name}-${test.info().project.name}.png`;
+/**
+ * Group D — Parties (PTY-01…PTY-12) in mock mode, desktop and phone. Covers the module spec's acceptance flows:
+ * search and filters, board by role, add party with the duplicate warning and check digits (keyboard path),
+ * record tabs and deep links, contacts, bank second-person safeguard, document rules, learned facts, archive with
+ * dependents, archived read-only, AI off, and axe on the list and record pages.
+ */
 
-test("parties directory, detail and learned facts", async ({ page, isMobile }) => {
-  await page.goto("/parties");
-  await expect(page.getByRole("heading", { level: 1, name: "Parties" })).toBeAttached({ timeout: 30_000 });
-  const directory = page.getByRole("region", { name: "Directory" });
-  await expect(directory).toContainText("Rhein Chemie Handels GmbH");
+const ID = {
+  rhein: "7d03200c-4163-4223-85f8-abea3ed0d6f1",
+  gujarat: "18a47412-0212-4cf1-90e7-8ad4182cba1b",
+  deccan: "764f0085-08a7-4f44-bc83-878b73e46332",
+  elbe: "a795f96a-b4e7-4027-8239-93e0b9f7ff6d",
+  hanoi: "4ad5bf95-7ea5-4244-be6a-d3abca74180a",
+  valencia: "e2853205-3f5c-4b06-a9cc-691314d832ac",
+};
 
-  if (isMobile) {
-    await page.screenshot({ path: shot("parties"), fullPage: true });
-    await directory.getByRole("button", { name: /Rhein Chemie/ }).click();
-    await expect(page).toHaveURL(/\?id=rhein-chemie/);
-    await expect(directory).toBeHidden();
-  }
+const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 768;
 
-  const detail = page.getByRole("region", { name: "Party detail" });
-  await expect(detail.getByRole("heading", { level: 2, name: "Rhein Chemie Handels GmbH" })).toBeVisible();
-  await expect(detail.getByRole("definition").first()).toHaveText("DE811204556");
-  const learned = detail.getByRole("region", { name: "Learned from your history" });
-  await expect(learned).toContainText("2 waiting for you to confirm · only confirmed facts are used");
-  await expect(learned.getByText("Not used yet")).toHaveCount(2);
-  if (!isMobile) await page.screenshot({ path: shot("parties"), fullPage: true });
-
-  await learned.getByRole("button", { name: /Confirm: Notify party/ }).click();
-  await expect(learned).toContainText("1 waiting for you to confirm");
-  await expect(detail.getByRole("region", { name: "Document rules" })).toContainText("Learned · confirmed");
-  await learned.getByRole("button", { name: /Forget: Usually pays/ }).click();
-  await expect(learned).toContainText("All confirmed · used on every draft");
-  await expect(learned.getByText("Forgotten", { exact: true })).toBeVisible();
-  await expect(learned.getByText("Not used yet")).toHaveCount(0);
-
-  if (isMobile) {
-    await page.screenshot({ path: shot("parties-detail"), fullPage: true });
-    await detail.getByRole("button", { name: "All parties" }).click();
-    await expect(directory).toBeVisible();
-  }
-});
-
-test("parties type filter, deep link and country-pack identifiers", async ({ page }) => {
-  await page.goto("/parties?id=gujarat-solvents");
-  const detail = page.getByRole("region", { name: "Party detail" });
-  await expect(detail.getByRole("heading", { level: 2, name: "Gujarat Solvents Pvt Ltd" })).toBeVisible();
-  const ids = detail.getByRole("definition");
-  await expect(detail.getByText("GSTIN", { exact: true })).toBeVisible();
-  await expect(ids.first()).toHaveText("24AACCG4421K1Z8");
-
-  await detail.getByRole("button", { name: "Add rule" }).click();
-  await detail.getByLabel("New document rule").fill("Lot number on every drum label");
-  await detail.getByRole("button", { name: "Save rule" }).click();
-  await expect(detail.getByRole("region", { name: "Document rules" })).toContainText("Lot number on every drum label");
-
-  await page.goto("/parties");
-  await page.getByRole("group", { name: "Party type" }).getByRole("button", { name: /Carriers/ }).click();
-  const directory = page.getByRole("region", { name: "Directory" });
-  await expect(directory.getByRole("button")).toHaveCount(2);
-  await expect(directory).toContainText("Maersk");
-});
-
-/** Drag with the mouse in small steps (the board starts a drag after 5px); on phones use the keyboard path. */
-async function dragTo(page: Page, card: Locator, column: Locator, isMobile: boolean, steps: number) {
-  if (isMobile) {
-    await card.focus();
-    await page.keyboard.press("Space");
-    for (let i = 0; i < Math.abs(steps); i++) await page.keyboard.press(steps > 0 ? "ArrowRight" : "ArrowLeft");
-    await page.keyboard.press("Space");
-    return;
-  }
-  await column.scrollIntoViewIfNeeded();
-  await card.scrollIntoViewIfNeeded();
-  const a = (await card.boundingBox())!;
-  const b = (await column.boundingBox())!;
-  const vw = page.viewportSize()!.width;
-  const [x0, y0] = [a.x + a.width / 2, a.y + 16];
-  const [x1, y1] = [Math.min(b.x + b.width / 2, vw - 90), b.y + 60];
-  await page.mouse.move(x0, y0);
-  await page.mouse.down();
-  for (let i = 1; i <= 12; i++) await page.mouse.move(x0 + ((x1 - x0) * i) / 12, y0 + ((y1 - y0) * i) / 12);
-  await page.mouse.up();
+async function as(page: Page, cookies: Record<string, string> = {}) {
+  const { hostname } = new URL(test.info().project.use.baseURL ?? process.env.E2E_BASE_URL ?? "http://localhost:3100");
+  await page.context().addCookies(Object.entries({ ef_demo_subject: "demo_owner", ...cookies }).map(([name, value]) => ({ name, value, domain: hostname, path: "/" })));
 }
 
-test("parties board groups by type and opens a party in a side panel", async ({ page }) => {
-  await page.goto("/parties");
-  await page.getByRole("tab", { name: "Board" }).click({ timeout: 30_000 });
-  const board = page.getByRole("region", { name: "Parties board" });
-  await expect(board.getByRole("group", { name: "Customers, 9" })).toBeVisible();
-  await page.screenshot({ path: shot("parties-board"), fullPage: true });
-  await board.getByRole("button", { name: /BlueWave Logistics/ }).click();
-  await expect(page).toHaveURL(/\?id=bluewave-logistics/);
-  await expect(page.getByRole("region", { name: "Party detail" }).getByRole("heading", { level: 2, name: "BlueWave Logistics" })).toBeVisible();
-  await page.screenshot({ path: shot("parties-board-detail"), fullPage: false });
-  await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
-  await expect(page.getByRole("region", { name: "Party detail" })).toBeHidden();
-  await expect(board).toBeVisible();
+async function axe(page: Page) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForTimeout(250);
+  const r = await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  const bad = r.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`)).toEqual([]);
+}
+
+async function noHorizontalScroll(page: Page) {
+  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(over).toBeLessThanOrEqual(1);
+}
+
+async function openRecord(page: Page, id: string, tab?: string) {
+  await page.goto(`/parties/${id}${tab ? `?tab=${tab}` : ""}`);
+  await expect(page.getByRole("tablist", { name: "Record sections" })).toBeVisible({ timeout: 30_000 });
+}
+
+test.beforeEach(async ({ page }) => {
+  await as(page);
 });
 
-test("parties board: drag a forwarder to CHAs; a customer with open work is refused", async ({ page, isMobile }) => {
-  await page.goto("/parties");
-  await page.getByRole("tab", { name: "Board" }).click({ timeout: 30_000 });
-  const board = page.getByRole("region", { name: "Parties board" });
-  await expect(board.getByRole("group", { name: "Forwarders, 1" })).toBeVisible();
+test.describe("PTY-01 parties list", () => {
+  test("search by tax id, quick filters, URL state", async ({ page }) => {
+    await page.goto("/parties");
+    await expect(page.getByRole("heading", { level: 1, name: "Parties" })).toBeVisible({ timeout: 30_000 });
+    const search = page.getByRole("searchbox").first();
+    await search.fill("AAKCG4821Q");
+    await expect(page).toHaveURL(/q=AAKCG4821Q/);
+    await expect(page.getByText("Gujarat Dyestuff", { exact: true })).toBeVisible();
+    await expect(page.getByText("Rhein Chemie", { exact: true })).toHaveCount(0);
+    await search.fill("");
+    await page.getByRole("button", { name: "Suppliers", exact: true }).click();
+    await expect(page).toHaveURL(/qf=suppliers/);
+    await expect(page.getByText("Deccan Castings", { exact: true })).toBeVisible();
+    await expect(page.getByText("Ningbo Packaging", { exact: true })).toBeVisible();
+    await expect(page.getByText("Al Noor Foodstuff", { exact: true })).toHaveCount(0);
+    // Suppliers in India: the country filter comes from the URL like a saved view.
+    await page.goto("/parties?qf=suppliers&f=country:in:IN");
+    await expect(page.getByText("Gujarat Dyestuff", { exact: true })).toBeVisible();
+    await expect(page.getByText("Ningbo Packaging", { exact: true })).toHaveCount(0);
+    await noHorizontalScroll(page);
+  });
 
-  await dragTo(page, board.getByRole("button", { name: /BlueWave Logistics/ }), board.getByRole("group", { name: /^CHAs/ }), isMobile, 1);
-  await expect(page.getByRole("status").filter({ hasText: "BlueWave Logistics is now listed under CHAs" })).toBeVisible();
-  await expect(board.getByRole("group", { name: "CHAs, 2" })).toContainText("BlueWave Logistics");
-  await expect(page.getByRole("group", { name: "Party type" }).getByRole("button", { name: /CHAs/ })).toContainText("2");
+  test("board by role shows a party in each of its roles", async ({ page }) => {
+    await page.goto("/parties?v=board&g=role");
+    const forwarders = page.getByRole("group", { name: /^Freight forwarder, \d+/ });
+    const brokers = page.getByRole("group", { name: /^Customs broker, \d+/ });
+    await expect(forwarders).toContainText("Elbe Forwarding", { timeout: 30_000 });
+    await expect(brokers).toContainText("Elbe Forwarding");
+  });
 
-  await board.getByRole("group", { name: /^Customers/ }).scrollIntoViewIfNeeded();
-  await dragTo(page, board.getByRole("button", { name: /Rhein Chemie/ }), board.getByRole("group", { name: /^Suppliers/ }), isMobile, 1);
-  await expect(page.getByRole("status").filter({ hasText: "Rhein Chemie Handels GmbH has 3 open orders and shipments as a customer" })).toBeVisible();
-  await expect(board.getByRole("group", { name: "Customers, 9" })).toContainText("Rhein Chemie");
+  test("phone shows cards without horizontal scroll", async ({ page }) => {
+    test.skip(!isPhone(page), "phone layout");
+    await page.goto("/parties");
+    await expect(page.getByText("Rhein Chemie", { exact: true })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("table")).toHaveCount(0);
+    await noHorizontalScroll(page);
+  });
+
+  test("list is accessible", async ({ page }) => {
+    await page.goto("/parties");
+    await expect(page.getByText("Rhein Chemie", { exact: true })).toBeVisible({ timeout: 30_000 });
+    await axe(page);
+  });
 });
 
-test("parties timeline and calendar, ⌘F search", async ({ page }) => {
-  await page.goto("/parties");
-  const directory = page.getByRole("region", { name: "Directory" });
-  await expect(directory).toContainText("Rhein Chemie Handels GmbH", { timeout: 30_000 });
-  await page.keyboard.press("ControlOrMeta+f");
-  const search = page.getByRole("searchbox", { name: "Search parties" });
-  await expect(search).toBeFocused();
-  await expect(page.getByRole("searchbox")).toHaveCount(1);
-  await page.keyboard.type("hamburg");
-  await expect(directory.getByRole("button")).toHaveCount(3);
+test.describe("PTY-02 add party", () => {
+  test("keyboard: C opens, duplicate warning, check digits, ⌘Enter adds and opens the record", async ({ page }) => {
+    await page.goto("/parties");
+    await expect(page.getByText("Rhein Chemie", { exact: true })).toBeVisible({ timeout: 30_000 });
+    await page.locator("body").click({ position: { x: 5, y: 300 } }).catch(() => undefined);
+    await page.keyboard.press("c");
+    const drawer = page.getByRole("dialog", { name: "Add party" });
+    await expect(drawer).toBeVisible();
+    await expect(page).toHaveURL(/new=1/);
 
-  await page.getByRole("tab", { name: "Timeline" }).click();
-  const timeline = page.getByRole("region", { name: "Parties timeline" });
-  await expect(timeline).toContainText("Hapag-Lloyd");
-  await expect(timeline).not.toContainText("BlueWave Logistics");
-  await search.fill("");
-  await expect(timeline).toContainText("BlueWave Logistics");
-  await page.screenshot({ path: shot("parties-timeline"), fullPage: true });
-  await timeline.locator("button:visible", { hasText: "Rhein Chemie Handels GmbH" }).first().click();
-  await expect(page).toHaveURL(/\?id=rhein-chemie/);
-  await expect(page.getByRole("region", { name: "Party detail" }).getByRole("heading", { level: 2, name: "Rhein Chemie Handels GmbH" })).toBeVisible();
-  await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
+    await drawer.getByLabel("Legal name").fill("Rhein-Chemie Handels");
+    await drawer.getByRole("combobox", { name: "Country" }).click();
+    await page.keyboard.type("Germany");
+    await page.keyboard.press("Enter");
+    await expect(drawer.getByText("Probably the same party")).toBeVisible();
+    await expect(drawer.getByRole("button", { name: "Add party" })).toBeDisabled();
 
-  await page.getByRole("tab", { name: "Calendar" }).click();
-  const calendar = page.getByRole("region", { name: "Parties calendar" });
-  // Something is always due within the week (follow-ups in hours, facts to confirm in days).
-  const event = calendar.locator("button", { hasText: " · " }).first();
-  await expect(event).toBeVisible();
-  await page.screenshot({ path: shot("parties-calendar"), fullPage: true });
-  await event.click();
-  await expect(page.getByRole("region", { name: "Party detail" })).toBeVisible();
+    // The registrations follow the country (EU pack: VAT + EORI) and run the check digits as typed.
+    const vat = drawer.getByLabel(/^VAT/);
+    await vat.fill("DE136695988");
+    await vat.blur();
+    await expect(drawer.getByText(/check digit of this .*VAT.* doesn't match/)).toBeVisible();
+
+    await drawer.getByRole("button", { name: "Add anyway" }).click();
+    await drawer.getByLabel("Legal name").fill("Harbour Lights Trading GmbH");
+    await vat.fill("");
+    await drawer.getByLabel("Legal name").focus();
+    await page.keyboard.press(process.platform === "darwin" ? "Meta+Enter" : "Control+Enter");
+    await expect(page).toHaveURL(/\/parties\/[0-9a-f-]{36}/, { timeout: 15_000 });
+    await expect(page.getByRole("heading", { level: 1, name: "Harbour Lights Trading GmbH" })).toBeVisible();
+  });
+
+  test("Escape closes the drawer", async ({ page }) => {
+    await page.goto("/parties?new=1");
+    const drawer = page.getByRole("dialog", { name: "Add party" });
+    await expect(drawer).toBeVisible({ timeout: 30_000 });
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await expect(page).not.toHaveURL(/new=1/);
+  });
+});
+
+test.describe("PTY-03 party record", () => {
+  test("deep link to a tab, tabs in the URL, keyboard between tabs", async ({ page }) => {
+    await page.goto(`/parties/${ID.rhein}/bank`);
+    await expect(page).toHaveURL(/\?tab=bank/, { timeout: 30_000 });
+    await expect(page.getByRole("tab", { name: /^Bank/ })).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("tab", { name: /^Bank/ }).focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByRole("tab", { name: "Terms" })).toHaveAttribute("aria-selected", "true");
+    await expect(page).toHaveURL(/tab=terms/);
+    await expect(page.getByText("Within limit")).toBeVisible();
+  });
+
+  test("record is accessible and fits the phone", async ({ page }) => {
+    await openRecord(page, ID.rhein);
+    await expect(page.getByRole("heading", { level: 1, name: "Rhein Chemie" })).toBeVisible();
+    await expect(page.getByText("1 invoice is overdue")).toBeVisible();
+    await noHorizontalScroll(page);
+    await axe(page);
+  });
+
+  test("contacts: make primary moves the badge", async ({ page }) => {
+    await openRecord(page, ID.rhein, "contacts");
+    const katrin = page.getByRole("listitem", { name: "Katrin Weiss" });
+    await expect(katrin).toBeVisible();
+    await expect(katrin.getByText("Primary", { exact: true })).toHaveCount(0);
+    await katrin.getByRole("button", { name: "Actions for Katrin Weiss" }).click();
+    await page.getByRole("menuitem", { name: "Make primary" }).click();
+    await expect(katrin.getByText("Primary", { exact: true })).toBeVisible();
+    await expect(page.getByRole("listitem", { name: "Jonas Albrecht" }).getByText("Primary", { exact: true })).toHaveCount(0);
+  });
+
+  test("contacts: a contact needs a way to reach them", async ({ page }) => {
+    await openRecord(page, ID.rhein, "contacts");
+    await page.getByRole("button", { name: "Add contact" }).first().click();
+    const drawer = page.getByRole("dialog", { name: "Add contact" });
+    await drawer.getByLabel("Name").fill("Lena Vogt");
+    await drawer.getByRole("button", { name: "Add contact" }).click();
+    await expect(drawer.getByText("Add at least an email, phone or WhatsApp number.")).toBeVisible();
+    await drawer.getByLabel("Email").fill("l.vogt@rhein-chemie.example");
+    await drawer.getByRole("button", { name: "Add contact" }).click();
+    await expect(drawer).toBeHidden();
+    await expect(page.getByRole("listitem", { name: "Lena Vogt" })).toBeVisible();
+  });
+
+  test("addresses: a US address needs a state", async ({ page }) => {
+    await openRecord(page, ID.rhein, "addresses");
+    await page.getByRole("button", { name: "Add address" }).first().click();
+    const drawer = page.getByRole("dialog", { name: "Add address" });
+    await drawer.getByRole("combobox", { name: "Country" }).fill("United States");
+    await page.getByRole("option", { name: /^United States(?! Minor)/ }).first().click();
+    await expect(drawer.getByLabel("State")).toBeVisible();
+    await drawer.getByLabel("Street address").fill("200 Bay Street");
+    await drawer.getByLabel("City").fill("Savannah");
+    await drawer.getByRole("button", { name: "Add address" }).click();
+    await expect(drawer.getByText(/Enter State|Choose the state/)).toBeVisible();
+  });
+
+  test("archive with open work lists what still uses the party", async ({ page }) => {
+    await openRecord(page, ID.rhein);
+    await page.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("menuitem", { name: /Archive/ }).click();
+    await page.getByRole("button", { name: "Archive Rhein Chemie Handels GmbH" }).or(page.getByRole("button", { name: /^Archive DE/ })).first().click();
+    await expect(page.getByText("EXP-0418")).toBeVisible();
+    await expect(page.getByText("SO-0233")).toBeVisible();
+  });
+
+  test("archive a party, then find it under Show archived and restore it", async ({ page }) => {
+    await openRecord(page, ID.hanoi);
+    await page.getByRole("button", { name: "More actions" }).click();
+    await page.getByRole("menuitem", { name: /Archive/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: /^Archive / }).click();
+    await expect(page.getByText("This party is archived.")).toBeVisible();
+    await page.getByRole("link", { name: "Parties" }).first().click();
+    await expect(page.getByText("Rhein Chemie", { exact: true })).toBeVisible();
+    await expect(page.getByText("Hanoi Garments", { exact: true })).toHaveCount(0);
+    await page.goto("/parties?arch=1");
+    await expect(page.getByText("Hanoi Garments", { exact: true })).toBeVisible({ timeout: 30_000 });
+  });
+
+  test("archived party is read-only; owners can restore", async ({ page }) => {
+    await openRecord(page, ID.valencia);
+    await expect(page.getByText("This party is archived.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Edit details" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Restore" }).click();
+    await expect(page.getByText("This party is archived.")).toBeHidden();
+  });
+
+  test("archived party: operations can't restore", async ({ page }) => {
+    await as(page, { ef_demo_subject: "demo_ops" });
+    await openRecord(page, ID.valencia);
+    await expect(page.getByText("This party is archived.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Restore" })).toHaveCount(0);
+  });
+
+  test("terms: credit limit amount and currency go together", async ({ page }) => {
+    test.skip(isPhone(page), "inline edit path on desktop");
+    await openRecord(page, ID.deccan, "terms");
+    await page.getByRole("button", { name: /Credit limit$/ }).first().click();
+    await page.keyboard.type("50000");
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Set the credit limit amount and its currency together.")).toBeVisible();
+  });
+});
+
+test.describe("PTY-03d bank accounts", () => {
+  test("operations sees masked numbers", async ({ page }) => {
+    await as(page, { ef_demo_subject: "demo_ops" });
+    await openRecord(page, ID.rhein, "bank");
+    await expect(page.getByText(/••••/).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add bank account" })).toHaveCount(0);
+  });
+
+  test("changing details needs verifying again; the person who changed them can't verify", async ({ page }) => {
+    await openRecord(page, ID.rhein, "bank");
+    const card = page.getByRole("listitem", { name: /EUR refunds/ });
+    await expect(card.getByText("Verified", { exact: true })).toBeVisible();
+    await card.getByRole("button", { name: "Actions for EUR refunds" }).click();
+    await page.getByRole("menuitem", { name: "Edit account" }).click();
+    const drawer = page.getByRole("dialog", { name: /Edit EUR refunds/ });
+    await drawer.getByRole("textbox", { name: "Bank", exact: true }).fill("Hanse Handelsbank AG Hamburg");
+    await expect(drawer.getByText("This change needs verifying again")).toBeVisible();
+    await drawer.getByRole("button", { name: "Save changes" }).click();
+    await expect(card.getByText("Needs verifying", { exact: true })).toBeVisible();
+    await expect(card.getByText(/Someone other than the person who entered/).first()).toBeVisible();
+  });
+
+  test("the owner can't verify an account they entered", async ({ page }) => {
+    await openRecord(page, ID.deccan, "bank");
+    const card = page.getByRole("listitem", { name: /INR collections/ });
+    await expect(card.getByRole("button", { name: "Verify account" })).toBeDisabled();
+    await expect(card.getByText(/Someone other than the person who entered/).first()).toBeVisible();
+  });
+
+  test("finance verifies a changed account; it stays 'Changed recently' for 72 hours", async ({ page }) => {
+    await as(page, { ef_demo_subject: "demo_finance" });
+    await openRecord(page, ID.gujarat, "bank");
+    const card = page.getByRole("listitem", { name: /New INR account/ });
+    await card.getByRole("button", { name: "Verify account" }).click();
+    const dialog = page.getByRole("dialog", { name: /Verify New INR account/ });
+    await expect(dialog.getByText("Call them on a number you already had")).toBeVisible();
+    await dialog.getByLabel("What you checked and with whom").fill("Called Ravi Patel on the number in our 2024 purchase contract.");
+    await dialog.getByRole("button", { name: "Verify account" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(card.getByText("Changed recently", { exact: true })).toBeVisible();
+  });
+
+  test("an IBAN typo is caught before saving", async ({ page }) => {
+    await openRecord(page, ID.rhein, "bank");
+    await page.getByRole("button", { name: "Add bank account" }).click();
+    const drawer = page.getByRole("dialog", { name: "Add bank account" });
+    await drawer.getByLabel("Label").fill("EUR collections");
+    await drawer.getByRole("textbox", { name: "Bank", exact: true }).fill("Alster Volksbank eG");
+    await drawer.getByLabel("IBAN").fill("DE89 3704 0044 0532 0130 01");
+    await drawer.getByRole("button", { name: "Add bank account" }).click();
+    await expect(drawer.getByText("The IBAN check digits don't match. Check for a typo.")).toBeVisible();
+  });
+});
+
+test.describe("PTY-03f/PTY-12 document rules and learned facts", () => {
+  test("one rule per document", async ({ page }) => {
+    await openRecord(page, ID.rhein, "documents");
+    await page.getByRole("button", { name: "Add rule" }).first().click();
+    const drawer = page.getByRole("dialog", { name: "Add document rule" });
+    await drawer.getByRole("combobox", { name: "Document", exact: true }).selectOption("CI");
+    await drawer.getByRole("button", { name: "Add rule" }).click();
+    await expect(drawer.getByText("This customer already has a rule for that document. Change it instead.")).toBeVisible();
+  });
+
+  test("confirming a learned fact adds the document rule", async ({ page }) => {
+    await openRecord(page, ID.rhein, "documents");
+    await expect(page.getByRole("listitem", { name: "Bill of lading (draft)" })).toHaveCount(0);
+    const facts = page.getByRole("region", { name: "Learned from your history" }).or(page.locator("section[aria-label='Learned from your history']"));
+    await facts.getByRole("button", { name: /Confirm: Their customs broker/ }).click();
+    await expect(page.getByRole("listitem", { name: "Bill of lading (draft)" })).toBeVisible();
+    await expect(facts.getByRole("button", { name: /Confirm: Their customs broker/ })).toHaveCount(0);
+  });
+
+  test("AI off hides learned facts and the AI fill", async ({ page }) => {
+    await as(page, { ef_mock_ai: "off" });
+    await openRecord(page, ID.rhein);
+    await expect(page.getByText("Learned from your history")).toHaveCount(0);
+    await page.goto("/parties?new=1");
+    await expect(page.getByRole("dialog", { name: "Add party" })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("button", { name: "Fill from a document or email" })).toHaveCount(0);
+  });
 });

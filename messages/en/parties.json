@@ -96,7 +96,7 @@
     "emptyBody": "Add the account you pay them on. A second person verifies it before any payment.",
     "newNeedsVerify": "New accounts start unverified: someone other than you must verify them before money can go there.",
     "resetTitle": "This change needs verifying again",
-    "resetWarning": "Changing these details means a second person must verify them again. Changing only the label or the default keeps the verification.",
+    "resetWarning": "Changing any of these details means a second person must verify them again. Making it the default keeps the verification.",
     "maskedEdit": "Full numbers are hidden for your role. Leave a number empty to keep it.",
     "added": "Bank account added",
     "saved": "Bank account saved",
@@ -307,7 +307,10 @@
       "hs": "HS {list}",
       "lc": "under an LC",
       "noLc": "without an LC",
-      "preference": "when preference is claimed"
+      "preference": "when preference is claimed",
+      "flags": "for {list} goods",
+      "notFlags": "except {list} goods",
+      "packing": "packed in {list}"
     },
     "sections": {
       "document": "Document",
@@ -682,7 +685,8 @@
     "historyOf": "History of {name}",
     "merge": "Merge with a duplicate…",
     "recordScreening": "Record screening",
-    "inactiveBanner": "Inactive: kept for past records and still editable, but not offered on new quotations and orders."
+    "inactiveBanner": "Inactive: kept for past records and still editable, but not offered on new quotations and orders.",
+    "comments": "Comments"
   },
   "keyFacts": {
     "currency": "Currency",
