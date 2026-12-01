@@ -229,7 +229,7 @@ export function LinesGrid({ detail, readOnly, onDirtyChange }: { detail: PriceLi
         </p>
       )}
       {!readOnly && (
-        <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-2 rounded-card border border-hairline bg-panel/95 px-3 py-2 shadow-raise backdrop-blur max-md:bottom-[calc(64px+env(safe-area-inset-bottom))]">
+        <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-2 rounded-card border border-hairline bg-panel/95 px-3 py-2 shadow-raise backdrop-blur max-md:bottom-[calc(124px+env(safe-area-inset-bottom))]">
           <span className="text-[12.5px] text-ink-4">{dirty ? (errorCount ? t("grid.fixFirst", { count: errorCount }) : t("grid.unsaved")) : t("grid.pasteHint")}</span>
           <div className="flex gap-2">
             <Button size="sm" variant="ghost" disabled={!dirty} onClick={() => setRows(base.rows)}>

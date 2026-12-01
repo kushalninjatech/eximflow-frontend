@@ -98,10 +98,10 @@ export function usePoColumns(currency: string, costsVisible: boolean, cell: (r: 
         },
         validate: (_v, r) => cell(r, "product"),
       },
-      { key: "description", header: t("lines.description"), type: "text", width: 260, required: true, aliases: ["description", "desc", "goods"], validate: (_v, r) => cell(r, "description") },
+      { key: "description", header: t("lines.description"), type: "text", width: 230, required: true, aliases: ["description", "desc", "goods"], validate: (_v, r) => cell(r, "description") },
       { key: "quantity", header: t("lines.quantity"), type: "decimal", scale: 3, width: 110, required: true, min: "0.001", aliases: ["qty", "quantity"], total: true, validate: (_v, r) => cell(r, "quantity") },
       { key: "unit", header: t("lines.unit"), type: "text", width: 72, required: true, aliases: ["unit", "uom"], validate: (_v, r) => cell(r, "unit") },
-      { key: "packing", header: t("lines.packing"), type: "text", width: 160, aliases: ["packing", "pack"] },
+      { key: "packing", header: t("lines.packing"), type: "text", width: 140, aliases: ["packing", "pack"] },
       ...(costsVisible
         ? ([
             { key: "unit_price", header: t("lines.price", { currency: currency }), type: "decimal", scale: 4, width: 130, min: "0", aliases: ["price", "rate", "unit price"], validate: (_v, r) => cell(r, "unit_price") },
@@ -195,7 +195,7 @@ export function PoLines({ po, readOnly, costsVisible }: { po: PurchaseOrderDetai
       {readOnly ? (
         <p className="m-0 text-[12.5px] text-ink-4">{lt(po.status === "draft" ? "lines.readOnlyRole" : "lines.readOnlyIssued")}</p>
       ) : (
-        <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-card border border-hairline bg-panel/95 px-3 py-2 shadow-raise backdrop-blur max-md:bottom-[calc(64px+env(safe-area-inset-bottom))]">
+        <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 rounded-card border border-hairline bg-panel/95 px-3 py-2 shadow-raise backdrop-blur max-md:bottom-[calc(124px+env(safe-area-inset-bottom))]">
           <span className="text-[12.5px] text-ink-4">{dirty ? (issues.length ? t("lines.fixFirst", { count: issues.length }) : t("lines.unsaved")) : t("lines.hint")}</span>
           <div className="flex gap-2">
             <Button size="sm" variant="ghost" disabled={!dirty} onClick={() => setRows(base.rows)}>
