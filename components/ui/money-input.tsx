@@ -77,6 +77,7 @@ export function MoneyInput(props: MoneyInputProps) {
       >
         <input
           id={f.id}
+          dir="ltr"
           inputMode="decimal"
           autoComplete="off"
           disabled={disabled}
@@ -98,7 +99,11 @@ export function MoneyInput(props: MoneyInputProps) {
           className="h-full min-w-0 flex-1 border-0 bg-transparent p-0 text-end text-[13.5px] tabular-nums text-ink outline-none placeholder:text-ink-5"
         />
       </InputBox>
-      {baseLine && <span className="text-end text-[12px] tabular-nums text-ink-4">{baseLine}</span>}
+      {baseLine && (
+        <span dir="ltr" className="text-end text-[12px] tabular-nums text-ink-4 rtl:text-start">
+          {baseLine}
+        </span>
+      )}
     </div>
   );
   return withField({ ...props, error }, f.id, node);
@@ -170,6 +175,7 @@ export function QuantityInput(props: QuantityInputProps) {
       >
         <input
           id={f.id}
+          dir="ltr"
           inputMode="decimal"
           autoComplete="off"
           disabled={disabled}

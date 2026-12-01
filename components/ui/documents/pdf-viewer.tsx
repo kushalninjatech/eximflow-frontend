@@ -47,6 +47,14 @@ const BOX_TONE: Record<NonNullable<EvidenceBox["tone"]>, string> = {
   ai: "border-ai-blue bg-ai-cyan/12",
 };
 
+/** Scroll only the viewer (never the page around it) so `el` is at the top or centre. */
+function scrollWithin(scroller: HTMLElement, el: HTMLElement, at: "start" | "center") {
+  const s = scroller.getBoundingClientRect();
+  const r = el.getBoundingClientRect();
+  const delta = at === "start" ? r.top - s.top - 16 : r.top - s.top - (s.height - r.height) / 2;
+  scroller.scrollTo({ top: scroller.scrollTop + delta, behavior: "smooth" });
+}
+
 let pdfjsPromise: Promise<typeof import("pdfjs-dist")> | null = null;
 function loadPdfjs() {
   pdfjsPromise ??= import("pdfjs-dist").then((m) => {
@@ -102,7 +110,10 @@ function Page({ doc, n, scale, boxes, activeBox, onBoxClick, label }: { doc: PDF
     };
   }, [visible, size, doc, n, scale]);
   useEffect(() => {
-    if (activeBox && boxes.some((b) => b.id === activeBox)) holder.current?.querySelector(`[data-box="${activeBox}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (!activeBox || !boxes.some((b) => b.id === activeBox)) return;
+    const box = holder.current?.querySelector<HTMLElement>(`[data-box="${activeBox}"]`);
+    const scroller = holder.current?.closest<HTMLElement>("[data-pdf-scroller]");
+    if (box && scroller) scrollWithin(scroller, box, "center");
   }, [activeBox, boxes, size]);
   return (
     <div ref={holder} data-page={n} className="relative mx-auto bg-paper shadow-lift ring-1 ring-line" style={{ width: size?.w ?? 612 * scale, height: size?.h ?? 792 * scale }}>
@@ -185,7 +196,7 @@ export function PdfViewer({ src, title, boxes = [], activeBox, onBoxClick, page,
   const total = doc?.numPages ?? 0;
   const goTo = useCallback((n: number) => {
     const target = scroller.current?.querySelector(`[data-page="${n}"]`);
-    target?.scrollIntoView({ block: "start", behavior: "smooth" });
+    if (target instanceof HTMLElement && scroller.current) scrollWithin(scroller.current, target, "start");
   }, []);
   useEffect(() => {
     if (page && doc) goTo(page);
@@ -229,10 +240,10 @@ export function PdfViewer({ src, title, boxes = [], activeBox, onBoxClick, page,
 
   return (
     <div className={cn("flex min-h-0 flex-col overflow-hidden rounded-card border border-hairline bg-sunken", className)} style={{ height }} onKeyDown={onKey}>
-      <div className="flex items-center gap-1 border-b border-hairline bg-panel px-2 py-1.5">
+      <div className="flex items-center gap-1 overflow-x-auto whitespace-nowrap border-b border-hairline bg-panel px-2 py-1.5">
         <IconButton size="sm" label={t("pdf.prevPage")} icon={<IconChevronUp size={14} />} disabled={current <= 1} onClick={() => goTo(current - 1)} />
         <IconButton size="sm" label={t("pdf.nextPage")} icon={<IconChevronDown size={14} />} disabled={!total || current >= total} onClick={() => goTo(current + 1)} />
-        <span className="px-1.5 text-[12.5px] tabular-nums text-ink-3" aria-live="polite">
+        <span className="shrink-0 px-1.5 text-[12.5px] tabular-nums text-ink-3" aria-live="polite">
           {total ? t("pdf.pageOf", { page: current, total }) : "—"}
         </span>
         <span className="mx-1 h-4 w-px bg-line" />
@@ -246,7 +257,7 @@ export function PdfViewer({ src, title, boxes = [], activeBox, onBoxClick, page,
           <IconDownload size={14} />
         </a>
       </div>
-      <div ref={scroller} onScroll={onScroll} tabIndex={0} aria-label={title} role="document" className="min-h-0 flex-1 overflow-auto p-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action/30">
+      <div ref={scroller} data-pdf-scroller onScroll={onScroll} tabIndex={0} aria-label={title} role="document" className="min-h-0 flex-1 overflow-auto p-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action/30">
         {error ? (
           <ErrorState error={new Error(t("pdf.failed"))} onRetry={() => setAttempt((a) => a + 1)} />
         ) : !doc ? (
