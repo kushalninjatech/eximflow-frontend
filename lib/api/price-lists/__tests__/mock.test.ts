@@ -128,8 +128,8 @@ describe("price lists mock: bulk change and clone", () => {
     const c = await api.clone(plId(1), { name: "Solvents — UK (GBP)", currency: "GBP", exchange_rate: "0.8550", rounding: { mode: "up", step: "0.01" }, copy_buyers: false });
     expect(c).toMatchObject({ status: "draft", currency: "GBP", cloned_from_id: plId(1), countries: [], line_count: 3 });
     expect(c.lines[0].unit_price).toBe("1.2400"); // 1.45 × 0.855 = 1.239750 → up to 0.01
-    expect((await err(api.clone(plId(1), { name: "x", currency: "GBP", rounding }))).code).toBe("rate_required");
-    expect((await err(api.clone(plId(1), { name: "x", exchange_rate: "1.1", rounding }))).code).toBe("rate_not_needed");
+    expect((await err(api.clone(plId(1), { name: "x", currency: "GBP", rounding, copy_buyers: true }))).code).toBe("rate_required");
+    expect((await err(api.clone(plId(1), { name: "x", exchange_rate: "1.1", rounding, copy_buyers: true }))).code).toBe("rate_not_needed");
   });
 
   it("archives and restores (owners and admins)", async () => {

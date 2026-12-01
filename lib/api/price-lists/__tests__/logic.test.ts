@@ -21,6 +21,7 @@ import {
   toLinesWrite,
   validateGrid,
   validityState,
+  type Convert,
   type GridRow,
   type LineFacts,
   type ListFacts,
@@ -166,7 +167,7 @@ describe("lookup ranking (price_lookup.py)", () => {
   const list = (id: string, o: Partial<ListFacts> = {}): ListFacts => ({ id, ref: `PL-${id}`, name: id, status: "active", currency: "USD", incoterm: "FOB", incoterm_place: null, valid_from: "2026-01-01", valid_to: null, buyer_ids: [], countries: [], created_at: "2026-01-01T00:00:00Z", ...o });
   const line = (id: string, listId: string, o: Partial<LineFacts> = {}): LineFacts => ({ id, price_list_id: listId, packing_id: null, unit: "KGM", moq: null, unit_price: "10", breaks: [], ...o });
   const conv = UnitConverter.of("KGM", [{ unit: "XBG", factor: "25" }], FACTS);
-  const convert = (q: string | number | object, a: string, b: string) => conv.convert(q as string, a, b);
+  const convert: Convert = (q, a, b) => conv.convert(q, a, b);
 
   it("prefers buyer over country over general, regardless of price", () => {
     const lists = [list("gen"), list("cty", { countries: ["DE"] }), list("buy", { buyer_ids: ["b1"] })];
