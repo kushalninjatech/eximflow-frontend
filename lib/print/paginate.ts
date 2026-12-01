@@ -9,6 +9,7 @@
  *   with the column header and a "Brought forward" row.
  * - Tail blocks are unbreakable and keep their order.
  * - The first tail block (the totals) never starts a page on its own: the last `keepWithTotals` rows move with it.
+ * - A tail block marked `keepWithPrevious` (the signature) takes the block before it along to a new page.
  * - A block taller than a whole page is placed anyway (it overflows rather than looping forever).
  */
 
@@ -29,6 +30,8 @@ export interface FlowSpec {
   tail: readonly number[];
   /** Rows kept together with the first tail block when it moves to a new page (default 1). */
   keepWithTotals?: number;
+  /** Per tail block: never start a page with it alone — the block before it moves along (signatures). */
+  keepWithPrevious?: readonly boolean[];
 }
 
 export interface PageSlice {
@@ -78,6 +81,11 @@ export function paginate(spec: FlowSpec): PageSlice[] {
       while (t < tail.length && used + tail[t] <= pageHeight) {
         used += tail[t];
         t++;
+      }
+      // A signature never opens a page alone: move the block before it too (if this page keeps other content).
+      if (t < tail.length && t > tStart && spec.keepWithPrevious?.[t] && (t - 1 > tStart || i > start)) {
+        t--;
+        used -= tail[t];
       }
       // Totals must not start a page alone: pull the last rows over with them.
       const rowsHere = i - start;

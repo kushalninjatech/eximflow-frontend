@@ -59,6 +59,12 @@ describe("paginate", () => {
     expect(pages[1].broughtForward).toBe(false);
   });
 
+  it("never starts a page with the signature alone", () => {
+    // 40 head + 5 header + 10 row = 55; totals 20 → 75; declarations 20 → 95; signature 30 doesn't fit.
+    const pages = check({ ...base, rows: [10], tail: [20, 20, 30], keepWithPrevious: [false, false, true] });
+    expect(pages.map((p) => p.tail)).toEqual([[0, 1], [1, 3]]);
+  });
+
   it("paginates letters with no table", () => {
     const pages = check({ ...base, rows: [], tail: [30, 30, 30] });
     expect(pages.map((p) => p.tail)).toEqual([[0, 2], [2, 3]]);

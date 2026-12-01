@@ -43,7 +43,7 @@ function useFitZoom(paper: Paper) {
     const update = () => {
       const w = el.clientWidth;
       const gutter = w < 640 ? 16 : 64;
-      setFit(Math.max(0.3, Math.min(1.25, (w - gutter) / sheet)));
+      setFit(Math.max(0.3, Math.min(1, (w - gutter) / sheet)));
     };
     update();
     const ro = new ResizeObserver(update);
@@ -125,7 +125,7 @@ function Preview({ kind, id, langParam, paperParam }: { kind: PrintKind; id: str
 
   const samples = useMemo(() => samplesOf(kind), [kind]);
   const sampleOptions = samples.map((s) => ({ value: s.id, label: s.data.number, description: s.summary }));
-  const langOptions = DOC_LANGS.map((l) => ({ value: l, label: LANG_NATIVE[l], hint: data?.lang === l ? t("ui.preview.buyerLanguage") : l.toUpperCase() }));
+  const langOptions = DOC_LANGS.map((l) => ({ value: l, label: LANG_NATIVE[l], description: data?.lang === l ? t("ui.preview.buyerLanguage") : undefined }));
   const title = t(`kinds.${kind}`);
   const onPages = useCallback((n: number) => setPages(n), []);
 

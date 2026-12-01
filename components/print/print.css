@@ -207,12 +207,14 @@
   display: grid;
   place-items: center;
   color: var(--pp-seal);
-  font-size: 5pt;
+  font-size: 4.2pt;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   text-align: center;
   line-height: 1.15;
+  padding: 2.4mm;
+  overflow: hidden;
   opacity: 0.82;
   transform: rotate(-9deg);
 }
@@ -279,4 +281,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .pr-stack > .pr-sheet { animation: none; }
+}
+
+/* --- right-to-left documents: data in Latin script keeps its own direction, aligned to the start ---- */
+.pr-sheet[dir="rtl"] :is(.pr-party-name, .pr-party-lines > div, .pr-party-ids, .pr-kv, .pr-desc, .pr-detail, .pr-co-name, .pr-co-addr, .pr-letter-to > div, .pr-sign-name, .pr-sign-meta, .pr-sign-for, .pr-cont-title, .pr-small, .pr-pre),
+.pr-measure[dir="rtl"] :is(.pr-party-name, .pr-party-lines > div, .pr-party-ids, .pr-kv, .pr-desc, .pr-detail, .pr-co-name, .pr-co-addr, .pr-letter-to > div, .pr-sign-name, .pr-sign-meta, .pr-sign-for, .pr-cont-title, .pr-small, .pr-pre) {
+  unicode-bidi: plaintext;
+  text-align: right;
 }

@@ -43,6 +43,8 @@ export interface DocFlow {
   head: ReactNode;
   table?: TableSpec;
   tail: ReactNode[];
+  /** The last tail block (signature) never starts a page alone. Default true. */
+  keepLastWithPrevious?: boolean;
 }
 
 export interface Heights {
@@ -91,6 +93,8 @@ export function paginateFlow(flow: DocFlow, h: Heights, paper: Paper): PageSlice
     carry: h.carry,
     tail: h.tail,
     keepWithTotals: t?.keepWithTotals ?? 1,
+    // The closing block (signature) moves to a new page together with the block before it.
+    keepWithPrevious: flow.tail.map((_, i) => i > 0 && i === flow.tail.length - 1 && flow.keepLastWithPrevious !== false),
   });
 }
 

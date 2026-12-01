@@ -155,7 +155,7 @@ export function PrintGalleryScreen() {
 
   const langOptions = [
     { value: "buyer", label: t("ui.preview.buyerLanguage") },
-    ...DOC_LANGS.map((l) => ({ value: l, label: LANG_NATIVE[l], hint: l.toUpperCase() })),
+    ...DOC_LANGS.map((l) => ({ value: l, label: LANG_NATIVE[l] })),
   ];
 
   return (
@@ -212,7 +212,12 @@ export function PrintGalleryScreen() {
                 items={(["all", ...PRINT_GROUPS] as GroupFilter[]).map((g) => ({ key: g, label: g === "all" ? t("ui.gallery.all") : t(`ui.group.${g}`), count: counts(g) }))}
               />
             </div>
-            <Select label={t("ui.gallery.previewIn")} size="sm" value={lang} options={langOptions} onChange={(v) => setLang(v as LangChoice)} className="w-[170px] md:ms-auto max-md:flex-1" />
+            <div className="flex items-center gap-2 md:ms-auto max-md:flex-1">
+              <span className="shrink-0 text-[12.5px] text-ink-4" aria-hidden="true">
+                {t("ui.gallery.previewIn")}
+              </span>
+              <Select label={t("ui.gallery.previewIn")} labelHidden size="sm" value={lang} options={langOptions} onChange={(v) => setLang(v as LangChoice)} className="w-[170px] max-md:min-w-0 max-md:flex-1" />
+            </div>
           </div>
         </div>
       </header>
