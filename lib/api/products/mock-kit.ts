@@ -38,6 +38,11 @@ export function hasDependents(detail: string, dependents: Dependent[]): ApiError
   return apiErrorFrom({ title: "Still in use", status: 409, detail, details: { code: "has_dependents", dependents } });
 }
 
+/** 412 with a code (e.g. `classification_missing`: an update of something that doesn't exist yet). */
+export function preconditionFailed(code: string, detail: string): ApiError {
+  return apiErrorFrom({ title: "Precondition failed", status: 412, detail, details: { code } });
+}
+
 export function notFound(what: string): ApiError {
   return apiErrorFrom({ title: "Not found", status: 404, detail: `${what} not found.` });
 }
@@ -88,4 +93,59 @@ export function matchesQuery(q: string | null | undefined, ...fields: (string | 
   if (!q) return true;
   const needle = q.trim().toLowerCase();
   return fields.some((f) => (f ?? "").toLowerCase().includes(needle));
+}
+
+/* ---------------- who is calling (mock mode) ---------------- */
+
+/** Every permission (backend Role.OWNER). */
+export const ALL_PERMISSIONS = [
+  "tenant:read",
+  "tenant:manage",
+  "members:manage",
+  "audit:read",
+  "master:read",
+  "master:write",
+  "trade:read",
+  "trade:write",
+  "documents:write",
+  "approvals:decide",
+  "automations:manage",
+  "finance:read",
+  "finance:write",
+  "integrations:manage",
+  "settings:manage",
+  "workspace:data",
+  "bank:reveal",
+  "bank:write",
+  "bank:verify",
+  "records:archived",
+  "documents:finalize",
+] as const;
+
+let viewerPermissions = new Set<string>(ALL_PERMISSIONS);
+
+/** The demo person's permissions in mock mode (tests switch roles with this). `null` restores the owner. */
+export function setMockPermissions(perms: readonly string[] | null): void {
+  viewerPermissions = new Set(perms ?? ALL_PERMISSIONS);
+}
+
+export function mockCan(permission: string): boolean {
+  return viewerPermissions.has(permission);
+}
+
+/** 403 unless the demo person holds `permission` (the router's `require(...)`). */
+export function requirePermission(permission: string): void {
+  if (!viewerPermissions.has(permission)) throw forbidden(`Your role doesn't allow this (needs ${permission}).`, "forbidden");
+}
+
+/** Supplier costs, PO amounts and margins (backend `can_see_costs`): finance:read or trade:write. */
+export function mockCostsVisible(): boolean {
+  return viewerPermissions.has("finance:read") || viewerPermissions.has("trade:write");
+}
+
+/** The version an `If-Match` init carries, for mock op handlers; 428 when the write needs one and has none. */
+export function versionFrom(ifMatch: string | undefined): number {
+  const m = /^(?:W\/)?"(\d+)"$/.exec(ifMatch ?? "");
+  if (!m) checkVersion(0, null);
+  return Number(m![1]);
 }

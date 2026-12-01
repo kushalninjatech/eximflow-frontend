@@ -1,0 +1,95 @@
+/**
+ * The products domain's one interface (PRD-01…PRD-06). Two adapters implement it: `http` (typed client,
+ * real paths from openapi.json) and `mock` (in-memory, the backend's rules). Screens use the hooks only.
+ *
+ * Writes take the record's `version` (from the last read) and send it as If-Match; the adapters answer 412
+ * when someone else saved first and 428 when a write that needs it has none.
+ */
+import type { Dependent } from "@/lib/api/core/errors";
+import type {
+  ClassificationRead,
+  ClassificationWrite,
+  DGInfoRead,
+  DGInfoWrite,
+  PackingCreate,
+  PackingRead,
+  PackingUpdate,
+  PriceHistoryPage,
+  PriceHistoryQuery,
+  ProductBoard,
+  ProductCreate,
+  ProductDetail,
+  ProductDuplicate,
+  ProductGroupBy,
+  ProductListQuery,
+  ProductPage,
+  ProductRead,
+  ProductSpec,
+  ProductSpecWrite,
+  ProductSupplier,
+  ProductSupplierWrite,
+  ProductUnitsRead,
+  ProductUnitsWrite,
+  ProductUpdate,
+} from "./types";
+
+export interface WriteOptions {
+  /** Reuse one key per logical create so a retry after a network error creates one record. */
+  idempotencyKey?: string;
+  signal?: AbortSignal;
+}
+
+export type ProductListParams = Omit<ProductListQuery, "group_by" | "show_empty">;
+export type ProductBoardParams = ProductListParams & { group_by: ProductGroupBy; show_empty?: boolean };
+
+export interface ProductsApi {
+  list(query?: ProductListParams, signal?: AbortSignal): Promise<ProductPage>;
+  board(query: ProductBoardParams, signal?: AbortSignal): Promise<ProductBoard>;
+  get(productId: string, signal?: AbortSignal): Promise<ProductDetail>;
+  create(body: ProductCreate, opts?: WriteOptions): Promise<ProductRead>;
+  update(productId: string, body: ProductUpdate, version: number): Promise<ProductRead>;
+  /** Archive (DELETE). 409 `has_dependents` lists the open orders and shipments that use it. */
+  archive(productId: string, version: number): Promise<void>;
+  restore(productId: string): Promise<ProductRead>;
+  duplicate(productId: string, body: ProductDuplicate, opts?: WriteOptions): Promise<ProductRead>;
+
+  classifications(productId: string, date?: string | null, signal?: AbortSignal): Promise<ClassificationRead[]>;
+  classification(productId: string, country: string, date?: string | null, signal?: AbortSignal): Promise<ClassificationRead>;
+  /** Create (version null, 201) or replace (version from the last read) the codes in one country. */
+  saveClassification(productId: string, country: string, body: ClassificationWrite, version: number | null): Promise<ClassificationRead>;
+
+  /** The DG details, or null when the product has none yet (the API answers 404). */
+  dangerousGoods(productId: string, signal?: AbortSignal): Promise<DGInfoRead | null>;
+  /** Setting DG details marks the product as dangerous goods. */
+  saveDangerousGoods(productId: string, body: DGInfoWrite): Promise<DGInfoRead>;
+
+  units(productId: string, signal?: AbortSignal): Promise<ProductUnitsRead>;
+  /** Replace the conversions; `version` is the product's (units are part of the product). */
+  saveUnits(productId: string, body: ProductUnitsWrite, version: number): Promise<ProductUnitsRead>;
+
+  packings(productId: string, includeArchived?: boolean, signal?: AbortSignal): Promise<PackingRead[]>;
+  packing(productId: string, packingId: string, signal?: AbortSignal): Promise<PackingRead>;
+  createPacking(productId: string, body: PackingCreate, opts?: WriteOptions): Promise<PackingRead>;
+  updatePacking(productId: string, packingId: string, body: PackingUpdate, version: number): Promise<PackingRead>;
+  /** Archive a packing; 409 while live price lists use it. */
+  archivePacking(productId: string, packingId: string, version: number): Promise<void>;
+
+  priceHistory(productId: string, query?: PriceHistoryQuery, signal?: AbortSignal): Promise<PriceHistoryPage>;
+
+  /* P1, not in openapi.json yet (MOCK) */
+  specs(productId: string, signal?: AbortSignal): Promise<ProductSpec[]>;
+  createSpec(productId: string, body: ProductSpecWrite, opts?: WriteOptions): Promise<ProductSpec>;
+  updateSpec(productId: string, specId: string, body: Partial<ProductSpecWrite>, version: number): Promise<ProductSpec>;
+  deleteSpec(productId: string, specId: string, version: number): Promise<void>;
+  suppliers(productId: string, signal?: AbortSignal): Promise<ProductSupplier[]>;
+  addSupplier(productId: string, body: ProductSupplierWrite, opts?: WriteOptions): Promise<ProductSupplier>;
+  updateSupplier(productId: string, linkId: string, body: Partial<ProductSupplierWrite>, version: number): Promise<ProductSupplier>;
+  removeSupplier(productId: string, linkId: string, version: number): Promise<void>;
+}
+
+/**
+ * Other domains' mocks tell the products mock what still uses a product or a packing, without products
+ * importing them (price lists use packings; purchase orders and lots use products).
+ */
+export type ProductDependentsProvider = (productId: string) => Dependent[];
+export type PackingUsersProvider = (packingId: string) => Dependent | null;

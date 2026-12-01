@@ -8,7 +8,7 @@
  * the params it needs; screens translate it with useT().
  */
 import { add, cmp, dec, div, isZero, mul, quantize, sub, toFixed, toInteger, toPlain, tryDec, type Dec, type DecInput } from "./decimal";
-import type { DGInfoRead, DGInfoWrite, PackingRead, ProductCategory, ProductRead, UnitKind, UnitRead } from "./types";
+import type { DGInfoRead, DGInfoWrite, PackingCreate, PackingRead, ProductCategory, ProductCreate, ProductRead, UnitKind, UnitRead } from "./types";
 
 /** A problem in the products namespace: `products.errors.<code>` with params. */
 export interface Issue {
@@ -693,4 +693,21 @@ export function checkProductDraft(d: { sku?: string; name?: string; unit?: strin
     else if (!d.weight_unit) issues.push({ code: "weight_unit_required", field: "weight_unit" });
   }
   return issues;
+}
+
+/* ================================================================ request builders */
+
+/** A POST /products body with the contract's defaults filled in (category "other", not DG). */
+export function productCreate(d: Pick<ProductCreate, "sku" | "name" | "unit"> & Partial<ProductCreate>): ProductCreate {
+  return { category: "other", is_dg: false, ...d };
+}
+
+/** A POST …/packings body with the contract's defaults (not the default packing unless asked). */
+export function packingCreate(d: Pick<PackingCreate, "name" | "package_type" | "quantity_per_package"> & Partial<PackingCreate>): PackingCreate {
+  return { is_default: false, ...d };
+}
+
+/** A PUT …/dangerous-goods body with the contract's defaults (not a marine pollutant, no subsidiary risks). */
+export function dgWrite(d: Pick<DGInfoWrite, "un_number" | "proper_shipping_name" | "imdg_class"> & Partial<DGInfoWrite>): DGInfoWrite {
+  return { marine_pollutant: false, subsidiary_risks: [], ...d };
 }
