@@ -148,3 +148,30 @@ Read with: FRONTEND_PLAN §3, §5 (list/record pages, archive/dependents, ETag c
 ## Acceptance across the group
 - Every screen meets plan §12; screen id comment at the top of each component.
 - `tests/e2e/settings.spec.ts`: company edit + conflict (412), registrations PackForm (IN and VN), bank default switch, invite + role change guard, numbering preview, rule pack draft → test → publish + AI-08 accept, FX add with typo warning; phone 390 px; keyboard path; axe.
+
+## Stage 2: built (screen → file)
+
+| Id | Route | Screen |
+|---|---|---|
+| SET-01 | `/settings` (+ `?tab=` legacy redirects) | `components/settings/home/settings-home.tsx` (AI switches included) |
+| SET-02 | `/settings/company` | `components/settings/company/company-screen.tsx`, `signatories.tsx` |
+| SET-03 | `/settings/registrations` | `components/settings/registrations/registrations-screen.tsx` (PackForm drawer + per-registration drawer) |
+| SET-04 | `/settings/bank-accounts` | `components/settings/bank-accounts/bank-accounts-screen.tsx`, `fields.tsx` |
+| SET-05 | `/settings/locations` | `components/settings/locations/locations-screen.tsx` |
+| SET-06 | `/settings/users` (`?tab=invitations`, `?q=`) | `components/settings/users/users-screen.tsx` |
+| SET-07 | `/settings/roles` | `components/settings/roles/roles-screen.tsx` |
+| SET-08 | `/settings/approval-limits` | `components/settings/approval-limits/approval-limits-screen.tsx` |
+| SET-09 | `/settings/numbering` | `components/settings/numbering/numbering-screen.tsx` |
+| SET-10 | `/settings/lists` | `components/settings/lists/lists-screen.tsx` (units, package types, ports: planned panels) |
+| SET-11 | `/settings/country-packs` | `components/settings/country-packs/country-packs-screen.tsx` |
+| SET-12 + AI-08 | `/rule-packs` (`?pack=`, `?tab=checks`) | `components/rule-packs/rule-packs-screen.tsx`, `pack-editor.tsx`, `rule-dialog.tsx` |
+| SET-13 | `/integrations` | `components/integrations/integrations-screen.tsx` |
+| SET-14 | `/settings/audit` | `components/settings/audit/audit-screen.tsx` |
+| SET-15 | `/settings/security` | `components/settings/security/security-screen.tsx` |
+| SET-16 | `/settings/billing` | `components/settings/billing/billing-screen.tsx` |
+| SET-17 | dialog from Security; banner on Settings home and Security | `components/settings/security/deletion.tsx` |
+| TPL-01 / TPL-02 | `/settings/templates`, `/settings/templates/[type]?id=` | `components/settings/templates/templates-screen.tsx`, `template-editor-screen.tsx` |
+| MSG-02 | `/settings/message-templates` | `components/settings/message-templates/message-templates-screen.tsx` |
+| FX-01 | `/settings/fx-rates` | `components/settings/fx-rates/fx-rates-screen.tsx` |
+
+Frame and shared pieces: `components/settings/kit.tsx` (SettingsPage with the section rail from 1680 px, Section/Panel, QueryGate, readable StatusLabel, form-error helpers, `useRun` toasts). Tests: `tests/e2e/setup.spec.ts`, `components/settings/__tests__/`.

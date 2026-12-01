@@ -48,3 +48,14 @@ The **Export button** on every list and its job toast belong to F0 patterns (`li
 ## Cross-cutting
 - **i18n:** strings in `messages/en/data.json`.
 - **Tests (stage 2):** `tests/e2e/data.spec.ts` — import wizard happy path with fixes, export history, Tally mapping + retry; phone; keyboard; axe.
+
+## Stage 2: built (screen → file)
+
+| Id | Route | Screen |
+|---|---|---|
+| IMX-01 + IMX-04 | `/settings/data` | `components/data/data-screen.tsx` |
+| IMX-02 | `/settings/data/import?kind=&return=` (focus layout) | `components/data/import-screen.tsx` → F0 patterns' `ImportWizard`, served in mock mode by `lib/api/data-imports` |
+| IMX-03 | every list's Export (F0 patterns) | history in IMX-01 |
+| TLY-01 | `/integrations/tally` | `components/integrations/tally-screen.tsx` (namespace `data`) |
+
+`lib/api/imports` and `lib/api/audit` belong to F0 patterns; this module's domains are `lib/api/data-imports` and `lib/api/workspace-audit`.

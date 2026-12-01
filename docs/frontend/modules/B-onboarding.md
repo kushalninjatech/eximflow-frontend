@@ -90,3 +90,7 @@ A step is **done when its data exists** (company profile complete, ≥ 1 bank ac
 - **Phone (360–430):** one column, sticky bottom actions, inputs 44 px, the letterhead preview moves below the form behind "Show preview".
 - **i18n:** all copy in `messages/en/onboarding.json`; step titles and button labels per step.
 - **Tests (stage 2):** `tests/e2e/onboarding.spec.ts` — new-workspace path (mock `resetMockOnboardingToNew`), skip optional steps, phone layout, keyboard-only through Continue, axe.
+
+## Stage 2: built (screen → file)
+
+`/onboarding?step=company|bank|team|import|connect|lanes|ready` (`?fresh=1` restarts the progress in mock mode): `components/onboarding/onboarding-screen.tsx` (frame, rail, footer, ONB-07 Ready) and `components/onboarding/steps.tsx` (ONB-01…06). ONB-04 links to the IMX-02 wizard with `return=` back to the step. ONB-08: `components/onboarding/getting-started-panel.tsx` (`<GettingStartedPanel />` for Home to place).
