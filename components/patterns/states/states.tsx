@@ -38,7 +38,7 @@ export function ActionButton({ action, variant = "secondary", className }: { act
 function EmptyGlyph({ kind }: { kind: "list" | "search" | "lock" | "error" | "wrench" | "clock" }) {
   const common = { width: 44, height: 44, viewBox: "0 0 48 48", fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
   return (
-    <span className="flex size-16 items-center justify-center rounded-[18px] border border-line-soft bg-subtle text-ink-5">
+    <span className="flex size-16 items-center justify-center rounded-[18px] border border-line-soft bg-subtle text-ink-4">
       {kind === "list" && (
         <svg {...common}>
           <rect x="9" y="10" width="30" height="28" rx="4" />
@@ -122,7 +122,7 @@ export function NoAccess({ permission, className, compact }: { permission?: stri
       <EmptyGlyph kind="lock" />
       <div className="text-[15px] font-semibold">{t("states.noAccessTitle")}</div>
       <p className="m-0 max-w-sm text-[13px] text-ink-4">{permissionText(t, permission)}</p>
-      <p className="m-0 max-w-sm text-[12.5px] text-ink-5">{t("states.askAdmin")}</p>
+      <p className="m-0 max-w-sm text-[12.5px] text-ink-4">{t("states.askAdmin")}</p>
     </div>
   );
 }
@@ -145,7 +145,7 @@ export function ErrorPanel({ error, onRetry, className, compact }: { error: unkn
       <div className="text-[15px] font-semibold">{title}</div>
       <p className="m-0 max-w-md text-[13px] text-ink-4">{body}</p>
       {onRetry && kind !== "not_found" && <ActionButton action={{ label: t("common.tryAgain"), onClick: onRetry, icon: <IconRefresh size={14} /> }} />}
-      {trace && <p className="mono m-0 text-[11px] text-ink-5">{t("states.reference", { id: trace })}</p>}
+      {trace && <p className="mono m-0 text-[11px] text-ink-4">{t("states.reference", { id: trace })}</p>}
     </div>
   );
 }

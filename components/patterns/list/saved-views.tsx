@@ -69,7 +69,7 @@ function SaveViewDialog({ open, onClose, onSave, saving, initialName = "", canTe
   const [scope, setScope] = useState<"user" | "team">("user");
   return (
     <Dialog open={open} onClose={onClose} title={t("views.saveTitle")}>
-      <form
+      <form noValidate
         className="flex flex-col gap-4 p-5"
         onSubmit={(e) => {
           e.preventDefault();
@@ -192,7 +192,7 @@ export function SavedViewsMenu<Row>({ list, allLabel, canManageTeam = true, clas
             <IconBookmark size={14} className="text-ink-4" />
             <span className="truncate font-medium">{current ? current.name : l.isFiltered ? t("views.unsaved") : allLabel}</span>
             {modified && <span className="size-1.5 shrink-0 rounded-full bg-action" aria-label={t("views.modified")} />}
-            <IconChevronDown size={12} className="text-ink-5" />
+            <IconChevronDown size={12} className="text-ink-4" />
           </button>
         )}
         items={items}

@@ -109,14 +109,14 @@ function TaskRow({ task, readOnly }: { task: Task; readOnly?: boolean }) {
           ))}
           {!readOnly && (
             <li>
-              <form
+              <form noValidate
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!newItem.trim()) return;
                   addItem.mutate({ path: { task_id: task.id }, body: { label: newItem.trim() }, ifMatch: etagFor(task.version) }, { onSuccess: () => setNewItem(""), onError: fail });
                 }}
               >
-                <input value={newItem} onChange={(e) => setNewItem(e.target.value)} placeholder={t("tasks.addItem")} aria-label={t("tasks.addItem")} className="h-8 w-full rounded-control border border-transparent bg-transparent px-1.5 text-[13px] outline-none placeholder:text-ink-5 focus:border-control focus:bg-panel max-md:h-11" />
+                <input value={newItem} onChange={(e) => setNewItem(e.target.value)} placeholder={t("tasks.addItem")} aria-label={t("tasks.addItem")} className="h-8 w-full rounded-control border border-transparent bg-transparent px-1.5 text-[13px] outline-none placeholder:text-ink-4 focus:border-control focus:bg-panel max-md:h-11" />
               </form>
             </li>
           )}
@@ -150,7 +150,7 @@ export function TasksPanel({ subject, readOnly, className }: { subject: Subject;
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       {!readOnly && (
-        <form
+        <form noValidate
           className="flex flex-wrap items-center gap-1.5 rounded-control border border-control bg-panel p-1 focus-within:border-action"
           onSubmit={(e) => {
             e.preventDefault();
@@ -158,7 +158,7 @@ export function TasksPanel({ subject, readOnly, className }: { subject: Subject;
           }}
         >
           <IconPlus size={14} className="ml-1.5 text-ink-4" />
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("tasks.new")} aria-label={t("tasks.new")} className="h-8 min-w-[140px] flex-1 bg-transparent px-1 text-[13.5px] outline-none placeholder:text-ink-5 max-md:h-11" />
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("tasks.new")} aria-label={t("tasks.new")} className="h-8 min-w-[140px] flex-1 bg-transparent px-1 text-[13.5px] outline-none placeholder:text-ink-4 max-md:h-11" />
           <input type="date" value={due} onChange={(e) => setDue(e.target.value)} aria-label={t("tasks.due")} className="h-8 rounded-[6px] border border-line-soft bg-subtle px-1.5 text-[12px] text-ink-3 outline-none max-md:h-11" />
           <select value={assignee} onChange={(e) => setAssignee(e.target.value)} aria-label={t("tasks.owner")} className="h-8 max-w-[140px] rounded-[6px] border border-line-soft bg-subtle px-1.5 text-[12px] text-ink-3 outline-none max-md:h-11">
             <option value="">{t("tasks.me")}</option>

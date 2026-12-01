@@ -84,7 +84,7 @@ function Item({ item, active, count }: { item: NavItem; active: boolean; count?:
       </button>
     );
   return (
-    <Link href={item.href} aria-current={active ? "page" : undefined} className={cls} data-tip={label} aria-label={count ? `${label}, ${t("nav.waiting", { count })}` : undefined}>
+    <Link href={item.href} aria-current={active ? "page" : undefined} className={cls} data-tip={label} aria-label={count ? `${label}, ${t("nav.waiting", { count })}` : label}>
       {body}
     </Link>
   );

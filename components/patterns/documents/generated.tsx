@@ -280,7 +280,7 @@ export function GeneratedDocumentSurface({ screen = "DOC-04", title, documentId,
       )}
       {revising && documentId && (
         <Dialog open onClose={() => setRevising(false)} title={t("doc.reviseTitle", { number: docNumber ?? title, n: version + 1 })}>
-          <form
+          <form noValidate
             className="flex flex-col gap-4 p-5"
             onSubmit={(e) => {
               e.preventDefault();

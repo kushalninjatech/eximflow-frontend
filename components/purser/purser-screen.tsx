@@ -146,7 +146,7 @@ export function PurserScreen() {
   const empty = activeId === null && !showPending;
 
   return (
-    <div className="flex h-[calc(100dvh-72px)] min-h-0 shell:h-[calc(100vh-18px)]">
+    <div className="flex h-[calc(100dvh-128px-env(safe-area-inset-bottom))] min-h-0 shell:h-[calc(100dvh-66px)]">
       <ConversationList
         {...history}
         query={query}

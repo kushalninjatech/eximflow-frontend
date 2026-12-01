@@ -26,7 +26,7 @@ export { useListState, parseListParams, serializeListParams, compareValues, type
 
 // table
 export { DataTable, BulkBar, TableSkeletonRows, TableSkeletonCards, valueOf, type BulkAction, type CellEdit, type ColumnKind, type DataTableProps, type TableColumn } from "./table/data-table";
-export { DateText, MoneyText, NotStated, HiddenForRole, TotalText, CellText, formatAbsolute } from "./table/cells";
+export { DateText, MoneyText, NotStated, HiddenForRole, TotalText, CellText, StatusText, formatAbsolute } from "./table/cells";
 export { groupRows, sumMoneyList, totalFor, totalsFor, type GroupDef, type RowGroup, type TotalValue } from "./table/totals";
 
 // record page (W-02, W-04, W-05)

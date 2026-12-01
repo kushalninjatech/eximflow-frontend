@@ -1,7 +1,7 @@
 "use client";
 
 // W-08 Comments — notes with @mentions and edit history. ⌘Enter posts; @ opens people to mention.
-import { Fragment, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { etagFor } from "@/lib/api/core/etag";
 import { errorMessage } from "@/lib/api/core/errors";
 import type { Subject } from "@/lib/api/core/keys";
@@ -26,7 +26,7 @@ export function CommentBody({ body, members, mentioned }: { body: string; member
     <>
       {parts.map((p, i) =>
         names.some((n) => p === `@${n}`) ? (
-          <span key={i} className="rounded-[4px] bg-action-tint px-0.5 font-medium text-action">
+          <span key={i} className="rounded-[4px] bg-action-tint px-0.5 font-medium text-action-hover">
             {p}
           </span>
         ) : (
@@ -61,6 +61,14 @@ export function MentionInput({
   const ref = useRef<HTMLTextAreaElement>(null);
   const [query, setQuery] = useState<{ at: number; text: string } | null>(null);
   const [active, setActive] = useState(0);
+  // Caret to restore after inserting a mention: applied before paint, so the next keystroke lands after the name.
+  const caret = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (caret.current === null || !ref.current) return;
+    ref.current.focus();
+    ref.current.setSelectionRange(caret.current, caret.current);
+    caret.current = null;
+  }, [value]);
   const matches = useMemo(() => (query ? members.filter((m) => m.full_name.toLowerCase().includes(query.text.toLowerCase())).slice(0, 6) : []), [query, members]);
 
   const detect = (v: string, caret: number) => {
@@ -74,15 +82,11 @@ export function MentionInput({
 
   const insert = (m: Member) => {
     if (!query) return;
-    const caret = ref.current?.selectionStart ?? value.length;
-    const next = `${value.slice(0, query.at)}@${m.full_name} ${value.slice(caret)}`;
+    const at = ref.current?.selectionStart ?? value.length;
+    const next = `${value.slice(0, query.at)}@${m.full_name} ${value.slice(at)}`;
+    caret.current = query.at + m.full_name.length + 2;
     onChange(next);
     setQuery(null);
-    const pos = query.at + m.full_name.length + 2;
-    requestAnimationFrame(() => {
-      ref.current?.focus();
-      ref.current?.setSelectionRange(pos, pos);
-    });
   };
 
   const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -126,7 +130,7 @@ export function MentionInput({
         aria-label={label}
         aria-autocomplete="list"
         placeholder={placeholder}
-        className="block w-full resize-none rounded-control border border-control bg-panel px-3 py-2 text-[13.5px] leading-5 text-ink outline-none placeholder:text-ink-5 focus:border-action focus:shadow-[0_0_0_3px_var(--color-action-tint)]"
+        className="block w-full resize-none rounded-control border border-control bg-panel px-3 py-2 text-[13.5px] leading-5 text-ink outline-none placeholder:text-ink-4 focus:border-action focus:shadow-[0_0_0_3px_var(--color-action-tint)]"
       />
       {query && matches.length > 0 && (
         <ul id="mention-list" role="listbox" aria-label={t("comments.mention")} className="absolute bottom-full left-0 z-30 mb-1 w-64 overflow-hidden rounded-card border border-line bg-panel p-1 shadow-lift">
@@ -284,7 +288,7 @@ export function CommentsPanel({ subject, readOnly, compact, className }: { subje
         </>
       )}
       {!readOnly && (
-        <form
+        <form noValidate
           className="flex flex-col gap-1.5"
           onSubmit={(e) => {
             e.preventDefault();
@@ -293,7 +297,7 @@ export function CommentsPanel({ subject, readOnly, compact, className }: { subje
         >
           <MentionInput value={draft} onChange={setDraft} onSubmit={post} members={all} label={t("comments.write")} placeholder={t("comments.placeholder")} />
           <div className="flex items-center justify-between">
-            <span className="text-[11.5px] text-ink-5 max-md:hidden">{t("comments.hint")}</span>
+            <span className="text-[11.5px] text-ink-4 max-md:hidden">{t("comments.hint")}</span>
             <button type="submit" disabled={!draft.trim() || create.isPending} className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-40 max-md:h-11">
               <IconSend size={13} />
               {create.isPending ? t("common.saving") : t("comments.post")}
