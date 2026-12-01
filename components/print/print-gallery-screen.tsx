@@ -106,7 +106,7 @@ function KindCard({ kind, samples, lang }: { kind: PrintKind; samples: PrintSamp
                 className="flex min-h-9 items-center gap-2 rounded-md px-1.5 text-[12.5px] text-ink-3 transition-colors hover:bg-subtle hover:text-ink max-md:min-h-11"
               >
                 <span className="min-w-0 flex-1 truncate">{s.summary}</span>
-                {s.data.paper === "Letter" && <span className="shrink-0 rounded border border-line px-1 text-[10.5px] text-ink-3">Letter</span>}
+                {s.data.paper === "Letter" && <span className="shrink-0 rounded border border-line px-1 text-[10.5px] text-ink-3">{t("ui.paperSize.Letter")}</span>}
                 <span className="mono shrink-0 rounded bg-subtle px-1 text-[10.5px] uppercase text-ink-3" title={LANG_NATIVE[s.data.lang]}>
                   {s.data.lang}
                 </span>

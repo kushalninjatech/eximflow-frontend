@@ -186,8 +186,8 @@ function Preview({ kind, id, langParam, paperParam }: { kind: PrintKind; id: str
                 value={paper}
                 onChange={(p) => setParam("paper", p)}
                 items={[
-                  { key: "A4", label: "A4" },
-                  { key: "Letter", label: "Letter" },
+                  { key: "A4", label: t("ui.paperSize.A4") },
+                  { key: "Letter", label: t("ui.paperSize.Letter") },
                 ]}
               />
               <div className="flex items-center rounded-control border border-line bg-panel max-md:hidden" role="group" aria-label={t("ui.preview.zoom")}>
