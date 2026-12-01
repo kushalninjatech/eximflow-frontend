@@ -3,6 +3,7 @@
  * whole area: `["parties"]` everything, `["parties", "detail", id]` one party and all its tabs.
  */
 import type { QueryClient } from "@tanstack/react-query";
+import { registerStreamInvalidation } from "@/lib/api/stream/registry";
 import type { PartyFilters, PartyGroupBy } from "./types";
 
 export type PartyPart = "summary" | "contacts" | "addresses" | "bank-accounts" | "document-requirements" | "facts" | "screenings" | "credit-limits" | "exposure";
@@ -22,18 +23,18 @@ export const partiesKeys = {
 };
 
 /**
- * Live updates (`GET /stream`, domain events). Which caches an event refreshes. Registered with the stream
- * registry when F0 core provides one; until then `invalidateForPartyEvent` is called by whoever listens.
+ * Live updates (`GET /stream`, domain events): the caches an event refreshes beyond the registry's defaults
+ * (which already refetch `["parties"]` for party events). Registered with the stream registry on import.
  */
 export interface PartyStreamEvent {
   type: string;
-  subject_type?: string;
-  subject_id?: string;
+  subject_type?: string | null;
+  subject_id?: string | null;
   payload?: Record<string, unknown>;
 }
 
 export function partyEventKeys(e: PartyStreamEvent): (readonly unknown[])[] {
-  const partyId = (e.payload?.party_id as string | undefined) ?? (e.subject_type === "party" ? e.subject_id : undefined);
+  const partyId = (e.payload?.party_id as string | undefined) ?? (e.subject_type === "party" ? (e.subject_id ?? undefined) : undefined);
   const t = e.type;
   if (t === "party.created") return [partiesKeys.lists(), partiesKeys.boards()];
   if (t === "party.updated" || t === "party.archived" || t === "party.restored") return [partiesKeys.lists(), partiesKeys.boards(), ...(partyId ? [partiesKeys.detail(partyId)] : [])];
@@ -47,4 +48,16 @@ export function partyEventKeys(e: PartyStreamEvent): (readonly unknown[])[] {
 
 export async function invalidateForPartyEvent(qc: QueryClient, e: PartyStreamEvent): Promise<void> {
   await Promise.all(partyEventKeys(e).map((queryKey) => qc.invalidateQueries({ queryKey })));
+}
+
+/** Event prefixes whose derived caches the registry's defaults don't cover. */
+export const PARTY_STREAM_PREFIXES = ["party.", "contact.", "party_bank_account.", "memory.", "shipment.", "sales_order.", "invoice.", "payment.", "quotation.", "purchase_order."] as const;
+
+let streamRegistered = false;
+
+/** Register the parties rules with the live-update registry (idempotent). */
+export function registerPartiesStream(): void {
+  if (streamRegistered) return;
+  streamRegistered = true;
+  for (const prefix of PARTY_STREAM_PREFIXES) registerStreamInvalidation(prefix, (e) => partyEventKeys(e));
 }

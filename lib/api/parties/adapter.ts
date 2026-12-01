@@ -7,8 +7,10 @@ import type { PartiesApi } from "./api";
 import { httpPartiesApi } from "./http";
 import { mockPartiesApi } from "./mock/adapter";
 import { registerPartiesMockOps } from "./mock/register";
+import { registerPartiesStream } from "./keys";
 
 registerPartiesMockOps();
+registerPartiesStream();
 
 function current(): PartiesApi {
   return getApiMode() === "http" ? httpPartiesApi : mockPartiesApi;

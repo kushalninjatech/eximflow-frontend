@@ -8,6 +8,7 @@
  */
 import { apiErrorFrom, type Dependent, type Problem, type ValidationIssue } from "@/lib/api/core/errors";
 import { createMockStore, mockPage } from "@/lib/api/core/mock";
+import { emitMockStreamEvent } from "@/lib/api/stream/mock";
 import { versionOf } from "@/lib/api/core/etag";
 import { bankIssueText, hasAccountIdentifier, isPayable, last4, MASKED_FIELDS, maskTail, normalizeBankValues, NON_DETAIL_FIELDS, recentlyChanged, shouldBecomeDefault, verifyNoteIssue, verifyRefusal, VERIFY_REFUSAL_TEXT } from "../logic/banking";
 import { CONTACT_ISSUE_TEXT, validateContact } from "../logic/contacts";
@@ -162,6 +163,11 @@ function idempotent<T>(key: string | undefined, make: () => T): T {
 
 const now = () => new Date().toISOString();
 
+/** Tell other open screens, as the real stream would (lib/api/stream). */
+function emit(type: string, subjectType: string, subjectId: string, payload: Record<string, unknown> = {}) {
+  emitMockStreamEvent({ type, subject_type: subjectType, subject_id: subjectId, actor_type: "user", actor_id: actingAs().id, payload });
+}
+
 function omit<T extends object, K extends keyof T>(obj: T, keys: readonly K[]): Omit<T, K> {
   const out = { ...obj };
   for (const k of keys) delete out[k];
@@ -226,7 +232,7 @@ export function createParty(body: PartyCreate, idempotencyKey?: string): Party {
     if (issues.length) invalid(issues.map((i) => ({ field: i.field, msg: partyIssueText(i.code, i.params), type: i.code })));
     const v = value as PartyCreate;
     const t = now();
-    return db.parties.create({
+    const created = db.parties.create({
       legal_name: v.legal_name,
       display_name: v.display_name ?? null,
       roles: v.roles,
@@ -251,6 +257,8 @@ export function createParty(body: PartyCreate, idempotencyKey?: string): Party {
       id: newId(),
       version: 1,
     });
+    emit("party.created", "party", created.id, { legal_name: created.legal_name, roles: created.roles });
+    return created;
   });
 }
 
@@ -265,7 +273,9 @@ export function updateParty(partyId: string, body: PartyUpdate, ifMatch?: string
   if (issues.length) invalid(issues.map((i) => ({ field: i.field, msg: partyIssueText(i.code, i.params), type: i.code })));
   const patch = Object.fromEntries(Object.entries(value).filter(([, v]) => v !== undefined)) as Partial<Party>;
   if ("credit_limit_amount" in patch && patch.credit_limit_amount !== null) patch.credit_limit_amount = String(patch.credit_limit_amount);
-  return db.parties.update(partyId, patch, ifMatch);
+  const saved = db.parties.update(partyId, patch, ifMatch);
+  emit("party.updated", "party", partyId, { fields: Object.keys(patch).sort() });
+  return saved;
 }
 
 export function archiveParty(partyId: string, ifMatch?: string): void {
@@ -279,13 +289,16 @@ export function archiveParty(partyId: string, ifMatch?: string): void {
   const deps = db.dependents[partyId] ?? [];
   if (deps.length) fail(409, "Still in use", "This is still used by open work. Close or move it first.", { code: "has_dependents", dependents: deps });
   db.parties.archive(partyId, ifMatch);
+  emit("party.archived", "party", partyId, { legal_name: p.legal_name });
 }
 
 export function restoreParty(partyId: string): Party {
   need("records:archived", "Only owners and admins can restore archived records.");
   const p = party(partyId);
   if (!p.archived_at) fail(400, "Not archived", "This record isn't archived.", { code: "not_archived" });
-  return db.parties.restore(partyId);
+  const restored = db.parties.restore(partyId);
+  emit("party.restored", "party", partyId, { legal_name: p.legal_name });
+  return restored;
 }
 
 function figures(partyId: string): Figures {
@@ -362,6 +375,7 @@ export function addContact(partyId: string, body: ContactCreate, idempotencyKey?
     };
     if (rec.is_primary) clearPrimary(partyId);
     db.contacts = [...db.contacts, rec];
+    emit("party.updated", "party", partyId, { fields: ["contacts"] });
     return toContact(rec);
   });
 }
@@ -377,6 +391,7 @@ export function updateContact(partyId: string, contactId: string, body: ContactU
   if (body.is_primary) clearPrimary(partyId, contactId);
   const next: ContactRecord = { ...current, ...value, title: value.title ?? null, email: value.email ?? null, phone: value.phone ?? null, whatsapp: value.whatsapp ?? null, preferred_channel: value.preferred_channel ?? null, language: value.language ?? null, notes: value.notes ?? null, is_primary: !!value.is_primary, archived_at: null };
   db.contacts = db.contacts.map((c) => (c.id === contactId ? next : c));
+  emit("party.updated", "party", partyId, { fields: ["contacts"] });
   return toContact(next);
 }
 
@@ -385,6 +400,7 @@ export function archiveContact(partyId: string, contactId: string): void {
   writableParty(partyId);
   contactRecord(partyId, contactId);
   db.contacts = db.contacts.map((c) => (c.id === contactId ? { ...c, is_primary: false, archived_at: now() } : c));
+  emit("contact.archived", "party", partyId, { contact_id: contactId });
 }
 
 export function restoreContact(partyId: string, contactId: string): Contact {
@@ -393,6 +409,7 @@ export function restoreContact(partyId: string, contactId: string): Contact {
   const rec = contactRecord(partyId, contactId, true);
   const next = { ...rec, archived_at: null };
   db.contacts = db.contacts.map((c) => (c.id === contactId ? next : c));
+  emit("contact.restored", "party", partyId, { contact_id: contactId });
   return toContact(next);
 }
 
@@ -429,6 +446,7 @@ export function addAddress(partyId: string, body: AddressCreate, idempotencyKey?
     const rec: AddressRecord = { id: newId(), party_id: partyId, kind: value.kind, line1: value.line1, line2: value.line2 ?? null, city: value.city, region: value.region ?? null, postal_code: value.postal_code ?? null, country: value.country, is_default: !!value.is_default, archived_at: null };
     if (rec.is_default) clearDefault(partyId, rec.kind);
     db.addresses = [...db.addresses, rec];
+    emit("party.updated", "party", partyId, { fields: ["addresses"] });
     return toAddress(rec);
   });
 }
@@ -443,6 +461,7 @@ export function updateAddress(partyId: string, addressId: string, body: AddressU
   if (value.is_default) clearDefault(partyId, value.kind, addressId);
   const next: AddressRecord = { ...current, kind: value.kind, line1: value.line1, line2: value.line2 ?? null, city: value.city, region: value.region ?? null, postal_code: value.postal_code ?? null, country: value.country, is_default: !!value.is_default };
   db.addresses = db.addresses.map((a) => (a.id === addressId ? next : a));
+  emit("party.updated", "party", partyId, { fields: ["addresses"] });
   return toAddress(next);
 }
 
@@ -451,6 +470,7 @@ export function archiveAddress(partyId: string, addressId: string): void {
   writableParty(partyId);
   addressRecord(partyId, addressId);
   db.addresses = db.addresses.map((a) => (a.id === addressId ? { ...a, is_default: false, archived_at: now() } : a));
+  emit("party.updated", "party", partyId, { fields: ["addresses"] });
 }
 
 /* ---------------- bank accounts ---------------- */
@@ -548,6 +568,7 @@ export function createBankAccount(partyId: string, body: PartyBankAccountCreate,
       details_changed_at: t,
       created_by: actingAs().id,
     });
+    emit("party_bank_account.created", "party_bank_account", rec.id, { party_id: partyId, currency: rec.currency, verification_status: rec.verification_status });
     return bankRead(rec);
   });
 }
@@ -568,7 +589,9 @@ export function updateBankAccount(partyId: string, accountId: string, body: Part
   const patch: Partial<BankRecord> = { ...(values as Partial<BankRecord>) };
   if (detailChanged) Object.assign(patch, { verification_status: "unverified", verified_by: null, verified_at: null, verification_method: null, verification_note: null, details_changed_by: actingAs().id, details_changed_at: t });
   if (values.is_default || (values.currency && after.is_default)) clearBankDefault(partyId, after.currency, accountId);
-  return bankRead(db.bank.update(accountId, patch, ifMatch));
+  const saved = db.bank.update(accountId, patch, ifMatch);
+  emit("party_bank_account.updated", "party_bank_account", accountId, { party_id: partyId, currency: saved.currency, verification_status: saved.verification_status, verification_reset: detailChanged });
+  return bankRead(saved);
 }
 
 export function archiveBankAccount(partyId: string, accountId: string, ifMatch?: string): void {
@@ -578,6 +601,7 @@ export function archiveBankAccount(partyId: string, accountId: string, ifMatch?:
   bankRecord(partyId, accountId);
   db.bank.update(accountId, { is_default: false }, ifMatch);
   db.bank.archive(accountId);
+  emit("party_bank_account.archived", "party_bank_account", accountId, { party_id: partyId });
 }
 
 export function verifyBankAccount(partyId: string, accountId: string, body: BankVerify): PartyBankAccount {
@@ -591,7 +615,9 @@ export function verifyBankAccount(partyId: string, accountId: string, body: Bank
   if (refusal === "already_verified") fail(409, "Conflict", VERIFY_REFUSAL_TEXT.already_verified, { code: "already_verified" });
   if (verifyNoteIssue(body.note ?? "")) invalid([{ field: "note", msg: "Say how you confirmed the details (who you called, on which number)." }]);
   const t = now();
-  return bankRead(db.bank.update(accountId, { verification_status: "verified", verified_by: actingAs().id, verified_at: t, verification_method: body.method, verification_note: body.note.trim() }));
+  const saved = db.bank.update(accountId, { verification_status: "verified", verified_by: actingAs().id, verified_at: t, verification_method: body.method, verification_note: body.note.trim() });
+  emit("party_bank_account.verified", "party_bank_account", accountId, { party_id: partyId, currency: saved.currency, verification_status: "verified" });
+  return bankRead(saved);
 }
 
 /* ---------------- document requirements ---------------- */
@@ -645,6 +671,7 @@ export function createDocumentRequirement(partyId: string, body: DocumentRequire
       created_at: t,
       updated_at: t,
     });
+    emit("party.document_requirement_added", "party", partyId, { party_id: partyId, document_type_code: rule.document_type_code });
     return { rule, shipments_refreshed: shipmentsRefreshed(partyId) };
   });
 }
@@ -674,6 +701,7 @@ export function updateDocumentRequirement(partyId: string, ruleId: string, body:
   }
   const patch = { ...sent, ...(sent.name !== undefined ? { document_type_name: sent.name ?? "" } : {}) } as Partial<DocumentRequirement>;
   const rule = db.rules.update(ruleId, patch, ifMatch);
+  emit("party.document_requirement_updated", "party", partyId, { party_id: partyId, document_type_code: rule.document_type_code });
   return { rule, shipments_refreshed: shipmentsRefreshed(partyId) };
 }
 
@@ -684,6 +712,7 @@ export function archiveDocumentRequirement(partyId: string, ruleId: string, ifMa
   liveRule(partyId, ruleId);
   db.rules.update(ruleId, { is_active: false }, ifMatch);
   db.rules.archive(ruleId);
+  emit("party.document_requirement_archived", "party", partyId, { party_id: partyId });
 }
 
 /* ---------------- learned facts ---------------- */
@@ -714,6 +743,7 @@ function decide(factId: string, decision: "confirm" | "reject", note?: string | 
       });
     }
   }
+  emit(decision === "confirm" ? "memory.confirmed" : "memory.rejected", "party", fact.scope_id ?? factId, { party_id: fact.scope_id, memory_id: factId });
   return saved;
 }
 

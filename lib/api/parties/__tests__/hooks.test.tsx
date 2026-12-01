@@ -18,6 +18,8 @@ import {
   useUpdateParty,
 } from "../index";
 import { PARTY_IDS } from "../mock/fixtures";
+import { keysForEvent, subscribeMockStream, type StreamEvent } from "@/lib/api/stream";
+import { mockPartiesApi } from "../mock/adapter";
 import { iban } from "../mock/ids";
 
 function setup() {
@@ -110,5 +112,19 @@ describe("live update keys", () => {
     ]);
     expect(partyEventKeys({ type: "invoice.issued", payload: { party_id: "p1" } })).toEqual([["parties", "detail", "p1", "summary"], ["parties", "detail", "p1", "exposure"]]);
     expect(partyEventKeys({ type: "shipment.updated" })).toEqual([]);
+  });
+
+  it("is registered with the stream registry, and mock writes emit the events the backend would", async () => {
+    const keys = keysForEvent({ id: "1", type: "party_bank_account.verified", subject_type: "party_bank_account", subject_id: "b1", payload: { party_id: "p1" } });
+    expect(keys).toContainEqual(["parties", "detail", "p1", "bank-accounts"]);
+    const seen: StreamEvent[] = [];
+    const stop = subscribeMockStream((e) => seen.push(e));
+    const id = PARTY_IDS["hanoi"];
+    await mockPartiesApi.addContact(id, { name: "Trần Văn Minh", email: "minh@hanoigarments.example" });
+    const [acct] = await mockPartiesApi.listBankAccounts(PARTY_IDS["gujarat-dyes"]);
+    stop();
+    expect(seen.map((e) => e.type)).toEqual(["party.updated"]);
+    expect(seen[0]).toMatchObject({ subject_type: "party", subject_id: id, payload: { fields: ["contacts"] } });
+    expect(acct).toBeDefined();
   });
 });

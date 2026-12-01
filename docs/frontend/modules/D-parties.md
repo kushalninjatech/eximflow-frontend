@@ -23,7 +23,7 @@ Everything below is done and tested; stage 2 builds screens on it only.
 | Mock backend (rules, permissions, 412/428/409, fixtures) | `lib/api/parties/mock/state.ts`, `mock/fixtures.ts`, `mock/ids.ts` |
 | Mock behind generic ops (`callOp("list_parties")`, `useInfiniteOp`) | `lib/api/parties/mock/register.ts` (registered on import of `lib/api/parties`) |
 | Mode switch per call | `lib/api/parties/adapter.ts` (`partiesApi`) |
-| Query keys + live-update map | `lib/api/parties/keys.ts` (`partiesKeys`, `partyEventKeys`, `invalidateForPartyEvent`) |
+| Query keys + live updates | `lib/api/parties/keys.ts` (`partiesKeys`, `partyEventKeys`; registered with `lib/api/stream` on import; mock writes emit the backend's events via `emitMockStreamEvent`) |
 | Hooks | `lib/api/parties/hooks.ts` (re-exported from `@/lib/api/parties`) |
 | Pure logic | `lib/api/parties/logic/*` (`@/lib/api/parties/logic`) |
 | Catalogue | `messages/en/parties.json` (namespace `parties`) |
@@ -355,7 +355,6 @@ of the component; responsive matrix (phone cards / sheets full screen / sticky b
       `lib/api/parties/legacy` and its tests.
 - [ ] Routes: `/parties`, `/parties/[id]` + tab segments (contacts, addresses, bank, terms, documents, activity,
       money, files, messages, history).
-- [ ] Register `invalidateForPartyEvent` with the F0 stream registry when it exists.
 - [ ] Playwright `tests/e2e/parties.spec.ts`: list search/filter/board, create with duplicate warning, record tabs,
       contact primary, bank edit → unverified → verify as finance (role switch), document rule 409, confirm fact →
       rule; desktop + phone; keyboard path for Add party; axe.
