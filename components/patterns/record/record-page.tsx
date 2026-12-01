@@ -9,11 +9,11 @@ import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 
 import { cn } from "@/lib/cn";
 import { IconArrowLeft } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast";
-import { PartyChip, RefChip } from "../_standin/display";
-import { Menu, type MenuItem } from "../_standin/menu";
+import { PartyChip, RefChip } from "@/components/ui/display";
+import { Menu, type MenuItem } from "../_adapters/menu";
 import { isTyping, useLocalState, useMediaQuery } from "../hooks";
 import { usePatternsT } from "../i18n";
-import { IconArchive, IconCopy, IconLink, IconPrint, IconRail } from "../icons";
+import { IconArchive, IconCopy, IconLink, IconPrint, IconRail } from "@/components/ui/icons";
 import { ErrorPanel, RecordPageSkeleton } from "../states/states";
 import { DateText } from "../table/cells";
 import { ArchiveDialog, ArchivedBanner, type ArchiveDialogProps } from "./archive";

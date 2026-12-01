@@ -114,8 +114,10 @@ export function ReceivedDocumentReview({ screen = "DOC-05", documentId, title, r
   if (fields.error) return <ErrorPanel error={fields.error} onRetry={() => fields.refetch()} />;
 
   const viewer = (
-    <section aria-label={t("review.page")} className="min-h-[560px] min-w-0 overflow-hidden rounded-card border border-hairline bg-sunken">
-      {file.data ? <PdfViewer src={file.data} title={title} boxes={boxes} activeBox={active} onBoxClick={(id) => setActive(id)} height="min(78vh, 900px)" /> : file.error ? <ErrorPanel error={file.error} compact /> : <span className="block h-[560px] animate-pulse bg-canvas" />}
+    // One fixed height for the placeholder, the lazy viewer's skeleton and the viewer, so the fields below it (stacked
+    // layout under xl) don't shift while pdf.js loads.
+    <section aria-label={t("review.page")} className="min-w-0 overflow-hidden rounded-card border border-hairline bg-sunken" style={{ height: "max(560px, min(78vh, 900px))" }}>
+      {file.data ? <PdfViewer src={file.data} title={title} boxes={boxes} activeBox={active} onBoxClick={(id) => setActive(id)} height="100%" /> : file.error ? <ErrorPanel error={file.error} compact /> : <span className="block h-full animate-pulse bg-canvas" />}
     </section>
   );
 

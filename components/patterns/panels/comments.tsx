@@ -9,10 +9,10 @@ import { demoUser } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/ui/toast";
 import { mentionsIn, useArchiveComment, useCommentRevisions, useComments, useCreateComment, useMembers, useUpdateComment, memberName, type Comment, type Member } from "@/lib/api/comments";
-import { Avatar } from "../_standin/display";
-import { Menu, Popover } from "../_standin/menu";
+import { Avatar } from "../_adapters/display";
+import { Menu, Popover } from "../_adapters/menu";
 import { usePatternsT } from "../i18n";
-import { IconMore, IconSend } from "../icons";
+import { IconMore, IconSend } from "@/components/ui/icons";
 import { ErrorPanel } from "../states/states";
 import { DateText, formatAbsolute } from "../table/cells";
 

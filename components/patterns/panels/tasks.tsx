@@ -11,10 +11,10 @@ import { AiMark } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
 import { useMembers, memberName } from "@/lib/api/comments";
 import { useAddChecklistItem, useArchiveTask, useCreateTask, useRestoreTask, useTasks, useUpdateChecklistItem, useUpdateTask, type Task } from "@/lib/api/tasks";
-import { Avatar, Checkbox } from "../_standin/display";
-import { Menu } from "../_standin/menu";
+import { Avatar, Checkbox } from "../_adapters/display";
+import { Menu } from "../_adapters/menu";
 import { usePatternsT } from "../i18n";
-import { IconMore } from "../icons";
+import { IconMore } from "@/components/ui/icons";
 import { ErrorPanel } from "../states/states";
 import { DateText } from "../table/cells";
 

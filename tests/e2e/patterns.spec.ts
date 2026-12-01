@@ -44,7 +44,8 @@ test.describe("list page (W-01)", () => {
   test("typed filter builder adds a chip that can be edited and removed", async ({ page }) => {
     await page.goto("/ui/patterns/list");
     await page.getByRole("button", { name: "Filter", exact: true }).click();
-    await page.getByRole("button", { name: /^Status/ }).click();
+    // Scoped to the popover: the table's "Status" header buttons stay in the tree until Radix hides the page behind it.
+    await page.getByRole("dialog", { name: "Filter" }).getByRole("button", { name: /^Status/ }).click();
     await page.getByRole("checkbox", { name: "Paid" }).check();
     await page.getByRole("button", { name: "Apply filter" }).click();
     await expect(page).toHaveURL(/f=status%3Ain%3Apaid|f=status:in:paid/);
