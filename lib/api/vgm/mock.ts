@@ -8,7 +8,7 @@ import { mockDelay as delay, versioned } from "@/lib/api/shipment-ops/adapter";
 import { badRequest, conflict, invalid, notFound, requirePermission, unprocessable } from "@/lib/api/shipment-ops/errors";
 import { newId } from "@/lib/api/shipment-ops/ids";
 import { inUnit } from "@/lib/api/shipment-ops/units";
-import { add, plain } from "@/lib/api/shipment-ops/decimal";
+import { add, fixed, plain } from "@/lib/api/shipment-ops/decimal";
 import { applied, currentVgm, draftDocument, opsOf, precondition, vgmSubmitted } from "@/lib/api/shipment-ops/state";
 import { computeVgm, contentsGross, VgmError } from "./logic";
 import type { VgmApi } from "./api";
@@ -17,6 +17,8 @@ import type { VgmDeclaration } from "./types";
 const HOUR = 3_600_000;
 const blank = (v: unknown) => v === undefined || v === null || v === "";
 const str = (v: string | number | null | undefined) => (blank(v) ? null : String(v));
+/** Masses as the API returns them (Numeric(18, 4)). */
+const f4 = (v: string | null) => (v === null ? null : fixed(v, 4));
 
 export const mockVgmApi: VgmApi = {
   async declare(shipmentId, containerId, body, opts) {
@@ -70,11 +72,11 @@ export const mockVgmApi: VgmApi = {
       is_current: true,
       method: body.method,
       mass_unit: unit,
-      verified_gross_mass: result.verified_gross_mass,
-      tare_mass: result.tare_mass,
-      cargo_mass: result.cargo_mass,
-      packing_mass: result.packing_mass,
-      max_gross_mass: str(body.max_gross_mass),
+      verified_gross_mass: f4(result.verified_gross_mass)!,
+      tare_mass: f4(result.tare_mass),
+      cargo_mass: f4(result.cargo_mass),
+      packing_mass: f4(result.packing_mass),
+      max_gross_mass: f4(str(body.max_gross_mass)),
       method_approval_reference: str(body.method_approval_reference),
       weighed_at: body.weighed_at ?? null,
       weighing_place: body.weighing_place ?? null,
@@ -113,8 +115,8 @@ export const mockVgmApi: VgmApi = {
     return versioned(
       {
         declaration,
-        expected_gross_mass: result.expected_gross_mass,
-        difference: result.difference,
+        expected_gross_mass: f4(result.expected_gross_mass),
+        difference: f4(result.difference),
         document_id: doc.document_id,
         generated_document_id: doc.generated_document_id,
         approval_id: doc.approval_id,
