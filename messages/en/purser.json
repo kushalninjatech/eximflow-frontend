@@ -1,1 +1,103 @@
-{}
+{
+  "page": {
+    "title": "Purser",
+    "subtitle": "Ask about your shipments, orders, documents and money. Answers cite your records; drafts wait for your approval.",
+    "newConversation": "New conversation",
+    "archived": "Archived",
+    "archive": "Archive conversation",
+    "restore": "Restore conversation",
+    "searchHistory": "Search conversations",
+    "emptyHistory": "No conversations yet. Ask your first question below.",
+    "noMatches": "No conversations match “{q}”.",
+    "rule": "Purser drafts, it never sends, pays, files or deletes. Everything it drafts waits for a person in Approvals.",
+    "aiOff": "Purser is off for this workspace. Search, records and reports work as usual.",
+    "aiOffAction": "Open search"
+  },
+  "history": {
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "week": "Previous 7 days",
+      "older": "Older"
+    },
+    "untitled": "New conversation",
+    "messages": "{count, plural, one {# message} other {# messages}}",
+    "skill": "Skill · {name}"
+  },
+  "composer": {
+    "placeholder": "Ask Purser…",
+    "send": "Ask",
+    "stop": "Stop",
+    "empty": "Type a question first.",
+    "tooLong": "Keep questions under 4,000 characters.",
+    "counter": "{count} / 4,000",
+    "hint": "Enter to ask · Shift+Enter for a new line"
+  },
+  "answer": {
+    "thinking": "Working on it…",
+    "sources": "Sources",
+    "copy": "Copy answer",
+    "copied": "Copied",
+    "unverified": "A reference Purser couldn't verify was removed.",
+    "readOutside": "This answer read messages or documents from outside the company. Purser took no further steps in it.",
+    "stoppedByYou": "You stopped this answer. It will appear here when it finishes.",
+    "toolDenied": "Not available to your role",
+    "toolBlocked": "Not run after reading outside content",
+    "toolNotAvailable": "Not set up in this workspace yet"
+  },
+  "stopped": {
+    "step_limit": "Purser stopped here: this needed more steps than it takes in one answer. Ask a narrower question.",
+    "turn_budget": "Purser stopped here to keep this answer within its AI budget.",
+    "tenant_budget": "Purser stopped here: today's AI budget for your workspace is used up.",
+    "rate_limited": "Purser is getting a lot of requests right now. Try again in a minute.",
+    "providers_unavailable": "AI is temporarily unavailable. Try again in a minute.",
+    "no_answer": "Purser couldn't find an answer in your records.",
+    "failed": "This answer failed. Try asking again.",
+    "byYou": "Stopped."
+  },
+  "drafts": {
+    "title": "Drafted for your approval",
+    "waiting": "Waiting in Approvals",
+    "openApproval": "Review in Approvals",
+    "openForm": "Open draft",
+    "notDrafted": "Not drafted",
+    "kind": {
+      "message": "Message",
+      "document": "Document",
+      "quotation": "Quotation",
+      "rule": "Rule",
+      "memory": "Fact to confirm"
+    }
+  },
+  "prompts": {
+    "title": "Try asking",
+    "missVessel": "What could miss the vessel this week?",
+    "waitingOnUs": "What's waiting on us?",
+    "thisWeek": "What happens this week?",
+    "docsPending": "Which documents are still missing?",
+    "etaSlips": "Which arrivals are running late?",
+    "shipmentStatus": "Where is {ref} now?",
+    "shipmentBlockers": "What's blocking {ref}?",
+    "draftBuyerUpdate": "Draft a buyer update for {ref}",
+    "openQuotes": "Which quotations are waiting for an answer?",
+    "repeatBuyers": "Which buyers usually reorder this month?",
+    "draftQuotation": "Draft a quotation like the last order",
+    "quoteMargin": "What's the margin on {ref}?",
+    "quoteFollowUp": "Draft a follow-up for {ref}",
+    "partySummary": "Summarise our work with {ref}",
+    "partyOpenWork": "What's open with {ref}?",
+    "partyPaysLate": "Does {ref} pay on time?",
+    "overdue": "Which invoices are overdue?",
+    "cashThisMonth": "What cash comes in this month?",
+    "draftReminder": "Draft reminders for overdue invoices",
+    "discrepancies": "Which documents have discrepancies?",
+    "unanswered": "Which messages haven't we answered?",
+    "promisesDue": "Which promises are due this week?",
+    "lcExpiring": "Which letters of credit expire soon?",
+    "lcDiscrepancies": "Which presentations have discrepancies?",
+    "customsPending": "Which declarations are still open?",
+    "approvalsRisky": "Which approvals carry a risk flag?",
+    "topBuyers": "Who were our top buyers this quarter?",
+    "lateShipments": "Which shipments sailed late this month?"
+  }
+}
