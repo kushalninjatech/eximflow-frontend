@@ -135,7 +135,7 @@ export function dgFixtures(): DGInfoRead[] {
 export function unitFixtures(): Record<string, Record<string, string>> {
   return {
     [pid(1)]: { XDR: "160", LTR: "0.786" },
-    [pid(2)]: { XWA: "1000" },
+    [pid(2)]: { XPK: "1000" },
     [pid(3)]: { XCT: "25" },
     [pid(4)]: { XBG: "25", TNE: "1000" },
     [pid(5)]: { XCT: "10" },
@@ -144,7 +144,7 @@ export function unitFixtures(): Record<string, Record<string, string>> {
     [pid(8)]: { DZN: "12", XCT: "120" },
     [pid(9)]: { XBX: "1.44", C62: "0.36" },
     [pid(11)]: { XBX: "20" },
-    [pid(12)]: { XWA: "20" },
+    [pid(12)]: { XPK: "20" },
     [pid(13)]: { XCT: "1000" },
     [pid(15)]: { XBG: "25" },
   };

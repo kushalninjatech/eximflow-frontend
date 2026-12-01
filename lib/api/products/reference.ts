@@ -1,62 +1,19 @@
-// F0-STANDIN: replace with lib/api/reference (F0 ui owns units, package types, container types, IMDG classes,
-// HS and tariff lookups). These are the slices the product, packing and pricing screens need so mock mode is
-// fully clickable; the mock ops below register only when nothing else has registered the same operation.
+/**
+ * Reference data the products mock validates against. Units, package and container types are lib/api/reference's
+ * datasets (F0 ui). IMDG classes have no mock there yet:
+ * F0-STANDIN: replace IMDG_CLASSES and the list_imdg_classes mock with lib/api/reference once it serves them.
+ * HS_ENTRIES and TARIFF_LINES are the demo workspace's slice of the schedules: the classification mock uses them for
+ * formatted codes, tariff lines and "not in schedule" warnings; searching goes through lib/api/reference.
+ */
 import { defineMockOp, hasMockOp } from "@/lib/api/core/ops";
-import { pageOf } from "./mock-kit";
 import { normalizeHs } from "./logic";
-import type { HsEntryRead, ImdgClassRead, PackageTypeRead, TariffLineRead, UnitRead } from "./types";
+import type { HsEntryRead, ImdgClassRead, TariffLineRead } from "./types";
 
-/** UN/ECE Rec 20 units with their fixed factor to the kind's base (KGM, MTR, MTQ, C62, MTK). */
-export const UNITS: UnitRead[] = [
-  { code: "KGM", name: "kilogram", symbol: "kg", kind: "weight", factor_to_base: "1", is_base: true },
-  { code: "GRM", name: "gram", symbol: "g", kind: "weight", factor_to_base: "0.001", is_base: false },
-  { code: "TNE", name: "tonne (metric ton)", symbol: "t", kind: "weight", factor_to_base: "1000", is_base: false },
-  { code: "LBR", name: "pound", symbol: "lb", kind: "weight", factor_to_base: "0.45359237", is_base: false },
-  { code: "MTR", name: "metre", symbol: "m", kind: "length", factor_to_base: "1", is_base: true },
-  { code: "CMT", name: "centimetre", symbol: "cm", kind: "length", factor_to_base: "0.01", is_base: false },
-  { code: "MMT", name: "millimetre", symbol: "mm", kind: "length", factor_to_base: "0.001", is_base: false },
-  { code: "INH", name: "inch", symbol: "in", kind: "length", factor_to_base: "0.0254", is_base: false },
-  { code: "FOT", name: "foot", symbol: "ft", kind: "length", factor_to_base: "0.3048", is_base: false },
-  { code: "MTQ", name: "cubic metre", symbol: "m³", kind: "volume", factor_to_base: "1", is_base: true },
-  { code: "LTR", name: "litre", symbol: "l", kind: "volume", factor_to_base: "0.001", is_base: false },
-  { code: "MLT", name: "millilitre", symbol: "ml", kind: "volume", factor_to_base: "0.000001", is_base: false },
-  { code: "MTK", name: "square metre", symbol: "m²", kind: "area", factor_to_base: "1", is_base: true },
-  { code: "C62", name: "one (piece)", symbol: "pc", kind: "count", factor_to_base: "1", is_base: true },
-  { code: "DZN", name: "dozen", symbol: "doz", kind: "count", factor_to_base: "12", is_base: false },
-  { code: "PR", name: "pair", symbol: "pr", kind: "count", factor_to_base: "2", is_base: false },
-  { code: "XBG", name: "bag", symbol: null, kind: "packaging", factor_to_base: null, is_base: false },
-  { code: "XDR", name: "drum", symbol: null, kind: "packaging", factor_to_base: null, is_base: false },
-  { code: "XCT", name: "carton", symbol: null, kind: "packaging", factor_to_base: null, is_base: false },
-  { code: "XBX", name: "box", symbol: null, kind: "packaging", factor_to_base: null, is_base: false },
-  { code: "XWA", name: "IBC (intermediate bulk container)", symbol: null, kind: "packaging", factor_to_base: null, is_base: false },
-  { code: "XPX", name: "pallet", symbol: null, kind: "packaging", factor_to_base: null, is_base: false },
-  { code: "XBE", name: "bundle", symbol: null, kind: "packaging", factor_to_base: null, is_base: false },
-];
-
-export const PACKAGE_TYPES: PackageTypeRead[] = [
-  { code: "BG", name: "Bag", numeric_code: "43" },
-  { code: "DR", name: "Drum", numeric_code: "1A" },
-  { code: "CT", name: "Carton", numeric_code: "21" },
-  { code: "BX", name: "Box", numeric_code: "4" },
-  { code: "WA", name: "Intermediate bulk container", numeric_code: "31" },
-  { code: "PX", name: "Pallet", numeric_code: null },
-  { code: "BE", name: "Bundle", numeric_code: null },
-  { code: "JC", name: "Jerrican, rectangular", numeric_code: "3A" },
-  { code: "BO", name: "Bottle", numeric_code: null },
-  { code: "CS", name: "Case", numeric_code: null },
-  { code: "RO", name: "Roll", numeric_code: null },
-  { code: "SA", name: "Sack", numeric_code: null },
-];
-
-/** ISO 6346 size-type codes the container-fill editor offers. */
-export const CONTAINER_TYPES: { code: string; name: string }[] = [
-  { code: "22G1", name: "20' general purpose" },
-  { code: "42G1", name: "40' general purpose" },
-  { code: "45G1", name: "40' high cube" },
-  { code: "22R1", name: "20' reefer" },
-  { code: "45R1", name: "40' high cube reefer" },
-  { code: "22T6", name: "20' tank" },
-];
+/** Units, package types and container types come from lib/api/reference (the backend seed), so the mock
+ * validates against exactly what the pickers offer. */
+export { UNITS } from "@/lib/api/reference/data/units";
+export { PACKAGE_TYPES } from "@/lib/api/reference/data/package-types";
+export { CONTAINER_TYPES } from "@/lib/api/reference/data/container-types";
 
 export const IMDG_CLASSES: ImdgClassRead[] = [
   { code: "1", class_number: 1, parent_code: null, name: "Explosives", description: "Substances and articles with a mass explosion hazard or projection hazard." },
@@ -171,15 +128,9 @@ export function countryHasTariff(country: string): boolean {
 
 let registered = false;
 
-/** Register reference mock ops the product screens call, unless lib/api/reference already did. */
+/** Register the IMDG classes mock unless lib/api/reference already serves them. */
 export function registerReferenceStandins(): void {
   if (registered) return;
   registered = true;
-  if (!hasMockOp("list_units")) defineMockOp("list_units", ({ query }) => UNITS.filter((u) => !query?.kind || u.kind === query.kind));
-  if (!hasMockOp("list_package_types")) defineMockOp("list_package_types", () => PACKAGE_TYPES);
   if (!hasMockOp("list_imdg_classes")) defineMockOp("list_imdg_classes", () => IMDG_CLASSES);
-  if (!hasMockOp("search_hs")) defineMockOp("search_hs", ({ query }) => pageOf(searchHsEntries(query?.q, query?.level), query?.cursor, query?.limit));
-  if (!hasMockOp("search_tariff")) {
-    defineMockOp("search_tariff", ({ path, query }) => pageOf(searchTariffLines(path!.country, query?.q), query?.cursor, query?.limit));
-  }
 }
