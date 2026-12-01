@@ -29,7 +29,7 @@ export function useOnline(): boolean {
 }
 
 /** "You're offline" while the connection is down, "Reconnecting…" for a moment after it returns. */
-export function ConnectionBanner() {
+export function ConnectionBanner({ top = "bar" }: { top?: "bar" | "edge" }) {
   const t = useT("shell");
   const online = useOnline();
   const toast = useToast();
@@ -62,7 +62,8 @@ export function ConnectionBanner() {
       role="status"
       aria-live="polite"
       className={cn(
-        "sticky top-14 z-[35] flex items-center justify-center gap-2 px-4 py-2 text-[12.5px] font-medium motion-safe:animate-[banner-in_220ms_var(--ease-out-expo)] max-shell:top-[calc(56px+env(safe-area-inset-top))]",
+        "sticky z-[35] flex items-center justify-center gap-2 px-4 py-2 text-[12.5px] font-medium motion-safe:animate-[banner-in_220ms_var(--ease-out-expo)]",
+        top === "bar" ? "top-14 max-shell:top-[calc(56px+env(safe-area-inset-top))]" : "top-0",
         offline ? "bg-warn-tint text-warn-ink shadow-[inset_0_-1px_0_var(--color-warn-line)]" : "bg-action-tint text-action shadow-[inset_0_-1px_0_var(--color-action-line)]",
       )}
     >

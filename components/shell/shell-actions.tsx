@@ -1,17 +1,15 @@
 "use client";
 
 /** The shell's own shortcuts and palette actions, registered once by AppShell / FocusShell. */
-import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useTheme } from "@/lib/theme";
 import { useAiEnabled } from "./ai-state";
 import { usePaletteAction } from "./palette-actions";
 import { useShell } from "./shell-context";
-import { patchShell } from "./shell-state";
+import { patchShell, shellStore } from "./shell-state";
 import { resolvedCollapsed } from "./sidebar";
 import { useShortcut } from "./shortcuts";
-import { useSession as useAuth } from "@/lib/auth";
-import { useShellSession as useSession } from "./session";
+import { useShellSession as useSession, useSignOut } from "./session";
 import { useT } from "./i18n";
 
 const GO: { keys: string; href: string; id: string }[] = [
@@ -39,13 +37,12 @@ export function ShellActions({ focus = false }: { focus?: boolean }) {
   const router = useRouter();
   const theme = useTheme();
   const session = useSession();
-  const client = useQueryClient();
   const ai = useAiEnabled();
-  const auth = useAuth();
+  const signOut = useSignOut();
 
   // ---- shortcuts ----
   useShortcut({ id: "palette", keys: "mod+k", group: "general", label: t("shortcuts.palette"), allowInInput: true, run: () => (shell.surface === "palette" ? shell.close() : shell.openPalette()) });
-  useShortcut(ai ? { id: "assist", keys: "mod+j", group: "general", label: t("shortcuts.assist"), allowInInput: true, run: () => shell.toggleAssist("purser") } : null);
+  useShortcut(ai ? { id: "assist", keys: "mod+j", group: "general", label: t("shortcuts.assist"), allowInInput: true, run: () => (shellStore.get().assistOpen ? shell.closeAssist() : shell.openAssist("purser")) } : null);
   useShortcut({ id: "shortcuts", keys: "?", group: "general", label: t("shortcuts.help"), run: () => shell.openShortcuts() });
   useShortcut({ id: "find", keys: "mod+f", group: "general", label: t("shortcuts.find") });
   useShortcut({ id: "notifications", keys: "shift+n", group: "general", label: t("shortcuts.notifications"), run: () => shell.openNotifications() });
@@ -87,11 +84,7 @@ export function ShellActions({ focus = false }: { focus?: boolean }) {
     id: "shell-sign-out",
     label: t("actions.signOut"),
     icon: "signOut",
-    run: () => {
-      void auth.signOut();
-      client.clear();
-      router.push("/sign-in?signedOut=1");
-    },
+    run: signOut,
   });
 
   return focus ? null : (
