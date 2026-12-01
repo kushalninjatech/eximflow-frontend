@@ -707,5 +707,106 @@
     "save": "Save series",
     "saved": "Numbering saved",
     "conflict": "Someone else changed this series. Close and open it again to see their change."
+  },
+  "lists": {
+    "intro": "Lists your documents pick from. Payment terms print on quotations, proformas and invoices; their parts drive due dates and reminders.",
+    "readOnly": "Owners, admins and finance change payment terms.",
+    "tabs": {
+      "label": "List",
+      "terms": "Payment terms",
+      "units": "Units",
+      "packages": "Package types",
+      "ports": "Custom ports"
+    },
+    "planned": {
+      "units": {
+        "title": "Units come from the standard list",
+        "body": "All UN/ECE units are available in every picker. Your own units are coming soon."
+      },
+      "packages": {
+        "title": "Package types come from the standard list",
+        "body": "Drums, bags, pallets and the rest of the UN/ECE list are available. Your own package types are coming soon."
+      },
+      "ports": {
+        "title": "Ports come from UN/LOCODE",
+        "body": "Every UN/LOCODE port and inland depot is available. Adding a private terminal or warehouse is coming soon."
+      },
+      "terms": {
+        "title": "",
+        "body": ""
+      }
+    },
+    "col": {
+      "name": "Name",
+      "wording": "Printed as",
+      "advance": "Advance",
+      "credit": "Credit"
+    },
+    "days": "{count, plural, one {# day} other {# days}}",
+    "presets": "Common payment terms",
+    "addCommon": "Add a common term",
+    "newTerm": "New payment term",
+    "create": "Create payment term",
+    "editTitle": "Edit {name}",
+    "drawerBody": "Split the payment into parts that add up to 100%. Parties use a term as their default; documents copy it.",
+    "fields": {
+      "name": "Name",
+      "parts": "Parts",
+      "kind": "How",
+      "percent": "%",
+      "days": "Days",
+      "from": "Counted from",
+      "milestone": "When",
+      "wording": "Wording on documents"
+    },
+    "placeholders": {
+      "name": "30% advance, balance against BL copy",
+      "milestone": "against copy of BL"
+    },
+    "help": {
+      "wording": "Leave empty to print the wording built from the parts."
+    },
+    "allocated": "100% allocated",
+    "left": "{pct}% left to allocate",
+    "addPart": "Add a part",
+    "removePart": "Remove part {n}",
+    "kinds": {
+      "advance": "Advance",
+      "lc_sight": "LC at sight",
+      "lc_usance": "LC usance",
+      "dp": "Documents against payment (D/P)",
+      "da": "Documents against acceptance (D/A)",
+      "open_account": "Open account",
+      "milestone": "Milestone"
+    },
+    "triggers": {
+      "order": "Order",
+      "bl_date": "BL date",
+      "invoice_date": "Invoice date",
+      "sight": "Sight",
+      "arrival": "Arrival",
+      "delivery": "Delivery"
+    },
+    "problems": {
+      "percent": "Each part needs a percentage between 0 and 100.",
+      "days_required": "LC usance, D/A and open account need a number of days.",
+      "days_not_allowed": "LC at sight and D/P are paid on presentation: remove the days.",
+      "label_required": "Describe each milestone.",
+      "total": "The parts must add up to 100%.",
+      "empty": "Add at least one part."
+    },
+    "errors": {
+      "name": "Give the term a name."
+    },
+    "example": "On an order of {amount} {currency}",
+    "usedNote": "Changes apply to new documents; issued ones keep their terms",
+    "archiveTitle": "Archive {name}?",
+    "archiveConfirm": "Archive term",
+    "archiveBody": "It won't be offered on new documents. Documents already issued keep it.",
+    "inUse": "Parties use this term as their default. Change their default first:",
+    "empty": {
+      "title": "No payment terms yet",
+      "body": "Start from a common term like 30% advance or LC at sight."
+    }
   }
 }
