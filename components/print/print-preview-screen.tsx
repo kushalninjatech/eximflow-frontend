@@ -3,7 +3,7 @@
 // PRN-01…PRN-20 Print preview: one document, print-ready, in any document language on A4 or Letter.
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ErrorPanel } from "@/components/patterns/states/states";
 import { Button, IconButton } from "@/components/ui/button";
 import { Select } from "@/components/ui/combobox";
@@ -11,6 +11,7 @@ import { IconArrowLeft, IconLock, IconZoomIn, IconZoomOut, IconDoc } from "@/com
 import { Segmented, Skeleton } from "@/components/ui/primitives";
 import { ApiError } from "@/lib/api/core";
 import { cn } from "@/lib/cn";
+import { usePermissions } from "@/lib/permissions";
 import { useT } from "@/lib/i18n";
 import { usePrintDocument } from "@/lib/print/api";
 import { DOC_LANGS, isDocLang, LANG_NATIVE, type DocLang } from "@/lib/print/i18n";
@@ -134,7 +135,10 @@ function Preview({ kind, id, langParam, paperParam }: { kind: PrintKind; id: str
   const onPages = useCallback((n: number) => setPages(n), []);
 
   const err = query.error;
-  const forbidden = err instanceof ApiError && err.kind === "forbidden";
+  // The API enforces access; the role check only spares a request the person can't make. Unknown until /me loads.
+  const perms = usePermissions();
+  const roleHides = perms.ready && !perms.permissions.includes("trade:read");
+  const forbidden = roleHides || (err instanceof ApiError && err.kind === "forbidden");
   const notFound = err instanceof ApiError && err.kind === "not_found";
 
   return (
@@ -147,7 +151,7 @@ function Preview({ kind, id, langParam, paperParam }: { kind: PrintKind; id: str
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <span className="mono shrink-0 rounded-md border border-line bg-panel px-1.5 py-0.5 text-[11.5px] text-ink-3">{meta.screen}</span>
             <h1 className="m-0 truncate text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</h1>
-            {data && <span className="mono truncate text-[12.5px] text-ink-4 max-md:hidden">{data.number}</span>}
+            {data && <span className="mono truncate text-[12.5px] text-ink-4 max-sm:hidden">{data.number}</span>}
             {pages !== null && data && (
               <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] text-ink-4 max-md:hidden" data-testid="page-count">
                 <IconPages size={14} />
@@ -155,7 +159,7 @@ function Preview({ kind, id, langParam, paperParam }: { kind: PrintKind; id: str
               </span>
             )}
           </div>
-          <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
+          <div className="flex w-full flex-wrap items-center gap-2 xl:w-auto">
             {samples.length > 1 && (
               <Select
                 label={t("ui.preview.sample")}
@@ -186,7 +190,7 @@ function Preview({ kind, id, langParam, paperParam }: { kind: PrintKind; id: str
               <IconButton label={t("ui.preview.zoomIn")} icon={<IconZoomIn size={15} />} size="sm" onClick={() => stepZoom(1)} shortcut="+" />
               <IconButton label={t("ui.preview.fit")} icon={<IconFit size={15} />} size="sm" onClick={() => setZoom("fit")} shortcut="0" className={cn(zoom === "fit" && "text-action")} />
             </div>
-            <Button variant="primary" size="sm" icon={<IconPrinter size={15} />} onClick={print} disabled={!data} className="max-md:hidden" title={t("ui.preview.shortcuts")}>
+            <Button variant="primary" size="sm" icon={<IconPrinter size={15} />} onClick={print} disabled={!data} className="max-md:hidden xl:ms-0 md:ms-auto" title={t("ui.preview.shortcuts")}>
               {t("ui.preview.print")}
             </Button>
           </div>
@@ -194,7 +198,7 @@ function Preview({ kind, id, langParam, paperParam }: { kind: PrintKind; id: str
       </header>
 
       <main ref={canvasRef} className="relative overflow-x-auto pb-28 md:pb-16" aria-busy={query.isPending}>
-        {query.isPending ? (
+        {query.isPending && !roleHides ? (
           <SheetSkeleton paper={paper} scale={scale} label={t("ui.preview.loading")} />
         ) : forbidden ? (
           <StateBlock icon={<IconLock size={22} />} title={t("ui.preview.forbiddenTitle")}>
@@ -211,7 +215,13 @@ function Preview({ kind, id, langParam, paperParam }: { kind: PrintKind; id: str
             <ErrorPanel error={err} onRetry={() => query.refetch()} />
           </div>
         ) : (
-          <div className="pr-stack mx-auto flex w-max flex-col items-center gap-6 px-2 py-6 md:px-8 md:py-10" style={{ zoom: scale }} data-testid="print-stack" data-lang={lang} data-paper={paper}>
+          <div
+            className="pr-stack mx-auto flex w-max flex-col items-center gap-6 px-2 py-6 md:px-8 md:py-10"
+            style={{ "--pr-scale": scale, "--pr-w": `${PAPER_MM[paper].w}mm`, "--pr-h": `${PAPER_MM[paper].h}mm` } as CSSProperties}
+            data-testid="print-stack"
+            data-lang={lang}
+            data-paper={paper}
+          >
             <PrintDocument data={data} lang={lang} paper={paper} id={id} onPages={onPages} />
           </div>
         )}

@@ -94,8 +94,8 @@
 .pr-co-addr { margin-top: 1mm; font-size: 7.4pt; color: var(--pp-ink-3); line-height: 1.45; }
 .pr-co-ids { margin-top: 1mm; display: flex; flex-wrap: wrap; gap: 0.6mm 3.2mm; font-size: 7pt; color: var(--pp-ink-3); }
 .pr-co-ids span b { font-weight: 600; color: var(--pp-ink-2); margin-inline-end: 1mm; }
-.pr-lh-doc { text-align: end; min-width: 52mm; }
-.pr-title { font-size: 15pt; line-height: 1.15; font-weight: 650; letter-spacing: 0.01em; color: var(--pp-navy); text-transform: uppercase; }
+.pr-lh-doc { text-align: end; min-width: 52mm; max-width: 78mm; }
+.pr-title { font-size: 14pt; text-wrap: balance; line-height: 1.15; font-weight: 650; letter-spacing: 0.01em; color: var(--pp-navy); text-transform: uppercase; }
 .pr-sheet:lang(ar) .pr-title,
 .pr-sheet:lang(zh) .pr-title { text-transform: none; letter-spacing: 0; }
 .pr-subtitle { margin-top: 0.6mm; font-size: 7.4pt; color: var(--pp-ink-3); }
@@ -111,25 +111,15 @@
 /* --- blocks ------------------------------------------------------------- */
 .pr-block { padding-top: 3.2mm; }
 .pr-grid { display: grid; border: 0.6pt solid var(--pp-rule); border-radius: 1.2mm; overflow: hidden; }
-.pr-grid > .pr-cell { padding: 2mm 2.4mm; min-width: 0; overflow-wrap: anywhere; border-inline-start: 0.6pt solid var(--pp-hair); border-top: 0.6pt solid var(--pp-hair); }
+.pr-grid > .pr-cell { padding: 2mm 2.4mm; min-width: 0; overflow-wrap: anywhere; box-shadow: -0.6pt -0.6pt 0 0 var(--pp-hair); }
+/* Hairlines between cells: each cell casts one on its top and start edge; the grid clips the outer ones, so spans and partial rows stay exact. */
+[dir="rtl"] .pr-grid > .pr-cell { box-shadow: 0.6pt -0.6pt 0 0 var(--pp-hair); }
+.pr-grid-1 { grid-template-columns: minmax(0, 1fr); }
 .pr-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .pr-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pr-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .pr-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .pr-grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-/* hide the duplicated edges: first column has no start border, first row no top border */
-.pr-grid-2 > .pr-cell:nth-child(2n + 1),
-.pr-grid-3 > .pr-cell:nth-child(3n + 1),
-.pr-grid-4 > .pr-cell:nth-child(4n + 1),
-.pr-grid-5 > .pr-cell:nth-child(5n + 1),
-.pr-grid-6 > .pr-cell:nth-child(6n + 1),
-.pr-grid-1 > .pr-cell { border-inline-start: 0; }
-.pr-grid-1 > .pr-cell:first-child,
-.pr-grid-2 > .pr-cell:nth-child(-n + 2),
-.pr-grid-3 > .pr-cell:nth-child(-n + 3),
-.pr-grid-4 > .pr-cell:nth-child(-n + 4),
-.pr-grid-5 > .pr-cell:nth-child(-n + 5),
-.pr-grid-6 > .pr-cell:nth-child(-n + 6) { border-top: 0; }
 .pr-cell.pr-span-2 { grid-column: span 2; }
 .pr-cell.pr-span-3 { grid-column: span 3; }
 .pr-cell.pr-span-all { grid-column: 1 / -1; }
@@ -261,7 +251,7 @@
   .pr-chrome, .pr-measure { display: none !important; }
   .pr-canvas { padding: 0 !important; margin: 0 !important; background: none !important; display: block !important; min-height: 0 !important; }
   .pr-stack { display: block !important; gap: 0 !important; zoom: 1 !important; transform: none !important; padding: 0 !important; }
-  .pr-sheet { box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; break-after: page; page-break-after: always; outline: 0 !important; }
+  .pr-sheet { box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; transform: none !important; break-after: page; page-break-after: always; outline: 0 !important; }
   .pr-sheet:last-child { break-after: auto; page-break-after: auto; }
 }
 
@@ -271,13 +261,19 @@
     border-radius: 2px;
     box-shadow: 0 0 0 1px rgb(24 24 27 / 0.06), 0 1px 2px rgb(24 24 27 / 0.06), 0 18px 40px -18px rgb(24 24 27 / 0.28);
     animation: pr-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    /* Sheets keep their true layout and are scaled visually, so what you see paginates exactly like paper.
+       Negative margins give back the space the scale removes (physical sides: the stack is always LTR). */
+    transform: scale(var(--pr-scale, 1));
+    transform-origin: top left;
+    margin-right: calc(var(--pr-w) * (var(--pr-scale, 1) - 1));
+    margin-bottom: calc(var(--pr-h) * (var(--pr-scale, 1) - 1));
   }
   [data-theme="dark"] .pr-stack > .pr-sheet { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06), 0 24px 48px -20px rgb(0 0 0 / 0.7); }
   .pr-thumb .pr-sheet { box-shadow: none; }
 }
 @keyframes pr-in {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pr-stack > .pr-sheet { animation: none; }

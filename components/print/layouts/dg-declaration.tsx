@@ -29,11 +29,11 @@ export const DgDeclaration = makeLayout<"dg-declaration">((d, ctx) => ({
   table: {
     columns: [
       { key: "un", label: ctx.t("doc.dg.un"), width: 9 },
-      { key: "name", label: ctx.t("doc.dg.properName"), width: 33 },
+      { key: "name", label: ctx.t("doc.dg.properName"), width: 31 },
       { key: "cls", label: ctx.t("doc.dg.class"), width: 9, align: "center" },
       { key: "pg", label: ctx.t("doc.dg.pg"), width: 6, align: "center" },
       { key: "fp", label: ctx.t("doc.dg.flashPoint"), width: 9, align: "end" },
-      { key: "ems", label: "EmS", width: 9 },
+      { key: "ems", label: "EmS", width: 11 },
       { key: "pk", label: ctx.t("doc.col.packages"), width: 13 },
       { key: "w", label: ctx.t("doc.dg.weights"), width: 12, align: "end" },
     ],
@@ -55,7 +55,7 @@ export const DgDeclaration = makeLayout<"dg-declaration">((d, ctx) => ({
       ),
       pg: g.packingGroup,
       fp: g.flashPoint ? <Num>{g.flashPoint}</Num> : "—",
-      ems: <span className="pr-mono">{g.ems}</span>,
+      ems: <span className="pr-mono" style={{ whiteSpace: "nowrap" }}>{g.ems}</span>,
       pk: g.packages,
       w: (
         <>

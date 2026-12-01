@@ -40,11 +40,11 @@ export const CertificateOfOrigin = makeLayout<"certificate-of-origin">((d, ctx) 
       { key: "n", label: "#", width: 4, align: "center" },
       { key: "marks", label: ctx.t("doc.label.marks"), width: 14 },
       { key: "pk", label: ctx.t("doc.col.packages"), width: 13 },
-      { key: "desc", label: ctx.t("doc.col.description"), width: 29 },
+      { key: "desc", label: ctx.t("doc.col.description"), width: 26 },
       { key: "hs", label: ctx.t("doc.col.hs"), width: 10 },
       { key: "crit", label: ctx.t("doc.coo.criterion"), width: 9, align: "center" },
       { key: "qty", label: ctx.t("doc.col.quantity"), width: 11, align: "end" },
-      { key: "inv", label: ctx.t("doc.coo.invoice"), width: 12 },
+      { key: "inv", label: ctx.t("doc.coo.invoice"), width: 15 },
     ],
     rows: d.items.map((it, i) => ({
       n: <Num>{i + 1}</Num>,

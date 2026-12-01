@@ -64,7 +64,7 @@ function Thumb({ sample, lang }: { sample: PrintSample; lang: LangChoice }) {
       style={{ aspectRatio: `${PAPER_MM[paper].w} / ${PAPER_MM[paper].h}` }}
     >
       {visible && zoom > 0 ? (
-        <div className="pointer-events-none select-none" style={{ zoom }} aria-hidden="true" inert>
+        <div className="pointer-events-none absolute start-0 top-0 origin-top-left select-none rtl:origin-top-right" style={{ width: `${PAPER_MM[paper].w}mm`, transform: `scale(${zoom})` }} aria-hidden="true" inert>
           <PrintDocument data={sample.data} lang={docLang} paper={paper} id={sample.id} firstPageOnly />
         </div>
       ) : (
@@ -208,7 +208,7 @@ export function PrintGalleryScreen() {
                 label={t("ui.gallery.groupLabel")}
                 value={group}
                 onChange={setGroup}
-                className="flex-nowrap"
+                className="flex-nowrap!"
                 items={(["all", ...PRINT_GROUPS] as GroupFilter[]).map((g) => ({ key: g, label: g === "all" ? t("ui.gallery.all") : t(`ui.group.${g}`), count: counts(g) }))}
               />
             </div>

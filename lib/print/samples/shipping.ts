@@ -113,7 +113,7 @@ const SI_IN_DE: ShippingInstructionsData = {
   paper: "A4",
   issuer: MERIDIAN,
   shipper: MERIDIAN,
-  consignee: { ...NORDHAFEN, name: "TO ORDER OF ELBUFER HANDELSBANK AG, HAMBURG" },
+  consignee: { name: "TO ORDER OF ELBUFER HANDELSBANK AG, HAMBURG", address: { lines: [], city: "Hamburg", country: "DE" } },
   notify: NORDHAFEN,
   carrier: "MSC Mediterranean Shipping",
   transport: { mode: "sea", pol: MUNDRA, pod: HAMBURG, vessel: "MSC Aurora", voyage: "FA614W", bookingNumber: "MSC-BKG-7720418" },

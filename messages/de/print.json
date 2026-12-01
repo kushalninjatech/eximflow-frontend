@@ -204,6 +204,8 @@
     "boe": {
       "first": "Prima-Wechsel (Sekunda nicht bezahlt)",
       "second": "Sekunda-Wechsel (Prima nicht bezahlt)",
+      "firstOf": "Prima-Wechsel",
+      "secondOf": "Sekunda-Wechsel",
       "exchangeFor": "Wechsel über",
       "body": "{tenor} zahlen Sie gegen diesen {copy} an die Order von {payee} den Betrag von {amount}, in Worten",
       "value": "Wert erhalten.",

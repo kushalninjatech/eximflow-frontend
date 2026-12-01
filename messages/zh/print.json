@@ -204,6 +204,8 @@
     "boe": {
       "first": "第一联汇票（第二联未付）",
       "second": "第二联汇票（第一联未付）",
+      "firstOf": "第一联汇票",
+      "secondOf": "第二联汇票",
       "exchangeFor": "汇票金额",
       "body": "凭本{copy}，{tenor}付 {payee} 或其指定人 {amount}，即",
       "value": "对价已收。",

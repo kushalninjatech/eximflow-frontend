@@ -3,7 +3,7 @@
     "gallery": {
       "title": "Print layouts",
       "subtitle": "Twenty trade documents, each printable on A4 or Letter in seven languages.",
-      "search": "Search layouts, screen ids or countries",
+      "search": "Search layouts or PRN ids",
       "searchLabel": "Search layouts",
       "previewIn": "Preview in",
       "all": "All",
@@ -254,6 +254,8 @@
     "boe": {
       "first": "First of exchange (second unpaid)",
       "second": "Second of exchange (first unpaid)",
+      "firstOf": "First of Exchange",
+      "secondOf": "Second of Exchange",
       "exchangeFor": "Exchange for",
       "body": "{tenor} of this {copy}, pay to the order of {payee} the sum of {amount}, being",
       "value": "Value received.",

@@ -204,6 +204,8 @@
     "boe": {
       "first": "Première de change (la seconde ne l’étant)",
       "second": "Seconde de change (la première ne l’étant)",
+      "firstOf": "première de change",
+      "secondOf": "seconde de change",
       "exchangeFor": "Change pour",
       "body": "{tenor} de cette {copy}, veuillez payer à l’ordre de {payee} la somme de {amount}, soit",
       "value": "Valeur reçue.",

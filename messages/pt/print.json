@@ -204,6 +204,8 @@
     "boe": {
       "first": "Primeira via (segunda não paga)",
       "second": "Segunda via (primeira não paga)",
+      "firstOf": "primeira via",
+      "secondOf": "segunda via",
       "exchangeFor": "Letra no valor de",
       "body": "{tenor} desta {copy}, pague-se à ordem de {payee} a quantia de {amount}, ou seja,",
       "value": "Valor recebido.",

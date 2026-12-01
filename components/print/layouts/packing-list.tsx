@@ -7,7 +7,7 @@ import { Desc, DocHead, makeLayout, Num, pad, refCells, transportCells } from ".
 
 export const PackingList = makeLayout<"packing-list">((d, ctx) => {
   const totals = packingTotals(d.lines);
-  const kg = (v: string) => <Num>{ctx.num(v, 3)}</Num>;
+  const kg = (v: string) => <Num>{ctx.kg(v)}</Num>;
   const containerRows = d.containers.map((c) => (
     <tr key={c.number}>
       <td>
@@ -82,13 +82,13 @@ export const PackingList = makeLayout<"packing-list">((d, ctx) => {
       })),
       carry: (upTo) => {
         const t = packingTotals(d.lines, upTo);
-        return { qty: <Num>{t.packages}</Num>, net: kg(t.netKg), gross: kg(t.grossKg), cbm: <Num>{ctx.num(t.cbm, 3)}</Num> };
+        return { desc: ctx.t("doc.pl.packagesTotal", { count: t.packages }), net: kg(t.netKg), gross: kg(t.grossKg), cbm: <Num>{ctx.num(t.cbm, 3)}</Num> };
       },
       footer: {
         pk: ctx.t("doc.total.total", { incoterm: "" }),
         desc: ctx.t("doc.pl.packagesTotal", { count: totals.packages }),
-        net: <Num testId="total-net">{ctx.num(totals.netKg, 3)}</Num>,
-        gross: <Num testId="total-gross">{ctx.num(totals.grossKg, 3)}</Num>,
+        net: <Num testId="total-net">{ctx.kg(totals.netKg)}</Num>,
+        gross: <Num testId="total-gross">{ctx.kg(totals.grossKg)}</Num>,
         cbm: <Num>{ctx.num(totals.cbm, 3)}</Num>,
       },
       keepWithTotals: 2,
