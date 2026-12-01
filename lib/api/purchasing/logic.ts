@@ -8,7 +8,7 @@
 import { CURRENCIES } from "@/lib/api/reference/data/currencies";
 import { add, cmp, dec, div, mul, quantize, sub, sum, toFixed, tryDec, type Dec, type DecInput } from "@/lib/api/products/decimal";
 import { has, PERM, type Issue, type Permissions } from "@/lib/api/products/logic";
-import type { CurrencyTotal, IncotermCode, OutgoingPayment, PurchaseOrderRead, PurchaseOrderStatus, PurchaseOrderUpdate } from "./types";
+import type { CurrencyTotal, IncotermCode, OutgoingPayment, PurchaseOrderDetail, PurchaseOrderLineIn, PurchaseOrderLineRead, PurchaseOrderRead, PurchaseOrderStatus, PurchaseOrderUpdate } from "./types";
 
 /* ================================================================ status machine */
 
@@ -415,4 +415,88 @@ export function advanceIssue(d: { amount: string; currency: string; paid_on?: st
     return { code: "advance_exceeds_total", field: "amount", params: { left: toFixed(quantize(sub(order.total_amount, alreadyCounted), mu)) } };
   }
   return null;
+}
+
+/* ================================================================ the lines grid (PO-02, GridEditor) */
+
+
+/** One editable row of the purchase-order lines grid; strings as typed. */
+export interface PoGridRow {
+  key: string;
+  product_id: string | null;
+  description: string;
+  quantity: string;
+  unit: string;
+  packing: string;
+  unit_price: string;
+  discount_pct: string;
+  sales_order_line_id: string | null;
+}
+
+export function toPoGridRows(lines: readonly PurchaseOrderLineRead[]): PoGridRow[] {
+  return [...lines]
+    .sort((a, b) => a.line_no - b.line_no)
+    .map((l) => ({ key: l.id, product_id: l.product_id, description: l.description, quantity: l.quantity, unit: l.unit, packing: l.packing ?? "", unit_price: l.unit_price ?? "", discount_pct: l.discount_pct, sales_order_line_id: l.sales_order_line_id }));
+}
+
+/** The PATCH `lines` body. Empty price stays null (a draft may be priced later). */
+export function toPoLinesIn(rows: readonly PoGridRow[]): PurchaseOrderLineIn[] {
+  return rows
+    .filter((r) => r.product_id)
+    .map((r) => ({
+      product_id: r.product_id!,
+      description: r.description.trim(),
+      quantity: r.quantity.trim(),
+      unit: r.unit,
+      packing: r.packing.trim() || null,
+      unit_price: r.unit_price.trim() || null,
+      discount_pct: r.discount_pct.trim() || "0",
+    }));
+}
+
+export interface PoCellIssue extends Issue {
+  row: number;
+  column: "product" | "description" | "quantity" | "unit" | "unit_price" | "discount_pct";
+}
+
+/** Per-cell checks before the grid saves (the API's 422s, shown on the cell instead of a toast). */
+export function validatePoGrid(rows: readonly PoGridRow[], currency: string): PoCellIssue[] {
+  const out: PoCellIssue[] = [];
+  if (minorUnits(currency) === null) return [{ row: -1, column: "unit_price", code: "unknown_currency", params: { currency } }];
+  rows.forEach((r, row) => {
+    const push = (column: PoCellIssue["column"], code: string, params?: Record<string, string>) => out.push({ row, column, code, field: column, params });
+    if (!r.product_id) push("product", "product_required");
+    if (!r.description.trim()) push("description", "description_required");
+    else if (r.description.length > 1000) push("description", "description_too_long");
+    const q = tryDec(r.quantity.trim());
+    if (!q || cmp(q, 0) <= 0) push("quantity", "quantity_not_positive");
+    if (!r.unit) push("unit", "unit_required");
+    if (r.unit_price.trim()) {
+      const p = tryDec(r.unit_price.trim());
+      if (!p) push("unit_price", "not_finite");
+      else if (cmp(p, 0) < 0) push("unit_price", "negative_amount");
+      else if (cmp(quantize(p, 4, "down"), p) !== 0) push("unit_price", "price_too_precise", { places: "4" });
+    }
+    if (r.discount_pct.trim()) {
+      const dpct = tryDec(r.discount_pct.trim());
+      if (!dpct || cmp(dpct, 0) < 0 || cmp(dpct, 100) > 0) push("discount_pct", "percent_out_of_range");
+    }
+  });
+  return out;
+}
+
+/** The running total bar under the grid: what the order would total now, or what's still missing. */
+export function runningTotals(rows: readonly PoGridRow[], header: Pick<PurchaseOrderDetail, "currency" | "incoterm" | "freight_amount" | "insurance_amount" | "insurance_rate_pct" | "insurance_cover_pct" | "discount_pct" | "discount_amount">): PricingResult {
+  const valid = rows.filter((r) => r.product_id && tryDec(r.quantity) && cmp(r.quantity, 0) > 0);
+  return priceOrder({
+    currency: header.currency,
+    incoterm: header.incoterm,
+    lines: valid.map((r) => ({ quantity: r.quantity, unit_price: r.unit_price.trim() || null, discount_pct: r.discount_pct.trim() || "0" })),
+    freight: header.freight_amount,
+    insurance: header.insurance_rate_pct ? null : header.insurance_amount,
+    insurance_rate_pct: header.insurance_rate_pct,
+    insurance_cover_pct: header.insurance_cover_pct,
+    discount_pct: header.discount_pct,
+    discount_amount: header.discount_amount,
+  });
 }
