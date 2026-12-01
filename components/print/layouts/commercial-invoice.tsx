@@ -15,12 +15,12 @@ export const CommercialInvoice = makeLayout<"commercial-invoice">((d, ctx) => {
           </Cell>
           <Cell label={ctx.t("doc.label.netWeight")}>
             <KV>
-              <span className="pr-num">{ctx.num(d.netKg, 3)} kg</span>
+              <span className="pr-num">{ctx.kg(d.netKg)} kg</span>
             </KV>
           </Cell>
           <Cell label={ctx.t("doc.label.grossWeight")}>
             <KV>
-              <span className="pr-num">{ctx.num(d.grossKg, 3)} kg</span>
+              <span className="pr-num">{ctx.kg(d.grossKg)} kg</span>
             </KV>
           </Cell>
         </div>

@@ -252,7 +252,7 @@ export function SignatureBlock({ signatory, issuer, ctx, left, label }: { signat
               <span className="pr-seal" aria-label={ctx.t("doc.sign.seal")}>
                 <span>
                   <b>{issuer.monogram}</b>
-                  {ctx.t("doc.sign.seal")}
+                  {issuer.name.split(/\s+/)[0]}
                 </span>
               </span>
             )}

@@ -39,9 +39,9 @@ export const CertificateOfAnalysis = makeLayout<"certificate-of-analysis">((d, c
     ),
     table: {
       columns: [
-        { key: "p", label: ctx.t("doc.coa.parameter"), width: 26 },
-        { key: "m", label: ctx.t("doc.coa.method"), width: 18 },
-        { key: "u", label: ctx.t("doc.coa.unit"), width: 9 },
+        { key: "p", label: ctx.t("doc.coa.parameter"), width: 24 },
+        { key: "m", label: ctx.t("doc.coa.method"), width: 16 },
+        { key: "u", label: ctx.t("doc.coa.unit"), width: 13 },
         { key: "s", label: ctx.t("doc.coa.spec"), width: 19, align: "end" },
         { key: "r", label: ctx.t("doc.coa.result"), width: 15, align: "end" },
         { key: "ok", label: ctx.t("doc.coa.verdict"), width: 13, align: "center" },
@@ -49,7 +49,7 @@ export const CertificateOfAnalysis = makeLayout<"certificate-of-analysis">((d, c
       rows: d.tests.map((x) => ({
         p: <span className="pr-desc">{x.parameter}</span>,
         m: <span className="pr-small pr-muted">{x.method}</span>,
-        u: x.unit,
+        u: <span style={{ whiteSpace: "nowrap" }}>{x.unit}</span>,
         s: <span className="pr-num">{x.spec}</span>,
         r: <span className="pr-num pr-strong">{x.result}</span>,
         ok: <span className={x.pass ? "pr-pass" : "pr-fail"}>{ctx.t(x.pass ? "doc.coa.pass" : "doc.coa.fail")}</span>,

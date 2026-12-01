@@ -31,7 +31,7 @@ export const BillOfExchange = makeLayout<"bill-of-exchange">((d, ctx) => {
           <div className="pr-boe-body">
             {ctx.t("doc.boe.body", {
               tenor,
-              copy: ctx.t(copyKey),
+              copy: ctx.t(d.copy === "first" ? "doc.boe.firstOf" : "doc.boe.secondOf"),
               payee: d.payee,
               amount: `${d.currency} ${ctx.amount(d.amount, d.currency)}`,
             })}{" "}

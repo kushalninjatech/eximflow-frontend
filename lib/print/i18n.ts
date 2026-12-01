@@ -86,6 +86,8 @@ export interface DocContext {
   amount: (value: string, currency: string, opts?: { parens?: boolean }) => string;
   /** A plain decimal with fixed places (weights, volumes, rates). */
   num: (value: string, digits: number) => string;
+  /** A weight in kg: two decimals, three only when the gram digit is set ("760.00", "612.125"). */
+  kg: (value: string) => string;
   /** Quantity with unit: "18.400 MT". Digits follow the value string. */
   qty: (q: Quantity, digits?: number) => string;
   words: (value: string, currency: string, system?: "international" | "indian") => string;
@@ -123,12 +125,16 @@ export function docContext(lang: DocLang): DocContext {
   };
   const amount = (value: string, currency: string, opts?: { parens?: boolean }) => formatDecimal(value, minorUnits(currency), locale, opts);
   const num = (value: string, digits: number) => formatDecimal(value, digits, locale);
+  const kg = (value: string) => {
+    const frac = value.split(".")[1] ?? "";
+    return formatDecimal(value, frac.length >= 3 && frac.slice(2).replace(/0+$/, "") !== "" ? Math.min(frac.replace(/0+$/, "").length, 3) : 2, locale);
+  };
   const qty = (q: Quantity, digits?: number) => {
     const places = digits ?? (q.value.split(".")[1]?.length ?? 0);
     return `${formatDecimal(q.value, places, locale)} ${q.unit}`;
   };
   const words = (value: string, currency: string, system?: "international" | "indian") => amountInWords(value, currency, lang, { system });
-  return { lang, dir: lang === "ar" ? "rtl" : "ltr", locale, t, has, country, date, amount, num, qty, words };
+  return { lang, dir: lang === "ar" ? "rtl" : "ltr", locale, t, has, country, date, amount, num, kg, qty, words };
 }
 
 /** Every key path in a catalogue ("doc.label.buyer"), for completeness tests. */

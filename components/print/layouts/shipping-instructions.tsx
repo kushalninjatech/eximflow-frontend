@@ -60,7 +60,7 @@ export const ShippingInstructions = makeLayout<"shipping-instructions">((d, ctx)
             </div>
           </>
         ),
-        gross: <Num>{ctx.num(sum(d.containers.map((c) => c.grossKg ?? "0")), 3)}</Num>,
+        gross: <Num>{ctx.kg(sum(d.containers.map((c) => c.grossKg ?? "0")))}</Num>,
         cbm: <Num>{ctx.num(sum(d.containers.map((c) => c.cbm ?? "0")), 3)}</Num>,
       },
     ],
@@ -92,7 +92,7 @@ export const ShippingInstructions = makeLayout<"shipping-instructions">((d, ctx)
                 <Num>{c.packages}</Num>
               </td>
               <td className="pr-end">
-                <Num>{ctx.num(c.grossKg ?? "0", 3)}</Num>
+                <Num>{ctx.kg(c.grossKg ?? "0")}</Num>
               </td>
               <td className="pr-end">
                 <Num>{ctx.num(c.cbm ?? "0", 3)}</Num>

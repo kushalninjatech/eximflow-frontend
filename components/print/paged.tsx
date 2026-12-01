@@ -115,12 +115,13 @@ function Colgroup({ columns }: { columns: Column[] }) {
 
 function CarryRow({ spec, label, upTo }: { spec: TableSpec; label: string; upTo: number }) {
   const values = spec.carry?.(upTo) ?? {};
-  const first = spec.columns.findIndex((c) => values[c.key] !== undefined);
-  const span = first <= 0 ? spec.columns.length : first;
+  // The label spans the columns before the first carried value (at least the first column).
+  const found = spec.columns.findIndex((c, i) => i > 0 && values[c.key] !== undefined);
+  const first = found === -1 ? spec.columns.length : found;
   return (
     <tr className="pr-carry">
-      <td colSpan={span}>{label}</td>
-      {first > 0 &&
+      <td colSpan={first}>{label}</td>
+      {first < spec.columns.length &&
         spec.columns.slice(first).map((c) => (
           <td key={c.key} className={alignClass(c.align)}>
             {values[c.key]}

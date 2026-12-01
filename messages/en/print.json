@@ -254,6 +254,8 @@
     "boe": {
       "first": "First of exchange (second unpaid)",
       "second": "Second of exchange (first unpaid)",
+      "firstOf": "First of Exchange",
+      "secondOf": "Second of Exchange",
       "exchangeFor": "Exchange for",
       "body": "{tenor} of this {copy}, pay to the order of {payee} the sum of {amount}, being",
       "value": "Value received.",

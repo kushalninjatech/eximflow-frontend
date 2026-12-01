@@ -49,6 +49,9 @@ describe("document catalogues", () => {
     expect(docContext("ar").dir).toBe("rtl");
     expect(docContext("ar").amount("1234.5", "USD")).toMatch(/^1.?234.50$/);
     expect(docContext("en").qty({ value: "18.400", unit: "MT" })).toBe("18.400 MT");
+    expect(de.kg("760.000")).toBe("760,00");
+    expect(de.kg("612.125")).toBe("612,125");
+    expect(docContext("en").kg("38420.5")).toBe("38,420.50");
     expect(docContext("es").date("2026-12-02", "long")).toBe("2 de diciembre de 2026");
   });
 });

@@ -39,7 +39,7 @@ export const ShipmentAdvice = makeLayout<"shipment-advice">((d, ctx) => ({
       </Cell>
       <Cell label={ctx.t("doc.label.grossWeight")}>
         <KV>
-          <Num>{ctx.num(d.grossKg, 3)} kg</Num>
+          <Num>{ctx.kg(d.grossKg)} kg</Num>
         </KV>
       </Cell>
       <Cell label={ctx.t("doc.advice.invoiceValue")}>
@@ -52,9 +52,13 @@ export const ShipmentAdvice = makeLayout<"shipment-advice">((d, ctx) => ({
       <Cell label={ctx.t("doc.ref.commercialInvoice")}>
         <KV mono>{d.invoiceRef}</KV>
       </Cell>
-      <Cell label={ctx.t(d.lcRef ? "doc.ref.lc" : "doc.ref.policy")}>
-        <KV mono>{d.lcRef ?? d.policyRef}</KV>
-      </Cell>
+      {d.lcRef || d.policyRef ? (
+        <Cell label={ctx.t(d.lcRef ? "doc.ref.lc" : "doc.ref.policy")}>
+          <KV mono>{d.lcRef ?? d.policyRef}</KV>
+        </Cell>
+      ) : (
+        <div className="pr-cell" />
+      )}
       <div className="pr-cell" />
     </Grid>,
     <Section key="ctr" label={ctx.t("doc.label.containers")}>
@@ -82,7 +86,7 @@ export const ShipmentAdvice = makeLayout<"shipment-advice">((d, ctx) => ({
                 <Num>{c.packages}</Num>
               </td>
               <td className="pr-end">
-                <Num>{ctx.num(c.grossKg ?? "0", 3)}</Num>
+                <Num>{ctx.kg(c.grossKg ?? "0")}</Num>
               </td>
             </tr>
           ))}
