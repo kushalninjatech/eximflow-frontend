@@ -1,1 +1,504 @@
-{}
+{
+  "ui": {
+    "gallery": {
+      "title": "Print layouts",
+      "subtitle": "Twenty trade documents, each printable on A4 or Letter in seven languages.",
+      "search": "Search layouts or PRN ids",
+      "searchLabel": "Search layouts",
+      "previewIn": "Preview in",
+      "all": "All",
+      "count": "{count, plural, one {# layout} other {# layouts}}",
+      "samples": "{count, plural, one {# sample} other {# samples}}",
+      "open": "Open {title}",
+      "emptyTitle": "No layouts match “{query}”",
+      "emptyBody": "Try a document name like “invoice”, a screen id like PRN-04, or a country.",
+      "clear": "Clear search",
+      "pages": "Pages repeat headers and carry totals forward",
+      "back": "Documents",
+      "groupLabel": "Document group"
+    },
+    "group": {
+      "sales": "Sales",
+      "shipping": "Shipping",
+      "bank": "Bank",
+      "compliance": "Compliance"
+    },
+    "preview": {
+      "back": "All layouts",
+      "language": "Document language",
+      "paper": "Paper",
+      "zoom": "Zoom",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "Fit to width",
+      "print": "Print or save PDF",
+      "printShort": "Print",
+      "sample": "Sample",
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "buyerLanguage": "Buyer's language",
+      "loading": "Preparing the document…",
+      "notFoundTitle": "This document doesn't exist",
+      "notFoundBody": "It may have been replaced by a newer version. Open the layouts to pick another document.",
+      "forbiddenTitle": "Hidden for your role",
+      "forbiddenBody": "Your role can't open this document. Ask a workspace admin for access to documents.",
+      "errorTitle": "The document couldn't be loaded",
+      "errorBody": "The document service isn't responding. Check your connection and try again.",
+      "retry": "Try again",
+      "unknownKindTitle": "There's no print layout called “{kind}”",
+      "shortcuts": "Shortcuts: + and − zoom, 0 fits to width, P prints",
+      "rtl": "Right to left"
+    },
+    "paperSize": {
+      "A4": "A4",
+      "Letter": "Letter"
+    }
+  },
+  "kinds": {
+    "quotation": "Quotation",
+    "proforma-invoice": "Proforma invoice",
+    "purchase-order": "Purchase order",
+    "commercial-invoice": "Commercial invoice",
+    "packing-list": "Packing list",
+    "shipping-instructions": "Shipping instructions",
+    "vgm": "VGM declaration",
+    "bill-of-exchange": "Bill of exchange",
+    "bank-covering-letter": "Bank covering letter",
+    "beneficiary-certificate": "Beneficiary certificate",
+    "shipment-advice": "Shipment advice",
+    "certificate-of-origin": "Certificate of origin data",
+    "non-hazardous-declaration": "Non-hazardous declaration",
+    "cha-authority": "Letter of authority to customs broker",
+    "dg-declaration": "Dangerous goods declaration",
+    "insurance-declaration": "Insurance declaration",
+    "certificate-of-analysis": "Certificate of analysis",
+    "customs-invoice": "Customs invoice",
+    "labels": "Labels and shipping marks",
+    "bank-letter": "Bank letter"
+  },
+  "doc": {
+    "page": "Page {page} of {pages}",
+    "yes": "Yes",
+    "no": "No",
+    "label": {
+      "number": "No.",
+      "date": "Date",
+      "buyer": "Buyer",
+      "supplier": "Supplier",
+      "consignee": "Consignee",
+      "notify": "Notify party",
+      "sameAsConsignee": "Same as consignee",
+      "shipper": "Shipper",
+      "preparedFor": "Prepared for",
+      "deliverTo": "Deliver to",
+      "deliveryDate": "Delivery date",
+      "vendor": "Vendor (exporter)",
+      "purchaser": "Purchaser",
+      "terms": "Terms",
+      "incoterm": "Incoterm",
+      "payment": "Payment terms",
+      "validUntil": "Valid until",
+      "leadTime": "Lead time",
+      "mode": "Mode of transport",
+      "pol": "Port of loading",
+      "pod": "Port of discharge",
+      "finalDestination": "Final destination",
+      "vessel": "Vessel / voyage",
+      "etd": "ETD",
+      "eta": "ETA",
+      "bl": "Bill of lading",
+      "booking": "Booking no.",
+      "carrier": "Carrier",
+      "countryOfOrigin": "Country of origin",
+      "countryOfDestination": "Country of destination",
+      "currency": "Currency",
+      "packages": "Packages",
+      "netWeight": "Net weight",
+      "grossWeight": "Gross weight",
+      "marks": "Marks and numbers",
+      "containers": "Containers",
+      "amount": "Amount",
+      "amountInWords": "Amount in words",
+      "bankDetails": "Bank details for payment",
+      "lcBeneficiary": "For opening a letter of credit",
+      "termsConditions": "Terms and conditions",
+      "declarations": "Declarations"
+    },
+    "ref": {
+      "buyerPo": "Buyer's order",
+      "enquiry": "Your enquiry",
+      "shippingBill": "Export declaration",
+      "lc": "Letter of credit",
+      "policy": "Open policy",
+      "supplierQuote": "Your quotation",
+      "commercialInvoice": "Commercial invoice",
+      "shipment": "Shipment"
+    },
+    "mode": {
+      "sea": "Sea",
+      "air": "Air",
+      "road": "Road",
+      "rail": "Rail"
+    },
+    "col": {
+      "description": "Description of goods",
+      "hs": "HS code",
+      "origin": "Origin",
+      "quantity": "Quantity",
+      "unitPrice": "Unit price {currency}",
+      "amount": "Amount {currency}",
+      "packages": "Packages",
+      "batch": "Batch",
+      "netKg": "Net kg",
+      "grossKg": "Gross kg",
+      "cbm": "CBM",
+      "container": "Container",
+      "type": "Type",
+      "seal": "Seal"
+    },
+    "table": {
+      "carriedForward": "Carried forward",
+      "broughtForward": "Brought forward",
+      "continued": "continued",
+      "empty": "No lines on this document"
+    },
+    "charge": {
+      "freight": "Freight",
+      "insurance": "Insurance",
+      "packing": "Packing",
+      "discount": "Discount",
+      "handling": "Handling",
+      "tax": "Tax",
+      "advance": "Advance payable"
+    },
+    "total": {
+      "subtotal": "Subtotal",
+      "total": "Total{incoterm}",
+      "balance": "Balance on shipment",
+      "quantity": "Total quantity"
+    },
+    "bank": {
+      "beneficiary": "Beneficiary",
+      "bank": "Bank",
+      "account": "Account no.",
+      "routing": "Routing code",
+      "intermediary": "Intermediary bank",
+      "advisingBank": "Advising bank"
+    },
+    "sign": {
+      "for": "For {company}",
+      "seal": "Company seal",
+      "placeDate": "{place}, {date}",
+      "placeDateLabel": "Place and date"
+    },
+    "note": {
+      "quotation": "This quotation is valid until {date}. Prices are subject to the terms above.",
+      "proforma": "Proforma invoice for advance payment and import formalities; valid until {date}. Not a demand for payment of duty.",
+      "purchaseOrder": "Please quote {number} on your invoice, delivery note and every package."
+    },
+    "letter": {
+      "to": "To",
+      "attn": "Attention: {name}",
+      "salutation": "Dear Sirs,"
+    },
+    "pl": {
+      "packagesTotal": "{count, plural, one {# package} other {# packages}}"
+    },
+    "si": {
+      "subtitle": "To {carrier}",
+      "blInstructions": "Bill of lading instructions",
+      "blType": "Document",
+      "bl": {
+        "original": "Original bill of lading",
+        "seaway": "Sea waybill",
+        "telex": "Telex release"
+      },
+      "originals": "Originals and copies",
+      "originalsCopies": "{originals} originals, {copies} copies",
+      "freight": "Freight",
+      "freightPrepaid": "Prepaid",
+      "freightCollect": "Collect",
+      "payableAt": "Payable at",
+      "goods": "Number and kind of packages; description of goods",
+      "special": "Special instructions",
+      "note": "Please print the blocks exactly as shown. Send the draft bill of lading for approval before issuing originals."
+    },
+    "vgm": {
+      "subtitle": "Verified gross mass under SOLAS chapter VI, regulation 2",
+      "method": "Weighing method",
+      "method1": "Method 1",
+      "method2": "Method 2",
+      "method1Detail": "The packed container was weighed on calibrated equipment.",
+      "method2Detail": "All packages and cargo were weighed and added to the container tare.",
+      "cargo": "Cargo kg",
+      "tare": "Tare kg",
+      "vgm": "VGM kg",
+      "maxGross": "Max. gross kg",
+      "weighbridge": "Weighing",
+      "station": "Weighing station",
+      "certificate": "Weighbridge certificate",
+      "weighed": "Weighed on",
+      "statement": "{company} declares that the verified gross mass stated above was obtained in accordance with SOLAS chapter VI, regulation 2, and is correct.",
+      "signatory": "Authorised signatory of the shipper"
+    },
+    "advice": {
+      "subject": "Shipment advice for invoice {invoice}",
+      "subjectInsurer": "Shipment declaration under open policy {policy}, invoice {invoice}",
+      "body": "We are pleased to advise that the goods under our invoice {invoice} have been shipped as detailed below. Shipping documents follow through the agreed channel.",
+      "bodyInsurer": "We declare the following shipment under open policy {policy} for cover from the date of loading. Invoice {invoice} is attached.",
+      "goods": "Goods",
+      "invoiceValue": "Invoice value",
+      "closing": "Please arrange customs clearance and inform us of any discrepancy on arrival. Thank you for your business."
+    },
+    "tenor": {
+      "sight": "At sight",
+      "days-after-sight": "At {days} days after sight",
+      "days-after-bl": "At {days} days after bill of lading date",
+      "days-after-invoice": "At {days} days after invoice date"
+    },
+    "boe": {
+      "first": "First of exchange (second unpaid)",
+      "second": "Second of exchange (first unpaid)",
+      "firstOf": "First of Exchange",
+      "secondOf": "Second of Exchange",
+      "exchangeFor": "Exchange for",
+      "body": "{tenor} of this {copy}, pay to the order of {payee} the sum of {amount}, being",
+      "value": "Value received.",
+      "drawnUnder": "Drawn under letter of credit {lc} dated {date} issued by {bank}.",
+      "invoice": "Against invoice {invoice}.",
+      "drawee": "To (drawee)",
+      "tenor": "Tenor",
+      "drawer": "For and on behalf of {company} (drawer)",
+      "footnote": "Draw two in a set; pay only one."
+    },
+    "collection": {
+      "lc": "Negotiation under letter of credit",
+      "dp": "Documents against payment",
+      "da": "Documents against acceptance"
+    },
+    "cover": {
+      "subject": "{route}: invoice {invoice} for {amount}",
+      "bodyLc": "We enclose the documents below drawn under letter of credit {lc} and request you to negotiate them and credit the proceeds as instructed.",
+      "bodyCollection": "We enclose the documents below for collection on a {route} basis and request you to forward them to the collecting bank with the instructions that follow.",
+      "collectingBank": "Collecting bank",
+      "creditAccount": "Credit to account",
+      "document": "Document",
+      "originals": "Originals",
+      "copies": "Copies",
+      "totalDocs": "{count, plural, one {# document} other {# documents}}",
+      "instructions": "Instructions",
+      "rules": "Rules",
+      "ucp": "Subject to the Uniform Customs and Practice for Documentary Credits, ICC Publication No. 600.",
+      "urc": "Subject to the Uniform Rules for Collections, ICC Publication No. 522."
+    },
+    "docs": {
+      "billOfExchange": "Bill of exchange",
+      "commercialInvoice": "Commercial invoice",
+      "packingList": "Packing list",
+      "billOfLading": "Bill of lading",
+      "certificateOfOrigin": "Certificate of origin",
+      "insuranceCertificate": "Insurance certificate",
+      "beneficiaryCertificate": "Beneficiary certificate",
+      "certificateOfAnalysis": "Certificate of analysis"
+    },
+    "instr": {
+      "negotiate": "Negotiate the documents under the letter of credit and claim reimbursement as per its terms.",
+      "discrepancies": "If you find discrepancies, contact us before sending the documents; do not negotiate under reserve without our consent.",
+      "release-dp": "Release the documents to the drawee against payment only.",
+      "protest-no": "Do not protest in case of non-payment; advise us by SWIFT with the reason.",
+      "advise-swift": "Advise payment or non-payment by SWIFT.",
+      "storage": "Do not warehouse or insure the goods on arrival without our instructions.",
+      "charges-drawee": "Charges outside our country are for the drawee's account.",
+      "charges-drawer": "All charges are for our account.",
+      "credit": "Credit the proceeds to our account {account}."
+    },
+    "cert": {
+      "heading": "Beneficiary's certificate",
+      "intro": "We, {company}, the beneficiary of letter of credit {lc}, certify that:",
+      "applicant": "Applicant",
+      "lcDate": "Date of issue",
+      "issuingBank": "Issuing bank",
+      "docs-sent": "One set of non-negotiable shipping documents was sent to {applicant} by courier within {days} days after shipment.",
+      "origin": "The goods are of {country} origin.",
+      "packing": "The goods are packed in new, export-worthy packing suitable for sea transport.",
+      "advice-insurer": "Shipment advice was sent to the applicant's insurer within {days} days after shipment.",
+      "vessel-age": "The carrying vessel is not more than {years} years old.",
+      "labels": "Each package is labelled with the order number, net and gross weight."
+    },
+    "bankLetter": {
+      "account": "Our account",
+      "field": "Field",
+      "from": "Now reads",
+      "to": "Please amend to",
+      "enclosures": "Enclosures",
+      "closing": "We request your early action and thank you for your support.",
+      "realisation-extension": {
+        "title": "Request to extend the realisation period",
+        "ref": "Export declaration and invoice",
+        "subject": "Extension of the period for realising export proceeds: {sb}, invoice {invoice}",
+        "body": "Export proceeds of {amount} under {sb} dated {sbDate} (invoice {invoice}, buyer {buyer}) fall due for realisation on {due}. We request an extension until {newDate}.",
+        "reason": "The buyer has confirmed payment but needs more time because of a delay at the port of destination; their confirmation is enclosed.",
+        "enclosures": "Copy of export declaration and invoice; buyer's letter confirming payment; statement of outstanding bills."
+      },
+      "write-off": {
+        "title": "Request to write off an unrealised amount",
+        "ref": "Export declaration and invoice",
+        "subject": "Write-off of {amount} unrealised under {sb}, invoice {invoice}",
+        "body": "Against invoice {invoice} for {total} under {sb} dated {sbDate}, the buyer {buyer} paid all but {amount} ({percent}% of the invoice value). We request that this amount be written off.",
+        "reason": "The shortfall is due to a quality claim settled with the buyer; the settlement and supporting documents are enclosed.",
+        "enclosures": "Copy of export declaration and invoice; quality claim and settlement; bank realisation certificate for the amount received."
+      },
+      "lc-amendment": {
+        "title": "Request to amend a letter of credit",
+        "ref": "Letter of credit",
+        "subject": "Amendment of letter of credit {lc}, applicant {applicant}",
+        "body": "Please request the issuing bank to amend letter of credit {lc} as shown in the table. All other terms remain unchanged.",
+        "reason": "The vessel schedule has changed; the applicant has agreed to the new dates.",
+        "enclosures": "Applicant's agreement to the amendment; revised vessel schedule."
+      }
+    },
+    "coo": {
+      "subtitle": "{scheme} · for application to {body}",
+      "exporter": "Exporter",
+      "scheme": "Scheme",
+      "issuingBody": "Issuing body",
+      "criterion": "Origin criterion",
+      "invoice": "Invoice",
+      "declaration": "The undersigned declares that the goods described above originate in {origin} and comply with the origin requirements for export to {destination}.",
+      "note": "Data sheet for the application to {body}. Not a certificate of origin."
+    },
+    "nonhaz": {
+      "intro": "{company} declares for the goods below:",
+      "product": "Product",
+      "cas": "CAS number",
+      "packing": "Packing",
+      "statement1": "The goods are not classified as dangerous goods under the IMDG Code, IATA Dangerous Goods Regulations or ADR, and are not subject to their requirements.",
+      "statement2": "The goods are not flammable, toxic, corrosive, radioactive, explosive or oxidising, and are safe for normal handling and transport.",
+      "statement3": "Safety data sheets are available on request. We take full responsibility for this declaration."
+    },
+    "cha": {
+      "licence": "Customs broker licence",
+      "station": "Customs station",
+      "subject": "Authority to act for us in the customs clearance of shipment {shipment}",
+      "body": "We, {company}, authorise {broker} to act on our behalf before the customs authorities at {station} for the shipment referenced above, and to do the following:",
+      "scope": "Authorised acts",
+      "validity": "This authority is valid until {date} unless withdrawn earlier in writing.",
+      "responsibility": "We confirm that the documents and information we give you are true and complete, and that we remain responsible for them.",
+      "accepted": "Accepted by {broker}",
+      "brokerSign": "Customs broker's signature and stamp"
+    },
+    "scope": {
+      "file": "File the export declaration and supporting documents on our behalf.",
+      "examine": "Attend examination of the goods and sign examination reports.",
+      "duty": "Pay duties, cess and charges, to be reimbursed by us against receipts.",
+      "drawback": "File claims for duty drawback and export incentives.",
+      "liaise": "Liaise with the carrier, terminal and port authorities.",
+      "collect": "Collect copies of the export declaration and the let-export order."
+    },
+    "dg": {
+      "subtitle": "Multimodal dangerous goods form (IMDG Code 5.4)",
+      "un": "UN no.",
+      "properName": "Proper shipping name",
+      "class": "Class",
+      "pg": "PG",
+      "flashPoint": "Flash point",
+      "weights": "Net / gross kg",
+      "marinePollutant": "Marine pollutant",
+      "limitedQuantity": "Limited quantity",
+      "emergency": "24-hour emergency contact",
+      "shipperDeclaration": "Shipper's declaration",
+      "shipperText": "I hereby declare that the contents of this consignment are fully and accurately described above by the proper shipping name, and are classified, packaged, marked and labelled/placarded, and are in all respects in proper condition for transport according to the applicable international and national governmental regulations.",
+      "packingCertificate": "Container packing certificate",
+      "packingText": "I hereby declare that the goods described above have been packed or loaded into the container in accordance with the provisions of the IMDG Code.",
+      "handling": "Handling",
+      "handlingText": "Keep away from heat and sources of ignition. Stow in accordance with the IMDG segregation table."
+    },
+    "ins": {
+      "subtitle": "Declaration under open policy {policy}",
+      "insurer": "Insurer",
+      "policy": "Open policy",
+      "declaration": "Declaration no.",
+      "insured": "Insured",
+      "subject": "Subject-matter insured",
+      "invoiceValue": "Invoice value",
+      "sumInsured": "Sum insured (invoice + {uplift}%)",
+      "clauses": "Conditions",
+      "claimsPayable": "Claims payable at",
+      "statement": "This declaration is made under open policy {policy} and is subject to its terms and conditions."
+    },
+    "coa": {
+      "product": "Product",
+      "manufactured": "Manufactured",
+      "expiry": "Retest / expiry",
+      "parameter": "Parameter",
+      "method": "Method",
+      "unit": "Unit",
+      "spec": "Specification",
+      "result": "Result",
+      "verdict": "Verdict",
+      "pass": "Pass",
+      "fail": "Out of spec",
+      "conforms": "Conforms",
+      "deviates": "Does not conform",
+      "statement": "Batch {batch} was tested against the specification above and conforms in all respects.",
+      "statementFail": "Batch {batch} does not conform to the specification for the parameters marked out of spec. Release needs the buyer's written acceptance.",
+      "analyst": "Analysed by",
+      "qc": "Quality control",
+      "approved": "Approved for release"
+    },
+    "customs": {
+      "titleCA": "Canada customs invoice",
+      "subtitle": "Value declaration for import into {country}",
+      "valuation": "Valuation",
+      "relatedParties": "Are vendor and purchaser related?",
+      "includedInPrice": "Included in the price paid",
+      "transport": "Transport to the place of import",
+      "insurance": "Insurance",
+      "commissions": "Commissions other than buying commissions",
+      "royalties": "Royalties and licence fees",
+      "certify": "We certify that this invoice shows the actual price paid or payable and that all particulars are true and correct."
+    },
+    "labels": {
+      "subtitle": "{count, plural, one {# package} other {# packages}} in the consignment",
+      "package": "Package",
+      "product": "Product",
+      "net": "Net",
+      "gross": "Gross",
+      "dims": "Dimensions",
+      "handling": {
+        "fragile": "Fragile",
+        "this-way-up": "This way up",
+        "keep-dry": "Keep dry",
+        "no-hooks": "Use no hooks"
+      }
+    }
+  },
+  "decl": {
+    "gen": {
+      "true-correct": "We certify that this invoice shows the actual price of the goods described, and that all particulars are true and correct."
+    },
+    "in": {
+      "lut": "Supply meant for export under Letter of Undertaking (ARN {arn}, dated {lutDate}) without payment of integrated tax (IGST).",
+      "igst": "Supply meant for export on payment of integrated tax (IGST); refund of IGST will be claimed.",
+      "rodtep": "We intend to claim rewards under the Remission of Duties and Taxes on Exported Products (RoDTEP) scheme."
+    },
+    "eu": {
+      "vat-export": "Export supply exempt from VAT under Article 146 of Directive 2006/112/EC.",
+      "origin-rex": "The exporter of the products covered by this document (registered exporter no. {rex}) declares that, except where otherwise clearly indicated, these products are of {origin} preferential origin."
+    },
+    "us": {
+      "ear": "These items are controlled by the U.S. Government and authorised for export only to the country of ultimate destination for use by the ultimate consignee. They may not be resold, transferred or otherwise disposed of to any other country or person without authorisation, as required by U.S. law."
+    },
+    "ae": {
+      "zero-rated": "Zero-rated export of goods under the UAE VAT law. Supplier TRN {trn}."
+    },
+    "vn": {
+      "vat-zero": "Exported goods subject to 0% VAT. Tax code (MST) {mst}."
+    },
+    "br": {
+      "export-exempt": "Export operation exempt from IPI, PIS and COFINS, and outside the scope of ICMS."
+    },
+    "ke": {
+      "zero-rated": "Zero-rated export supply under the VAT Act. KRA PIN {pin}."
+    }
+  }
+}
