@@ -18,3 +18,4 @@ export * from "./stream";
 export { applyDraft, draftConfidence, requestAiDraft, type AiDraft, type AiDraftField, type AiDraftRequest, type AiDraftKind } from "./ai-drafts";
 export { resetSalesMock, salesDb } from "./mock/db";
 export { minorUnits, isKnownCurrency } from "./currency";
+export * from "./directory";

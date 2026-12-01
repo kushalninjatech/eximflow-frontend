@@ -10,6 +10,9 @@ import { minorUnits } from "../currency";
 import { QUOTATION_LIVE, statusLabel } from "../states";
 import { customerById, MOCK_WORKSPACE } from "../fixtures/directory";
 import { seedSales } from "../fixtures/seed";
+import { currentDemo } from "@/lib/auth/demo";
+import { mockAiFeatures } from "@/lib/api/me/mock";
+import { canSeeCosts, permissionsForRole } from "@/lib/permissions";
 import type {
   CostSheet,
   CurrencyTotal,
@@ -113,14 +116,40 @@ function build(): SalesDb {
 
 let db: SalesDb | null = null;
 
+/** Settings a test pinned with resetSalesMock(); the rest follow the signed-in demo person and the AI switch. */
+let pinned: Partial<SalesMockSettings> = {};
+
+/**
+ * The mock answers as the person signed in now (F0 demo identity: role, costs visible, user id) and with
+ * the workspace's AI switch (F0 mock gates), unless a test pinned a value.
+ */
+function syncSettings(d: SalesDb): void {
+  const demo = currentDemo();
+  if (demo) {
+    const role = demo.identity.role as Role;
+    if (pinned.role === undefined) d.settings.role = role;
+    if (pinned.costsVisible === undefined) d.settings.costsVisible = canSeeCosts(permissionsForRole(demo.identity.role));
+    if (pinned.me === undefined) d.settings.me = demo.identity.userId;
+  }
+  if (pinned.aiEnabled === undefined) {
+    try {
+      d.settings.aiEnabled = mockAiFeatures().enabled;
+    } catch {
+      /* gates not available (tests without the me mocks): keep the default */
+    }
+  }
+}
+
 export function salesDb(): SalesDb {
   db ??= build();
+  syncSettings(db);
   return db;
 }
 
 /** Back to the fixtures (tests, the dev catalogue's "reset demo"). */
 export function resetSalesMock(settings: Partial<SalesMockSettings> = {}): SalesDb {
   db = build();
+  pinned = { ...settings };
   Object.assign(db.settings, settings);
   return db;
 }

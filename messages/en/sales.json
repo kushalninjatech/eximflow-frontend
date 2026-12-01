@@ -95,7 +95,11 @@
     "acceptAll": "Accept all",
     "acceptField": "Accept",
     "dismiss": "Dismiss",
-    "undoSend": "Undo"
+    "undoSend": "Undo",
+    "archive": "Archive",
+    "createEnquiry": "Create enquiry",
+    "openQuotation": "Open the quotation",
+    "saveFollowUp": "Save follow-up"
   },
   "fields": {
     "buyer": "Buyer",
@@ -148,7 +152,11 @@
     "allocated": "On shipments",
     "shipped": "Shipped",
     "openBalance": "Balance",
-    "purchased": "On supplier POs"
+    "purchased": "On supplier POs",
+    "destinationCountry": "Destination country",
+    "destinationPort": "Port of discharge",
+    "notes": "Notes",
+    "source": "Source"
   },
   "tabs": {
     "overview": "Overview",
@@ -180,7 +188,20 @@
     "showClosed": "Show closed",
     "enquiryToWon": "Enquiries won",
     "quotationAccepted": "Quotations accepted",
-    "fxNote": "Not in the {base} totals: {currencies} (no exchange rate recorded)."
+    "fxNote": "Not in the {base} totals: {currencies} (no exchange rate recorded).",
+    "kind": "Kind",
+    "updated": "Updated",
+    "emptyTitle": "Nothing in the pipeline yet",
+    "emptyColumn": "Nothing here",
+    "otherKind": "Cards stay in their own lane: an enquiry becomes a quotation by drafting one, a quotation becomes an order by converting it.",
+    "illegalMove": "A {kind} can't move from {from} to {to}.",
+    "moved": "{ref} moved to {status}",
+    "noAmounts": "Enquiries carry no amounts",
+    "shipmentsMove": "Shipments move orders to shipped; create a shipment from the order.",
+    "unconverted": "Not in the total: {currencies} (no exchange rate).",
+    "useConvert": "Convert the quotation to a sales order to accept it.",
+    "useRevise": "Revise the quotation to supersede it.",
+    "wonByConvert": "An enquiry is won when its quotation is converted to a sales order."
   },
   "validity": {
     "none": "No validity set",
@@ -222,7 +243,8 @@
     "analysisComplete": "Analysed",
     "gaps": "Not stated: {fields}",
     "draftSummary": "Review the suggested values, accept what's right, then save.",
-    "off": "AI is switched off for your workspace. Everything here works by hand."
+    "off": "AI is switched off for your workspace. Everything here works by hand.",
+    "notAnalysed": "Not analysed"
   },
   "credit": {
     "title": "Credit check",
@@ -241,5 +263,202 @@
     "spec": "Specification not met",
     "terms": "Payment terms not agreed",
     "cancelled": "Buyer's project cancelled"
+  },
+  "analysis": {
+    "title": "AI analysis",
+    "running": "Reading the enquiry…",
+    "done": "Analysis updated",
+    "never": "Not analysed yet. AI reads the buyer's message, matches products and checks credit and terms.",
+    "summary": "{stated} of {total} fields stated · {low, plural, =0 {all confident} one {# to check} other {# to check}}",
+    "inferred": "Inferred, not stated — check this",
+    "showEvidence": "Show where it says so",
+    "hideEvidence": "Hide evidence",
+    "openMessage": "Open the message",
+    "matches": "Product matches",
+    "line": "Line {n}: {requested}",
+    "unmatched": "No product matched — pick one on the quotation",
+    "deviations": "Different from usual terms",
+    "documents": "Documents the buyer will need",
+    "compliance": "Compliance notes",
+    "question": "Question for the buyer",
+    "questionWaiting": "Waiting for approval in Approvals",
+    "questionHint": "Send it from Approvals once you agree with the wording.",
+    "provenance": "{model} · {prompt} · run {runs}",
+    "status": {
+      "completed": "Analysed",
+      "needs_review": "Needs review",
+      "deferred": "Deferred"
+    },
+    "fields": {
+      "customer": "Buyer",
+      "product": "Product",
+      "grade": "Grade",
+      "quantity": "Quantity",
+      "packing": "Packing",
+      "target_price": "Target price",
+      "currency": "Currency",
+      "incoterm": "Incoterm",
+      "destination": "Destination",
+      "delivery_window": "Delivery window",
+      "payment_terms": "Payment terms",
+      "documents_requested": "Documents requested"
+    },
+    "method": {
+      "exact": "Exact match",
+      "semantic": "Close match",
+      "none": "No match"
+    }
+  },
+  "archiveReasons": {
+    "duplicate": "Duplicate",
+    "test": "Entered by mistake",
+    "spam": "Not a real enquiry"
+  },
+  "cancelEnquiry": {
+    "title": "Cancel enquiry {ref}?"
+  },
+  "cancelOrder": {
+    "title": "Cancel sales order {ref}?"
+  },
+  "chain": {
+    "label": "Sales chain",
+    "requirement": "Enquiry",
+    "quotation": "Quotation",
+    "sales_order": "Order",
+    "proforma": "PI",
+    "purchase_order": "PO",
+    "shipment": "Shipment"
+  },
+  "cols": {
+    "ai": "AI",
+    "received": "Received",
+    "ref": "Number",
+    "status": "Status",
+    "terms": "Terms",
+    "value": "Value"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "createAnother": "Create another",
+    "hiddenForRole": "Hidden for your role",
+    "loading": "Loading…",
+    "noIncoterm": "No Incoterm",
+    "notEnoughData": "Not enough closed yet",
+    "open": "Open",
+    "prospect": "Prospect",
+    "readOnlyRole": "Your role can view sales records but not change them."
+  },
+  "enquiry": {
+    "newTitle": "New enquiry",
+    "newDescription": "Type in an enquiry received by phone, in person or at a fair. Emails and WhatsApp arrive by themselves.",
+    "created": "Enquiry {ref} created",
+    "addLine": "Add line",
+    "removeLine": "Remove line {n}",
+    "lineProduct": "Line {n} product",
+    "productOrDescribe": "Pick a product or describe it",
+    "describeItem": "Describe the item",
+    "unit": "Unit",
+    "prospectHint": "Kept on the enquiry until you set them up as a buyer.",
+    "pickBuyer": "Pick a buyer",
+    "introducedByHint": "A contact or intermediary who brought the enquiry.",
+    "namedPlaceHint": "e.g. Hamburg port, buyer's warehouse",
+    "archiveOnlyOpen": "Only new or analysing enquiries can be archived.",
+    "archived": "{ref} archived",
+    "archivedCount": "{count, plural, one {# enquiry archived} other {# enquiries archived}}",
+    "emptyTitle": "No enquiries yet",
+    "closedBanner": "This enquiry is {status}. It stays here for the record.",
+    "currencyFormat": "Use a three-letter currency code like USD.",
+    "documentsRequested": "Documents requested",
+    "indicative": "Indicative value",
+    "indicativeHint": "From the buyer's target prices",
+    "linesHint": "As the buyer asked. Prices are set on the quotation.",
+    "nextFollowUp": "Next follow-up",
+    "noLines": "No lines yet",
+    "noQuotations": "No quotation yet",
+    "openInInbox": "Open in Inbox",
+    "quotationDrafted": "Quotation {ref} drafted",
+    "sourceMessage": "This enquiry came in by {source}.",
+    "terms": "Terms"
+  },
+  "filters": {
+    "dates": "Dates"
+  },
+  "followUp": {
+    "title": "Log follow-up on {ref}",
+    "kind": "What happened",
+    "direction": "Direction",
+    "when": "When",
+    "duration": "Duration",
+    "minutes": "min",
+    "summary": "What was said",
+    "summaryRequired": "Say what happened.",
+    "outcome": "Outcome",
+    "nextStep": "Next step",
+    "nextStepHint": "e.g. Send revised price",
+    "nextAt": "Next step on",
+    "logged": "Follow-up logged on {ref}",
+    "outcomeIs": "Outcome: {outcome}",
+    "nextIs": "Next: {step}",
+    "kinds": {
+      "call": "Call",
+      "email": "Email",
+      "whatsapp": "WhatsApp",
+      "meeting": "Meeting",
+      "visit": "Visit",
+      "follow_up": "Follow-up",
+      "note": "Note"
+    },
+    "directions": {
+      "outbound": "We reached out",
+      "inbound": "They reached out",
+      "internal": "Internal"
+    }
+  },
+  "lost": {
+    "title": "Mark {ref} lost",
+    "description": "The reason stays on the enquiry and in its history, so you can see why deals are lost."
+  },
+  "nouns": {
+    "enquiries": "enquiries",
+    "enquiry": "enquiry",
+    "records": "records"
+  },
+  "order": {
+    "noPi": "No PI yet"
+  },
+  "palette": {
+    "newEnquiryKw": "rfq requirement enquiry inquiry new"
+  },
+  "pickers": {
+    "buyer": "Search buyers",
+    "product": "Search products by name or SKU",
+    "prospect": "Use “{name}” as a new prospect"
+  },
+  "kindShort": {
+    "requirement": "Enquiry",
+    "quotation": "Quote",
+    "sales_order": "Order"
+  },
+  "kindOne": {
+    "requirement": "enquiry",
+    "quotation": "quotation",
+    "sales_order": "sales order"
+  },
+  "quick": {
+    "needsReview": "Needs review",
+    "newToday": "New today",
+    "open": "Open"
+  },
+  "quotation": {
+    "revision": "Revision {n}"
+  },
+  "reason": {
+    "label": "Reason",
+    "note": "Note",
+    "pick": "Why?",
+    "required": "Give a reason."
+  },
+  "reject": {
+    "title": "Mark {ref} rejected"
   }
 }

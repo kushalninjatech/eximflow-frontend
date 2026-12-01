@@ -1,14 +1,6 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import { OrdersScreen } from "@/components/orders/orders-screen";
-import { OrdersFallback } from "@/components/orders/orders-fallback";
+import { permanentRedirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Orders" };
-
-export default function Page() {
-  return (
-    <Suspense fallback={<OrdersFallback />}>
-      <OrdersScreen />
-    </Suspense>
-  );
+/** The old Orders board is the Sell pipeline now (SAL-01); links and bookmarks to /orders land there. */
+export default function Page(): never {
+  permanentRedirect("/sales");
 }
