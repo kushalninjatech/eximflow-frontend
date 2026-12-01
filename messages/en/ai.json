@@ -69,6 +69,24 @@
     "pending": "{count} waiting",
     "automatic": "{count} done automatically"
   },
+  "automationNames": {
+    "smart_inbox": "Smart inbox",
+    "document_reading": "Document reading",
+    "document_check": "Document check",
+    "document_drafting": "Document drafting",
+    "follow_ups": "Follow-ups",
+    "freight_quotes": "Freight quotes",
+    "live_tracking": "Live tracking",
+    "collections": "Collections",
+    "purser": "Purser"
+  },
+  "deskNames": {
+    "documentation": "Documentation desk",
+    "logistics": "Logistics desk",
+    "collections": "Collections desk",
+    "sales": "Sales desk",
+    "other": "Other"
+  },
   "desks": {
     "title": "Desks",
     "workingOn": "Working on",
