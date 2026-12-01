@@ -2,7 +2,9 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { mockResponse, pickAdapter, request } from "@/lib/api/core";
 import * as m from "./mock";
 import type {
+  CollectionInput,
   IncentivesResponse,
+  InvoiceRow,
   InvoiceQuery,
   InvoicesPage,
   PaymentReminder,
@@ -15,6 +17,7 @@ import type {
 
 export type * from "./types";
 export { DEFAULT_PREFERENCE } from "./mock";
+export { COLLECTION, COLLECTION_LABEL, collectionMoveRefusal, promisedDateProblem } from "./collection";
 
 export interface PaymentsApi {
   summary(): Promise<PaymentsSummary>;
@@ -28,6 +31,8 @@ export interface PaymentsApi {
   /** A person approved the drafted certificate filing. Never called automatically. */
   fileCertificate(id: string): Promise<RealisationRow>;
   incentives(): Promise<IncentivesResponse>;
+  /** Record where collecting an invoice stands. Never sends anything to the buyer. */
+  setCollectionStatus(id: string, input: CollectionInput): Promise<InvoiceRow>;
   recordPayment(input: RecordPaymentInput): Promise<{ invoice_id: string; settled: boolean }>;
   exportInvoices(target: "tally"): Promise<{ count: number }>;
   viewPreference(): Promise<ViewPreference>;
@@ -46,6 +51,8 @@ const http: PaymentsApi = {
   realisation: () => request("/realisation"),
   fileCertificate: (id) => request(`/realisation/${id}/file`, { method: "POST", body: {} }),
   incentives: () => request("/incentives"),
+  // TODO(verify): not in backend brief §5
+  setCollectionStatus: (id, input) => request(`/invoices/${id}`, { method: "PATCH", body: { collection_status: input.status, promised_on: input.promised_on ?? null } }),
   recordPayment: (input) => request(`/invoices/${input.invoice_id}/payments`, { method: "POST", body: input }),
   exportInvoices: (target) => request("/payments/exports", { method: "POST", body: { target } }),
   viewPreference: () => request("/me/view-preferences/payments"),
@@ -67,6 +74,7 @@ const mock: PaymentsApi = {
   realisation: () => mockResponse(m.getRealisation()),
   fileCertificate: (id) => act(() => m.fileCertificate(id)),
   incentives: () => mockResponse(m.getIncentives()),
+  setCollectionStatus: (id, input) => act(() => m.setCollectionStatus(id, input)),
   recordPayment: (input) => act(() => m.recordPayment(input)),
   exportInvoices: () => act(() => m.exportInvoices()),
   viewPreference: () => mockResponse(m.getPreference(), 0),
@@ -127,6 +135,53 @@ export function useSnoozeReminder() {
 export function useFileCertificate() {
   const invalidate = useInvalidate();
   return useMutation({ mutationFn: (id: string) => paymentsApi.fileCertificate(id), onSuccess: invalidate });
+}
+
+/** Patch one invoice inside a cached invoices page; when grouped by collection status, move it to its new group. */
+export function patchInvoicesPage(page: InvoicesPage, q: InvoiceQuery, id: string, patch: Partial<InvoiceRow>): InvoicesPage {
+  let moved: InvoiceRow | undefined;
+  const groups = page.groups.map((g) => {
+    const i = g.items.findIndex((r) => r.id === id);
+    if (i === -1) return g;
+    moved = { ...g.items[i], ...patch };
+    if (q.group_by === "status" && patch.collection_status && patch.collection_status !== g.key) {
+      return { ...g, items: g.items.filter((r) => r.id !== id), count: g.count - 1 };
+    }
+    return { ...g, items: g.items.map((r) => (r.id === id ? moved! : r)) };
+  });
+  if (!moved || q.group_by !== "status" || !patch.collection_status) return { ...page, groups };
+  const to = patch.collection_status;
+  const at = groups.findIndex((g) => g.key === to);
+  if (at === -1) return { ...page, groups }; // the group is hidden (empty); the refetch brings it back
+  const target = groups[at];
+  if (target.items.some((r) => r.id === id)) return { ...page, groups };
+  groups[at] = { ...target, items: [moved, ...target.items], count: target.count + 1 };
+  return { ...page, groups };
+}
+
+/**
+ * Move an invoice on the collection board. The cache changes at once; if the server refuses,
+ * every invoices query goes back to what it was, and all of them are refetched when it settles.
+ */
+export function useSetCollectionStatus() {
+  const qc = useQueryClient();
+  const invoicesKey = [...paymentsKeys.all, "invoices"] as const;
+  return useMutation({
+    mutationFn: (v: { id: string; input: CollectionInput }) => paymentsApi.setCollectionStatus(v.id, v.input),
+    onMutate: async ({ id, input }) => {
+      await qc.cancelQueries({ queryKey: invoicesKey });
+      const snapshot = qc.getQueriesData<InvoicesPage>({ queryKey: invoicesKey });
+      const patch: Partial<InvoiceRow> = { collection_status: input.status, promised_on: input.status === "promised" ? input.promised_on : undefined };
+      for (const [key, page] of snapshot) {
+        if (page) qc.setQueryData<InvoicesPage>(key, patchInvoicesPage(page, key[2] as InvoiceQuery, id, patch));
+      }
+      return { snapshot };
+    },
+    onError: (_err, _v, ctx) => {
+      for (const [key, page] of ctx?.snapshot ?? []) qc.setQueryData(key, page);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: invoicesKey }),
+  });
 }
 
 export function useRecordPayment() {

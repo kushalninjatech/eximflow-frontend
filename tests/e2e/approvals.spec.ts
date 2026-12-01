@@ -65,8 +65,131 @@ test("approvals: filters", async ({ page, isMobile }) => {
   await expect(page.getByRole("heading", { level: 2, name: "Choose freight for Savannah" })).toBeVisible();
   await page.getByRole("tab", { name: /Deadline risk/ }).click();
   await expect(queue(page).getByRole("button")).toHaveCount(3);
+  // the filter selects its first item; wait for that before stepping with J
+  await expect(page.getByRole("heading", { level: 2, name: "Request BL corrections" })).toBeVisible();
   await page.keyboard.press("j");
   await expect(page.getByRole("heading", { level: 2, name: "Chase DG declaration" })).toBeVisible();
+});
+
+test("approvals: board, timeline and calendar views; clicking an item opens it in the list", async ({ page }) => {
+  await page.goto("/approvals");
+  const tabs = page.getByRole("tablist", { name: "Approvals view" });
+  await expect(tabs.getByRole("tab")).toHaveCount(4);
+
+  await tabs.getByRole("tab", { name: "Board" }).click();
+  const board = page.getByRole("region", { name: "Approvals by assignee" });
+  await expect(board.getByRole("group", { name: /^Unassigned, 1/ })).toBeVisible({ timeout: 15_000 });
+  await expect(board.getByRole("group", { name: /^Arjun Rao, 2/ })).toBeVisible();
+  await page.screenshot({ path: shot("approvals-board"), fullPage: true });
+
+  // the deadline grouping is computed, so it can't be dragged
+  await page.getByRole("tablist", { name: "Group board by" }).getByRole("tab", { name: "By deadline" }).click();
+  await expect(page.getByText("Grouped by when each suggestion expires")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Approvals by deadline" }).getByRole("group", { name: /^Overdue/ })).toBeVisible();
+  await page.getByRole("tablist", { name: "Group board by" }).getByRole("tab", { name: "Assigned to" }).click();
+
+  await tabs.getByRole("tab", { name: "Calendar" }).click();
+  await expect(page.getByRole("region", { name: "Approvals calendar" })).toBeVisible();
+  await page.screenshot({ path: shot("approvals-calendar"), fullPage: true });
+
+  await tabs.getByRole("tab", { name: "Timeline" }).click();
+  const timeline = page.getByRole("region", { name: "Approvals timeline" });
+  await expect(timeline).toBeVisible();
+  await page.screenshot({ path: shot("approvals-timeline"), fullPage: true });
+  await timeline.locator("button:visible", { hasText: "Chase DG declaration" }).first().click();
+  await expect(tabs.getByRole("tab", { name: "List" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("heading", { level: 2, name: "Chase DG declaration" })).toBeVisible();
+  await expect(page).toHaveURL(/\?id=apr-dg-0418/);
+
+  // the view is remembered (a deep link with ?id= always opens the list)
+  await tabs.getByRole("tab", { name: "Board" }).click();
+  await page.goto("/approvals");
+  await expect(page.getByRole("region", { name: "Approvals by assignee" })).toBeVisible({ timeout: 15_000 });
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("approvals: drag a card to reassign it; a refused drop says why and nothing is approved", async ({ page, isMobile }) => {
+  await page.goto("/approvals");
+  await page.getByRole("tablist", { name: "Approvals view" }).getByRole("tab", { name: "Board" }).click();
+  const col = (key: string) => page.locator(`[data-board-col="${key}"]`);
+  const card = (text: string) => page.getByRole("region", { name: "Approvals by assignee" }).getByRole("button", { name: new RegExp(text) });
+  await expect(col("usr_arjun")).toBeVisible({ timeout: 15_000 });
+
+  if (isMobile) {
+    // touch devices: the keyboard path (Space, arrows, Space) is the same move
+    await card("Choose freight for Savannah").focus();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Space");
+  } else {
+    const from = (await card("Choose freight for Savannah").boundingBox())!;
+    const to = (await col("usr_arjun").boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    for (let i = 1; i <= 12; i++) {
+      await page.mouse.move(from.x + from.width / 2 + ((to.x + to.width / 2 - from.x - from.width / 2) * i) / 12, from.y + from.height / 2 + ((to.y + 60 - from.y - from.height / 2) * i) / 12);
+    }
+    await page.mouse.up();
+  }
+  await expect(page.getByRole("status").filter({ hasText: "Choose freight for Savannah · assigned to Arjun Rao" })).toBeVisible();
+  await expect(col("usr_arjun").getByRole("button", { name: /Choose freight for Savannah/ })).toBeVisible();
+  await expect(col("unassigned").getByRole("button", { name: /Choose freight/ })).toHaveCount(0);
+
+  // a money approval can't go to someone whose role doesn't cover payments
+  if (isMobile) {
+    await card("Balance payment reminder").focus();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Space");
+    await expect(page.getByRole("status").filter({ hasText: "Rohan Gupta has view-only access" })).toBeVisible();
+  } else {
+    // Vikram's column is off to the right; bring it into view, Neha's column sits just left of it
+    await col("usr_vikram").scrollIntoViewIfNeeded();
+    const from = (await card("Balance payment reminder").boundingBox())!;
+    const to = (await col("usr_neha").boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    for (let i = 1; i <= 12; i++) {
+      await page.mouse.move(from.x + from.width / 2 + ((to.x + to.width / 2 - from.x - from.width / 2) * i) / 12, from.y + from.height / 2 + ((to.y + 60 - from.y - from.height / 2) * i) / 12);
+    }
+    await expect(col("usr_neha")).toContainText("can’t approve payments");
+    await page.mouse.up();
+    await expect(page.getByRole("status").filter({ hasText: "Neha Shah (Documentation) can’t approve payments" })).toBeVisible();
+  }
+  await expect(col("usr_vikram").getByRole("button", { name: /Balance payment reminder/ })).toBeVisible();
+
+  // dragging never decides: everything is still waiting
+  await page.getByRole("tablist", { name: "Approvals view" }).getByRole("tab", { name: "List" }).click();
+  await expect(queue(page).getByRole("button")).toHaveCount(5);
+});
+
+test("approvals: ⌘F focuses search and filters every view; J/K don’t fire while typing", async ({ page }) => {
+  await page.goto("/approvals");
+  await expect(queue(page).getByRole("button")).toHaveCount(5);
+  await page.keyboard.press("ControlOrMeta+f");
+  const search = page.getByRole("searchbox", { name: "Search approvals" });
+  await expect(search).toBeFocused();
+  await page.keyboard.type("exp-0421 j");
+  await expect(search).toHaveValue("exp-0421 j");
+  await search.fill("bluewave");
+  await expect(queue(page).getByRole("button")).toHaveCount(2);
+  await expect(page.getByRole("heading", { level: 2, name: "Request BL corrections" })).toBeVisible();
+  await page.screenshot({ path: shot("approvals-search"), fullPage: true });
+
+  await page.getByRole("tablist", { name: "Approvals view" }).getByRole("tab", { name: "Board" }).click();
+  const board = page.getByRole("region", { name: "Approvals by assignee" });
+  await expect(board.getByRole("button", { name: /Request BL corrections|Chase DG declaration/ })).toHaveCount(2, { timeout: 15_000 });
+  await expect(board.getByRole("button", { name: /Balance payment reminder/ })).toHaveCount(0);
+
+  await search.fill("nothing like this");
+  await expect(page.getByText("Nothing matches “nothing like this”")).toBeVisible();
+  await search.focus();
+  await page.keyboard.press("Escape");
+  await expect(search).toHaveValue("");
+  await expect(board.getByRole("button", { name: /Balance payment reminder/ })).toHaveCount(1);
 });
 
 test("approvals: unknown id", async ({ page }) => {

@@ -34,6 +34,7 @@ export function approvalsFixture(): Approval[] {
       },
       risk_flags: [],
       cta: "Approve & send",
+      assignee_id: "usr_neha",
     },
     {
       id: "apr-dg-0418",
@@ -60,6 +61,7 @@ export function approvalsFixture(): Approval[] {
       },
       risk_flags: [],
       cta: "Approve & send",
+      assignee_id: "usr_arjun",
     },
     {
       id: "apr-coa-0415",
@@ -88,6 +90,7 @@ export function approvalsFixture(): Approval[] {
       },
       risk_flags: [],
       cta: "Approve & send",
+      assignee_id: "usr_arjun",
     },
     {
       id: "apr-frt-0421",
@@ -118,6 +121,8 @@ export function approvalsFixture(): Approval[] {
       },
       risk_flags: ["money"],
       cta: "Book recommended",
+      assignee_id: null,
+      value: { amount: "6280.0000", currency: "USD" },
     },
     {
       id: "apr-pay-0384",
@@ -146,6 +151,8 @@ export function approvalsFixture(): Approval[] {
       },
       risk_flags: ["money"],
       cta: "Approve & send",
+      assignee_id: "usr_vikram",
+      value: { amount: "86450.0000", currency: "USD" },
     },
   ];
 }

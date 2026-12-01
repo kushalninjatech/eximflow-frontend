@@ -2,10 +2,13 @@
 import { ApiError } from "@/lib/api/core/errors";
 import { DAY, fromNow, mockNotFound } from "@/lib/api/core/mock";
 import type { Group } from "@/lib/api/core/types";
+import { addDays, dayKey } from "@/lib/dates";
 import { BUCKETS, TERMS_ORDER, bucketFor, daysOverdue } from "./ageing";
+import { COLLECTION, collectionInputProblem, collectionMoveRefusal } from "./collection";
 import { BUYER_PATTERNS, INVOICE_SEEDS, IN_PACK, REPORTING_CURRENCY, incentivesFixture, realisationFixture, remindersFixture } from "./fixtures";
 import { compareMoney, convertMoney, isZero, subtractMoney, sumMoney } from "./money";
 import type {
+  CollectionInput,
   IncentivesResponse,
   InvoiceQuery,
   InvoiceRow,
@@ -29,6 +32,9 @@ interface StoredInvoice {
   fx?: InvoiceRow["fx"];
   issued_at: string;
   due_at: string;
+  collection_status: InvoiceRow["collection_status"];
+  promised_on?: string;
+  last_reminded_at?: string;
 }
 
 interface State {
@@ -54,6 +60,9 @@ function initialState(): State {
       fx: s.converted ? { rate: s.converted.rate, as_of: fromNow(-DAY) } : undefined,
       issued_at: fromNow(-s.issued_days_ago * DAY),
       due_at: fromNow(s.due_in_days * DAY),
+      collection_status: s.collection?.status ?? "open",
+      promised_on: s.collection?.promised_in_days !== undefined ? addDays(dayKey(Date.now()), s.collection.promised_in_days) : undefined,
+      last_reminded_at: s.collection?.reminded_days_ago !== undefined ? fromNow(-s.collection.reminded_days_ago * DAY) : undefined,
     })),
     reminders: remindersFixture(),
     realisation: realisationFixture(),
@@ -97,6 +106,10 @@ function toRow(inv: StoredInvoice, now: number): InvoiceRow {
     bucket: bucketFor(days),
     days_overdue: Math.max(0, days),
     buyer_pattern: BUYER_PATTERNS[inv.buyer],
+    collection_status: inv.collection_status,
+    promised_on: inv.promised_on,
+    last_reminded_at: inv.last_reminded_at,
+    realise_by: addDays(dayKey(inv.issued_at), IN_PACK.realisation_window_days),
   };
 }
 
@@ -145,7 +158,9 @@ export function getInvoices(q: InvoiceQuery, now = Date.now()): InvoicesPage {
     (r) => (q.bucket === "all" || r.bucket === q.bucket) && (!q.buyer || r.buyer.name === q.buyer) && (!q.terms || r.terms === q.terms),
   );
   let groups: Group<InvoiceRow>[];
-  if (q.group_by === "ageing") {
+  if (q.group_by === "status") {
+    groups = COLLECTION.map((c) => group(filtered.filter((r) => r.collection_status === c.key), c.key, c.label));
+  } else if (q.group_by === "ageing") {
     groups = BUCKETS.map((b) => group(filtered.filter((r) => r.bucket === b.key), b.key, b.label));
   } else if (q.group_by === "buyer") {
     const buyers = [...new Set(universe.map((r) => r.buyer.name))].sort((a, b) => a.localeCompare(b));
@@ -176,7 +191,26 @@ export function approveReminder(id: string, edits?: { body: string }): PaymentRe
     r.edited = true;
   }
   r.status = "approved";
+  // The outbox sends it now that a person approved it; the invoice shows as reminded.
+  const inv = state.invoices.find((i) => i.id === r.invoice_id);
+  if (inv) {
+    inv.collection_status = "reminded";
+    inv.promised_on = undefined;
+    inv.last_reminded_at = new Date().toISOString();
+  }
   return r;
+}
+
+/** A person moved the invoice on the collection board. Records only: nothing is sent to the buyer. */
+export function setCollectionStatus(id: string, input: CollectionInput, now = Date.now()): InvoiceRow {
+  const inv = state.invoices.find((i) => i.id === id) ?? mockNotFound("Invoice");
+  const refusal = collectionMoveRefusal(inv, input.status);
+  if (refusal) throw new ApiError({ title: "Conflict", status: 409, detail: refusal });
+  const problem = collectionInputProblem(inv, input, dayKey(now));
+  if (problem) throw new ApiError({ title: "Invalid", status: 422, detail: problem });
+  inv.collection_status = input.status;
+  inv.promised_on = input.status === "promised" ? input.promised_on : undefined;
+  return toRow(inv, now);
 }
 
 export function snoozeReminder(id: string, days: number): PaymentReminder {

@@ -81,7 +81,7 @@ export function SegChoice<K extends string>({ items, value, onChange, label }: {
             type="button"
             aria-pressed={on}
             onClick={() => onChange(it.key)}
-            className={cn("h-7 flex-1 rounded-md text-[12.5px] max-shell:h-9", on ? "bg-white font-semibold text-ink shadow-tab" : "text-ink-3 hover:text-ink")}
+            className={cn("h-7 flex-1 rounded-md text-[12.5px] max-shell:h-11", on ? "bg-white font-semibold text-ink shadow-tab" : "text-ink-3 hover:text-ink")}
           >
             {it.label}
           </button>

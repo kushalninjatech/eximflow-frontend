@@ -21,6 +21,8 @@ export function countFindings(findings: Finding[]): FindingCounts {
     blocking: findings.filter((f) => f.severity === "blocking").length,
     warning: findings.filter((f) => f.severity === "warning").length,
     open: findings.filter((f) => f.decision === null).length,
+    open_blocking: findings.filter((f) => f.severity === "blocking" && f.decision === null).length,
+    to_correct: findings.filter((f) => f.decision === "correct").length,
     total: findings.length,
   };
 }
@@ -38,6 +40,9 @@ function build(d: Draft): DocumentDetail {
   };
 }
 
+/** PL and CoA both feed the same shipping instructions. */
+const EXP_0415_SI_CUTOFF = fromNow(2 * DAY + 4 * HOUR);
+
 const BL_0409: Draft = {
   id: "doc-bl-0409",
   kind: "bl_draft",
@@ -48,6 +53,9 @@ const BL_0409: Draft = {
   cargo: "Combed cotton yarn",
   source: { from: "Evergreen", via: "BlueWave", channel: "email" },
   received_at: fromNow(-48 * MIN),
+  read_at: fromNow(-46 * MIN),
+  reviewed_at: null,
+  cutoff: { label: "SI cut-off", at: fromNow(20 * HOUR) },
   extraction: "extracted",
   review: "needs_review",
   page_count: 1,
@@ -157,6 +165,9 @@ const BK_0418: Draft = {
   cargo: "Ethyl acetate, 80 drums",
   source: { from: "Hapag-Lloyd", via: "BlueWave", channel: "email" },
   received_at: fromNow(-5 * HOUR - 20 * MIN),
+  read_at: fromNow(-5 * HOUR - 17 * MIN),
+  reviewed_at: null,
+  cutoff: { label: "DG declaration", at: fromNow(14 * HOUR + 10 * MIN) },
   extraction: "extracted",
   review: "needs_review",
   page_count: 1,
@@ -233,6 +244,9 @@ const PL_0415: Draft = {
   cargo: "Paracetamol API, 12 MT",
   source: { from: "Suvidha Pharmachem", channel: "email" },
   received_at: fromNow(-1 * DAY - 3 * HOUR),
+  read_at: fromNow(-1 * DAY - 2 * HOUR - 55 * MIN),
+  reviewed_at: fromNow(-23 * HOUR),
+  cutoff: { label: "SI cut-off", at: EXP_0415_SI_CUTOFF },
   extraction: "extracted",
   review: "checked",
   page_count: 1,
@@ -290,6 +304,9 @@ const COO_0402: Draft = {
   cargo: "Whole cumin, 18 MT",
   source: { from: "Chamber of commerce", via: "BlueWave", channel: "upload" },
   received_at: fromNow(-3 * DAY - 2 * HOUR),
+  read_at: fromNow(-3 * DAY - 1 * HOUR - 58 * MIN),
+  reviewed_at: fromNow(-2 * DAY - 20 * HOUR),
+  cutoff: { label: "Gate-in", at: fromNow(1 * DAY + 6 * HOUR) },
   extraction: "extracted",
   review: "checked",
   page_count: 1,
@@ -343,6 +360,9 @@ const COA_0415: Draft = {
   cargo: "Paracetamol API, 12 MT",
   source: { from: "Suvidha Pharmachem", channel: "email" },
   received_at: fromNow(-6 * MIN),
+  read_at: null,
+  reviewed_at: null,
+  cutoff: { label: "SI cut-off", at: EXP_0415_SI_CUTOFF },
   extraction: "reading",
   review: "reading",
   page_count: 2,

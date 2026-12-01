@@ -1,6 +1,7 @@
 // Synthetic demo data only (CLAUDE.md rule 5). Dates are relative to now.
 import type { Money } from "@/lib/api/core/types";
-import type { CountryPackCopy, IncentiveProgram, PaymentReminder, PaymentTerms, RealisationRow } from "./types";
+import { DAY, fromNow } from "@/lib/api/core/mock";
+import type { CollectionStatus, CountryPackCopy, IncentiveProgram, PaymentReminder, PaymentTerms, RealisationRow } from "./types";
 
 export const REPORTING_CURRENCY = "USD";
 
@@ -18,6 +19,7 @@ export const IN_PACK: CountryPackCopy = {
     { key: "certificate_issued", label: "e-BRC issued", description: "e-BRC issued by DGFT" },
   ],
   incentives_note: "Claims and amendment requests are drafted for you. Nothing is filed with ICEGATE or DGFT until you approve it.",
+  realisation_window_days: 270,
 };
 
 const usd = (amount: string): Money => ({ amount, currency: "USD" });
@@ -34,6 +36,7 @@ export interface InvoiceSeed {
   converted?: { amount: Money; rate: string };
   due_in_days: number;
   issued_days_ago: number;
+  collection?: { status: CollectionStatus; promised_in_days?: number; reminded_days_ago?: number };
 }
 
 const EUR_RATE = "1.0850";
@@ -41,19 +44,19 @@ const EUR_RATE = "1.0850";
 export const INVOICE_SEEDS: InvoiceSeed[] = [
   // overdue
   { id: "inv-0371", number: "INV/26-27/0371", buyer: "Rhein Chemie Handels GmbH", shipment_ref: "EXP-0352", terms: "DA 60", amount: usd("84600.0000"), due_in_days: -26, issued_days_ago: 86 },
-  { id: "inv-0391", number: "INV/26-27/0391", buyer: "Red Sea Trading Est.", shipment_ref: "EXP-0391", terms: "CAD", amount: usd("33400.0000"), due_in_days: -9, issued_days_ago: 24 },
-  { id: "inv-0355", number: "INV/26-27/0355", buyer: "Casa Nova Revestimentos", shipment_ref: "EXP-0344", terms: "DA 45", amount: usd("68300.0000"), due_in_days: -44, issued_days_ago: 89 },
+  { id: "inv-0391", number: "INV/26-27/0391", buyer: "Red Sea Trading Est.", shipment_ref: "EXP-0391", terms: "CAD", amount: usd("33400.0000"), due_in_days: -9, issued_days_ago: 24, collection: { status: "promised", promised_in_days: 2 } },
+  { id: "inv-0355", number: "INV/26-27/0355", buyer: "Casa Nova Revestimentos", shipment_ref: "EXP-0344", terms: "DA 45", amount: usd("68300.0000"), due_in_days: -44, issued_days_ago: 89, collection: { status: "reminded", reminded_days_ago: 12 } },
   // not due
   { id: "inv-0377", number: "INV/26-27/0377", buyer: "Busan Textile Co.", shipment_ref: "EXP-0409", terms: "DA 30", amount: usd("71800.0000"), due_in_days: 8, issued_days_ago: 22 },
-  { id: "inv-0386", number: "INV/26-27/0386", buyer: "Al Noor Foodstuff LLC", shipment_ref: "EXP-0402", terms: "CAD", amount: usd("62400.0000"), due_in_days: 5, issued_days_ago: 10 },
-  { id: "inv-0399", number: "INV/26-27/0399", buyer: "Red Sea Trading Est.", shipment_ref: "EXP-0399", terms: "CAD", amount: usd("41600.0000"), due_in_days: 6, issued_days_ago: 9 },
+  { id: "inv-0386", number: "INV/26-27/0386", buyer: "Al Noor Foodstuff LLC", shipment_ref: "EXP-0402", terms: "CAD", amount: usd("62400.0000"), due_in_days: 5, issued_days_ago: 10, collection: { status: "reminded", reminded_days_ago: 1 } },
+  { id: "inv-0399", number: "INV/26-27/0399", buyer: "Red Sea Trading Est.", shipment_ref: "EXP-0399", terms: "CAD", amount: usd("41600.0000"), due_in_days: 6, issued_days_ago: 9, collection: { status: "disputed" } },
   { id: "inv-0398", number: "INV/26-27/0398", buyer: "Al Noor Foodstuff LLC", shipment_ref: "EXP-0398", terms: "CAD", amount: usd("58900.0000"), due_in_days: 12, issued_days_ago: 3 },
   { id: "inv-0394", number: "INV/26-27/0394", buyer: "Busan Textile Co.", shipment_ref: "EXP-0394", terms: "DA 30", amount: usd("69450.0000"), due_in_days: 15, issued_days_ago: 15 },
   { id: "inv-0409", number: "INV/26-27/0409", buyer: "Savannah Auto Parts Inc.", shipment_ref: "EXP-0421", terms: "DA 30", amount: usd("40960.0000"), due_in_days: 23, issued_days_ago: 7 },
   { id: "inv-0395", number: "INV/26-27/0395", buyer: "Savannah Auto Parts Inc.", shipment_ref: "EXP-0397", terms: "DA 30", amount: usd("88300.0000"), due_in_days: 27, issued_days_ago: 3 },
   { id: "inv-0406", number: "INV/26-27/0406", buyer: "Busan Textile Co.", shipment_ref: "EXP-0406", terms: "DA 30", amount: usd("84200.0000"), due_in_days: 29, issued_days_ago: 1 },
   { id: "inv-0388", number: "INV/26-27/0388", buyer: "Scheldt Chemicals NV", shipment_ref: "EXP-0391", terms: "DA 60", amount: eur("72000.0000"), converted: { amount: usd("78120.0000"), rate: EUR_RATE }, due_in_days: 36, issued_days_ago: 24 },
-  { id: "inv-0400", number: "INV/26-27/0400", buyer: "Casa Nova Revestimentos", shipment_ref: "EXP-0400", terms: "DA 45", amount: usd("93800.0000"), due_in_days: 38, issued_days_ago: 7 },
+  { id: "inv-0400", number: "INV/26-27/0400", buyer: "Casa Nova Revestimentos", shipment_ref: "EXP-0400", terms: "DA 45", amount: usd("93800.0000"), due_in_days: 38, issued_days_ago: 7, collection: { status: "on_hold" } },
   { id: "inv-0390", number: "INV/26-27/0390", buyer: "Hanseatic Pharma Trading", shipment_ref: "EXP-0415", terms: "DA 60", amount: eur("88500.0000"), converted: { amount: usd("96022.5000"), rate: EUR_RATE }, due_in_days: 40, issued_days_ago: 20 },
   { id: "inv-0362", number: "INV/26-27/0362", buyer: "Veldhuis Pharma BV", shipment_ref: "EXP-0362", terms: "DA 60", amount: usd("91000.0000"), due_in_days: 44, issued_days_ago: 16 },
   { id: "inv-0393", number: "INV/26-27/0393", buyer: "Rhein Chemie Handels GmbH", shipment_ref: "EXP-0393", terms: "DA 60", amount: usd("160000.0000"), due_in_days: 47, issued_days_ago: 13 },
@@ -83,6 +86,7 @@ export function remindersFixture(): PaymentReminder[] {
       why: "INV 0371 · 26 days late · they usually pay 4 days late, so this is unusual",
       body: "Dear Jonas,\nA quick note that invoice INV/26-27/0371 for $84,600 (EXP-0352) fell due on 5 November. Could you share the expected payment date? The statement of account is attached.\nBest regards, Priya",
       status: "ready",
+      drafted_at: fromNow(-2 * DAY),
     },
     {
       id: "rem-0391",
@@ -93,6 +97,7 @@ export function remindersFixture(): PaymentReminder[] {
       why: "INV 0391 · documents released by bank on 24 Nov",
       body: "Salam Faisal, documents for EXP-0391 were released to you on 24 Nov. Payment of $33,400 is now 9 days late. Please confirm the transfer date. Shukran.",
       status: "ready",
+      drafted_at: fromNow(-2 * DAY),
     },
     {
       id: "rem-0355",
@@ -103,6 +108,7 @@ export function remindersFixture(): PaymentReminder[] {
       why: "INV 0355 · 44 days late · second reminder, firmer tone",
       body: "Dear team,\nThis is our second reminder for INV/26-27/0355 ($68,300), due 18 October. Please arrange payment this week or let us know of any dispute so we can resolve it.\nRegards, Priya",
       status: "ready",
+      drafted_at: fromNow(-2 * DAY),
     },
   ];
 }
@@ -112,7 +118,7 @@ export function realisationFixture(): RealisationRow[] {
     { id: "rl-0340", invoice_id: "inv-0340", invoice_number: "INV/26-27/0340", buyer: "Busan Textile Co.", received: usd("68200.0000"), completed: 4, next: { text: "e-BRC issued 28 Nov", tone: "ok" }, can_file: false },
     { id: "rl-0348", invoice_id: "inv-0348", invoice_number: "INV/26-27/0348", buyer: "Savannah Auto Parts Inc.", received: usd("38900.0000"), completed: 3, next: { text: "Waiting on DGFT · day 3", tone: "neutral" }, can_file: false },
     {
-      id: "rl-0365", invoice_id: "inv-0365", invoice_number: "INV/26-27/0365", buyer: "Veldhuis Pharma BV", received: usd("91000.0000"), completed: 2, next: { text: "Ready to file", tone: "info" }, can_file: true,
+      id: "rl-0365", invoice_id: "inv-0365", invoice_number: "INV/26-27/0365", buyer: "Veldhuis Pharma BV", received: usd("91000.0000"), completed: 2, next: { text: "Ready to file", tone: "info" }, can_file: true, file_by: fromNow(6 * DAY),
       filing_draft: [
         { field: "Shipping bill", value: "SB 8812044 · 12 Sep" },
         { field: "FIRA", value: "FIRA/HDFC/26/118204 · 24 Nov" },
@@ -121,7 +127,7 @@ export function realisationFixture(): RealisationRow[] {
       ],
     },
     {
-      id: "rl-0360", invoice_id: "inv-0360", invoice_number: "INV/26-27/0360", buyer: "Al Noor Foodstuff LLC", received: usd("56255.0000"), completed: 2, next: { text: "Short $45 · bank charges, confirm", tone: "warn" }, can_file: true,
+      id: "rl-0360", invoice_id: "inv-0360", invoice_number: "INV/26-27/0360", buyer: "Al Noor Foodstuff LLC", received: usd("56255.0000"), completed: 2, next: { text: "Short $45 · bank charges, confirm", tone: "warn" }, can_file: true, file_by: fromNow(3 * DAY),
       shortfall: usd("45.0000"),
       filing_draft: [
         { field: "Shipping bill", value: "SB 8790316 · 2 Sep" },
@@ -132,7 +138,7 @@ export function realisationFixture(): RealisationRow[] {
       ],
     },
     {
-      id: "rl-0357", invoice_id: "inv-0357", invoice_number: "INV/26-27/0357", buyer: "Hanseatic Pharma Trading", received: eur("61400.0000"), completed: 2, next: { text: "Ready to file", tone: "info" }, can_file: true,
+      id: "rl-0357", invoice_id: "inv-0357", invoice_number: "INV/26-27/0357", buyer: "Hanseatic Pharma Trading", received: eur("61400.0000"), completed: 2, next: { text: "Ready to file", tone: "info" }, can_file: true, file_by: fromNow(9 * DAY),
       filing_draft: [
         { field: "Shipping bill", value: "SB 8801771 · 6 Sep" },
         { field: "FIRA", value: "FIRA/SBI/26/40518 · 27 Nov" },
@@ -140,7 +146,7 @@ export function realisationFixture(): RealisationRow[] {
         { field: "Purpose code", value: "P0102 · export of goods" },
       ],
     },
-    { id: "rl-0352", invoice_id: "inv-0352", invoice_number: "INV/26-27/0352", buyer: "Scheldt Chemicals NV", received: usd("79500.0000"), completed: 1, next: { text: "FIRA expected from bank by 11:00", tone: "neutral" }, can_file: false },
+    { id: "rl-0352", invoice_id: "inv-0352", invoice_number: "INV/26-27/0352", buyer: "Scheldt Chemicals NV", received: usd("79500.0000"), completed: 1, next: { text: "FIRA expected from bank by 11:00", tone: "neutral" }, can_file: false, file_by: fromNow(16 * DAY) },
   ];
 }
 

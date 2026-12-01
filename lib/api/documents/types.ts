@@ -27,7 +27,26 @@ export interface FindingCounts {
   blocking: number;
   warning: number;
   open: number;
+  /** Blocking findings that still need a decision. */
+  open_blocking: number;
+  /** Findings the person added to the correction request. */
+  to_correct: number;
   total: number;
+}
+
+/** The shipment cut-off a document matters for, e.g. the SI cut-off for a BL draft. */
+export interface DocumentCutoff {
+  /** "SI cut-off" */
+  label: string;
+  at: string;
+}
+
+/** Review states a person can set by hand on the Documents board (`PATCH /documents/{id}`). */
+export type ManualReviewStatus = "needs_review" | "checked";
+
+export interface DocumentsViewPreference {
+  view: "list" | "board" | "timeline" | "calendar";
+  group_by: "status" | "shipment";
 }
 
 export interface DocumentSummary {
@@ -42,6 +61,11 @@ export interface DocumentSummary {
   cargo: string;
   source: DocumentSource;
   received_at: string;
+  /** When reading finished; null while reading. */
+  read_at: string | null;
+  /** When the review finished (checked or correction requested); null until then. */
+  reviewed_at: string | null;
+  cutoff: DocumentCutoff | null;
   extraction: ExtractionStatus;
   review: ReviewStatus;
   fields_count: number;

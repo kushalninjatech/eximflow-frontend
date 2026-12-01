@@ -1,9 +1,10 @@
 // Module-level mock state for approvals: mutations change it so the UI reacts (approve → item leaves the queue).
 import { ApiError, HOUR, MIN, fromNow, mockNotFound } from "@/lib/api/core";
 import { demoUser } from "@/lib/auth/session";
+import { approvalLimitsFixture, usersFixture } from "@/lib/api/settings/fixtures";
 import { AUTO_APPROVED_TODAY, approvalsFixture } from "./fixtures";
-import { autonomyEligibility } from "./policy";
-import type { Approval, ApprovalQueue, ApproveInput, CorrectionRequestInput } from "./types";
+import { assignmentRefusal, autonomyEligibility } from "./policy";
+import type { Approval, ApprovalQueue, ApprovalsViewPreference, ApproveInput, CorrectionRequestInput } from "./types";
 
 interface AutonomyPolicy {
   action_type: Approval["action_type"];
@@ -16,6 +17,10 @@ let approvals: Approval[] | null = null;
 let policies: AutonomyPolicy[] = [];
 let seq = 0;
 
+export const DEFAULT_VIEW_PREFERENCE: ApprovalsViewPreference = { view: "list", board_group_by: "assignee" };
+const PREF_KEY = "pref:approvals";
+let preference: ApprovalsViewPreference = DEFAULT_VIEW_PREFERENCE;
+
 function all(): Approval[] {
   if (!approvals) approvals = approvalsFixture();
   return approvals;
@@ -24,6 +29,7 @@ function all(): Approval[] {
 /** Tests only: back to the fixture. */
 export function resetApprovalsMock(): void {
   approvals = null;
+  preference = DEFAULT_VIEW_PREFERENCE;
   policies = [];
   seq = 0;
 }
@@ -94,6 +100,7 @@ export function createCorrectionRequestMock(input: CorrectionRequestInput): Appr
   if (input.corrections.length === 0) throw new ApiError({ title: "Nothing to correct", status: 422, detail: "Add at least one finding to the correction request" });
   const list = all();
   const prior = list.findIndex((a) => a.status === "pending" && a.document_id === input.document_id);
+  const assignee = prior >= 0 ? list[prior].assignee_id : null;
   if (prior >= 0) list.splice(prior, 1);
   seq += 1;
   const n = input.corrections.length;
@@ -128,7 +135,42 @@ export function createCorrectionRequestMock(input: CorrectionRequestInput): Appr
     },
     risk_flags: [],
     cta: "Approve & send",
+    assignee_id: assignee,
   };
   list.unshift(a);
   return a;
+}
+
+/**
+ * Board "Assigned to" → `POST /approvals/{id}/assign`. Only changes who decides; never approves, rejects or sends.
+ * Mirrors the backend's rule: the assignee's role must cover this kind of approval, up to their approval limit.
+ */
+export function assignMock(id: string, userId: string | null): Approval {
+  const a = pending(id);
+  const user = userId === null ? null : usersFixture().find((u) => u.id === userId && u.status === "active");
+  if (user === undefined) throw new ApiError({ title: "Unknown person", status: 422, detail: "That person isn’t an active member of your team" });
+  const refusal = assignmentRefusal(a, user, approvalLimitsFixture());
+  if (refusal) throw new ApiError({ title: "Not allowed", status: 422, detail: refusal });
+  a.assignee_id = userId;
+  return a;
+}
+
+export function getViewPreferenceMock(): ApprovalsViewPreference {
+  try {
+    const raw = window.localStorage.getItem(PREF_KEY);
+    if (raw) return { ...DEFAULT_VIEW_PREFERENCE, ...(JSON.parse(raw) as Partial<ApprovalsViewPreference>) };
+  } catch {
+    // storage unavailable: fall back to memory
+  }
+  return preference;
+}
+
+export function saveViewPreferenceMock(p: ApprovalsViewPreference): ApprovalsViewPreference {
+  preference = p;
+  try {
+    window.localStorage.setItem(PREF_KEY, JSON.stringify(p));
+  } catch {
+    // storage unavailable: memory only
+  }
+  return p;
 }

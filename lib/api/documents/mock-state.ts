@@ -4,9 +4,14 @@ import { ApiError, mockNotFound } from "@/lib/api/core";
 import { demoTenant, demoUser } from "@/lib/auth/session";
 import { formatTime } from "@/lib/format";
 import { countFindings, documentsFixture } from "./fixtures";
-import type { DocumentDetail, DocumentListFilter, DocumentSummary, FindingDecision, SendCorrectionResult } from "./types";
+import { reviewMoveRefusal } from "./rules";
+import type { DocumentDetail, DocumentListFilter, DocumentSummary, DocumentsViewPreference, FindingDecision, ManualReviewStatus, SendCorrectionResult } from "./types";
 
 let docs: DocumentDetail[] | null = null;
+
+export const DEFAULT_DOCUMENTS_PREFERENCE: DocumentsViewPreference = { view: "list", group_by: "status" };
+const PREF_KEY = "pref:documents";
+let preference: DocumentsViewPreference = DEFAULT_DOCUMENTS_PREFERENCE;
 
 function all(): DocumentDetail[] {
   if (!docs) docs = documentsFixture();
@@ -16,6 +21,7 @@ function all(): DocumentDetail[] {
 /** Tests only: back to the fixture. */
 export function resetDocumentsMock(): void {
   docs = null;
+  preference = DEFAULT_DOCUMENTS_PREFERENCE;
 }
 
 export function toSummary(d: DocumentDetail): DocumentSummary {
@@ -29,6 +35,9 @@ export function toSummary(d: DocumentDetail): DocumentSummary {
     cargo: d.cargo,
     source: d.source,
     received_at: d.received_at,
+    read_at: d.read_at,
+    reviewed_at: d.reviewed_at,
+    cutoff: d.cutoff,
     extraction: d.extraction,
     review: d.review,
     fields_count: d.fields_count,
@@ -73,6 +82,7 @@ export function sendCorrectionMock(id: string): SendCorrectionResult {
   const corrections = pick("correct");
   if (corrections.length === 0) {
     d.review = "checked";
+    d.reviewed_at = new Date().toISOString();
     return { document: d, approval_id: null };
   }
   const corrected = new Set(d.findings.filter((f) => f.decision === "correct").map((f) => f.field));
@@ -94,6 +104,43 @@ export function sendCorrectionMock(id: string): SendCorrectionResult {
     company_name: demoTenant.name,
   });
   d.review = "correction_requested";
+  d.reviewed_at = new Date().toISOString();
   d.correction_approval_id = approval.id;
   return { document: d, approval_id: approval.id };
+}
+
+/**
+ * Board move: mark a fully decided document checked, or reopen a checked one.
+ * Mirrors the backend guard; never creates or sends a correction request.
+ */
+export function setReviewMock(id: string, to: ManualReviewStatus): DocumentSummary {
+  const d = getDocumentMock(id);
+  const refusal = reviewMoveRefusal(toSummary(d), to);
+  if (refusal) {
+    const undecided = d.review === "needs_review" && to === "checked";
+    throw new ApiError({ title: undecided ? "Decisions missing" : "Not allowed", status: undecided ? 422 : 409, detail: refusal });
+  }
+  d.review = to;
+  d.reviewed_at = to === "checked" ? new Date().toISOString() : null;
+  return toSummary(d);
+}
+
+export function getDocumentsPreferenceMock(): DocumentsViewPreference {
+  try {
+    const raw = window.localStorage.getItem(PREF_KEY);
+    if (raw) return { ...DEFAULT_DOCUMENTS_PREFERENCE, ...(JSON.parse(raw) as Partial<DocumentsViewPreference>) };
+  } catch {
+    // storage unavailable: fall back to memory
+  }
+  return preference;
+}
+
+export function saveDocumentsPreferenceMock(p: DocumentsViewPreference): DocumentsViewPreference {
+  preference = p;
+  try {
+    window.localStorage.setItem(PREF_KEY, JSON.stringify(p));
+  } catch {
+    // storage unavailable: memory only
+  }
+  return p;
 }

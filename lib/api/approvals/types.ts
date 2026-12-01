@@ -70,6 +70,10 @@ export interface Approval {
   risk_flags: RiskFlag[];
   /** Primary button label: "Approve & send", "Book recommended". */
   cta: string;
+  /** Team member who decides it (`GET /users` id); null while unassigned. */
+  assignee_id: string | null;
+  /** Money at stake when approving commits or chases money; checked against the assignee's approval limit. */
+  value?: Money;
   resolved_at?: string;
   resolved_by?: string;
   edits?: ApprovalEdits;
@@ -104,4 +108,16 @@ export interface CorrectionRequestInput {
   confidence: number;
   sender_name: string;
   company_name: string;
+}
+
+/** Views offered on the Approvals page, in ViewTabs order. */
+export type ApprovalsView = "list" | "board" | "timeline" | "calendar";
+
+/** Board columns: who decides it (editable by drag) or when it expires (computed). */
+export type ApprovalsBoardGroup = "assignee" | "deadline";
+
+/** `GET/PUT /me/view-preferences/approvals` */
+export interface ApprovalsViewPreference {
+  view: ApprovalsView;
+  board_group_by: ApprovalsBoardGroup;
 }

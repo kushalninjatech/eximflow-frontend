@@ -10,7 +10,7 @@ export const BUCKETS: { key: AgeingBucket; label: string }[] = [
 
 export const TERMS_ORDER: PaymentTerms[] = ["Advance", "CAD", "DA 30", "DA 45", "DA 60", "LC 60"];
 
-export const GROUP_LABEL: Record<InvoiceGroupBy, string> = { ageing: "Ageing", buyer: "Buyer", terms: "Terms" };
+export const GROUP_LABEL: Record<InvoiceGroupBy, string> = { status: "Collection status", ageing: "Ageing", buyer: "Buyer", terms: "Terms" };
 
 /** Whole days past the due date (0 or negative when not yet due). */
 export function daysOverdue(dueAt: string, now = Date.now()): number {

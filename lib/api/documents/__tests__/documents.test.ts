@@ -19,7 +19,7 @@ describe("documents mock", () => {
       [3, "Notify party not as instructed", "warning"],
     ]);
     expect(d.fields.filter((f) => f.status === "match")).toHaveLength(14);
-    expect(d.finding_counts).toEqual({ blocking: 2, warning: 1, open: 3, total: 3 });
+    expect(d.finding_counts).toEqual({ blocking: 2, warning: 1, open: 3, open_blocking: 2, to_correct: 0, total: 3 });
   });
 
   it("lists newest first and filters by review status", () => {

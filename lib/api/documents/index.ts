@@ -1,11 +1,30 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { approvalsKeys } from "@/lib/api/approvals";
 import { ApiError, apiBaseUrl, mockResponse, pickAdapter, request, type Page } from "@/lib/api/core";
-import { decideFindingMock, getDocumentMock, listDocumentsMock, sendCorrectionMock } from "./mock-state";
-import type { DocumentDetail, DocumentListFilter, DocumentSummary, FindingDecision, SendCorrectionResult } from "./types";
+import {
+  DEFAULT_DOCUMENTS_PREFERENCE,
+  decideFindingMock,
+  getDocumentMock,
+  getDocumentsPreferenceMock,
+  listDocumentsMock,
+  saveDocumentsPreferenceMock,
+  sendCorrectionMock,
+  setReviewMock,
+} from "./mock-state";
+import type {
+  DocumentDetail,
+  DocumentListFilter,
+  DocumentSummary,
+  DocumentsViewPreference,
+  FindingDecision,
+  ManualReviewStatus,
+  SendCorrectionResult,
+} from "./types";
 
 export type * from "./types";
 export { DECISION_LABEL, SEVERITY } from "./types";
+export { DEFAULT_DOCUMENTS_PREFERENCE };
+export { matchesDocument, needsDecisions, reviewMoveRefusal } from "./rules";
 
 export interface DocumentsApi {
   /** `GET /documents?status=` — additive endpoint for the Documents index. */
@@ -15,6 +34,10 @@ export interface DocumentsApi {
   decide(id: string, findingId: string, decision: FindingDecision | null): Promise<DocumentDetail>;
   /** `POST /documents/{id}/correction-request` — additive: turns decisions into an approval. */
   sendCorrection(id: string): Promise<SendCorrectionResult>;
+  /** Board move: mark a fully decided document checked, or reopen a checked one. Never sends anything. */
+  setReview(id: string, review: ManualReviewStatus): Promise<DocumentSummary>;
+  viewPreference(): Promise<DocumentsViewPreference>;
+  saveViewPreference(p: DocumentsViewPreference): Promise<DocumentsViewPreference>;
 }
 
 const http: DocumentsApi = {
@@ -23,6 +46,10 @@ const http: DocumentsApi = {
   decide: (id, findingId, decision) =>
     request(`/documents/${encodeURIComponent(id)}/findings/${encodeURIComponent(findingId)}`, { method: "PATCH", body: { decision } }),
   sendCorrection: (id) => request(`/documents/${encodeURIComponent(id)}/correction-request`, { method: "POST" }),
+  // TODO(verify): not in backend brief §5
+  setReview: (id, review) => request(`/documents/${encodeURIComponent(id)}`, { method: "PATCH", body: { review } }),
+  viewPreference: () => request("/me/view-preferences/documents"),
+  saveViewPreference: (p) => request("/me/view-preferences/documents", { method: "PUT", body: p }),
 };
 
 async function run<T>(fn: () => T): Promise<T> {
@@ -35,6 +62,9 @@ const mock: DocumentsApi = {
   get: (id) => run(() => getDocumentMock(id)),
   decide: (id, findingId, decision) => run(() => decideFindingMock(id, findingId, decision)),
   sendCorrection: (id) => run(() => sendCorrectionMock(id)),
+  setReview: (id, review) => run(() => setReviewMock(id, review)),
+  viewPreference: () => mockResponse(getDocumentsPreferenceMock(), 0),
+  saveViewPreference: (p) => run(() => saveDocumentsPreferenceMock(p)),
 };
 
 export const documentsApi = pickAdapter({ mock, http });
@@ -48,6 +78,7 @@ export const documentsKeys = {
   all: ["documents"] as const,
   list: (filter: DocumentListFilter) => [...documentsKeys.all, "list", filter] as const,
   detail: (id: string) => [...documentsKeys.all, "detail", id] as const,
+  preference: () => [...documentsKeys.all, "view-preference"] as const,
 };
 
 const noRetryOn404 = (count: number, err: unknown) => !(err instanceof ApiError && err.status === 404) && count < 1;
@@ -97,5 +128,42 @@ export function useSendCorrection(id: string) {
       void qc.invalidateQueries({ queryKey: [...documentsKeys.all, "list"] });
       return qc.invalidateQueries({ queryKey: approvalsKeys.all });
     },
+  });
+}
+
+/**
+ * Board move between review statuses. Optimistic: every cached list shows the new status at once,
+ * and goes back if the server refuses (the board then shows the reason).
+ */
+export function useMoveDocument() {
+  const qc = useQueryClient();
+  const listKey = [...documentsKeys.all, "list"];
+  return useMutation({
+    mutationFn: ({ id, review }: { id: string; review: ManualReviewStatus }) => documentsApi.setReview(id, review),
+    onMutate: async ({ id, review }) => {
+      await qc.cancelQueries({ queryKey: listKey });
+      const prev = qc.getQueriesData<Page<DocumentSummary>>({ queryKey: listKey });
+      qc.setQueriesData<Page<DocumentSummary>>({ queryKey: listKey }, (page) =>
+        page ? { ...page, items: page.items.map((d) => (d.id === id ? { ...d, review } : d)) } : page,
+      );
+      return { prev };
+    },
+    onError: (_e, _v, ctx) => ctx?.prev.forEach(([key, data]) => qc.setQueryData(key, data)),
+    onSettled: (_d, _e, { id }) => {
+      void qc.invalidateQueries({ queryKey: documentsKeys.detail(id) });
+      return qc.invalidateQueries({ queryKey: listKey });
+    },
+  });
+}
+
+export function useViewPreference() {
+  return useQuery({ queryKey: documentsKeys.preference(), queryFn: documentsApi.viewPreference, staleTime: Infinity });
+}
+
+export function useSaveViewPreference() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (p: DocumentsViewPreference) => documentsApi.saveViewPreference(p),
+    onMutate: (p) => qc.setQueryData(documentsKeys.preference(), p),
   });
 }

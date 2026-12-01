@@ -4,25 +4,34 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, errorMessage } from "@/lib/api/core";
 import {
+  DEFAULT_VIEW_PREFERENCE,
   FILTERS,
   matchesFilter,
+  matchesSearch,
   nextAfter,
   useApproval,
   useApprovals,
+  useApprovalsViewPreference,
   useApprove,
   useReject,
+  useSaveApprovalsViewPreference,
   type Approval,
   type ApprovalEdits,
   type ApprovalFilter,
+  type ApprovalsView,
 } from "@/lib/api/approvals";
+import { useApprovalLimits, useUsers } from "@/lib/api/settings";
 import { cn } from "@/lib/cn";
 import { useNow } from "@/lib/use-now";
-import { PageHeader } from "@/components/shell/panel";
-import { ButtonLink } from "@/components/ui/button";
+import { SearchField } from "@/components/search/find";
+import { PageBody, PageHeader } from "@/components/shell/panel";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { EmptyState, ErrorState, Segmented, Skeleton } from "@/components/ui/primitives";
 import { useToast, useToastOffset } from "@/components/ui/toast";
+import { ViewTabs } from "@/components/views";
 import { ApprovalDetail, chosenOption, ctaLabel } from "./approval-detail";
 import { ApprovalQueue } from "./approval-queue";
+import { ApprovalsBoard, ApprovalsCalendar, ApprovalsTimeline } from "./approval-views";
 import { RejectDialog } from "./reject-dialog";
 import { useHotkeys } from "./use-hotkeys";
 
@@ -37,6 +46,15 @@ export function ApprovalsScreen() {
   const params = useSearchParams();
   const urlId = params.get("id");
   const [filter, setFilter] = useState<ApprovalFilter>("all");
+  const [query, setQuery] = useState("");
+  // A deep link to one approval (?id=) always opens the list, whatever view was saved.
+  const [forceList, setForceList] = useState(() => !!urlId);
+  const prefQuery = useApprovalsViewPreference();
+  const savePref = useSaveApprovalsViewPreference();
+  const pref = prefQuery.data ?? DEFAULT_VIEW_PREFERENCE;
+  const view: ApprovalsView = forceList ? "list" : pref.view;
+  const users = useUsers();
+  const limits = useApprovalLimits();
   const [edits, setEdits] = useState<Record<string, ApprovalEdits | undefined>>({});
   const [allow, setAllow] = useState<Record<string, boolean>>({});
   const [editing, setEditing] = useState(false);
@@ -52,7 +70,7 @@ export function ApprovalsScreen() {
   const reject = useReject();
 
   const items = queue.data?.items ?? [];
-  const visible = items.filter((a) => matchesFilter(a, filter));
+  const visible = items.filter((a) => matchesFilter(a, filter) && matchesSearch(a, query));
   const inQueue = urlId ? items.find((a) => a.id === urlId) : undefined;
   const single = useApproval(urlId, !!queue.data && !inQueue);
   const linkedMissing = !!urlId && !inQueue && single.error instanceof ApiError && single.error.status === 404;
@@ -130,7 +148,18 @@ export function ApprovalsScreen() {
     }
   };
 
-  useHotkeys({ "mod+enter": doApprove, e: doEdit, j: () => move(1), k: () => move(-1) }, !rejecting);
+  // J/K/E/⌘↵ belong to the list; on the board Space and the arrows move cards instead.
+  useHotkeys({ "mod+enter": doApprove, e: doEdit, j: () => move(1), k: () => move(-1) }, !rejecting && view === "list");
+
+  const setView = (v: ApprovalsView) => {
+    setForceList(false);
+    savePref.mutate({ ...pref, view: v });
+  };
+  /** Clicking an item in any other view opens it in the list. */
+  const openInList = (a: Approval) => {
+    setView("list");
+    select(a.id, true);
+  };
 
   const left = items.length;
 
@@ -139,8 +168,13 @@ export function ApprovalsScreen() {
       <PageHeader
         title="Approvals"
         meta={queue.data ? `${left} waiting · ${queue.data.auto_approved_today} auto-approved today` : undefined}
-        actions={<Segmented label="Filter approvals" items={FILTERS.map((f) => ({ ...f, count: f.key === "all" ? undefined : items.filter((a) => matchesFilter(a, f.key)).length }))} value={filter} onChange={(f) => { setFilter(f); const first = items.find((a) => matchesFilter(a, f)); select(first?.id ?? null); }} className="max-shell:hidden" />}
+        actions={<Segmented label="Filter approvals" items={FILTERS.map((f) => ({ ...f, count: f.key === "all" ? undefined : items.filter((a) => matchesFilter(a, f.key)).length }))} value={filter} onChange={(f) => { setFilter(f); const first = items.find((a) => matchesFilter(a, f) && matchesSearch(a, query)); select(first?.id ?? null); }} className="max-shell:hidden" />}
       />
+
+      <div className="flex flex-wrap items-center gap-2 border-b border-line-soft px-4 py-2 md:px-6">
+        <ViewTabs views={["list", "board", "timeline", "calendar"]} value={view} onChange={(v) => setView(v as ApprovalsView)} label="Approvals view" />
+        <SearchField value={query} onChange={setQuery} label="Search approvals" placeholder="Search title, recipient, shipment" className="w-full sm:ml-auto sm:w-[280px]" />
+      </div>
 
       {queue.isError ? (
         <ErrorState error={queue.error} onRetry={() => queue.refetch()} />
@@ -151,6 +185,33 @@ export function ApprovalsScreen() {
             <ButtonLink href="/automations" size="sm">Review automations</ButtonLink>
           </div>
         </EmptyState>
+      ) : view !== "list" ? (
+        <PageBody width="full" className="pb-28 shell:pb-10">
+          {!queue.data ? (
+            <Skeleton className="h-64" />
+          ) : visible.length === 0 && query ? (
+            <EmptyState title={`Nothing matches “${query}”`}>
+              Search looks at the title, the recipient and the shipment ref.
+              <div className="mt-3">
+                <Button size="sm" onClick={() => setQuery("")}>Clear search</Button>
+              </div>
+            </EmptyState>
+          ) : view === "board" ? (
+            <ApprovalsBoard
+              items={visible}
+              users={users.data?.items ?? []}
+              limits={limits.data ?? []}
+              group={pref.board_group_by}
+              onGroup={(g) => savePref.mutate({ ...pref, board_group_by: g })}
+              now={now}
+              onOpen={openInList}
+            />
+          ) : view === "timeline" ? (
+            <ApprovalsTimeline items={visible} now={now} onOpen={openInList} />
+          ) : (
+            <ApprovalsCalendar items={visible} now={now} onOpen={openInList} />
+          )}
+        </PageBody>
       ) : (
         <div className="flex flex-1 flex-col shell:flex-row">
           <ApprovalQueue items={visible} loading={queue.isLoading} selectedId={selected?.id ?? null} now={now} onPick={(id) => select(id, true)} />
@@ -164,7 +225,9 @@ export function ApprovalsScreen() {
               queue.isLoading || single.isLoading ? (
                 <DetailSkeleton />
               ) : (
-                <EmptyState title="Nothing in this view">Switch the filter to see other suggestions.</EmptyState>
+                <EmptyState title={query ? `Nothing matches “${query}”` : "Nothing in this view"}>
+                  {query ? "Search looks at the title, the recipient and the shipment ref. Press Esc in the search to clear it." : "Switch the filter to see other suggestions."}
+                </EmptyState>
               )
             ) : (
               <>

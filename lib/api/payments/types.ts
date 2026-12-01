@@ -3,7 +3,19 @@ import type { Evidence, Grouped, Money, Tone } from "@/lib/api/core/types";
 /** Receivables ageing buckets, by days past the due date. */
 export type AgeingBucket = "not_due" | "overdue_1_30" | "overdue_31_60" | "overdue_60_plus";
 
-export type InvoiceGroupBy = "ageing" | "buyer" | "terms";
+export type InvoiceGroupBy = "status" | "ageing" | "buyer" | "terms";
+
+/**
+ * Where collecting this invoice stands, as the person chasing it records it.
+ * "reminded" is only ever set by a sent reminder (which went through Approvals), never by hand.
+ */
+export type CollectionStatus = "open" | "reminded" | "promised" | "disputed" | "on_hold";
+
+export interface CollectionInput {
+  status: CollectionStatus;
+  /** YYYY-MM-DD in tenant time; required for "promised". */
+  promised_on?: string;
+}
 
 /**
  * Jurisdiction-specific names for realisation and incentives come from the tenant's
@@ -31,6 +43,8 @@ export interface CountryPackCopy {
   stages: RealisationStageDef[];
   /** How claims are handled for this pack, shown under incentive claims. */
   incentives_note: string;
+  /** Days from the invoice date within which the proceeds must be realised. */
+  realisation_window_days: number;
 }
 
 export interface PaymentsSummary {
@@ -64,6 +78,13 @@ export interface InvoiceRow {
   days_overdue: number;
   /** "they usually pay 4 days late" — learned pattern, if any. */
   buyer_pattern?: string;
+  collection_status: CollectionStatus;
+  /** YYYY-MM-DD the buyer promised to pay, when `collection_status` is "promised". */
+  promised_on?: string;
+  /** When the last reminder for this invoice was sent (after approval). */
+  last_reminded_at?: string;
+  /** Last day the proceeds can be realised for the country pack's certificate (India: 9 months from export). */
+  realise_by: string;
 }
 
 export type InvoicesPage = Grouped<InvoiceRow>;
@@ -89,6 +110,8 @@ export interface PaymentReminder {
   why: string;
   body: string;
   status: ReminderStatus;
+  /** When the reminder was drafted (it has waited in Approvals since). */
+  drafted_at?: string;
   snoozed_until?: string;
   edited?: boolean;
 }
@@ -105,6 +128,8 @@ export interface RealisationRow {
   /** True when the bank advice is matched and the certificate can be drafted for filing. */
   can_file: boolean;
   shortfall?: Money;
+  /** Last day to file the certificate, while it is still to be filed. */
+  file_by?: string;
   filing_draft?: { field: string; value: string }[];
 }
 
@@ -140,8 +165,10 @@ export interface RecordPaymentInput {
   reference: string;
 }
 
+export type InvoicesView = "list" | "board" | "timeline" | "calendar";
+
 export interface ViewPreference {
-  layout: "list" | "board";
+  layout: InvoicesView;
   group_by: InvoiceGroupBy;
   show_empty: boolean;
 }
