@@ -21,9 +21,9 @@ import {
   type ViewFilters,
   type ViewLayout,
 } from "@/lib/api/saved-views";
-import { Menu, type MenuItem } from "../_standin/menu";
+import { Menu, type MenuItem } from "../_adapters/menu";
 import { usePatternsT } from "../i18n";
-import { IconBookmark, IconTeam, IconUser } from "../icons";
+import { IconBookmark, IconUsers as IconTeam, IconUser } from "@/components/ui/icons";
 import { decodeClause, encodeClause, type FilterClause } from "./filters";
 import { decodeSort, encodeSort, type ListSnapshot, type ListState } from "./url-state";
 

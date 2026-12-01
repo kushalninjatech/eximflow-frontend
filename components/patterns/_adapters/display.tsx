@@ -1,17 +1,16 @@
 "use client";
 
 /**
- * Display pieces the patterns use, on F0 ui's primitives (RefChip, PartyChip, Avatar, DiffView). `Checkbox` stays
- * here on purpose: tables need a bare native checkbox (shift-click ranges, indeterminate header state) rather than
- * the labelled form control in components/ui.
+ * Adapters from the patterns' call sites to F0 ui's primitives (Avatar sized in px, DiffView with masked fields).
+ * RefChip, PartyChip and icons come straight from components/ui. `Checkbox` stays here on purpose: tables need a
+ * bare native checkbox (shift-click ranges, indeterminate header state) rather than the labelled form control in
+ * components/ui.
  */
 import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Avatar as UiAvatar, DiffView as UiDiffView, IconLock } from "@/components/ui";
 import { usePatternsT } from "../i18n";
 import { formatAbsolute } from "../table/cells";
-
-export { RefChip, PartyChip } from "@/components/ui";
 
 /** Initials avatar sized in px (maps to the catalogue's sizes). */
 export function Avatar({ name, size = 24, className }: { name: string; size?: number; className?: string }) {
@@ -91,8 +90,4 @@ export function DiffView({ items, className, render }: { items: DiffItem[]; clas
       ))}
     </div>
   );
-}
-
-export function LockGlyph({ size = 12 }: { size?: number }) {
-  return <IconLock size={size} />;
 }

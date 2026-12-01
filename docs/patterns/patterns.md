@@ -24,8 +24,8 @@ The page owns the URL state; the domain hook turns it into a query; `ListPage` d
 // SO-01 Sales orders
 "use client";
 import { ListPage, DataTable, useListState, MoneyText, DateText, type FilterField, type TableColumn, type QuickFilter, type GroupDef } from "@/components/patterns";
-import { RefChip, PartyChip } from "@/components/ui/…";          // F0 ui (until then: components/patterns/_standin/display)
-import { useT } from "@/lib/i18n";                               // F0 core (until then: usePatternsT pattern)
+import { RefChip, PartyChip } from "@/components/ui";
+import { useT } from "@/lib/i18n";
 import { useSalesOrders, SO_STATUSES, type SalesOrderRow } from "@/lib/api/sales";
 
 const FIELDS: FilterField<SalesOrderRow>[] = [
@@ -290,4 +290,4 @@ const { fields } = usePackSchema(party.country, "tax_ids");   // FieldSpec[] to 
 
 ## 11. What the patterns use from F0 core and ui
 
-`useT` (`components/patterns/i18n.ts` wraps it as `usePatternsT`), `lib/packs` + `/country-packs`, `useAiFeature`, `lib/api/core` (typed ops, mock store, errors, ETag, Idempotency-Key, cursor lists), `components/ui` (RefChip, PartyChip, Avatar, DiffView, Dialog, Sheet, DropdownMenu, PdfViewer, toast with undo). `components/patterns/_standin/` now only adapts those to the patterns' call sites (render-prop menu triggers, native table checkbox).
+`useT` (`components/patterns/i18n.ts` wraps it as `usePatternsT`), `lib/packs` + `/country-packs`, `useAiFeature`, `lib/api/core` (typed ops, mock store, errors, ETag, Idempotency-Key, cursor lists), `components/ui` (RefChip, PartyChip, Avatar, DiffView, Dialog, Sheet, DropdownMenu, PdfViewer, toast with undo). Icons, including the list/record/grid ones (`IconColumns`, `IconSort`, `IconGroup`, `IconDensity`, `IconArchive`, `IconRestore`, `IconPrint`, `IconRail`, `IconRedo`, `IconSpreadsheet`…), all come from `@/components/ui/icons`; there is no separate patterns icon set. `components/patterns/_adapters/` only adapts ui primitives to the patterns' call sites (render-prop menu and popover triggers, `Avatar` sized in px, `DiffView` with masked fields, a bare native table checkbox); new screens import from `@/components/ui` and `@/components/patterns`, never from `_adapters`.
