@@ -130,7 +130,7 @@ function DemoPicker({ next }: { next: string }) {
                   <span className="truncate text-body-strong text-ink">{id.name}</span>
                   <span className={cn("text-caption", on ? "text-action" : "text-ink-4")}>{t(`roles.${s}`)}</span>
                 </span>
-                <span className="block truncate text-small text-ink-4">{t(`roleHints.${s}`)}</span>
+                <span className="block text-small text-ink-4">{t(`roleHints.${s}`)}</span>
               </span>
               <span aria-hidden="true" className={cn("size-4 shrink-0 rounded-full border-[1.5px]", on ? "border-[5px] border-action" : "border-ink-6")} />
             </button>
