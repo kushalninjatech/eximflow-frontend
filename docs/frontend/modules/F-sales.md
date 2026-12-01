@@ -2,7 +2,29 @@
 
 *2 Dec 2026. Build checklist for the Sales module (plan §10, group F). Screens: SAL-01, ENQ-01…06, QUO-01…09, SO-01, SO-02, SO-02a…g, SO-03…08, PI-01, PI-02. Read with [FRONTEND_PLAN.md](../../FRONTEND_PLAN.md) §5.3, §5.6, §5.7, §6.3, §6.10 and `docs/frontend-patterns.md` (once F0 lands).*
 
-Stage 1 (done): the data layer, business logic and tests below. Stage 2: the screens, built on the F0 kit (shell, list/record patterns, DataTable, GridEditor, history/files/comments, PackForm) and these hooks.
+Stage 1 (done): the data layer, business logic and tests below. Stage 2 (done): every screen, built on the F0 kit (shell, list/record patterns, DataTable, Board, GridEditor, history/files/comments, DraftReviewDialog, DocumentPaper) and these hooks.
+
+### Where each screen lives (stage 2)
+
+| Screen | Component | Route |
+|---|---|---|
+| SAL-01 | `components/sales/pipeline/pipeline-screen.tsx` | `app/(app)/sales/page.tsx`; `app/(app)/orders/page.tsx` → 308 to `/sales` |
+| ENQ-01 · ENQ-02 | `components/sales/enquiries/enquiries-screen.tsx` · `new-enquiry-dialog.tsx` | `/sales/enquiries` (`?new=1` opens ENQ-02) |
+| ENQ-03 · 04 · 05 · 06 | `enquiries/enquiry-screen.tsx` · `reason-dialog.tsx` · `enquiries/follow-up-dialog.tsx` · `enquiries/analysis-panel.tsx` | `/sales/enquiries/[id]` |
+| QUO-01 | `quotations/quotations-screen.tsx` (+ `new-quotation-dialog.tsx`) | `/sales/quotations` |
+| QUO-02 | `quotations/quotation-screen.tsx` + `quote-editor.tsx` (GridEditor, live totals, autosave) + `send-dialog.tsx` | `/sales/quotations/[id]` (`?send=1` opens the send flow) |
+| QUO-03 | `quotations/cost-sheet.tsx` | tab `?tab=costing`; `/sales/quotations/[id]/costing` redirects there |
+| QUO-04 | `quotations/quotation-preview.tsx` + `document-preview.tsx` | `app/(focus)/sales/quotations/[id]/preview` |
+| QUO-05 · 06 · 07 · 08 | `quotations/quote-dialogs.tsx` (Revise, CompareDrawer, MarginDialog, ResponseDialog) | dialogs on QUO-02 |
+| QUO-09 · SO-08 | `quotations/convert-dialog.tsx` · `credit-panel.tsx` | dialog on QUO-02; panel on QUO-09 and SO-02 confirm |
+| SO-01 | `orders/orders-screen.tsx` | `/sales/orders` |
+| SO-02, SO-02a…g | `orders/order-screen.tsx` | `/sales/orders/[id]` (`?tab=`); `/lines` `/documents` `/purchasing` `/shipments` `/payments` `/history` redirect to the tab |
+| SO-03 · 05 · 07 | `orders/order-dialogs.tsx` | dialogs on SO-02 |
+| SO-04 · SO-06 | `orders/amend-dialog.tsx` · `orders/shipment-dialog.tsx` | dialogs on SO-02 |
+| PI-01 | `orders/proforma-screen.tsx` (+ `proforma-paper.ts`, `proforma-send-dialog.tsx`) | `/sales/orders/[id]/proforma` (`?ai=1` drafts with AI) |
+| PI-02 | `orders/proforma-preview.tsx` | `app/(focus)/sales/orders/[id]/proforma/preview` |
+
+Shared: `components/sales/shared.tsx` (status, amounts, validity, margin, chain strip, sections), `stage-moves.tsx` (board drops for all four boards), `list-query.ts` (what the list endpoints filter server-side), `pickers.tsx` (buyer/product), `ai-draft.tsx` (Draft with AI review). Tests: `components/sales/__tests__`, `tests/e2e/sales.spec.ts`, samples in `tests/e2e/samples/sales.json`.
 
 ---
 
@@ -442,3 +464,8 @@ Buyers: Germany (EUR), UAE, Brazil, Kenya, Vietnam, USA, UK (GBP), Japan (JPY, 0
 4. QUO-06 diff endpoint is P1/new; compare is client-side.
 5. `/ai/drafts` and `/parties/{id}/exposure` are `// MOCK:`.
 6. Approval-limit settings and payment terms are read through other modules' endpoints (Settings/Q); the margin floor comes back on each quotation (`margin_approval.floor_pct`).
+7. `list_requirements`, `list_quotations`, `list_sales_orders` filter only `status`, `customer_id`, `q`: other filters (dates, money, source…) apply to loaded rows on the client (`components/sales/list-query.ts`). No `include_archived` on these lists, and requirements aren't an `ExportResource`, so ENQ-01 has no Archived view or Export.
+8. ENQ-01 "Next follow-up" per row would need interactions per enquiry (N calls); the record shows it.
+9. Previews in mock mode draw the document with F0 `DocumentPaper`; http mode shows the server's HTML (`lib/api/sales/documents.ts`). The print module owns the real templates; "Download" before a version exists prints from the browser.
+10. Undo after send calls `POST /outbox/{id}/undo`; the quotation stays marked sent (no backward transition exists).
+11. Disabled-action reasons and validation messages come from the logic layer in the server's words (English); the screen chrome is in the `sales` catalogue.
