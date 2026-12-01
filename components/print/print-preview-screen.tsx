@@ -11,6 +11,7 @@ import { IconArrowLeft, IconLock, IconZoomIn, IconZoomOut, IconDoc } from "@/com
 import { Segmented, Skeleton } from "@/components/ui/primitives";
 import { ApiError } from "@/lib/api/core";
 import { cn } from "@/lib/cn";
+import { usePermissions } from "@/lib/permissions";
 import { useT } from "@/lib/i18n";
 import { usePrintDocument } from "@/lib/print/api";
 import { DOC_LANGS, isDocLang, LANG_NATIVE, type DocLang } from "@/lib/print/i18n";
@@ -134,7 +135,10 @@ function Preview({ kind, id, langParam, paperParam }: { kind: PrintKind; id: str
   const onPages = useCallback((n: number) => setPages(n), []);
 
   const err = query.error;
-  const forbidden = err instanceof ApiError && err.kind === "forbidden";
+  // The API enforces access; the role check only spares a request the person can't make. Unknown until /me loads.
+  const perms = usePermissions();
+  const roleHides = perms.ready && !perms.permissions.includes("trade:read");
+  const forbidden = roleHides || (err instanceof ApiError && err.kind === "forbidden");
   const notFound = err instanceof ApiError && err.kind === "not_found";
 
   return (
@@ -194,7 +198,7 @@ function Preview({ kind, id, langParam, paperParam }: { kind: PrintKind; id: str
       </header>
 
       <main ref={canvasRef} className="relative overflow-x-auto pb-28 md:pb-16" aria-busy={query.isPending}>
-        {query.isPending ? (
+        {query.isPending && !roleHides ? (
           <SheetSkeleton paper={paper} scale={scale} label={t("ui.preview.loading")} />
         ) : forbidden ? (
           <StateBlock icon={<IconLock size={22} />} title={t("ui.preview.forbiddenTitle")}>
