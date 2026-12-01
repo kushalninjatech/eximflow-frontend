@@ -162,6 +162,12 @@ function idempotent<T>(key: string | undefined, make: () => T): T {
 
 const now = () => new Date().toISOString();
 
+function omit<T extends object, K extends keyof T>(obj: T, keys: readonly K[]): Omit<T, K> {
+  const out = { ...obj };
+  for (const k of keys) delete out[k];
+  return out;
+}
+
 /* ---------------- parties ---------------- */
 
 const regionNames = typeof Intl !== "undefined" && "DisplayNames" in Intl ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
@@ -202,7 +208,7 @@ export function partyBoard(groupBy: PartyGroupBy, filters: PartyFilters & { show
 }
 
 const toContact = ({ archived_at, ...c }: ContactRecord): Contact => ({ ...c, archived_at });
-const toAddress = ({ archived_at: _archived, ...a }: AddressRecord): Address => a;
+const toAddress = (a: AddressRecord): Address => omit(a, ["archived_at"]);
 
 export function getParty(partyId: string): PartyDetail {
   const p = party(partyId);
@@ -452,7 +458,7 @@ export function archiveAddress(partyId: string, addressId: string): void {
 /** The read the API sends: masked for people without `bank:reveal`, with `recently_changed` and `payable`. */
 export function bankRead(rec: BankRecord, at: number = Date.now()): PartyBankAccount {
   const reveal = actingAs().permissions.includes("bank:reveal");
-  const { created_by: _createdBy, ...base } = rec;
+  const base = omit(rec, ["created_by"]);
   const shown = Object.fromEntries(MASKED_FIELDS.map((f) => [f, reveal ? rec[f] : maskTail(rec[f])])) as Pick<PartyBankAccount, (typeof MASKED_FIELDS)[number]>;
   return {
     ...base,
@@ -724,7 +730,7 @@ export function mergeParties(partyId: string, body: PartyMergeRequest, idempoten
     if (refusal) fail(409, "Conflict", MERGE_REFUSAL_TEXT[refusal], { code: refusal === "archived" ? "subject_archived" : "same_party" });
 
     const merged = mergedParty(survivor, duplicate, body.take_from_duplicate ?? []);
-    const { id: _id, version: _v, created_at: _c, updated_at: _u, archived_at: _a, ...patch } = merged;
+    const patch = omit(merged, ["id", "version", "created_at", "updated_at", "archived_at"]);
     const saved = db.parties.update(survivor.id, patch);
 
     const survivorHasPrimary = db.contacts.some((c) => c.party_id === survivor.id && c.is_primary && !c.archived_at);
