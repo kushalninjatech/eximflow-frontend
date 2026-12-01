@@ -323,3 +323,67 @@ test.describe("PTY-03f/PTY-12 document rules and learned facts", () => {
     await expect(page.getByRole("button", { name: "Fill from a document or email" })).toHaveCount(0);
   });
 });
+
+test.describe("PTY-09/10/11 and linked tabs", () => {
+  async function more(page: Page, item: RegExp) {
+    await page.getByRole("button", { name: /More/ }).first().click();
+    await page.getByRole("menuitem", { name: item }).click();
+  }
+
+  test("merge: the likely duplicate is offered, merging keeps this record", async ({ page }) => {
+    await openRecord(page, ID.rhein);
+    await more(page, /Merge/);
+    const dialog = page.getByRole("dialog", { name: "Merge duplicates" });
+    await dialog.getByRole("button", { name: /Rhein-Chemie Handels GmbH.*Same registration number/ }).click();
+    await expect(dialog.getByRole("radiogroup", { name: "Record that stays" })).toBeVisible();
+    await dialog.getByRole("button", { name: "Merge Rhein-Chemie Handels GmbH into Rhein Chemie" }).click();
+    await expect(page.getByText(/^Merged\./)).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL(new RegExp(`/parties/${ID.rhein}`));
+  });
+
+  test("screening: a possible match needs a note, then shows on the record", async ({ page }) => {
+    await openRecord(page, ID.elbe);
+    await more(page, /screening/i);
+    const dialog = page.getByRole("dialog", { name: "Record screening" });
+    await dialog.getByLabel(/^Result/).selectOption({ label: "Possible match" });
+    await dialog.getByRole("button", { name: "Record screening" }).click();
+    await expect(dialog.getByText("Say what was found and why it is or isn't this party.").first()).toBeVisible();
+    await dialog.getByLabel(/^What you found/).fill("Similar name on the OFAC SDN list; different address and registration. Asked them for the ownership chart.");
+    await dialog.getByRole("button", { name: "Record screening" }).click();
+    await expect(page.getByText("Screening recorded: Possible match")).toBeVisible();
+    await expect(page.getByText("Possible match").first()).toBeVisible();
+  });
+
+  test("credit limit: a new limit replaces the active one", async ({ page }) => {
+    await openRecord(page, ID.rhein, "terms");
+    await page.getByRole("button", { name: "Set credit limit" }).click();
+    const dialog = page.getByRole("dialog", { name: "Set credit limit" });
+    await dialog.getByRole("textbox", { name: /^Amount/ }).fill("900000");
+    await dialog.getByRole("button", { name: "Set credit limit" }).click();
+    await expect(page.getByText("Credit limit set")).toBeVisible();
+    await expect(page.getByText("Replaced").first()).toBeVisible();
+    await expect(page.getByText(/9,00,000\.00|900,000\.00/).first()).toBeVisible();
+  });
+
+  test("files, history, messages and activity show this party's own records", async ({ page }) => {
+    await openRecord(page, ID.rhein, "files");
+    await expect(page.getByText("KYC form (signed)")).toBeVisible();
+    await expect(page.getByText("VAT registration certificate")).toBeVisible();
+    await page.getByRole("tab", { name: /History/ }).click();
+    await expect(page.getByRole("rowheader", { name: "Payment terms (days)" })).toBeVisible();
+    await expect(page.getByText(/••••\S{4}/).first()).toBeVisible();
+    await page.getByRole("tab", { name: /Messages/ }).click();
+    await expect(page.getByRole("heading", { name: "Communication log" })).toBeVisible();
+    await page.getByRole("tab", { name: /Orders/ }).click();
+    // Without the owning module's demo data, each section links to its list straight away.
+    await expect(page.getByRole("link", { name: /3 open: see the list/ })).toHaveAttribute("href", `/sales/orders?customer_id=${ID.rhein}`);
+    await noHorizontalScroll(page);
+  });
+
+  test("money tab fits every width", async ({ page }) => {
+    await openRecord(page, ID.rhein, "money");
+    await expect(page.getByRole("heading", { name: "What they owe" })).toBeVisible();
+    await noHorizontalScroll(page);
+  });
+});

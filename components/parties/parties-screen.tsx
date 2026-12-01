@@ -155,7 +155,7 @@ export function PartiesScreen() {
         id: "name",
         header: t("columns.name"),
         hideable: false,
-        width: w(240, 340),
+        width: w(230, 340),
         minWidth: 200,
         value: (p) => partyName(p),
         card: "title",
@@ -178,8 +178,8 @@ export function PartiesScreen() {
           </span>
         ),
       },
-      { id: "roles", header: t("columns.roles"), width: w(160, 200), value: (p) => p.roles.map(roleLabel).join(", "), cell: (p) => <RoleChips roles={p.roles} max={1} nowrap />, card: "subtitle", sortable: false },
-      { id: "country", header: t("columns.country"), width: w(130, 170), value: (p) => countryName(p.country), cell: (p) => <span className="truncate">{countryName(p.country)}</span>, card: "hidden" },
+      { id: "roles", header: t("columns.roles"), width: w(150, 200), value: (p) => p.roles.map(roleLabel).join(", "), cell: (p) => <RoleChips roles={p.roles} max={1} nowrap />, card: "subtitle", sortable: false },
+      { id: "country", header: t("columns.country"), width: w(140, 170), value: (p) => countryName(p.country), cell: (p) => <span className="truncate">{countryName(p.country)}</span>, card: "hidden" },
       {
         id: "registration",
         header: t("columns.registration"),
@@ -202,7 +202,7 @@ export function PartiesScreen() {
       {
         id: "defaults",
         header: t("columns.defaults"),
-        width: w(140, 210),
+        width: w(150, 210),
         value: (p) => [p.default_currency, p.default_incoterm].filter(Boolean).join(" "),
         cell: (p) =>
           p.default_currency || p.default_incoterm ? (
