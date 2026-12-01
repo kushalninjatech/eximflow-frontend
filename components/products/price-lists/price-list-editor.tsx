@@ -286,9 +286,9 @@ function LookupPanel({ detail: d }: { detail: PriceListDetail }) {
               {r.candidates.length > 0 && (
                 <ul className="m-0 flex list-none flex-col gap-1 p-0" aria-label={t("lookup.candidates")}>
                   {r.candidates.map((c) => (
-                    <li key={c.line_id} className="flex flex-wrap items-center justify-between gap-2 rounded-control px-2 py-1.5 text-[12.5px] hover:bg-subtle">
+                    <li key={c.line_id} className="flex flex-wrap items-center justify-between gap-2 rounded-control px-2 py-1.5 text-[12.5px]">
                       <span className="flex min-w-0 items-center gap-2">
-                        <span className="mono text-ink-4">{c.price_list_ref}</span>
+                        <span className="mono text-ink-3">{c.price_list_ref}</span>
                         <span className="truncate text-ink-2">{c.price_list_name}</span>
                       </span>
                       <span className="flex items-center gap-3">

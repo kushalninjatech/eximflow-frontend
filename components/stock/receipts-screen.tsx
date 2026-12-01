@@ -95,6 +95,18 @@ export function GoodsReceiptsScreen() {
           loadingMore={receipts.isLoadingMore}
           onLoadMore={() => void receipts.loadMore()}
           persistKey="goods-receipts"
+          renderCard={(r) => (
+            <span className="flex min-w-0 flex-col gap-1">
+              <span className="flex items-center justify-between gap-2">
+                <span className="mono text-[12px] font-medium text-ink-3">{r.ref}</span>
+                <StatusText tone={r.status === "posted" ? "ok" : "neutral"}>{lt(`receipt.${r.status}`)}</StatusText>
+              </span>
+              <span className="truncate text-[14px] font-medium text-ink">{r.supplier_name}</span>
+              <span className="text-[12.5px] text-ink-3">
+                {r.purchase_order_ref} · <DateText value={r.received_on} /> · {r.warehouse_name}
+              </span>
+            </span>
+          )}
         />
       </ListPage>
       {receiving && <ReceiptDialog onClose={() => setReceiving(false)} />}

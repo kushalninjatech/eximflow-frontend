@@ -3,7 +3,7 @@
 // PRD-03h Price history
 import { useMemo, useState } from "react";
 import { DataTable, DateText, NotStated, StatusText, type TableColumn } from "@/components/patterns";
-import { Checkbox, DateRange, RefChip, Select, Skeleton } from "@/components/ui";
+import { Checkbox, DateInput, RefChip, Select, Skeleton } from "@/components/ui";
 import { formatDecimal } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import type { PriceHistoryEntry, ProductDetail } from "@/lib/api/products";
@@ -97,7 +97,8 @@ export function PriceHistoryTab({ product: p }: { product: ProductDetail }) {
             className="w-[150px] max-md:w-[calc(50%-6px)]"
             size="sm"
           />
-          <DateRange label={t("prices.period")} value={range} onChange={(v) => setRange({ from: v.from || null, to: v.to || null })} className="w-[240px] max-md:w-full" />
+          <DateInput label={t("prices.from")} value={range.from ?? ""} onChange={(v) => setRange((r) => ({ ...r, from: v || null }))} className="w-[160px] max-md:w-[calc(50%-6px)]" />
+          <DateInput label={t("prices.to")} value={range.to ?? ""} onChange={(v) => setRange((r) => ({ ...r, to: v || null }))} className="w-[160px] max-md:w-[calc(50%-6px)]" />
           <Checkbox checked={drafts} onChange={setDrafts} label={t("prices.includeDrafts")} className="pb-2" />
         </div>
         <div className="p-2 md:p-3">

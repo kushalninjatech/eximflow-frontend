@@ -131,6 +131,19 @@ export function StockScreen() {
               ...(canWrite && r.qc_status === "passed" ? [{ id: "allocate", label: t("stock.allocate"), onSelect: () => setDialog({ allocate: r.product_id }) }] : []),
             ]}
             persistKey="stock-lots"
+            renderCard={(r) => (
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="mono text-[12px] font-medium text-ink-3">{r.lot_no}</span>
+                  <QcPill status={r.qc_status} />
+                </span>
+                <span className="truncate text-[14px] font-medium text-ink">{r.product_name}</span>
+                <span className="flex items-center justify-between gap-2 text-[12.5px] text-ink-3">
+                  <Qty value={r.quantity_free} unit={r.unit} strong />
+                  <ExpiryText date={r.expiry_date} today={today} />
+                </span>
+              </span>
+            )}
           />
         ) : (
           <DataTable
@@ -145,6 +158,19 @@ export function StockScreen() {
               ...(canWrite && r.free !== "0" ? [{ id: "allocate", label: t("stock.allocate"), onSelect: () => setDialog({ allocate: r.product_id }) }] : []),
             ]}
             persistKey="stock-products"
+            renderCard={(r) => (
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="flex items-center justify-between gap-2">
+                  <span className="mono text-[12px] font-medium text-ink-3">{r.sku}</span>
+                  <Qty value={r.free} unit={r.unit} strong />
+                </span>
+                <span className="truncate text-[14px] font-medium text-ink">{r.product_name}</span>
+                <span className="flex items-center justify-between gap-2 text-[12.5px] text-ink-3">
+                  <span>{t("stock.cardOnHand", { qty: r.on_hand, unit: r.unit, lots: r.lots })}</span>
+                  <ExpiryText date={r.earliest_expiry} today={today} />
+                </span>
+              </span>
+            )}
           />
         )}
       </ListPage>

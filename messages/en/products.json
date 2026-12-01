@@ -472,7 +472,9 @@
     "unitPrice": "Unit price",
     "discount": "Discount",
     "status": "Status",
-    "empty": "No quotations or orders for this product match these filters."
+    "empty": "No quotations or orders for this product match these filters.",
+    "from": "From",
+    "to": "To"
   },
   "specs": {
     "title": "Specification",

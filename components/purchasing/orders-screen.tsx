@@ -239,7 +239,7 @@ export function PurchaseOrdersScreen() {
               groups={groups}
               sorting="client"
               rowHref={(r) => `/purchasing/orders/${r.id}`}
-              rowMuted={(r) => !!r.archived_at || r.status === "cancelled"}
+              rowMuted={(r) => !!r.archived_at}
               rowActions={(r) => [
                 { id: "open", label: t("list.open"), href: `/purchasing/orders/${r.id}` },
                 { id: "preview", label: t("record.preview"), href: `/purchasing/orders/${r.id}/preview` },

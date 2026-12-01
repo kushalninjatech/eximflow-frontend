@@ -185,8 +185,8 @@ export function NewPurchaseOrderScreen() {
               <CurrencyPicker label={t("terms.currency")} required value={h.currency} onChange={(v) => set("currency", v || "INR")} />
               <Select label={t("create.salesOrder")} value={h.sales_order_id} onChange={(v) => set("sales_order_id", v)} options={[{ value: "", label: t("create.noSalesOrder") }, ...SALES_ORDERS.map((s) => ({ value: s.id, label: `${s.ref} · ${s.buyer}` }))]} />
               <DateInput label={t("record.orderDate")} value={h.order_date} onChange={(v) => set("order_date", v ?? today)} />
-              <DateInput label={t("terms.cargoReady")} value={h.cargo_ready_date} onChange={(v) => set("cargo_ready_date", v ?? "")} optional />
-              <TextInput label={t("terms.paymentTerms")} value={h.payment_terms} onChange={(v) => set("payment_terms", v)} placeholder={t("create.paymentPlaceholder")} optional className="sm:col-span-2" />
+              <DateInput label={t("terms.cargoReady")} value={h.cargo_ready_date} onChange={(v) => set("cargo_ready_date", v ?? "")} />
+              <TextInput label={t("terms.paymentTerms")} value={h.payment_terms} onChange={(v) => set("payment_terms", v)} placeholder={t("create.paymentPlaceholder")} className="sm:col-span-2" />
             </div>
           </Section>
           <Section title={t("tabs.lines")} description={t("create.linesHint")}>
@@ -201,8 +201,8 @@ export function NewPurchaseOrderScreen() {
           </Section>
           <Section title={t("terms.title")} description={t("create.termsHint")}>
             <div className="grid gap-4 px-4 py-4 sm:grid-cols-2 wide:grid-cols-4 md:px-5">
-              <IncotermPicker label={t("terms.incoterm")} value={h.incoterm} onChange={(v) => set("incoterm", v)} optional />
-              <TextInput label={t("terms.place")} value={h.incoterm_place} onChange={(v) => set("incoterm_place", v)} optional />
+              <IncotermPicker label={t("terms.incoterm")} value={h.incoterm} onChange={(v) => set("incoterm", v)} />
+              <TextInput label={t("terms.place")} value={h.incoterm_place} onChange={(v) => set("incoterm_place", v)} />
               {rules.freight !== "forbidden" && <NumberInput label={t("terms.freight")} required={rules.freight === "required"} value={h.freight_amount} onChange={(v) => set("freight_amount", v)} scale={minorUnits(h.currency) ?? 2} min="0" error={errs.freight_amount} suffix={<span className="text-[12px] text-ink-4">{h.currency}</span>} />}
               {rules.insurance !== "forbidden" && (
                 <>
@@ -210,8 +210,8 @@ export function NewPurchaseOrderScreen() {
                   <NumberInput label={t("terms.insuranceRate")} value={h.insurance_rate_pct} onChange={(v) => set("insurance_rate_pct", v)} scale={4} min="0" disabled={!!h.insurance_amount} hint={t("terms.insuranceRateHint")} suffix={<span className="text-[12px] text-ink-4">%</span>} />
                 </>
               )}
-              <NumberInput label={t("terms.discountPct")} value={h.discount_pct} onChange={(v) => set("discount_pct", v)} scale={2} min="0" max="100" suffix={<span className="text-[12px] text-ink-4">%</span>} optional />
-              <Textarea label={t("terms.notes")} value={h.notes} onChange={(v) => set("notes", v)} maxLength={2000} optional className="sm:col-span-2 wide:col-span-4" />
+              <NumberInput label={t("terms.discountPct")} value={h.discount_pct} onChange={(v) => set("discount_pct", v)} scale={2} min="0" max="100" suffix={<span className="text-[12px] text-ink-4">%</span>} />
+              <Textarea label={t("terms.notes")} value={h.notes} onChange={(v) => set("notes", v.slice(0, 2000))} className="sm:col-span-2 wide:col-span-4" />
             </div>
           </Section>
           {error && (
@@ -219,7 +219,7 @@ export function NewPurchaseOrderScreen() {
               {error}
             </p>
           )}
-          <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-2 rounded-card border border-hairline bg-panel/95 px-3 py-2.5 shadow-raise backdrop-blur max-md:bottom-[calc(64px+env(safe-area-inset-bottom))]">
+          <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center justify-between gap-2 rounded-card border border-hairline bg-panel/95 px-3 py-2.5 shadow-raise backdrop-blur max-md:bottom-[calc(64px+env(safe-area-inset-bottom))] md:static md:mx-0 md:shadow-none">
             <span className="text-[12.5px] text-ink-4">{issues.length ? t("lines.fixFirst", { count: issues.length }) : t("create.saveHint")}</span>
             <div className="flex gap-2">
               <Button variant="ghost" onClick={() => router.push("/purchasing/orders")}>

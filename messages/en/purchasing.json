@@ -458,7 +458,8 @@
     "openLot": "Open lot",
     "showLots": "Show lots",
     "emptyTitle": "No stock yet",
-    "emptyBody": "Stock appears when goods are received against purchase orders, or add opening stock."
+    "emptyBody": "Stock appears when goods are received against purchase orders, or add opening stock.",
+    "cardOnHand": "{qty} {unit} on hand · {lots, plural, one {# lot} other {# lots}}"
   },
   "lot": {
     "noun": "lot",

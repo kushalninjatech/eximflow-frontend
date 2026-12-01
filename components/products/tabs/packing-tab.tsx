@@ -3,7 +3,7 @@
 // PRD-03c Units and packing (opens PRD-04)
 import { useMemo, useState } from "react";
 import { ArchiveDialog, NotStated } from "@/components/patterns";
-import { Button, DropdownMenu, IconBox, IconMore, IconPlus, IconTrash, NumberInput, Pill, Select, Skeleton, Switch, UnitPicker, useToast } from "@/components/ui";
+import { Button, DropdownMenu, IconBox, IconMore, IconPlus, IconTrash, NumberInput, Pill, Select, Tag, Skeleton, Switch, UnitPicker, useToast } from "@/components/ui";
 import { isConflictError } from "@/lib/api/core/errors";
 import { useT } from "@/lib/i18n";
 import { checkConversions, planPacking, specOf, type PackingRead, type ProductDetail } from "@/lib/api/products";
@@ -64,7 +64,7 @@ export function PackingTab({ product: p, readOnly }: { product: ProductDetail; r
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto max-md:hidden">
+            <div className="overflow-x-auto max-md:hidden" tabIndex={0} role="region" aria-label={t("packing.title")}>
               <table className="w-full min-w-[900px] border-collapse text-[13px] [&_td.mono]:whitespace-nowrap">
                 <thead>
                   <tr className="whitespace-nowrap border-b border-line-soft text-[12px] text-ink-4">
@@ -85,7 +85,7 @@ export function PackingTab({ product: p, readOnly }: { product: ProductDetail; r
                       <td className="px-4 py-2 md:ps-5">
                         <span className="flex items-center gap-2">
                           <span className="whitespace-nowrap font-medium text-ink">{k.name}</span>
-                          {k.is_default && <Pill tone="info">{t("packing.default")}</Pill>}
+                          {k.is_default && <Tag>{t("packing.default")}</Tag>}
                           {k.archived_at && <Pill>{t("packing.archived")}</Pill>}
                         </span>
                       </td>
@@ -115,7 +115,7 @@ export function PackingTab({ product: p, readOnly }: { product: ProductDetail; r
                   <div className="flex min-w-0 flex-col gap-1">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="font-medium text-ink">{k.name}</span>
-                      {k.is_default && <Pill tone="info">{t("packing.default")}</Pill>}
+                      {k.is_default && <Tag>{t("packing.default")}</Tag>}
                       {k.archived_at && <Pill>{t("packing.archived")}</Pill>}
                     </span>
                     <span className="text-[12.5px] text-ink-3">

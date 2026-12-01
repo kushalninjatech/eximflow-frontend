@@ -116,7 +116,7 @@ function CountryCard({ c, product: p, readOnly, onEdit }: { c: ClassificationRea
       {c.incentive_rates.length > 0 && (
         <div className="border-t border-line-soft px-4 py-3 md:px-5">
           <h4 className="eyebrow m-0 mb-2">{t("classification.incentives")}</h4>
-          <div className="-mx-1 overflow-x-auto">
+          <div className="-mx-1 overflow-x-auto" tabIndex={0} role="region" aria-label={t("classification.incentives")}>
             <table className="w-full min-w-[420px] border-collapse text-[12.5px]">
               <thead>
                 <tr className="text-start text-ink-4">

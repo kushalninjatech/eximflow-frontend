@@ -76,7 +76,7 @@ function CoaBody({ lot: l }: { lot: LotDetail }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-col">
           <h2 className="m-0 text-[15px] font-semibold text-ink">{t("coaScreen.results")}</h2>
-          <p className="m-0 text-[12.5px] text-ink-4">{t("coaScreen.resultsHint")}</p>
+          <p className="m-0 text-[12.5px] text-ink-3">{t("coaScreen.resultsHint")}</p>
         </div>
         <StatusText tone={coa.verdict === "pass" ? "ok" : coa.verdict === "fail" ? "block" : "warn"}>{lt(`coa.verdict${coa.verdict === "pass" ? "Pass" : coa.verdict === "fail" ? "Fail" : "Incomplete"}`)}</StatusText>
       </div>
