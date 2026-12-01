@@ -36,7 +36,7 @@ function GroupHead({ g, open, onToggle }: { g: ViewGroup; open: boolean; onToggl
       type="button"
       aria-expanded={open}
       onClick={onToggle}
-      className="flex h-[38px] w-full items-center gap-[9px] rounded-control bg-[#F6F6F3] px-3.5 text-left text-[13px] text-ink hover:bg-line-soft max-shell:h-11"
+      className="flex h-[38px] w-full items-center gap-[9px] rounded-control bg-canvas px-3.5 text-left text-[13px] text-ink hover:bg-line-soft max-shell:h-11"
     >
       <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={cn("text-ink-5 transition-transform", open && "rotate-90")}>
         <path d="M8 5l10 7-10 7z" />
@@ -85,8 +85,8 @@ export function GroupedList({
                       onClick={() => onPick(r.id)}
                       aria-current={r.selected ? "true" : undefined}
                       className={cn(
-                        "flex min-h-11 w-full items-center gap-3 border-b border-[#F2F2EF] py-1.5 pl-5 pr-3.5 text-left text-[13.5px] text-ink transition-colors hover:bg-subtle max-md:pl-3",
-                        r.selected ? "bg-[#F1F8FD]" : "bg-white",
+                        "flex min-h-11 w-full items-center gap-3 border-b border-line-soft py-1.5 pl-5 pr-3.5 text-left text-[13.5px] text-ink transition-colors hover:bg-subtle max-md:pl-3",
+                        r.selected ? "bg-action-tint" : "bg-white",
                       )}
                     >
                       <PriorityGlyph priority={r.priority ?? "none"} />

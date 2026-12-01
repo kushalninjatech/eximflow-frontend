@@ -45,15 +45,24 @@
   "errors": {
     "title": "Something went wrong",
     "network": "Can't reach EximFlow. Check your connection and try again.",
-    "unauthorized": "Your session has ended. Sign in again to continue.",
+    "unauthenticated": "Your session has ended. Sign in again to continue.",
     "forbidden": "Your role doesn't allow this. Ask an admin for access.",
-    "notFound": "This record doesn't exist or was removed.",
-    "conflict": "Someone else changed this while you were editing. Review their version, then save again.",
+    "costs_hidden": "Your role can't see supplier costs.",
+    "not_found": "This record doesn't exist or was removed.",
+    "has_dependents": "This is still used by open work. Close or move that work first.",
+    "archived": "This record is archived. Restore it to change it.",
+    "ai_disabled": "This AI feature is switched off for your workspace.",
+    "conflict": "This conflicts with the record's current state. Reload and try again.",
+    "precondition_failed": "Someone else changed this while you were editing. Review their version, then save again.",
+    "precondition_required": "Reload the record before changing it.",
     "validation": "Some fields need attention.",
-    "rateLimited": "Too many requests. Wait a moment and try again.",
+    "too_large": "This file is too large.",
+    "rate_limited": "Too many requests. Wait a moment and try again.",
+    "unavailable": "A connected service isn't responding. Try again in a minute.",
     "server": "EximFlow hit a problem on its side. Try again in a minute.",
-    "unavailable": "EximFlow is briefly unavailable. Try again in a minute.",
-    "unknown": "Something went wrong. Try again."
+    "unknown": "Something went wrong. Try again.",
+    "reference": "Reference {traceId}",
+    "conflictVersion": "Version {version} is the latest."
   },
   "time": {
     "now": "now",
@@ -89,7 +98,13 @@
     "connected": "Live updates on",
     "connecting": "Connecting…",
     "reconnecting": "Reconnecting…",
-    "offline": "Live updates paused"
+    "offline": "Live updates paused",
+    "attention": {
+      "approval": "New approval waiting: {title}",
+      "approvalGeneric": "New approval waiting",
+      "reset": "Live updates caught up. The page was refreshed."
+    },
+    "view": "View"
   },
   "format": {
     "confident": "{percent}% confident",

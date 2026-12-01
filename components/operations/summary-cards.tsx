@@ -57,7 +57,7 @@ function DocumentsCard({ s }: { s: OperationsSummary }) {
         <Ring pct={d.ready_pct} label={`${d.ready_pct} percent of documents ready`} />
         <div className="flex flex-col gap-1.5 text-[13px]">
           <span><Dot tone="block" className="mr-2" />{d.blocking} blocking mismatches</span>
-          <span><Dot tone="warn" className="mr-2 !bg-[#f59e0b]" />{d.awaited} awaited from others</span>
+          <span><Dot tone="warn" className="mr-2 !bg-warn" />{d.awaited} awaited from others</span>
           <span><Dot tone="ok" className="mr-2" />{d.verified} verified</span>
         </div>
       </div>
@@ -78,7 +78,7 @@ function MoneyCard({ s }: { s: OperationsSummary }) {
       </div>
       <div className="flex h-11 items-end gap-[5px]" aria-hidden="true">
         {m.weekly_trend.map((h, i) => (
-          <span key={i} className={cn("flex-1 animate-up rounded-t-[3px]", i >= m.weekly_trend.length - 2 ? "bg-action" : "bg-[#dadDFB]")} style={{ height: `${(h / max) * 100}%`, animationDelay: `${0.2 + i * 0.03}s` }} />
+          <span key={i} className={cn("flex-1 animate-up rounded-t-[3px]", i >= m.weekly_trend.length - 2 ? "bg-action" : "bg-action-tint")} style={{ height: `${(h / max) * 100}%`, animationDelay: `${0.2 + i * 0.03}s` }} />
         ))}
       </div>
       <div className="flex justify-between text-[12.5px] text-ink-3">
@@ -92,7 +92,7 @@ function MoneyCard({ s }: { s: OperationsSummary }) {
 function AiCard({ s }: { s: OperationsSummary }) {
   const line = useAiLine();
   return (
-    <Card className={cn(cardClass, "gap-2.5 bg-gradient-to-b from-[#fbfaff] to-white")} style={{ animationDelay: "0.2s" }}>
+    <Card className={cn(cardClass, "gap-2.5 bg-gradient-to-b from-ai-tint to-panel")} style={{ animationDelay: "0.2s" }}>
       <div className="flex items-center justify-between">
         <span className="text-[13px] text-ink-3">AI at work</span>
         <Link href="/automations" className="flex items-center gap-1.5 text-[12px] text-ok hover:text-ok-ink">

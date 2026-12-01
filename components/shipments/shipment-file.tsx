@@ -81,9 +81,9 @@ function RouteCard({ file }: { file: ShipmentDetail }) {
   const y = (1 - t) ** 2 * 40 + 2 * (1 - t) * t * -8 + t ** 2 * 40;
   const moving = file.stage === "at_sea";
   const voyage = file.voyage ? `${file.voyage.carrier} · ${file.voyage.vessel} · ${file.voyage.transit_days} days` : file.carrier ? `${file.carrier} · booking pending` : "Not booked yet";
-  const PHASE: Record<ShipmentDetail["phases"][number]["tone"], string> = { action: "bg-action", warn: "bg-[#f59e0b]", ok: "bg-ok", idle: "bg-[#ececE7]" };
+  const PHASE: Record<ShipmentDetail["phases"][number]["tone"], string> = { action: "bg-action", warn: "bg-warn", ok: "bg-ok", idle: "bg-hairline" };
   return (
-    <section aria-label="Route" className="animate-up rounded-card border border-hairline bg-[radial-gradient(ellipse_at_50%_120%,#e8f3fb_0%,#fff_60%)] px-4 py-5 [animation-delay:0.1s] md:px-6">
+    <section aria-label="Route" className="animate-up rounded-card border border-hairline bg-[radial-gradient(ellipse_at_50%_120%,var(--color-action-tint)_0%,var(--color-panel)_60%)] px-4 py-5 [animation-delay:0.1s] md:px-6">
       <div className="flex items-center justify-between gap-4">
         <div className="shrink-0">
           <div className="mono text-[20px] font-medium">{file.pol}</div>
@@ -117,7 +117,7 @@ function RouteCard({ file }: { file: ShipmentDetail }) {
       <div className="mt-[18px] grid grid-cols-2 gap-2.5 md:grid-cols-4">
         {file.phases.map((p) => (
           <div key={p.name}>
-            <div className="h-1 overflow-hidden rounded bg-[#ececE7]">
+            <div className="h-1 overflow-hidden rounded bg-hairline">
               <div className={cn("h-1", PHASE[p.tone])} style={{ width: `${Math.round(p.pct * 100)}%` }} />
             </div>
             <div className="mt-1.5 flex justify-between gap-1.5 text-[12.5px] max-md:flex-col max-md:gap-0">
