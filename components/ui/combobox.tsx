@@ -199,11 +199,18 @@ function useDebounced(fn: ((q: string) => void) | undefined, ms = 200) {
     ref.current = fn;
   });
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /** True between a keystroke and the debounced call: the list on screen is for an older query. */
+  const [pending, setPending] = useState(false);
   useEffect(() => () => clearTimeout(timer.current), []);
-  return (q: string) => {
+  const call = (q: string) => {
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => ref.current?.(q), ms);
+    setPending(true);
+    timer.current = setTimeout(() => {
+      setPending(false);
+      ref.current?.(q);
+    }, ms);
   };
+  return Object.assign(call, { pending });
 }
 
 /** Type-to-filter picker (WAI-ARIA combobox + listbox), sync or async, with an optional "Add …" row. */
@@ -218,6 +225,8 @@ export function Combobox(props: ComboboxProps) {
   const [query, setQuery] = useState<string | null>(null);
   const [active, setActive] = useState(0);
   const notify = useDebounced(onQueryChange);
+  // Async results lag the input: while a newer query is on its way, Enter/Tab must not pick from the old list.
+  const stale = !!serverFiltered && (notify.pending || !!loading);
   const selected = options.find((o) => o.value === value) ?? (selectedOption?.value === value ? selectedOption : undefined);
   const filtered = useMemo(() => (query && !serverFiltered ? options.filter((o) => optionMatches(o, query)) : options), [options, query, serverFiltered]);
   const q = query?.trim() ?? "";
@@ -248,6 +257,7 @@ export function Combobox(props: ComboboxProps) {
       setActive(Math.max(0, count - 1));
     } else if (e.key === "Enter" && open) {
       e.preventDefault();
+      if (stale) return;
       if (active < filtered.length) {
         if (!filtered[active].disabled) pick(filtered[active]);
       } else if (canCreate) add();
@@ -256,7 +266,7 @@ export function Combobox(props: ComboboxProps) {
       e.stopPropagation();
       setOpen(false);
       setQuery(null);
-    } else if (e.key === "Tab" && open && query && filtered[active] && !filtered[active].disabled) {
+    } else if (e.key === "Tab" && open && query && !stale && filtered[active] && !filtered[active].disabled) {
       pick(filtered[active]);
     }
   };
