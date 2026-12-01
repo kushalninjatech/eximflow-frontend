@@ -247,7 +247,7 @@ export function CreateDrawer({ open, onClose, noun, title, addAnother = true, on
             </div>
           )}
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <span className="mr-auto text-[12px] text-ink-5 max-md:hidden">{addAnother ? t("create.keysAnother") : t("record.saveHint")}</span>
+            <span className="mr-auto text-[12px] text-ink-4 max-md:hidden">{addAnother ? t("create.keysAnother") : t("record.saveHint")}</span>
             {addAnother && (
               <button type="button" disabled={busy} onClick={() => void run(true)} className="h-9 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 hover:bg-subtle disabled:opacity-50 max-md:h-11">
                 {t("create.andAnother")}
@@ -334,7 +334,7 @@ export function CreatePage({
             {summary}
           </span>
         )}
-        {!summary && <span className="mr-auto text-[12px] text-ink-5 max-md:hidden">{t("record.saveHint")}</span>}
+        {!summary && <span className="mr-auto text-[12px] text-ink-4 max-md:hidden">{t("record.saveHint")}</span>}
         {back && (
           <Link href={back.href} className="flex h-9 items-center rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover hover:text-ink max-md:h-11">
             {t("common.cancel")}
