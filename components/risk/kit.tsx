@@ -240,6 +240,24 @@ export function useUrlParam(key: string): [string | null, (value: string | null)
   return [value, set];
 }
 
+/** Set several search params in one navigation (avoids two replaces racing). */
+export function useSetUrlParams(): (patch: Record<string, string | null>) => void {
+  const router = useRouter();
+  const pathname = usePathname();
+  return useCallback(
+    (patch) => {
+      const next = new URLSearchParams(window.location.search);
+      for (const [k, v] of Object.entries(patch)) {
+        if (v === null || v === "") next.delete(k);
+        else next.set(k, v);
+      }
+      const qs = next.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router],
+  );
+}
+
 /** A small label: value row used in calculation breakdowns. */
 export function CalcRow({ label, value, strong, note }: { label: ReactNode; value: ReactNode; strong?: boolean; note?: ReactNode }) {
   return (
