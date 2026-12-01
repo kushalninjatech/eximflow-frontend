@@ -52,7 +52,7 @@ export function toActivityItem(e: ActivityEntry): ActivityItemModel {
     by: e.by ?? undefined,
     confidence: e.confidence ? Number(e.confidence) : undefined,
     evidence: e.evidence.length ? e.evidence : undefined,
-    href: e.approval_id && e.outcome === "pending" ? `/approvals?id=${e.approval_id}` : e.run_id ? `/ai/runs/${e.run_id}` : undefined,
+    href: e.approval_id && e.outcome === "pending" ? `/approvals?id=${e.approval_id}` : e.run_id ? `/ai/activity/${e.run_id}` : undefined,
   };
 }
 

@@ -10,4 +10,6 @@ export interface AutomationsApi {
    * paused, its manual twin carries on. Returns every feature's state.
    */
   setPaused(key: AutomationKey, paused: boolean): Promise<AIFeaturesRead>;
+  /** "Pause all automations": the workspace AI switch, `PUT /ai/features/all` (set_ai_feature with key `all`). */
+  setAllPaused(paused: boolean): Promise<AIFeaturesRead>;
 }

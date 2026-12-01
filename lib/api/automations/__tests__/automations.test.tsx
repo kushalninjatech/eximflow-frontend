@@ -8,7 +8,7 @@ import { setCurrentDemo } from "@/lib/auth/demo";
 import { resetMockGates, setMockWorkspaceAi, useAiFeature } from "@/lib/api/me";
 import { resetAutonomyMock } from "@/lib/api/autonomy/mock/state";
 import { APPROVAL_IDS, approvalsApi, resetApprovalsMockV2 } from "@/lib/api/approvals";
-import { automationViews, automationsApi, automationsSummary, byDesk, isAutomationKey, useAutomationViews, usePauseAutomation } from "../index";
+import { automationViews, automationsApi, automationsSummary, byDesk, isAutomationKey, useAutomationViews, usePauseAll, usePauseAutomation } from "../index";
 
 function setup() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } } });
@@ -80,6 +80,17 @@ describe("automations hooks", () => {
     expect(result.current.views.data!.find((v) => v.automation.key === "follow_ups")!.paused).toBe(true);
     await act(() => result.current.pause.mutateAsync({ key: "follow_ups", paused: false }));
     await waitFor(() => expect(result.current.gate.enabled).toBe(true));
+  });
+
+  it("pause all turns the workspace switch off (admins only)", async () => {
+    setCurrentDemo("demo_owner");
+    const { wrapper } = setup();
+    const { result } = renderHook(() => ({ all: usePauseAll(), gate: useAiFeature("document_check") }), { wrapper });
+    await waitFor(() => expect(result.current.gate.enabled).toBe(true));
+    await act(() => result.current.all.mutateAsync(true));
+    await waitFor(() => expect(result.current.gate.enabled).toBe(false));
+    setCurrentDemo("demo_ops");
+    await expect(automationsApi.setAllPaused(false)).rejects.toMatchObject({ kind: "forbidden" });
   });
 
   it("everything reads as paused when AI is off for the workspace", async () => {

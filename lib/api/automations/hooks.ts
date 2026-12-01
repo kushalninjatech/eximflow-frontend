@@ -39,3 +39,14 @@ export function usePauseAutomation() {
     onSettled: () => Promise.all([qc.invalidateQueries({ queryKey: ["ai"] }), qc.invalidateQueries({ queryKey: autonomyKeys.automations })]),
   });
 }
+
+/** "Pause all automations" (the workspace AI switch): every AI surface disappears, manual twins carry on. */
+export function usePauseAll() {
+  const qc = useQueryClient();
+  const featuresKey = opKey("list_ai_features");
+  return useMutation({
+    mutationFn: (paused: boolean) => automationsApi.setAllPaused(paused),
+    onSuccess: (data) => qc.setQueryData(featuresKey, data),
+    onSettled: () => Promise.all([qc.invalidateQueries({ queryKey: ["ai"] }), qc.invalidateQueries({ queryKey: autonomyKeys.automations })]),
+  });
+}
