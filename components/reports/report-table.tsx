@@ -186,7 +186,7 @@ export function ReportTable({ reportKey, result, rows, columns, labels, sort, on
                 <span className="flex min-w-0 items-center gap-1.5">
                   {collapsed.has(s.key) ? <IconChevronRight size={14} className="text-ink-4 rtl:-scale-x-100" /> : <IconChevronDown size={14} className="text-ink-4" />}
                   <span className="truncate text-[13px] font-semibold text-ink">{s.label}</span>
-                  <span className="text-[12px] tabular-nums text-ink-4">{s.count}</span>
+                  <span className="text-[12px] tabular-nums text-ink-3">{s.count}</span>
                 </span>
                 {primary && s.totals[primary.key] && (
                   <span className="text-[12.5px]">
@@ -305,7 +305,7 @@ export function ReportTable({ reportKey, result, rows, columns, labels, sort, on
                       <button type="button" onClick={() => toggle(s.key)} aria-expanded={!collapsed.has(s.key)} className="inline-flex max-w-[260px] items-center gap-1.5 rounded-[4px] text-[13px] font-semibold text-ink focus-visible:outline-2 focus-visible:outline-action">
                         {collapsed.has(s.key) ? <IconChevronRight size={14} className="shrink-0 text-ink-4 rtl:-scale-x-100" /> : <IconChevronDown size={14} className="shrink-0 text-ink-4" />}
                         <span className="truncate">{s.label}</span>
-                        <span className="shrink-0 text-[12px] font-normal tabular-nums text-ink-4">{s.count}</span>
+                        <span className="shrink-0 text-[12px] font-normal tabular-nums text-ink-3">{s.count}</span>
                       </button>
                     </th>
                     {columns.slice(1).map((c) => (

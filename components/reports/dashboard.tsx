@@ -193,7 +193,7 @@ export function DashboardBoard({ dashboard, editing, onChange }: BoardProps) {
     );
 
   return (
-    <ol className="m-0 grid list-none grid-cols-12 gap-4 p-0">
+    <ol data-dashboard-board="" aria-label={dashboard.name} className="m-0 grid list-none grid-cols-12 gap-4 p-0">
       {widgets.map((w, i) => {
         const entry = entries.find((e) => e.key === w.report_key);
         const name = w.title ?? labels.title(w.report_key);

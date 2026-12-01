@@ -7,7 +7,8 @@
  * (409 lists the schedules that still email it) or restore.
  */
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { PageBody, PageHeader } from "@/components/shell/panel";
 import { useBreadcrumb } from "@/components/shell/shell-context";
 import { Button, ButtonLink } from "@/components/ui/button";
@@ -19,7 +20,7 @@ import { DependentsList, ErrorPanel } from "@/components/patterns";
 import { ApiError } from "@/lib/api/core/errors";
 import { useErrorText } from "@/lib/i18n/errors";
 import type { Dashboard, DashboardWidget } from "@/lib/api/reports";
-import { useArchiveDashboard, useCreateDashboard, useDashboard, useRestoreDashboard, useUpdateDashboard } from "@/lib/api/reports/hooks";
+import { reportsKeys, useArchiveDashboard, useCreateDashboard, useDashboard, useRestoreDashboard, useUpdateDashboard } from "@/lib/api/reports/hooks";
 import { useReportsT, useReportWorkspace } from "./context";
 import { AddWidgetDialog, BoardSkeleton, DashboardBoard, DashboardNameDialog } from "./dashboard";
 import { ScheduleDialog } from "./schedule-dialog";
@@ -54,6 +55,7 @@ export function useDashboardActions(dashboard: Dashboard | undefined) {
   const archive = useArchiveDashboard();
   const restore = useRestoreDashboard();
   const create = useCreateDashboard();
+  const qc = useQueryClient();
   const [adding, setAdding] = useState(false);
   const [naming, setNaming] = useState<"rename" | "duplicate" | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -63,9 +65,16 @@ export function useDashboardActions(dashboard: Dashboard | undefined) {
   const canEdit = !!dashboard && canEditDashboard(dashboard, ws);
   const manage = ws.permissions.includes("tenant:manage");
 
+  // Edits in quick succession (two moves in a row) run one after another, each with the version the previous
+  // one returned, so they never trip over their own If-Match.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
   const saveWidgets = (widgets: (DashboardWidget | Omit<DashboardWidget, "id">)[]) => {
     if (!dashboard) return;
-    update.mutate({ dashboard, body: { widgets } }, { onError: (e) => toast(errorText(e), { tone: "block" }) });
+    const id = dashboard.id;
+    queue.current = queue.current.then(() => {
+      const latest = qc.getQueryData<Dashboard>(reportsKeys.dashboard(id)) ?? dashboard;
+      return update.mutateAsync({ dashboard: latest, body: { widgets } }).catch((e) => toast(errorText(e), { tone: "block" }));
+    });
   };
 
   const menu: MenuEntry[] = dashboard

@@ -160,7 +160,7 @@ export function ReportCell({ col, value, row, reportKey, labels, today, now, lin
     case "money_base": {
       if (!isMoney(value) || value.amount === null) return <NotStated className="text-[12.5px]" />;
       return (
-        <span className={cn("tabular-nums", isNegative(value.amount) ? "text-block-ink" : /^0(\.0+)?$/.test(value.amount) ? "text-ink-5" : "text-ink")}>
+        <span className={cn("tabular-nums", isNegative(value.amount) ? "text-block-ink" : /^0(\.0+)?$/.test(value.amount) ? "text-ink-4" : "text-ink")}>
           {formatMoney(value as Money & { amount: string }, { display: "code", negative: "parens" }).replace(` ${value.currency}`, "")}
           <span className="ms-1 text-[11px] text-ink-4">{value.currency}</span>
         </span>

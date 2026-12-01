@@ -192,10 +192,16 @@ function ReportScreen({ entry, labels, baseCurrency }: { entry: ReportCatalogueE
 
   /* ---- URL state ---- */
   const parsed = useMemo(() => searchParamsToViewState(def, new URLSearchParams(sp.toString())), [def, sp]);
-  const state = parsed.state;
   const viewId = parsed.viewId;
+  // A link with only `?view=` opens the saved view as it was saved; any other state in the URL wins.
+  const urlHasState = useMemo(() => [...sp.keys()].some((k) => !["view", "schedule", "rate"].includes(k)), [sp]);
   const rateSource = (sp.get("rate") as ReportQuery["rate_source"]) ?? null;
   const scheduleParam = sp.get("schedule");
+
+  /* ---- saved views ---- */
+  const views = useReportViews(def.key);
+  const current = views.data?.find((v) => v.id === viewId) ?? null;
+  const state = useMemo(() => (current && !urlHasState ? current.state : parsed.state), [current, urlHasState, parsed.state]);
 
   const write = useCallback(
     (next: ReportViewState, opts: { view?: string | null; schedule?: string | null; rate?: string | null } = {}) => {
@@ -225,9 +231,6 @@ function ReportScreen({ entry, labels, baseCurrency }: { entry: ReportCatalogueE
     if ((state.q ?? "") !== debounced) setSearch(state.q ?? "");
   }
 
-  /* ---- saved views ---- */
-  const views = useReportViews(def.key);
-  const current = views.data?.find((v) => v.id === viewId) ?? null;
   const dirty = !!current && isViewDirty(state, current.state);
   const openView = (v: ReportView | null) => write(v ? v.state : defaultViewState(def), { view: v?.id ?? null });
 
@@ -269,7 +272,14 @@ function ReportScreen({ entry, labels, baseCurrency }: { entry: ReportCatalogueE
     },
   });
   useShortcut({ id: "reports-group", keys: "shift+g", group: "lists", label: tl("shortcuts.group"), run: (e) => (e.preventDefault(), groupRef.current?.focus()) });
-  useShortcut({ id: "reports-export", keys: "e", group: "lists", label: tl("shortcuts.export"), run: (e) => (e.preventDefault(), exportRef.current?.focus(), exportRef.current?.click()) });
+  useShortcut({ id: "reports-export", keys: "e", group: "lists", label: tl("shortcuts.export"), run: (e) => {
+      e.preventDefault();
+      // Menu triggers open on keyboard or pointer, not on a synthetic click.
+      const el = exportRef.current;
+      el?.focus();
+      el?.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    },
+  });
   useShortcut({ id: "reports-rows", keys: "j", group: "lists", label: tl("shortcuts.rows") });
 
   /* ---- chart ---- */
