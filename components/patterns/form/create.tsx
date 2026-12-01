@@ -213,7 +213,7 @@ export function CreateDrawer({ open, onClose, noun, title, addAnother = true, on
   };
   return (
     <Sheet open={open} onClose={close} title={title ?? t("create.title", { noun })} width={width}>
-      <form
+      <form noValidate
         data-screen="W-03"
         className="flex min-h-full flex-col"
         onSubmit={(e) => {
@@ -296,7 +296,7 @@ export function CreatePage({
     onCreated?.(res);
   };
   return (
-    <form
+    <form noValidate
       data-screen="W-03"
       className="flex min-w-0 flex-col"
       onSubmit={(e) => {

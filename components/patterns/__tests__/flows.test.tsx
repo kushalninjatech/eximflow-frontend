@@ -1,0 +1,150 @@
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { callOp, mockError } from "@/lib/api/core";
+import { resetCommentsMock } from "@/lib/api/comments";
+import { exportFiltersFrom } from "@/lib/api/exports";
+import { resetImportsMock } from "@/lib/api/imports";
+import { resetTasksMock } from "@/lib/api/tasks";
+import { patternsT } from "../i18n";
+import { CreateDrawer } from "../form/create";
+import { packFields } from "../form/pack-form";
+import { ImportWizard } from "../import/import-wizard";
+import { CommentsPanel } from "../panels/comments";
+import { HistoryList } from "../panels/history";
+import { TasksPanel } from "../panels/tasks";
+import { renderWithProviders } from "./utils";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }), usePathname: () => "/x", useSearchParams: () => new URLSearchParams() }));
+
+describe("CreateDrawer (W-03)", () => {
+  beforeEach(() => window.localStorage.clear());
+
+  const fields = [
+    { name: "full_name", label: "Name", type: "text" as const, required: true },
+    { name: "email", label: "Email", type: "email" as const },
+  ];
+
+  it("validates, keeps one Idempotency-Key across a retry, and adds another keeping the context", async () => {
+    const keys: string[] = [];
+    let fail = true;
+    const create = vi.fn(async (v: Record<string, unknown>, key: string) => {
+      keys.push(key);
+      if (fail) {
+        fail = false;
+        throw mockError(0, undefined, undefined, "Network error");
+      }
+      return { id: "c1", ref: String(v.full_name) };
+    });
+    renderWithProviders(<CreateDrawer open onClose={vi.fn()} noun="contact" fields={fields} initial={{ party_id: "p1" }} keepOnAnother={["party_id"]} create={create} />);
+    fireEvent.click(screen.getByRole("button", { name: "Create contact" }));
+    expect(await screen.findByText("Enter Name")).toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
+
+    fireEvent.change(screen.getByLabelText(/Name/), { target: { value: "Lena Vogel" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "not-an-email" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create contact" }));
+    expect(await screen.findByText(/Enter an email like/)).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "lena@rhein.example" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create and add another" }));
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    // The network error is shown; the retry sends the same key.
+    fireEvent.click(await screen.findByRole("button", { name: "Create and add another" }));
+    await waitFor(() => expect(create).toHaveBeenCalledTimes(2));
+    expect(keys[0]).toBe(keys[1]);
+    expect(create.mock.calls[1][0]).toMatchObject({ party_id: "p1", full_name: "Lena Vogel" });
+    // Ready for the next one: the name is cleared, the party is kept.
+    await waitFor(() => expect(screen.getByLabelText(/Name/)).toHaveValue(""));
+  });
+});
+
+describe("PackForm fields", () => {
+  it("checks identifiers against the pack's formats, one per line for multiple values", () => {
+    const [gstin, ad] = packFields(
+      [
+        { key: "GSTIN", label: "GSTIN", hint: "15 characters", kind: "text", required: true, multiple: false, onTradeDocuments: true, expires: false },
+        { key: "AD_CODE", label: "AD code", hint: "14 digits", kind: "text", required: false, multiple: true, onTradeDocuments: false, expires: false },
+      ],
+      patternsT,
+    );
+    expect(gstin.required).toBe(true);
+    expect(gstin.help).toContain("Printed on trade documents");
+    expect(gstin.validate!("27AAACM1234A1Z5", {})).toBeNull();
+    expect(gstin.validate!("27AAACM1234", {})).toMatch(/doesn't match the GSTIN format/);
+    expect(ad.type).toBe("textarea");
+    expect(ad.validate!("12345678901234\n98765432109876", {})).toBeNull();
+    expect(ad.validate!("12345678901234\n123", {})).toMatch(/123 doesn't match/);
+  });
+});
+
+describe("export filters", () => {
+  it("keeps only what the export understands", () => {
+    expect(exportFiltersFrom({ q: "noor", status: ["a", "b"], include_archived: true, sort: "-eta", value_min: "10" })).toEqual({ q: "noor", status: ["a", "b"], include_inactive: true });
+  });
+});
+
+describe("Comments (W-08)", () => {
+  afterEach(() => resetCommentsMock());
+  it("mentions people with @ and posts with their ids", async () => {
+    renderWithProviders(<CommentsPanel subject={{ type: "shipment", id: "s-mention" }} />);
+    expect(await screen.findByText(/Proforma is out/)).toBeInTheDocument();
+    const box = screen.getByRole("textbox", { name: "Write a comment" });
+    fireEvent.change(box, { target: { value: "Please check @Kwa", selectionStart: 17 } });
+    const option = await screen.findByRole("option", { name: /Kwame Mensah/ });
+    fireEvent.mouseDown(option);
+    expect(box).toHaveValue("Please check @Kwame Mensah ");
+    fireEvent.change(box, { target: { value: "Please check @Kwame Mensah the LC" } });
+    fireEvent.keyDown(box, { key: "Enter", metaKey: true });
+    expect(await screen.findByText("@Kwame Mensah", { selector: "span" }, { timeout: 3000 })).toBeInTheDocument();
+    const page = await callOp("list_comments", { query: { subject_type: "shipment", subject_id: "s-mention" } });
+    expect(page.items.find((c) => c.body.startsWith("Please check"))?.mentioned_user_ids).toEqual(["usr_demo_kwame"]);
+  });
+});
+
+describe("Tasks", () => {
+  afterEach(() => resetTasksMock());
+  it("adds a task and marks one done", async () => {
+    renderWithProviders(<TasksPanel subject={{ type: "shipment", id: "s-tasks" }} />);
+    expect(await screen.findByText("Raise proforma invoice")).toBeInTheDocument();
+    fireEvent.change(screen.getByRole("textbox", { name: "Add a task" }), { target: { value: "Book survey" } });
+    fireEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(await screen.findByText("Book survey")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Mark Raise proforma invoice done" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: /2 done/ })).toBeInTheDocument());
+  });
+});
+
+describe("History (W-06)", () => {
+  it("filters AI changes and links to the run; masked values say so", async () => {
+    renderWithProviders(<HistoryList subject={{ type: "sales_order", id: "so-hist" }} />);
+    expect(await screen.findByText(/Document reading filled 3 fields/)).toBeInTheDocument();
+    expect(screen.getAllByText("Hidden for your role").length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("radio", { name: /AI/ }));
+    expect(screen.queryByText(/changed 2 fields/)).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /See what the AI did/ })).toHaveAttribute("href", "/ai/runs/run_mock_7d21");
+  });
+});
+
+describe("Import wizard (IMX-02)", () => {
+  afterEach(() => resetImportsMock());
+  it("goes from upload to created records, fixing rows on the way", async () => {
+    const onDone = vi.fn();
+    renderWithProviders(<ImportWizard kind="parties" closeHref="/parties" onDone={onDone} />);
+    fireEvent.click(screen.getByRole("button", { name: "I have my file" }));
+    fireEvent.click(screen.getByRole("button", { name: "Try a sample file" }));
+    // Mapping: synonyms by name, and suggestions by AI.
+    expect(await screen.findByText("Match the columns")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Field for Company" })).toHaveValue("legal_name");
+    expect(screen.getAllByText(/Suggested by AI/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole("button", { name: /Check 8 rows/ }));
+    // Fix rows: problems shown per cell.
+    expect(await screen.findByText("Fix the rows with problems")).toBeInTheDocument();
+    const grid = await screen.findByRole("grid");
+    expect(within(grid).getAllByRole("row").length).toBeGreaterThan(1);
+    fireEvent.click(screen.getByRole("button", { name: /Skip the rest/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /Create \d+ parties/ }));
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(onDone.mock.calls[0][0].summary.created).toBeGreaterThan(0);
+    expect(screen.getByText(/Created \d+ parties/)).toBeInTheDocument();
+  });
+});

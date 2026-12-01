@@ -169,7 +169,7 @@ export function ReceivedDocumentReview({ screen = "DOC-05", documentId, title, r
                       </span>
                     </div>
                     {editing === f.key ? (
-                      <form
+                      <form noValidate
                         className="flex flex-col gap-2"
                         onSubmit={(e) => {
                           e.preventDefault();

@@ -202,7 +202,7 @@ function ClauseEditor<Row>({ fields, initial, onApply, onRemove, onCancel }: { f
   const ops = operatorsFor(field);
   const ready = isComplete(clause);
   return (
-    <form
+    <form noValidate
       className="flex w-[min(320px,calc(100vw-32px))] flex-col gap-2.5 p-3"
       onSubmit={(e) => {
         e.preventDefault();

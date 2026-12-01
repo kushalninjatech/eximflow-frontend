@@ -109,7 +109,7 @@ function TaskRow({ task, readOnly }: { task: Task; readOnly?: boolean }) {
           ))}
           {!readOnly && (
             <li>
-              <form
+              <form noValidate
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (!newItem.trim()) return;
@@ -150,7 +150,7 @@ export function TasksPanel({ subject, readOnly, className }: { subject: Subject;
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       {!readOnly && (
-        <form
+        <form noValidate
           className="flex flex-wrap items-center gap-1.5 rounded-control border border-control bg-panel p-1 focus-within:border-action"
           onSubmit={(e) => {
             e.preventDefault();

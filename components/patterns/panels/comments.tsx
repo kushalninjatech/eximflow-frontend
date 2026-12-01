@@ -284,7 +284,7 @@ export function CommentsPanel({ subject, readOnly, compact, className }: { subje
         </>
       )}
       {!readOnly && (
-        <form
+        <form noValidate
           className="flex flex-col gap-1.5"
           onSubmit={(e) => {
             e.preventDefault();

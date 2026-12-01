@@ -69,7 +69,7 @@ function SaveViewDialog({ open, onClose, onSave, saving, initialName = "", canTe
   const [scope, setScope] = useState<"user" | "team">("user");
   return (
     <Dialog open={open} onClose={onClose} title={t("views.saveTitle")}>
-      <form
+      <form noValidate
         className="flex flex-col gap-4 p-5"
         onSubmit={(e) => {
           e.preventDefault();
