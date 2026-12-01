@@ -172,7 +172,7 @@ export function RunScreen({ id }: { id: string }) {
         </div>
         <Panel title={t("runs.calls")} count={r.calls.length}>
           {r.calls.length ? (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-action" tabIndex={0} role="region" aria-label={t("runs.calls")}>
               <table className="w-full min-w-[620px] border-collapse text-[12.5px]">
                 <thead className="bg-subtle text-[11.5px] text-ink-4">
                   <tr>

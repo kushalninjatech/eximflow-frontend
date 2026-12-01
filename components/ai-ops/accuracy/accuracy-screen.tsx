@@ -148,7 +148,7 @@ function SampleCard({ s, canReview }: { s: ShadowSample; canReview: boolean }) {
         </div>
       </div>
       {s.field_scores.length > 0 && (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-action" tabIndex={0} role="region" aria-label={t("accuracy.fieldsCompared")}>
           <table className="w-full border-collapse text-[12.5px]">
             <thead className="text-[11px] text-ink-4">
               <tr>

@@ -640,7 +640,8 @@
     "reviewNote": "Note (optional)",
     "markReviewed": "Mark reviewed",
     "reviewedToast": "Marked reviewed.",
-    "publishing": "Accuracy is only ever published across many workspaces and at least 30 days; these numbers are for this workspace only."
+    "publishing": "Accuracy is only ever published across many workspaces and at least 30 days; these numbers are for this workspace only.",
+    "fieldsCompared": "Fields compared"
   },
   "autonomy": {
     "title": "Autonomy",

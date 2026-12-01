@@ -265,7 +265,7 @@ export function AutonomyScreen() {
               ))}
             </ul>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-action" tabIndex={0} role="region" aria-label={t("autonomy.matrix")}>
               <table className="w-full min-w-[1040px] table-fixed border-collapse text-[12.5px]">
                 <caption className="sr-only">{t("autonomy.matrix")}</caption>
                 <thead>

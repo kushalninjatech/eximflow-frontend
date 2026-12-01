@@ -146,7 +146,7 @@ export function RunsScreen() {
               ))}
             </ul>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-action" tabIndex={0} role="region" aria-label={t("runs.title")}>
               <table className="w-full border-collapse text-[13px]">
                 <thead className="bg-subtle text-[11.5px] text-ink-4">
                   <tr>

@@ -13,8 +13,7 @@ const base = () => test.info().project.use.baseURL ?? "http://localhost:3214";
 async function axe(page: Page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.waitForTimeout(300);
-    // EvidenceLink's page number ("p. 1", components/ai, F0 ui) uses text-ink-5: reported to F0, excluded here.
-  const r = await new AxeBuilder({ page }).include("main").exclude("[data-evidence] .text-ink-5").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    const r = await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   const bad = r.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`)).toEqual([]);
 }
