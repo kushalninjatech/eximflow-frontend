@@ -8,8 +8,8 @@
  * - Check digits: published algorithms are errors; community ones (UNOFFICIAL) are warnings. Where this table
  *   only checks the shape the backend still runs its full check and answers 422 with the same codes.
  *
- * F0-STANDIN: the list of id types per country (code, name, hint) should come from `lib/packs.ts`
- * (`GET /country-packs/{code}`, `tax_ids`) once F0 core lands it; the validators stay here.
+ * Display names: screens prefer the loaded pack (`useCountryPack(code).data.tax_ids`, lib/api/me) and fall back to
+ * this table; the API sends no shapes or check digits, so hints and validators live only here.
  */
 import { iso7064Mod11_10, luhnValid, mod97, weightedSum, ALNUM36 } from "./checksums";
 

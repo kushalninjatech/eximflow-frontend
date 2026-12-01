@@ -20,7 +20,9 @@ import { activeLimit, computeExposure, CREDIT_ISSUE_TEXT, limitStatus, today, va
 import { mergedParty, mergeRefusal, MERGE_REFUSAL_TEXT } from "../logic/merge";
 import { SCREENING_ISSUE_TEXT, validateScreening } from "../logic/screening";
 import { sortContacts } from "../logic/contacts";
-import { EMPTY_FIGURES, MEMBERS, partiesSeed, ROLE_PERMISSIONS, type AddressRecord, type BankRecord, type ContactRecord, type Figures, type MockMember, type PartiesSeed } from "./fixtures";
+import { EMPTY_FIGURES, partiesSeed, type AddressRecord, type BankRecord, type ContactRecord, type Figures, type PartiesSeed } from "./fixtures";
+import { currentDemo, DEMO_IDENTITIES, type DemoIdentity, type DemoSubject } from "@/lib/auth/demo";
+import { ROLE_PERMISSIONS, type Role } from "@/lib/permissions-map";
 import { newId } from "./ids";
 import type {
   Address,
@@ -62,22 +64,26 @@ import type {
 export interface MockActor {
   id: string;
   name: string;
-  role: MockMember["role"];
-  permissions: string[];
+  role: Role;
+  permissions: readonly string[];
 }
 
-const actorOf = (m: MockMember): MockActor => ({ id: m.id, name: m.name, role: m.role, permissions: ROLE_PERMISSIONS[m.role] });
+const actorOf = (i: DemoIdentity): MockActor => ({ id: i.userId, name: i.name, role: i.role, permissions: ROLE_PERMISSIONS[i.role] });
 
-// F0-STANDIN: replace with the signed-in demo member from the mock session (`/me`, lib/auth) once F0 core has it.
-let actor: MockActor = actorOf(MEMBERS.priya);
+let override: MockActor | null = null;
 
-/** Act as another workspace member (tests, the dev catalogue, "view as" in the demo). `null` = Priya (owner). */
-export function setPartiesMockActor(who: keyof typeof MEMBERS | MockActor | null): void {
-  actor = who === null ? actorOf(MEMBERS.priya) : typeof who === "string" ? actorOf(MEMBERS[who]) : who;
+/** Who the mock answers as: an override (tests, "view as"), else the signed-in demo person, else the owner. */
+function actingAs(): MockActor {
+  return override ?? actorOf(currentDemo()?.identity ?? DEMO_IDENTITIES.demo_owner);
+}
+
+/** Act as another demo person (tests, the dev catalogue). `null` = the signed-in demo person again. */
+export function setPartiesMockActor(who: DemoSubject | MockActor | null): void {
+  override = who === null ? null : typeof who === "string" ? actorOf(DEMO_IDENTITIES[who]) : who;
 }
 
 export function partiesMockActor(): MockActor {
-  return actor;
+  return actingAs();
 }
 
 /* ---------------- state ---------------- */
@@ -103,7 +109,7 @@ let db = build(partiesSeed());
 /** Back to the fixtures (tests, "Reset demo"). Also resets the actor. */
 export function resetPartiesMock(): void {
   db = build(partiesSeed());
-  actor = actorOf(MEMBERS.priya);
+  override = null;
 }
 
 /* ---------------- errors ---------------- */
@@ -116,7 +122,7 @@ function fail(status: number, title: string, detail: string, details?: Record<st
 const notFound = (what: string): never => fail(404, "Not found", `${what} not found.`);
 
 function need(permission: string, detail: string): void {
-  if (!actor.permissions.includes(permission)) fail(403, "Forbidden", detail, { permission });
+  if (!actingAs().permissions.includes(permission)) fail(403, "Forbidden", detail, { permission });
 }
 
 function needIfMatch(ifMatch: string | undefined): asserts ifMatch is string {
@@ -284,7 +290,7 @@ export function partySummary(partyId: string): PartySummary {
   party(partyId);
   const f = figures(partyId);
   const accounts = db.bank.list().filter((a) => a.party_id === partyId);
-  const visible = actor.permissions.includes("finance:read");
+  const visible = actingAs().permissions.includes("finance:read");
   return {
     party_id: partyId,
     open_quotations: f.open_quotations,
@@ -445,7 +451,7 @@ export function archiveAddress(partyId: string, addressId: string): void {
 
 /** The read the API sends: masked for people without `bank:reveal`, with `recently_changed` and `payable`. */
 export function bankRead(rec: BankRecord, at: number = Date.now()): PartyBankAccount {
-  const reveal = actor.permissions.includes("bank:reveal");
+  const reveal = actingAs().permissions.includes("bank:reveal");
   const { created_by: _createdBy, ...base } = rec;
   const shown = Object.fromEntries(MASKED_FIELDS.map((f) => [f, reveal ? rec[f] : maskTail(rec[f])])) as Pick<PartyBankAccount, (typeof MASKED_FIELDS)[number]>;
   return {
@@ -532,9 +538,9 @@ export function createBankAccount(partyId: string, body: PartyBankAccountCreate,
       verified_at: null,
       verification_method: null,
       verification_note: null,
-      details_changed_by: actor.id,
+      details_changed_by: actingAs().id,
       details_changed_at: t,
-      created_by: actor.id,
+      created_by: actingAs().id,
     });
     return bankRead(rec);
   });
@@ -554,7 +560,7 @@ export function updateBankAccount(partyId: string, accountId: string, body: Part
   const detailChanged = Object.keys(values).some((k) => !NON_DETAIL_FIELDS.has(k) && (current as Record<string, unknown>)[k] !== (values as Record<string, unknown>)[k]);
   const t = now();
   const patch: Partial<BankRecord> = { ...(values as Partial<BankRecord>) };
-  if (detailChanged) Object.assign(patch, { verification_status: "unverified", verified_by: null, verified_at: null, verification_method: null, verification_note: null, details_changed_by: actor.id, details_changed_at: t });
+  if (detailChanged) Object.assign(patch, { verification_status: "unverified", verified_by: null, verified_at: null, verification_method: null, verification_note: null, details_changed_by: actingAs().id, details_changed_at: t });
   if (values.is_default || (values.currency && after.is_default)) clearBankDefault(partyId, after.currency, accountId);
   return bankRead(db.bank.update(accountId, patch, ifMatch));
 }
@@ -572,14 +578,14 @@ export function verifyBankAccount(partyId: string, accountId: string, body: Bank
   writableParty(partyId);
   if (!db.bank.has(accountId) || db.bank.get(accountId).party_id !== partyId) notFound("Bank account");
   const rec = db.bank.get(accountId);
-  const refusal = verifyRefusal(rec, actor);
+  const refusal = verifyRefusal(rec, actingAs());
   if (refusal === "no_permission") fail(403, "Forbidden", VERIFY_REFUSAL_TEXT.no_permission, { permission: "bank:verify" });
   if (refusal === "second_person_required") fail(403, "Forbidden", VERIFY_REFUSAL_TEXT.second_person_required, { code: "second_person_required" });
   if (refusal === "archived") fail(409, "Conflict", VERIFY_REFUSAL_TEXT.archived, { code: "subject_archived" });
   if (refusal === "already_verified") fail(409, "Conflict", VERIFY_REFUSAL_TEXT.already_verified, { code: "already_verified" });
   if (verifyNoteIssue(body.note ?? "")) invalid([{ field: "note", msg: "Say how you confirmed the details (who you called, on which number)." }]);
   const t = now();
-  return bankRead(db.bank.update(accountId, { verification_status: "verified", verified_by: actor.id, verified_at: t, verification_method: body.method, verification_note: body.note.trim() }));
+  return bankRead(db.bank.update(accountId, { verification_status: "verified", verified_by: actingAs().id, verified_at: t, verification_method: body.method, verification_note: body.note.trim() }));
 }
 
 /* ---------------- document requirements ---------------- */
@@ -713,7 +719,7 @@ export function mergeParties(partyId: string, body: PartyMergeRequest, idempoten
     const duplicate = party(partyId);
     if (!db.parties.has(body.into_party_id)) notFound("Party");
     const survivor = party(body.into_party_id);
-    const refusal = mergeRefusal(duplicate, survivor, actor);
+    const refusal = mergeRefusal(duplicate, survivor, actingAs());
     if (refusal === "no_permission") fail(403, "Forbidden", MERGE_REFUSAL_TEXT.no_permission, { permission: "master:write" });
     if (refusal) fail(409, "Conflict", MERGE_REFUSAL_TEXT[refusal], { code: refusal === "archived" ? "subject_archived" : "same_party" });
 
@@ -788,7 +794,7 @@ export function recordScreening(partyId: string, body: PartyScreeningCreate, ide
   return idempotent(idempotencyKey, () => {
     const issues = validateScreening(body);
     if (issues.length) invalid(issues.map((i) => ({ field: i.field, msg: SCREENING_ISSUE_TEXT[i.code], type: i.code })));
-    const rec: PartyScreening = { id: newId(), party_id: partyId, lists: body.lists, screened_at: body.screened_at, result: body.result, note: body.note?.trim() || null, reference: body.reference?.trim() || null, reviewer_id: actor.id, reviewer_name: actor.name, created_at: now() };
+    const rec: PartyScreening = { id: newId(), party_id: partyId, lists: body.lists, screened_at: body.screened_at, result: body.result, note: body.note?.trim() || null, reference: body.reference?.trim() || null, reviewer_id: actingAs().id, reviewer_name: actingAs().name, created_at: now() };
     db.screenings = [rec, ...db.screenings];
     return structuredClone(rec);
   });

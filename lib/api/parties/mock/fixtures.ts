@@ -4,6 +4,7 @@
  * details are invented; every identifier is computed to pass its check digits. Times are relative to now.
  */
 import { DAY, HOUR, fromNow } from "@/lib/api/core/mock";
+import { DEMO_IDENTITIES, type DemoIdentity } from "@/lib/auth/demo";
 import type { Dependent } from "@/lib/api/core/errors";
 import type {
   Address,
@@ -33,36 +34,21 @@ import { deVat, esVat, frVat, gstin, iban, itVat, jpCorporate, mst, nlVat, plVat
 
 /* ---------------- workspace members (who entered, changed and verified things) ---------------- */
 
-export interface MockMember {
-  id: string;
-  name: string;
-  role: "owner" | "admin" | "sales" | "operations" | "purchasing" | "finance" | "viewer";
-}
-
+/** The demo workspace's people (lib/auth/demo.ts), by the job they do in these fixtures. */
 export const MEMBERS = {
-  priya: { id: uid("user:priya"), name: "Priya Kapoor", role: "owner" },
-  arjun: { id: uid("user:arjun"), name: "Arjun Mehta", role: "finance" },
-  lena: { id: uid("user:lena"), name: "Lena Fischer", role: "purchasing" },
-  sara: { id: uid("user:sara"), name: "Sara Okafor", role: "operations" },
-  kenji: { id: uid("user:kenji"), name: "Kenji Watanabe", role: "admin" },
-  tomas: { id: uid("user:tomas"), name: "Tomás Ruiz", role: "viewer" },
-} as const satisfies Record<string, MockMember>;
+  owner: DEMO_IDENTITIES.demo_owner,
+  admin: DEMO_IDENTITIES.demo_admin,
+  ops: DEMO_IDENTITIES.demo_ops,
+  sales: DEMO_IDENTITIES.demo_sales,
+  purchasing: DEMO_IDENTITIES.demo_purchasing,
+  finance: DEMO_IDENTITIES.demo_finance,
+  viewer: DEMO_IDENTITIES.demo_viewer,
+} as const satisfies Record<string, DemoIdentity>;
 
-/** Backend ROLE_PERMISSIONS for the permissions parties screens check. */
-const TRADE = ["tenant:read", "master:read", "master:write", "trade:read", "trade:write", "documents:write", "documents:finalize", "approvals:decide"];
-const ALL = [...TRADE, "tenant:manage", "members:manage", "audit:read", "automations:manage", "finance:read", "finance:write", "integrations:manage", "settings:manage", "workspace:data", "bank:reveal", "bank:write", "bank:verify", "records:archived"];
-export const ROLE_PERMISSIONS: Record<MockMember["role"], string[]> = {
-  owner: ALL,
-  admin: ALL.filter((p) => !["finance:write", "workspace:data", "bank:reveal", "bank:verify"].includes(p)),
-  sales: TRADE,
-  operations: TRADE,
-  purchasing: [...TRADE, "bank:write"],
-  finance: ["tenant:read", "master:read", "trade:read", "approvals:decide", "documents:finalize", "finance:read", "finance:write", "bank:reveal", "bank:write", "bank:verify"],
-  viewer: ["tenant:read", "master:read", "trade:read"],
-};
+export type MockMember = DemoIdentity;
 
 export function memberName(id: string | null | undefined): string {
-  return Object.values(MEMBERS).find((m) => m.id === id)?.name ?? "Someone";
+  return Object.values(DEMO_IDENTITIES).find((m) => m.userId === id)?.name ?? "Someone";
 }
 
 /* ---------------- raw specs ---------------- */
@@ -434,60 +420,60 @@ interface BankSpec {
 const BANKS: BankSpec[] = [
   {
     party: "rhein-chemie", label: "EUR refunds", currency: "EUR", country: "DE", holder: "Rhein Chemie Handels GmbH", bank: "Hanse Handelsbank AG", bankAddress: "Ballindamm 7, 20095 Hamburg",
-    iban: iban("DE", "200400600123456700"), swift: "HHBKDEHHXXX", isDefault: true, createdBy: MEMBERS.arjun.id, changedHoursAgo: 24 * 300,
-    verified: { by: MEMBERS.priya.id, hoursAgo: 24 * 299, method: "call_back", note: "Called Mehmet Yilmaz (AP) on +49 40 30901100 from their website; confirmed IBAN." },
+    iban: iban("DE", "200400600123456700"), swift: "HHBKDEHHXXX", isDefault: true, createdBy: MEMBERS.finance.userId, changedHoursAgo: 24 * 300,
+    verified: { by: MEMBERS.owner.userId, hoursAgo: 24 * 299, method: "call_back", note: "Called Mehmet Yilmaz (AP) on +49 40 30901100 from their website; confirmed IBAN." },
   },
   {
     party: "gujarat-dyes", label: "INR current account", currency: "INR", country: "IN", holder: "Gujarat Dyestuff Industries Private Limited", bank: "Sabarmati Co-operative Bank", bankAddress: "Ashram Road, Ahmedabad 380009",
-    account: "50200012345678", routing: ["IFSC", "SBCB0001234"], swift: "SBCBINBBXXX", isDefault: true, createdBy: MEMBERS.lena.id, changedHoursAgo: 24 * 400,
-    verified: { by: MEMBERS.arjun.id, hoursAgo: 24 * 399, method: "bank_letter", note: "Cancelled cheque and bank letter on file; matched with GST certificate name." },
+    account: "50200012345678", routing: ["IFSC", "SBCB0001234"], swift: "SBCBINBBXXX", isDefault: true, createdBy: MEMBERS.purchasing.userId, changedHoursAgo: 24 * 400,
+    verified: { by: MEMBERS.finance.userId, hoursAgo: 24 * 399, method: "bank_letter", note: "Cancelled cheque and bank letter on file; matched with GST certificate name." },
   },
   {
     party: "gujarat-dyes", label: "New INR account (changed)", currency: "INR", country: "IN", holder: "Gujarat Dyestuff Industries Pvt Ltd", bank: "Narmada Commercial Bank", bankAddress: "CG Road, Ahmedabad 380006",
-    account: "91802004567812", routing: ["IFSC", "NCBK0000456"], createdBy: MEMBERS.lena.id, changedHoursAgo: 20,
+    account: "91802004567812", routing: ["IFSC", "NCBK0000456"], createdBy: MEMBERS.purchasing.userId, changedHoursAgo: 20,
   },
   {
     party: "pune-castings", label: "INR collections", currency: "INR", country: "IN", holder: "Deccan Precision Castings LLP", bank: "Sahyadri Bank", account: "001234567890", routing: ["IFSC", "SHYB0000418"],
-    isDefault: true, createdBy: MEMBERS.priya.id, changedHoursAgo: 30,
+    isDefault: true, createdBy: MEMBERS.owner.userId, changedHoursAgo: 30,
   },
   {
     party: "ningbo", label: "USD export proceeds", currency: "USD", country: "CN", holder: "Ningbo Haishu Packaging Co., Ltd.", bank: "Yongjiang Commercial Bank", bankAddress: "Zhongshan East Road, Ningbo",
-    account: "3901234500012345", swift: "YJCBCNSHNBO", intermediary: ["Pacific Clearing Bank, New York", "PCBKUS33XXX"], isDefault: true, createdBy: MEMBERS.lena.id, changedHoursAgo: 24 * 60,
-    verified: { by: MEMBERS.arjun.id, hoursAgo: 24 * 59, method: "video_call", note: "Video call with Chen Wei and their finance head; account letter shown on screen." },
+    account: "3901234500012345", swift: "YJCBCNSHNBO", intermediary: ["Pacific Clearing Bank, New York", "PCBKUS33XXX"], isDefault: true, createdBy: MEMBERS.purchasing.userId, changedHoursAgo: 24 * 60,
+    verified: { by: MEMBERS.finance.userId, hoursAgo: 24 * 59, method: "video_call", note: "Video call with Chen Wei and their finance head; account letter shown on screen." },
   },
   {
     party: "izmir", label: "EUR account", currency: "EUR", country: "TR", holder: "Ege Tekstil Boya Sanayi A.S.", bank: "Kordon Yatirim Bankasi", iban: iban("TR", "0006100519786457841326"), swift: "KYBKTRISXXX",
-    isDefault: true, createdBy: MEMBERS.lena.id, changedBy: MEMBERS.lena.id, changedHoursAgo: 30,
-    verified: { by: MEMBERS.arjun.id, hoursAgo: 6, method: "call_back", note: "Called Elif Demir on the number in our 2025 contract, not the one in the email." },
+    isDefault: true, createdBy: MEMBERS.purchasing.userId, changedBy: MEMBERS.purchasing.userId, changedHoursAgo: 30,
+    verified: { by: MEMBERS.finance.userId, hoursAgo: 6, method: "call_back", note: "Called Elif Demir on the number in our 2025 contract, not the one in the email." },
   },
   {
     party: "krakow", label: "EUR account", currency: "EUR", country: "PL", holder: "Polchem Surowce Sp. z o.o.", bank: "Wiślany Bank Spółdzielczy", iban: iban("PL", "109010140000071219812874"), swift: "WBSPPLPPXXX",
-    isDefault: true, createdBy: MEMBERS.lena.id, changedHoursAgo: 24 * 40,
+    isDefault: true, createdBy: MEMBERS.purchasing.userId, changedHoursAgo: 24 * 40,
   },
   {
     party: "elbe-forwarding", label: "EUR freight payments", currency: "EUR", country: "DE", holder: "Elbe Logistics & Forwarding GmbH", bank: "Alster Volksbank eG", iban: iban("DE", "200905000987654321"), swift: "ALVBDEHHXXX",
-    isDefault: true, createdBy: MEMBERS.arjun.id, changedHoursAgo: 24 * 500,
-    verified: { by: MEMBERS.priya.id, hoursAgo: 24 * 499, method: "in_person", note: "Confirmed at their Hamburg office visit, signed bank confirmation." },
+    isDefault: true, createdBy: MEMBERS.finance.userId, changedHoursAgo: 24 * 500,
+    verified: { by: MEMBERS.owner.userId, hoursAgo: 24 * 499, method: "in_person", note: "Confirmed at their Hamburg office visit, signed bank confirmation." },
   },
   {
     party: "elbe-forwarding", label: "Old EUR account", currency: "EUR", country: "DE", holder: "Elbe Logistics & Forwarding GmbH", bank: "Hanse Handelsbank AG", iban: iban("DE", "200400600765432100"), swift: "HHBKDEHHXXX",
-    createdBy: MEMBERS.arjun.id, changedHoursAgo: 24 * 900, archivedDaysAgo: 200,
-    verified: { by: MEMBERS.priya.id, hoursAgo: 24 * 899, method: "call_back", note: "Verified at onboarding." },
+    createdBy: MEMBERS.finance.userId, changedHoursAgo: 24 * 900, archivedDaysAgo: 200,
+    verified: { by: MEMBERS.owner.userId, hoursAgo: 24 * 899, method: "call_back", note: "Verified at onboarding." },
   },
   {
     party: "gulf-cargo", label: "USD account", currency: "USD", country: "AE", holder: "Gulf Bridge Cargo Services FZE", bank: "Creek National Bank", iban: iban("AE", "0330000012345678901"), swift: "CRNBAEADXXX",
-    isDefault: true, createdBy: MEMBERS.sara.id, changedHoursAgo: 24 * 100,
-    verified: { by: MEMBERS.arjun.id, hoursAgo: 24 * 99, method: "call_back", note: "Called Imran Qureshi on the JAFZA landline." },
+    isDefault: true, createdBy: MEMBERS.ops.userId, changedHoursAgo: 24 * 100,
+    verified: { by: MEMBERS.finance.userId, hoursAgo: 24 * 99, method: "call_back", note: "Called Imran Qureshi on the JAFZA landline." },
   },
   {
     party: "savannah", label: "USD refunds", currency: "USD", country: "US", holder: "Savannah Auto Parts Inc.", bank: "Low Country Bank & Trust", account: "004512398765", routing: ["ABA", "061000227"], swift: "LCBTUS44XXX",
-    isDefault: true, createdBy: MEMBERS.arjun.id, changedHoursAgo: 24 * 150,
-    verified: { by: MEMBERS.priya.id, hoursAgo: 24 * 149, method: "call_back", note: "Called Dana Whitfield on the main switchboard." },
+    isDefault: true, createdBy: MEMBERS.finance.userId, changedHoursAgo: 24 * 150,
+    verified: { by: MEMBERS.owner.userId, hoursAgo: 24 * 149, method: "call_back", note: "Called Dana Whitfield on the main switchboard." },
   },
   {
     party: "mundra-cha", label: "INR account", currency: "INR", country: "IN", holder: "Kutch Customs Clearing Agency Pvt Ltd", bank: "Kutch Mercantile Bank", account: "11223344556677", routing: ["IFSC", "KMBK0000221"],
-    isDefault: true, createdBy: MEMBERS.sara.id, changedHoursAgo: 24 * 220,
-    verified: { by: MEMBERS.arjun.id, hoursAgo: 24 * 219, method: "bank_letter", note: "Bank letter on letterhead, matched GSTIN name." },
+    isDefault: true, createdBy: MEMBERS.ops.userId, changedHoursAgo: 24 * 220,
+    verified: { by: MEMBERS.finance.userId, hoursAgo: 24 * 219, method: "bank_letter", note: "Bank letter on letterhead, matched GSTIN name." },
   },
 ];
 
@@ -669,17 +655,17 @@ function buildScreenings(): PartyScreening[] {
     result,
     note,
     reference: `SCR-${String(1000 + i)}`,
-    reviewer_id: by.id,
+    reviewer_id: by.userId,
     reviewer_name: by.name,
     created_at: fromNow(-daysAgo * DAY),
   });
   const all = ["UN Security Council consolidated", "OFAC SDN", "EU consolidated financial sanctions", "UK OFSI consolidated"];
   return [
-    s("rhein-chemie", 1, 30, "clear", all, null, MEMBERS.arjun),
-    s("al-noor", 2, 200, "clear", all, null, MEMBERS.arjun),
-    s("al-noor", 3, 10, "potential_match", all, "Name similar to a listed entity in another emirate; different trade licence number. Asked for the licence copy.", MEMBERS.arjun),
-    s("ningbo", 4, 50, "clear", [...all, "US BIS Entity List"], null, MEMBERS.priya),
-    s("gulf-cargo", 5, 120, "clear", all, null, MEMBERS.arjun),
+    s("rhein-chemie", 1, 30, "clear", all, null, MEMBERS.finance),
+    s("al-noor", 2, 200, "clear", all, null, MEMBERS.finance),
+    s("al-noor", 3, 10, "potential_match", all, "Name similar to a listed entity in another emirate; different trade licence number. Asked for the licence copy.", MEMBERS.finance),
+    s("ningbo", 4, 50, "clear", [...all, "US BIS Entity List"], null, MEMBERS.owner),
+    s("gulf-cargo", 5, 120, "clear", all, null, MEMBERS.finance),
   ];
 }
 
