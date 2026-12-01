@@ -1,1 +1,680 @@
-{}
+{
+  "catalogue": {
+    "title": "Reports",
+    "subtitle": "Every figure from the records you already keep. Filter, group, chart, export, save and schedule.",
+    "search": "Find a report",
+    "categories": {
+      "sales": "Sales",
+      "shipments": "Shipments",
+      "money": "Money",
+      "compliance": "Compliance"
+    },
+    "savedViews": "{count, plural, =0 {No saved views} one {# saved view} other {# saved views}}",
+    "schedules": "{count, plural, =0 {Not scheduled} one {Sent on # schedule} other {Sent on # schedules}}",
+    "unavailable": {
+      "forbidden": "Your role can't open this report",
+      "pack_not_enabled": "Not used in your country packs"
+    },
+    "hiddenColumns": "{count, plural, one {# column hidden for your role} other {# columns hidden for your role}}",
+    "dashboards": "Dashboards",
+    "schedulesLink": "Scheduled reports",
+    "ask": "Ask in words"
+  },
+  "reports": {
+    "order-book": {
+      "title": "Order book",
+      "description": "Open sales orders line by line: ordered, shipped and balance, with delays against the promised date."
+    },
+    "shipment-register": {
+      "title": "Shipment register",
+      "description": "Every shipment with its dates, the four status tracks and open exceptions."
+    },
+    "pending-documents": {
+      "title": "Pending documents",
+      "description": "Required documents that aren't ready yet, by shipment, owner and deadline."
+    },
+    "ageing": {
+      "title": "Receivables ageing",
+      "description": "What each buyer owes, in age buckets, in the invoice currency and in your base currency."
+    },
+    "realisation": {
+      "title": "Realisation pending",
+      "description": "Export declarations whose proceeds aren't fully received yet, by due date."
+    },
+    "incentives": {
+      "title": "Incentives pending",
+      "description": "Export incentive claims by scheme and status, with what's still to come in."
+    },
+    "export-register": {
+      "title": "Export register",
+      "description": "Every export invoice with its declaration, port, buyer, HS code, FOB value, bill of lading and proceeds."
+    },
+    "lc": {
+      "title": "LC register",
+      "description": "Letters of credit with what's left to draw and the deadlines that matter: expiry, latest shipment, presentation."
+    },
+    "sales": {
+      "title": "Sales analysis",
+      "description": "Orders by product, country, buyer, salesperson or period, compared with the period before."
+    },
+    "margin": {
+      "title": "Margin by shipment",
+      "description": "Costed margin against actual margin per shipment, and where the difference came from."
+    },
+    "freight": {
+      "title": "Freight and logistics cost",
+      "description": "What moving goods costs by lane, carrier and forwarder: per container, transit time and on-time rate."
+    },
+    "licences": {
+      "title": "Licence obligations",
+      "description": "Export obligations against duty-free import licences: required, fulfilled, what's left and by when."
+    }
+  },
+  "columns": {
+    "order-book": {
+      "order": "Order",
+      "buyer": "Buyer",
+      "product": "Product",
+      "ordered": "Ordered",
+      "shipped": "Shipped",
+      "balance": "Balance",
+      "fulfilment": "Shipped %",
+      "balance_value": "Balance value",
+      "balance_value_base": "Balance value (base)",
+      "promised": "Promised ship date",
+      "delay_days": "Delay",
+      "salesperson": "Salesperson",
+      "status": "Status",
+      "order_date": "Order date"
+    },
+    "shipment-register": {
+      "shipment": "Shipment",
+      "buyer": "Buyer",
+      "phase": "Phase",
+      "tracks": "Tracks",
+      "pol": "Port of loading",
+      "pod": "Port of discharge",
+      "mode": "Mode",
+      "carrier": "Carrier",
+      "etd": "ETD",
+      "eta": "ETA",
+      "atd": "Sailed",
+      "containers": "Containers",
+      "exceptions": "Exceptions",
+      "value": "Value",
+      "value_base": "Value (base)",
+      "owner": "Owner"
+    },
+    "pending-documents": {
+      "shipment": "Shipment",
+      "document": "Document",
+      "status": "Status",
+      "owner": "Owner",
+      "due": "Deadline",
+      "blocking": "Blocks shipping",
+      "buyer": "Buyer",
+      "etd": "ETD"
+    },
+    "ageing": {
+      "buyer": "Buyer",
+      "currency": "Currency",
+      "invoices": "Invoices",
+      "current": "Not due",
+      "1_30": "1–30 days",
+      "31_60": "31–60 days",
+      "61_90": "61–90 days",
+      "90_plus": "Over 90 days",
+      "total": "Total",
+      "total_base": "Total (base)",
+      "secured": "Secured by LC"
+    },
+    "realisation": {
+      "declaration": "Declaration",
+      "declaration_date": "Declaration date",
+      "shipment": "Shipment",
+      "buyer": "Buyer",
+      "invoice_value": "Invoice value",
+      "realised": "Received",
+      "outstanding": "Outstanding",
+      "outstanding_base": "Outstanding (base)",
+      "due": "Due by",
+      "status": "Status",
+      "certificate": "Certificate"
+    },
+    "incentives": {
+      "declaration": "Declaration",
+      "shipment": "Shipment",
+      "scheme": "Scheme",
+      "amount": "Amount",
+      "status": "Status",
+      "claimed_on": "Claimed",
+      "credited_on": "Credited",
+      "age_days": "Days since shipping"
+    },
+    "export-register": {
+      "invoice": "Invoice",
+      "invoice_date": "Invoice date",
+      "declaration": "Declaration",
+      "declaration_date": "Declaration date",
+      "port": "Port",
+      "buyer": "Buyer",
+      "country": "Destination",
+      "hs_code": "HS code",
+      "fob": "FOB",
+      "fob_base": "FOB (base)",
+      "bl": "Bill of lading",
+      "realisation": "Proceeds",
+      "certificate": "Certificate"
+    },
+    "lc": {
+      "lc": "LC",
+      "buyer": "Applicant",
+      "bank": "Issuing bank",
+      "amount": "Amount",
+      "utilised": "Drawn",
+      "balance": "Balance",
+      "balance_base": "Balance (base)",
+      "latest_shipment": "Latest shipment",
+      "expiry": "Expiry",
+      "presentation_days": "Presentation days",
+      "status": "Status"
+    },
+    "sales": {
+      "dimension": "Name",
+      "orders": "Orders",
+      "quantity": "Quantity",
+      "value_base": "Value (base)",
+      "previous_base": "Previous period",
+      "change": "Change",
+      "share": "Share"
+    },
+    "margin": {
+      "shipment": "Shipment",
+      "buyer": "Buyer",
+      "revenue_base": "Revenue",
+      "costed_cost_base": "Costed cost",
+      "costed_margin": "Costed margin",
+      "actual_cost_base": "Actual cost",
+      "actual_margin": "Actual margin",
+      "variance_base": "Variance",
+      "variance_driver": "Main driver",
+      "etd": "ETD"
+    },
+    "freight": {
+      "shipment": "Shipment",
+      "lane": "Lane",
+      "carrier": "Carrier",
+      "forwarder": "Forwarder",
+      "teu": "TEU",
+      "freight_base": "Freight",
+      "local_base": "Local charges",
+      "per_teu_base": "Per TEU",
+      "transit_days": "Transit days",
+      "on_time": "On time",
+      "etd": "ETD"
+    },
+    "licences": {
+      "licence": "Licence",
+      "type": "Type",
+      "issued": "Issued",
+      "eo_required_base": "Obligation",
+      "eo_fulfilled_base": "Fulfilled",
+      "eo_balance_base": "Left to export",
+      "fulfilled": "Fulfilled %",
+      "eo_deadline": "Obligation ends",
+      "status": "Status"
+    }
+  },
+  "filters": {
+    "order-book": {
+      "buyer": "Buyer",
+      "country": "Buyer country",
+      "salesperson": "Salesperson",
+      "status": "Status",
+      "promised": "Promised ship date",
+      "delayed": "Delayed only",
+      "currency": "Currency"
+    },
+    "shipment-register": {
+      "phase": "Phase",
+      "etd": "ETD",
+      "buyer": "Buyer",
+      "country": "Destination country",
+      "carrier": "Carrier",
+      "mode": "Mode",
+      "has_exceptions": "With exceptions"
+    },
+    "pending-documents": {
+      "owner": "Owner",
+      "document": "Document",
+      "status": "Status",
+      "due": "Deadline",
+      "overdue": "Overdue only",
+      "blocking": "Blocking only"
+    },
+    "ageing": {
+      "currency": "Currency",
+      "overdue_only": "Overdue only"
+    },
+    "realisation": {
+      "due": "Due by",
+      "status": "Status",
+      "buyer": "Buyer",
+      "currency": "Currency",
+      "overdue": "Overdue only"
+    },
+    "incentives": {
+      "scheme": "Scheme",
+      "status": "Status",
+      "shipped": "Shipped"
+    },
+    "export-register": {
+      "invoice_date": "Invoice date",
+      "buyer": "Buyer",
+      "country": "Destination",
+      "port": "Port",
+      "currency": "Currency",
+      "hs_code": "HS code starts with",
+      "realisation": "Proceeds"
+    },
+    "lc": {
+      "status": "Status",
+      "expiry": "Expiry",
+      "buyer": "Applicant",
+      "currency": "Currency"
+    },
+    "sales": {
+      "period": "Period",
+      "compare": "Compare with",
+      "country": "Buyer country",
+      "category": "Product category",
+      "salesperson": "Salesperson"
+    },
+    "margin": {
+      "etd": "ETD",
+      "buyer": "Buyer",
+      "below_costed": "Below costed margin"
+    },
+    "freight": {
+      "etd": "ETD",
+      "carrier": "Carrier",
+      "forwarder": "Forwarder",
+      "mode": "Mode"
+    },
+    "licences": {
+      "type": "Type",
+      "status": "Status",
+      "eo_deadline": "Obligation ends"
+    }
+  },
+  "groupBy": {
+    "order-book": {
+      "buyer": "Buyer",
+      "product": "Product",
+      "salesperson": "Salesperson",
+      "country": "Buyer country",
+      "promised_month": "Promised month"
+    },
+    "shipment-register": {
+      "phase": "Phase",
+      "buyer": "Buyer",
+      "carrier": "Carrier",
+      "country": "Destination country",
+      "etd_month": "ETD month"
+    },
+    "pending-documents": {
+      "shipment": "Shipment",
+      "owner": "Owner",
+      "document": "Document",
+      "status": "Status"
+    },
+    "ageing": {
+      "currency": "Currency"
+    },
+    "realisation": {
+      "due_month": "Due month",
+      "buyer": "Buyer",
+      "currency": "Currency",
+      "status": "Status"
+    },
+    "incentives": {
+      "scheme": "Scheme",
+      "status": "Status",
+      "shipped_month": "Shipped month"
+    },
+    "export-register": {
+      "invoice_month": "Invoice month",
+      "buyer": "Buyer",
+      "country": "Destination",
+      "port": "Port",
+      "hs_chapter": "HS chapter"
+    },
+    "lc": {
+      "buyer": "Applicant",
+      "bank": "Issuing bank",
+      "currency": "Currency",
+      "status": "Status",
+      "expiry_month": "Expiry month"
+    },
+    "sales": {
+      "product": "Product",
+      "category": "Category",
+      "country": "Country",
+      "buyer": "Buyer",
+      "salesperson": "Salesperson",
+      "month": "Month",
+      "quarter": "Quarter"
+    },
+    "margin": {
+      "buyer": "Buyer",
+      "etd_month": "ETD month",
+      "variance_driver": "Main driver"
+    },
+    "freight": {
+      "lane": "Lane",
+      "carrier": "Carrier",
+      "forwarder": "Forwarder",
+      "etd_month": "ETD month"
+    },
+    "licences": {
+      "type": "Type",
+      "status": "Status"
+    }
+  },
+  "status": {
+    "planning": "Planning",
+    "pre_shipment": "Pre-shipment",
+    "in_transit": "In transit",
+    "post_shipment": "Post-shipment",
+    "closed": "Closed",
+    "on_hold": "On hold",
+    "confirmed": "Confirmed",
+    "part_shipped": "Part shipped",
+    "missing": "Missing",
+    "draft": "Draft",
+    "in_review": "In review",
+    "rejected": "Rejected",
+    "open": "Open",
+    "part_realised": "Part received",
+    "overdue": "Overdue",
+    "extension_requested": "Extension asked",
+    "realised": "Received",
+    "not_claimed": "Not claimed",
+    "claimed": "Claimed",
+    "sanctioned": "Sanctioned",
+    "credited": "Credited",
+    "advised": "Advised",
+    "partly_utilised": "Partly drawn",
+    "fully_utilised": "Fully drawn",
+    "expired": "Expired",
+    "eo_fulfilled": "Obligation met",
+    "redeemed": "Redeemed",
+    "lapsed": "Lapsed",
+    "sea_fcl": "Sea, full container",
+    "sea_lcl": "Sea, shared container",
+    "air": "Air",
+    "freight": "Freight",
+    "purchase": "Purchase cost",
+    "fx": "Exchange rate",
+    "duties": "Duties",
+    "other": "Other",
+    "none": "No change"
+  },
+  "documents": {
+    "commercial_invoice": "Commercial invoice",
+    "packing_list": "Packing list",
+    "certificate_of_origin": "Certificate of origin",
+    "bill_of_lading": "Bill of lading",
+    "insurance_certificate": "Insurance certificate",
+    "phytosanitary": "Phytosanitary certificate",
+    "inspection_certificate": "Inspection certificate",
+    "shipping_instructions": "Shipping instructions",
+    "vgm": "Verified gross mass"
+  },
+  "schemes": {
+    "rodtep": "RoDTEP",
+    "drawback": "Duty drawback",
+    "rosctl": "RoSCTL"
+  },
+  "licenceTypes": {
+    "advance_authorisation": "Advance Authorisation",
+    "epcg": "EPCG"
+  },
+  "buckets": {
+    "current": "Not due",
+    "1_30": "1–30 days",
+    "31_60": "31–60 days",
+    "61_90": "61–90 days",
+    "90_plus": "Over 90 days"
+  },
+  "compare": {
+    "previous_period": "Previous period",
+    "previous_year": "Same period last year",
+    "none": "No comparison"
+  },
+  "presets": {
+    "today": "Today",
+    "last_7": "Last 7 days",
+    "last_30": "Last 30 days",
+    "last_90": "Last 90 days",
+    "next_30": "Next 30 days",
+    "this_month": "This month",
+    "last_month": "Last month",
+    "this_quarter": "This quarter",
+    "last_quarter": "Last quarter",
+    "this_fy": "This financial year",
+    "last_fy": "Last financial year",
+    "ytd": "Year to date",
+    "custom": "Custom range"
+  },
+  "viewer": {
+    "asOf": "As of {date} · {zone}",
+    "rows": "{count, plural, =0 {No rows} one {# row} other {# rows}}",
+    "groupBy": "Group by",
+    "noGrouping": "No grouping",
+    "sort": "Sort",
+    "columns": "Columns",
+    "show": {
+      "table": "Table",
+      "chart": "Chart",
+      "both": "Chart and table"
+    },
+    "total": "Total",
+    "subtotal": "Subtotal",
+    "other": "Other",
+    "baseNote": "Base-currency figures at {source} rates of {date}",
+    "missingRates": "No exchange rate for {currencies}. Those amounts are left out of base-currency totals.",
+    "hiddenForRole": "Hidden for your role",
+    "loadMore": "Show more rows",
+    "empty": {
+      "title": "Nothing matches these filters",
+      "body": "Clear a filter or widen the dates.",
+      "clear": "Clear filters"
+    },
+    "notAvailable": {
+      "forbidden": "This report needs a permission your role doesn't have.",
+      "pack": "This report applies to {packs} only."
+    },
+    "openRecord": "Open {ref}",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "late": "{count, plural, one {# day late} other {# days late}}",
+    "left": "{count, plural, one {# day left} other {# days left}}",
+    "rate": "{rate} on {date}"
+  },
+  "views": {
+    "title": "Saved views",
+    "save": "Save view",
+    "saveChanges": "Save changes",
+    "saveAs": "Save as new view",
+    "rename": "Rename",
+    "delete": "Delete view",
+    "name": "View name",
+    "scope": {
+      "user": "Only me",
+      "team": "Everyone in the workspace"
+    },
+    "deleteConfirm": "Delete “{name}”?",
+    "inUse": "Scheduled reports or dashboards still use this view. Change them first.",
+    "saved": "View saved",
+    "deleted": "View deleted",
+    "unsaved": "Unsaved changes"
+  },
+  "export": {
+    "action": "Export",
+    "format": {
+      "xlsx": "Excel",
+      "csv": "CSV",
+      "pdf": "PDF"
+    },
+    "preparing": "Preparing {name}…",
+    "ready": "{name} is ready",
+    "download": "Download",
+    "failed": "The export didn't finish. Try again.",
+    "scope": "Columns as shown, filters applied",
+    "errors": {
+      "formatNotAllowed": "This report can't be exported in that format.",
+      "tooManyRowsForPdf": "PDF fits at most 2,000 rows. Export to Excel instead.",
+      "tooManyColumnsForPdf": "PDF fits at most 14 columns. Hide some, or export to Excel.",
+      "nothingToExport": "There are no rows to export."
+    }
+  },
+  "schedule": {
+    "title": "Schedule report",
+    "list": "Scheduled reports",
+    "new": "Schedule this report",
+    "edit": "Edit schedule",
+    "name": "Name",
+    "report": "Report",
+    "view": "Saved view",
+    "dashboard": "Dashboard",
+    "frequency": {
+      "daily": "Every day",
+      "weekly": "Every week",
+      "monthly": "Every month"
+    },
+    "weekdays": "On",
+    "dayOfMonth": "On day",
+    "lastDay": "Last day of the month",
+    "time": "At",
+    "timezone": "Time zone",
+    "format": "Send as",
+    "recipients": "Send to",
+    "addRecipient": "Add a person or email",
+    "subject": "Subject",
+    "message": "Message",
+    "skipIfEmpty": "Don't send when the report is empty",
+    "external": "Outside the company",
+    "needsApproval": "Emails outside the company need an approval before the first send.",
+    "create": "Schedule report",
+    "createForApproval": "Schedule and ask for approval",
+    "saveChanges": "Save changes",
+    "pause": "Pause",
+    "resume": "Resume",
+    "sendNow": "Send now",
+    "archive": "Archive",
+    "restore": "Restore",
+    "approve": "Approve schedule",
+    "reject": "Reject",
+    "rejectReason": "Why not?",
+    "nextRun": "Next: {when}",
+    "lastRun": "Last sent {when}",
+    "never": "Not sent yet",
+    "status": {
+      "pending_approval": "Waiting for approval",
+      "active": "Active",
+      "paused": "Paused",
+      "rejected": "Rejected"
+    },
+    "runStatus": {
+      "sent": "Sent",
+      "skipped_empty": "Skipped (no rows)",
+      "failed": "Failed"
+    },
+    "runs": "Recent sends",
+    "trigger": {
+      "schedule": "On schedule",
+      "manual": "Sent by hand"
+    },
+    "sent": "Sent to {count, plural, one {# person} other {# people}}",
+    "errors": {
+      "nameRequired": "Name it",
+      "nameTooLong": "Keep the name shorter",
+      "targetRequired": "Choose a report or dashboard",
+      "cadenceRequired": "Choose when it sends",
+      "timeInvalid": "Use a time like 08:30",
+      "timezoneInvalid": "Choose a time zone",
+      "weekdaysRequired": "Pick at least one day",
+      "weekdaysInvalid": "Pick days of the week",
+      "dayOfMonthInvalid": "Pick a day from 1 to 28, or the last day",
+      "frequencyInvalid": "Choose daily, weekly or monthly",
+      "formatNotAllowed": "This report can't be sent in that format",
+      "recipientsRequired": "Add at least one recipient",
+      "tooManyRecipients": "At most 20 recipients",
+      "emailInvalid": "Enter an email address",
+      "emailDuplicate": "This address is already on the list",
+      "subjectTooLong": "Keep the subject shorter",
+      "messageTooLong": "Keep the message shorter"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboards",
+    "new": "New dashboard",
+    "edit": "Edit dashboard",
+    "done": "Done",
+    "addWidget": "Add a widget",
+    "removeWidget": "Remove widget",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "makeDefault": "Make the team's default",
+    "default": "Team default",
+    "scope": {
+      "user": "Only me",
+      "team": "Everyone in the workspace"
+    },
+    "kinds": {
+      "kpi": "Number",
+      "chart": "Chart",
+      "table": "Table"
+    },
+    "sizes": {
+      "s": "Small",
+      "m": "Medium",
+      "l": "Wide"
+    },
+    "measure": "Show",
+    "groupBy": "By",
+    "compare": "Compare with the previous period",
+    "vsPrevious": "{change} vs previous period",
+    "archive": "Archive dashboard",
+    "archived": "Dashboard archived",
+    "inUse": "Scheduled reports still email this dashboard. Change them first.",
+    "empty": {
+      "title": "No widgets yet",
+      "body": "Add numbers, charts and tables from any report."
+    },
+    "errors": {
+      "nameRequired": "Name it",
+      "nameTooLong": "Keep the name shorter",
+      "nameTaken": "There's already a dashboard with this name",
+      "tooManyWidgets": "A dashboard holds at most 12 widgets",
+      "unknownReport": "Choose a report",
+      "kindInvalid": "Choose a widget type",
+      "measureInvalid": "Choose a number to show",
+      "groupByInvalid": "This report can't be grouped that way",
+      "groupByRequired": "Choose what to chart by"
+    }
+  },
+  "ai": {
+    "ask": "Ask in words",
+    "askPlaceholder": "e.g. Which buyers in Germany are overdue?",
+    "askAction": "Find the report",
+    "readAs": "Read as: {explanation}",
+    "open": "Open this report",
+    "notWhatIMeant": "Other readings",
+    "summary": "Key findings",
+    "summarise": "Summarise with AI",
+    "suggested": "Suggested by AI",
+    "evidence": "Show the rows",
+    "off": "AI is off for this workspace. Pick a report from the list instead."
+  }
+}

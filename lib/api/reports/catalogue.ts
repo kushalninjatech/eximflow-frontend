@@ -360,7 +360,7 @@ export const REPORTS: readonly ReportDefinition[] = [
     phase: "P1",
     route: "/reports/sales",
     columns: [
-      col("dimension", "", "text", { pinned: true }),
+      col("dimension", "Name", "text", { pinned: true }),
       col("orders", "Orders", "number"),
       col("quantity", "Quantity", "quantity", { agg: "sum" }),
       col("value_base", "Value (base)", "money_base", { agg: "sum" }),
