@@ -3,7 +3,7 @@
 // CUS-04 Shipping bill (export declaration) · CUS-06 Export declaration (other countries) · CUS-07 Bill of entry
 // One pack-driven editor: the declaration type from the country pack says which fields, labels, hints, line
 // fields and checks apply, so India's shipping bill, the US EEI and an EU export declaration all render here.
-import { useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { isConflictError } from "@/lib/api/core/errors";
 import { useT } from "@/lib/i18n";
@@ -187,13 +187,16 @@ function DeclarationFormBody({ type, declaration, shipment, direction, onClose, 
   const [conflict, setConflict] = useState(false);
   const [summary, setSummary] = useState<string | null>(null);
 
-  // The live model (form values + grid), used by the checks below. Read through a ref inside `validate`.
-  const modelRef = useRef<(values: FormValues) => DeclarationForm>(() => initial);
-  modelRef.current = (values: FormValues) => ({ ...withFormValues(initial, values), lines: rowsToLines(rows, type, columns) });
+  // The live model (form values + grid) and the pack checks on it. Field `validate` closures read the latest
+  // grid rows and server issues through refs, updated after each render.
+  const buildModel = (values: FormValues, lines: LineRow[]): DeclarationForm => ({ ...withFormValues(initial, values), lines: rowsToLines(lines, type, columns) });
+  const checks = (values: FormValues, lines: LineRow[]) => validateDeclaration(schema, inputFromForm(buildModel(values, lines), direction, type.base_currency)).issues;
+  const rowsRef = useRef(rows);
   const serverRef = useRef(serverIssues);
-  serverRef.current = serverIssues;
-
-  const issuesFor = (values: FormValues) => validateDeclaration(schema, inputFromForm(modelRef.current(values), direction, type.base_currency)).issues;
+  useLayoutEffect(() => {
+    rowsRef.current = rows;
+    serverRef.current = serverIssues;
+  });
 
   const fields = useMemo<FieldSpec[]>(() => {
     const labels = { date: t("form.date"), currency: t("form.currency"), rate: t("form.rate"), baseValue: t("form.baseValue", { currency: type.base_currency }), notes: t("form.notes") };
@@ -203,7 +206,7 @@ function DeclarationFormBody({ type, declaration, shipment, direction, onClose, 
       currencies: f.type === "money" ? [...new Set([initial.currency, type.base_currency, ...CURRENCIES].filter(Boolean))] : undefined,
       help: f.name === "number" && declaration && lockedFields(declaration).length ? t("form.lockedHint") : f.name === "base_value" ? t("form.baseValueHelp", { currency: type.base_currency }) : f.help,
       validate: (_v: string, values: FormValues) => {
-        const mine = errorsOf(issuesFor(values)).find((i) => i.field === f.name);
+        const mine = errorsOf(checks(values, rowsRef.current)).find((i) => i.field === f.name);
         return mine?.message ?? serverRef.current[f.name] ?? null;
       },
     }));
@@ -211,8 +214,8 @@ function DeclarationFormBody({ type, declaration, shipment, direction, onClose, 
   }, [type, declaration, t]);
 
   const form = useForm(fields, { ...formValues(initial), currency: initial.currency || type.base_currency });
-  const model = modelRef.current(form.values);
-  const issues = issuesFor(form.values);
+  const model = buildModel(form.values, rows);
+  const issues = checks(form.values, rows);
   const warnings = warningsOf(issues);
   const lineErrors = errorsOf(issues).filter((i) => i.field.startsWith("lines"));
   const willFile = statusForValues({ number: model.number.trim(), declaration_date: model.declaration_date }) === "filed";

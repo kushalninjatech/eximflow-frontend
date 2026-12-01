@@ -391,10 +391,16 @@
         "submitted": "Submitted",
         "bankRef": "Bank reference",
         "maturity": "Maturity",
-        "status": "Status"
+        "status": "Status",
+        "bucket": "Stage"
       },
       "outstanding": "Outstanding",
-      "overdueTotal": "Overdue"
+      "overdueTotal": "Overdue",
+      "nounPlural": "bills",
+      "search": "Search reference, bank, drawee, LC or shipment",
+      "emptyFiltered": "No bills match these filters",
+      "boardLocked": "A bill moves when you record what the bank did on its page.",
+      "open": "Open bill"
     },
     "route": {
       "lc": "Under LC",
@@ -434,7 +440,16 @@
       "date": "Accepted on",
       "maturity": "Matures on",
       "ref": "Acceptance reference",
-      "suggested": "From the tenor: {tenor}"
+      "suggested": "From the tenor: {tenor}",
+      "saved": "Acceptance recorded",
+      "taskNote": "A task follows on the maturity date.",
+      "refusals": {
+        "acceptance_not_applicable": "Only usance bills (D/A, or a tenor after sight) that are with the bank are accepted.",
+        "acceptance_before_submission": "The bill can't be accepted before it was submitted.",
+        "future_date": "The date can't be in the future.",
+        "maturity_before_acceptance": "The maturity can't be before the acceptance.",
+        "open_discrepancies": "Resolve the open discrepancies first."
+      }
     },
     "discrepancy": {
       "title": "Bank discrepancy",
@@ -452,7 +467,24 @@
         "waived": "Waived",
         "refused": "Refused"
       },
-      "openCount": "{count, plural, one {# discrepancy open} other {# discrepancies open}}"
+      "openCount": "{count, plural, one {# discrepancy open} other {# discrepancies open}}",
+      "none": "No discrepancies raised by the bank.",
+      "fees": "Fees",
+      "resolve": "Record resolution",
+      "saveResolution": "Save resolution",
+      "describe": "Say what the bank found.",
+      "anyDocument": "Any document",
+      "feeHint": "What the bank deducts for this discrepancy, if anything.",
+      "recorded": "Discrepancy recorded",
+      "updated": "Discrepancy marked {status}",
+      "refusals": {
+        "discrepancy_not_presented": "Discrepancies are recorded once the documents are with the bank.",
+        "discrepancy_before_submission": "A discrepancy can't be dated before the submission.",
+        "discrepancy_resolved": "This discrepancy is resolved and can't change.",
+        "fee_currency": "A fee needs its currency.",
+        "resolved_before_raised": "It can't be resolved before it was raised.",
+        "resolved_on_open": "An open discrepancy has no resolution date."
+      }
     },
     "create": {
       "title": "New bank submission",
@@ -467,7 +499,21 @@
       "tenor": "Tenor",
       "tenorDays": "Days",
       "coveringLetter": "Covering letter",
-      "save": "Save draft"
+      "save": "Save draft",
+      "description": "Record the set of documents you lodge with the bank. It saves as a draft; lodging is a separate step.",
+      "route": "Route",
+      "chooseLc": "Choose the LC",
+      "lcBalance": "{balance} left to draw",
+      "bankRequired": "Choose the bank you lodge with.",
+      "chooseAccount": "Choose an account",
+      "noDocuments": "No documents on these shipments yet.",
+      "originals": "Originals",
+      "copies": "Copies",
+      "prefilled": "From the shipments' invoice value",
+      "tenorPlaceholder": "e.g. 60 days from B/L date",
+      "notes": "Notes",
+      "created": "Bill {ref} saved as a draft",
+      "lodgeHint": "Generate the covering letter from the bill, then lodge it with the bank."
     },
     "issues": {
       "lc_required": "Choose the letter of credit.",
@@ -496,6 +542,45 @@
     "warnings": {
       "presented_after_expiry": "Presented after the LC expired.",
       "late_presentation": "Presented later than the presentation period."
+    },
+    "attention": {
+      "overdue": "Overdue",
+      "discrepancies": "Discrepancies open",
+      "warnings": "UCP warnings",
+      "maturity_soon": "Matures within 7 days"
+    },
+    "record": {
+      "title": "Bank submission",
+      "noun": "bill",
+      "atSight": "At sight",
+      "received": "Received",
+      "shortfall": "Paid {amount} short (charges or discrepancy fees).",
+      "dateRequired": "Give the date.",
+      "moved": "Moved to {status}",
+      "referenceHint": "The bank's reference for the bill (FBN, collection number).",
+      "lodgeNote": "Record this once the bank has the documents; nothing is sent from here.",
+      "terms": "Terms",
+      "parties": "Bank and parties",
+      "settledOn": "Settled on",
+      "letterHint": "What the covering letter says; the documents module renders and signs the PDF.",
+      "generateLetter": "Generate covering letter",
+      "noDocuments": "No documents in this set yet.",
+      "document": "Document",
+      "type": "Type",
+      "tabs": {
+        "overview": "Overview",
+        "documents": "Documents",
+        "discrepancies": "Discrepancies"
+      }
+    },
+    "letter": {
+      "heading": {
+        "presentation": "Presentation {ref} for {amount}, {tenor}",
+        "collection": "Documentary collection {ref} for {amount}, {tenor}",
+        "direct": "Documents {ref} for {amount}, {tenor}"
+      },
+      "underLc": "Drawn under letter of credit {number}",
+      "enclosures": "Enclosures (originals / copies)"
     }
   },
   "facilities": {
@@ -525,8 +610,40 @@
       "limit_exceeded": "More than what's available on this facility.",
       "amount_positive": "Enter an amount above zero.",
       "due_before_drawn": "The due date can't be before the drawdown.",
-      "facility_archived": "This facility is archived."
-    }
+      "facility_archived": "This facility is archived.",
+      "repaid_before_drawn": "A drawdown can't be repaid before it was drawn.",
+      "already_repaid": "Already repaid."
+    },
+    "intro": "Limits your banks have sanctioned against exports. Record what you draw and repay; the bank's statement is the source of truth.",
+    "showArchived": "Show archived",
+    "availableIn": "Available {currency}",
+    "emptyTitle": "No bank facilities yet",
+    "emptyBody": "Add a packing credit, PCFC or bill discounting limit to follow what is drawn and when it falls due.",
+    "noun": "facility",
+    "bank": "Bank",
+    "kindLabel": "Type",
+    "name": "Name",
+    "namePlaceholder": "As the bank calls it",
+    "tenor": "Tenor",
+    "rate": "Interest rate",
+    "sanctioned": "Sanctioned on",
+    "reviewOn": "Review due",
+    "edit": "Edit",
+    "archive": "Archive",
+    "archived": "Archived",
+    "archiveTitle": "Archive {name}?",
+    "archiveBody": "It disappears from the list; drawdowns must be repaid first.",
+    "archivedToast": "{name} archived",
+    "cantArchive": "This facility can't be archived yet",
+    "noDrawdowns": "Nothing drawn.",
+    "drawnOn": "Drawn on",
+    "dueOn": "Due on",
+    "reference": "Financed",
+    "referenceHint": "The order, shipment or bill this money financed.",
+    "drawn_toast": "Drawdown recorded",
+    "repaidOn": "Repaid on",
+    "repaidToast": "Marked repaid",
+    "saved": "Facility saved"
   },
   "shared": {
     "reasonRequired": "Give a reason.",
