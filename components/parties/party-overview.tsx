@@ -193,6 +193,7 @@ export function PartyOverview({ party: p, readOnly }: { party: PartyDetail; read
               value={p.notes ?? ""}
               display={p.notes ? <span className="whitespace-pre-line">{p.notes}</span> : <NotStated />}
               field={{ type: "textarea", maxLength: 2000 }}
+              className="grid-cols-[minmax(0,10rem)_minmax(0,1fr)]! max-sm:grid-cols-1! max-sm:gap-0.5"
               readOnly={readOnly}
               onSave={(v) => write.save({ notes: v.trim() || null })}
             />

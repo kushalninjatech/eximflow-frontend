@@ -39,10 +39,10 @@ export function PartyMoney({ party: p }: { party: PartyDetail }) {
             <caption className="sr-only">{t("money.receivables")}</caption>
             <thead>
               <tr className="text-[11.5px] uppercase tracking-[0.05em] text-ink-4">
-                <th scope="col" className="px-4 py-2 text-start font-medium md:px-5">
+                <th scope="col" className="px-4 py-2 text-start font-medium md:px-5 max-sm:hidden">
                   {t("money.currency")}
                 </th>
-                <th scope="col" className="px-4 py-2 text-end font-medium">
+                <th scope="col" className="px-4 py-2 text-end font-medium max-sm:text-start">
                   {t("money.open")}
                 </th>
                 <th scope="col" className="px-4 py-2 text-end font-medium">
@@ -56,10 +56,10 @@ export function PartyMoney({ party: p }: { party: PartyDetail }) {
             <tbody>
               {s.receivables.map((r) => (
                 <tr key={r.currency} className="border-t border-line-soft">
-                  <th scope="row" className="mono px-4 py-2.5 text-start font-medium md:px-5">
+                  <th scope="row" className="mono px-4 py-2.5 text-start font-medium md:px-5 max-sm:hidden">
                     {r.currency}
                   </th>
-                  <td className="px-4 py-2.5 text-end">
+                  <td className="px-4 py-2.5 text-end max-sm:text-start">
                     <MoneyText value={{ amount: r.amount, currency: r.currency }} />
                   </td>
                   <td className={`px-4 py-2.5 text-end ${compareDecimal(r.overdue_amount, "0") > 0 ? "text-block-ink" : "text-ink-4"}`}>

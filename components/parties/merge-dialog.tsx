@@ -4,11 +4,11 @@
 // email domains are combined, contacts, addresses, bank accounts and open work move over, the duplicate is archived.
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Button, Callout, Dialog, DialogBody, PartyPicker, RadioGroup, Skeleton, useToast } from "@/components/ui";
+import { Button, Callout, Flag, Dialog, DialogBody, PartyPicker, RadioGroup, Skeleton, useToast } from "@/components/ui";
 import { NotStated } from "@/components/patterns";
 import { useErrorText } from "@/lib/i18n/errors";
-import { useMergeParties, useParty, usePartyActor, type MergeableField, type Party } from "@/lib/api/parties";
-import { compareForMerge, conflictingTaxIds, defaultTakeFromDuplicate, mergeRefusal, mergedParty, partyName } from "@/lib/api/parties/logic";
+import { useMergeParties, useParties, useParty, usePartyActor, type MergeableField, type Party } from "@/lib/api/parties";
+import { compareForMerge, conflictingTaxIds, defaultTakeFromDuplicate, findDuplicates, mergeRefusal, mergedParty, partyName } from "@/lib/api/parties/logic";
 import { usePartiesT, type PartiesT } from "./shared";
 
 const FIELD_KEY: Record<MergeableField, Parameters<PartiesT>[0]> = {
@@ -47,6 +47,10 @@ export function MergeDialog({ open, onClose, survivorId, duplicateId }: { open: 
   const preview = survivor && duplicate ? mergedParty(survivor, duplicate, [...picks]) : null;
   const refusal = survivor && duplicate && actor ? mergeRefusal(duplicate, survivor, actor) : null;
   const clashes = survivor && duplicate ? conflictingTaxIds(survivor, duplicate) : [];
+  // Likely duplicates of this record (same registration, name or email domain), offered before the search.
+  const token = a.data?.legal_name.split(/[\s,.\-–]+/).find((w) => w.length >= 3) ?? "";
+  const all = useParties({ q: token }, { limit: 50, enabled: open && !duplicateId && !!token });
+  const likely = useMemo(() => (a.data && !duplicateId ? findDuplicates(a.data, all.items as Party[]).slice(0, 3) : []), [a.data, all.items, duplicateId]);
 
   const run = async () => {
     if (!survivor || !duplicate || refusal) return;
@@ -80,6 +84,29 @@ export function MergeDialog({ open, onClose, survivorId, duplicateId }: { open: 
     >
       <DialogBody className="flex flex-col gap-4" >
       <div data-screen="PTY-09" className="flex flex-col gap-4">
+        {!duplicateId && likely.length > 0 && !otherId && (
+          <div className="flex flex-col gap-2">
+            <p className="m-0 text-[12.5px] font-medium text-ink-3">{t("merge.likely")}</p>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {likely.map((m) => (
+                <li key={m.party.id}>
+                  <button
+                    type="button"
+                    onClick={() => setOtherId(m.party.id)}
+                    className="flex min-h-11 w-full items-center gap-3 rounded-card border border-hairline bg-panel px-3.5 py-2.5 text-start transition-colors duration-150 hover:border-line hover:bg-hover focus-visible:shadow-[0_0_0_3px_var(--color-action-tint)] focus-visible:outline-none"
+                  >
+                    <Flag country={m.party.country} size={16} className="shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13.5px] font-medium text-ink">{partyName(m.party)}</span>
+                      <span className="block truncate text-[12.5px] text-ink-4">{m.reasons.map((r) => t(`merge.duplicateReasons.${r}`)).join(" · ")}</span>
+                    </span>
+                    <span className="shrink-0 text-[12.5px] font-medium text-action">{t("merge.useThis")}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {!duplicateId && (
           <PartyPicker label={t("merge.pickDuplicate")} value={otherId} allowCreate={false} onChange={(v) => setOtherId(v)} />
         )}

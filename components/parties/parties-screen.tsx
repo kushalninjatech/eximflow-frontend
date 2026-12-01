@@ -151,7 +151,8 @@ export function PartiesScreen() {
         id: "name",
         header: t("columns.name"),
         hideable: false,
-        minWidth: 240,
+        width: 240,
+        minWidth: 200,
         value: (p) => partyName(p),
         card: "title",
         cell: (p) => (
@@ -173,12 +174,12 @@ export function PartiesScreen() {
           </span>
         ),
       },
-      { id: "roles", header: t("columns.roles"), width: 200, value: (p) => p.roles.map(roleLabel).join(", "), cell: (p) => <RoleChips roles={p.roles} max={1} nowrap />, card: "subtitle", sortable: false },
-      { id: "country", header: t("columns.country"), width: 150, value: (p) => countryName(p.country), cell: (p) => <span className="truncate">{countryName(p.country)}</span>, card: "hidden" },
+      { id: "roles", header: t("columns.roles"), width: 160, value: (p) => p.roles.map(roleLabel).join(", "), cell: (p) => <RoleChips roles={p.roles} max={1} nowrap />, card: "subtitle", sortable: false },
+      { id: "country", header: t("columns.country"), width: 130, value: (p) => countryName(p.country), cell: (p) => <span className="truncate">{countryName(p.country)}</span>, card: "hidden" },
       {
         id: "registration",
         header: t("columns.registration"),
-        width: 200,
+        width: 180,
         sortable: false,
         value: (p) => tradeDocumentIds(p.country, p.tax_ids)[0]?.value ?? null,
         cell: (p) => {
@@ -197,7 +198,7 @@ export function PartiesScreen() {
       {
         id: "defaults",
         header: t("columns.defaults"),
-        width: 160,
+        width: 140,
         value: (p) => [p.default_currency, p.default_incoterm].filter(Boolean).join(" "),
         cell: (p) =>
           p.default_currency || p.default_incoterm ? (
@@ -209,7 +210,7 @@ export function PartiesScreen() {
           ),
         card: "hidden",
       },
-      { id: "terms", header: t("columns.paymentTerms"), kind: "number", width: 120, value: (p) => p.payment_terms_days, cell: (p) => (p.payment_terms_days === null ? <NotStated /> : <span className="tabular">{t("values.days", { count: p.payment_terms_days })}</span>), card: "hidden" },
+      { id: "terms", header: t("columns.terms"), kind: "number", width: 90, value: (p) => p.payment_terms_days, cell: (p) => (p.payment_terms_days === null ? <NotStated /> : <span className="tabular">{t("values.days", { count: p.payment_terms_days })}</span>), card: "hidden" },
       {
         id: "credit",
         header: t("columns.creditLimit"),
@@ -221,7 +222,7 @@ export function PartiesScreen() {
         hidden: true,
       },
       { id: "channel", header: t("columns.channel"), width: 120, value: (p) => p.preferred_channel, cell: (p) => (p.preferred_channel ? t(`channels.${p.preferred_channel}`) : <NotStated />), card: "hidden", hidden: true },
-      { id: "status", header: t("columns.status"), kind: "status", width: 104, value: (p) => partyStatus(p), cell: (p) => <PartyStatusText status={partyStatus(p)} />, card: "badge" },
+      { id: "status", header: t("columns.status"), kind: "status", width: 100, value: (p) => partyStatus(p), cell: (p) => <PartyStatusText status={partyStatus(p)} />, card: "badge" },
     ],
     [t, roleLabel],
   );

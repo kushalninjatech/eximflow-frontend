@@ -1,6 +1,12 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(),
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), refresh: vi.fn() }),
+  usePathname: () => "/parties",
+}));
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Providers } from "@/components/ui/__tests__/helpers";
 import { ApiError, setApiMode } from "@/lib/api/core";
@@ -168,5 +174,50 @@ describe("components", () => {
     fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: "Lena Vogt" } });
     fireEvent.click(screen.getByRole("button", { name: "Add contact" }));
     await waitFor(() => expect(submitted).toEqual({ name: "Lena Vogt" }));
+  });
+});
+
+describe("audit pass additions", () => {
+  it("a party's Files and History mocks are party-shaped: KYC documents and real party fields", async () => {
+    const { partyFiles, partyAudit } = await import("@/lib/api/parties/mock/subject-seeds");
+    const subject = { type: "party" as const, id: PARTY_IDS["rhein-chemie"] };
+    const files = partyFiles(subject, (name, mime, size, ago, extra) => ({ original_filename: name, mime_type: mime, size_bytes: size, ago, ...extra }) as never)!;
+    const labels = files.map((f) => f.label);
+    expect(labels).toContain("KYC form (signed)");
+    expect(labels).toContain("VAT registration certificate");
+    expect(files.find((f) => f.label === "VAT registration certificate")?.doc_number).toMatch(/^DE\d{9}$/);
+    const trail = partyAudit(subject, (ago, actor, actor_type, action, summary, changes) => ({ ago, actor, actor_type, action, summary, diffs: changes }) as never)!;
+    const fields = trail.flatMap((e) => e.diffs.map((d) => d.field));
+    expect(fields).toContain("payment_terms_days");
+    expect(fields).toContain("default_incoterm");
+    // Bank numbers never appear in the history: the identifier change is masked.
+    const bank = trail.flatMap((e) => e.diffs).find((d) => d.field.endsWith(".iban"));
+    expect(bank?.masked).toBe(true);
+    expect(bank && "new" in bank ? bank.new : undefined).toBeUndefined();
+    expect(partyFiles({ type: "party", id: "nope" }, (() => ({})) as never)).toBeNull();
+  });
+
+  it("linked records skip an operation with no demo data: count and a link, no loading state", async () => {
+    const { LinkedRecords } = await import("../linked-records");
+    render(
+      <Providers>
+        <LinkedRecords title="Sales orders" count={3} op="list_sales_orders" init={{ query: { customer_id: "p1" } }} listHref="/sales/orders?customer_id=p1" hrefOf={(r) => `/sales/orders/${r.id}`} emptyText="No sales orders" />
+      </Providers>,
+    );
+    const link = screen.getByRole("link", { name: /3 open: see the list/ });
+    expect(link.getAttribute("href")).toBe("/sales/orders?customer_id=p1");
+    expect(document.querySelector("[data-slot=skeleton], .animate-pulse")).toBeNull();
+  });
+
+  it("merge offers the likely duplicate of this record and picks it on click", async () => {
+    const { MergeDialog } = await import("../merge-dialog");
+    render(
+      <Providers>
+        <MergeDialog open onClose={() => undefined} survivorId={PARTY_IDS["rhein-chemie"]} />
+      </Providers>,
+    );
+    const pick = await screen.findByRole("button", { name: /Rhein-Chemie Handels GmbH.*Same registration number/ }, { timeout: 4000 });
+    fireEvent.click(pick);
+    await waitFor(() => expect(screen.getByRole("button", { name: /^Merge Rhein-Chemie Handels GmbH into Rhein Chemie$/ })).toBeTruthy(), { timeout: 4000 });
   });
 });

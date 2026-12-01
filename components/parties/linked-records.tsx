@@ -6,9 +6,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui";
 import { DateText, ErrorPanel, MoneyText, StatusText } from "@/components/patterns";
+import { getApiMode } from "@/lib/api/core/config";
 import { useOp } from "@/lib/api/core/hooks";
 import { isApiError } from "@/lib/api/core/errors";
-import type { OperationId, OpInit } from "@/lib/api/core/ops";
+import { hasMockOp, type OperationId, type OpInit } from "@/lib/api/core/ops";
+import { IconChevronRight } from "@/components/ui/icons";
 import { Section, usePartiesT } from "./shared";
 
 type Obj = Record<string, unknown>;
@@ -78,10 +80,13 @@ export function LinkedRecords<K extends OperationId>({
   emptyText: string;
 }) {
   const t = usePartiesT();
-  const q = useOp(op, init);
+  // In the demo, an owning module that hasn't registered its data yet answers 501 `mock_missing`: skip the call
+  // (no retries behind a skeleton) and show the count with a link to the list instead.
+  const noMock = getApiMode() === "mock" && !hasMockOp(op);
+  const q = useOp(op, init, { enabled: !noMock });
   const data = q.data as { items?: unknown[] } | undefined;
   const rows = (data?.items ?? []).slice(0, 6).map(toLinkedRow);
-  const unavailable = q.error && isApiError(q.error) && q.error.code === "mock_missing";
+  const unavailable = noMock || (q.error && isApiError(q.error) && q.error.code === "mock_missing");
   return (
     <Section
       title={title}
@@ -95,13 +100,20 @@ export function LinkedRecords<K extends OperationId>({
         </>
       }
     >
-      {q.isLoading ? (
+      {unavailable ? (
+        count === 0 ? (
+          <p className="m-0 px-4 py-3.5 text-[13px] text-ink-4 md:px-5">{emptyText}</p>
+        ) : (
+          <Link href={listHref} className="group flex min-h-11 items-center gap-3 px-4 py-3 text-[13px] text-ink-3 hover:bg-hover hover:text-ink md:px-5">
+            <span className="min-w-0 flex-1">{count ? t("activity.openList", { count }) : t("activity.seeList")}</span>
+            <IconChevronRight size={14} aria-hidden className="shrink-0 text-ink-4 transition-transform duration-150 group-hover:translate-x-0.5" />
+          </Link>
+        )
+      ) : q.isLoading ? (
         <div className="flex flex-col gap-2 p-4">
           <Skeleton className="h-9" />
           <Skeleton className="h-9" />
         </div>
-      ) : unavailable ? (
-        <p className="m-0 px-4 py-3.5 text-[13px] text-ink-4 md:px-5">{count ? t("activity.openList", { count }) : emptyText}</p>
       ) : q.error ? (
         <div className="p-4">
           <ErrorPanel error={q.error} onRetry={() => void q.refetch()} compact />

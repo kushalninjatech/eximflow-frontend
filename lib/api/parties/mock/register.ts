@@ -4,6 +4,7 @@
  */
 import { defineMockOp, hasMockOp } from "@/lib/api/core/ops";
 import { listCommunicationLogMock } from "./communication";
+import { registerPartySubjectSeeds } from "./subject-seeds";
 import { mockPartiesApi as m } from "./adapter";
 import type { PartyFilters } from "../types";
 
@@ -69,6 +70,8 @@ export function registerPartiesMockOps(): void {
 
   // Stand-in: the messages domain owns this operation; until its mock lands, a party's log comes from here.
   if (!hasMockOp("list_communication_log")) defineMockOp("list_communication_log", listCommunicationLogMock as never);
+  // Files and History on a party show KYC documents and party field changes, not the generic demo set.
+  registerPartySubjectSeeds();
 }
 
 /** Test helper: allow registering again after a test unregistered everything. */

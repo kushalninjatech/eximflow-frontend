@@ -420,6 +420,8 @@
     "title": "Merge duplicates",
     "description": "Keep one record. Its contacts, addresses, bank accounts and open work move over; the other is archived.",
     "pickDuplicate": "Duplicate to merge",
+    "likely": "Looks like the same party",
+    "useThis": "Merge this one",
     "keep": "Record that stays",
     "created": "added {date}",
     "field": "Field",
@@ -535,7 +537,7 @@
     "noun": "parties",
     "meta": "Everyone you trade with or work through",
     "add": "Add party",
-    "search": "Search name, tax ID or email domain",
+    "search": "Name, tax ID or domain",
     "boardLabel": "Parties by {group}",
     "moreRoles": "+{count}"
   },
@@ -570,6 +572,7 @@
     "registration": "Registration",
     "defaults": "Currency · Incoterm",
     "paymentTerms": "Payment terms",
+    "terms": "Terms",
     "creditLimit": "Credit limit",
     "channel": "Channel",
     "status": "Status"
@@ -765,6 +768,7 @@
     "shipments": "Shipments",
     "viewAll": "View all",
     "openList": "{count, plural, one {# open: see the list} other {# open: see the list}}",
+    "seeList": "See them in the list",
     "noEnquiries": "No enquiries from them yet.",
     "noQuotations": "No quotations for them yet.",
     "noSalesOrders": "No sales orders from them yet.",

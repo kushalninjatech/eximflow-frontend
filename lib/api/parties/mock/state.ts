@@ -263,7 +263,19 @@ export function createParty(body: PartyCreate, idempotencyKey?: string): Party {
   });
 }
 
+const AUDIT_LABELS: Record<string, string> = {
+  payment_terms_days: "Payment terms (days)",
+  default_incoterm: "Default Incoterm",
+  default_incoterm_place: "Incoterm place",
+  default_currency: "Default currency",
+  credit_limit_amount: "Credit limit",
+  credit_limit_currency: "Credit limit currency",
+  tax_ids: "Registrations",
+  is_active: "Active",
+  display_name: "Short name",
+};
 const auditLabel = (field: string) => {
+  if (AUDIT_LABELS[field]) return AUDIT_LABELS[field];
   const s = field.replace(/_/g, " ");
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
