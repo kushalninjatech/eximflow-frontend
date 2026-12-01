@@ -4,6 +4,8 @@
  */
 import { apiErrorFrom, type ApiError, type Dependent, type ValidationIssue } from "@/lib/api/core/errors";
 import { versionOf } from "@/lib/api/core/etag";
+import { currentDemo } from "@/lib/auth/demo";
+import { ROLE_PERMISSIONS } from "@/lib/permissions-map";
 
 /** A stable UUID-shaped id for fixtures: `fixtureId(0x11, 3)` → "00000011-0000-7000-8000-000000000003". */
 export function fixtureId(kind: number, n: number): string {
@@ -122,25 +124,34 @@ export const ALL_PERMISSIONS = [
   "documents:finalize",
 ] as const;
 
-let viewerPermissions = new Set<string>(ALL_PERMISSIONS);
+let override: Set<string> | null = null;
 
-/** The demo person's permissions in mock mode (tests switch roles with this). `null` restores the owner. */
+/** The demo person's permissions in mock mode: a test's override, else the signed-in demo person's role (the
+ * `ef_demo_subject` cookie in the browser), else the owner's. */
+function viewerPermissions(): ReadonlySet<string> {
+  if (override) return override;
+  const role = currentDemo()?.identity.role;
+  return new Set(role ? ROLE_PERMISSIONS[role] : ALL_PERMISSIONS);
+}
+
+/** Tests switch roles with this. `null` goes back to the signed-in demo person (the owner when nobody is). */
 export function setMockPermissions(perms: readonly string[] | null): void {
-  viewerPermissions = new Set(perms ?? ALL_PERMISSIONS);
+  override = perms ? new Set(perms) : null;
 }
 
 export function mockCan(permission: string): boolean {
-  return viewerPermissions.has(permission);
+  return viewerPermissions().has(permission);
 }
 
 /** 403 unless the demo person holds `permission` (the router's `require(...)`). */
 export function requirePermission(permission: string): void {
-  if (!viewerPermissions.has(permission)) throw forbidden(`Your role doesn't allow this (needs ${permission}).`, "forbidden");
+  if (!viewerPermissions().has(permission)) throw forbidden(`Your role doesn't allow this (needs ${permission}).`, "forbidden");
 }
 
 /** Supplier costs, PO amounts and margins (backend `can_see_costs`): finance:read or trade:write. */
 export function mockCostsVisible(): boolean {
-  return viewerPermissions.has("finance:read") || viewerPermissions.has("trade:write");
+  const perms = viewerPermissions();
+  return perms.has("finance:read") || perms.has("trade:write");
 }
 
 /** The version an `If-Match` init carries, for mock op handlers; 428 when the write needs one and has none. */
