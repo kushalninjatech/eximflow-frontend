@@ -6,3 +6,4 @@ export * from "./keys";
 export * from "./mock";
 export * from "./typed";
 export * from "./types";
+export * from "./ops";

@@ -1,13 +1,17 @@
 /**
  * The bridge between the signed-in session (React) and the request layer (plain functions).
- * The active AuthProvider registers how to get a bearer token; `request()` asks for one per call
- * and reports a 401 back so the session can sign out and send the person to /sign-in.
+ * The active AuthProvider registers how to get a bearer token and which workspace is current; `send()` asks for
+ * them per call and reports a 401 back so the session can end and send the person to /sign-in.
+ *
+ * Tokens live in memory only (plan §9). The demo provider keeps the chosen subject in a cookie so a reload keeps
+ * you signed in; Clerk refreshes its own tokens.
  */
 import type { Problem } from "@/lib/api/core/errors";
 
 export type TokenSource = () => Promise<string | null>;
 
 let source: TokenSource = async () => null;
+let tenantId: string | null = null;
 const unauthenticated = new Set<(problem: Problem) => void>();
 
 export function setTokenSource(fn: TokenSource): () => void {
@@ -21,6 +25,15 @@ export function getAccessToken(): Promise<string | null> {
   return source();
 }
 
+/** The workspace (tenant id) requests act in; sent as `X-Tenant-Id`. `null` = whatever the token says. */
+export function setTenantId(id: string | null): void {
+  tenantId = id;
+}
+
+export function getTenantId(): string | null {
+  return tenantId;
+}
+
 /** Subscribe to 401s from any API call. Returns an unsubscribe function. */
 export function onUnauthenticated(fn: (problem: Problem) => void): () => void {
   unauthenticated.add(fn);
@@ -30,3 +43,16 @@ export function onUnauthenticated(fn: (problem: Problem) => void): () => void {
 export function emitUnauthenticated(problem: Problem): void {
   for (const fn of unauthenticated) fn(problem);
 }
+
+/**
+ * Session expiry, for code outside the auth provider (e.g. a form that wants to keep a draft before the redirect):
+ * the same signal as `onUnauthenticated`, named for what it means. Also fired when the provider signs out.
+ */
+export const onSessionExpired = onUnauthenticated;
+
+/** Build the demo bearer the backend's fake auth accepts: `fake:<org>:<subject>`. */
+export function demoToken(subject: string, org = DEMO_ORG): string {
+  return `fake:${org}:${subject}`;
+}
+
+export const DEMO_ORG = "org_demo_meridian";

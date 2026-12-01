@@ -1,7 +1,7 @@
-import { emitUnauthenticated, getAccessToken } from "@/lib/auth/token";
+import { emitUnauthenticated, getAccessToken, getTenantId } from "@/lib/auth/token";
 import { getLocaleContext } from "@/lib/locale-context";
 import { apiUrl, type Query } from "./config";
-import { ApiError, type Problem } from "./errors";
+import { ApiError, apiErrorFrom, type Problem } from "./errors";
 
 export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -46,6 +46,10 @@ export async function send<T>(path: string, opts: RequestOptions = {}): Promise<
   const headers: Record<string, string> = { Accept: "application/json", "Accept-Language": getLocaleContext().uiLocale };
   const token = await getAccessToken();
   if (token) headers.Authorization = `Bearer ${token}`;
+  // The workspace the person is acting in (workspace switcher). The backend resolves the tenant from the token;
+  // the header lets it reject a token/workspace mismatch instead of silently using another workspace.
+  const tenantId = getTenantId();
+  if (tenantId) headers["X-Tenant-Id"] = tenantId;
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
   if (method === "POST" && opts.idempotencyKey !== false) headers["Idempotency-Key"] = opts.idempotencyKey ?? crypto.randomUUID();
   if (opts.ifMatch) headers["If-Match"] = opts.ifMatch;
@@ -66,7 +70,7 @@ export async function send<T>(path: string, opts: RequestOptions = {}): Promise<
   if (!res.ok) {
     const problem = await problemFrom(res);
     if (res.status === 401) emitUnauthenticated(problem);
-    throw new ApiError(problem);
+    throw apiErrorFrom(problem);
   }
 
   const etag = res.headers.get("ETag");

@@ -22,10 +22,10 @@ type OpOf<P extends ApiPath, V extends Verb> = NonNullable<Item<P>[V]>;
 /** Paths that support a verb. */
 export type PathsFor<V extends Verb> = { [P in ApiPath]: Item<P>[V] extends { responses: unknown } ? P : never }[ApiPath];
 
-type PathParams<O> = O extends { parameters: { path: infer A } } ? A : undefined;
-type QueryParams<O> = O extends { parameters: { query?: infer Q } } ? ([NonNullable<Q>] extends [never] ? undefined : NonNullable<Q>) : undefined;
+export type PathParams<O> = O extends { parameters: { path: infer A } } ? A : undefined;
+export type QueryParams<O> = O extends { parameters: { query?: infer Q } } ? ([NonNullable<Q>] extends [never] ? undefined : NonNullable<Q>) : undefined;
 type BodyOf<O> = O extends { requestBody?: infer X } ? NonNullable<X> : never;
-type JsonBody<O> = [BodyOf<O>] extends [never] ? undefined : BodyOf<O> extends { content: { "application/json": infer B } } ? B : undefined;
+export type JsonBody<O> = [BodyOf<O>] extends [never] ? undefined : BodyOf<O> extends { content: { "application/json": infer B } } ? B : undefined;
 type HasForm<O> = [BodyOf<O>] extends [never] ? false : BodyOf<O> extends { content: { "multipart/form-data": unknown } } ? true : false;
 
 type Content<R> = R extends { content: { "application/json": infer J } } ? J : undefined;
@@ -39,13 +39,13 @@ export type ResponseOf<O> = O extends { responses: infer R }
         : undefined
   : never;
 
-type Extra = Pick<RequestOptions, "signal" | "idempotencyKey" | "ifMatch">;
+export type Extra = Pick<RequestOptions, "signal" | "idempotencyKey" | "ifMatch">;
 export type Init<O> = Extra &
   (PathParams<O> extends undefined ? { path?: undefined } : { path: PathParams<O> }) &
   (QueryParams<O> extends undefined ? { query?: undefined } : { query?: QueryParams<O> }) &
   (HasForm<O> extends true ? { form: FormData; body?: undefined } : JsonBody<O> extends undefined ? { body?: undefined } : { body: JsonBody<O> });
 
-type Args<O> = PathParams<O> extends undefined ? (HasForm<O> extends true ? [init: Init<O>] : JsonBody<O> extends undefined ? [init?: Init<O>] : [init: Init<O>]) : [init: Init<O>];
+export type Args<O> = PathParams<O> extends undefined ? (HasForm<O> extends true ? [init: Init<O>] : JsonBody<O> extends undefined ? [init?: Init<O>] : [init: Init<O>]) : [init: Init<O>];
 
 /** `/parties/{party_id}` + {party_id: "x"} → `/parties/x` (each value URL-encoded). */
 export function fillPath(template: string, params?: Record<string, unknown>): string {

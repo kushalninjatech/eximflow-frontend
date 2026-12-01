@@ -151,6 +151,45 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * 412: someone else saved the record after you loaded it. Carries the version the server has now
+ * (`details.current_version`), so the conflict dialog can say "version 4" and reload exactly that.
+ */
+export class ConflictError extends ApiError {
+  /** The record's version on the server now, if the API said. */
+  readonly serverVersion: number | null;
+
+  constructor(problem: Problem) {
+    super(problem);
+    this.name = "ConflictError";
+    const v = problem.details?.current_version;
+    this.serverVersion = typeof v === "number" ? v : typeof v === "string" && /^\d+$/.test(v) ? Number(v) : null;
+  }
+}
+
+/** The right error class for a problem: `ConflictError` for 412, `ApiError` for everything else. */
+export function apiErrorFrom(problem: Problem): ApiError {
+  return problem.status === 412 ? new ConflictError(problem) : new ApiError(problem);
+}
+
+export function isConflictError(err: unknown): err is ConflictError {
+  return err instanceof ConflictError;
+}
+
+/** The English fallback copy for a kind (logs, tests, and the catalogue's source text). */
+export function fallbackText(kind: ErrorKind): string {
+  return FALLBACK[kind];
+}
+
+/** Every kind, in a stable order (the `common` catalogue has `errors.<kind>` for each). */
+export const ERROR_KINDS = Object.keys(FALLBACK) as ErrorKind[];
+
+/** Whether retrying the same request could succeed (network blips, 5xx, 429). 4xx are final. */
+export function isRetryable(err: unknown): boolean {
+  if (!(err instanceof ApiError)) return false;
+  return err.kind === "network" || err.kind === "unavailable" || err.kind === "server" || err.kind === "rate_limited";
+}
+
 function serverDetail(p: Problem, kind: ErrorKind): string | undefined {
   if (PREFER_CATALOGUE.has(kind)) return undefined;
   return p.detail ?? undefined;
