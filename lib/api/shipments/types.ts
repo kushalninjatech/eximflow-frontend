@@ -278,6 +278,23 @@ export interface ShipmentCosts {
   items: ShipmentCost[];
 }
 
+/* ---------------- request inputs ---------------- */
+
+/**
+ * The generated request types list fields the API defaults (`mode = sea`, `source = manual`…) as required. Screens
+ * send these inputs instead; the http adapter fills the API's defaults so the wire body is the same.
+ */
+export type WithDefaults<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
+
+export type ShipmentCreateInput = WithDefaults<ShipmentCreate, "mode" | "is_fcl" | "trade_direction">;
+export type MilestoneRecordInput = WithDefaults<MilestoneRecord, "source">;
+export type MilestoneUpdateInput = WithDefaults<MilestoneUpdate, "source">;
+export type TaskCreateInput = WithDefaults<Omit<TaskCreate, "subject_type" | "subject_id">, "priority" | "checklist">;
+export type FreightChargeInput = WithDefaults<FreightCharge, "basis">;
+export type FreightQuoteInput = Omit<WithDefaults<FreightQuoteCreate, "container_count">, "charges"> & { charges: FreightChargeInput[] };
+export type FreightQuoteRequestInput = WithDefaults<FreightQuoteRequest, "container_count">;
+export type ViewPreferenceInput = Partial<ViewPreferenceWrite>;
+
 /* ---------------- operation results (for callers that want the exact op type) ---------------- */
 
 export type ListShipmentsResult = OpResult<"list_shipments">;

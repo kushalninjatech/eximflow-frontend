@@ -5,16 +5,21 @@
 import { request } from "@/lib/api/core/http";
 import { api } from "@/lib/api/core/typed";
 import type { ShipmentsApi } from "./api";
-import type { InlandTrip, ShareLink, ShipmentCosts, ShipmentMergeResult, ShipmentSplitResult, Shipment } from "./types";
+import type { FreightQuoteCreate, FreightQuoteInput, InlandTrip, ShareLink, ShipmentCosts, ShipmentMergeResult, ShipmentSplitResult, Shipment } from "./types";
 
 const enc = encodeURIComponent;
+
+/** The API's defaults filled in (one container, per-container charges). */
+function quoteBody(body: FreightQuoteInput): FreightQuoteCreate {
+  return { ...body, container_count: body.container_count ?? 1, charges: body.charges.map((c) => ({ ...c, basis: c.basis ?? "per_container" })) };
+}
 const S = (shipment_id: string) => ({ shipment_id });
 
 export const httpShipmentsApi: ShipmentsApi = {
   list: (query, opts = {}) => api.get("/shipments", { query: { ...query, cursor: opts.cursor ?? query.cursor ?? undefined, limit: opts.limit ?? query.limit ?? undefined }, signal: opts.signal }),
   get: (id, opts = {}) => api.get("/shipments/{shipment_id}", { path: S(id), signal: opts.signal }),
   summary: (id, opts = {}) => api.get("/shipments/{shipment_id}/summary", { path: S(id), signal: opts.signal }),
-  create: (body, opts = {}) => api.post("/shipments", { body, idempotencyKey: opts.idempotencyKey }),
+  create: (body, opts = {}) => api.post("/shipments", { body: { mode: "sea", is_fcl: true, trade_direction: "export", ...body }, idempotencyKey: opts.idempotencyKey }),
   createFromOrder: (salesOrderId, body, opts = {}) =>
     api.post("/orders/sales-orders/{sales_order_id}/shipments", { path: { sales_order_id: salesOrderId }, body, idempotencyKey: opts.idempotencyKey }) as Promise<Shipment>,
   update: (id, body, opts) => api.patch("/shipments/{shipment_id}", { path: S(id), body, ifMatch: opts.ifMatch }),
@@ -26,7 +31,7 @@ export const httpShipmentsApi: ShipmentsApi = {
   calendar: (week, opts = {}) => api.get("/shipments/calendar", { query: { week: week ?? undefined }, signal: opts.signal }),
   map: (opts = {}) => api.get("/shipments/map", { signal: opts.signal }),
   viewPreference: (opts = {}) => api.get("/me/view-preferences/{page}", { path: { page: "shipments" }, signal: opts.signal }),
-  saveViewPreference: (body) => api.put("/me/view-preferences/{page}", { path: { page: "shipments" }, body }),
+  saveViewPreference: (body) => api.put("/me/view-preferences/{page}", { path: { page: "shipments" }, body: { layout: "list", show_empty: false, ...body } }),
   resetViewPreference: async () => {
     await api.delete("/me/view-preferences/{page}", { path: { page: "shipments" } });
   },
@@ -40,8 +45,8 @@ export const httpShipmentsApi: ShipmentsApi = {
   },
 
   listMilestones: (id, opts = {}) => api.get("/shipments/{shipment_id}/milestones", { path: S(id), signal: opts.signal }),
-  recordMilestone: (id, body, opts) => api.post("/shipments/{shipment_id}/milestones", { path: S(id), body, ifMatch: opts.ifMatch, idempotencyKey: opts.idempotencyKey }),
-  updateMilestone: (id, milestoneId, body, opts) => api.patch("/shipments/{shipment_id}/milestones/{milestone_id}", { path: { shipment_id: id, milestone_id: milestoneId }, body, ifMatch: opts.ifMatch }),
+  recordMilestone: (id, body, opts) => api.post("/shipments/{shipment_id}/milestones", { path: S(id), body: { source: "manual", ...body }, ifMatch: opts.ifMatch, idempotencyKey: opts.idempotencyKey }),
+  updateMilestone: (id, milestoneId, body, opts) => api.patch("/shipments/{shipment_id}/milestones/{milestone_id}", { path: { shipment_id: id, milestone_id: milestoneId }, body: { source: "manual", ...body }, ifMatch: opts.ifMatch }),
   removeMilestone: async (id, milestoneId, opts) => {
     await api.delete("/shipments/{shipment_id}/milestones/{milestone_id}", { path: { shipment_id: id, milestone_id: milestoneId }, ifMatch: opts.ifMatch });
   },
@@ -64,19 +69,19 @@ export const httpShipmentsApi: ShipmentsApi = {
 
   listTasks: (id, query = {}, opts = {}) =>
     api.get("/tasks", { query: { subject_type: "shipment", subject_id: id, open: query.open, include_archived: query.include_archived, cursor: opts.cursor ?? undefined, limit: opts.limit }, signal: opts.signal }),
-  createTask: (id, body, opts = {}) => api.post("/tasks", { body: { ...body, subject_type: "shipment", subject_id: id }, idempotencyKey: opts.idempotencyKey }),
+  createTask: (id, body, opts = {}) => api.post("/tasks", { body: { priority: "normal", checklist: [], ...body, subject_type: "shipment", subject_id: id }, idempotencyKey: opts.idempotencyKey }),
   updateTask: (taskId, body, opts) => api.patch("/tasks/{task_id}", { path: { task_id: taskId }, body, ifMatch: opts.ifMatch }),
 
   messages: (id, opts = {}) => api.get("/messages", { query: { subject_type: "shipment", subject_id: id, cursor: opts.cursor ?? undefined, limit: opts.limit }, signal: opts.signal }),
 
   listQuotes: (id, query = {}, opts = {}) => api.get("/freight-quotes", { query: { shipment_id: id, status: query.status, cursor: opts.cursor ?? undefined, limit: opts.limit }, signal: opts.signal }),
   getQuote: (quoteId, opts = {}) => api.get("/freight-quotes/{freight_quote_id}", { path: { freight_quote_id: quoteId }, signal: opts.signal }),
-  createQuote: (body, opts = {}) => api.post("/freight-quotes", { body, idempotencyKey: opts.idempotencyKey }),
-  replaceQuote: (quoteId, body, opts) => api.put("/freight-quotes/{freight_quote_id}", { path: { freight_quote_id: quoteId }, body, ifMatch: opts.ifMatch }),
+  createQuote: (body, opts = {}) => api.post("/freight-quotes", { body: quoteBody(body), idempotencyKey: opts.idempotencyKey }),
+  replaceQuote: (quoteId, body, opts) => api.put("/freight-quotes/{freight_quote_id}", { path: { freight_quote_id: quoteId }, body: quoteBody(body), ifMatch: opts.ifMatch }),
   confirmQuote: (quoteId, opts) => api.post("/freight-quotes/{freight_quote_id}/confirm", { path: { freight_quote_id: quoteId }, ifMatch: opts.ifMatch, idempotencyKey: opts.idempotencyKey }),
   selectQuote: (quoteId, opts) => api.post("/freight-quotes/{freight_quote_id}/select", { path: { freight_quote_id: quoteId }, ifMatch: opts.ifMatch, idempotencyKey: opts.idempotencyKey }),
   requestBooking: (quoteId, opts) => api.post("/freight-quotes/{freight_quote_id}/request-booking", { path: { freight_quote_id: quoteId }, ifMatch: opts.ifMatch, idempotencyKey: opts.idempotencyKey }),
-  requestQuotes: (body, opts = {}) => api.post("/freight-quotes/requests", { body, idempotencyKey: opts.idempotencyKey }),
+  requestQuotes: (body, opts = {}) => api.post("/freight-quotes/requests", { body: { container_count: 1, ...body }, idempotencyKey: opts.idempotencyKey }),
   compareQuotes: (body) => api.post("/freight-quotes/compare", { body }),
   parseReply: (quoteId, messageId) => api.post("/freight-quotes/{freight_quote_id}/parse-reply", { path: { freight_quote_id: quoteId }, body: { message_id: messageId } }),
 

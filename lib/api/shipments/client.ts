@@ -19,7 +19,16 @@ function current(): ShipmentsApi {
 
 type AnyMethod = (...args: unknown[]) => unknown;
 
-/** Every method delegates to the adapter for the mode at call time. */
+/** Every method delegates to the adapter for the mode at call time, and always answers with a promise. */
 export const shipmentsApi = Object.fromEntries(
-  Object.keys(mockShipmentsApi).map((name) => [name, (...args: unknown[]) => (current()[name as keyof ShipmentsApi] as AnyMethod)(...args)]),
+  Object.keys(mockShipmentsApi).map((name) => [
+    name,
+    (...args: unknown[]) => {
+      try {
+        return Promise.resolve((current()[name as keyof ShipmentsApi] as AnyMethod)(...args));
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    },
+  ]),
 ) as unknown as ShipmentsApi;

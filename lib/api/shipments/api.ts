@@ -16,9 +16,9 @@ import type {
   FreightCompareRequest,
   FreightComparison,
   FreightQuote,
-  FreightQuoteCreate,
+  FreightQuoteInput,
   FreightQuotePage,
-  FreightQuoteRequest,
+  FreightQuoteRequestInput,
   FreightRequestResult,
   Incentive,
   InlandTrip,
@@ -26,8 +26,8 @@ import type {
   InlandTripUpdate,
   Invoice,
   Milestone,
-  MilestoneRecord,
-  MilestoneUpdate,
+  MilestoneRecordInput,
+  MilestoneUpdateInput,
   QuoteSelectionResult,
   Realisation,
   RecoveryOptionKey,
@@ -36,7 +36,7 @@ import type {
   Shipment,
   ShipmentCalendar,
   ShipmentCosts,
-  ShipmentCreate,
+  ShipmentCreateInput,
   ShipmentDetail,
   ShipmentDocument,
   ShipmentDuplicateRequest,
@@ -59,7 +59,7 @@ import type {
   ShipmentTracking,
   ShipmentUpdate,
   Task,
-  TaskCreate,
+  TaskCreateInput,
   TaskPage,
   TaskUpdate,
   Track,
@@ -68,7 +68,7 @@ import type {
   TrackingSubscription,
   TransitionRequest,
   ViewPreference,
-  ViewPreferenceWrite,
+  ViewPreferenceInput,
 } from "./types";
 
 export interface WriteOpts {
@@ -101,7 +101,7 @@ export interface ShipmentsApi {
   /** shipment_summary: GET /shipments/{shipment_id}/summary (header and plan tab; money only with finance:read). */
   summary(id: string, opts?: ReadOpts): Promise<ShipmentSummary>;
   /** create_shipment: POST /shipments (blank, export or import). */
-  create(body: ShipmentCreate, opts?: WriteOpts): Promise<Shipment>;
+  create(body: ShipmentCreateInput, opts?: WriteOpts): Promise<Shipment>;
   /** create_shipment_from_order: POST /orders/sales-orders/{sales_order_id}/shipments (SHP-02 default path). */
   createFromOrder(salesOrderId: string, body: ShipmentFromOrder, opts?: WriteOpts): Promise<Shipment>;
   /** update_shipment: PATCH /shipments/{shipment_id} (parties and terms, SHP-04; route and dates). */
@@ -123,7 +123,7 @@ export interface ShipmentsApi {
   /** get_view_preference: GET /me/view-preferences/shipments. */
   viewPreference(opts?: ReadOpts): Promise<ViewPreference>;
   /** put_view_preference: PUT /me/view-preferences/shipments. */
-  saveViewPreference(body: ViewPreferenceWrite): Promise<ViewPreference>;
+  saveViewPreference(body: ViewPreferenceInput): Promise<ViewPreference>;
   /** reset_view_preference: DELETE /me/view-preferences/shipments. */
   resetViewPreference(): Promise<void>;
 
@@ -139,8 +139,8 @@ export interface ShipmentsApi {
   /* ---- milestones and tracking (SHP-03h, SHP-15) ---- */
   listMilestones(id: string, opts?: ReadOpts): Promise<Milestone[]>;
   /** record_milestone: POST /shipments/{id}/milestones (recording again keeps the earlier times as revisions). */
-  recordMilestone(id: string, body: MilestoneRecord, opts: WriteOpts): Promise<Milestone>;
-  updateMilestone(id: string, milestoneId: string, body: MilestoneUpdate, opts: WriteOpts): Promise<Milestone>;
+  recordMilestone(id: string, body: MilestoneRecordInput, opts: WriteOpts): Promise<Milestone>;
+  updateMilestone(id: string, milestoneId: string, body: MilestoneUpdateInput, opts: WriteOpts): Promise<Milestone>;
   removeMilestone(id: string, milestoneId: string, opts: WriteOpts): Promise<void>;
   /** get_tracking: GET /shipments/{id}/tracking (events, positions, free time, ETA vs baseline). */
   tracking(id: string, opts?: ReadOpts): Promise<ShipmentTracking>;
@@ -166,7 +166,7 @@ export interface ShipmentsApi {
   /** list_tasks: GET /tasks?subject_type=shipment&subject_id= */
   listTasks(id: string, query?: { open?: boolean; include_archived?: boolean }, opts?: PageOpts): Promise<TaskPage>;
   /** create_task: POST /tasks (subject is the shipment). */
-  createTask(id: string, body: Omit<TaskCreate, "subject_type" | "subject_id">, opts?: WriteOpts): Promise<Task>;
+  createTask(id: string, body: TaskCreateInput, opts?: WriteOpts): Promise<Task>;
   /** update_task: PATCH /tasks/{task_id} (If-Match: the task's version). */
   updateTask(taskId: string, body: TaskUpdate, opts: WriteOpts): Promise<Task>;
 
@@ -178,8 +178,8 @@ export interface ShipmentsApi {
   listQuotes(id: string, query?: { status?: FreightQuote["status"] }, opts?: PageOpts): Promise<FreightQuotePage>;
   getQuote(quoteId: string, opts?: ReadOpts): Promise<FreightQuote>;
   /** create_quote: enter a forwarder's quote by hand (the AI's manual twin). */
-  createQuote(body: FreightQuoteCreate, opts?: WriteOpts): Promise<FreightQuote>;
-  replaceQuote(quoteId: string, body: FreightQuoteCreate, opts: WriteOpts): Promise<FreightQuote>;
+  createQuote(body: FreightQuoteInput, opts?: WriteOpts): Promise<FreightQuote>;
+  replaceQuote(quoteId: string, body: FreightQuoteInput, opts: WriteOpts): Promise<FreightQuote>;
   /** confirm_quote: a person checked an AI-read quote (clears needs_review). */
   confirmQuote(quoteId: string, opts: WriteOpts): Promise<FreightQuote>;
   /** select_quote: the decision waits in Approvals with its landed cost. */
@@ -187,7 +187,7 @@ export interface ShipmentsApi {
   /** request_booking: drafts the booking request to the forwarder; waits in Approvals. */
   requestBooking(quoteId: string, opts: WriteOpts): Promise<BookingRequestResult>;
   /** request_quotes: drafts an RFQ per forwarder (each one waits in Approvals before it's sent). */
-  requestQuotes(body: FreightQuoteRequest, opts?: WriteOpts): Promise<FreightRequestResult>;
+  requestQuotes(body: FreightQuoteRequestInput, opts?: WriteOpts): Promise<FreightRequestResult>;
   compareQuotes(body: FreightCompareRequest): Promise<FreightComparison>;
   /** parse_reply: AI reads the forwarder's reply into the quote (needs_review until confirmed). */
   parseReply(quoteId: string, messageId: string): Promise<FreightQuote>;

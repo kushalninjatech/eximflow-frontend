@@ -49,7 +49,7 @@ import type {
   CustomsJob,
   ExceptionKind,
   FreightQuote,
-  FreightQuoteCreate,
+  FreightQuoteInput,
   GanttBar,
   InlandTrip,
   Invoice,
@@ -345,7 +345,7 @@ function checkQuoteVersion(q: FreightQuote, ifMatch?: string | null) {
   if (ifMatch && versionOf(ifMatch) !== q.version) throw mockError(412, "Someone changed this quote after you loaded it. Reload and try again.", { current_version: q.version }, "The record changed since you loaded it");
 }
 
-function priceQuote(body: FreightQuoteCreate): Pick<FreightQuote, "lines" | "totals" | "by_side" | "landed" | "pricing_issues"> {
+function priceQuote(body: FreightQuoteInput): Pick<FreightQuote, "lines" | "totals" | "by_side" | "landed" | "pricing_issues"> {
   const issues: Issue[] = [];
   body.charges.forEach((c, i) => {
     if (!dec.isDecimal(String(c.unit_amount))) issues.push({ field: `charges.${i}.unit_amount`, code: "nan", message: "Enter a number." });
@@ -462,8 +462,8 @@ function newRecord(body: Partial<Shipment> & Pick<Shipment, "customer_id" | "des
     incoterm_place: body.incoterm_place ?? null,
     payment_method: body.payment_method,
     payment_terms_days: body.payment_terms_days ?? null,
-    freight_terms: body.freight_terms ?? defaultFreightTerms(body.incoterm, direction),
-    insurance_responsibility: body.insurance_responsibility ?? defaultInsurance(body.incoterm, direction),
+    freight_terms: body.freight_terms ?? defaultFreightTerms(body.incoterm),
+    insurance_responsibility: body.insurance_responsibility ?? defaultInsurance(body.incoterm),
     packing_material: body.packing_material ?? null,
     shipper_id: body.shipper_id ?? null,
     consignee_id: body.consignee_id ?? (direction === "export" ? body.customer_id : null),
@@ -533,13 +533,18 @@ function newRecord(body: Partial<Shipment> & Pick<Shipment, "customer_id" | "des
 const SELLER_PAYS_FREIGHT = new Set(["CFR", "CIF", "CPT", "CIP", "DAP", "DPU", "DDP"]);
 const SELLER_INSURES = new Set(["CIF", "CIP", "DAP", "DPU", "DDP"]);
 
-/** Freight terms that follow from the Incoterm (ADR 0090): seller pays main carriage → prepaid for an export. */
-export function defaultFreightTerms(incoterm: Shipment["incoterm"], direction: Shipment["trade_direction"]): Shipment["freight_terms"] {
-  return SELLER_PAYS_FREIGHT.has(incoterm) === (direction === "export") ? "prepaid" : "collect";
+/**
+ * Freight terms that follow from the Incoterm (ADR 0090): the seller pays the main carriage under C and D terms
+ * (freight prepaid at origin), the buyer under E and F terms (freight collect). The same for exports and imports:
+ * the terms are about the sale, not about which side we are.
+ */
+export function defaultFreightTerms(incoterm: Shipment["incoterm"]): Shipment["freight_terms"] {
+  return SELLER_PAYS_FREIGHT.has(incoterm) ? "prepaid" : "collect";
 }
 
-export function defaultInsurance(incoterm: Shipment["incoterm"], direction: Shipment["trade_direction"]): Shipment["insurance_responsibility"] {
-  return SELLER_INSURES.has(incoterm) === (direction === "export") ? "seller" : "buyer";
+/** Who insures the cargo under the Incoterm: the seller under CIF, CIP and D terms, otherwise the buyer. */
+export function defaultInsurance(incoterm: Shipment["incoterm"]): Shipment["insurance_responsibility"] {
+  return SELLER_INSURES.has(incoterm) ? "seller" : "buyer";
 }
 
 function copyLine(l: ShipmentLine, shipmentId: string, lineNo: number): ShipmentLine {
@@ -580,8 +585,8 @@ export const mockShipmentsApi: ShipmentsApi = {
       mutateShipment(id, { ifMatch: opts.ifMatch, event: "shipment.updated", payload: { fields: Object.keys(body) } }, (r) => {
         const patch = Object.fromEntries(Object.entries(body).filter(([, v]) => v !== undefined)) as Partial<Shipment>;
         if (patch.incoterm && patch.incoterm !== r.row.incoterm) {
-          if (!("freight_terms" in body)) patch.freight_terms = defaultFreightTerms(patch.incoterm, r.row.trade_direction);
-          if (!("insurance_responsibility" in body)) patch.insurance_responsibility = defaultInsurance(patch.incoterm, r.row.trade_direction);
+          if (!("freight_terms" in body)) patch.freight_terms = defaultFreightTerms(patch.incoterm);
+          if (!("insurance_responsibility" in body)) patch.insurance_responsibility = defaultInsurance(patch.incoterm);
         }
         for (const k of ["customer_id", "destination_country", "incoterm", "payment_method", "mode", "is_fcl"] as const) if (k in patch && patch[k] === null) delete patch[k];
         Object.assign(r.row, patch);
@@ -590,7 +595,7 @@ export const mockShipmentsApi: ShipmentsApi = {
           r.requirements = requirementsForRecord(r);
           r.requirements_computed_at = nowIso();
         }
-        return structuredClone(r.row);
+        return () => structuredClone(r.row);
       }),
     );
   },
@@ -611,7 +616,7 @@ export const mockShipmentsApi: ShipmentsApi = {
     return ok(
       mutateShipment(id, { event: body.track === "shipment" ? "shipment.status_changed" : "shipment.track_changed", label: `${body.track === "shipment" ? "Shipment" : body.track} → ${body.to}`, payload: { track: body.track, to: body.to }, allowClosed: true }, (rec) => {
         applyTrackMoves(rec, [move]);
-        return structuredClone(rec.row);
+        return () => structuredClone(rec.row);
       }),
     );
   },
@@ -1109,7 +1114,7 @@ export const mockShipmentsApi: ShipmentsApi = {
       { code: "BAF" as const, side: "freight" as const, unit_amount: q.equipment === "LCL" ? "19.00" : "90.00", currency: cur, basis, description: null },
       { code: "THC" as const, side: "origin" as const, unit_amount: q.equipment === "LCL" ? "42.00" : "155.00", currency: cur, basis, description: null },
     ];
-    const priced = priceQuote({ ...(q as unknown as FreightQuoteCreate), charges, container_count: q.container_count, provider_party_id: q.provider_party_id });
+    const priced = priceQuote({ origin: q.origin, destination: q.destination, equipment: q.equipment, charges, container_count: q.container_count, provider_party_id: q.provider_party_id });
     Object.assign(q, { ...priced, status: "received", source: "ai", source_message_id: messageId, needs_review: true, confidence: "0.88", transit_days: q.transit_days ?? 24, free_days_destination: q.free_days_destination ?? 7, valid_until: q.valid_until ?? new Date(Date.now() + 14 * DAY).toISOString().slice(0, 10), received_at: nowIso(), evidence: charges.map((c) => ({ field: c.code, quote: `${c.code} ${c.currency} ${c.unit_amount}`, message_id: messageId })), version: q.version + 1 });
     emitMockStreamEvent({ type: "freight_quote.updated", subject_type: q.shipment_id ? "shipment" : null, subject_id: q.shipment_id, payload: { quote_id: q.id } });
     return ok(q);

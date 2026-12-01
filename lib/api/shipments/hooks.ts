@@ -23,16 +23,16 @@ import type {
   ExceptionKind,
   FreightCompareRequest,
   FreightQuote,
-  FreightQuoteCreate,
+  FreightQuoteInput,
   FreightQuotePage,
-  FreightQuoteRequest,
+  FreightQuoteRequestInput,
   InlandTripCreate,
   InlandTripUpdate,
-  MilestoneRecord,
-  MilestoneUpdate,
+  MilestoneRecordInput,
+  MilestoneUpdateInput,
   RecoveryOptionKey,
   ShareLinkCreate,
-  ShipmentCreate,
+  ShipmentCreateInput,
   ShipmentDetail,
   ShipmentDuplicateRequest,
   ShipmentFromOrder,
@@ -47,7 +47,7 @@ import type {
   ShipmentSplitRequest,
   ShipmentUpdate,
   Task,
-  TaskCreate,
+  TaskCreateInput,
   TaskPage,
   TaskUpdate,
   Track,
@@ -55,7 +55,7 @@ import type {
   TrackingSubscribe,
   TransitionRequest,
   ViewPreference,
-  ViewPreferenceWrite,
+  ViewPreferenceInput,
 } from "./types";
 
 const enabledFor = (id: string | null | undefined, enabled = true) => enabled && !!id;
@@ -150,7 +150,7 @@ export function useShipmentViewPreference() {
 export function useSaveShipmentViewPreference() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: ViewPreferenceWrite) => shipmentsApi.saveViewPreference(body),
+    mutationFn: (body: ViewPreferenceInput) => shipmentsApi.saveViewPreference(body),
     onMutate: async (body) => {
       const snap = await snapshot(qc, [shipmentsKeys.preference()]);
       qc.setQueryData<ViewPreference>(shipmentsKeys.preference(), (prev) => ({ page: "shipments", layout: body.layout ?? prev?.layout ?? "list", group_by: body.group_by ?? null, show_empty: body.show_empty ?? false, filters: body.filters ?? {}, source: "user", updated_at: new Date().toISOString() }));
@@ -171,7 +171,7 @@ export function useCreateShipment() {
   const qc = useQueryClient();
   const idem = useIdempotencyKey();
   return useMutation({
-    mutationFn: (body: ShipmentCreate) => shipmentsApi.create(body, { idempotencyKey: idem.key() }),
+    mutationFn: (body: ShipmentCreateInput) => shipmentsApi.create(body, { idempotencyKey: idem.key() }),
     onSuccess: async () => {
       idem.reset();
       await invalidate(qc, [shipmentsKeys.all]);
@@ -295,7 +295,7 @@ export function useShipmentMilestones(id: string, options: { enabled?: boolean }
 export function useRecordMilestone(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ body, ifMatch }: { body: MilestoneRecord; ifMatch?: string }) => shipmentsApi.recordMilestone(id, body, { ifMatch: shipmentEtag(qc, id, ifMatch) }),
+    mutationFn: ({ body, ifMatch }: { body: MilestoneRecordInput; ifMatch?: string }) => shipmentsApi.recordMilestone(id, body, { ifMatch: shipmentEtag(qc, id, ifMatch) }),
     onSettled: () => invalidate(qc, [shipmentsKeys.detail(id), shipmentsKeys.lists()]),
   });
 }
@@ -303,7 +303,7 @@ export function useRecordMilestone(id: string) {
 export function useUpdateMilestone(id: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ milestoneId, body, ifMatch }: { milestoneId: string; body: MilestoneUpdate; ifMatch?: string }) => shipmentsApi.updateMilestone(id, milestoneId, body, { ifMatch: shipmentEtag(qc, id, ifMatch) }),
+    mutationFn: ({ milestoneId, body, ifMatch }: { milestoneId: string; body: MilestoneUpdateInput; ifMatch?: string }) => shipmentsApi.updateMilestone(id, milestoneId, body, { ifMatch: shipmentEtag(qc, id, ifMatch) }),
     onSettled: () => invalidate(qc, [shipmentsKeys.detail(id), shipmentsKeys.lists()]),
   });
 }
@@ -422,7 +422,7 @@ export function useCreateShipmentTask(id: string) {
   const qc = useQueryClient();
   const idem = useIdempotencyKey();
   return useMutation({
-    mutationFn: (body: Omit<TaskCreate, "subject_type" | "subject_id">) => shipmentsApi.createTask(id, body, { idempotencyKey: idem.key() }),
+    mutationFn: (body: TaskCreateInput) => shipmentsApi.createTask(id, body, { idempotencyKey: idem.key() }),
     onSuccess: () => idem.reset(),
     onSettled: () => invalidate(qc, [shipmentsKeys.tasks(id), shipmentsKeys.detail(id), ["tasks"]]),
   });
@@ -491,8 +491,8 @@ function useQuoteMutation<V>(shipmentId: string | null, fn: (v: V, idem: string)
   });
 }
 
-export const useCreateFreightQuote = (shipmentId: string) => useQuoteMutation(shipmentId, (body: FreightQuoteCreate, key) => shipmentsApi.createQuote({ ...body, shipment_id: shipmentId }, { idempotencyKey: key }));
-export const useReplaceFreightQuote = (shipmentId: string) => useQuoteMutation(shipmentId, ({ quote, body }: { quote: Pick<FreightQuote, "id" | "version">; body: FreightQuoteCreate }) => shipmentsApi.replaceQuote(quote.id, body, { ifMatch: etagFor(quote.version) }));
+export const useCreateFreightQuote = (shipmentId: string) => useQuoteMutation(shipmentId, (body: FreightQuoteInput, key) => shipmentsApi.createQuote({ ...body, shipment_id: shipmentId }, { idempotencyKey: key }));
+export const useReplaceFreightQuote = (shipmentId: string) => useQuoteMutation(shipmentId, ({ quote, body }: { quote: Pick<FreightQuote, "id" | "version">; body: FreightQuoteInput }) => shipmentsApi.replaceQuote(quote.id, body, { ifMatch: etagFor(quote.version) }));
 export const useConfirmFreightQuote = (shipmentId: string) =>
   useQuoteMutation(shipmentId, (quote: Pick<FreightQuote, "id" | "version">) => shipmentsApi.confirmQuote(quote.id, { ifMatch: etagFor(quote.version) }), { optimistic: (q) => ({ id: q.id, needs_review: false }) });
 /** Choose a quote: the decision waits in Approvals (the result carries the approval id). */
@@ -500,7 +500,7 @@ export const useSelectFreightQuote = (shipmentId: string) => useQuoteMutation(sh
 /** Ask the chosen forwarder for a booking: the request waits in Approvals. */
 export const useRequestBooking = (shipmentId: string) => useQuoteMutation(shipmentId, (quote: Pick<FreightQuote, "id" | "version">, key) => shipmentsApi.requestBooking(quote.id, { ifMatch: etagFor(quote.version), idempotencyKey: key }));
 /** Request quotes from forwarders: one RFQ each, each waits in Approvals before it's sent. */
-export const useRequestQuotes = (shipmentId: string) => useQuoteMutation(shipmentId, (body: Omit<FreightQuoteRequest, "shipment_id">, key) => shipmentsApi.requestQuotes({ ...body, shipment_id: shipmentId }, { idempotencyKey: key }));
+export const useRequestQuotes = (shipmentId: string) => useQuoteMutation(shipmentId, (body: Omit<FreightQuoteRequestInput, "shipment_id">, key) => shipmentsApi.requestQuotes({ ...body, shipment_id: shipmentId }, { idempotencyKey: key }));
 /** AI reads a forwarder's reply into the quote (check `useAiFeature("freight_quotes")`; manual twin: replace). */
 export const useParseQuoteReply = (shipmentId: string) => useQuoteMutation(shipmentId, ({ quoteId, messageId }: { quoteId: string; messageId: string }) => shipmentsApi.parseReply(quoteId, messageId));
 

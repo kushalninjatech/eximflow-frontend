@@ -381,9 +381,10 @@ export interface MutateOptions {
 
 /**
  * Change a shipment the way the coordinator does: permission, version check, the change, re-derivation,
- * version + updated_at, the activity line and a live event. Returns what `fn` returns.
+ * version + updated_at, the activity line and a live event. Returns what `fn` returns; when `fn` returns a
+ * function, that is called after re-derivation (to answer with the record as the server would, e.g. its phase).
  */
-export function mutateShipment<T>(id: string, opts: MutateOptions, fn: (r: ShipmentRecord) => T): T {
+export function mutateShipment<T>(id: string, opts: MutateOptions, fn: (r: ShipmentRecord) => T | (() => T)): T {
   const r = recordOf(id);
   requirePermission(opts.permission ?? "trade:write");
   checkVersion(r, opts.ifMatch);
@@ -396,7 +397,7 @@ export function mutateShipment<T>(id: string, opts: MutateOptions, fn: (r: Shipm
   const moves = recompute(r, { at });
   emitMockStreamEvent({ type: opts.event, subject_type: "shipment", subject_id: id, payload: { ...(opts.payload ?? {}), version: r.row.version } });
   if (moves.length) emitMockStreamEvent({ type: "shipment.tracks_updated", subject_type: "shipment", subject_id: id, payload: { moves: moves.map((m) => ({ track: m.track, to: m.to_state })) } });
-  return out;
+  return typeof out === "function" ? (out as () => T)() : out;
 }
 
 export const EVENT_LABELS: Record<string, string> = {
