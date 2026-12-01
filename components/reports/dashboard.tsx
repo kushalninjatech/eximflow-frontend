@@ -15,7 +15,12 @@ import { Segmented, Skeleton } from "@/components/ui/primitives";
 import { RadioGroup } from "@/components/ui/choice";
 import { TextInput } from "@/components/ui/text-input";
 import { Checkbox } from "@/components/ui/choice";
-import { IconArrowDown, IconArrowRight, IconArrowUp, IconTrash } from "@/components/ui/icons";
+import {
+  IconArrowDown,
+  IconArrowRight,
+  IconArrowUp,
+  IconTrash,
+} from "@/components/ui/icons";
 import { formatDecimal, formatMoneyCompact } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { ApiError } from "@/lib/api/core/errors";
@@ -42,32 +47,84 @@ import {
   type WidgetKind,
   type WidgetSize,
 } from "@/lib/api/reports";
-import { useReportCatalogue, useReportViews, useWidgetData } from "@/lib/api/reports/hooks";
+import {
+  useReportCatalogue,
+  useReportViews,
+  useWidgetData,
+} from "@/lib/api/reports/hooks";
 import { useReportLabels, useReportsT, useReportWorkspace } from "./context";
 import { ReportChart } from "./report-chart";
 import { ReportTable } from "./report-table";
 import { formatRatio } from "./cells";
 
-const SPAN: Record<WidgetSize, string> = { s: "col-span-6 md:col-span-6 wide:col-span-3", m: "col-span-12 wide:col-span-6", l: "col-span-12" };
+const SPAN: Record<WidgetSize, string> = {
+  s: "col-span-6 md:col-span-6 wide:col-span-3",
+  m: "col-span-12 wide:col-span-6",
+  l: "col-span-12",
+};
 
 /** The link that opens a widget's report with the widget's filters and grouping. */
-function widgetHref(w: DashboardWidget, entry: ReportCatalogueEntry | undefined): string {
+function widgetHref(
+  w: DashboardWidget,
+  entry: ReportCatalogueEntry | undefined,
+): string {
   if (!entry) return reportHref(w.report_key);
   const base = defaultViewState(entry);
-  const sp = viewStateToSearchParams(entry, { ...base, filters: { ...w.filters }, group_by: w.group_by ?? base.group_by }, w.saved_view_id);
+  const sp = viewStateToSearchParams(
+    entry,
+    {
+      ...base,
+      filters: { ...w.filters },
+      group_by: w.group_by ?? base.group_by,
+    },
+    w.saved_view_id,
+  );
   const qs = sp.toString();
   return `${reportHref(w.report_key)}${qs ? `?${qs}` : ""}`;
 }
 
-function WidgetFrame({ title, href, children, editing, toolbar, className, label, compactLink }: { title: string; href?: string; children: React.ReactNode; editing?: boolean; toolbar?: React.ReactNode; className?: string; label?: string; compactLink?: boolean }) {
+function WidgetFrame({
+  title,
+  href,
+  children,
+  editing,
+  toolbar,
+  className,
+  label,
+  compactLink,
+}: {
+  title: string;
+  href?: string;
+  children: React.ReactNode;
+  editing?: boolean;
+  toolbar?: React.ReactNode;
+  className?: string;
+  label?: string;
+  compactLink?: boolean;
+}) {
   const { tl } = useReportsT();
   return (
-    <section aria-label={label ?? title} className={cn("flex min-w-0 flex-col gap-3 rounded-card border bg-panel p-4 shadow-raise", editing ? "border-dashed border-ink-6" : "border-hairline", className)}>
+    <section
+      aria-label={label ?? title}
+      className={cn(
+        "flex min-w-0 flex-col gap-3 rounded-card border bg-panel p-4 shadow-raise",
+        editing ? "border-dashed border-ink-6" : "border-hairline",
+        className,
+      )}
+    >
       <header className="flex min-w-0 items-start justify-between gap-2">
-        <h3 className="m-0 line-clamp-2 min-w-0 text-[13px] font-semibold leading-[18px] text-ink">{title}</h3>
+        <h3 className="m-0 line-clamp-2 min-w-0 text-[13px] font-semibold leading-[18px] text-ink">
+          {title}
+        </h3>
         {!editing && href && (
-          <Link href={href} className="-me-1 -mt-1 inline-flex shrink-0 items-center justify-center gap-1 rounded-md px-1 text-[12px] font-medium text-ink-4 hover:text-action max-md:size-9" aria-label={tl("dashboard.openReportFor", { name: title })}>
-            <span className={cn(compactLink ? "sr-only" : "max-md:sr-only")}>{tl("dashboard.openReport")}</span>
+          <Link
+            href={href}
+            className="-me-1 -mt-1 inline-flex shrink-0 items-center justify-center gap-1 rounded-md px-1 text-[12px] font-medium text-ink-4 hover:text-action max-md:size-9"
+            aria-label={tl("dashboard.openReportFor", { name: title })}
+          >
+            <span className={cn(compactLink ? "sr-only" : "max-md:sr-only")}>
+              {tl("dashboard.openReport")}
+            </span>
             <IconArrowRight size={12} className="rtl:-scale-x-100" />
           </Link>
         )}
@@ -78,33 +135,69 @@ function WidgetFrame({ title, href, children, editing, toolbar, className, label
   );
 }
 
-export function WidgetView({ widget, entry, editing, toolbar }: { widget: DashboardWidget; entry: ReportCatalogueEntry | undefined; editing?: boolean; toolbar?: React.ReactNode }) {
+export function WidgetView({
+  widget,
+  entry,
+  editing,
+  toolbar,
+}: {
+  widget: DashboardWidget;
+  entry: ReportCatalogueEntry | undefined;
+  editing?: boolean;
+  toolbar?: React.ReactNode;
+}) {
   const { tl } = useReportsT();
   const ws = useReportWorkspace();
   const now = useNow(60_000);
   const labels = useReportLabels(widget.report_key, null, entry?.group_by);
   const views = useReportViews(widget.saved_view_id ? widget.report_key : null);
-  const view = widget.saved_view_id ? (views.data?.find((v) => v.id === widget.saved_view_id)?.state ?? null) : null;
+  const view = widget.saved_view_id
+    ? (views.data?.find((v) => v.id === widget.saved_view_id)?.state ?? null)
+    : null;
   const ready = !widget.saved_view_id || views.isSuccess || views.isError;
-  const data = useWidgetData(widget, view, { now, timeZone: ws.timeZone, fiscalStartMonth: ws.fiscalStartMonth });
+  const data = useWidgetData(widget, view, {
+    now,
+    timeZone: ws.timeZone,
+    fiscalStartMonth: ws.fiscalStartMonth,
+  });
   const measureCol = entry?.columns.find((c) => c.key === widget.measure);
-  const title = widget.title ?? (widget.kind === "kpi" && measureCol ? labels.column(measureCol) : entry ? labels.title(widget.report_key) : widget.report_key);
+  const title =
+    widget.title ??
+    (widget.kind === "kpi" && measureCol
+      ? labels.column(measureCol)
+      : entry
+        ? labels.title(widget.report_key)
+        : widget.report_key);
   const href = widgetHref(widget, entry);
   const result = data.current.data;
 
   if (!entry || !entry.available)
     return (
       <WidgetFrame title={title} editing={editing} toolbar={toolbar}>
-        <p className="m-0 text-[13px] text-ink-4">{entry?.unavailable_reason === "forbidden" ? tl("catalogue.unavailable.forbidden") : tl("dashboard.notAvailable")}</p>
+        <p className="m-0 text-[13px] text-ink-4">
+          {entry?.unavailable_reason === "forbidden"
+            ? tl("catalogue.unavailable.forbidden")
+            : tl("dashboard.notAvailable")}
+        </p>
       </WidgetFrame>
     );
 
   const body = () => {
-    if (!ready || data.current.isPending) return widget.kind === "kpi" ? <Skeleton className="h-9 w-32" /> : <Skeleton className="h-[200px] w-full" rounded="card" />;
+    if (!ready || data.current.isPending)
+      return widget.kind === "kpi" ? (
+        <Skeleton className="h-9 w-32" />
+      ) : (
+        <Skeleton className="h-[200px] w-full" rounded="card" />
+      );
     if (data.current.isError)
       return (
         <div className="flex items-center justify-between gap-3 text-[13px] text-ink-3">
-          <span>{data.current.error instanceof ApiError && data.current.error.kind === "forbidden" ? tl("catalogue.unavailable.forbidden") : tl("dashboard.widgetFailed")}</span>
+          <span>
+            {data.current.error instanceof ApiError &&
+            data.current.error.kind === "forbidden"
+              ? tl("catalogue.unavailable.forbidden")
+              : tl("dashboard.widgetFailed")}
+          </span>
           <Button size="sm" onClick={() => data.current.refetch()}>
             {tl("viewer.tryAgain")}
           </Button>
@@ -113,16 +206,37 @@ export function WidgetView({ widget, entry, editing, toolbar }: { widget: Dashbo
     if (!result) return null;
     if (widget.kind === "kpi") {
       const measure = widget.measure ?? "count";
-      if (result.hidden_columns.includes(measure)) return <p className="m-0 text-[13px] text-ink-4">{tl("viewer.hiddenForRole")}</p>;
-      const cur = measure === "count" ? { kind: "count" as const, value: result.total_count } : result.totals[measure];
+      if (result.hidden_columns.includes(measure))
+        return (
+          <p className="m-0 text-[13px] text-ink-4">
+            {tl("viewer.hiddenForRole")}
+          </p>
+        );
+      const cur =
+        measure === "count"
+          ? { kind: "count" as const, value: result.total_count }
+          : result.totals[measure];
       const prevResult = data.previous?.data;
-      const prev = prevResult ? (measure === "count" ? { kind: "count" as const, value: prevResult.total_count } : prevResult.totals[measure]) : undefined;
+      const prev = prevResult
+        ? measure === "count"
+          ? { kind: "count" as const, value: prevResult.total_count }
+          : prevResult.totals[measure]
+        : undefined;
       const k = kpi(cur, prev);
       const col = entry.columns.find((c) => c.key === measure);
       const text =
         k.value === null
           ? cur && cur.kind === "money" && cur.values.length > 1
-            ? cur.values.map((m) => (m.amount ? formatMoneyCompact({ amount: m.amount, currency: m.currency }) : "")).join(" · ")
+            ? cur.values
+                .map((m) =>
+                  m.amount
+                    ? formatMoneyCompact({
+                        amount: m.amount,
+                        currency: m.currency,
+                      })
+                    : "",
+                )
+                .join(" · ")
             : "—"
           : k.currency
             ? formatMoneyCompact({ amount: k.value, currency: k.currency })
@@ -132,38 +246,109 @@ export function WidgetView({ widget, entry, editing, toolbar }: { widget: Dashbo
       const up = k.change !== null && !k.change.startsWith("-");
       return (
         <div className="flex flex-col gap-1.5">
-          <span className="text-[30px] font-semibold leading-9 tracking-[-0.02em] text-ink" title={k.value && k.currency ? `${formatDecimal(k.value)} ${k.currency}` : undefined}>
+          <span
+            dir="ltr"
+            className="text-[30px] font-semibold leading-9 tracking-[-0.02em] text-ink"
+            title={
+              k.value && k.currency
+                ? `${formatDecimal(k.value)} ${k.currency}`
+                : undefined
+            }
+          >
             {text}
           </span>
           {widget.compare === "previous_period" && (
-            <span className={cn("inline-flex items-center gap-1 text-[12.5px] font-medium tabular-nums", k.change === null ? "text-ink-4" : up ? "text-ok-ink" : "text-warn-ink")}>
-              {k.change !== null && (up ? <IconArrowUp size={12} /> : <IconArrowDown size={12} />)}
-              {k.change === null ? tl("dashboard.noPrevious") : tl("dashboard.vsPrevious", { change: formatRatio(k.change.replace("-", "")) })}
+            <span dir="ltr"
+              className={cn(
+                "inline-flex items-center gap-1 text-[12.5px] font-medium tabular-nums",
+                k.change === null
+                  ? "text-ink-4"
+                  : up
+                    ? "text-ok-ink"
+                    : "text-warn-ink",
+              )}
+            >
+              {k.change !== null &&
+                (up ? <IconArrowUp size={12} /> : <IconArrowDown size={12} />)}
+              {k.change === null
+                ? tl("dashboard.noPrevious")
+                : tl("dashboard.vsPrevious", {
+                    change: formatRatio(k.change.replace("-", "")),
+                  })}
             </span>
           )}
-          {widget.compare !== "previous_period" && <span className="text-[12px] text-ink-4">{tl("viewer.rows", { count: result.total_count })}</span>}
+          {widget.compare !== "previous_period" && (
+            <span className="text-[12px] text-ink-4">
+              {tl("viewer.rows", { count: result.total_count })}
+            </span>
+          )}
         </div>
       );
     }
     if (widget.kind === "chart") {
       const base = entry.chart;
-      const dimension = entry.key === "sales" ? "dimension" : (widget.group_by ?? base?.dimension ?? "");
+      const dimension =
+        entry.key === "sales"
+          ? "dimension"
+          : (widget.group_by ?? base?.dimension ?? "");
       const spec: ReportChartSpec = {
         kind: (widget.chart_kind ?? base?.kind ?? "bar") as ChartKind,
         measure: widget.measure ?? base?.measure ?? "count",
         dimension,
-        series_by: base && base.dimension === dimension ? (base.series_by ?? null) : null,
+        series_by:
+          base && base.dimension === dimension
+            ? (base.series_by ?? null)
+            : null,
         top: base?.top ?? 8,
       };
-      return <ReportChart def={entry} spec={spec} query={data.query} labels={labels} title={title} result={result} height={220} />;
+      return (
+        <ReportChart
+          def={entry}
+          spec={spec}
+          query={data.query}
+          labels={labels}
+          title={title}
+          result={result}
+          height={220}
+        />
+      );
     }
-    const cols = shownColumns(result.columns, view?.columns ?? null).slice(0, 5);
-    if (!result.rows.length) return <p className="m-0 py-6 text-center text-[13px] text-ink-4">{tl("viewer.empty.title")}</p>;
-    return <ReportTable reportKey={widget.report_key} result={result} rows={result.rows} columns={cols} labels={labels} sort={null} hasMore={false} loadingMore={false} onLoadMore={() => {}} today={localDate(now, ws.timeZone)} now={now} compact />;
+    const cols = shownColumns(result.columns, view?.columns ?? null).slice(
+      0,
+      5,
+    );
+    if (!result.rows.length)
+      return (
+        <p className="m-0 py-6 text-center text-[13px] text-ink-4">
+          {tl("viewer.empty.title")}
+        </p>
+      );
+    return (
+      <ReportTable
+        reportKey={widget.report_key}
+        result={result}
+        rows={result.rows}
+        columns={cols}
+        labels={labels}
+        sort={null}
+        hasMore={false}
+        loadingMore={false}
+        onLoadMore={() => {}}
+        today={localDate(now, ws.timeZone)}
+        now={now}
+        compact
+      />
+    );
   };
 
   return (
-    <WidgetFrame title={title} href={href} editing={editing} toolbar={toolbar} compactLink={widget.kind === "kpi"}>
+    <WidgetFrame
+      title={title}
+      href={href}
+      editing={editing}
+      toolbar={toolbar}
+      compactLink={widget.kind === "kpi"}
+    >
       {body()}
     </WidgetFrame>
   );
@@ -187,33 +372,76 @@ export function DashboardBoard({ dashboard, editing, onChange }: BoardProps) {
   if (!widgets.length)
     return (
       <div className="flex flex-col items-center gap-2 rounded-card border border-dashed border-ink-6 px-6 py-12 text-center">
-        <h3 className="m-0 text-[15px] font-semibold text-ink">{tl("dashboard.empty.title")}</h3>
-        <p className="m-0 text-[13.5px] text-ink-3">{tl("dashboard.empty.body")}</p>
+        <h3 className="m-0 text-[15px] font-semibold text-ink">
+          {tl("dashboard.empty.title")}
+        </h3>
+        <p className="m-0 text-[13.5px] text-ink-3">
+          {tl("dashboard.empty.body")}
+        </p>
       </div>
     );
 
   return (
-    <ol data-dashboard-board="" aria-label={dashboard.name} className="m-0 grid list-none grid-cols-12 gap-4 p-0">
+    <ol
+      data-dashboard-board=""
+      aria-label={dashboard.name}
+      className="m-0 grid list-none grid-cols-12 gap-4 p-0"
+    >
       {widgets.map((w, i) => {
         const entry = entries.find((e) => e.key === w.report_key);
         const name = w.title ?? labels.title(w.report_key);
         const move = (to: number) => onChange?.(moveWidget(widgets, i, to));
         const toolbar = (
-          <div className="flex shrink-0 items-center gap-0.5" role="group" aria-label={tl("dashboard.widgetActions", { name })}>
-            <select aria-label={tl("dashboard.size")} value={w.size} onChange={(e) => onChange?.(widgets.map((x, j) => (j === i ? { ...x, size: e.target.value as WidgetSize } : x)))} className="h-7 rounded-md border border-control bg-panel px-1.5 text-[12px] text-ink-2 max-md:h-9">
+          <div
+            className="flex shrink-0 items-center gap-0.5"
+            role="group"
+            aria-label={tl("dashboard.widgetActions", { name })}
+          >
+            <select
+              aria-label={tl("dashboard.size")}
+              value={w.size}
+              onChange={(e) =>
+                onChange?.(
+                  widgets.map((x, j) =>
+                    j === i ? { ...x, size: e.target.value as WidgetSize } : x,
+                  ),
+                )
+              }
+              className="h-7 rounded-md border border-control bg-panel px-1.5 text-[12px] text-ink-2 max-md:h-9"
+            >
               {(["s", "m", "l"] as const).map((s) => (
                 <option key={s} value={s}>
                   {tl(`dashboard.sizes.${s}`)}
                 </option>
               ))}
             </select>
-            <Button size="sm" variant="ghost" aria-label={tl("dashboard.moveUpNamed", { name })} disabled={i === 0} onClick={() => move(i - 1)} className="px-1.5">
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label={tl("dashboard.moveUpNamed", { name })}
+              disabled={i === 0}
+              onClick={() => move(i - 1)}
+              className="px-1.5"
+            >
               <IconArrowUp size={14} />
             </Button>
-            <Button size="sm" variant="ghost" aria-label={tl("dashboard.moveDownNamed", { name })} disabled={i === widgets.length - 1} onClick={() => move(i + 1)} className="px-1.5">
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label={tl("dashboard.moveDownNamed", { name })}
+              disabled={i === widgets.length - 1}
+              onClick={() => move(i + 1)}
+              className="px-1.5"
+            >
               <IconArrowDown size={14} />
             </Button>
-            <Button size="sm" variant="ghost" aria-label={tl("dashboard.removeNamed", { name })} onClick={() => onChange?.(widgets.filter((_, j) => j !== i))} className="px-1.5 text-block-ink">
+            <Button
+              size="sm"
+              variant="ghost"
+              aria-label={tl("dashboard.removeNamed", { name })}
+              onClick={() => onChange?.(widgets.filter((_, j) => j !== i))}
+              className="px-1.5 text-block-ink"
+            >
               <IconTrash size={14} />
             </Button>
           </div>
@@ -221,7 +449,11 @@ export function DashboardBoard({ dashboard, editing, onChange }: BoardProps) {
         return (
           <li
             key={w.id}
-            className={cn(SPAN[w.size], w.kind === "kpi" && "max-md:col-span-6", "min-w-0 animate-up")}
+            className={cn(
+              SPAN[w.size],
+              w.kind === "kpi" && "max-md:col-span-6",
+              "min-w-0 animate-up",
+            )}
             onKeyDown={(e) => {
               if (!editing || !e.altKey) return;
               if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
@@ -233,7 +465,12 @@ export function DashboardBoard({ dashboard, editing, onChange }: BoardProps) {
               }
             }}
           >
-            <WidgetView widget={w} entry={entry} editing={editing} toolbar={toolbar} />
+            <WidgetView
+              widget={w}
+              entry={entry}
+              editing={editing}
+              toolbar={toolbar}
+            />
           </li>
         );
       })}
@@ -245,20 +482,47 @@ export function BoardSkeleton() {
   return (
     <div className="grid grid-cols-12 gap-4">
       {[0, 1, 2, 3].map((i) => (
-        <Skeleton key={i} className="col-span-6 h-[112px] wide:col-span-3" rounded="card" />
+        <Skeleton
+          key={i}
+          className="col-span-6 h-[112px] wide:col-span-3"
+          rounded="card"
+        />
       ))}
       <Skeleton className="col-span-12 h-[300px]" rounded="card" />
-      <Skeleton className="col-span-12 h-[300px] wide:col-span-6" rounded="card" />
-      <Skeleton className="col-span-12 h-[300px] wide:col-span-6" rounded="card" />
+      <Skeleton
+        className="col-span-12 h-[300px] wide:col-span-6"
+        rounded="card"
+      />
+      <Skeleton
+        className="col-span-12 h-[300px] wide:col-span-6"
+        rounded="card"
+      />
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ add a widget */
 
-const NUMERIC = new Set(["money", "money_base", "number", "days", "percent", "quantity"]);
+const NUMERIC = new Set([
+  "money",
+  "money_base",
+  "number",
+  "days",
+  "percent",
+  "quantity",
+]);
 
-export function AddWidgetDialog({ open, onClose, onAdd, count }: { open: boolean; onClose: () => void; onAdd: (w: Omit<DashboardWidget, "id">) => void; count: number }) {
+export function AddWidgetDialog({
+  open,
+  onClose,
+  onAdd,
+  count,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onAdd: (w: Omit<DashboardWidget, "id">) => void;
+  count: number;
+}) {
   const { tl } = useReportsT();
   const ws = useReportWorkspace();
   const now = useNow(60_000);
@@ -267,7 +531,11 @@ export function AddWidgetDialog({ open, onClose, onAdd, count }: { open: boolean
   const entries = (catalogue.data?.items ?? []).filter((e) => e.available);
   const [key, setKey] = useState<ReportKey | "">("");
   const entry = entries.find((e) => e.key === key);
-  const rLabels = useReportLabels(entry?.key ?? null, catalogue.data?.home_pack ?? null, entry?.group_by);
+  const rLabels = useReportLabels(
+    entry?.key ?? null,
+    catalogue.data?.home_pack ?? null,
+    entry?.group_by,
+  );
   const [kind, setKind] = useState<WidgetKind>("kpi");
   const [measure, setMeasure] = useState("");
   const [groupBy, setGroupBy] = useState("");
@@ -277,7 +545,16 @@ export function AddWidgetDialog({ open, onClose, onAdd, count }: { open: boolean
   const [compare, setCompare] = useState(false);
   const [touched, setTouched] = useState(false);
 
-  const measures = entry ? [{ value: "count", label: tl("dashboard.count") }, ...entry.columns.filter((c) => NUMERIC.has(c.type) && !entry.hidden_columns.includes(c.key)).map((c) => ({ value: c.key, label: rLabels.column(c) }))] : [];
+  const measures = entry
+    ? [
+        { value: "count", label: tl("dashboard.count") },
+        ...entry.columns
+          .filter(
+            (c) => NUMERIC.has(c.type) && !entry.hidden_columns.includes(c.key),
+          )
+          .map((c) => ({ value: c.key, label: rLabels.column(c) })),
+      ]
+    : [];
   const dateKey = entry ? MAIN_DATE_FILTER[entry.key] : null;
 
   const reset = () => {
@@ -298,15 +575,47 @@ export function AddWidgetDialog({ open, onClose, onAdd, count }: { open: boolean
         title: title.trim() || null,
         report_key: entry.key,
         saved_view_id: null,
-        filters: dateKey && preset ? { [dateKey]: datePreset(preset, now, ws.timeZone, ws.fiscalStartMonth) } : {},
-        measure: kind === "table" ? null : measure || entry.chart?.measure || "count",
-        group_by: kind === "kpi" ? null : groupBy || (entry.key === "sales" ? "country" : entry.chart?.dimension && entry.group_by.some((g) => g.key === entry.chart!.dimension) ? entry.chart.dimension : null),
+        filters:
+          dateKey && preset
+            ? {
+                [dateKey]: datePreset(
+                  preset,
+                  now,
+                  ws.timeZone,
+                  ws.fiscalStartMonth,
+                ),
+              }
+            : {},
+        measure:
+          kind === "table" ? null : measure || entry.chart?.measure || "count",
+        group_by:
+          kind === "kpi"
+            ? null
+            : groupBy ||
+              (entry.key === "sales"
+                ? "country"
+                : entry.chart?.dimension &&
+                    entry.group_by.some((g) => g.key === entry.chart!.dimension)
+                  ? entry.chart.dimension
+                  : null),
         chart_kind: kind === "chart" ? (entry.chart?.kind ?? "bar") : null,
-        compare: kind === "kpi" && compare && dateKey ? "previous_period" : null,
+        compare:
+          kind === "kpi" && compare && dateKey ? "previous_period" : null,
         size,
       }
     : null;
-  const errors = touched && catalogue.data ? validateDashboard({ name: "x", widgets: widget ? [widget] : [{ report_key: "" as ReportKey, kind } as never] }, { definitions: catalogue.data.items }) : {};
+  const errors =
+    touched && catalogue.data
+      ? validateDashboard(
+          {
+            name: "x",
+            widgets: widget
+              ? [widget]
+              : [{ report_key: "" as ReportKey, kind } as never],
+          },
+          { definitions: catalogue.data.items },
+        )
+      : {};
   const err = (f: string) => {
     const code = errors[`widgets.0.${f}`];
     return code ? tl(`dashboard.errors.${code}`) : undefined;
@@ -322,7 +631,9 @@ export function AddWidgetDialog({ open, onClose, onAdd, count }: { open: boolean
       }}
       size="md"
       title={tl("dashboard.addWidget")}
-      description={full ? tl("dashboard.errors.tooManyWidgets") : tl("dashboard.addHelp")}
+      description={
+        full ? tl("dashboard.errors.tooManyWidgets") : tl("dashboard.addHelp")
+      }
       footer={
         <>
           <Button
@@ -339,7 +650,10 @@ export function AddWidgetDialog({ open, onClose, onAdd, count }: { open: boolean
             onClick={() => {
               setTouched(true);
               if (!widget || !catalogue.data) return;
-              const e = validateDashboard({ name: "x", widgets: [widget] }, { definitions: catalogue.data.items });
+              const e = validateDashboard(
+                { name: "x", widgets: [widget] },
+                { definitions: catalogue.data.items },
+              );
               if (Object.keys(e).length) return;
               onAdd(widget);
               reset();
@@ -351,10 +665,26 @@ export function AddWidgetDialog({ open, onClose, onAdd, count }: { open: boolean
         </>
       }
     >
-      <div className="flex flex-col gap-4">
-        <Select label={tl("schedule.report")} value={key} onChange={(v) => { setKey(v as ReportKey); setMeasure(""); setGroupBy(""); }} options={entries.map((e) => ({ value: e.key, label: labels.title(e.key) }))} placeholder={tl("schedule.chooseReport")} error={err("report_key")} />
+      <div className="flex flex-col gap-4 px-5 py-4">
+        <Select
+          label={tl("schedule.report")}
+          value={key}
+          onChange={(v) => {
+            setKey(v as ReportKey);
+            setMeasure("");
+            setGroupBy("");
+          }}
+          options={entries.map((e) => ({
+            value: e.key,
+            label: labels.title(e.key),
+          }))}
+          placeholder={tl("schedule.chooseReport")}
+          error={err("report_key")}
+        />
         <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-medium text-ink-2">{tl("dashboard.kind")}</span>
+          <span className="text-[13px] font-medium text-ink-2">
+            {tl("dashboard.kind")}
+          </span>
           <Segmented
             label={tl("dashboard.kind")}
             value={kind}
@@ -362,21 +692,87 @@ export function AddWidgetDialog({ open, onClose, onAdd, count }: { open: boolean
               setKind(k);
               setSize(k === "kpi" ? "s" : "m");
             }}
-            items={(["kpi", "chart", "table"] as const).map((k) => ({ key: k, label: tl(`dashboard.kinds.${k}`) }))}
+            items={(["kpi", "chart", "table"] as const).map((k) => ({
+              key: k,
+              label: tl(`dashboard.kinds.${k}`),
+            }))}
           />
         </div>
-        {entry && kind !== "table" && <Select label={tl("dashboard.measure")} value={measure || entry.chart?.measure || "count"} onChange={setMeasure} options={measures} error={err("measure")} />}
+        {entry && kind !== "table" && (
+          <Select
+            label={tl("dashboard.measure")}
+            value={measure || entry.chart?.measure || "count"}
+            onChange={setMeasure}
+            options={measures}
+            error={err("measure")}
+          />
+        )}
         {entry && kind !== "kpi" && entry.group_by.length > 0 && (
-          <Select label={entry.key === "sales" ? tl("viewer.analyseBy") : tl("dashboard.groupBy")} value={groupBy || (widget?.group_by ?? "")} onChange={setGroupBy} options={[...(kind === "table" && entry.key !== "sales" ? [{ value: "", label: tl("viewer.noGrouping") }] : []), ...entry.group_by.map((g) => ({ value: g.key, label: rLabels.group(g) }))]} error={err("group_by")} />
+          <Select
+            label={
+              entry.key === "sales"
+                ? tl("viewer.analyseBy")
+                : tl("dashboard.groupBy")
+            }
+            value={groupBy || (widget?.group_by ?? "")}
+            onChange={setGroupBy}
+            options={[
+              ...(kind === "table" && entry.key !== "sales"
+                ? [{ value: "", label: tl("viewer.noGrouping") }]
+                : []),
+              ...entry.group_by.map((g) => ({
+                value: g.key,
+                label: rLabels.group(g),
+              })),
+            ]}
+            error={err("group_by")}
+          />
         )}
         {entry && dateKey && (
-          <Select label={tl("dashboard.period")} value={preset} onChange={(v) => setPreset(v as DatePreset)} options={[{ value: "", label: tl("dashboard.anyTime") }, ...DATE_PRESETS.map((p) => ({ value: p, label: tl(`presets.${p}`) }))]} />
+          <Select
+            label={tl("dashboard.period")}
+            value={preset}
+            onChange={(v) => setPreset(v as DatePreset)}
+            options={[
+              { value: "", label: tl("dashboard.anyTime") },
+              ...DATE_PRESETS.map((p) => ({
+                value: p,
+                label: tl(`presets.${p}`),
+              })),
+            ]}
+          />
         )}
-        {entry && kind === "kpi" && dateKey && <Checkbox checked={compare} onChange={setCompare} label={tl("dashboard.compare")} disabled={!preset} description={!preset ? tl("dashboard.compareNeedsPeriod") : undefined} />}
-        <TextInput label={tl("dashboard.widgetTitle")} optional value={title} onChange={setTitle} maxLength={60} />
+        {entry && kind === "kpi" && dateKey && (
+          <Checkbox
+            checked={compare}
+            onChange={setCompare}
+            label={tl("dashboard.compare")}
+            disabled={!preset}
+            description={
+              !preset ? tl("dashboard.compareNeedsPeriod") : undefined
+            }
+          />
+        )}
+        <TextInput
+          label={tl("dashboard.widgetTitle")}
+          optional
+          value={title}
+          onChange={setTitle}
+          maxLength={60}
+        />
         <div className="flex flex-col gap-2">
-          <span className="text-[13px] font-medium text-ink-2">{tl("dashboard.size")}</span>
-          <Segmented label={tl("dashboard.size")} value={size} onChange={setSize} items={(["s", "m", "l"] as const).map((s) => ({ key: s, label: tl(`dashboard.sizes.${s}`) }))} />
+          <span className="text-[13px] font-medium text-ink-2">
+            {tl("dashboard.size")}
+          </span>
+          <Segmented
+            label={tl("dashboard.size")}
+            value={size}
+            onChange={setSize}
+            items={(["s", "m", "l"] as const).map((s) => ({
+              key: s,
+              label: tl(`dashboard.sizes.${s}`),
+            }))}
+          />
         </div>
       </div>
     </Dialog>
@@ -385,7 +781,25 @@ export function AddWidgetDialog({ open, onClose, onAdd, count }: { open: boolean
 
 /* ------------------------------------------------------------------ new / rename dashboard */
 
-export function DashboardNameDialog({ open, onClose, onSave, busy, error, initial, canTeam, mode }: { open: boolean; onClose: () => void; onSave: (v: { name: string; scope: "user" | "team" }) => void; busy: boolean; error: string | null; initial?: string; canTeam: boolean; mode: "create" | "rename" | "duplicate" }) {
+export function DashboardNameDialog({
+  open,
+  onClose,
+  onSave,
+  busy,
+  error,
+  initial,
+  canTeam,
+  mode,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onSave: (v: { name: string; scope: "user" | "team" }) => void;
+  busy: boolean;
+  error: string | null;
+  initial?: string;
+  canTeam: boolean;
+  mode: "create" | "rename" | "duplicate";
+}) {
   const { tl } = useReportsT();
   const [name, setName] = useState(initial ?? "");
   const [scope, setScope] = useState<"user" | "team">("user");
@@ -399,7 +813,8 @@ export function DashboardNameDialog({ open, onClose, onSave, busy, error, initia
       setTouched(false);
     }
   }
-  const nameErr = touched && !name.trim() ? tl("dashboard.errors.nameRequired") : null;
+  const nameErr =
+    touched && !name.trim() ? tl("dashboard.errors.nameRequired") : null;
   const save = () => {
     setTouched(true);
     if (name.trim()) onSave({ name: name.trim(), scope });
@@ -410,37 +825,62 @@ export function DashboardNameDialog({ open, onClose, onSave, busy, error, initia
       onClose={onClose}
       dismissible={!busy}
       size="sm"
-      title={mode === "rename" ? tl("dashboard.rename") : mode === "duplicate" ? tl("dashboard.duplicate") : tl("dashboard.new")}
+      title={
+        mode === "rename"
+          ? tl("dashboard.rename")
+          : mode === "duplicate"
+            ? tl("dashboard.duplicate")
+            : tl("dashboard.new")
+      }
       footer={
         <>
           <Button onClick={onClose} disabled={busy}>
             {tl("views.cancel")}
           </Button>
           <Button variant="primary" onClick={save} loading={busy}>
-            {mode === "rename" ? tl("dashboard.rename") : tl("dashboard.create")}
+            {mode === "rename"
+              ? tl("dashboard.rename")
+              : tl("dashboard.create")}
           </Button>
         </>
       }
     >
       <form
         noValidate
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-4 px-5 py-4"
         onSubmit={(e) => {
           e.preventDefault();
           save();
         }}
       >
-        <TextInput label={tl("dashboard.name")} value={name} onChange={setName} required autoFocus maxLength={80} error={nameErr ?? error ?? undefined} />
+        <TextInput
+          label={tl("dashboard.name")}
+          value={name}
+          onChange={setName}
+          required
+          autoFocus
+          maxLength={80}
+          error={nameErr ?? error ?? undefined}
+        />
         {mode !== "rename" && (
           <div className="flex flex-col gap-2">
-            <span className="text-[13px] font-medium text-ink-2">{tl("views.who")}</span>
+            <span className="text-[13px] font-medium text-ink-2">
+              {tl("views.who")}
+            </span>
             <RadioGroup
               label={tl("views.who")}
               value={scope}
               onChange={setScope}
               options={[
                 { value: "user", label: tl("dashboard.scope.user") },
-                { value: "team", label: tl("dashboard.scope.team"), disabled: !canTeam, description: !canTeam ? tl("dashboard.teamNeedsManage") : undefined },
+                {
+                  value: "team",
+                  label: tl("dashboard.scope.team"),
+                  disabled: !canTeam,
+                  description: !canTeam
+                    ? tl("dashboard.teamNeedsManage")
+                    : undefined,
+                },
               ]}
             />
           </div>

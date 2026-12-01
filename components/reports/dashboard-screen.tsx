@@ -10,19 +10,43 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { PageBody, PageHeader } from "@/components/shell/panel";
-import { useBreadcrumb } from "@/components/shell/shell-context";
+import { useBreadcrumb, useShell } from "@/components/shell/shell-context";
+import { useAiFeature } from "@/lib/api/me";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { Dialog, DropdownMenu, ConfirmDialog, type MenuEntry } from "@/components/ui/overlay";
+import {
+  Dialog,
+  DropdownMenu,
+  ConfirmDialog,
+  type MenuEntry,
+} from "@/components/ui/overlay";
 import { Pill, Skeleton } from "@/components/ui/primitives";
 import { useToast } from "@/components/ui/toast";
-import { IconCalendar, IconCheck, IconEdit, IconMore, IconPlus } from "@/components/ui/icons";
+import {
+  IconCalendar,
+  IconCheck,
+  IconEdit,
+  IconMore,
+  IconPlus,
+} from "@/components/ui/icons";
 import { DependentsList, ErrorPanel } from "@/components/patterns";
 import { ApiError } from "@/lib/api/core/errors";
 import { useErrorText } from "@/lib/i18n/errors";
 import type { Dashboard, DashboardWidget } from "@/lib/api/reports";
-import { reportsKeys, useArchiveDashboard, useCreateDashboard, useDashboard, useRestoreDashboard, useUpdateDashboard } from "@/lib/api/reports/hooks";
+import {
+  reportsKeys,
+  useArchiveDashboard,
+  useCreateDashboard,
+  useDashboard,
+  useRestoreDashboard,
+  useUpdateDashboard,
+} from "@/lib/api/reports/hooks";
 import { useReportsT, useReportWorkspace } from "./context";
-import { AddWidgetDialog, BoardSkeleton, DashboardBoard, DashboardNameDialog } from "./dashboard";
+import {
+  AddWidgetDialog,
+  BoardSkeleton,
+  DashboardBoard,
+  DashboardNameDialog,
+} from "./dashboard";
 import { ScheduleDialog } from "./schedule-dialog";
 
 export function DashboardSkeleton() {
@@ -39,9 +63,14 @@ export function DashboardSkeleton() {
   );
 }
 
-export function canEditDashboard(d: Dashboard, ws: { userId: string | null; permissions: readonly string[] }): boolean {
+export function canEditDashboard(
+  d: Dashboard,
+  ws: { userId: string | null; permissions: readonly string[] },
+): boolean {
   if (d.archived_at) return false;
-  return d.scope === "team" ? ws.permissions.includes("tenant:manage") : d.owner_user_id === ws.userId || !d.owner_user_id;
+  return d.scope === "team"
+    ? ws.permissions.includes("tenant:manage")
+    : d.owner_user_id === ws.userId || !d.owner_user_id;
 }
 
 /** Header actions and dialogs shared by the dashboard page and the strip on /reports. */
@@ -68,31 +97,90 @@ export function useDashboardActions(dashboard: Dashboard | undefined) {
   // Edits in quick succession (two moves in a row) run one after another, each with the version the previous
   // one returned, so they never trip over their own If-Match.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
-  const saveWidgets = (widgets: (DashboardWidget | Omit<DashboardWidget, "id">)[]) => {
+  const saveWidgets = (
+    widgets: (DashboardWidget | Omit<DashboardWidget, "id">)[],
+  ) => {
     if (!dashboard) return;
     const id = dashboard.id;
     queue.current = queue.current.then(() => {
-      const latest = qc.getQueryData<Dashboard>(reportsKeys.dashboard(id)) ?? dashboard;
-      return update.mutateAsync({ dashboard: latest, body: { widgets } }).catch((e) => toast(errorText(e), { tone: "block" }));
+      const latest =
+        qc.getQueryData<Dashboard>(reportsKeys.dashboard(id)) ?? dashboard;
+      return update
+        .mutateAsync({ dashboard: latest, body: { widgets } })
+        .catch((e) => toast(errorText(e), { tone: "block" }));
     });
   };
 
   const menu: MenuEntry[] = dashboard
     ? [
-        ...(dashboard.scope === "team" && manage && !dashboard.is_default && !dashboard.archived_at ? [{ key: "default", label: tl("dashboard.makeDefault"), onSelect: () => update.mutate({ dashboard, body: { is_default: true } }, { onSuccess: () => toast(tl("dashboard.defaultSet"), { tone: "ok" }), onError: (e) => toast(errorText(e), { tone: "block" }) }) } as MenuEntry] : []),
-        ...(canEdit ? [{ key: "rename", label: tl("dashboard.rename"), onSelect: () => setNaming("rename") } as MenuEntry] : []),
-        ...(!dashboard.archived_at ? [{ key: "duplicate", label: tl("dashboard.duplicate"), onSelect: () => setNaming("duplicate") } as MenuEntry] : []),
-        ...(canEdit ? [{ kind: "separator", key: "s" } as MenuEntry, { key: "archive", label: tl("dashboard.archive"), tone: "danger", onSelect: () => setArchiving(true) } as MenuEntry] : []),
+        ...(dashboard.scope === "team" &&
+        manage &&
+        !dashboard.is_default &&
+        !dashboard.archived_at
+          ? [
+              {
+                key: "default",
+                label: tl("dashboard.makeDefault"),
+                onSelect: () =>
+                  update.mutate(
+                    { dashboard, body: { is_default: true } },
+                    {
+                      onSuccess: () =>
+                        toast(tl("dashboard.defaultSet"), { tone: "ok" }),
+                      onError: (e) => toast(errorText(e), { tone: "block" }),
+                    },
+                  ),
+              } as MenuEntry,
+            ]
+          : []),
+        ...(canEdit
+          ? [
+              {
+                key: "rename",
+                label: tl("dashboard.rename"),
+                onSelect: () => setNaming("rename"),
+              } as MenuEntry,
+            ]
+          : []),
+        ...(!dashboard.archived_at
+          ? [
+              {
+                key: "duplicate",
+                label: tl("dashboard.duplicate"),
+                onSelect: () => setNaming("duplicate"),
+              } as MenuEntry,
+            ]
+          : []),
+        ...(canEdit
+          ? [
+              { kind: "separator", key: "s" } as MenuEntry,
+              {
+                key: "archive",
+                label: tl("dashboard.archive"),
+                tone: "danger",
+                onSelect: () => setArchiving(true),
+              } as MenuEntry,
+            ]
+          : []),
       ]
     : [];
 
   const dialogs = dashboard ? (
     <>
-      <AddWidgetDialog open={adding} onClose={() => setAdding(false)} count={dashboard.widgets.length} onAdd={(w) => saveWidgets([...dashboard.widgets, w])} />
+      <AddWidgetDialog
+        open={adding}
+        onClose={() => setAdding(false)}
+        count={dashboard.widgets.length}
+        onAdd={(w) => saveWidgets([...dashboard.widgets, w])}
+      />
       <DashboardNameDialog
         open={naming !== null}
         mode={naming ?? "rename"}
-        initial={naming === "duplicate" ? tl("dashboard.copyOf", { name: dashboard.name }) : dashboard.name}
+        initial={
+          naming === "duplicate"
+            ? tl("dashboard.copyOf", { name: dashboard.name })
+            : dashboard.name
+        }
         canTeam={manage}
         busy={update.isPending || create.isPending}
         error={nameError}
@@ -105,17 +193,46 @@ export function useDashboardActions(dashboard: Dashboard | undefined) {
           if (naming === "rename")
             update.mutate(
               { dashboard, body: { name } },
-              { onSuccess: () => setNaming(null), onError: (e) => setNameError(e instanceof ApiError && e.fieldErrors.name ? e.fieldErrors.name : errorText(e)) },
+              {
+                onSuccess: () => setNaming(null),
+                onError: (e) =>
+                  setNameError(
+                    e instanceof ApiError && e.fieldErrors.name
+                      ? e.fieldErrors.name
+                      : errorText(e),
+                  ),
+              },
             );
           else
             create.mutate(
-              { name, scope, description: dashboard.description, widgets: dashboard.widgets.map((w) => ({ kind: w.kind, title: w.title, report_key: w.report_key, saved_view_id: w.saved_view_id, filters: w.filters, measure: w.measure, group_by: w.group_by, chart_kind: w.chart_kind, compare: w.compare, size: w.size })) },
+              {
+                name,
+                scope,
+                description: dashboard.description,
+                widgets: dashboard.widgets.map((w) => ({
+                  kind: w.kind,
+                  title: w.title,
+                  report_key: w.report_key,
+                  saved_view_id: w.saved_view_id,
+                  filters: w.filters,
+                  measure: w.measure,
+                  group_by: w.group_by,
+                  chart_kind: w.chart_kind,
+                  compare: w.compare,
+                  size: w.size,
+                })),
+              },
               {
                 onSuccess: (d) => {
                   setNaming(null);
                   router.push(`/reports/dashboards/${d.id}`);
                 },
-                onError: (e) => setNameError(e instanceof ApiError && e.fieldErrors.name ? e.fieldErrors.name : errorText(e)),
+                onError: (e) =>
+                  setNameError(
+                    e instanceof ApiError && e.fieldErrors.name
+                      ? e.fieldErrors.name
+                      : errorText(e),
+                  ),
               },
             );
         }}
@@ -131,12 +248,16 @@ export function useDashboardActions(dashboard: Dashboard | undefined) {
           archive.mutate(dashboard, {
             onSuccess: () => {
               setArchiving(false);
-              toast(tl("dashboard.archived"), { tone: "ok", undo: () => restore.mutate(dashboard.id) });
+              toast(tl("dashboard.archived"), {
+                tone: "ok",
+                undo: () => restore.mutate(dashboard.id),
+              });
               router.push("/dashboards");
             },
             onError: (e) => {
               setArchiving(false);
-              if (e instanceof ApiError && e.kind === "has_dependents") setBlocked(e);
+              if (e instanceof ApiError && e.kind === "has_dependents")
+                setBlocked(e);
               else toast(errorText(e), { tone: "block" });
             },
           })
@@ -144,14 +265,45 @@ export function useDashboardActions(dashboard: Dashboard | undefined) {
       >
         {tl("dashboard.archiveHelp")}
       </ConfirmDialog>
-      <Dialog open={!!blocked} onClose={() => setBlocked(null)} size="sm" title={tl("dashboard.inUseTitle")} description={tl("dashboard.inUse")} footer={<Button variant="primary" onClick={() => setBlocked(null)}>{tl("views.gotIt")}</Button>}>
-        {blocked && <DependentsList dependents={blocked.dependents} hrefOf={() => "/reports/schedules"} />}
+      <Dialog
+        open={!!blocked}
+        onClose={() => setBlocked(null)}
+        size="sm"
+        title={tl("dashboard.inUseTitle")}
+        description={tl("dashboard.inUse")}
+        footer={
+          <Button variant="primary" onClick={() => setBlocked(null)}>
+            {tl("views.gotIt")}
+          </Button>
+        }
+      >
+        {blocked && (
+          <div className="px-5 py-4">
+            <DependentsList
+              dependents={blocked.dependents}
+              hrefOf={() => "/reports/schedules"}
+            />
+          </div>
+        )}
       </Dialog>
-      <ScheduleDialog open={scheduling} onClose={() => setScheduling(false)} target={{ kind: "dashboard", dashboard_id: dashboard.id }} />
+      <ScheduleDialog
+        open={scheduling}
+        onClose={() => setScheduling(false)}
+        target={{ kind: "dashboard", dashboard_id: dashboard.id }}
+      />
     </>
   ) : null;
 
-  return { canEdit, menu, dialogs, setAdding, setScheduling, saveWidgets, update, restore };
+  return {
+    canEdit,
+    menu,
+    dialogs,
+    setAdding,
+    setScheduling,
+    saveWidgets,
+    update,
+    restore,
+  };
 }
 
 export function DashboardScreen({ id }: { id: string }) {
@@ -162,6 +314,8 @@ export function DashboardScreen({ id }: { id: string }) {
   const [editing, setEditing] = useState(sp.get("edit") === "1");
   const d = q.data;
   const actions = useDashboardActions(d);
+  const ai = useAiFeature("purser");
+  const shell = useShell();
   useBreadcrumb(d?.name ?? null);
 
   if (q.isPending) return <DashboardSkeleton />;
@@ -180,12 +334,21 @@ export function DashboardScreen({ id }: { id: string }) {
     <div data-screen="DASH" className="contents">
       <PageHeader
         title={d.name}
-        crumbs={[{ label: tl("dashboard.title"), href: "/dashboards" }, { label: d.name }]}
+        crumbs={[
+          { label: tl("dashboard.title"), href: "/dashboards" },
+          { label: d.name },
+        ]}
         meta={
           <span className="inline-flex items-center gap-2">
-            <Pill>{d.scope === "team" ? tl("dashboard.scope.team") : tl("dashboard.scope.user")}</Pill>
+            <Pill>
+              {d.scope === "team"
+                ? tl("dashboard.scope.team")
+                : tl("dashboard.scope.user")}
+            </Pill>
             {d.is_default && <Pill tone="ok">{tl("dashboard.default")}</Pill>}
-            {d.description && <span className="max-w-[420px] truncate">{d.description}</span>}
+            {d.description && (
+              <span className="max-w-[420px] truncate">{d.description}</span>
+            )}
           </span>
         }
         actions={
@@ -193,7 +356,10 @@ export function DashboardScreen({ id }: { id: string }) {
             <>
               {editingNow ? (
                 <>
-                  <Button icon={<IconPlus size={14} />} onClick={() => actions.setAdding(true)}>
+                  <Button
+                    icon={<IconPlus size={14} />}
+                    onClick={() => actions.setAdding(true)}
+                  >
                     {tl("dashboard.addWidget")}
                   </Button>
                   <Button
@@ -201,7 +367,9 @@ export function DashboardScreen({ id }: { id: string }) {
                     icon={<IconCheck size={14} />}
                     onClick={() => {
                       setEditing(false);
-                      router.replace(`/reports/dashboards/${d.id}`, { scroll: false });
+                      router.replace(`/reports/dashboards/${d.id}`, {
+                        scroll: false,
+                      });
                     }}
                   >
                     {tl("dashboard.done")}
@@ -210,11 +378,23 @@ export function DashboardScreen({ id }: { id: string }) {
               ) : (
                 <>
                   {actions.canEdit && (
-                    <Button icon={<IconEdit size={14} />} onClick={() => setEditing(true)}>
+                    <Button
+                      icon={<IconEdit size={14} />}
+                      onClick={() => setEditing(true)}
+                    >
                       {tl("dashboard.edit")}
                     </Button>
                   )}
-                  <Button icon={<IconCalendar size={14} />} onClick={() => actions.setScheduling(true)} className="max-md:hidden">
+{ai.enabled && (
+                    <Button variant="ai" onClick={() => shell.openPalette(tl("dashboard.explainQuestion", { name: d.name }))} className="max-md:hidden">
+                      {tl("dashboard.explain")}
+                    </Button>
+                  )}
+                                    <Button
+                    icon={<IconCalendar size={14} />}
+                    onClick={() => actions.setScheduling(true)}
+                    className="max-md:hidden"
+                  >
                     {tl("dashboard.schedule")}
                   </Button>
                 </>
@@ -224,7 +404,11 @@ export function DashboardScreen({ id }: { id: string }) {
                   label={tl("viewer.more")}
                   items={actions.menu}
                   trigger={
-                    <Button variant="ghost" aria-label={tl("viewer.more")} className="px-2">
+                    <Button
+                      variant="ghost"
+                      aria-label={tl("viewer.more")}
+                      className="px-2"
+                    >
                       <IconMore size={16} />
                     </Button>
                   }
@@ -236,15 +420,30 @@ export function DashboardScreen({ id }: { id: string }) {
       />
       <PageBody>
         {d.archived_at && (
-          <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-warn-line bg-warn-tint px-4 py-2.5 text-[13px] text-warn-ink">
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-control border border-warn-line bg-warn-tint px-4 py-2.5 text-[13px] text-warn-ink"
+          >
             <span>{tl("dashboard.archivedBanner")}</span>
-            <Button size="sm" onClick={() => actions.restore.mutate(d.id)} loading={actions.restore.isPending}>
+            <Button
+              size="sm"
+              onClick={() => actions.restore.mutate(d.id)}
+              loading={actions.restore.isPending}
+            >
               {tl("schedule.restore")}
             </Button>
           </div>
         )}
-        {editingNow && <p className="m-0 text-[12.5px] text-ink-4">{tl("dashboard.editHelp", { count: d.widgets.length })}</p>}
-        <DashboardBoard dashboard={d} editing={editingNow} onChange={actions.saveWidgets} />
+        {editingNow && (
+          <p className="m-0 text-[12.5px] text-ink-4">
+            {tl("dashboard.editHelp", { count: d.widgets.length })}
+          </p>
+        )}
+        <DashboardBoard
+          dashboard={d}
+          editing={editingNow}
+          onChange={actions.saveWidgets}
+        />
         {!d.widgets.length && actions.canEdit && !editingNow && (
           <div className="flex justify-center">
             <Button
