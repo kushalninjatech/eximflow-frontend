@@ -1,0 +1,11 @@
+{
+  "/customs/[id]": ["ead62469-e4b6-40ba-8e06-573f7da55dd0", "d23281ab-3222-438e-8794-e20904c89b24", "6581bd63-871e-4e3e-bc7d-85619809998c"],
+  "/customs/jobs/[shipmentId]": ["sh000000-0000-4000-8000-000000000001", "sh000000-0000-4000-8000-000000000007"],
+  "/letters-of-credit/[id]": ["35a94d04-8afe-4053-8bd0-ed5af77f89d1", "b3094fe7-d37b-4c94-978b-b439ea35a1fe"],
+  "/letters-of-credit/[id]/documents": ["b3094fe7-d37b-4c94-978b-b439ea35a1fe"],
+  "/letters-of-credit/[id]/scrutiny": ["b3094fe7-d37b-4c94-978b-b439ea35a1fe"],
+  "/letters-of-credit/[id]/amendments": ["705bec6e-da7e-4d87-9ead-70d024692ee1"],
+  "/letters-of-credit/[id]/utilisation": ["35a94d04-8afe-4053-8bd0-ed5af77f89d1"],
+  "/letters-of-credit/[id]/presentations": ["35a94d04-8afe-4053-8bd0-ed5af77f89d1"],
+  "/bank-submissions/[id]": ["9bb1b2d6-2e69-4687-a973-6ee44876d0a5", "98ad30ef-b964-412a-ae78-bd71bb7c02dc"]
+}

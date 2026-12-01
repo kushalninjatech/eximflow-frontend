@@ -133,15 +133,15 @@ export function ChecklistReview({ open, onClose, checklist, job, shipment }: { o
               <Kbd keys="j" /> <Kbd keys="k" /> {t("checklist.keysMove")} · <Kbd keys="space" /> {t("checklist.keysToggle")}
             </span>
           </div>
-          <div className="overflow-x-auto rounded-card border border-hairline">
-            <table className="w-full min-w-[560px] border-collapse text-[13px]">
+          <div className="rounded-card border border-hairline">
+            <table className="w-full table-fixed border-collapse text-[13px]">
               <caption className="sr-only">{t("checklist.compare")}</caption>
               <thead>
                 <tr className="bg-subtle text-[12px] text-ink-4">
-                  <th scope="col" className="w-10 px-3 py-2 text-start font-medium">
+                  <th scope="col" className="w-11 px-3 py-2 text-start font-medium">
                     <span className="sr-only">{t("checklist.correct")}</span>
                   </th>
-                  <th scope="col" className="px-3 py-2 text-start font-medium">{t("checklist.field")}</th>
+                  <th scope="col" className="w-[26%] px-3 py-2 text-start font-medium">{t("checklist.field")}</th>
                   <th scope="col" className="px-3 py-2 text-start font-medium">{t("checklist.expected")}</th>
                   <th scope="col" className="px-3 py-2 text-start font-medium">{t("checklist.found")}</th>
                 </tr>
@@ -170,8 +170,8 @@ export function ChecklistReview({ open, onClose, checklist, job, shipment }: { o
                           {found[r.field] === null ? t("checklist.notRead") : r.match ? t("checklist.match") : t("checklist.mismatch")}
                         </span>
                       </th>
-                      <td className="mono px-3 py-2.5 text-ink">{r.expected ?? "—"}</td>
-                      <td className="px-3 py-2.5">
+                      <td className="mono break-words px-3 py-2.5 text-ink">{r.expected ?? "—"}</td>
+                      <td className="min-w-0 break-words px-3 py-2.5">
                         {manual || typed[r.field] !== undefined ? (
                           <input
                             type="text"

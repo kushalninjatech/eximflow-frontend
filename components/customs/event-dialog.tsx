@@ -117,7 +117,6 @@ export function DeclarationEventDialog({ open, onClose, declaration: d }: { open
                   onChange={setRef}
                   required={kind.ref_required}
                   optional={!kind.ref_required}
-                  className="mono"
                   autoComplete="off"
                 />
               )}

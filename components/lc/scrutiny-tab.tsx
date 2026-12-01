@@ -54,7 +54,11 @@ export function ScrutinyTab({ lc, readOnly, onRequestAmendment }: { lc: LetterOf
   const issues = scrutinyIssues(body.items, items.map((i) => i.clause_key));
   const issueOf = (key: string) => issues.find((i) => i.clause_key === key);
   const dirty = Object.keys(edits).length > 0;
-  const shown = merged.filter((i) => (view === "flagged" ? i.flags.length > 0 : view === "undecided" ? i.decision === null || i.stale : view === "stale" ? i.stale : true));
+  // Filter on the saved state, so a clause you are deciding stays in view until you save.
+  const shown = merged.filter((_, k) => {
+    const i = items[k];
+    return view === "flagged" ? i.flags.length > 0 : view === "undecided" ? i.decision === null || i.stale : view === "stale" ? i.stale : true;
+  });
   const savedAmend = (q.data?.items ?? []).filter((i) => i.decision === "amend" && !i.stale).length;
 
   const setEdit = (key: string, patch: Partial<Edit>) => setEdits((e) => ({ ...e, [key]: { ...(e[key] ?? merged.find((m) => m.clause_key === key) ?? { decision: null }), ...patch } as Edit }));

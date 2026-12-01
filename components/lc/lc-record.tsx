@@ -4,6 +4,7 @@
 // tabs Terms (LC-03a) · Required documents (LC-03b) · Scrutiny (LC-03c) · Amendments (LC-03d) ·
 // Utilisation (LC-03e) · Presentations (LC-03f); dialogs LC-04, LC-05, LC-06.
 import { useState } from "react";
+import { ApiError } from "@/lib/api/core/errors";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { usePermission } from "@/lib/permissions";
@@ -53,6 +54,7 @@ export function LcRecord({ id }: { id: string }) {
       toast(t("transitions.done", { status: t(`status.${to}`) }), { tone: "ok" });
     } catch (err) {
       const code = errorCode(err);
+      if (err instanceof ApiError && err.kind === "has_dependents") throw err;
       toast(code && REFUSALS.has(code) ? t(`transitions.refusals.${code as Refusal}`) : errorText(err), { tone: "block" });
       throw err;
     }
@@ -127,8 +129,10 @@ export function LcRecord({ id }: { id: string }) {
             : { ref: "", title: "" }
         }
         archive={
-          lc && !ro && (lc.transitions ?? []).includes("cancelled")
+          lc && !ro
             ? {
+                // Stays mounted while the optimistic move flips the status, so a refusal can list the bills.
+                hidden: ended,
                 mode: "cancel",
                 noun: t("record.noun"),
                 reasonRequired: true,

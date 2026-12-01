@@ -229,7 +229,10 @@
       "declarations": "Declarations"
     },
     "totalIn": "Total {currency}",
-    "unsaved": "Unsaved changes"
+    "unsaved": "Unsaved changes",
+    "document": "Document",
+    "sentOnFor": "Sent on, {name}",
+    "viaFor": "Via, {name}"
   },
   "via": {
     "email": "Email",

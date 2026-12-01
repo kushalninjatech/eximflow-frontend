@@ -226,7 +226,7 @@ function JobEditor({ job, shipmentId, readOnly }: { job: CustomsJob; shipmentId:
               error={brokerError ?? undefined}
               hint={t("job.brokerHint")}
             />
-            <TextInput label={t("job.brokerRef")} value={draft.broker_job_ref ?? ""} onChange={(v) => set("broker_job_ref", v || null)} disabled={readOnly} className="mono" />
+            <TextInput label={t("job.brokerRef")} value={draft.broker_job_ref ?? ""} onChange={(v) => set("broker_job_ref", v || null)} disabled={readOnly} />
             <Textarea label={t("job.notes")} value={draft.notes ?? ""} onChange={(v) => set("notes", v || null)} rows={2} maxLength={1000} disabled={readOnly} className="md:col-span-2" />
           </div>
         </Panel>
@@ -255,15 +255,21 @@ function JobEditor({ job, shipmentId, readOnly }: { job: CustomsJob; shipmentId:
             <p className="m-0 px-4 py-4 text-[13px] text-ink-4 md:px-5">{t("job.noDocuments")}</p>
           ) : (
             <ul className="m-0 flex list-none flex-col divide-y divide-hairline p-0">
+              <li aria-hidden="true" className="grid grid-cols-[minmax(0,1fr)_160px_128px_44px] gap-3 px-4 py-2 text-[12px] text-ink-4 max-md:hidden md:px-5">
+                <span>{t("job.document")}</span>
+                <span>{t("job.sentOn")}</span>
+                <span>{t("job.via")}</span>
+                <span />
+              </li>
               {draft.documents_sent.map((d, i) => (
-                <li key={d.document_id} className="flex flex-wrap items-end gap-3 px-4 py-3 md:px-5">
-                  <div className="min-w-0 flex-1 basis-56">
+                <li key={d.document_id} className="grid grid-cols-[minmax(0,1fr)_160px_128px_44px] items-center gap-3 px-4 py-2.5 max-md:grid-cols-2 md:px-5">
+                  <div className="min-w-0 max-md:col-span-2">
                     <span className="block truncate text-[13.5px] font-medium text-ink">{d.file_name ?? d.document_id}</span>
                     {d.note && <span className="block truncate text-[12px] text-ink-4">{d.note}</span>}
                   </div>
-                  <DateInput label={t("job.sentOn")} value={d.sent_on} onChange={(v) => set("documents_sent", draft.documents_sent.map((x, k) => (k === i ? { ...x, sent_on: v ?? today } : x)))} max={today} disabled={readOnly} className="w-40" />
-                  <Select label={t("job.via")} value={d.via} size="sm" onChange={(v) => set("documents_sent", draft.documents_sent.map((x, k) => (k === i ? { ...x, via: v as DocumentSentVia } : x)))} options={VIA.map((v) => ({ value: v, label: t(`via.${v}`) }))} disabled={readOnly} className="w-32" />
-                  {!readOnly && <IconButton label={t("job.removeDocument", { name: d.file_name ?? "" })} icon={<IconTrash size={15} />} onClick={() => set("documents_sent", draft.documents_sent.filter((_, k) => k !== i))} />}
+                  <DateInput label={t("job.sentOnFor", { name: d.file_name ?? "" })} labelHidden value={d.sent_on} onChange={(v) => set("documents_sent", draft.documents_sent.map((x, k) => (k === i ? { ...x, sent_on: v ?? today } : x)))} max={today} disabled={readOnly} />
+                  <Select label={t("job.viaFor", { name: d.file_name ?? "" })} labelHidden value={d.via} onChange={(v) => set("documents_sent", draft.documents_sent.map((x, k) => (k === i ? { ...x, via: v as DocumentSentVia } : x)))} options={VIA.map((v) => ({ value: v, label: t(`via.${v}`) }))} disabled={readOnly} />
+                  {!readOnly ? <IconButton label={t("job.removeDocument", { name: d.file_name ?? "" })} icon={<IconTrash size={15} />} onClick={() => set("documents_sent", draft.documents_sent.filter((_, k) => k !== i))} /> : <span />}
                 </li>
               ))}
             </ul>

@@ -47,6 +47,7 @@ import { useShipmentInfo } from "@/lib/api/customs/lookup";
 import { DayCount, PaddedDialog, Panel, errorCode, useAnyPermission, useToday } from "@/components/customs/shared";
 import { BILL_TONE, DOC_TYPES, isDocType } from "@/components/lc/labels";
 import type { Tone } from "@/lib/api/core/types";
+import { formatMoney } from "@/lib/format";
 
 const DISC_TONE: Record<DiscrepancyResolution, Tone> = { open: "block", waiver_sought: "warn", corrected: "ok", waived: "ok", refused: "block" };
 
@@ -94,7 +95,7 @@ export function BillRecord({ id }: { id: string }) {
           b && row
             ? {
                 ref: b.ref,
-                title: b.drawee_name ?? b.bank_name ?? b.ref,
+                title: b.drawee_name ?? (b.lc_number ? t("bank.letter.underLc", { number: b.lc_number }) : (b.bank_name ?? b.ref)),
                 party: b.bank_name ? { name: b.bank_name, role: t("bank.create.bank") } : null,
                 status: row.bucket === "overdue" ? <StatusText tone="block">{t("bank.register.buckets.overdue")}</StatusText> : <StatusText tone={BILL_TONE[b.status]}>{t(`bank.status.${b.status}`)}</StatusText>,
                 facts: [
@@ -114,7 +115,7 @@ export function BillRecord({ id }: { id: string }) {
           b ? (
             <>
               {b.open_discrepancies > 0 && <Banner tone="block">{t("bank.discrepancy.openCount", { count: b.open_discrepancies })}</Banner>}
-              {short && <Banner tone="warn">{t("bank.record.shortfall", { amount: `${short.amount} ${short.currency}` })}</Banner>}
+              {short && <Banner tone="warn">{t("bank.record.shortfall", { amount: formatMoney(short) })}</Banner>}
               {isTerminal(b.status) && b.status_reason && <Banner tone="info">{b.status_reason}</Banner>}
               {(b.warnings ?? []).map((w) => (
                 <Banner key={w.code} tone="warn">
@@ -225,7 +226,7 @@ function Overview({ b, ro, write }: { b: BankSubmission; ro: boolean; write: Ret
         }
       >
         <div className="flex flex-col gap-3 text-[13px]">
-          <p className="m-0 font-medium text-ink">{t(`bank.letter.heading.${letter.heading}`, { ref: letter.ref, amount: `${letter.amount.amount} ${letter.amount.currency}`, tenor: letter.tenor })}</p>
+          <p className="m-0 font-medium text-ink">{t(`bank.letter.heading.${letter.heading}`, { ref: letter.ref, amount: formatMoney(letter.amount), tenor: letter.tenor })}</p>
           {letter.lcNumber && <p className="m-0 text-ink-3">{t("bank.letter.underLc", { number: letter.lcNumber })}</p>}
           <div className="flex flex-col gap-1">
             <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-4">{t("bank.letter.enclosures")}</span>
@@ -382,7 +383,7 @@ function MoveDialog({ b, to, onClose }: { b: BankSubmission; to: SubmissionTarge
       onClose={onClose}
       size="sm"
       title={t(`bank.moves.${to}`)}
-      description={`${b.ref} · ${b.amount} ${b.currency}`}
+      description={`${b.ref} · ${formatMoney({ amount: b.amount, currency: b.currency })}`}
       dismissible={!go.isPending}
       footer={
         <>
@@ -398,7 +399,7 @@ function MoveDialog({ b, to, onClose }: { b: BankSubmission; to: SubmissionTarge
       <div className="flex flex-col gap-4" onKeyDown={(e) => e.key === "Enter" && (e.metaKey || e.ctrlKey) && void save()}>
         {form.date && <DateInput label={t("bank.moves.date")} value={date} onChange={setDate} max={today} required={to === "submitted" || to === "settled"} />}
         {form.reference && <TextInput label={t("bank.moves.reference")} value={reference} onChange={setReference} optional hint={t("bank.record.referenceHint")} />}
-        {form.amount && <MoneyInput label={t("bank.moves.amount")} value={amount} onChange={setAmount} currencyLocked hint={short ? t("bank.record.shortfall", { amount: `${short.amount} ${short.currency}` }) : undefined} />}
+        {form.amount && <MoneyInput label={t("bank.moves.amount")} value={amount} onChange={setAmount} currencyLocked hint={short ? t("bank.record.shortfall", { amount: formatMoney(short) }) : undefined} />}
         {form.reason && <Textarea label={t("bank.moves.reason")} value={reason} onChange={setReason} rows={2} required autoFocus />}
         {to === "submitted" && <p className="m-0 text-[12.5px] text-ink-4">{t("bank.record.lodgeNote")}</p>}
         {error && <Callout tone="block">{error}</Callout>}

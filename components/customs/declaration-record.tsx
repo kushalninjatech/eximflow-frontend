@@ -81,8 +81,9 @@ export function DeclarationRecord({ id }: { id: string }) {
             : { ref: "", title: "" }
         }
         archive={
-          d && canWrite && !refusal
+          d && canWrite
             ? {
+                hidden: !!refusal,
                 mode: "cancel",
                 noun: d.type_name,
                 reasonRequired: true,

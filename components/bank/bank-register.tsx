@@ -67,7 +67,7 @@ export function BankRegister() {
             <RefChip value={r.ref} href={`/bank-submissions/${r.id}`} size="sm" />
             {r.attention.length > 0 && (
               <Tooltip content={r.attention.map((a) => t(`bank.attention.${a}`)).join(" · ")}>
-                <span className={r.attention.includes("overdue") || r.attention.includes("discrepancies") ? "text-block-ink" : "text-warn-ink"} aria-label={r.attention.map((a) => t(`bank.attention.${a}`)).join(", ")}>
+                <span role="img" className={r.attention.includes("overdue") || r.attention.includes("discrepancies") ? "text-block-ink" : "text-warn-ink"} aria-label={r.attention.map((a) => t(`bank.attention.${a}`)).join(", ")}>
                   <IconAlert size={13} />
                 </span>
               </Tooltip>

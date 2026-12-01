@@ -95,7 +95,7 @@ export function DeclarationsRegister() {
             {r.number ? <RefChip value={r.number} href={`/customs/${r.id}`} size="sm" /> : <span className="text-[12.5px] italic text-ink-4">{t("register.noNumber")}</span>}
             {r.warnings > 0 && (
               <Tooltip content={t("register.warnings", { count: r.warnings })}>
-                <span className="text-warn-ink" aria-label={t("register.warnings", { count: r.warnings })}>
+                <span role="img" className="text-warn-ink" aria-label={t("register.warnings", { count: r.warnings })}>
                   <IconAlert size={13} />
                 </span>
               </Tooltip>

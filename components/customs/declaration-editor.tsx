@@ -5,7 +5,7 @@
 // fields and checks apply, so India's shipping bill, the US EEI and an EU export declaration all render here.
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { isConflictError } from "@/lib/api/core/errors";
+import { ApiError, isConflictError } from "@/lib/api/core/errors";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { cn } from "@/lib/cn";
@@ -21,7 +21,6 @@ import {
   formFrom,
   formValues,
   inputFromForm,
-  issuesByField,
   issuesFromError,
   lockedFields,
   prefillFromInvoice,
@@ -182,20 +181,17 @@ function DeclarationFormBody({ type, declaration, shipment, direction, onClose, 
   );
 
   const [rows, setRows] = useState<LineRow[]>(() => linesToRows(initial.lines));
-  const [serverIssues, setServerIssues] = useState<Record<string, string>>({});
   const [attempted, setAttempted] = useState(false);
   const [conflict, setConflict] = useState(false);
   const [summary, setSummary] = useState<string | null>(null);
 
   // The live model (form values + grid) and the pack checks on it. Field `validate` closures read the latest
-  // grid rows and server issues through refs, updated after each render.
+  // grid rows through a ref, updated after each render.
   const buildModel = (values: FormValues, lines: LineRow[]): DeclarationForm => ({ ...withFormValues(initial, values), lines: rowsToLines(lines, type, columns) });
   const checks = (values: FormValues, lines: LineRow[]) => validateDeclaration(schema, inputFromForm(buildModel(values, lines), direction, type.base_currency)).issues;
   const rowsRef = useRef(rows);
-  const serverRef = useRef(serverIssues);
   useLayoutEffect(() => {
     rowsRef.current = rows;
-    serverRef.current = serverIssues;
   });
 
   const fields = useMemo<FieldSpec[]>(() => {
@@ -207,7 +203,7 @@ function DeclarationFormBody({ type, declaration, shipment, direction, onClose, 
       help: f.name === "number" && declaration && lockedFields(declaration).length ? t("form.lockedHint") : f.name === "base_value" ? t("form.baseValueHelp", { currency: type.base_currency }) : f.help,
       validate: (_v: string, values: FormValues) => {
         const mine = errorsOf(checks(values, rowsRef.current)).find((i) => i.field === f.name);
-        return mine?.message ?? serverRef.current[f.name] ?? null;
+        return mine?.message ?? null;
       },
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -226,8 +222,14 @@ function DeclarationFormBody({ type, declaration, shipment, direction, onClose, 
   const save = async () => {
     setAttempted(true);
     setSummary(null);
-    setServerIssues({});
-    if (!form.validateAll() || lineErrors.length) return;
+    const valid = form.validateAll();
+    // Pack rules across fields (e.g. LUT needs its ARN) land on the field even when it is empty.
+    const fieldIssues = errorsOf(issues).filter((i) => !i.field.startsWith("lines"));
+    if (fieldIssues.length) {
+      form.applyServerErrors(asFieldErrors(fieldIssues));
+      return;
+    }
+    if (!valid || lineErrors.length) return;
     try {
       const saved = declaration
         ? await update.mutateAsync({ body: updateBody(declaration, model), version: declaration.version })
@@ -242,9 +244,8 @@ function DeclarationFormBody({ type, declaration, shipment, direction, onClose, 
       }
       const server = issuesFromError(err);
       if (server.length) {
-        setServerIssues(issuesByField(server));
+        form.applyServerErrors(asFieldErrors(server));
         setSummary(t("form.issues", { count: server.length }));
-        requestAnimationFrame(() => form.validateAll());
         return;
       }
       const code = errorCode(err);
@@ -367,6 +368,11 @@ function DeclarationFormBody({ type, declaration, shipment, direction, onClose, 
       )}
     </form>
   );
+}
+
+/** Issues as a 422 so the form puts each message on its field (`data.lut_arn`, `number`…). */
+function asFieldErrors(issues: readonly { field: string; code: string; message: string }[]): ApiError {
+  return new ApiError({ title: "Some fields need attention", status: 422, errors: issues.map((i) => ({ loc: i.field.split("."), msg: i.message, type: i.code })) });
 }
 
 const KNOWN = { declaration_number_taken: 1, declaration_type_unknown: 1, declaration_direction: 1, declaration_invalid: 1 } as const;
