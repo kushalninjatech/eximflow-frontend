@@ -55,7 +55,7 @@ and *Recent receipts* (RCP-01 first 6). Right rail: *Realisation open* (`realisa
 *Reminders waiting for you* (`reminders_waiting` → Approvals).
 
 **Data.** `usePaymentsSummary()` (`payments_summary`), `useReminderList({ due_within_days: 7 })`,
-`useReceiptList({ limit: 6 })`. View model: `summaryTiles(summary)` in `lib/api/payments/logic.ts` (per-currency
+`useReceiptList({ limit: 6 })`. View model: `tileLines(amounts)` in `lib/api/payments/logic.ts` (per-currency
 lines sorted by amount, hidden-for-role aware).
 
 **Interactions.** Tile click navigates with filters in the URL. Record payment opens RCP-02 drawer.
@@ -113,8 +113,8 @@ Files · History. Right rail: Realisation for this invoice (if pack has a scheme
 
 **Data.** `useInvoice(id)` (`get_invoice` → `InvoiceDetail` with allocations, adjustments, reminders,
 payment_pattern), `useInvoiceNotes(id)`, `useUpdateInvoice`, `useFinalizeInvoice`, `useCancelInvoice`,
-`useDraftReminder`. Logic: `invoiceBalance()`, `invoiceActions()` (which actions are allowed and why not),
-`invoiceStatusTone()`.
+`useDraftReminder`. Logic: `balanceOf()`, `invoiceActions()` (which actions are allowed and why not),
+`invoiceTone()`.
 
 **Rules (mirrored in mock + guards).** Draft: editable (amount, issue/due date, terms days, buyer ref, notes,
 shipment); due ≥ issue; amount within the order. Finalise: numbers and locks it (status → open). Issued
@@ -201,7 +201,7 @@ short-payment reasons.
 amount after FX, bank charges, remaining). Running bar: payment left → 0. Apply suggestion fills the grid.
 
 **Data.** `usePaymentSuggestions(id)`, `useAllocatePayment(id)` (If-Match payment version),
-`useUndoAllocation(id)` (reason). Logic: `allocationPlan()` validates every line exactly like the server (open
+`useUndoAllocation(id)` (reason). Logic: `planAllocation()` validates every line exactly like the server (open
 invoice, one line per invoice, sum ≤ left, FX rate needed when currencies differ, charges within the band:
 min(outstanding × tolerance %, cap per currency), invoice amount + charges ≤ outstanding).
 
@@ -220,7 +220,7 @@ bank, reference). Table: rows = buyers (or currencies), columns = Current · 1�
 Secured · Unsecured; each cell FC per currency, base on the second line. Footer: rates used (pair, rate, date,
 source, inverse marker); missing rates banner listing pairs + "Add rate" (FX-01).
 
-**Data.** `useAgeing({ group_by, currency, rate_source })` (`payments_ageing`). Logic: `ageingMatrix()` (rows ×
+**Data.** `useAgeing({ group_by, currency, rate_source })` (`payments_ageing`). Logic: `ageingRows(report)` (rows ×
 buckets, base line, percent of total per bucket for the bar).
 
 **Acceptance.** Fixtures in USD, EUR, AED, GBP sum correctly per currency; base line equals Σ(currency total ×
@@ -236,7 +236,7 @@ disabled with reason when not due yet or too soon after the last one.
 
 **Data.** `useReminderList({ state, customer_id, due_within_days })` (`list_reminders`),
 `useDraftReminder()` (`draft_reminder` → `ReminderOutcome { approval_id, reminder, route }`). Logic:
-`nextReminderTone()` (port of the backend ladder: courtesy ≤ 3 days before due, friendly 1–14, firm 15–44,
+`planReminder()` (port of the backend ladder: courtesy ≤ 3 days before due, friendly 1–14, firm 15–44,
 final 45+; one step firmer than the last; ≥ 7 days between overdue reminders; courtesy once).
 
 **Rules.** Sending happens only when the approval is approved (Approvals screen); drafts never include bank
@@ -262,8 +262,8 @@ gain/loss in base. Record page drawer: utilisations (receipt, amount, spot rate 
 roll-over history.
 
 **Data.** `useForwardContracts()`, `useBookForward()`, `useUtiliseForward()`, `useRolloverForward()`,
-`useCancelForward()` — `// MOCK: /fx-contracts…` (API_PLAN §11 row "new"). Logic: `forwardBalance()`,
-`forwardGainLoss()` (Σ amount × (forward − spot), base minor units), `forwardProblem()` guards (no utilising
+`useCancelForward()` — `// MOCK: /fx-contracts…` (API_PLAN §11 row "new"). Logic: `forwardStatus()`,
+`forwardGainLoss()` (Σ amount × (forward − spot), base minor units), `forwardUtiliseProblem()`, `forwardRolloverProblem()`, `forwardCancelProblem()` guards (no utilising
 beyond balance, after maturity, or a cancelled contract; roll-over only of an open contract to a later date).
 
 **Acceptance.** Utilise 40 000 of 100 000 → balance 60 000; gain/loss sign right; roll-over creates a new
@@ -310,3 +310,18 @@ ageing matrix, reminder ladder, forward/vendor bill/margin logic, mock adapters 
 E2E (`tests/e2e/money.spec.ts`): invoice → finalise → partial receipt with bank charges → allocate → ageing
 correct in FC and base; credit note; undo allocation; reminder drafted into Approvals; viewer sees hidden
 amounts; phone layout; keyboard path for Record payment; axe.
+
+## Stage-1 data layer (done) — where things are
+
+| Need | Module |
+|---|---|
+| Exact decimals, ISO minor units, conversion | `lib/api/payments/decimal.ts` (`add`, `sum`, `roundMoney`, `fitsMinorUnit`, `convert`, `convertBack`) |
+| Date-only arithmetic | `lib/api/payments/dates.ts` |
+| Backend copy for every refusal (also `money.rules.*` in the catalogue) | `lib/api/payments/copy.ts`, `moneyCopy(key, params)` |
+| Buckets, FX choice, charges band, ageing report, tiles, forwards, vendor bills, margin | `lib/api/payments/logic.ts` |
+| Invoice balance, actions, note checks, reminder ladder, pattern | `lib/api/invoices/logic.ts` |
+| Receipt checks, allocation plan, suggestions, statement CSV | `lib/api/receipts/logic.ts` |
+| Hooks | `lib/api/{payments,invoices,receipts}/hooks.ts` (re-exported from each `index.ts`) |
+| Mock database (shared, seeded from the mock's own operations) | `lib/api/payments/mock/` (`resetAllMoneyMocks()` in tests) |
+| Live-update rules | `lib/api/payments/stream.ts` (`registerMoneyStream`, `moneyKeysFor`) |
+| Pre-contract screen layer kept compiling | `lib/api/payments/legacy/` (used by `components/payments/*` until stage 2 replaces them) |

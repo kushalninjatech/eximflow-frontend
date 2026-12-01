@@ -91,7 +91,7 @@ P0102."
 **Layout.** Grid: target (invoice picker or declaration by number + date + port), amount; running "available"
 bar. Undo mapping with a reason from the drawer.
 
-**Data.** `useAllocateRemittance(id)`, `useUndoRemittanceAllocation(id)`. Logic: `remittancePlan()` (each line
+**Data.** `useAllocateRemittance(id)`, `useUndoRemittanceAllocation(id)`. Logic: `remittancePlanProblem()` (each line
 names a target; sum ≤ available; invoice issued, same currency, not over its value).
 
 **Acceptance.** Over-mapping refused with the available amount; undo returns the amount to available.
@@ -134,7 +134,7 @@ received, rejected, expired), blockers (messages; "Ask the customs broker to ame
 `amend_declaration`; "Waiting for approval" when `amendment_approval_id`).
 
 **Data.** `useIncentives({ status, programme, shipment_id })`, `useIncentive(id)`, `useCreateIncentive()`.
-Logic: `incentiveTotals()` (per programme per currency), `claimActions()`.
+Logic: `incentiveTotals()` (per programme per currency), `nextStatuses()`.
 
 **AI twin.** The collections desk drafts amendment requests to the broker (Approvals); AI off → blockers still
 shown, the person writes to the broker from the record.
@@ -148,7 +148,7 @@ the empty state.
 sanctioned/scroll ref, received amount + credit date, claim deadline, declaration ref/date, broker, notes,
 declaration facts (pack `declaration_fields`, PackForm).
 
-**Data.** `useUpdateIncentive(id)` (If-Match). Logic: `incentiveStatusProblem()` (eligible/blocked are computed:
+**Data.** `useUpdateIncentive(id)` (If-Match). Logic: `incentiveUpdateProblem()` (eligible/blocked are computed:
 409 `status_computed`; claimed refused while blockers exist: `claim_blocked`; received needs `received_amount`:
 `credit_amount_required`; amounts need a currency; precision).
 
@@ -162,7 +162,7 @@ summary "incentives due" drops.
 **Layout.** Columns: scrip no., issued, expiry (countdown), face value, utilised, transferred, balance, status.
 Actions: Transfer (buyer, amount, price → realised %), Utilise (bill of entry ref, amount).
 
-**Data.** `useScrips()`, `useTransferScrip()`, `useUtiliseScrip()` — `// MOCK: /scrips…`. Logic: `scripBalance()`,
+**Data.** `useScrips()`, `useTransferScrip()`, `useUtiliseScrip()` — `// MOCK: /scrips…`. Logic: `scripBalance()`, `scripStatus()`,
 `scripProblem()` (no use beyond balance, after expiry, or on a fully used scrip).
 
 ## LIC-01 Licences — Page `/licences` (P1, new · MOCK)
@@ -209,3 +209,13 @@ matching, incentive status guards and totals, scrip/licence/request guards, cale
 E2E (`tests/e2e/proceeds.spec.ts`): allocate a payment → realisation starts → record bank advice → filing draft →
 e-BRC issued → complete; IRM map + undo; incentive blocked → fix declaration facts → eligible → claimed →
 received; pack without scheme shows empty states; viewer hidden amounts; phone.
+
+## Stage-1 data layer (done) — where things are
+
+| Need | Module |
+|---|---|
+| Realisation schemes (stages, effective-dated periods), stage guards, filing draft, progress | `lib/api/proceeds/logic.ts` (`REALISATION_SCHEMES`, `stageProblem`, `applyStage`, `realisationProgress`) |
+| Remittance schemes and mapping checks, certificate CSV and matching, requests | `lib/api/proceeds/logic.ts` |
+| Programmes and blocker rules per pack, claim guards, totals, scrips, licences, calendar | `lib/api/incentives/logic.ts` (`PROGRAMMES`, `evaluateBlockers`, `incentiveUpdateProblem`) |
+| Hooks | `lib/api/proceeds/hooks.ts`, `lib/api/incentives/hooks.ts` |
+| Mock state | shared money mock (`lib/api/payments/mock/db.ts`; P1 in `p1.ts`) |
