@@ -20,3 +20,4 @@ export * from "./dates";
 export { moneyCopy } from "./adapter";
 export { MONEY_COPY, type MoneyCopyKey } from "./copy";
 export { registerMoneyStream, moneyKeysFor } from "./stream";
+export { moneyDirectory, useCustomers, useVendors, useSalesOrdersToInvoice, useShipmentRefs, useBankAccounts, type DirParty, type DirOrder, type DirShipment, type DirBankAccount } from "./directory";

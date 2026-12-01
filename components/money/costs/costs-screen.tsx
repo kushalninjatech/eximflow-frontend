@@ -1,0 +1,243 @@
+"use client";
+
+// CST-01 Costs and vendor bills — what we owe forwarders, brokers, transporters, inspectors and banks, by shipment.
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { ArchiveDialog, DataTable, DateText, ErrorPanel, ListPage, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
+import { Button, Callout, Drawer, KeyValueList, MoneyInput, PartyChip, Skeleton, useToast } from "@/components/ui";
+import { useArchiveVendorBill, useUpdateVendorBill, useVendorBill, useVendorBills, useVendors, type VendorBill, type VendorBillStatus } from "@/lib/api/payments";
+import * as D from "@/lib/api/payments/decimal";
+import { useErrorText } from "@/lib/i18n/errors";
+import { Amount, MoneyTabs, StatusPill, inValues, useMoneyAccess, useMoneyT, useSetParams, useUrlFlag } from "../shared";
+import { BILL_CATEGORIES, VendorBillDialog } from "./vendor-bill-dialog";
+
+const STATUSES: VendorBillStatus[] = ["unpaid", "partly_paid", "paid", "disputed"];
+const tone = (s: VendorBillStatus) => (s === "paid" ? "ok" : s === "disputed" ? "block" : s === "partly_paid" ? "warn" : "neutral");
+
+export function CostsScreen() {
+  const t = useMoneyT();
+  const { canWrite } = useMoneyAccess();
+  const vendors = useVendors();
+  const [openId, setOpenId] = useUrlFlag("id");
+  const [creating] = useUrlFlag("new");
+  const setParams = useSetParams();
+  const [editing, setEditing] = useState<VendorBill | null>(null);
+
+  const fields = useMemo<FilterField<VendorBill>[]>(
+    () => [
+      { id: "status", label: t("costs.statusLabel"), type: "enum", options: STATUSES.map((s) => ({ value: s, label: t(`costs.status.${s}`) })), value: (r) => r.status },
+      { id: "vendor", label: t("costs.vendor"), type: "ref", param: "vendor_id", options: (vendors.data ?? []).map((v) => ({ value: v.id, label: v.name })), value: (r) => r.vendor_id },
+      { id: "category", label: t("costs.category.label"), type: "enum", options: BILL_CATEGORIES.map((c) => ({ value: c, label: t(`costs.category.${c}`) })), value: (r) => r.lines.map((l) => l.category) },
+      { id: "due_date", label: t("costs.dueDate"), type: "date", value: (r) => r.due_date },
+    ],
+    [t, vendors.data],
+  );
+  const quick = useMemo<QuickFilter[]>(
+    () => [
+      { id: "unpaid", label: t("costs.quick.unpaid"), clauses: [{ field: "status", op: "in", values: ["unpaid", "partly_paid"] }] },
+      { id: "disputed", label: t("costs.status.disputed"), clauses: [{ field: "status", op: "in", values: ["disputed"] }] },
+    ],
+    [t],
+  );
+  const list = useListState<VendorBill>({ page: "vendor-bills", fields, quickFilters: quick, defaults: { sort: [{ id: "bill_date", desc: true }] } });
+  const bills = useVendorBills({ status: inValues(list.clauses, "status") as VendorBillStatus[] | undefined, vendor_id: inValues(list.clauses, "vendor")?.[0], include_archived: list.archived, limit: 100 });
+  const rows = useMemo(() => list.apply(bills.items, { search: (r) => [r.bill_no, r.vendor_name, ...r.allocations.map((a) => a.shipment_ref)].join(" ") }), [list, bills.items]);
+
+  const columns = useMemo<TableColumn<VendorBill>[]>(
+    () => [
+      { id: "bill_no", header: t("costs.billNo"), kind: "ref", width: 140, hideable: false, value: (r) => r.bill_no, cell: (r) => <span className="mono text-[12.5px] font-medium">{r.bill_no}</span>, card: "title" },
+      { id: "vendor", header: t("costs.vendor"), kind: "party", minWidth: 220, value: (r) => r.vendor_name, cell: (r) => <PartyChip name={r.vendor_name ?? ""} size="sm" />, card: "subtitle" },
+      { id: "category", header: t("costs.category.label"), value: (r) => r.lines[0]?.category ?? null, cell: (r) => <span className="text-ink-3">{[...new Set(r.lines.map((l) => t(`costs.category.${l.category}`)))].join(", ")}</span>, card: "hidden" },
+      { id: "bill_date", header: t("costs.billDate"), kind: "date", value: (r) => r.bill_date, cell: (r) => <DateText value={r.bill_date} />, card: "hidden" },
+      { id: "due_date", header: t("costs.dueDate"), kind: "date", value: (r) => r.due_date, cell: (r) => <DateText value={r.due_date} />, card: "meta" },
+      { id: "total", header: t("costs.total"), kind: "money", money: (r) => (r.amounts_visible ? { amount: r.total, currency: r.currency } : null), sum: true, card: "meta" },
+      { id: "outstanding", header: t("costs.outstanding"), kind: "money", money: (r) => (r.amounts_visible ? { amount: r.outstanding_amount, currency: r.currency } : null), sum: true, card: "hidden" },
+      {
+        id: "shipments",
+        header: t("costs.shipments"),
+        value: (r) => r.allocations.map((a) => a.shipment_ref).join(", "),
+        cell: (r) => (r.allocations.length ? <span className="mono text-[12px] text-ink-3">{r.allocations.map((a) => a.shipment_ref).join(", ")}</span> : <span className="text-warn-ink text-[12.5px]">{t("costs.notAllocated")}</span>),
+        card: "hidden",
+      },
+      { id: "status", header: t("costs.statusLabel"), kind: "status", value: (r) => r.status, cell: (r) => <StatusPill tone={tone(r.status)}>{t(`costs.status.${r.status}`)}</StatusPill>, card: "badge" },
+    ],
+    [t],
+  );
+
+  return (
+    <>
+      <ListPage
+        list={list}
+        screen="CST-01"
+        title={t("costs.title")}
+        noun={t("costs.noun")}
+        meta={<MoneyTabs />}
+        count={rows.length}
+        primaryAction={canWrite ? { label: t("costs.new"), onClick: () => setParams({ new: "1" }), shortcut: "C" } : null}
+        sortOptions={[
+          { id: "bill_date", label: t("costs.billDate") },
+          { id: "due_date", label: t("costs.dueDate") },
+          { id: "total", label: t("costs.total") },
+        ]}
+        loading={bills.query.isLoading}
+        error={bills.query.error}
+        onRetry={() => bills.query.refetch()}
+        isEmpty={rows.length === 0}
+        empty={{ title: t("costs.emptyTitle"), body: t("costs.emptyBody"), primary: canWrite ? { label: t("costs.new"), onClick: () => setParams({ new: "1" }) } : null }}
+      >
+        <DataTable label={t("costs.title")} list={list} rows={rows} columns={columns} getRowId={(r) => r.id} sorting="client" onRowOpen={(r) => setOpenId(r.id)} rowMuted={(r) => !!r.archived_at} persistKey="money-vendor-bills" />
+      </ListPage>
+      <BillDrawer id={openId} onClose={() => setOpenId(null)} canWrite={canWrite} onEdit={setEditing} />
+      <VendorBillDialog open={!!creating} onClose={() => setParams({ new: null })} onSaved={(b) => setParams({ new: null, id: b.id })} />
+      <VendorBillDialog open={!!editing} bill={editing} onClose={() => setEditing(null)} />
+    </>
+  );
+}
+
+function BillDrawer({ id, onClose, canWrite, onEdit }: { id: string | null; onClose: () => void; canWrite: boolean; onEdit: (b: VendorBill) => void }) {
+  const t = useMoneyT();
+  const q = useVendorBill(id);
+  const b = q.data;
+  const update = useUpdateVendorBill();
+  const archive = useArchiveVendorBill();
+  const toast = useToast();
+  const errorText = useErrorText();
+  const [paid, setPaid] = useState<string | null>(null);
+  const [archiving, setArchiving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const save = async (body: Parameters<typeof update.mutateAsync>[0]["body"], done: string) => {
+    if (!b) return;
+    setError(null);
+    try {
+      await update.mutateAsync({ id: b.id, version: b.version, body });
+      toast(done, { tone: "ok" });
+      setPaid(null);
+    } catch (e) {
+      setError(errorText(e));
+    }
+  };
+
+  return (
+    <>
+      <Drawer
+        open={!!id}
+        onClose={onClose}
+        size="md"
+        title={b ? `${b.bill_no} · ${b.vendor_name ?? ""}` : t("costs.one")}
+        actions={
+          b && canWrite && !b.archived_at ? (
+            <Button size="sm" variant="secondary" onClick={() => onEdit(b)}>
+              {t("common.edit")}
+            </Button>
+          ) : undefined
+        }
+        footer={
+          b && canWrite && !b.archived_at ? (
+            <div className="flex w-full flex-wrap justify-end gap-2 max-md:flex-col-reverse">
+              <Button variant="ghost" onClick={() => setArchiving(true)}>
+                {t("costs.archive")}
+              </Button>
+              <Button variant="secondary" onClick={() => save({ status: b.status === "disputed" ? "unpaid" : "disputed" }, b.status === "disputed" ? t("costs.disputeCleared") : t("costs.disputed"))}>
+                {b.status === "disputed" ? t("costs.clearDispute") : t("costs.dispute")}
+              </Button>
+              {b.status !== "paid" && (
+                <Button variant="primary" onClick={() => setPaid(b.total)}>
+                  {t("costs.recordPaid")}
+                </Button>
+              )}
+            </div>
+          ) : undefined
+        }
+      >
+        {q.isLoading ? (
+          <Skeleton className="h-64 w-full" />
+        ) : q.error ? (
+          <ErrorPanel error={q.error} onRetry={() => q.refetch()} compact />
+        ) : b ? (
+          <div className="flex flex-col gap-5">
+            <div className="flex items-start justify-between gap-3 rounded-card border border-line-soft bg-subtle/60 p-4">
+              <div>
+                <div className="text-[12px] font-medium text-ink-4">{t("costs.outstanding")}</div>
+                <Amount amount={b.outstanding_amount} currency={b.currency} size="xl" visible={b.amounts_visible} />
+                <div className="mt-1 text-[12.5px] text-ink-4">
+                  {t("costs.total")} <Amount amount={b.total} currency={b.currency} visible={b.amounts_visible} className="text-[12.5px]" />
+                </div>
+              </div>
+              <StatusPill tone={tone(b.status)}>{t(`costs.status.${b.status}`)}</StatusPill>
+            </div>
+            {paid !== null && (
+              <div className="flex flex-wrap items-end gap-2 rounded-card border border-line-soft p-3">
+                <MoneyInput className="min-w-48 flex-1" label={t("costs.paidAmount")} currencyLocked value={{ amount: paid, currency: b.currency }} onChange={(m) => setPaid(m.amount)} />
+                <Button variant="primary" loading={update.isPending} onClick={() => save({ paid_amount: paid }, t("costs.paidSaved"))}>
+                  {t("costs.savePaid")}
+                </Button>
+              </div>
+            )}
+            {error && <Callout tone="block">{error}</Callout>}
+            <KeyValueList
+              items={[
+                { key: "date", label: t("costs.billDate"), value: <DateText value={b.bill_date} /> },
+                { key: "due", label: t("costs.dueDate"), value: <DateText value={b.due_date} /> },
+                { key: "paid", label: t("costs.paid"), value: <Amount amount={b.paid_amount} currency={b.currency} visible={b.amounts_visible} /> },
+                ...(b.notes ? [{ key: "notes", label: t("costs.notes"), value: b.notes, wide: true }] : []),
+              ]}
+            />
+            <section aria-labelledby="bill-lines">
+              <h3 id="bill-lines" className="eyebrow m-0 mb-2">
+                {t("costs.lines")}
+              </h3>
+              <ul className="m-0 flex list-none flex-col divide-y divide-line-soft rounded-card border border-line-soft p-0">
+                {b.lines.map((l) => (
+                  <li key={l.id} className="flex items-center justify-between gap-3 px-3 py-2.5 text-[13px]">
+                    <span className="flex min-w-0 flex-col">
+                      <span className="truncate font-medium">{l.description}</span>
+                      <span className="text-[12px] text-ink-4">{t(`costs.category.${l.category}`)}</span>
+                    </span>
+                    <span className="flex flex-col items-end">
+                      <Amount amount={l.amount} currency={b.currency} visible={b.amounts_visible} />
+                      {!D.isZero(l.tax_amount) && (
+                        <span className="text-[11.5px] text-ink-4">
+                          + {t("costs.tax")} <Amount amount={l.tax_amount} currency={b.currency} visible={b.amounts_visible} className="text-[11.5px]" />
+                        </span>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section aria-labelledby="bill-allocs">
+              <h3 id="bill-allocs" className="eyebrow m-0 mb-2">
+                {t("costs.allocate")}
+              </h3>
+              {b.allocations.length === 0 ? (
+                <p className="m-0 text-[13px] text-warn-ink">{t("costs.notAllocated")}</p>
+              ) : (
+                <ul className="m-0 flex list-none flex-col divide-y divide-line-soft rounded-card border border-line-soft p-0">
+                  {b.allocations.map((a) => (
+                    <li key={a.id} className="flex items-center justify-between gap-3 px-3 py-2.5 text-[13px]">
+                      <Link href={`/payments/margin?shipment=${a.shipment_id}`} className="mono font-medium text-action hover:underline">
+                        {a.shipment_ref}
+                      </Link>
+                      <Amount amount={a.amount} currency={b.currency} visible={b.amounts_visible} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
+        ) : null}
+      </Drawer>
+      {b && (
+        <ArchiveDialog
+          open={archiving}
+          onClose={() => setArchiving(false)}
+          label={b.bill_no}
+          noun={t("costs.one")}
+          onConfirm={() => archive.mutateAsync({ id: b.id, version: b.version })}
+          onDone={onClose}
+        />
+      )}
+    </>
+  );
+}
