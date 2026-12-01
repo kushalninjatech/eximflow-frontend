@@ -265,11 +265,11 @@ function Header({ ctx, onRail, railOpen, showRailToggle }: { ctx: ShipmentRecord
 
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink-3">
         {party && <PartyChip name={party} href={relatedHref.party(d.customer_id)} role={isImport ? t("header.supplier") : t("header.buyer")} outside />}
-        <span aria-hidden="true" className="text-ink-5">·</span>
+        <span aria-hidden="true" className="text-ink-4">·</span>
         <span className="min-w-0 truncate">{cargoSummary(d, t)}</span>
-        <span aria-hidden="true" className="text-ink-5 max-sm:hidden">·</span>
+        <span aria-hidden="true" className="text-ink-4 max-sm:hidden">·</span>
         <span className="max-sm:hidden">{[d.incoterm, d.incoterm_place].filter(Boolean).join(" ")}</span>
-        <span aria-hidden="true" className="text-ink-5 max-md:hidden">·</span>
+        <span aria-hidden="true" className="text-ink-4 max-md:hidden">·</span>
         <span className="max-md:hidden">{d.payment_terms_days ? t("paymentDays", { method: t(`payment.${d.payment_method}`), days: d.payment_terms_days }) : t(`payment.${d.payment_method}`)}</span>
       </div>
 

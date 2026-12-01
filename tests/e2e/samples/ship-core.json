@@ -1,5 +1,5 @@
 {
-  "/shipments/[id]": ["EXP-0418", "IMP-0052", "EXP-0380"],
+  "/shipments/[id]": ["IMP-0052", "EXP-0380", "EXP-0391"],
   "/shipments/[id]/parties": ["EXP-0418"],
   "/shipments/[id]/cargo": ["EXP-0418"],
   "/shipments/[id]/booking": ["EXP-0418"],

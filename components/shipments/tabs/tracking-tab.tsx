@@ -41,7 +41,7 @@ const STATE_DOT: Record<MilestoneState, string> = { done: "bg-ok border-ok", lat
 
 function Time({ iso, zone }: { iso: string | null; zone?: string }) {
   const t = useShipT();
-  if (!iso) return <span className="text-ink-5">—</span>;
+  if (!iso) return <span className="text-ink-4">—</span>;
   const z = zone ? formatInZones(iso, zone) : null;
   return (
     <Tooltip content={z && !z.same ? t("route.yourTime", { time: z.viewer }) : formatRelative(iso)}>

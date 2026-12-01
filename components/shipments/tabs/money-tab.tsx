@@ -19,7 +19,7 @@ import { Section, SectionState, TabTitle } from "./section";
 type M = { amount: string; currency: string };
 
 function Totals({ items, empty, tone }: { items: M[]; empty: string; tone?: "warn" | "ok" }) {
-  if (!items.length) return <span className="text-[20px] font-semibold text-ink-5">{empty}</span>;
+  if (!items.length) return <span className="text-[20px] font-semibold text-ink-4">{empty}</span>;
   return (
     <span className="flex flex-col gap-0.5">
       {items.map((m) => (
@@ -95,7 +95,7 @@ export function MoneyTab() {
         </div>
         {!invoices.isLoading && list.length === 0 && <EmptyState compact drawing="doc" title={t("money.noInvoices")}>{t("money.noInvoicesBody")}</EmptyState>}
         {list.length > 0 && (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("money.scroll")}>
             <table className="w-full min-w-[560px] border-collapse text-[13px]">
               <caption className="sr-only">{t("money.invoices")}</caption>
               <thead>
@@ -144,7 +144,7 @@ export function MoneyTab() {
         {costs.data?.visible && items.length === 0 && <p className="m-0 px-4 py-4 text-[13px] text-ink-4 md:px-5">{t("money.noCosts")}</p>}
         {costs.data?.visible && items.length > 0 && (
           <>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("money.scroll")}>
               <table className="w-full min-w-[560px] border-collapse text-[13px]">
                 <caption className="sr-only">{t("money.costs")}</caption>
                 <thead>
@@ -167,9 +167,9 @@ export function MoneyTab() {
                           <div className="text-[11.5px] text-ink-4">{l(`money.category.${c.category}`, c.category)}</div>
                         </td>
                         <td className="py-2.5 pe-3 text-ink-3 max-sm:hidden">{c.party_name ?? "—"}</td>
-                        <td className="py-2.5 pe-3 text-end">{c.costed ? <MoneyText amount={c.costed.amount} currency={c.costed.currency} size="sm" /> : <span className="text-ink-5">{t("money.notCosted")}</span>}</td>
-                        <td className="py-2.5 pe-3 text-end">{c.actual ? <MoneyText amount={c.actual.amount} currency={c.actual.currency} size="sm" /> : <span className="text-ink-5">{t("money.notBilled")}</span>}</td>
-                        <td className={cn("py-2.5 pe-4 text-end text-[12.5px] md:pe-5", diff === "over" ? "text-block-ink" : diff === "under" ? "text-ok-ink" : "text-ink-5")}>{diff ? t(`money.${diff}`) : "—"}</td>
+                        <td className="py-2.5 pe-3 text-end">{c.costed ? <MoneyText amount={c.costed.amount} currency={c.costed.currency} size="sm" /> : <span className="text-ink-4">{t("money.notCosted")}</span>}</td>
+                        <td className="py-2.5 pe-3 text-end">{c.actual ? <MoneyText amount={c.actual.amount} currency={c.actual.currency} size="sm" /> : <span className="text-ink-4">{t("money.notBilled")}</span>}</td>
+                        <td className={cn("py-2.5 pe-4 text-end text-[12.5px] md:pe-5", diff === "over" ? "text-block-ink" : diff === "under" ? "text-ok-ink" : "text-ink-4")}>{diff ? t(`money.${diff}`) : "—"}</td>
                       </tr>
                     );
                   })}

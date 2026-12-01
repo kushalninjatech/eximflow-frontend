@@ -136,7 +136,7 @@ export function TrackLanes({ tracks, size = "row", onHold = false, realisationRe
             <span className="flex items-baseline justify-between gap-2">
               <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-4">{size === "phone" ? L.trackShort(lane.track) : L.track(lane.track)}</span>
               {size === "header" && lane.since && !skipped && (
-                <span suppressHydrationWarning className="truncate text-[11px] tabular-nums text-ink-5 opacity-0 transition-opacity group-hover/lane:opacity-100 group-focus-visible/lane:opacity-100 max-md:hidden">
+                <span suppressHydrationWarning className="truncate text-[11px] tabular-nums text-ink-4 opacity-0 transition-opacity group-hover/lane:opacity-100 group-focus-visible/lane:opacity-100 max-md:hidden">
                   {t("tracks.since", { when: formatRelative(lane.since) })}
                 </span>
               )}

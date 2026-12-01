@@ -42,7 +42,7 @@ const CODES: ChargeCode[] = ["OCEAN", "BAF", "CAF", "PSS", "GRI", "LSS", "EBS", 
 const today = () => new Date().toISOString().slice(0, 10);
 
 function Money({ m, hidden }: { m: { amount: string; currency: string } | null | undefined; hidden?: boolean }) {
-  return m ? <MoneyText amount={m.amount} currency={m.currency} size="sm" hidden={hidden} /> : <span className="text-ink-5">—</span>;
+  return m ? <MoneyText amount={m.amount} currency={m.currency} size="sm" hidden={hidden} /> : <span className="text-ink-4">—</span>;
 }
 
 /* ------------------------------------------------------------------ request quotes */
@@ -263,7 +263,7 @@ function QuoteDrawer({ open, onClose, quote, lane, equipment, count }: { open: b
             {sides.map((s) => (
               <div key={s}>
                 <dt className="text-ink-4">{t(`freight.sideLabel.${s}`)}</dt>
-                <dd className="m-0 flex flex-col">{landed.by_side[s].length ? landed.by_side[s].map((m) => <Money key={m.currency} m={m} />) : <span className="text-ink-5">—</span>}</dd>
+                <dd className="m-0 flex flex-col">{landed.by_side[s].length ? landed.by_side[s].map((m) => <Money key={m.currency} m={m} />) : <span className="text-ink-4">—</span>}</dd>
               </div>
             ))}
           </dl>
@@ -308,7 +308,7 @@ function QuoteRow({ c, recommended, onEdit }: { c: ComparedQuote; recommended: b
           </button>
           <div className="mt-1 flex flex-wrap gap-1 ps-5">
             {c.tags.map((tag) => (
-              <Pill key={tag} tone={tag === "best_value" ? "ok" : "info"}>
+              <Pill key={tag} tone={tag === "best_value" ? "ok" : "neutral"}>
                 {l(`freight.tag.${tag}`, tag)}
               </Pill>
             ))}
@@ -367,7 +367,7 @@ function QuoteRow({ c, recommended, onEdit }: { c: ComparedQuote; recommended: b
               {(["freight", "origin", "destination"] as const).map((s) => (
                 <div key={s}>
                   <div className="text-ink-4">{t(`freight.sideLabel.${s}`)}</div>
-                  {q.by_side[s].length ? q.by_side[s].map((m) => <Money key={m.currency} m={m} hidden={!ctx.canFinance} />) : <span className="text-ink-5">—</span>}
+                  {q.by_side[s].length ? q.by_side[s].map((m) => <Money key={m.currency} m={m} hidden={!ctx.canFinance} />) : <span className="text-ink-4">—</span>}
                 </div>
               ))}
             </div>
@@ -432,7 +432,7 @@ export function FreightTab() {
           </p>
         )}
         {rows.length > 0 && (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("money.scroll")}>
             <table className="w-full min-w-[520px] border-collapse text-[13px]">
               <caption className="sr-only">{t("freight.title")}</caption>
               <thead>

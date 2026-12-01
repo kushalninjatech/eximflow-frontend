@@ -47,7 +47,7 @@ function StatusChanges() {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5 text-[13.5px]">
                 <span className="text-ink-3">{L.state(c.track, c.from_state, c.from_label)}</span>
-                <IconArrowRight size={12} className="text-ink-5 rtl:-scale-x-100" />
+                <IconArrowRight size={12} className="text-ink-4 rtl:-scale-x-100" />
                 <span className="font-medium text-ink">{L.state(c.track, c.to_state, c.to_label)}</span>
               </div>
               <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[12.5px] text-ink-3">

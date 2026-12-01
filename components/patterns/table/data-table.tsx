@@ -972,7 +972,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                     <button
                       type="button"
                       onClick={(e) => h.column.toggleSorting(sorted === "asc", e.shiftKey)}
-                      className={cn("flex min-w-0 items-center gap-1 truncate rounded-[5px] py-1 hover:text-ink", sorted && "text-ink")}
+                      className={cn("flex min-h-6 min-w-8 items-center gap-1 truncate rounded-[5px] py-1 hover:text-ink", sorted && "text-ink")}
                     >
                       <span className="truncate">{c.header}</span>
                       {sorted && <span aria-hidden="true">{sorted === "asc" ? "↑" : "↓"}</span>}

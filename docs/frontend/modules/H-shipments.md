@@ -292,3 +292,42 @@ Keys to add in stage 2 (English in `messages/en/shipments.json`): `list.*` (titl
 - Unit (done in stage 1): `lib/api/shipments/__tests__/*` — tracks (21), logic, freight, mock adapter end to end, hooks (optimistic + rollback + If-Match), http paths, related summaries.
 - Component: TrackLanes (pips, a11y names, RTL), RequirementChips (code → link), SHP-16 (reason rules), SHP-05 (validation), freight comparison table.
 - e2e `tests/e2e/shipments.spec.ts` (port 3206): list layouts + filters; open EXP-0418, check lanes; move EXP-0431 on hold and resume; add a cargo line; record an ETA revision; choose a recovery option on EXP-0391; compare and choose a quote on EXP-0415 (approval appears); waive a document; phone 390 px card list and header; dark + compact + ar-XB; viewer role sees no actions; finance-hidden money for operations; AI off hides the planner; axe.
+
+---
+
+## 5. Built (stage 2)
+
+| Screen | Where |
+|---|---|
+| SHP-01 Shipments | `app/(app)/shipments/page.tsx` → `components/shipments/list/shipments-screen.tsx` (ListPage + DataTable), `list/views.tsx` (Board, Timeline, Calendar, Map, card), `list/groups.ts` |
+| SHP-02 New shipment | `components/shipments/new-shipment-dialog.tsx` (`/shipments?new=1`, `N`) |
+| SHP-03 Shipment file / SHP-23 Import shipment | `app/(app)/shipments/[id]/layout.tsx` → `components/shipments/record/shipment-record.tsx` (header, phase + TrackLanes, risk, facts, routed tab bar, rail, banners), `record/context.tsx` (`useShipmentRecord()` for every tab, ship-ops' too) |
+| SHP-03a Plan | `[id]/page.tsx` → `tabs/plan-tab.tsx` (status digest, route card, cut-off clocks, next steps, inland trips, documents progress, deadlines) |
+| SHP-03b Parties and terms | `[id]/parties` → `tabs/parties-tab.tsx` |
+| SHP-03c Cargo | `[id]/cargo` → `tabs/cargo-tab.tsx` |
+| SHP-03d Booking, SHP-03e Containers | `[id]/booking`, `[id]/containers` → `tabs/placeholder.tsx` until ship-ops replaces the pages |
+| SHP-03f Documents | `[id]/documents` → `tabs/documents-tab.tsx` (waive dialog inside) |
+| SHP-03g Customs | `[id]/customs` → `tabs/customs-tab.tsx` |
+| SHP-03h Tracking + exception planner | `[id]/tracking` → `tabs/tracking-tab.tsx` |
+| SHP-03i Money | `[id]/money` → `tabs/money-tab.tsx` |
+| SHP-03j Realisation and incentives | `[id]/compliance` → `tabs/compliance-tab.tsx` |
+| SHP-03k Tasks | `[id]/tasks` → `tabs/tasks-tab.tsx` |
+| SHP-03l Messages | `[id]/messages` → `tabs/messages-tab.tsx` |
+| SHP-03m History | `[id]/history` → `tabs/history-tab.tsx` |
+| SHP-19 Freight quotes | `[id]/freight` → `tabs/freight-tab.tsx` (request dialog, quote drawer = manual twin) |
+| SHP-04 Edit parties and terms | `dialogs/terms-dialog.tsx` (W-05 conflict via `useRecordWrite`) |
+| SHP-05 Cargo line | `dialogs/line-dialog.tsx` |
+| SHP-15 Milestone | `dialogs/milestone-dialog.tsx` |
+| SHP-16 Change status | `dialogs/status-dialog.tsx` |
+| SHP-17 Split or merge | `dialogs/split-merge-dialog.tsx` |
+| SHP-18 Inland trip | `dialogs/trip-dialog.tsx` (listed on Plan) |
+| SHP-21 Share link | `dialogs/share-dialog.tsx` |
+| SHP-22 Duplicate | `dialogs/duplicate-dialog.tsx` |
+
+Shared parts: `parts/track-lanes.tsx` (TrackLanes row/header/phone, PhasePill), `parts/risk-chip.tsx`, `parts/route-card.tsx`, `parts/deadline-list.tsx`, `parts/requirement-chips.tsx`; strings in `messages/en/shipments.json` via `components/shipments/i18n.ts`.
+
+**Routes.** `/shipments/[id]` takes the reference (`EXP-0418`, what people share) or the id (subject links, then replaced by the reference). References resolve with `GET /lookup?ref=` (`useShipmentKey`). Tabs are routes; ship-ops' pages render inside the same frame and read `useShipmentRecord()`.
+
+**Data additions in stage 2.** `resolveRef` (lookup_record), `runCheck` (create_shipment_check_run, mock defers to documents), `useShipmentWriter` (W-05), `useTransitionAnyShipment` and `useUpdateAnyShipment` (board drag, bulk owner), `useShipmentPeople`, `logic/zones.ts` (port time zones; PortRead has none), `logic/terms.ts` (Incoterm defaults, inland paperwork by country), MOCK costs `value_fx_rate`.
+
+**Not done / follow-ups.** SHP-01's right-rail preview of the selected row and the live row pulse; `components/operations/operations-screen.tsx` (home module) still uses `lib/api/shipments/legacy` with `components/shipments/{list-view,time-views,bits}.tsx`, which stay until that screen moves.

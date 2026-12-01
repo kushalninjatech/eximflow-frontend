@@ -65,7 +65,7 @@ export function Field({ id, label, labelHidden, hint, error, required, optional,
               *
             </span>
           )}
-          {optional && <span className="text-[12px] font-normal text-ink-5">{t("field.optional")}</span>}
+          {optional && <span className="text-[12px] font-normal text-ink-4">{t("field.optional")}</span>}
         </label>
       )}
       {hidden ? (
@@ -101,7 +101,7 @@ export function HiddenForRole({ className }: { className?: string }) {
 /** "Not stated" for missing values (never blank). */
 export function NotStated({ className }: { className?: string }) {
   const t = useUiT();
-  return <span className={cn("text-ink-5", className)}>{t("field.notStated")}</span>;
+  return <span className={cn("text-ink-4", className)}>{t("field.notStated")}</span>;
 }
 
 /** Wraps `node` in a Field when a label is given; otherwise returns it as is. Pass the id from `useFieldControl`. */
