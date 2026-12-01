@@ -11,7 +11,7 @@ import { Drawer } from "./drawer";
 import { MOBILE_TABS, currentItemId, isActive, visibleNav, type NavItem } from "./nav";
 import { ShellIcon } from "./nav-icons";
 import { useShell } from "./shell-context";
-import { useSession } from "./standins/session";
+import { useShellSession as useSession } from "./session";
 import { useCounts } from "./use-counts";
 import { WorkspaceList } from "./workspace-switcher";
 import { useT } from "./i18n";
@@ -29,7 +29,7 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const row = (item: NavItem) => {
     const n = item.count ? counts[item.count] : undefined;
     const cls = cn(
-      "flex min-h-12 w-full items-center gap-3 rounded-control px-3 text-start text-[15px]",
+      "flex min-h-12 w-full min-w-0 items-center gap-2.5 rounded-control px-3 text-start text-[14.5px] [&>span:nth-child(2)]:truncate",
       current === item.id ? "bg-action-tint font-medium text-ink" : "text-ink-2 active:bg-hover",
     );
     const body = (
@@ -50,7 +50,7 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
     );
   };
   return (
-    <Drawer open={open} onClose={onClose} title={t("mobile.allPages")} side="bottom">
+    <Drawer open={open} onClose={onClose} title={t("mobile.allPages")}>
       <div className="flex flex-col gap-1 px-2 pb-4 pt-1">
         {aiEnabled && (
           <button
@@ -78,9 +78,13 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
                 {g.ai && <span aria-hidden="true" className="size-2 rounded-[3px] bg-gradient-to-br from-ai-cyan via-ai-blue to-ai-coral" />}
                 {t(`nav.group.${g.id}`)}
               </h3>
-              {g.items.map((i) => (
-                <div key={i.id}>{row(i)}</div>
-              ))}
+              <div className="grid grid-cols-2 gap-1 min-[600px]:grid-cols-3">
+                {g.items.map((i) => (
+                  <div key={i.id} className="min-w-0">
+                    {row(i)}
+                  </div>
+                ))}
+              </div>
             </section>
           ),
         )}
@@ -150,7 +154,7 @@ export function WorkspacesDrawer() {
   const t = useT("shell");
   const shell = useShell();
   return (
-    <Drawer open={shell.surface === "workspaces"} onClose={shell.close} title={t("workspace.switch")} side="bottom">
+    <Drawer open={shell.surface === "workspaces"} onClose={shell.close} title={t("workspace.switch")}>
       <div className="px-1 pb-3">
         <WorkspaceList onDone={shell.close} />
       </div>

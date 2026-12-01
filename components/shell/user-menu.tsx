@@ -1,19 +1,17 @@
 "use client";
 
 // SH-06 User menu: profile, language, theme, density, time zone, keyboard shortcuts, sign out.
-import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { LOCALES, LOCALE_NAMES, useLocale, useSetLocale, type Locale } from "@/lib/i18n";
 import { useTheme, type Density, type ThemePreference } from "@/lib/theme";
 import { formatZoneName } from "@/lib/format";
 import { ShellIcon, type ShellIconName } from "./nav-icons";
-import { Popover, menuKeyDown } from "./popover";
+import { Popover } from "@/components/ui/overlay";
 import { useShell } from "./shell-context";
 import { Keys } from "./shortcuts";
-import { signOutDemo, useSession } from "./standins/session";
+import { useShellSession as useSession, useSignOut } from "./session";
 import { useT } from "./i18n";
 
 export function Avatar({ initials, size = 28, className }: { initials: string; size?: number; className?: string }) {
@@ -61,11 +59,11 @@ function Row({ icon, children, onClick, href, trailing }: { icon: ShellIconName;
     </>
   );
   return href ? (
-    <Link href={href} onClick={onClick} role="menuitem" className={cls}>
+    <Link href={href} onClick={onClick} className={cls}>
       {body}
     </Link>
   ) : (
-    <button type="button" onClick={onClick} role="menuitem" className={cls}>
+    <button type="button" onClick={onClick} className={cls}>
       {body}
     </button>
   );
@@ -76,22 +74,19 @@ export function UserMenuBody({ onDone }: { onDone: () => void }) {
   const t = useT("shell");
   const session = useSession();
   const shell = useShell();
-  const router = useRouter();
-  const client = useQueryClient();
   const theme = useTheme();
   const locale = useLocale();
   const setLocale = useSetLocale();
   const zone = session.user.timeZone;
+  const doSignOut = useSignOut();
 
   const signOut = () => {
     onDone();
-    signOutDemo();
-    client.clear();
-    router.push("/sign-in?signedOut=1");
+    doSignOut();
   };
 
   return (
-    <div onKeyDown={menuKeyDown} className="flex flex-col">
+    <div className="flex flex-col">
       <div className="flex items-center gap-3 px-3.5 pb-3 pt-3.5">
         <Avatar initials={session.user.initials} size={36} />
         <div className="min-w-0 flex-1">
@@ -181,23 +176,25 @@ export function UserMenu() {
   const t = useT("shell");
   const session = useSession();
   const [open, setOpen] = useState(false);
-  const btn = useRef<HTMLButtonElement>(null);
   return (
-    <>
-      <button
-        ref={btn}
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label={t("userMenu.label", { name: session.user.name })}
-        className="flex size-9 items-center justify-center rounded-full transition-shadow hover:ring-4 hover:ring-hover max-shell:size-11"
-      >
-        <Avatar initials={session.user.initials} size={28} />
-      </button>
-      <Popover open={open} onClose={() => setOpen(false)} anchor={btn} placement="bottom-end" label={t("userMenu.title")} className="w-[300px]">
-        <UserMenuBody onDone={() => setOpen(false)} />
-      </Popover>
-    </>
+    <Popover
+      open={open}
+      onOpenChange={setOpen}
+      side="bottom"
+      align="end"
+      label={t("userMenu.title")}
+      className="w-[300px] p-0"
+      trigger={
+        <button
+          type="button"
+          aria-label={t("userMenu.label", { name: session.user.name })}
+          className="flex size-9 items-center justify-center rounded-full transition-shadow hover:ring-4 hover:ring-hover max-shell:size-11"
+        >
+          <Avatar initials={session.user.initials} size={28} />
+        </button>
+      }
+    >
+      <UserMenuBody onDone={() => setOpen(false)} />
+    </Popover>
   );
 }

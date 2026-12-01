@@ -1,45 +1,22 @@
 "use client";
 
 /**
- * Profile and preferences (SH-07): GET/PATCH /me, PUT /me/signature, GET/PUT /me/notification-preferences.
- * http: typed operations. mock: in-memory state seeded from the demo person, so edits stick for the session.
- * (The `me` domain belongs to F0 core; this module only covers what the profile screen edits.)
+ * Profile extras for SH-07: PUT /me/signature and GET/PUT /me/notification-preferences. Name, phone, language and
+ * time zone go through F0 core's useMe / useUpdateMe / usePreferences (lib/api/me).
+ * http: typed operations. mock: in-memory state, so edits stick for the session.
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { callOp, callOpWithMeta, etagFor, getApiMode, mockResponse, type Schema } from "@/lib/api/core";
-import { getSession } from "@/components/shell/standins/session";
 
 export type NotificationPreferences = Schema<"NotificationPreferencesRead">;
 export type NotificationKind = Schema<"NotificationKind">;
 
-export interface Profile {
-  user_id: string;
-  full_name: string;
-  email: string;
-  phone: string | null;
-  language: string | null;
-  timezone: string | null;
-  has_signature: boolean;
-  /** Mock only: preview of the uploaded signature. */
-  signature_preview?: string | null;
-}
-
-export interface ProfileUpdate {
-  full_name?: string | null;
-  phone?: string | null;
-  language?: string | null;
-  timezone?: string | null;
-}
+/** Signature preview for this session (mock shows the uploaded image; http only knows `has_signature`). */
+let signaturePreview: string | null = null;
 
 // ---------- mock state ----------
 
-let mockProfile: Profile | null = null;
 let mockPrefs: NotificationPreferences | null = null;
-
-function seedProfile(): Profile {
-  const s = getSession();
-  return { user_id: s.user.subject, full_name: s.user.name, email: s.user.email, phone: "+91 98200 41873", language: "en", timezone: s.user.timeZone, has_signature: false, signature_preview: null };
-}
 
 const KIND_LABEL: Record<NotificationKind, string> = {
   task_assigned: "Tasks assigned to me",
@@ -64,43 +41,19 @@ function seedPrefs(): NotificationPreferences {
 }
 
 export function resetProfileMock(): void {
-  mockProfile = null;
   mockPrefs = null;
+  signaturePreview = null;
 }
 
 const mock = getApiMode() === "mock";
 
 // ---------- hooks ----------
 
-export const profileKeys = { profile: ["me", "profile"] as const, prefs: ["me", "notification-preferences"] as const };
+export const profileKeys = { prefs: ["me", "notification-preferences"] as const, signature: ["me", "signature-preview"] as const };
 
-export function useProfile() {
-  return useQuery({
-    queryKey: profileKeys.profile,
-    queryFn: async (): Promise<Profile> => {
-      if (mock) return mockResponse((mockProfile ??= seedProfile()));
-      const me = await callOp("me");
-      return { user_id: me.user_id, full_name: me.full_name, email: me.email, phone: me.phone ?? null, language: me.language ?? null, timezone: me.timezone ?? null, has_signature: me.has_signature };
-    },
-  });
-}
-
-export function useUpdateProfile() {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: async (body: ProfileUpdate): Promise<Profile> => {
-      if (mock) {
-        mockProfile = { ...(mockProfile ??= seedProfile()), ...body } as Profile;
-        return mockResponse(mockProfile);
-      }
-      const p = await callOp("update_me", { body });
-      return { ...p };
-    },
-    onSuccess: (p) => {
-      client.setQueryData(profileKeys.profile, (old: Profile | undefined) => ({ ...old, ...p }));
-      client.invalidateQueries({ queryKey: ["me"] });
-    },
-  });
+/** The uploaded signature as an image URL (this session), if any. */
+export function useSignaturePreview() {
+  return useQuery({ queryKey: profileKeys.signature, queryFn: () => signaturePreview, staleTime: Infinity });
 }
 
 export function useUploadSignature() {
@@ -114,16 +67,20 @@ export function useUploadSignature() {
           r.onerror = () => reject(r.error);
           r.readAsDataURL(file);
         });
-        mockProfile = { ...(mockProfile ??= seedProfile()), has_signature: true, signature_preview: url };
+        signaturePreview = url;
         await mockResponse(null);
         return url;
       }
       const form = new FormData();
       form.append("file", file);
       await callOp("put_my_signature", { form });
-      return null;
+      signaturePreview = URL.createObjectURL(file);
+      return signaturePreview;
     },
-    onSuccess: (url) => client.setQueryData(profileKeys.profile, (old: Profile | undefined) => (old ? { ...old, has_signature: true, signature_preview: url ?? old.signature_preview } : old)),
+    onSuccess: (url) => {
+      client.setQueryData(profileKeys.signature, url);
+      client.invalidateQueries({ queryKey: ["me", "me"] });
+    },
   });
 }
 

@@ -137,7 +137,7 @@ export function RecordLookup() {
         {keyParts("mod+k", mac)[0].join(mac ? "" : "+")}
       </button>
       {open && q.length >= 2 && (
-        <div className="absolute inset-x-0 top-[calc(100%+6px)] z-[70] min-w-[340px] overflow-hidden rounded-card border border-line bg-panel shadow-[0_16px_40px_-12px_rgb(15_21_32/0.28)] motion-safe:animate-[pop_160ms_var(--ease-out-expo)] wide:min-w-[380px]">
+        <div className="absolute inset-x-0 top-[calc(100%+6px)] z-[70] min-w-[340px] overflow-hidden rounded-card border border-line bg-panel shadow-[0_16px_40px_-12px_rgb(15_21_32/0.28)] motion-safe:animate-pop wide:min-w-[380px]">
           {loading ? (
             <div className="flex flex-col gap-1.5 p-2" aria-busy="true">
               {[0, 1, 2].map((i) => (

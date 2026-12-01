@@ -12,7 +12,7 @@ import { useToast } from "@/components/ui/toast";
 import { itemForPath } from "./nav";
 import { ShellIcon, type ShellIconName } from "./nav-icons";
 import { useShell } from "./shell-context";
-import { adminsFor, useSession, type Permission } from "./standins/session";
+import { adminsFor, useShellSession as useSession, type Permission } from "./session";
 import { Avatar } from "./user-menu";
 import { useT } from "./i18n";
 
@@ -162,7 +162,7 @@ export function NoAccess({ permission, what }: { permission: Permission; what?: 
   const session = useSession();
   const toast = useToast();
   const [asked, setAsked] = useState(false);
-  const admins = adminsFor().filter((a) => a.subject !== session.user.subject);
+  const admins = adminsFor().filter((a) => a.subject !== session.subject);
   return (
     <StateScreen
       icon="lock"

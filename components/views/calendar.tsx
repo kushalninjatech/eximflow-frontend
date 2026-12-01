@@ -6,6 +6,8 @@ import type { Tone } from "@/lib/api/core/types";
 import { addDays, addMonths, dayKey, daysOf, formatDay, monthGrid, monthStart, weekStart } from "@/lib/dates";
 import { formatTime } from "@/lib/format";
 import { cn } from "@/lib/cn";
+import { getLocaleContext } from "@/lib/locale-context";
+import { usePatternsT, type PatternsT } from "@/components/patterns/i18n";
 
 export interface CalendarEvent {
   id: string;
@@ -28,27 +30,33 @@ const EVENT: Record<Tone, string> = {
 };
 const EVENT_TEXT: Record<Tone, string> = { block: "text-block-ink", warn: "text-warn-ink", info: "text-action", ok: "text-ok-ink", neutral: "text-ink-3" };
 const DOT: Record<Tone, string> = { block: "bg-block", warn: "bg-warn", info: "bg-action", ok: "bg-ok", neutral: "bg-ink-4" };
-const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+/** Monday-first short weekday names in the viewer's language. */
+function weekdays(): string[] {
+  const f = new Intl.DateTimeFormat(getLocaleContext().uiLocale.replace(/-X[AB]$/, ""), { weekday: "short", timeZone: "UTC" });
+  // 2026-11-30 is a Monday.
+  return Array.from({ length: 7 }, (_, i) => f.format(new Date(Date.UTC(2026, 10, 30 + i))));
+}
 
 const isDay = (at: string) => /^\d{4}-\d{2}-\d{2}$/.test(at);
 const dayOf = (e: CalendarEvent) => (isDay(e.at) ? e.at : dayKey(e.at));
-const timeOf = (e: CalendarEvent) => (isDay(e.at) ? "All day" : formatTime(e.at));
+const timeOf = (e: CalendarEvent, t: PatternsT) => (isDay(e.at) ? t("viewsUi.calendar.allDay") : formatTime(e.at));
 
 function EventChip({ e, compact }: { e: CalendarEvent; compact?: boolean }) {
+  const t = usePatternsT();
   const cls = cn("lift flex w-full flex-col gap-[3px] rounded-control border-l-[3px] px-[9px] py-[7px] text-left text-ink hover:text-ink", EVENT[e.tone], compact && "gap-0 py-1");
   const body = (
     <>
-      {!compact && <span className={cn("mono text-[11px] font-semibold", EVENT_TEXT[e.tone])}>{timeOf(e)}</span>}
+      {!compact && <span className={cn("mono text-[11px] font-semibold", EVENT_TEXT[e.tone])}>{timeOf(e, t)}</span>}
       <span className={cn("leading-[1.35]", compact ? "truncate text-[11.5px]" : "text-[12px]")}>{e.title}</span>
       {e.meta && !compact && <span className="mono text-[11px] text-ink-4">{e.meta}</span>}
     </>
   );
   return e.href ? (
-    <Link href={e.href} className={cls} title={compact ? `${timeOf(e)} · ${e.title}` : undefined}>
+    <Link href={e.href} className={cls} title={compact ? `${timeOf(e, t)} · ${e.title}` : undefined}>
       {body}
     </Link>
   ) : (
-    <button type="button" onClick={e.onOpen} className={cls} title={compact ? `${timeOf(e)} · ${e.title}` : undefined}>
+    <button type="button" onClick={e.onOpen} className={cls} title={compact ? `${timeOf(e, t)} · ${e.title}` : undefined}>
       {body}
     </button>
   );
@@ -56,6 +64,8 @@ function EventChip({ e, compact }: { e: CalendarEvent; compact?: boolean }) {
 
 /** Week / month calendar shared by every list page. Days are in the tenant's time zone. */
 export function Calendar({ label, events, now, caption, defaultMode = "week" }: { label: string; events: CalendarEvent[]; now: number; caption?: string; defaultMode?: "week" | "month" }) {
+  const t = usePatternsT();
+  const DOW = weekdays();
   const today = dayKey(now);
   const [mode, setMode] = useState<"week" | "month">(defaultMode);
   const [anchor, setAnchor] = useState(today);
@@ -78,40 +88,40 @@ export function Calendar({ label, events, now, caption, defaultMode = "week" }: 
     mode === "week" ? `${formatDay(week)} – ${formatDay(addDays(week, 6), { day: "numeric", month: "short", year: "numeric" })}` : formatDay(monthStart(anchor), { month: "long", year: "numeric" });
   const go = (d: number) => setAnchor((a) => (mode === "week" ? addDays(weekStart(a), d * 7) : addMonths(a, d)));
   const inView = days.includes(today) && (mode === "week" || today.slice(0, 7) === month);
-  const btn = "press flex size-[30px] items-center justify-center rounded-control border border-control bg-white text-ink-2 max-md:size-11";
+  const btn = "press flex size-[30px] items-center justify-center rounded-control border border-control bg-panel text-ink-2 hover:bg-subtle max-md:size-11";
   const pickedDay = picked && days.includes(picked) ? picked : null;
 
   return (
     <section aria-label={label} className="flex flex-col gap-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2">
-          <button type="button" aria-label={mode === "week" ? "Previous week" : "Previous month"} onClick={() => go(-1)} className={btn}>
+          <button type="button" aria-label={mode === "week" ? t("viewsUi.calendar.prevWeek") : t("viewsUi.calendar.prevMonth")} onClick={() => go(-1)} className={btn}>
             ‹
           </button>
           <h2 className="m-0 min-w-[150px] text-center text-[14px] font-semibold" aria-live="polite">
             {title}
           </h2>
-          <button type="button" aria-label={mode === "week" ? "Next week" : "Next month"} onClick={() => go(1)} className={btn}>
+          <button type="button" aria-label={mode === "week" ? t("viewsUi.calendar.nextWeek") : t("viewsUi.calendar.nextMonth")} onClick={() => go(1)} className={btn}>
             ›
           </button>
           {!inView && (
             <button type="button" onClick={() => setAnchor(today)} className="ml-1 text-[12.5px] font-medium text-action hover:underline max-md:min-h-11">
-              Today
+              {t("viewsUi.today")}
             </button>
           )}
         </div>
         <div className="flex items-center gap-3">
           {caption && <span className="text-[12.5px] text-ink-4 max-md:hidden">{caption}</span>}
-          <div role="group" aria-label="Calendar range" className="flex gap-0.5 rounded-control bg-canvas p-[3px]">
+          <div role="group" aria-label={t("viewsUi.calendar.range")} className="flex gap-0.5 rounded-control bg-canvas p-[3px]">
             {(["week", "month"] as const).map((m) => (
               <button
                 key={m}
                 type="button"
                 aria-pressed={mode === m}
                 onClick={() => setMode(m)}
-                className={cn("relative h-6 rounded-md px-2.5 text-[12px] capitalize max-md:after:absolute max-md:after:-inset-y-2.5 max-md:after:inset-x-0", mode === m ? "bg-white font-medium text-ink shadow-tab" : "text-ink-3 hover:text-ink")}
+                className={cn("relative h-6 rounded-md px-2.5 text-[12px] capitalize max-md:after:absolute max-md:after:-inset-y-2.5 max-md:after:inset-x-0", mode === m ? "bg-panel font-medium text-ink shadow-tab" : "text-ink-3 hover:text-ink")}
               >
-                {m}
+                {t(`viewsUi.calendar.${m}`)}
               </button>
             ))}
           </div>
@@ -124,7 +134,7 @@ export function Calendar({ label, events, now, caption, defaultMode = "week" }: 
             const isToday = d === today;
             const list = byDay.get(d) ?? [];
             return (
-              <div key={d} role="group" aria-label={`${DOW[i]} ${formatDay(d)}${isToday ? ", today" : ""}, ${list.length} ${list.length === 1 ? "item" : "items"}`} className={cn("flex flex-col gap-2 rounded-card border p-2.5 md:min-h-[220px]", isToday ? "border-[#b9ddf4] bg-[#f7fbfe]" : "border-hairline bg-white")}>
+              <div key={d} role="group" aria-label={t("viewsUi.calendar.dayLabel", { day: `${DOW[i]} ${formatDay(d)}`, today: isToday ? "yes" : "no", count: list.length })} className={cn("flex flex-col gap-2 rounded-card border p-2.5 md:min-h-[220px]", isToday ? "border-action-line bg-action-tint/40" : "border-hairline bg-panel")}>
                 <div className="flex items-baseline justify-between">
                   <span className="text-[12px] text-ink-4">{DOW[i]}</span>
                   <span className={cn("mono text-[18px]", isToday ? "font-bold text-action" : "font-medium text-ink")}>{Number(d.slice(8, 10))}</span>
@@ -132,14 +142,14 @@ export function Calendar({ label, events, now, caption, defaultMode = "week" }: 
                 {list.map((e) => (
                   <EventChip key={e.id} e={e} />
                 ))}
-                {list.length === 0 && <span className="mt-1 text-[12px] text-ink-4">Nothing due</span>}
+                {list.length === 0 && <span className="mt-1 text-[12px] text-ink-4">{t("viewsUi.calendar.nothingDue")}</span>}
               </div>
             );
           })}
         </div>
       ) : (
         <>
-          <div className="overflow-hidden rounded-card border border-hairline bg-white">
+          <div className="overflow-hidden rounded-card border border-hairline bg-panel">
             <div className="grid grid-cols-7 border-b border-line-soft bg-subtle">
               {DOW.map((d) => (
                 <span key={d} className="px-2 py-1.5 text-[11.5px] text-ink-4">
@@ -157,8 +167,8 @@ export function Calendar({ label, events, now, caption, defaultMode = "week" }: 
                     <button
                       type="button"
                       onClick={() => setPicked(d)}
-                      aria-label={`${formatDay(d, { weekday: "long", day: "numeric", month: "long" })}, ${list.length} ${list.length === 1 ? "item" : "items"}`}
-                      className={cn("mono flex size-6 items-center justify-center self-end rounded-full text-[12px] max-md:size-8", isToday ? "bg-action font-semibold text-white" : out ? "text-ink-5" : "text-ink-2 hover:bg-canvas")}
+                      aria-label={t("viewsUi.calendar.dayLabel", { day: formatDay(d, { weekday: "long", day: "numeric", month: "long" }), today: isToday ? "yes" : "no", count: list.length })}
+                      className={cn("mono flex size-6 items-center justify-center self-end rounded-full text-[12px] max-md:size-8", isToday ? "bg-action font-semibold text-on-action" : out ? "text-ink-5" : "text-ink-2 hover:bg-canvas")}
                     >
                       {Number(d.slice(8, 10))}
                     </button>
@@ -168,7 +178,7 @@ export function Calendar({ label, events, now, caption, defaultMode = "week" }: 
                       ))}
                       {list.length > 3 && (
                         <button type="button" onClick={() => setPicked(d)} className="text-left text-[11.5px] font-medium text-action hover:underline">
-                          +{list.length - 3} more
+                          {t("viewsUi.calendar.more", { count: list.length - 3 })}
                         </button>
                       )}
                     </div>
@@ -185,17 +195,17 @@ export function Calendar({ label, events, now, caption, defaultMode = "week" }: 
             </div>
           </div>
           {pickedDay && (
-            <div role="region" aria-label={`Items on ${formatDay(pickedDay)}`} className="flex flex-col gap-2 rounded-card border border-hairline bg-white p-3">
+            <div role="region" aria-label={t("viewsUi.calendar.itemsOn", { day: formatDay(pickedDay) })} className="flex flex-col gap-2 rounded-card border border-hairline bg-panel p-3">
               <div className="flex items-center justify-between">
                 <h3 className="m-0 text-[13px] font-semibold">{formatDay(pickedDay, { weekday: "long", day: "numeric", month: "long" })}</h3>
                 <button type="button" onClick={() => setPicked(null)} className="text-[12.5px] text-ink-3 hover:text-ink max-md:min-h-11">
-                  Close
+                  {t("common.close")}
                 </button>
               </div>
               {(byDay.get(pickedDay) ?? []).map((e) => (
                 <EventChip key={e.id} e={e} />
               ))}
-              {(byDay.get(pickedDay) ?? []).length === 0 && <span className="text-[12.5px] text-ink-4">Nothing due</span>}
+              {(byDay.get(pickedDay) ?? []).length === 0 && <span className="text-[12.5px] text-ink-4">{t("viewsUi.calendar.nothingDue")}</span>}
             </div>
           )}
         </>

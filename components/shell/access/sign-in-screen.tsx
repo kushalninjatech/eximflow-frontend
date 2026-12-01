@@ -6,12 +6,14 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
+import { TextInput } from "@/components/ui/text-input";
 import { ShellIcon } from "../nav-icons";
-import { DEMO_USERS, DEMO_WORKSPACES, signInDemo, type DemoUser } from "../standins/session";
+import { DEMO_IDENTITIES, DEMO_SUBJECTS, DEMO_WORKSPACES, useSession, type DemoIdentity } from "@/lib/auth";
+import { clearSignedOutFlag, initialsOf, useJustSignedOut } from "../session";
 import { Avatar } from "../user-menu";
 import { useT } from "../i18n";
 import { ClerkWidget, clerkEnabled } from "./clerk";
-import { AuthCard, AuthFrame, AuthHeading, Divider, Notice, TextField, authPrimary, authSecondary, emailValid } from "./frame";
+import { AuthCard, AuthFrame, AuthHeading, Divider, Notice, authPrimary, authSecondary, emailValid } from "./frame";
 
 /** Only same-site paths are followed after sign-in. */
 export function safeNext(next: string | null): string {
@@ -28,17 +30,21 @@ export function SignInScreen() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
 
-  const enter = (u: DemoUser) => {
+  const auth = useSession();
+  const justOut = useJustSignedOut();
+  const people = DEMO_SUBJECTS.map((s) => DEMO_IDENTITIES[s]);
+  const enter = (u: DemoIdentity) => {
     setPending(u.subject);
+    clearSignedOutFlag();
     client.clear();
-    signInDemo(u.subject, DEMO_WORKSPACES[0].id);
+    auth.signInDemo(u.subject, DEMO_WORKSPACES[0].org);
     router.push(next);
   };
 
   const byEmail = (e: React.FormEvent) => {
     e.preventDefault();
     if (!emailValid(email)) return setError(t("access.signIn.emailInvalid"));
-    const u = DEMO_USERS.find((x) => x.email.toLowerCase() === email.trim().toLowerCase());
+    const u = people.find((x) => x.email.toLowerCase() === email.trim().toLowerCase());
     if (!u) return setError(t("access.signIn.emailUnknown"));
     enter(u);
   };
@@ -46,7 +52,7 @@ export function SignInScreen() {
   return (
     <AuthFrame>
       <AuthHeading title={t("access.signIn.title")} sub={t("access.signIn.sub")} />
-      {params.get("signedOut") && <Notice tone="ok">{t("access.signIn.signedOut")}</Notice>}
+      {(params.get("signedOut") || justOut) && <Notice tone="ok">{t("access.signIn.signedOut")}</Notice>}
       {params.get("reset") && <Notice tone="ok">{t("access.signIn.resetDone")}</Notice>}
       {clerkEnabled ? (
         <AuthCard>
@@ -56,14 +62,14 @@ export function SignInScreen() {
         <>
           <AuthCard>
             <form onSubmit={byEmail} noValidate className="flex flex-col gap-4">
-              <TextField
+              <TextInput
                 label={t("access.fields.email")}
                 type="email"
                 autoComplete="email"
                 inputMode="email"
                 value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
+                onChange={(v: string) => {
+                  setEmail(v);
                   setError(null);
                 }}
                 error={error}
@@ -91,7 +97,7 @@ export function SignInScreen() {
             </div>
             <p className="m-0 mb-3 text-[12.5px] leading-[18px] text-ink-3">{t("access.signIn.demoHint")}</p>
             <ul className="m-0 grid list-none grid-cols-1 gap-1.5 p-0 sm:grid-cols-2">
-              {DEMO_USERS.map((u) => (
+              {people.map((u) => (
                 <li key={u.subject}>
                   <button
                     type="button"
@@ -103,11 +109,11 @@ export function SignInScreen() {
                       pending === u.subject && "border-action",
                     )}
                   >
-                    <Avatar initials={u.initials} size={28} />
+                    <Avatar initials={initialsOf(u.name)} size={28} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-medium text-ink">{u.name}</span>
                       <span className="block truncate text-[11.5px] text-ink-4">
-                        {t(`roles.${u.role}`)} · {u.title}
+                        {t(`roles.${u.role}`)} · {t(`access.demoTitles.${u.subject}`)}
                       </span>
                     </span>
                     {pending === u.subject ? (

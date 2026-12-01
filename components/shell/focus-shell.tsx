@@ -22,7 +22,7 @@ import { ShellActions } from "./shell-actions";
 import { ShellContextProvider, useShell } from "./shell-context";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 import { Keys, useShortcut, useShortcutListener } from "./shortcuts";
-import { ConnectionBanner, SessionExpiryDialog } from "./system-banners";
+import { ConnectionBanner, UnsavedWorkKeeper } from "./system-banners";
 import { useT } from "./i18n";
 
 export type SaveState =
@@ -127,11 +127,11 @@ function Chrome({ children }: { children: ReactNode }) {
   return (
     <>
       <ShellActions focus />
-      <ConnectionBanner />
+      <ConnectionBanner top="edge" />
       {children}
       {shell.surface === "palette" && <CommandPalette />}
       <ShortcutsDialog />
-      <SessionExpiryDialog />
+      <UnsavedWorkKeeper />
       <PwaRegistrar />
     </>
   );
