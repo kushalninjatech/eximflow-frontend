@@ -4,9 +4,10 @@
 // money, files, messages and history; learned facts in the rail (PTY-12).
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Flag, countryName, IconEdit, IconHistory, IconShield, useToast } from "@/components/ui";
+import { Flag, countryName, IconEdit, IconHistory, IconShield, IconSpark, useToast } from "@/components/ui";
 import { CommentsPanel, FilesPanel, HistoryDrawer, HistoryList, MoneyText, NotStated, RecordPage, type RecordTab } from "@/components/patterns";
-import { useBreadcrumb } from "@/components/shell/shell-context";
+import { useBreadcrumb, useShell } from "@/components/shell/shell-context";
+import { useShortcut } from "@/components/shell/shortcuts";
 import { useAiFeature } from "@/lib/api/me";
 import { usePermission } from "@/lib/permissions";
 import { formatRelative } from "@/lib/format";
@@ -71,6 +72,9 @@ export function PartyRecordScreen({ id }: { id: string }) {
   };
 
   const subject: Subject = { type: "party", id };
+  const shell = useShell();
+  const purser = useAiFeature("purser");
+  useShortcut(p && canWrite && !p.archived_at ? { id: "party-edit", keys: "e", group: "records", label: t("record.edit"), run: () => setEditing(true) } : null);
   const archived = !!p?.archived_at;
   const readOnly = !canWrite || archived;
   const unverified = (bank.data ?? []).filter((a) => !a.archived_at && a.verification_status !== "verified").length;
@@ -164,6 +168,7 @@ export function PartyRecordScreen({ id }: { id: string }) {
                   { label: t("record.history"), icon: <IconHistory size={14} />, onClick: () => setHistory(true) },
                 ],
                 more: [
+                  ...(purser.enabled ? [{ id: "ask", label: t("record.askPurser"), icon: <IconSpark size={14} />, onSelect: () => shell.openAssist("purser") }] : []),
                   { id: "merge", label: t("record.merge"), onSelect: () => setMerging(true), disabled: readOnly },
                   { id: "screening", label: t("record.recordScreening"), icon: <IconShield size={14} />, onSelect: () => setScreening(true), disabled: readOnly },
                 ],

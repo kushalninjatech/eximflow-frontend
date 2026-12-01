@@ -686,7 +686,8 @@
     "merge": "Merge with a duplicate…",
     "recordScreening": "Record screening",
     "inactiveBanner": "Inactive: kept for past records and still editable, but not offered on new quotations and orders.",
-    "comments": "Comments"
+    "comments": "Comments",
+    "askPurser": "Ask Purser about this party"
   },
   "keyFacts": {
     "currency": "Currency",
@@ -833,5 +834,8 @@
     "MILL_CERT": "Mill test certificate (melt and pour)",
     "SHIPPING_ADVICE": "Shipping advice",
     "OTHER": "Other document"
+  },
+  "palette": {
+    "addKeywords": "new party customer supplier buyer forwarder broker"
   }
 }

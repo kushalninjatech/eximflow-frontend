@@ -2,7 +2,8 @@
  * Registers the parties mock behind the generic typed operations (`callOp`, `useOp`, `useInfiniteOp`), so code
  * outside this module — the party picker, ⌘K search, other domains — gets the same demo data in mock mode.
  */
-import { defineMockOp } from "@/lib/api/core/ops";
+import { defineMockOp, hasMockOp } from "@/lib/api/core/ops";
+import { listCommunicationLogMock } from "./communication";
 import { mockPartiesApi as m } from "./adapter";
 import type { PartyFilters } from "../types";
 
@@ -65,6 +66,9 @@ export function registerPartiesMockOps(): void {
   defineMockOp("party_memory", ({ path }) => m.listFacts(path!.party_id));
   defineMockOp("confirm_memory", ({ path, body }) => m.confirmFact(path!.memory_id, body?.note));
   defineMockOp("reject_memory", ({ path, body }) => m.rejectFact(path!.memory_id, body?.note));
+
+  // Stand-in: the messages domain owns this operation; until its mock lands, a party's log comes from here.
+  if (!hasMockOp("list_communication_log")) defineMockOp("list_communication_log", listCommunicationLogMock as never);
 }
 
 /** Test helper: allow registering again after a test unregistered everything. */

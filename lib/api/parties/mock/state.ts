@@ -9,6 +9,7 @@
 import { apiErrorFrom, type Dependent, type Problem, type ValidationIssue } from "@/lib/api/core/errors";
 import { createMockStore, mockPage } from "@/lib/api/core/mock";
 import { emitMockStreamEvent } from "@/lib/api/stream/mock";
+import { recordAuditMock } from "@/lib/api/audit";
 import { versionOf } from "@/lib/api/core/etag";
 import { bankIssueText, hasAccountIdentifier, isPayable, last4, MASKED_FIELDS, maskTail, normalizeBankValues, NON_DETAIL_FIELDS, recentlyChanged, shouldBecomeDefault, verifyNoteIssue, verifyRefusal, VERIFY_REFUSAL_TEXT } from "../logic/banking";
 import { CONTACT_ISSUE_TEXT, validateContact } from "../logic/contacts";
@@ -262,6 +263,11 @@ export function createParty(body: PartyCreate, idempotencyKey?: string): Party {
   });
 }
 
+const auditLabel = (field: string) => {
+  const s = field.replace(/_/g, " ");
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
+
 export function updateParty(partyId: string, body: PartyUpdate, ifMatch?: string): Party {
   need("master:write", "Your role can't change parties.");
   needIfMatch(ifMatch);
@@ -275,6 +281,12 @@ export function updateParty(partyId: string, body: PartyUpdate, ifMatch?: string
   if ("credit_limit_amount" in patch && patch.credit_limit_amount !== null) patch.credit_limit_amount = String(patch.credit_limit_amount);
   const saved = db.parties.update(partyId, patch, ifMatch);
   emit("party.updated", "party", partyId, { fields: Object.keys(patch).sort() });
+  // History (W-06) shows the change: what moved from what to what, and who did it.
+  recordAuditMock(
+    { type: "party", id: partyId },
+    Object.keys(patch).map((k) => ({ field: k, label: auditLabel(k), old: (current as Record<string, unknown>)[k] ?? null, new: (patch as Record<string, unknown>)[k] ?? null })),
+    { actor: actingAs().id },
+  );
   return saved;
 }
 

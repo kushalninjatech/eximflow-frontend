@@ -24,6 +24,7 @@ import {
   type TableColumn,
 } from "@/components/patterns";
 import { usePermission } from "@/lib/permissions";
+import { usePaletteAction } from "@/components/shell/palette-actions";
 import { useCountries, useCurrencies, useIncoterms } from "@/lib/api/reference";
 import { useArchiveParty, useParties, usePartyBoard, usePatchParty, type Party, type PartyFilters, type PartyGroupBy, type PartyRole } from "@/lib/api/parties";
 import { PARTY_ROLES, matchesQuery, partyName, partyStatus, tradeDocumentIds, type PartyStatus } from "@/lib/api/parties/logic";
@@ -68,6 +69,8 @@ export function PartiesScreen() {
     const qs = next.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }, [params, pathname, router]);
+
+  usePaletteAction(canWrite ? { id: "parties-add", label: t("list.add"), keywords: t("palette.addKeywords"), icon: "parties", run: () => openNew() } : null);
 
   const roleLabel = useCallback((r: string) => t(`roles.${r as PartyRole}`), [t]);
   const statusLabel = useCallback((s: string) => t(`status.${s as PartyStatus}`), [t]);
