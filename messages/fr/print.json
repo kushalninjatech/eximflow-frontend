@@ -1,0 +1,450 @@
+{
+  "kinds": {
+    "quotation": "Offre de prix",
+    "proforma-invoice": "Facture proforma",
+    "purchase-order": "Bon de commande",
+    "commercial-invoice": "Facture commerciale",
+    "packing-list": "Liste de colisage",
+    "shipping-instructions": "Instructions d’expédition",
+    "vgm": "Déclaration de VGM",
+    "bill-of-exchange": "Lettre de change",
+    "bank-covering-letter": "Lettre de remise à la banque",
+    "beneficiary-certificate": "Certificat du bénéficiaire",
+    "shipment-advice": "Avis d’expédition",
+    "certificate-of-origin": "Données du certificat d’origine",
+    "non-hazardous-declaration": "Déclaration de marchandise non dangereuse",
+    "cha-authority": "Mandat au commissionnaire en douane",
+    "dg-declaration": "Déclaration de marchandises dangereuses",
+    "insurance-declaration": "Déclaration d’aliment d’assurance",
+    "certificate-of-analysis": "Certificat d’analyse",
+    "customs-invoice": "Facture douanière",
+    "labels": "Étiquettes et marquage des colis",
+    "bank-letter": "Lettre à la banque"
+  },
+  "doc": {
+    "page": "Page {page} sur {pages}",
+    "yes": "Oui",
+    "no": "Non",
+    "label": {
+      "number": "N°",
+      "date": "Date",
+      "buyer": "Acheteur",
+      "supplier": "Fournisseur",
+      "consignee": "Destinataire",
+      "notify": "Partie à notifier",
+      "sameAsConsignee": "Identique au destinataire",
+      "shipper": "Chargeur",
+      "preparedFor": "Établie pour",
+      "deliverTo": "Livrer à",
+      "deliveryDate": "Date de livraison",
+      "vendor": "Vendeur (exportateur)",
+      "purchaser": "Acheteur",
+      "terms": "Conditions",
+      "incoterm": "Incoterm",
+      "payment": "Conditions de paiement",
+      "validUntil": "Valable jusqu’au",
+      "leadTime": "Délai de livraison",
+      "mode": "Mode de transport",
+      "pol": "Port de chargement",
+      "pod": "Port de déchargement",
+      "finalDestination": "Destination finale",
+      "vessel": "Navire / voyage",
+      "etd": "ETD",
+      "eta": "ETA",
+      "bl": "Connaissement",
+      "booking": "N° de réservation",
+      "carrier": "Transporteur",
+      "countryOfOrigin": "Pays d’origine",
+      "countryOfDestination": "Pays de destination",
+      "currency": "Devise",
+      "packages": "Colis",
+      "netWeight": "Poids net",
+      "grossWeight": "Poids brut",
+      "marks": "Marques et numéros",
+      "containers": "Conteneurs",
+      "amount": "Montant",
+      "amountInWords": "Montant en toutes lettres",
+      "bankDetails": "Coordonnées bancaires pour le paiement",
+      "lcBeneficiary": "Pour l’ouverture d’un crédit documentaire",
+      "termsConditions": "Conditions générales",
+      "declarations": "Déclarations"
+    },
+    "ref": {
+      "buyerPo": "Commande de l’acheteur",
+      "enquiry": "Votre demande",
+      "shippingBill": "Déclaration d’exportation",
+      "lc": "Crédit documentaire",
+      "policy": "Police d’abonnement",
+      "supplierQuote": "Votre offre",
+      "commercialInvoice": "Facture commerciale",
+      "shipment": "Expédition"
+    },
+    "mode": {
+      "sea": "Maritime",
+      "air": "Aérien",
+      "road": "Routier",
+      "rail": "Ferroviaire"
+    },
+    "col": {
+      "description": "Désignation des marchandises",
+      "hs": "Code SH",
+      "origin": "Origine",
+      "quantity": "Quantité",
+      "unitPrice": "Prix unitaire {currency}",
+      "amount": "Montant {currency}",
+      "packages": "Colis",
+      "batch": "Lot",
+      "netKg": "Kg nets",
+      "grossKg": "Kg bruts",
+      "cbm": "m³",
+      "container": "Conteneur",
+      "type": "Type",
+      "seal": "Scellé"
+    },
+    "table": {
+      "carriedForward": "À reporter",
+      "broughtForward": "Report",
+      "continued": "suite",
+      "empty": "Aucune ligne sur ce document"
+    },
+    "charge": {
+      "freight": "Fret",
+      "insurance": "Assurance",
+      "packing": "Emballage",
+      "discount": "Remise",
+      "handling": "Manutention",
+      "tax": "Taxe",
+      "advance": "Acompte à verser"
+    },
+    "total": {
+      "subtotal": "Sous-total",
+      "total": "Total{incoterm}",
+      "balance": "Solde à l’expédition",
+      "quantity": "Quantité totale"
+    },
+    "bank": {
+      "beneficiary": "Bénéficiaire",
+      "bank": "Banque",
+      "account": "N° de compte",
+      "routing": "Code banque",
+      "intermediary": "Banque intermédiaire",
+      "advisingBank": "Banque notificatrice"
+    },
+    "sign": {
+      "for": "Pour {company}",
+      "seal": "Cachet de la société",
+      "placeDate": "{place}, le {date}",
+      "placeDateLabel": "Lieu et date"
+    },
+    "note": {
+      "quotation": "Cette offre est valable jusqu’au {date}. Les prix sont soumis aux conditions ci-dessus.",
+      "proforma": "Facture proforma pour l’acompte et les formalités d’importation ; valable jusqu’au {date}. Ne constitue pas une demande de paiement de droits.",
+      "purchaseOrder": "Merci de rappeler {number} sur votre facture, votre bon de livraison et chaque colis."
+    },
+    "letter": {
+      "to": "À",
+      "attn": "À l’attention de : {name}",
+      "salutation": "Madame, Monsieur,"
+    },
+    "pl": {
+      "packagesTotal": "{count, plural, one {# colis} other {# colis}}"
+    },
+    "si": {
+      "subtitle": "À {carrier}",
+      "blInstructions": "Instructions pour le connaissement",
+      "blType": "Document",
+      "bl": {
+        "original": "Connaissement original",
+        "seaway": "Lettre de transport maritime",
+        "telex": "Télex release"
+      },
+      "originals": "Originaux et copies",
+      "originalsCopies": "{originals} originaux, {copies} copies",
+      "freight": "Fret",
+      "freightPrepaid": "Payé d’avance",
+      "freightCollect": "Payable à destination",
+      "payableAt": "Payable à",
+      "goods": "Nombre et nature des colis ; désignation des marchandises",
+      "special": "Instructions particulières",
+      "note": "Merci d’imprimer les blocs exactement comme indiqué. Envoyez le projet de connaissement pour validation avant d’émettre les originaux."
+    },
+    "vgm": {
+      "subtitle": "Masse brute vérifiée selon le chapitre VI, règle 2, de la convention SOLAS",
+      "method": "Méthode de pesée",
+      "method1": "Méthode 1",
+      "method2": "Méthode 2",
+      "method1Detail": "Le conteneur empoté a été pesé sur un équipement étalonné.",
+      "method2Detail": "Tous les colis et la marchandise ont été pesés et ajoutés à la tare du conteneur.",
+      "cargo": "Kg marchandise",
+      "tare": "Kg tare",
+      "vgm": "Kg VGM",
+      "maxGross": "Kg bruts max.",
+      "weighbridge": "Pesée",
+      "station": "Station de pesée",
+      "certificate": "Certificat de pesée",
+      "weighed": "Pesé le",
+      "statement": "{company} déclare que la masse brute vérifiée indiquée ci-dessus a été obtenue conformément au chapitre VI, règle 2, de la convention SOLAS et qu’elle est exacte.",
+      "signatory": "Signataire autorisé du chargeur"
+    },
+    "advice": {
+      "subject": "Avis d’expédition de la facture {invoice}",
+      "subjectInsurer": "Déclaration d’aliment sous la police d’abonnement {policy}, facture {invoice}",
+      "body": "Nous avons le plaisir de vous informer que les marchandises de notre facture {invoice} ont été expédiées comme indiqué ci-dessous. Les documents d’expédition suivent par le canal convenu.",
+      "bodyInsurer": "Nous déclarons l’expédition suivante sous la police d’abonnement {policy}, avec garantie à compter de la date de chargement. La facture {invoice} est jointe.",
+      "goods": "Marchandises",
+      "invoiceValue": "Valeur de la facture",
+      "closing": "Merci de procéder au dédouanement et de nous signaler toute anomalie à l’arrivée. Nous vous remercions de votre confiance."
+    },
+    "tenor": {
+      "sight": "À vue",
+      "days-after-sight": "À {days} jours de vue",
+      "days-after-bl": "À {days} jours de la date du connaissement",
+      "days-after-invoice": "À {days} jours de la date de facture"
+    },
+    "boe": {
+      "first": "Première de change (la seconde ne l’étant)",
+      "second": "Seconde de change (la première ne l’étant)",
+      "firstOf": "première de change",
+      "secondOf": "seconde de change",
+      "exchangeFor": "Change pour",
+      "body": "{tenor} de cette {copy}, veuillez payer à l’ordre de {payee} la somme de {amount}, soit",
+      "value": "Valeur reçue.",
+      "drawnUnder": "Tirée dans le cadre du crédit documentaire {lc} du {date} émis par {bank}.",
+      "invoice": "Contre la facture {invoice}.",
+      "drawee": "À (tiré)",
+      "tenor": "Échéance",
+      "drawer": "Pour et au nom de {company} (tireur)",
+      "footnote": "Tirée en deux exemplaires ; l’un payé, l’autre sans effet."
+    },
+    "collection": {
+      "lc": "Négociation dans le cadre d’un crédit documentaire",
+      "dp": "Documents contre paiement",
+      "da": "Documents contre acceptation"
+    },
+    "cover": {
+      "subject": "{route} : facture {invoice} pour {amount}",
+      "bodyLc": "Nous vous remettons ci-joint les documents suivants tirés dans le cadre du crédit documentaire {lc} et vous prions de les négocier et d’en créditer le produit selon nos instructions.",
+      "bodyCollection": "Nous vous remettons ci-joint les documents suivants à l’encaissement en {route} et vous prions de les transmettre à la banque présentatrice avec les instructions ci-après.",
+      "collectingBank": "Banque présentatrice",
+      "creditAccount": "Créditer le compte",
+      "document": "Document",
+      "originals": "Originaux",
+      "copies": "Copies",
+      "totalDocs": "{count, plural, one {# document} other {# documents}}",
+      "instructions": "Instructions",
+      "rules": "Règles",
+      "ucp": "Soumis aux Règles et usances uniformes relatives aux crédits documentaires, publication n° 600 de la CCI.",
+      "urc": "Soumis aux Règles uniformes relatives aux encaissements, publication n° 522 de la CCI."
+    },
+    "docs": {
+      "billOfExchange": "Lettre de change",
+      "commercialInvoice": "Facture commerciale",
+      "packingList": "Liste de colisage",
+      "billOfLading": "Connaissement",
+      "certificateOfOrigin": "Certificat d’origine",
+      "insuranceCertificate": "Certificat d’assurance",
+      "beneficiaryCertificate": "Certificat du bénéficiaire",
+      "certificateOfAnalysis": "Certificat d’analyse"
+    },
+    "instr": {
+      "negotiate": "Négocier les documents dans le cadre du crédit et demander le remboursement selon ses termes.",
+      "discrepancies": "En cas de réserves, nous contacter avant l’envoi des documents ; ne pas négocier sous réserve sans notre accord.",
+      "release-dp": "Remettre les documents au tiré uniquement contre paiement.",
+      "protest-no": "Ne pas faire protester en cas de non-paiement ; nous aviser par SWIFT en précisant le motif.",
+      "advise-swift": "Nous aviser du paiement ou du non-paiement par SWIFT.",
+      "storage": "Ne pas entreposer ni assurer les marchandises à l’arrivée sans nos instructions.",
+      "charges-drawee": "Les frais hors de notre pays sont à la charge du tiré.",
+      "charges-drawer": "Tous les frais sont à notre charge.",
+      "credit": "Créditer le produit sur notre compte {account}."
+    },
+    "cert": {
+      "heading": "Certificat du bénéficiaire",
+      "intro": "Nous, {company}, bénéficiaire du crédit documentaire {lc}, certifions que :",
+      "applicant": "Donneur d’ordre",
+      "lcDate": "Date d’émission",
+      "issuingBank": "Banque émettrice",
+      "docs-sent": "Un jeu de documents d’expédition non négociables a été envoyé à {applicant} par messagerie dans les {days} jours suivant l’expédition.",
+      "origin": "Les marchandises sont d’origine {country}.",
+      "packing": "Les marchandises sont conditionnées dans des emballages neufs, adaptés à l’exportation et au transport maritime.",
+      "advice-insurer": "L’avis d’expédition a été envoyé à l’assureur du donneur d’ordre dans les {days} jours suivant l’expédition.",
+      "vessel-age": "Le navire transporteur a au plus {years} ans.",
+      "labels": "Chaque colis porte le numéro de commande ainsi que les poids net et brut."
+    },
+    "bankLetter": {
+      "account": "Notre compte",
+      "field": "Champ",
+      "from": "Libellé actuel",
+      "to": "Modifier en",
+      "enclosures": "Pièces jointes",
+      "closing": "Nous vous remercions par avance de votre diligence et de votre soutien.",
+      "realisation-extension": {
+        "title": "Demande de prorogation du délai de rapatriement",
+        "ref": "Déclaration d’exportation et facture",
+        "subject": "Prorogation du délai de rapatriement du produit d’exportation : {sb}, facture {invoice}",
+        "body": "Le produit d’exportation de {amount} au titre de {sb} du {sbDate} (facture {invoice}, acheteur {buyer}) doit être rapatrié au plus tard le {due}. Nous sollicitons une prorogation jusqu’au {newDate}.",
+        "reason": "L’acheteur a confirmé le paiement mais a besoin d’un délai supplémentaire en raison d’un retard au port de destination ; sa confirmation est jointe.",
+        "enclosures": "Copie de la déclaration d’exportation et de la facture ; lettre de l’acheteur confirmant le paiement ; état des effets en cours."
+      },
+      "write-off": {
+        "title": "Demande d’annulation d’un montant non rapatrié",
+        "ref": "Déclaration d’exportation et facture",
+        "subject": "Annulation de {amount} non rapatriés au titre de {sb}, facture {invoice}",
+        "body": "Sur la facture {invoice} de {total} au titre de {sb} du {sbDate}, l’acheteur {buyer} a tout réglé sauf {amount} ({percent} % de la valeur de la facture). Nous sollicitons l’annulation de ce montant.",
+        "reason": "L’écart résulte d’une réclamation qualité réglée avec l’acheteur ; l’accord et les justificatifs sont joints.",
+        "enclosures": "Copie de la déclaration d’exportation et de la facture ; réclamation qualité et accord ; attestation bancaire du montant reçu."
+      },
+      "lc-amendment": {
+        "title": "Demande de modification d’un crédit documentaire",
+        "ref": "Crédit documentaire",
+        "subject": "Modification du crédit documentaire {lc}, donneur d’ordre {applicant}",
+        "body": "Merci de demander à la banque émettrice de modifier le crédit documentaire {lc} comme indiqué dans le tableau. Toutes les autres conditions restent inchangées.",
+        "reason": "Le programme du navire a changé ; le donneur d’ordre a accepté les nouvelles dates.",
+        "enclosures": "Accord du donneur d’ordre sur la modification ; programme révisé du navire."
+      }
+    },
+    "coo": {
+      "subtitle": "{scheme} · pour la demande auprès de {body}",
+      "exporter": "Exportateur",
+      "scheme": "Régime",
+      "issuingBody": "Organisme émetteur",
+      "criterion": "Critère d’origine",
+      "invoice": "Facture",
+      "declaration": "Le soussigné déclare que les marchandises décrites ci-dessus sont originaires de {origin} et satisfont aux conditions d’origine pour l’exportation vers {destination}.",
+      "note": "Fiche de données pour la demande auprès de {body}. Ce n’est pas un certificat d’origine."
+    },
+    "nonhaz": {
+      "intro": "{company} déclare, pour les marchandises ci-dessous :",
+      "product": "Produit",
+      "cas": "Numéro CAS",
+      "packing": "Conditionnement",
+      "statement1": "Les marchandises ne sont pas classées dangereuses au sens du code IMDG, de la réglementation IATA sur les marchandises dangereuses ou de l’ADR, et ne sont pas soumises à leurs prescriptions.",
+      "statement2": "Les marchandises ne sont ni inflammables, ni toxiques, ni corrosives, ni radioactives, ni explosives, ni comburantes, et peuvent être manutentionnées et transportées normalement.",
+      "statement3": "Les fiches de données de sécurité sont disponibles sur demande. Nous assumons l’entière responsabilité de cette déclaration."
+    },
+    "cha": {
+      "licence": "Agrément de commissionnaire en douane",
+      "station": "Bureau de douane",
+      "subject": "Mandat pour agir en notre nom lors du dédouanement de l’expédition {shipment}",
+      "body": "Nous, {company}, autorisons {broker} à agir en notre nom auprès des autorités douanières de {station} pour l’expédition référencée ci-dessus, et à accomplir les actes suivants :",
+      "scope": "Actes autorisés",
+      "validity": "Ce mandat est valable jusqu’au {date}, sauf révocation écrite préalable.",
+      "responsibility": "Nous confirmons que les documents et informations transmis sont exacts et complets, et que nous en restons responsables.",
+      "accepted": "Accepté par {broker}",
+      "brokerSign": "Signature et cachet du commissionnaire"
+    },
+    "scope": {
+      "file": "Déposer la déclaration d’exportation et les justificatifs en notre nom.",
+      "examine": "Assister à la visite des marchandises et signer les procès-verbaux.",
+      "duty": "Acquitter droits, taxes et frais, remboursés par nous sur justificatif.",
+      "drawback": "Déposer les demandes de ristourne de droits et d’aides à l’exportation.",
+      "liaise": "Assurer la liaison avec le transporteur, le terminal et l’autorité portuaire.",
+      "collect": "Retirer les copies de la déclaration d’exportation et le bon à embarquer."
+    },
+    "dg": {
+      "subtitle": "Formulaire multimodal pour marchandises dangereuses (code IMDG 5.4)",
+      "un": "N° ONU",
+      "properName": "Désignation officielle de transport",
+      "class": "Classe",
+      "pg": "GE",
+      "flashPoint": "Point d’éclair",
+      "weights": "Kg nets / bruts",
+      "marinePollutant": "Polluant marin",
+      "limitedQuantity": "Quantité limitée",
+      "emergency": "Contact d’urgence 24 h/24",
+      "shipperDeclaration": "Déclaration de l’expéditeur",
+      "shipperText": "Je déclare que le contenu de cet envoi est décrit ci-dessus de façon complète et exacte par la désignation officielle de transport, qu’il est classé, emballé, marqué et étiqueté/placardé, et qu’il est à tous égards dans l’état voulu pour être transporté conformément aux réglementations internationales et nationales applicables.",
+      "packingCertificate": "Certificat d’empotage du conteneur",
+      "packingText": "Je déclare que les marchandises décrites ci-dessus ont été emballées ou chargées dans le conteneur conformément aux dispositions du code IMDG.",
+      "handling": "Manutention",
+      "handlingText": "Tenir à l’écart de la chaleur et des sources d’ignition. Arrimer selon le tableau de séparation du code IMDG."
+    },
+    "ins": {
+      "subtitle": "Déclaration d’aliment sous la police d’abonnement {policy}",
+      "insurer": "Assureur",
+      "policy": "Police d’abonnement",
+      "declaration": "N° de déclaration",
+      "insured": "Assuré",
+      "subject": "Objet de l’assurance",
+      "invoiceValue": "Valeur de la facture",
+      "sumInsured": "Somme assurée (facture + {uplift} %)",
+      "clauses": "Conditions",
+      "claimsPayable": "Sinistres payables à",
+      "statement": "Cette déclaration est faite sous la police d’abonnement {policy} et est soumise à ses conditions."
+    },
+    "coa": {
+      "product": "Produit",
+      "manufactured": "Fabrication",
+      "expiry": "Recontrôle / péremption",
+      "parameter": "Paramètre",
+      "method": "Méthode",
+      "unit": "Unité",
+      "spec": "Spécification",
+      "result": "Résultat",
+      "verdict": "Conclusion",
+      "pass": "Conforme",
+      "fail": "Hors spécification",
+      "conforms": "Conforme",
+      "deviates": "Non conforme",
+      "statement": "Le lot {batch} a été analysé selon la spécification ci-dessus et est conforme en tous points.",
+      "statementFail": "Le lot {batch} n’est pas conforme à la spécification pour les paramètres marqués hors spécification. Sa libération nécessite l’accord écrit de l’acheteur.",
+      "analyst": "Analysé par",
+      "qc": "Contrôle qualité",
+      "approved": "Approuvé pour libération"
+    },
+    "customs": {
+      "titleCA": "Facture des douanes canadiennes",
+      "subtitle": "Déclaration de valeur à l’importation · {country}",
+      "valuation": "Évaluation",
+      "relatedParties": "Le vendeur et l’acheteur sont-ils liés ?",
+      "includedInPrice": "Inclus dans le prix payé",
+      "transport": "Transport jusqu’au lieu d’importation",
+      "insurance": "Assurance",
+      "commissions": "Commissions autres que d’achat",
+      "royalties": "Redevances et droits de licence",
+      "certify": "Nous certifions que la présente facture indique le prix effectivement payé ou à payer et que tous les renseignements sont exacts."
+    },
+    "labels": {
+      "subtitle": "{count, plural, one {# colis} other {# colis}} dans l’envoi",
+      "package": "Colis",
+      "product": "Produit",
+      "net": "Net",
+      "gross": "Brut",
+      "dims": "Dimensions",
+      "handling": {
+        "fragile": "Fragile",
+        "this-way-up": "Haut",
+        "keep-dry": "Craint l’humidité",
+        "no-hooks": "Pas de crochets"
+      }
+    }
+  },
+  "decl": {
+    "gen": {
+      "true-correct": "Nous certifions que la présente facture indique le prix réel des marchandises décrites et que tous les renseignements sont exacts."
+    },
+    "in": {
+      "lut": "Livraison destinée à l’exportation sous lettre d’engagement (ARN {arn}, du {lutDate}) sans paiement de la taxe intégrée (IGST).",
+      "igst": "Livraison destinée à l’exportation avec paiement de la taxe intégrée (IGST) ; le remboursement de l’IGST sera demandé.",
+      "rodtep": "Nous entendons demander le bénéfice du régime de remise des droits et taxes sur les produits exportés (RoDTEP)."
+    },
+    "eu": {
+      "vat-export": "Livraison à l’exportation exonérée de TVA en vertu de l’article 146 de la directive 2006/112/CE.",
+      "origin-rex": "L’exportateur des produits couverts par le présent document (exportateur enregistré n° {rex}) déclare que, sauf indication claire du contraire, ces produits ont l’origine préférentielle {origin}."
+    },
+    "us": {
+      "ear": "Ces articles sont contrôlés par le gouvernement des États-Unis et autorisés à l’exportation uniquement vers le pays de destination finale, pour l’usage du destinataire final. Ils ne peuvent être revendus, transférés ou cédés à un autre pays ou à une autre personne sans autorisation, comme l’exige la loi américaine."
+    },
+    "ae": {
+      "zero-rated": "Exportation de biens soumise au taux zéro selon la loi sur la TVA des EAU. TRN du fournisseur {trn}."
+    },
+    "vn": {
+      "vat-zero": "Marchandises exportées soumises à une TVA de 0 %. Code fiscal (MST) {mst}."
+    },
+    "br": {
+      "export-exempt": "Opération d’exportation exonérée d’IPI, de PIS et de COFINS, et hors du champ de l’ICMS."
+    },
+    "ke": {
+      "zero-rated": "Exportation au taux zéro en application de la loi sur la TVA. KRA PIN {pin}."
+    }
+  }
+}
