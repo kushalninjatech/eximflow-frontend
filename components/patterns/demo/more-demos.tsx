@@ -224,13 +224,14 @@ function OptimisticDemo() {
 export function StatesDemo() {
   const t = usePatternsT();
   const [page, setPage] = useState<null | "rate" | "maintenance">(null);
+  const [until] = useState(() => new Date(Date.now() + 25 * 60_000).toISOString());
   if (page)
     return (
       <div className="flex flex-col">
         <button type="button" onClick={() => setPage(null)} className="m-4 h-9 self-start rounded-control border border-control bg-panel px-3 text-[13px] max-md:h-11">
           ← {t("statesDemo.back")}
         </button>
-        {page === "rate" ? <RateLimitPage retryAfter={12} onRetry={() => setPage(null)} /> : <MaintenancePage until={new Date(Date.now() + 25 * 60_000).toISOString()} />}
+        {page === "rate" ? <RateLimitPage retryAfter={12} onRetry={() => setPage(null)} /> : <MaintenancePage until={until} />}
       </div>
     );
   return (

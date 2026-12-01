@@ -241,7 +241,7 @@ export function useRememberedView<Row>(list: ListState<Row>, enabled = true) {
   const known = VIEW_PAGES.includes(l.page as never);
   const on = enabled && known;
   const pref = useViewPreference(l.page, on);
-  const put = usePutViewPreference(l.page);
+  const put = usePutViewPreference();
   const applied = useRef(false);
   const { mutate } = put;
 

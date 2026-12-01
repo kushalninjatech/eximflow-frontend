@@ -125,8 +125,6 @@ export function MentionInput({
         onBlur={() => setTimeout(() => setQuery(null), 120)}
         aria-label={label}
         aria-autocomplete="list"
-        aria-expanded={!!query && matches.length > 0}
-        aria-controls="mention-list"
         placeholder={placeholder}
         className="block w-full resize-none rounded-control border border-control bg-panel px-3 py-2 text-[13.5px] leading-5 text-ink outline-none placeholder:text-ink-5 focus:border-action focus:shadow-[0_0_0_3px_var(--color-action-tint)]"
       />
