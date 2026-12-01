@@ -12,7 +12,7 @@ import { menuItem, surface } from "./styles";
 
 /* ------------------------------------------------------------------ Dialog */
 
-const DIALOG_SIZE = { sm: "md:w-[min(420px,calc(100vw-32px))]", md: "md:w-[min(560px,calc(100vw-32px))]", lg: "md:w-[min(720px,calc(100vw-32px))]", xl: "md:w-[min(960px,calc(100vw-32px))]" } as const;
+const DIALOG_SIZE = { sm: "w-[min(420px,calc(100vw-24px))]", md: "w-[min(560px,calc(100vw-24px))]", lg: "w-[min(720px,calc(100vw-24px))]", xl: "w-[min(960px,calc(100vw-24px))]" } as const;
 
 export interface DialogProps {
   open: boolean;
@@ -33,7 +33,7 @@ export interface DialogProps {
  * Modal dialog on the native `<dialog>` (focus trap, Esc, inert page and top layer from the platform).
  * On phones it docks to the bottom as a sheet with 44 px targets.
  */
-export function Dialog({ open, onClose, title, description, children, footer, size = "md", className, dismissible = true }: DialogProps) {
+export function Dialog({ open, onClose, title, description, children, footer, size, className, dismissible = true }: DialogProps) {
   const t = useUiT();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -63,9 +63,10 @@ export function Dialog({ open, onClose, title, description, children, footer, si
       aria-describedby={description ? descId : undefined}
       className={cn(
         m.dialog,
-        "m-auto max-h-[min(88dvh,880px)] w-[min(560px,calc(100vw-24px))] overflow-hidden rounded-panel border border-line bg-panel p-0 text-ink shadow-lift backdrop:bg-navy-ink/35 backdrop:backdrop-blur-[2px]",
+        "m-auto max-h-[min(88dvh,880px)] overflow-hidden rounded-panel border border-line bg-panel p-0 text-ink shadow-lift backdrop:bg-navy-ink/35 backdrop:backdrop-blur-[2px]",
         "max-md:mb-0 max-md:max-h-[92dvh] max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0",
-        DIALOG_SIZE[size],
+        // A caller's own width wins (legacy dialogs pass `w-[…]`).
+        /(^|\s)w-\[/.test(className ?? "") ? null : DIALOG_SIZE[size ?? "md"],
         className,
       )}
     >

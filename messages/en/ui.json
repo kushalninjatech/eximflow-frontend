@@ -1,9 +1,23 @@
 {
-  "field": { "optional": "Optional", "hiddenForRole": "Hidden for your role", "notStated": "Not stated" },
-  "dialog": { "close": "Close", "cancel": "Cancel" },
-  "confirm": { "typeToConfirm": "Type {text} to confirm" },
-  "button": { "moreOptions": "More options" },
-  "toast": { "undo": "Undo", "dismiss": "Dismiss" },
+  "field": {
+    "optional": "Optional",
+    "hiddenForRole": "Hidden for your role",
+    "notStated": "Not stated"
+  },
+  "dialog": {
+    "close": "Close",
+    "cancel": "Cancel"
+  },
+  "confirm": {
+    "typeToConfirm": "Type {text} to confirm"
+  },
+  "button": {
+    "moreOptions": "More options"
+  },
+  "toast": {
+    "undo": "Undo",
+    "dismiss": "Dismiss"
+  },
   "input": {
     "clear": "Clear",
     "emailInvalid": "Enter an email like name@company.com",
@@ -14,9 +28,134 @@
     "increase": "Increase",
     "decrease": "Decrease"
   },
-  "ai": { "label": "AI", "confident": "{pct}% confident", "checkThis": "Check this" },
-  "party": { "outside": "Outside your company" },
-  "route": { "label": "{pol} to {pod}, {pct}% of voyage" },
-  "docs": { "notStarted": "not started", "awaited": "awaited", "verified": "verified", "mismatch": "mismatch" },
-  "error": { "title": "Couldn’t load this", "generic": "Something went wrong. Try again in a moment.", "retry": "Try again" }
+  "ai": {
+    "label": "AI",
+    "confident": "{pct}% confident",
+    "checkThis": "Check this"
+  },
+  "party": {
+    "outside": "Outside your company"
+  },
+  "route": {
+    "label": "{pol} to {pod}, {pct}% of voyage"
+  },
+  "docs": {
+    "notStarted": "not started",
+    "awaited": "awaited",
+    "verified": "verified",
+    "mismatch": "mismatch"
+  },
+  "error": {
+    "title": "Couldn’t load this",
+    "generic": "Something went wrong. Try again in a moment.",
+    "retry": "Try again"
+  },
+  "combobox": {
+    "choose": "Choose",
+    "loading": "Loading…",
+    "noMatches": "No matches",
+    "nothingToChoose": "Nothing to choose",
+    "search": "Search"
+  },
+  "multiselect": {
+    "more": "+{count} more",
+    "remove": "Remove {label}"
+  },
+  "countdown": {
+    "dh": "{d} d {h} h",
+    "hm": "{h} h {m} min",
+    "m": "{m} min",
+    "missed": "Missed · {ago}",
+    "yourTime": "Your time"
+  },
+  "date": {
+    "anyDate": "Any date",
+    "invalid": "Enter a date like 2 Dec 2026",
+    "invalidTime": "Enter a time like 14:30",
+    "last7": "Last 7 days",
+    "last30": "Last 30 days",
+    "thisMonth": "This month",
+    "lastMonth": "Last month",
+    "next14": "Next 14 days",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "openCalendar": "Open calendar",
+    "outOfRange": "This date is outside the allowed range",
+    "placeholder": "Date",
+    "time": "Time",
+    "timeZone": "Time zone",
+    "today": "Today",
+    "yourTime": "= {time} your time, {date}"
+  },
+  "diff": {
+    "caption": "Changed fields",
+    "field": "Field",
+    "before": "Before",
+    "after": "After"
+  },
+  "files": {
+    "drop": "Drop files here or",
+    "browse": "browse",
+    "rejected": "{count, plural, one {Couldn’t add {names}} other {Couldn’t add # files: {names}}}. Check the file type and size.",
+    "maxSize": "Up to {max} each."
+  },
+  "lanes": {
+    "ops": "Ops",
+    "documents": "Documents",
+    "money": "Money",
+    "regulatory": "Regulatory",
+    "summary": "{name}: {done} of {steps} steps done. {status}"
+  },
+  "money": {
+    "baseEquivalent": "≈ {amount} {currency} at {rate} on {date}",
+    "currency": "Currency",
+    "noNegative": "Enter an amount of zero or more",
+    "tooPrecise": "{currency} has {scale, plural, =0 {no decimals} one {# decimal} other {# decimals}}. Remove the extra digits."
+  },
+  "phone": {
+    "country": "Country code",
+    "invalid": "Enter a full number with country code, like +49 621 555 0142",
+    "placeholder": "Phone number"
+  },
+  "quantity": {
+    "converted": "Converted from {from}",
+    "unit": "Unit"
+  },
+  "ref": {
+    "copied": "Copied {value}",
+    "copy": "Copy",
+    "copyLabel": "Copy {value}",
+    "openLabel": "Open {value}"
+  },
+  "slider": {
+    "min": "Minimum {label}",
+    "max": "Maximum {label}"
+  },
+  "phase": {
+    "planning": "Planning",
+    "pre_shipment": "Pre-shipment",
+    "in_transit": "In transit",
+    "post_shipment": "Post-shipment",
+    "closed": "Closed",
+    "on_hold": "On hold"
+  },
+  "unit": {
+    "XBX": "{count, plural, one {box} other {boxes}}",
+    "XCT": "{count, plural, one {carton} other {cartons}}",
+    "XCS": "{count, plural, one {case} other {cases}}",
+    "XCR": "{count, plural, one {crate} other {crates}}",
+    "XPK": "{count, plural, one {package} other {packages}}",
+    "XPX": "{count, plural, one {pallet} other {pallets}}",
+    "XBG": "{count, plural, one {bag} other {bags}}",
+    "XSA": "{count, plural, one {sack} other {sacks}}",
+    "XBA": "{count, plural, one {barrel} other {barrels}}",
+    "XDR": "{count, plural, one {drum} other {drums}}",
+    "XBE": "{count, plural, one {bundle} other {bundles}}",
+    "XRO": "{count, plural, one {roll} other {rolls}}",
+    "NAR": "{count, plural, one {article} other {articles}}",
+    "PR": "{count, plural, one {pair} other {pairs}}",
+    "CEN": "{count, plural, one {hundred} other {hundreds}}",
+    "MIL": "{count, plural, one {thousand} other {thousands}}",
+    "SET": "{count, plural, one {set} other {sets}}"
+  }
 }
