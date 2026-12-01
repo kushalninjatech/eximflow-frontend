@@ -38,7 +38,7 @@ import { ShipmentDialog } from "./shipment-dialog";
 import { ShippedBar } from "./orders-screen";
 import { CreditPanel } from "../credit-panel";
 import { ReasonDialog } from "../reason-dialog";
-import { Amount, ChainStrip, Facts, SalesStatus, Section, salesDependentHref, useSalesAccess, useSalesT, useSalesTx } from "../shared";
+import { Amount, ChainStrip, Facts, Qty, SalesStatus, Section, qty, salesDependentHref, useSalesAccess, useSalesT, useSalesTx } from "../shared";
 
 type DialogKind = null | "po" | "amend" | "cancelLines" | "shipment" | "pos" | "cancel" | "confirm";
 
@@ -246,7 +246,7 @@ export function SalesOrderScreen({ id }: { id: string }) {
                         </span>
                       }
                     >
-                      {so.status === "draft" ? <OrderLinesTable so={so} costs={access.canSeeCosts} /> : fulfilment.isLoading ? <Skeleton className="h-40 w-full" /> : <FulfilmentTable so={so} f={f} onCancel={(lineId) => { setCancelLine(lineId); setDialog("cancelLines"); }} canCancel={actions.cancelLines.allowed} />}
+                      {so.status === "draft" ? <OrderLinesTable so={so} costs={access.canSeeCosts} /> : fulfilment.isLoading ? <Skeleton className="h-40 w-full" /> : <FulfilmentTable f={f} onCancel={(lineId) => { setCancelLine(lineId); setDialog("cancelLines"); }} canCancel={actions.cancelLines.allowed} />}
                     </Section>
                   ),
                 },
@@ -431,8 +431,8 @@ function OrderLinesTable({ so, costs }: { so: SalesOrder; costs: boolean }) {
                 {l.description}
                 {l.packing && <span className="block text-[12px] text-ink-4">{l.packing}</span>}
               </td>
-              <td className="mono px-2 py-2.5 text-end">
-                {l.quantity} {l.unit}
+              <td className="px-2 py-2.5 text-end">
+                <Qty value={l.quantity} unit={l.unit} />
               </td>
               <td className="mono px-2 py-2.5 text-end">{l.unit_price ?? "—"}</td>
               {costs && <td className="mono px-2 py-2.5 text-end text-ink-3">{l.unit_cost ?? "—"}</td>}
@@ -455,7 +455,7 @@ function OrderLinesTable({ so, costs }: { so: SalesOrder; costs: boolean }) {
   );
 }
 
-function FulfilmentTable({ so, f, onCancel, canCancel }: { so: SalesOrder; f: Fulfilment | undefined; onCancel: (lineId: string) => void; canCancel: boolean }) {
+function FulfilmentTable({ f, onCancel, canCancel }: { f: Fulfilment | undefined; onCancel: (lineId: string) => void; canCancel: boolean }) {
   const t = useSalesT();
   if (!f) return <p className="m-0 text-[13px] text-ink-4">{t("common.loading")}</p>;
   return (
@@ -470,7 +470,7 @@ function FulfilmentTable({ so, f, onCancel, canCancel }: { so: SalesOrder; f: Fu
             <th className="px-2 py-2 text-end font-medium">{t("fields.allocated")}</th>
             <th className="px-2 py-2 text-end font-medium">{t("fields.shipped")}</th>
             <th className="px-2 py-2 text-end font-medium">{t("fields.openBalance")}</th>
-            <th className="w-40 px-2 py-2 text-start font-medium">{t("cols.shipped")}</th>
+            <th className="w-40 px-2 py-2 text-start font-medium">{t("cols.progress")}</th>
             <th className="px-4 py-2 md:pe-5" />
           </tr>
         </thead>
@@ -482,7 +482,7 @@ function FulfilmentTable({ so, f, onCancel, canCancel }: { so: SalesOrder; f: Fu
                 <td className="px-4 py-2.5 tabular-nums text-ink-4 md:ps-5">{l.line_no}</td>
                 <td className="px-2 py-2.5">
                   {l.description}
-                  {l.shipments.length > 0 && <span className="block text-[12px] text-ink-4">{l.shipments.map((s) => `${s.ref} · ${s.quantity} ${s.unit}`).join(" · ")}</span>}
+                  {l.shipments.length > 0 && <span className="block text-[12px] text-ink-4">{l.shipments.map((s) => `${s.ref} · ${qty(s.quantity)} ${s.unit}`).join(" · ")}</span>}
                   {l.cancellations.map((c) => (
                     <span key={c.id} className="block text-[12px] text-warn-ink">
                       {t(c.kind === "short_close" ? "order.shortClosedLine" : "order.cancelledLine", { qty: c.quantity, unit: c.unit, reason: c.reason })}
@@ -490,12 +490,12 @@ function FulfilmentTable({ so, f, onCancel, canCancel }: { so: SalesOrder; f: Fu
                   ))}
                   {l.unconverted_units.length > 0 && <span className="block text-[12px] text-warn-ink">{t("order.unconverted", { units: l.unconverted_units.join(", ") })}</span>}
                 </td>
-                <td className="mono px-2 py-2.5 text-end">{r.ordered.toString()}</td>
-                <td className="mono px-2 py-2.5 text-end text-ink-3">{r.cancelled.toString()}</td>
-                <td className="mono px-2 py-2.5 text-end">{r.allocated.toString()}</td>
-                <td className="mono px-2 py-2.5 text-end">{r.shipped.toString()}</td>
-                <td className="mono px-2 py-2.5 text-end font-medium">
-                  {r.balance.toString()} <span className="font-sans text-[12px] font-normal text-ink-4">{l.unit}</span>
+                <td className="mono px-2 py-2.5 text-end">{qty(r.ordered.toString())}</td>
+                <td className="mono px-2 py-2.5 text-end text-ink-3">{qty(r.cancelled.toString())}</td>
+                <td className="mono px-2 py-2.5 text-end">{qty(r.allocated.toString())}</td>
+                <td className="mono px-2 py-2.5 text-end">{qty(r.shipped.toString())}</td>
+                <td className="px-2 py-2.5 text-end font-medium">
+                  <Qty value={r.balance.toString()} unit={l.unit} />
                 </td>
                 <td className="px-2 py-2.5">
                   <ShippedBar share={r.shippedShare} />

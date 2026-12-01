@@ -33,7 +33,7 @@ import { AnalysisPanel } from "./analysis-panel";
 import { FollowUpDialog } from "./follow-up-dialog";
 import { ReasonDialog } from "../reason-dialog";
 import { lostReasons } from "../stage-moves";
-import { Amount, BuyerChip, ChainStrip, SalesStatus, Section, salesDependentHref, useSalesAccess, useSalesT, useSalesTx } from "../shared";
+import { Amount, ChainStrip, Qty, SalesStatus, Section, salesDependentHref, useSalesAccess, useSalesT, useSalesTx } from "../shared";
 
 export function EnquiryScreen({ id }: { id: string }) {
   const t = useSalesT();
@@ -334,7 +334,7 @@ function EnquiryLines({ r }: { r: Requirement }) {
                   </span>
                   {(l.grade || l.specs) && <span className="block text-[12px] text-ink-4">{[l.grade, l.specs].filter(Boolean).join(" · ")}</span>}
                 </td>
-                <td className="px-2 py-2.5 text-end">{l.quantity && l.unit ? <span className="mono tabular-nums">{`${l.quantity} ${l.unit}`}</span> : <span className="text-[12.5px] font-medium text-warn-ink">{t("ai.notStated")}</span>}</td>
+                <td className="px-2 py-2.5 text-end">{l.quantity && l.unit ? <Qty value={l.quantity} unit={l.unit} /> : <span className="text-[12.5px] font-medium text-warn-ink">{t("ai.notStated")}</span>}</td>
                 <td className="px-2 py-2.5 text-ink-3">{l.packing ?? <NotStated />}</td>
                 <td className="px-4 py-2.5 text-end md:pe-5">{l.target_price ? <Amount amount={l.target_price} currency={r.currency} size="sm" /> : <NotStated />}</td>
               </tr>

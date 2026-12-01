@@ -39,8 +39,8 @@ export function proformaPaper(so: SalesOrder, form: ProformaForm, ctx: { t: Sale
     lines: so.lines.map((l) => ({ key: l.id, description: l.description, detail: l.packing ?? undefined, quantity: l.quantity, unit: l.unit, price: l.unit_price ?? "—", amount: l.line_total ?? "—" })),
     totals: [
       { label: t("fields.subtotal"), amount: so.subtotal_amount ?? "—" },
-      ...(so.freight_amount ? [{ label: t("fields.freight"), amount: so.freight_amount }] : []),
-      ...(so.insurance_total ? [{ label: t("fields.insurance"), amount: so.insurance_total }] : []),
+      ...(so.freight_amount && Number(so.freight_amount) > 0 ? [{ label: t("fields.freight"), amount: so.freight_amount }] : []),
+      ...(so.insurance_total && Number(so.insurance_total) > 0 ? [{ label: t("fields.insurance"), amount: so.insurance_total }] : []),
       { label: t("quotation.totalTerm", { incoterm: so.incoterm ?? "" }), amount: so.total_amount ?? "—", strong: true },
       ...(advance ? [{ label: form.advance_mode === "pct" ? t("proforma.advancePct", { pct: form.advance_pct }) : t("fields.advance"), amount: advance }] : []),
     ],

@@ -9,7 +9,7 @@ import { useState, type ReactNode } from "react";
 import { useErrorText } from "@/lib/i18n/errors";
 import { getApiMode } from "@/lib/api/core";
 import { FocusBar } from "@/components/shell/focus-shell";
-import { Button, ButtonLink, IconDownload, IconPrint, IconSend, Select, Skeleton, useToast } from "@/components/ui";
+import { Button, IconDownload, IconPrint, IconSend, Select, Skeleton, useToast } from "@/components/ui";
 import { DocumentPaper, type DocumentPaperProps } from "@/components/ui/documents";
 import { ErrorPanel } from "@/components/patterns";
 import { downloadGeneratedPdf, useSalesDocumentHtml, type SalesDocRequest } from "@/lib/api/sales/documents";
@@ -104,9 +104,6 @@ export function SalesDocumentPreview({
             <Button icon={http && generatedDocumentId ? <IconDownload size={14} /> : <IconPrint size={14} />} onClick={() => void download()} loading={downloading}>
               {http && generatedDocumentId ? t("preview.download") : t("preview.print")}
             </Button>
-            <ButtonLink href={backHref} variant="ghost">
-              {t("preview.backToEditor")}
-            </ButtonLink>
           </div>
           {send?.disabledReason && <p className="m-0 text-[12px] text-warn-ink">{send.disabledReason}</p>}
           {extra}

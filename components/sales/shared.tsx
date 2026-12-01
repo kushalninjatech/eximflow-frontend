@@ -15,7 +15,8 @@ import { canSeeCosts, usePermission, usePermissions } from "@/lib/permissions";
 import { useAiFeature } from "@/lib/api/me";
 import type { Tone } from "@/lib/api/core/types";
 import { MoneyText as UiMoneyText, PartyChip, Tooltip } from "@/components/ui";
-import { NotStated, StatusText } from "@/components/patterns";
+import { NotStated, StatusText, formatDecimal } from "@/components/patterns";
+import { getLocaleContext } from "@/lib/locale-context";
 import { statusTone, type ChainLink } from "@/lib/api/sales";
 import { directoryCountry } from "@/lib/api/sales/directory";
 import { daysBetween } from "@/lib/api/quotations/logic";
@@ -203,4 +204,20 @@ export function salesDependentHref(d: { subject_type: string }, ref: string): st
   const base: Record<string, string> = { requirement: "/sales/enquiries", quotation: "/sales/quotations", sales_order: "/sales/orders", shipment: "/shipments", purchase_order: "/purchasing/orders", invoice: "/money/invoices" };
   const b = base[d.subject_type];
   return b ? `${b}?q=${encodeURIComponent(ref)}` : undefined;
+}
+
+/** A quantity as typed (decimals kept), grouped in the workspace's number format: "75,000", "18.400". */
+export function qty(value: string | null | undefined): string {
+  if (value === null || value === undefined || value === "") return "—";
+  return formatDecimal(String(value), { locale: getLocaleContext().formatLocale });
+}
+
+/** Quantity with its unit, tabular. */
+export function Qty({ value, unit, className }: { value: string | null | undefined; unit?: string | null; className?: string }) {
+  return (
+    <span className={cn("mono tabular-nums", className)}>
+      {qty(value)}
+      {unit ? <span className="ms-1 font-sans text-[0.92em] text-ink-4">{unit}</span> : null}
+    </span>
+  );
 }

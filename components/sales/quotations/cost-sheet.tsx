@@ -2,7 +2,7 @@
 
 // QUO-03 Cost sheet — cost each line, add cost elements by basis, FX and the pack's incentives, see the Incoterm
 // ladder EXW → DDP live (exact port of the server's costing), solve the price from a margin, apply to the draft.
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
 import { isApiError } from "@/lib/api/core/errors";
 import { useErrorText } from "@/lib/i18n/errors";
@@ -98,7 +98,6 @@ function CostSheetEditor({ q, sheet, canEdit }: { q: Quotation; sheet: CostSheet
   const [st, setSt] = useState<SheetState>(() => fromSheet(sheet));
   const [version, setVersion] = useState(sheet.version);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => setVersion(sheet.version), [sheet.version]);
   const currency = sheet.currency;
   const programs = sheet.available_incentives;
 

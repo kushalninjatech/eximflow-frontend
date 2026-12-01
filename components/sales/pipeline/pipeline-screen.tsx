@@ -94,14 +94,14 @@ export function PipelineScreen() {
     [boards.enquiries.data, boards.quotations.data, boards.orders.data, list],
   );
 
-  const kindFilter = list.clauses.find((c) => c.field === "kind" && c.op === "in")?.values;
-  const stages = (["requirement", "quotation", "sales_order"] as const)
-    .filter((k) => !kindFilter?.length || kindFilter.includes(k))
-    .flatMap((k) => [...PIPELINE_OPEN[k], ...(closed ? PIPELINE_CLOSED[k] : [])].map((s) => ({ kind: k, status: s })));
+  const kindKey = list.clauses.find((c) => c.field === "kind" && c.op === "in")?.values.join(",") ?? "";
 
   const columns = useMemo<BoardColumn<PipeItem>[]>(
     () =>
-      stages.map(({ kind, status }) => {
+      (["requirement", "quotation", "sales_order"] as const)
+        .filter((k) => !kindKey || kindKey.split(",").includes(k))
+        .flatMap((k) => [...PIPELINE_OPEN[k], ...(closed ? PIPELINE_CLOSED[k] : [])].map((s) => ({ kind: k, status: s })))
+        .map(({ kind, status }) => {
         const col = view?.columns.find((c) => c.kind === kind && c.status === status);
         const tone = columnTone({ kind, status });
         const label = `${tx(`kindShort.${kind}`)} · ${tx(`status.${status}`)}`;
@@ -129,8 +129,8 @@ export function PipelineScreen() {
             ) : undefined,
         };
       }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- stages derive from closed + kind filter
-    [items, view, closed, kindFilter?.join(","), t, tx, moves.nonce],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- nonce resets cancelled drops
+    [items, view, closed, kindKey, t, tx, moves.nonce],
   );
 
   const setClosed = (on: boolean) => {

@@ -360,7 +360,8 @@
     "value": "Value",
     "marginApproval": "Margin approval",
     "sent": "Sent",
-    "shipped": "Shipped"
+    "shipped": "Shipped",
+    "progress": "Progress"
   },
   "common": {
     "cancel": "Cancel",

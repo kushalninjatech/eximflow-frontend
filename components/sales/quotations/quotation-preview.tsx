@@ -57,8 +57,8 @@ export function QuotationPreviewScreen({ id }: { id: string }) {
                 totals: [
                   { label: t("fields.subtotal"), amount: money(q.subtotal_amount) },
                   ...(q.discount_total && Number(q.discount_total) > 0 ? [{ label: t("fields.discount"), amount: `-${q.discount_total}` }] : []),
-                  ...(q.freight_amount ? [{ label: t("fields.freight"), amount: q.freight_amount }] : []),
-                  ...(q.insurance_total ? [{ label: t("fields.insurance"), amount: q.insurance_total }] : []),
+                  ...(q.freight_amount && Number(q.freight_amount) > 0 ? [{ label: t("fields.freight"), amount: q.freight_amount }] : []),
+                  ...(q.insurance_total && Number(q.insurance_total) > 0 ? [{ label: t("fields.insurance"), amount: q.insurance_total }] : []),
                   { label: t("quotation.totalTerm", { incoterm: q.incoterm ?? "" }), amount: money(q.total_amount), strong: true },
                 ],
                 notes: q.notes ?? undefined,

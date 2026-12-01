@@ -2,7 +2,7 @@
 
 // QUO-02 Quotation editor body — terms, priced lines in the GridEditor (plan §5.6), charges by Incoterm, the running
 // total exactly as the server will store it, autosaved with If-Match (412 → keep mine / take theirs).
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { isApiError } from "@/lib/api/core/errors";
 import { useErrorText } from "@/lib/i18n/errors";
@@ -70,96 +70,86 @@ export function QuoteEditor({
   const errorText = useErrorText();
   const update = useUpdateQuotation(q.id);
   const version = useRef(q.version);
-  const [status, setStatus] = useState<SaveStatus>({ kind: "saved", at: Date.now() });
+  const [status, setStatus] = useState<SaveStatus>(() => ({ kind: "saved", at: Date.now() }));
   const [conflict, setConflict] = useState<Quotation | null>(null);
-  const dirtyRef = useRef(false);
+  const [dirty, setDirty] = useState(false);
   const stateRef = useRef(state);
-  stateRef.current = state;
+  useLayoutEffect(() => {
+    stateRef.current = state;
+  }, [state]);
   const currency = state.terms.currency;
   const digits = minorUnits(currency) ?? 2;
-
-  const report = useCallback(
-    (s: SaveStatus) => {
-      setStatus(s);
-      onStatus(s);
-    },
-    [onStatus],
-  );
 
   const errorCount = useMemo(() => state.rows.filter((r) => !isBlankRow(r)).reduce((n, r) => n + Object.keys(validateRow(r)).length, 0), [state.rows]);
   const totals = useMemo(() => liveTotals(state.rows, state.terms), [state.rows, state.terms]);
   const rules = chargeRules(state.terms.incoterm);
   const placeIssue = state.terms.incoterm ? validateIncoterm(state.terms.incoterm, state.header.incoterm_place || null)[0] : null;
 
+  // What the save line says: a paused or invalid editor says so before anything is sent.
+  const shown: SaveStatus = !dirty || status.kind === "saving" || status.kind === "conflict" || status.kind === "error" ? status : autosavePaused ? { kind: "paused" } : errorCount ? { kind: "invalid", count: errorCount } : status;
+  useEffect(() => onStatus(shown), [shown.kind, onStatus]); // eslint-disable-line react-hooks/exhaustive-deps -- by kind
+
   const save = useCallback(
     async (force = false) => {
       const s = stateRef.current;
       const errors = s.rows.filter((r) => !isBlankRow(r)).reduce((n, r) => n + Object.keys(validateRow(r)).length, 0);
       if (errors) {
-        report({ kind: "invalid", count: errors });
+        setStatus({ kind: "invalid", count: errors });
         return false;
       }
-      report({ kind: "saving" });
+      setStatus({ kind: "saving" });
       try {
         const body = updateBody(s.rows, s.terms, { incoterm_place: s.header.incoterm_place || null, payment_terms: s.header.payment_terms || null, valid_until: s.header.valid_until || null, notes: s.header.notes || null }, { includeCosts: costsVisible });
         const saved = await update.mutateAsync({ body, version: version.current });
         version.current = saved.version;
-        dirtyRef.current = false;
-        report({ kind: "saved", at: Date.now() });
+        setDirty(false);
+        setStatus({ kind: "saved", at: Date.now() });
         if (force) onResumeAutosave();
         return true;
       } catch (err) {
         if (isApiError(err, "precondition_failed")) {
           setConflict(await quotationsApi.get(q.id));
-          report({ kind: "conflict" });
-        } else report({ kind: "error", message: errorText(err) });
+          setStatus({ kind: "conflict" });
+        } else setStatus({ kind: "error", message: errorText(err) });
         return false;
       }
     },
-    [costsVisible, errorText, onResumeAutosave, q.id, report, update],
+    [costsVisible, errorText, onResumeAutosave, q.id, update],
   );
 
-  // Autosave: 1.2 s after the last change, when every cell is valid.
+  // Autosave: 1.2 s after the last change, when every cell is valid and nothing waits for review.
   useEffect(() => {
-    if (!editable || !dirtyRef.current) return;
-    if (autosavePaused) {
-      report({ kind: "paused" });
-      return;
-    }
-    if (errorCount) {
-      report({ kind: "invalid", count: errorCount });
-      return;
-    }
-    report({ kind: "dirty" });
+    if (!editable || !dirty || autosavePaused || errorCount || conflict) return;
     const timer = setTimeout(() => void save(), 1200);
     return () => clearTimeout(timer);
-  }, [state, editable, errorCount, autosavePaused, report, save]);
+  }, [state, editable, dirty, errorCount, autosavePaused, conflict, save]);
 
-  useUnsavedWork(`quotation-${q.id}`, dirtyRef.current ? state : null);
+  useUnsavedWork(`quotation-${q.id}`, dirty ? state : null);
   useShortcut(editable ? { id: "quotation-save", keys: "mod+enter", group: "records", label: t("quotation.saveNow"), allowInInput: true, run: () => void save(true) } : null);
 
   const change = (fn: (s: EditorState) => EditorState) => {
-    dirtyRef.current = true;
+    setDirty(true);
+    setStatus({ kind: "dirty" });
     setState(fn);
   };
   const setTerms = (patch: Partial<QuoteTerms>) => change((s) => ({ ...s, terms: { ...s.terms, ...patch } }));
   const setHeader = (patch: Partial<QuoteHeader>) => change((s) => ({ ...s, header: { ...s.header, ...patch } }));
+  const terms = state.terms;
 
   // A product pick fills the line, then the price list answers for this buyer, quantity and Incoterm.
   const lookupPrice = useCallback(
     async (rowId: string, productId: string, qty: string, unit: string) => {
       try {
-        const s = stateRef.current;
-        const r = await quotationsApi.lookupPrice({ product: productId, buyer: q.customer_id, qty: parseNumberCell(qty) ?? undefined, unit: unit || undefined, currency: s.terms.currency, incoterm: s.terms.incoterm ?? undefined });
+        const r = await quotationsApi.lookupPrice({ product: productId, buyer: q.customer_id, qty: parseNumberCell(qty) ?? undefined, unit: unit || undefined, currency: terms.currency, incoterm: terms.incoterm ?? undefined });
         if (!r.found || !r.match) return;
-        change((st) => ({ ...st, rows: st.rows.map((row) => (row.id === rowId && !row.unit_price.trim() ? ({ ...row, unit_price: r.match!.unit_price, price_source: "price_list", price_source_ref: r.match!.source_ref } as QRow) : row)) }));
+        setDirty(true);
+        setState((st) => ({ ...st, rows: st.rows.map((row) => (row.id === rowId && !row.unit_price.trim() ? ({ ...row, unit_price: r.match!.unit_price, price_source: "price_list", price_source_ref: r.match!.source_ref } as QRow) : row)) }));
         toast(t("quotation.priceFound", { ref: r.match.price_list_ref }), { tone: "info" });
       } catch {
         /* no price: the person types it */
       }
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- change is stable in effect
-    [q.customer_id, t, toast],
+    [q.customer_id, t, toast, terms.currency, terms.incoterm, setState],
   );
 
   const columns = useMemo<PGridColumn<QRow>[]>(() => {
@@ -241,10 +231,10 @@ export function QuoteEditor({
                 variant="ghost"
                 onClick={() => {
                   version.current = conflict.version;
-                  dirtyRef.current = false;
+                  setDirty(false);
                   setState(editorStateFrom(conflict));
                   setConflict(null);
-                  report({ kind: "saved", at: Date.now() });
+                  setStatus({ kind: "saved", at: Date.now() });
                 }}
               >
                 {t("conflict.takeTheirs")}
@@ -255,11 +245,11 @@ export function QuoteEditor({
           {t("conflict.quotation", { version: conflict.version })}
         </Banner>
       )}
-      {autosavePaused && editable && (
+      {autosavePaused && dirty && editable && (
         <Banner
           tone="info"
           action={
-            <Button size="sm" variant="primary" onClick={() => void save(true)} loading={status.kind === "saving"}>
+            <Button size="sm" variant="primary" onClick={() => void save(true)} loading={shown.kind === "saving"}>
               {t("quotation.saveNow")}
             </Button>
           }
@@ -426,7 +416,7 @@ export function QuoteEditor({
           {!totals.error && totals.missingText && (
             <p className="m-0 mt-3 rounded-control bg-warn-tint px-3 py-2 text-[12.5px] text-warn-ink">{totals.missingText === "lines" ? t("quotation.addLines") : t("quotation.missing", { what: totals.missingText })}</p>
           )}
-          {editable && <SaveLine status={status} onRetry={() => void save(true)} />}
+          {editable && <SaveLine status={shown} onRetry={() => void save(true)} />}
           {costsVisible && state.rows.some((r) => r.supplier_id) && (
             <p className="m-0 mt-3 text-[12px] text-ink-4">{t("quotation.suppliers", { names: [...new Set(state.rows.map((r) => supplierName(r.supplier_id)).filter(Boolean))].join(", ") })}</p>
           )}

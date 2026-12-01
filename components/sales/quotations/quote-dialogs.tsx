@@ -39,7 +39,7 @@ export function ReviseDialog({ open, onClose, q }: { open: boolean; onClose: () 
   const [responseId, setResponseId] = useState<string>(responses[0]?.id ?? "");
   const [error, setError] = useState<string | null>(null);
   const response = responses.find((r) => r.id === responseId) ?? null;
-  const preview = useMemo(() => (response ? counterOfferPreview(q, response) : null), [q, response]);
+  const preview = response ? counterOfferPreview(q, response) : null;
 
   const submit = async () => {
     if (!reason.trim()) {
