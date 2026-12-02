@@ -265,7 +265,7 @@ export function TemplateEditor({ type, template, builtin, all, onCreated, tall }
             <TextInput label={t("templates.name")} value={name} onChange={setName} disabled={readOnly} />
             <Select label={t("templates.language")} value={locale} onChange={setLocale} options={languageOptions} disabled={readOnly || !!template} hint={template ? t("templates.languageFixed") : undefined} />
             <TextInput label={t("templates.variant")} value={variant} onChange={setVariant} disabled={readOnly || !!template} hint={t("templates.variantHint")} mono />
-            <TextInput label={t("templates.description")} value={description} onChange={setDescription} disabled={readOnly} optional />
+            <TextInput label={t("templates.description")} value={description} onChange={setDescription} disabled={readOnly} />
           </div>
           {clash && !template && <p className="m-0 rounded-control bg-warn-tint px-3 py-2 text-[12.5px] text-warn-ink">{t("templates.clash", { name: clash.name })}</p>}
           <div className="flex flex-col gap-2 rounded-card border border-line-soft bg-subtle px-3.5 py-3">
@@ -351,7 +351,7 @@ export function SourceEditor({ value, onChange, readOnly, errorLine, rows = 18 }
         <span className="text-[12px] font-normal text-ink-4">{t("templates.sourceHint")}</span>
       </label>
       <div className="focus-ring flex max-h-[520px] min-h-[280px] overflow-hidden rounded-control border border-control bg-panel">
-        <div ref={gutter} aria-hidden="true" className="mono w-11 shrink-0 select-none overflow-hidden border-e border-line-soft bg-subtle py-2 text-end text-[11.5px] leading-[19px] text-ink-5">
+        <div ref={gutter} aria-hidden="true" className="mono w-11 shrink-0 select-none overflow-hidden border-e border-line-soft bg-subtle py-2 text-end text-[11.5px] leading-[19px] text-ink-4">
           {Array.from({ length: count }, (_, i) => (
             <div key={i} className={cn("pe-2", errorLine === i + 1 && "bg-block-tint font-medium text-block-ink")}>
               {i + 1}

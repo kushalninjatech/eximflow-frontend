@@ -78,7 +78,7 @@ export function PageViewer({
           </button>
         </span>
       </div>
-      <div ref={scroller} tabIndex={0} aria-label={t("viewer.scrollPages")} className="relative min-h-0 flex-1 overflow-auto p-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action/40">
+      <div ref={scroller} tabIndex={0} role="region" aria-label={t("viewer.scrollPages")} className="relative min-h-0 flex-1 overflow-auto p-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action/40">
         {loading || pages.length === 0 ? (
           <div aria-hidden="true" className="mx-auto flex flex-col gap-3 rounded-[2px] bg-paper p-[6%] shadow-lift ring-1 ring-hairline" style={{ width: pageW * zoom, height: pageW * 1.414 * zoom }}>
             <span className="skeleton h-[3%] w-1/3 rounded" />

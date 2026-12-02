@@ -349,7 +349,7 @@ function SetEditor({ set, shipmentId, shipmentRef, partyName, lcRequired }: { se
           )}
           {editable && (
             <div className="border-t border-line-soft p-3">
-              <Textarea label={t("sets.screen.note")} value={note} onChange={(v) => (setNote(v), setDirty(true))} rows={2} optional />
+              <Textarea label={t("sets.screen.note")} value={note} onChange={(v) => (setNote(v), setDirty(true))} rows={2} />
             </div>
           )}
           {editable && (
@@ -520,7 +520,7 @@ function SendSetDialog({ set, defaultParty, onClose }: { set: DocumentSet; defau
           </fieldset>
         )}
         <Select label={t("sets.screen.channel")} value={channel} onChange={(v) => setChannel(v as "email" | "portal")} options={[{ value: "email", label: t("sets.screen.channels.email") }, { value: "portal", label: t("sets.screen.channels.portal") }]} />
-        <Textarea label={t("findings.message")} value={note} onChange={setNote} rows={3} optional />
+        <Textarea label={t("findings.message")} value={note} onChange={setNote} rows={3} />
         {error && (
           <p role="alert" className="m-0 text-[13px] text-block-ink">
             {error}

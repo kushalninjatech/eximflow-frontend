@@ -107,7 +107,7 @@ describe("FieldReview (DOC-13 / DOC-05)", () => {
         <FieldReview documentId={id} fields={fields} readOnlyReason={null} ai mode="review" activeId={active} onActive={(x) => (active = x)} />
       </Providers>,
     );
-    expect(screen.getByRole("list", { name: "Key fields" })).toBeTruthy();
+    expect(screen.getByRole("group", { name: "Key fields" })).toBeTruthy();
     expect(screen.getAllByText(/to check/i)[0]).toBeTruthy();
     act(() => {
       fireEvent.keyDown(window, { key: "Enter" });
@@ -172,5 +172,18 @@ describe("FindingsList", () => {
     expect(items[0].textContent).toContain("Suggested fix: Change it");
     rerender(<FindingsList findings={[]} />);
     expect(screen.getByText("The document check found nothing to fix.")).toBeTruthy();
+  });
+});
+
+describe("document HTML on paper", () => {
+  it("keeps the layout and styles but nothing that runs", async () => {
+    const { cleanDocumentHtml } = await import("../shared");
+    const out = cleanDocumentHtml(
+      `<!doctype html><html lang="ar" dir="rtl"><head><style>body{font:13px serif}h1{color:red}</style><script>alert(1)</script></head><body><h1 onclick="x()">Fatura</h1><a href="javascript:alert(2)">x</a><img src="x" onerror="y()"><iframe src="https://example.com"></iframe></body></html>`,
+    );
+    expect(out).toContain("<h1>Fatura</h1>");
+    expect(out).toContain(".paper-body{font:13px serif}");
+    expect(out).toContain('dir="rtl"');
+    expect(out).not.toMatch(/script|onclick|onerror|javascript:|iframe/i);
   });
 });

@@ -154,12 +154,13 @@ export function FieldReview({ documentId, fields: doc, readOnlyReason, ai, mode,
   }, [mode, order, pending, t]);
 
   return (
-    <div ref={list} className="flex min-w-0 flex-col" role="list" aria-label={t("fields.label")}>
+    <div ref={list} className="flex min-w-0 flex-col" role="group" aria-label={t("fields.label")}>
       {readOnlyReason && <p className="m-0 border-b border-line-soft bg-subtle px-4 py-2 text-[12.5px] text-ink-3">{readOnlyReason}</p>}
       {all.length === 0 && doc.missing.length === 0 && <p className="m-0 px-4 py-6 text-center text-[13px] text-ink-4">{t("fields.none")}</p>}
       {groups.map((g) => (
-        <div key={g.key} role="presentation" className="flex flex-col">
-          <h3 className="eyebrow sticky top-0 z-[1] m-0 border-b border-line-soft bg-panel/95 px-4 py-2 backdrop-blur">{g.label}</h3>
+        <div key={g.key} className="flex flex-col">
+          <h3 id={`fields-${g.key}`} className="eyebrow sticky top-0 z-[1] m-0 border-b border-line-soft bg-panel/95 px-4 py-2 backdrop-blur">{g.label}</h3>
+          <div role="list" aria-labelledby={`fields-${g.key}`} className="flex flex-col">
           {g.fields.map((f) => (
             <FieldRow
               key={fieldId(f)}
@@ -188,6 +189,7 @@ export function FieldReview({ documentId, fields: doc, readOnlyReason, ai, mode,
               }}
             />
           ))}
+          </div>
         </div>
       ))}
       {doc.missing.length > 0 && (
@@ -210,7 +212,6 @@ export function FieldReview({ documentId, fields: doc, readOnlyReason, ai, mode,
                 <ValueForm
                   label={m.label}
                   initial=""
-                  reasonOptional
                   busy={correct.isPending}
                   onCancel={() => setAdding(null)}
                   onSave={(value, reason) =>
@@ -289,7 +290,7 @@ function FieldRow({
           )}
         </div>
         {!editing && (
-          <div className={cn("flex shrink-0 items-center gap-1", !active && "md:opacity-70 md:group-hover:opacity-100")}>
+          <div className="flex shrink-0 items-center gap-1">
             {canConfirm && (
               <Button size="sm" variant={f.status === "needs_review" ? "secondary" : "ghost"} icon={<IconCheck size={13} />} onClick={(e) => (e.stopPropagation(), onConfirm())} aria-label={t("fields.confirmField", { field: label })}>
                 <span className="max-md:sr-only">{t("fields.confirm")}</span>
@@ -370,7 +371,7 @@ function FieldRow({
   );
 }
 
-function ValueForm({ label, initial, mono, reasonOptional = true, busy, onSave, onCancel }: { label: string; initial: string; mono?: boolean; reasonOptional?: boolean; busy?: boolean; onSave: (value: string | null, reason: string | null) => void; onCancel: () => void }) {
+function ValueForm({ label, initial, mono, busy, onSave, onCancel }: { label: string; initial: string; mono?: boolean; busy?: boolean; onSave: (value: string | null, reason: string | null) => void; onCancel: () => void }) {
   const t = useDocT();
   const [value, setValue] = useState(initial);
   const [reason, setReason] = useState("");
@@ -391,7 +392,7 @@ function ValueForm({ label, initial, mono, reasonOptional = true, busy, onSave, 
       className="flex flex-col gap-2"
     >
       <TextInput label={t("fields.valueOf", { field: label })} labelHidden value={value} onChange={setValue} mono={mono} autoFocus />
-      <TextInput label={t("fields.reason")} value={reason} onChange={setReason} optional={reasonOptional} placeholder={t("fields.reasonPlaceholder")} />
+      <TextInput label={t("fields.reason")} value={reason} onChange={setReason} placeholder={t("fields.reasonPlaceholder")} />
       <div className="flex items-center gap-2">
         <Button size="sm" variant="primary" type="submit" loading={busy}>
           {t("fields.save")}

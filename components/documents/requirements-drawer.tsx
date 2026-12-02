@@ -272,7 +272,7 @@ function AddRequirement({ shipmentId, existing, onDone }: { shipmentId: string; 
         <Select label={t("required.stage")} value={stage} onChange={(v) => setStage(v as RequirementStage)} options={STAGES.map((s) => ({ value: s, label: t(`required.stages.${s}`) }))} />
         <Select label={t("required.provider")} value={provider} onChange={(v) => setProvider(v as Provider)} options={PROVIDERS.map((s) => ({ value: s, label: t(`required.providers.${s}`) }))} />
         <Select label={t("required.level")} value={level} onChange={(v) => setLevel(v as RequirementLevel)} options={LEVELS.map((s) => ({ value: s, label: t(`required.levels.${s}`) }))} />
-        <DateInput label={t("required.dueDate")} value={due} onChange={setDue} optional />
+        <DateInput label={t("required.dueDate")} value={due} onChange={setDue} />
       </div>
       {problem && (
         <p role="alert" className="m-0 text-[12.5px] text-block-ink">

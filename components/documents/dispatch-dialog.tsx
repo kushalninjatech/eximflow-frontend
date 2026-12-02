@@ -321,7 +321,7 @@ function DispatchForm({ open, onClose, shipmentId, dispatch }: { open: boolean; 
           )}
         </fieldset>
 
-        <Textarea label={t("dispatch.note")} value={note} onChange={setNote} rows={2} optional disabled={readOnly} />
+        <Textarea label={t("dispatch.note")} value={note} onChange={setNote} rows={2} disabled={readOnly} />
 
         {problem && (
           <p role="alert" className="m-0 rounded-control border border-block-line bg-block-tint px-3 py-2 text-[13px] text-block-ink">

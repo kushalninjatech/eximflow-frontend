@@ -125,10 +125,10 @@ export function VariantDialog({ type, variantId, templates, builtins, onClose }:
           <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
             <legend className="mb-1.5 p-0 text-[13px] font-medium text-ink-2">{t("variants.wording")}</legend>
             {SLOTS.map((s) => (
-              <Textarea key={s} label={t(`variants.slots.${s}`)} value={wording[s] ?? ""} onChange={(v) => setWording((w) => ({ ...w, [s]: v }))} rows={2} optional disabled={readOnly} placeholder={t(`variants.placeholders.${s}`)} />
+              <Textarea key={s} label={t(`variants.slots.${s}`)} value={wording[s] ?? ""} onChange={(v) => setWording((w) => ({ ...w, [s]: v }))} rows={2} disabled={readOnly} placeholder={t(`variants.placeholders.${s}`)} />
             ))}
           </fieldset>
-          <Textarea label={t("variants.notes")} value={notes} onChange={setNotes} rows={2} optional disabled={readOnly} />
+          <Textarea label={t("variants.notes")} value={notes} onChange={setNotes} rows={2} disabled={readOnly} />
           {error && (
             <p role="alert" className="m-0 rounded-control border border-block-line bg-block-tint px-3 py-2 text-[13px] text-block-ink">
               {error}

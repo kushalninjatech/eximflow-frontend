@@ -118,7 +118,7 @@ test.describe("DOC-13 review with AI evidence", () => {
     await open(page, `/documents/${DOC.coo0415}/review`);
     await expect(page.getByRole("heading", { level: 1, name: /Review · Certificate of origin/ })).toBeVisible({ timeout: 60_000 });
     if (isPhone()) await expect(page.getByRole("tab", { name: /Fields/ }).first()).toBeVisible();
-    const list = page.getByRole("list", { name: "Key fields" });
+    const list = page.getByRole("group", { name: "Key fields" });
     await expect(list).toBeVisible({ timeout: 30_000 });
     const first = list.locator('[aria-current="true"]');
     await expect(first).toContainText("HS code");
@@ -133,7 +133,7 @@ test.describe("DOC-13 review with AI evidence", () => {
 
   test("correcting a value with E keeps it after reading again", async ({ page }) => {
     await open(page, `/documents/${DOC.coo0415}/review`);
-    const list = page.getByRole("list", { name: "Key fields" });
+    const list = page.getByRole("group", { name: "Key fields" });
     await expect(list.locator('[aria-current="true"]')).toContainText("HS code", { timeout: 60_000 });
     await page.locator("body").press("e");
     const input = page.getByLabel("Value of HS code");
@@ -160,7 +160,7 @@ test.describe("DOC-05 viewer", () => {
     if (isPhone()) {
       await page.getByRole("tab", { name: "Details" }).click();
     }
-    await expect(page.getByRole("list", { name: "Key fields" })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("group", { name: "Key fields" })).toBeVisible({ timeout: 30_000 });
     await page.getByRole("tab", { name: /Versions/ }).click();
     await expect(page.getByText("Compare with v1")).toBeVisible();
     await page.getByRole("button", { name: "Compare with v1" }).click();

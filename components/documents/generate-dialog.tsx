@@ -193,7 +193,7 @@ export function GenerateDialog({ open, onClose, initial }: { open: boolean; onCl
           />
           <div className="grid gap-4 md:grid-cols-2">
             <Select label={t("generate.template")} value={templateId} onChange={setTemplateId} options={templateOptions} />
-            <DateInput label={t("generate.date")} value={docDate} onChange={setDocDate} optional hint={t("generate.dateHint")} />
+            <DateInput label={t("generate.date")} value={docDate} onChange={setDocDate} hint={t("generate.dateHint")} />
           </div>
 
           {recordId && (

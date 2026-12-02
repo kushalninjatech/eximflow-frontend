@@ -375,7 +375,7 @@ function Editor({ doc, data }: { doc: DocumentDetail; data: DocumentData }) {
       </div>
       {tab === "edit" && !readOnly && (
         <div data-change-reason className="flex shrink-0 flex-wrap items-end gap-2 border-t border-line-soft bg-subtle/60 px-4 py-2.5">
-          <TextInput label={t("editor.reason")} value={reason} onChange={setReason} placeholder={t("editor.reasonPlaceholder")} className="min-w-[200px] flex-1" optional />
+          <TextInput label={t("editor.reason")} value={reason} onChange={setReason} placeholder={t("editor.reasonPlaceholder")} className="min-w-[200px] flex-1" />
           <Button variant="secondary" onClick={flush} disabled={!dirty} loading={save.isPending}>
             {t("editor.save")}
           </Button>

@@ -99,6 +99,42 @@ export function useUrlDialogs() {
 /** Error copy for a failed write: the server's words when written for people, else the catalogue's. */
 export const useErrorCopy = useErrorText;
 
+/**
+ * Clean document HTML for display: parsed inertly (nothing runs), then scripts, frames, embeds, base/meta tags,
+ * event-handler attributes and javascript: URLs are removed. Styles are kept; `html`/`body` selectors are pointed
+ * at the paper element so they apply inside the shadow root.
+ */
+export function cleanDocumentHtml(html: string): string {
+  if (typeof DOMParser === "undefined") return "";
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  doc.querySelectorAll("script, iframe, frame, object, embed, base, meta, link:not([rel=stylesheet])").forEach((el) => el.remove());
+  doc.querySelectorAll("*").forEach((el) => {
+    for (const attr of [...el.attributes]) {
+      const name = attr.name.toLowerCase();
+      if (name.startsWith("on") || ((name === "href" || name === "src" || name === "xlink:href") && /^\s*javascript:/i.test(attr.value))) el.removeAttribute(attr.name);
+    }
+  });
+  const styles = [...doc.querySelectorAll("style")].map((st) => st.textContent ?? "").join("\n").replace(/(^|[},\s])(html|body)(?=[\s{,.:#[])/g, "$1.paper-body");
+  doc.querySelectorAll("style").forEach((st) => st.remove());
+  const dir = doc.documentElement.getAttribute("dir") ?? doc.body.getAttribute("dir");
+  const lang = doc.documentElement.getAttribute("lang") ?? doc.body.getAttribute("lang");
+  return `<style>:host{all:initial;display:block}.paper-body{position:relative;min-height:100%;background:var(--color-paper);color:black}${styles}</style><div class="paper-body"${dir ? ` dir="${dir}"` : ""}${lang ? ` lang="${lang}"` : ""}>${doc.body.innerHTML}</div>`;
+}
+
+/** Document HTML on white paper in a shadow root: its styles can't leak into the app, and nothing in it runs. */
+function PaperHtml({ html, title, className, style }: { html: string; title: string; className?: string; style?: React.CSSProperties }) {
+  const host = useRef<HTMLDivElement>(null);
+  const root = useRef<ShadowRoot | null>(null);
+  useLayoutEffect(() => {
+    const el = host.current;
+    if (!el) return;
+    // Closed: the paper's own headings stay out of the page's outline (the page has one h1).
+    root.current ??= el.attachShadow({ mode: "closed" });
+    root.current.innerHTML = cleanDocumentHtml(html);
+  }, [html]);
+  return <div ref={host} role="document" aria-label={title} className={cn("block overflow-hidden bg-paper", className)} style={style} />;
+}
+
 /** A4 at 96 dpi: the iframe renders the page at this size and scales it to fit. */
 const PAGE_W = 794;
 const PAGE_H = 1123;
@@ -171,19 +207,12 @@ export function HtmlSheet({
           </span>
         </div>
       )}
-      <div ref={ref} tabIndex={toolbar ? 0 : undefined} aria-label={toolbar ? t("preview.scroll") : undefined} className={cn("relative min-w-0 flex-1 overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action/40", toolbar && "p-4")} style={minHeight ? { minHeight } : undefined}>
+      <div ref={ref} tabIndex={toolbar ? 0 : undefined} role={toolbar ? "region" : undefined} aria-label={toolbar ? t("preview.scroll") : undefined} className={cn("relative min-w-0 flex-1 overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action/40", toolbar && "p-4")} style={minHeight ? { minHeight } : undefined}>
         {error && !html ? (
           <ErrorPanel error={error} onRetry={onRetry} compact />
         ) : html ? (
           <div className="mx-auto overflow-hidden rounded-[2px] bg-paper shadow-lift ring-1 ring-hairline" style={{ width: PAGE_W * zoom, height: height * zoom }}>
-            <iframe
-              title={title}
-              sandbox=""
-              srcDoc={html}
-              tabIndex={-1}
-              className={cn("block border-0 bg-paper transition-opacity duration-200", stale && "opacity-60")}
-              style={{ width: PAGE_W, height, transform: `scale(${zoom})`, transformOrigin: "top left" }}
-            />
+            <PaperHtml html={html} title={title} className={cn("transition-opacity duration-200", stale && "opacity-60")} style={{ width: PAGE_W, height, transform: `scale(${zoom})`, transformOrigin: "top left" }} />
           </div>
         ) : (
           <div aria-hidden="true" className="mx-auto flex flex-col gap-3 rounded-[2px] bg-paper p-[6%] shadow-lift ring-1 ring-hairline" style={{ width: PAGE_W * zoom, height: PAGE_H * zoom }}>

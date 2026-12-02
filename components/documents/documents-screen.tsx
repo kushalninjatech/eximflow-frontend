@@ -14,7 +14,7 @@ import { usePaletteAction } from "@/components/shell/palette-actions";
 import { Board, type BoardColumn } from "@/components/views";
 import { DataTable, DateText, ListPage, NotStated, useListState, type FilterField, type GroupDef, type QuickFilter, type TableColumn } from "@/components/patterns";
 import { AiMark } from "@/components/ai";
-import { ConfirmDialog, PartyChip, RefChip, Switch } from "@/components/ui";
+import { ConfirmDialog, PartyChip, Switch } from "@/components/ui";
 import { IconArchive, IconDoc, IconDownload, IconEdit, IconEye, IconSpark } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast";
 import {
@@ -146,7 +146,7 @@ export function DocumentsScreen() {
         ),
         card: "title",
       },
-      { id: "shipment", header: t("list.cols.shipment"), width: 130, value: (r) => r.shipment_ref, cell: (r) => (r.shipment_ref ? <RefChip value={r.shipment_ref} size="sm" /> : <NotStated />), card: "subtitle" },
+      { id: "shipment", header: t("list.cols.shipment"), width: 130, value: (r) => r.shipment_ref, cell: (r) => (r.shipment_ref ? <span className="mono text-[12.5px] text-ink-2">{r.shipment_ref}</span> : <NotStated />), card: "subtitle" },
       { id: "party", header: t("list.cols.party"), minWidth: 170, value: (r) => r.party_name, cell: (r) => (r.party_name ? <PartyChip name={r.party_name} country={r.party_country ?? undefined} size="sm" /> : <NotStated />), card: "subtitle" },
       {
         id: "source",

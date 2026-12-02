@@ -239,10 +239,10 @@ export function UploadDialog({ open, onClose, shipmentId, replacesId }: { open: 
         )}
 
         <div className="grid gap-4 md:grid-cols-2">
-          <TextInput label={t("upload.number")} value={number} onChange={setNumber} optional maxLength={100} mono error={fieldErrors.doc_number} />
-          <DateInput label={t("upload.issued")} value={issued} onChange={setIssued} optional error={fieldErrors.issued_on} />
+          <TextInput label={t("upload.number")} value={number} onChange={setNumber} maxLength={100} mono error={fieldErrors.doc_number} />
+          <DateInput label={t("upload.issued")} value={issued} onChange={setIssued} error={fieldErrors.issued_on} />
         </div>
-        <Combobox label={t("upload.issuer")} value={issuer} onChange={(v) => setIssuer(v)} options={partyOptions} onQueryChange={setIssuerQ} serverFiltered loading={parties.isFetching} placeholder={t("upload.issuerPlaceholder")} optional clearable />
+        <Combobox label={t("upload.issuer")} value={issuer} onChange={(v) => setIssuer(v)} options={partyOptions} onQueryChange={setIssuerQ} serverFiltered loading={parties.isFetching} placeholder={t("upload.issuerPlaceholder")} clearable />
 
         <p className={cn("m-0 flex items-start gap-2 rounded-control px-3 py-2 text-[12.5px] leading-[18px]", reading.enabled ? "bg-ai-tint text-ink-2" : "bg-subtle text-ink-3")}>
           {reading.enabled && <AiMark size={14} className="mt-0.5 shrink-0" />}

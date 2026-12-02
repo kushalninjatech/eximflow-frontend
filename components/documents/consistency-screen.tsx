@@ -110,7 +110,7 @@ function Matrix({ shipmentId, m }: { shipmentId: string; m: ConsistencyMatrix })
           if (!cell || cell.state === "not_applicable") return null;
           return (
             <div key={c.source} className={cn("flex items-start justify-between gap-3 px-3 py-2", cell.state === "mismatch" && cellClass(row, "mismatch"))}>
-              <dt className="shrink-0 text-[12.5px] text-ink-4">{colLabel(c)}</dt>
+              <dt className={cn("shrink-0 text-[12.5px]", cell.state !== "mismatch" && "text-ink-4")}>{colLabel(c)}</dt>
               <dd className={cn("m-0 min-w-0 text-end text-[12.5px] [overflow-wrap:anywhere]", looksCoded(cell.value) && "mono")}>
                 {cell.document_id ? (
                   <Link href={`/documents/${cell.document_id}`} className="text-inherit hover:underline">
@@ -183,7 +183,7 @@ function Matrix({ shipmentId, m }: { shipmentId: string; m: ConsistencyMatrix })
                         .filter((c) => r.cells[c.source] && r.cells[c.source].state !== "not_applicable")
                         .map((c) => (
                           <span key={c.source} className={cn("flex justify-between gap-3 rounded px-1.5 py-0.5 text-[12.5px]", cellClass(r, r.cells[c.source].state))}>
-                            <span className="shrink-0 text-ink-4">{colLabel(c)}</span>
+                            <span className={cn("shrink-0", r.cells[c.source].state !== "mismatch" && "text-ink-4")}>{colLabel(c)}</span>
                             <span className={cn("min-w-0 truncate", looksCoded(r.cells[c.source].value) && "mono")}>{r.cells[c.source].value ?? t("findings.notStated")}</span>
                           </span>
                         ))}
