@@ -74,7 +74,7 @@ function MilestoneRow({ m, last }: { m: Milestone; last: boolean }) {
           <span className="flex items-center gap-2">
             {m.source !== "manual" && <span className="rounded-full bg-subtle px-1.5 text-[11px] text-ink-4">{l(`tracking.source.${m.source}`, m.source)}</span>}
             {ctx.canWrite && (
-              <button type="button" onClick={() => ctx.open({ kind: "milestone", milestone: m })} className="rounded-sm text-[12px] text-action hover:underline max-md:min-h-11">
+              <button type="button" onClick={() => ctx.open({ kind: "milestone", milestone: m })} className="-mx-1.5 rounded-sm px-1.5 text-[12px] text-action hover:underline max-md:min-h-11 pointer-coarse:min-h-11">
                 {t("plan.edit")}
               </button>
             )}

@@ -79,7 +79,7 @@ export function PartyChip({ name, country, role, outside, href, size = "md", cla
   );
   const cls = cn("inline-flex max-w-full min-w-0 items-center gap-1.5 align-middle", size === "sm" ? "text-[12.5px]" : "text-[13px]", className);
   return href ? (
-    <Link href={href} className={cn(cls, "rounded-sm hover:[&>span:nth-child(2)]:underline")}>
+    <Link href={href} className={cn(cls, touchTarget, "rounded-sm hover:[&>span:nth-child(2)]:underline")}>
       {body}
     </Link>
   ) : (

@@ -201,7 +201,7 @@ function CommentItem({ c, members, readOnly }: { c: Comment; members: Member[]; 
             <Popover
               label={t("comments.editHistory")}
               trigger={(p) => (
-                <button {...p} type="button" className="text-[12px] text-ink-4 underline decoration-dotted underline-offset-2 hover:text-ink">
+                <button {...p} type="button" className="relative text-[12px] text-ink-4 underline decoration-dotted underline-offset-2 after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 hover:text-ink">
                   {t("comments.edited")}
                 </button>
               )}

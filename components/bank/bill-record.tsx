@@ -3,13 +3,14 @@
 // BNK-01 Bank submission record: the bill with its moves (lodge, forwarded, payment, refused, cancelled), the
 // documents and covering letter (BNK-02), the bank's discrepancies (BNK-03) and acceptance and maturity (BNK-04).
 import Link from "next/link";
+import { cn } from "@/lib/cn";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { versionOf } from "@/lib/api/core/etag";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { useBreadcrumb } from "@/components/shell/shell-context";
-import { Banner, Button, ButtonLink, Callout, DateInput, KeyValueList, MoneyInput, Select, Tag, TextInput, Textarea, useToast } from "@/components/ui";
+import { Banner, Button, ButtonLink, Callout, DateInput, KeyValueList, MoneyInput, Select, Tag, TextInput, Textarea, touchTarget, useToast } from "@/components/ui";
 import { IconPlus } from "@/components/ui/icons";
 import { DateText, FieldList, HistoryList, InlineField, MoneyText, NotStated, RecordPage, StatusText, useRecordWrite, type RecordAction } from "@/components/patterns";
 import {
@@ -207,7 +208,7 @@ function Overview({ b, ro, write }: { b: BankSubmission; ro: boolean; write: Ret
             { key: "bank", label: t("bank.create.bank"), value: b.bank_name },
             { key: "drawee", label: t("bank.create.drawee"), value: b.drawee_name },
             { key: "account", label: t("bank.create.account"), value: b.credit_account_label },
-            { key: "lc", label: t("bank.register.columns.lc"), value: b.lc_id && b.lc_number ? <Link className="mono text-action hover:underline" href={`/letters-of-credit/${b.lc_id}`}>{b.lc_number}</Link> : null },
+            { key: "lc", label: t("bank.register.columns.lc"), value: b.lc_id && b.lc_number ? <Link className={cn(touchTarget, "mono text-action hover:underline")} href={`/letters-of-credit/${b.lc_id}`}>{b.lc_number}</Link> : null },
             { key: "shipments", label: t("bank.register.columns.shipments"), value: (b.shipments ?? []).length ? <span className="mono">{(b.shipments ?? []).map((s) => s.ref).join(", ")}</span> : null },
             { key: "accepted", label: t("bank.acceptance.date"), value: b.acceptance_date ? <DateText value={b.acceptance_date} /> : null },
             { key: "acceptanceRef", label: t("bank.acceptance.ref"), value: b.acceptance_ref, mono: !!b.acceptance_ref },

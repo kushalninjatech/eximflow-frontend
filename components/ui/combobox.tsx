@@ -322,7 +322,7 @@ export function Combobox(props: ComboboxProps) {
             onChange("");
             inputRef.current?.focus();
           }}
-          className="flex size-6 shrink-0 items-center justify-center rounded-md text-ink-4 hover:bg-subtle hover:text-ink"
+          className="relative flex size-6 shrink-0 items-center justify-center rounded-md text-ink-4 after:absolute after:-inset-2.5 hover:bg-subtle hover:text-ink"
         >
           <IconClose size={12} />
         </button>

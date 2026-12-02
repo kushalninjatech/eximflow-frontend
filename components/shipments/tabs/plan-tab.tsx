@@ -5,7 +5,7 @@
 // blocked ones still need), inland transport (SHP-18), required documents progress and the next deadlines.
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { Button, Countdown, IconArrowRight, IconCheck, IconPlus, Ring, Tooltip } from "@/components/ui";
+import { Button, Countdown, IconArrowRight, IconCheck, IconPlus, Ring, Tooltip, touchTarget } from "@/components/ui";
 import { AiMark } from "@/components/ai";
 import { formatInZones } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
@@ -93,7 +93,7 @@ function CutoffClocks() {
   const zone = portTimeZone(d.pol) ?? undefined;
   const cut = [...d.cutoffs].sort((a, b) => Number(a.done) - Number(b.done) || Date.parse(a.at) - Date.parse(b.at));
   return (
-    <Section title={t("plan.cutoffs.title")} description={d.pol ? t("plan.cutoffs.where", { port: d.pol }) : undefined} actions={<Link href={href("booking")} className="text-[12.5px] font-medium text-action hover:underline">{t("plan.cutoffs.manage")}</Link>}>
+    <Section title={t("plan.cutoffs.title")} description={d.pol ? t("plan.cutoffs.where", { port: d.pol }) : undefined} actions={<Link href={href("booking")} className={cn(touchTarget, "text-[12.5px] font-medium text-action hover:underline")}>{t("plan.cutoffs.manage")}</Link>}>
       {cut.length === 0 ? (
         <p className="m-0 text-[13px] text-ink-4">{t("plan.cutoffs.none")}</p>
       ) : (
@@ -241,7 +241,7 @@ function DocumentsProgress() {
     .sort((a, b) => Number(b.blocks_customs) - Number(a.blocks_customs) || Number(b.overdue) - Number(a.overdue));
   const pct = s?.percent_complete ?? 0;
   return (
-    <Section title={t("plan.docs.title")} count={s ? `${s.approved + s.waived}/${s.required}` : undefined} actions={<Link href={ctx.href("documents")} className="text-[12.5px] font-medium text-action hover:underline">{t("plan.docs.open")}</Link>}>
+    <Section title={t("plan.docs.title")} count={s ? `${s.approved + s.waived}/${s.required}` : undefined} actions={<Link href={ctx.href("documents")} className={cn(touchTarget, "text-[12.5px] font-medium text-action hover:underline")}>{t("plan.docs.open")}</Link>}>
       <div className="flex items-center gap-4">
         <Ring pct={pct} label={t("plan.docs.percent", { pct })} size={64} tone={pct >= 100 ? "ok" : "info"}>
           <span className="text-[14px] font-semibold tabular-nums">{pct}%</span>

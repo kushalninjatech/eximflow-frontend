@@ -3,10 +3,11 @@
 // LC-03f Presentations: the bank submissions under this LC, a new presentation, and "Check before presenting"
 // (UCP 600 dates and amount, every 46A document with enough originals, open soft clauses, scrutiny incomplete).
 import Link from "next/link";
+import { cn } from "@/lib/cn";
 import { useMemo, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { useAiFeature } from "@/lib/api/me";
-import { Button, ButtonLink, Callout, DateInput, MoneyInput, NumberInput } from "@/components/ui";
+import { Button, ButtonLink, Callout, DateInput, MoneyInput, NumberInput, touchTarget } from "@/components/ui";
 import { AiLabel } from "@/components/ai";
 import { IconPlus } from "@/components/ui/icons";
 import { DateText, MoneyText, StatusText } from "@/components/patterns";
@@ -44,7 +45,7 @@ export function PresentationsTab({ lc, readOnly }: { lc: LetterOfCredit; readOnl
           <ul className="m-0 flex list-none flex-col divide-y divide-hairline p-0">
             {rows.map((r) => (
               <li key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 md:grid-cols-[160px_minmax(0,1fr)_160px_150px] md:px-5">
-                <Link href={`/bank-submissions/${r.id}`} className="mono text-[13px] font-medium text-action hover:underline">
+                <Link href={`/bank-submissions/${r.id}`} className={cn(touchTarget, "mono text-[13px] font-medium text-action hover:underline")}>
                   {r.ref}
                 </Link>
                 <span className="text-[12.5px] text-ink-3 max-md:order-3">
@@ -145,7 +146,7 @@ function PresentationCheck({ lc, priorDrawings }: { lc: LetterOfCredit; priorDra
         )}
         <div className="flex flex-wrap items-center justify-between gap-3">
           {ai.enabled && shipmentLinks[0]?.ref ? (
-            <Link href={`/shipments/${shipmentLinks[0].ref}/documents`} className="inline-flex items-center gap-2 text-[12.5px] text-action hover:underline">
+            <Link href={`/shipments/${shipmentLinks[0].ref}/documents`} className={cn(touchTarget, "inline-flex items-center gap-2 text-[12.5px] text-action hover:underline")}>
               <AiLabel size="xs">{t("presentation.aiCheck")}</AiLabel>
             </Link>
           ) : (

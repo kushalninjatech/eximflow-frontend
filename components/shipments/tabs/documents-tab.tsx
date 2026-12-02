@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { cn } from "@/lib/cn";
-import { Button, Countdown, Dialog, DropdownMenu, EmptyState, IconButton, IconMore, IconRefresh, Pill, Textarea, Tooltip, useToast, type MenuEntry } from "@/components/ui";
+import { Button, Countdown, Dialog, DropdownMenu, EmptyState, IconButton, IconMore, IconRefresh, Pill, Textarea, Tooltip, touchTarget, useToast, type MenuEntry } from "@/components/ui";
 import { AiLabel } from "@/components/ai";
 import { formatRelative } from "@/lib/format";
 import { useAiFeature } from "@/lib/api/me";
@@ -101,7 +101,7 @@ function Row({ doc, onWaive }: { doc: RequiredDocument; onWaive: (d: RequiredDoc
           {owner && <span>· {owner}</span>}
           {doc.sources.length > 0 && (
             <Tooltip content={<span className="whitespace-pre-line">{doc.sources.join("\n")}</span>}>
-              <button type="button" className="rounded-sm underline decoration-dotted underline-offset-2 hover:text-ink">
+              <button type="button" className={cn(touchTarget, "rounded-sm underline decoration-dotted underline-offset-2 hover:text-ink")}>
                 · {t("documents.why", { count: doc.sources.length })}
               </button>
             </Tooltip>

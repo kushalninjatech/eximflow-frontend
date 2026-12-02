@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { cn } from "@/lib/cn";
-import { Button, Checkbox, Countdown, DateInput, EmptyState, IconPlus, Pill, Select, TextInput, useToast } from "@/components/ui";
+import { Button, Checkbox, Countdown, DateInput, EmptyState, IconPlus, Pill, Select, TextInput, touchTarget, useToast } from "@/components/ui";
 import { AiMark } from "@/components/ai";
 import { isApiError } from "@/lib/api/core/errors";
 import { useErrorText } from "@/lib/i18n/errors";
@@ -95,7 +95,7 @@ export function TasksTab() {
         title={t("tasks.title")}
         count={open.length}
         actions={
-          <Link href="/settings/playbooks" className="text-[12.5px] font-medium text-action hover:underline">
+          <Link href="/settings/playbooks" className={cn(touchTarget, "text-[12.5px] font-medium text-action hover:underline")}>
             {t("tasks.playbook")}
           </Link>
         }

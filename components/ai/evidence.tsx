@@ -80,7 +80,7 @@ export function ExplainPopover({ explanation, trigger, onOpenEvidence, label }: 
     <RP.Root open={open} onOpenChange={setOpen}>
       <RP.Trigger asChild>
         {trigger ?? (
-          <button type="button" className="inline-flex h-6 items-center rounded-md px-1.5 text-[12px] font-medium text-action hover:bg-action-tint max-md:h-9" aria-label={label ?? t("ai.why")}>
+          <button type="button" className="relative inline-flex h-6 items-center rounded-md px-1.5 text-[12px] font-medium text-action after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 hover:bg-action-tint max-md:h-9" aria-label={label ?? t("ai.why")}>
             {t("ai.why")}
           </button>
         )}

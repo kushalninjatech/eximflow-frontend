@@ -2,7 +2,7 @@
 
 // Risk chip: the level as colour + word, the lead reason as text; the popover lists every reason by severity.
 import { cn } from "@/lib/cn";
-import { Popover } from "@/components/ui";
+import { Popover, touchTarget } from "@/components/ui";
 import { formatRelative } from "@/lib/format";
 import { toneDot } from "@/lib/tone";
 import type { RiskLevel, RiskReason } from "@/lib/api/shipments";
@@ -79,7 +79,7 @@ export function RiskChip({ level, reasons, refLabel, computedAt, variant = "chip
     <Popover
       label={label}
       trigger={
-        <button type="button" className={cn("press inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-semibold max-md:h-8", CHIP[level], className)}>
+        <button type="button" className={cn("press inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12px] font-semibold max-md:h-8", touchTarget, CHIP[level], className)}>
           <RiskDot level={level} />
           {label}
           {reasons.length > 0 && <span className="font-normal">· {reasons.length}</span>}
