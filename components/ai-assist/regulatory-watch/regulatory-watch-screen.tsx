@@ -43,7 +43,10 @@ function ProposalRow({ p, onOpen, i }: { p: PackChangeProposal; onOpen: () => vo
         <DiffInline p={p} diff={diff} className="min-w-0" />
         <span className="text-[12.5px] text-ink-3">
           {formatDate(p.effective_from, { day: "numeric", month: "short", year: "numeric" })}
-          <span className={cn("block text-[12px]", state === "future" && days <= 14 ? "text-warn-ink" : "text-ink-4")}>{state === "future" ? t("regwatch.effectiveIn", { days }) : t(`regwatch.effective.${state}`)}</span>
+          {/* A rejected or replaced reading never reached the pack: its date isn't a countdown any more. */}
+          {p.status !== "rejected" && p.status !== "superseded" && (
+            <span className={cn("block text-[12px]", state === "future" && days <= 14 ? "text-warn-ink" : "text-ink-4")}>{state === "future" ? t("regwatch.effectiveIn", { days }) : t(`regwatch.effective.${state}`)}</span>
+          )}
         </span>
         <span className="flex items-center gap-3 md:justify-end">
           <StatusText tone={statusTone(p.status)}>{t(`regwatch.status.${p.status}`)}</StatusText>

@@ -176,9 +176,11 @@ export function ProposalDrawer({ id, onClose, onOpen }: { id: string | null; onC
                       <span>
                         {formatDate(p.effective_from, { day: "numeric", month: "short", year: "numeric" })}
                         {p.effective_to ? ` – ${formatDate(p.effective_to, { day: "numeric", month: "short", year: "numeric" })}` : ""}
-                        <span className="ms-2 text-ink-4">
-                          {effectiveState(p) === "future" ? t("regwatch.effectiveIn", { days: daysUntilEffective(p) }) : t(`regwatch.effective.${effectiveState(p)}`)}
-                        </span>
+                        {p.status !== "rejected" && p.status !== "superseded" && (
+                          <span className="ms-2 text-ink-4">
+                            {effectiveState(p) === "future" ? t("regwatch.effectiveIn", { days: daysUntilEffective(p) }) : t(`regwatch.effective.${effectiveState(p)}`)}
+                          </span>
+                        )}
                       </span>
                     ),
                   },
