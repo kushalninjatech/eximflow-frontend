@@ -51,7 +51,7 @@ export function LotScreen({ id }: { id: string }) {
           status: (
             <span className="inline-flex flex-wrap items-center gap-2">
               <QcPill status={l.qc_status} />
-              <Link href={`/products/${l.product_id}`} className="mono text-[12.5px] text-action hover:underline">
+              <Link href={`/products/${l.product_id}`} className="mono text-[12.5px] text-action hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center">
                 {l.sku}
               </Link>
               {l.batch_no && <span className="text-[12.5px] text-ink-4">{t("lot.batch", { batch: l.batch_no })}</span>}

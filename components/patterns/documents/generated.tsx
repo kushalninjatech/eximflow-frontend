@@ -181,7 +181,7 @@ export function GeneratedDocumentSurface({ screen = "DOC-04", title, documentId,
           {phone && (
             <div role="radiogroup" aria-label={t("doc.pane")} className="flex rounded-control bg-canvas p-[3px]">
               {(["form", "preview"] as const).map((p) => (
-                <button key={p} type="button" role="radio" aria-checked={pane === p} onClick={() => setPane(p)} className={cn("h-10 flex-1 rounded-md text-[13px]", pane === p ? "bg-panel font-medium shadow-tab" : "text-ink-3")}>
+                <button key={p} type="button" role="radio" aria-checked={pane === p} onClick={() => setPane(p)} className={cn("h-11 flex-1 rounded-md text-[13px]", pane === p ? "bg-panel font-medium shadow-tab" : "text-ink-3")}>
                   {p === "form" ? t("doc.data") : t("doc.preview")}
                 </button>
               ))}
