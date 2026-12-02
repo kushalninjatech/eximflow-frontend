@@ -359,20 +359,25 @@ const KIND_WIDTH: Record<string, number> = { ref: 156, money: 160, number: 110, 
  */
 export function fitColumns<Row>(columns: TableColumn<Row>[], available: number, drop: readonly string[], selectable = false): TableColumn<Row>[] {
   const widthOf = (c: TableColumn<Row>) => c.width ?? KIND_WIDTH[c.kind ?? ""] ?? 180;
-  const room = available - (selectable ? 44 : 0) - 52;
-  let total = columns.filter((c) => !c.hidden).reduce((n, c) => n + widthOf(c), 0);
-  const hide = new Set<string>();
-  for (const id of drop) {
-    if (total <= room) break;
-    const c = columns.find((x) => x.id === id && !x.hidden);
-    if (!c) continue;
-    hide.add(id);
-    total -= widthOf(c);
-  }
-  // Still too wide: tighten every column a little (cells truncate) rather than cut the last one off.
-  // Reference chips keep their width (they carry a copy button); the others give way.
+  const room = available - (selectable ? 44 : 0) - 60;
+  // Reference chips keep their width (they carry a copy button); the others can narrow (cells truncate).
   const rigid = (c: TableColumn<Row>) => c.kind === "ref" || c.hideable === false;
-  const fixed = columns.filter((c) => !c.hidden && !hide.has(c.id) && rigid(c)).reduce((n, c) => n + widthOf(c), 0);
+  const hide = new Set<string>();
+  const shown = () => columns.filter((c) => !c.hidden && !hide.has(c.id));
+  const sum = (cs: TableColumn<Row>[]) => cs.reduce((n, c) => n + widthOf(c), 0);
+  // Narrowing the flexible columns by up to 15% beats losing a column; past that, drop the least important.
+  const fitsNarrowed = () => {
+    const fixedW = sum(shown().filter(rigid));
+    return fixedW + sum(shown().filter((c) => !rigid(c))) * 0.85 <= room;
+  };
+  for (const id of drop) {
+    if (fitsNarrowed()) break;
+    const c = columns.find((x) => x.id === id && !x.hidden);
+    if (c) hide.add(id);
+  }
+  const total = sum(shown());
+  // Still too wide: tighten every flexible column (by up to a quarter) rather than cut the last one off.
+  const fixed = sum(shown().filter(rigid));
   const squeeze = total > room ? Math.max(0.75, (room - fixed) / Math.max(1, total - fixed)) : 1;
   if (!hide.size && squeeze === 1) return columns;
   return columns.map((c) => {

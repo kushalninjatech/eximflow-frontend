@@ -42,6 +42,21 @@ describe("DataTable", () => {
     expect(refs[0]).toContain("SO-3");
   });
 
+  it("a click on a row's action menu runs that action, not the row's open", async () => {
+    const onRowOpen = vi.fn();
+    const onSelect = vi.fn();
+    renderWithProviders(
+      <DataTable label="Orders" rows={rows} columns={columns} getRowId={(r) => r.id} fill={false} onRowOpen={onRowOpen} rowActions={() => [{ id: "x", label: "Transfer", onSelect }]} />,
+    );
+    const trigger = screen.getAllByRole("button", { name: /actions/i })[0];
+    fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false, pointerType: "mouse" });
+    fireEvent.keyDown(trigger, { key: "Enter" });
+    const item = await screen.findByRole("menuitem", { name: "Transfer" });
+    fireEvent.click(item);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onRowOpen).not.toHaveBeenCalled();
+  });
+
   it("selects rows (shift for ranges) and runs a bulk action", () => {
     const run = vi.fn();
     renderWithProviders(<DataTable label="Orders" rows={rows} columns={columns} getRowId={(r) => r.id} fill={false} bulkActions={[{ id: "a", label: "Archive", run }]} />);

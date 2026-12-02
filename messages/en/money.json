@@ -479,7 +479,7 @@
     "addShipment": "Add shipment",
     "splitEvenly": "Split evenly",
     "allocateHint": "Allocate the bill to shipments so their margin shows it.",
-    "allocatedOf": "{allocated} of {total} {currency} allocated",
+    "allocatedOf": "{allocated} of {total} allocated",
     "notes": "Notes",
     "statusLabel": "Payable",
     "outstanding": "Still to pay",

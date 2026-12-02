@@ -31,7 +31,9 @@ export function ComplianceScreen() {
   const q = useComplianceCalendar(kind ? { kind: [kind] } : {});
   const items = useMemo(() => q.data?.items ?? [], [q.data]);
   const buckets = useMemo(() => calendarBuckets(items, today), [items, today]);
-  const kindsPresent = useMemo(() => KINDS.filter((k) => (q.data?.items ?? []).some((i) => i.kind === k) || k === kind), [q.data, kind]);
+  // Chips come from the whole calendar (the same cached query when no kind is picked), so picking one keeps the others.
+  const all = useComplianceCalendar({});
+  const kindsPresent = useMemo(() => KINDS.filter((k) => (all.data?.items ?? []).some((i) => i.kind === k) || k === kind), [all.data, kind]);
 
   const events = useMemo<CalendarEvent[]>(
     () =>

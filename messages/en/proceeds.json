@@ -163,7 +163,8 @@
     "choose": "Choose a realisation",
     "noneReady": "No realisation is waiting for its certificate",
     "enterConfirm": "Record certificate",
-    "recorded": "{name} recorded"
+    "recorded": "{name} recorded",
+    "recordAgainst": "Record against a realisation"
   },
   "request": {
     "title": "Extension or write-off",

@@ -7,7 +7,7 @@ import { splitByWeights, useCreateVendorBill, useShipmentRefs, useUpdateVendorBi
 import * as D from "@/lib/api/payments/decimal";
 import { cn } from "@/lib/cn";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Dialog, Amount, useMoneyT, useRuleText, useWorkspaceDay } from "../shared";
+import { Dialog, Amount, moneyLabel, useMoneyT, useRuleText, useWorkspaceDay } from "../shared";
 
 export const BILL_CATEGORIES: VendorBillCategory[] = ["freight", "customs_broker", "transport", "inspection", "bank", "insurance", "port", "other"];
 
@@ -180,7 +180,7 @@ export function VendorBillDialog({ open, onClose, bill, onSaved }: { open: boole
             </Button>
             {allocs.length > 0 && (
               <span className={cn("text-[13px]", D.eq(allocated, totals.total) ? "text-ok-ink" : "text-warn-ink")}>
-                {t("costs.allocatedOf", { allocated: D.roundMoney(allocated, currency), total: totals.total, currency })}
+                {t("costs.allocatedOf", { allocated: moneyLabel(D.roundMoney(allocated, currency), currency), total: moneyLabel(totals.total, currency) })}
               </span>
             )}
           </div>

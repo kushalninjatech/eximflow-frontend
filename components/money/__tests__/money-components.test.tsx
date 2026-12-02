@@ -10,7 +10,8 @@ import { invoicesApi, type InvoiceDetail } from "@/lib/api/invoices";
 import { moneyDirectory } from "@/lib/api/payments";
 import { db, resetAllMoneyMocks } from "@/lib/api/payments/mock";
 import { NoteDialog } from "../invoices/note-dialog";
-import { StatusPill, TableMoney, inValues, moneyLabel, toTone } from "../shared";
+import type { TableColumn } from "@/components/patterns";
+import { StatusPill, TableMoney, fitColumns, inValues, moneyLabel, toTone } from "../shared";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/payments",
@@ -117,5 +118,47 @@ describe("INV-03 credit note dialog", () => {
     fireEvent.change(screen.getByLabelText(/^Reason/), { target: { value: "Courier" } });
     fireEvent.click(screen.getByRole("button", { name: "Issue debit note" }));
     expect(await screen.findByText("Finalise the invoice before adding notes to it.")).toBeTruthy();
+  });
+});
+
+describe("fitColumns (tables that fit tablets and laptops)", () => {
+  type R = { id: string };
+  const cols: TableColumn<R>[] = [
+    { id: "ref", header: "Ref", kind: "ref", width: 150, hideable: false },
+    { id: "party", header: "Customer", kind: "party", width: 200 },
+    { id: "issued", header: "Issued", kind: "date", width: 130 },
+    { id: "due", header: "Due", kind: "date", width: 130 },
+    { id: "total", header: "Total", kind: "money", width: 150 },
+    { id: "owed", header: "Still owed", kind: "money", width: 150 },
+    { id: "status", header: "Status", kind: "status", width: 130 },
+    { id: "notes", header: "Notes", hidden: true },
+  ];
+  const visible = (cs: TableColumn<R>[]) => cs.filter((c) => !c.hidden).map((c) => c.id);
+  const width = (cs: TableColumn<R>[]) => cs.filter((c) => !c.hidden).reduce((n, c) => n + (c.width ?? 0), 0);
+
+  it("leaves a table that fits alone", () => {
+    expect(fitColumns(cols, 1400, ["issued", "total"])).toBe(cols);
+  });
+
+  it("narrows before it drops, by at most 15%", () => {
+    // 1040 of columns; room 1000 - 60 = 940 fits once the flexible ones give ~11%.
+    const out = fitColumns(cols, 1000, ["issued", "total"]);
+    expect(visible(out)).toEqual(["ref", "party", "issued", "due", "total", "owed", "status"]);
+    expect(width(out)).toBeLessThanOrEqual(940);
+    expect(out.find((c) => c.id === "ref")?.width).toBe(150);
+  });
+
+  it("drops the least important columns first, then narrows the rest; reference chips keep their width", () => {
+    const out = fitColumns(cols, 760, ["issued", "total"], true);
+    expect(visible(out)).toEqual(["ref", "party", "due", "owed", "status"]);
+    expect(out.find((c) => c.id === "ref")?.width).toBe(150);
+    expect(width(out)).toBeLessThanOrEqual(760 - 44 - 60);
+    expect(out.find((c) => c.id === "notes")?.hidden).toBe(true);
+  });
+
+  it("never narrows a column below a quarter off or below its minimum", () => {
+    const out = fitColumns(cols.map((c) => (c.id === "party" ? { ...c, minWidth: 190 } : c)), 500, []);
+    expect(out.find((c) => c.id === "party")?.width).toBe(190);
+    expect(out.find((c) => c.id === "total")?.width).toBe(Math.floor(150 * 0.75));
   });
 });

@@ -9,6 +9,7 @@ import { Banner, Card, EmptyState, HiddenForRole, MoneyText, Select, Skeleton } 
 import { marginVariance, useShipmentMargin, useShipmentRefs, type ShipmentMargin } from "@/lib/api/payments";
 import * as D from "@/lib/api/payments/decimal";
 import { cn } from "@/lib/cn";
+import { formatNumber } from "@/lib/format";
 import { MoneyTabs, useMoneyAccess, useMoneyT, useSetParams, useUrlFlag } from "../shared";
 
 export function MarginScreen() {
@@ -81,11 +82,11 @@ function MarginTile({ label, amount, money, currency, compare }: { label: string
   return (
     <Card className="flex flex-col gap-1 p-4">
       <span className="text-[12.5px] font-medium text-ink-4">{label}</span>
-      <span className="text-[24px] font-semibold tabular-nums tracking-[-0.015em]">{amount ? `${amount}%` : "—"}</span>
+      <span className="text-[24px] font-semibold tabular-nums tracking-[-0.015em]">{amount ? `${formatNumber(amount, 1)}%` : "—"}</span>
       {money && <MoneyText amount={money} currency={currency} size="sm" className="text-ink-3" />}
       {delta && !D.isZero(delta) && (
         <span className={cn("text-[12px] font-medium tabular-nums", D.isNegative(delta) ? "text-block-ink" : "text-ok-ink")}>
-          {t("margin.vsCosted", { points: `${D.isNegative(delta) ? "" : "+"}${delta}` })}
+          {t("margin.vsCosted", { points: `${D.isNegative(delta) ? "" : "+"}${formatNumber(delta, 1)}` })}
         </span>
       )}
     </Card>

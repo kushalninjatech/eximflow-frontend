@@ -27,6 +27,7 @@ function Certificates() {
   const pack = useHomePack();
   const { canWrite } = useMoneyAccess();
   const [mode] = useUrlFlag("record");
+  const [prefill] = useUrlFlag("number");
   const setParams = useSetParams();
   const name = pack.pack?.realisation?.certificate?.name ?? t("certificate.generic");
   const declaration = packTerm(pack.code, "exportDeclaration", pack.pack);
@@ -100,10 +101,20 @@ function Certificates() {
         isEmpty={rows.length === 0}
         empty={{ title: t("certificate.emptyTitle", { name }), body: t("certificate.emptyBody") }}
       >
-        <DataTable label={t("certificate.title")} list={list} rows={rows} columns={fitted} getRowId={(r) => r.id} sorting="client" hasMore={q.hasMore} loadingMore={q.isLoadingMore} onLoadMore={q.loadMore} persistKey="money-certificates" />
+        <DataTable
+          label={t("certificate.title")}
+          list={list}
+          rows={rows}
+          columns={fitted}
+          getRowId={(r) => r.id}
+          sorting="client"
+          // Unmatched and ambiguous certificates are left for a person: open "Enter number" with this one filled in.
+          onRowOpen={canWrite ? (r) => (r.match_status !== "matched" ? setParams({ record: "number", number: r.number }) : undefined) : undefined}
+          rowActions={(r) => (canWrite && r.match_status !== "matched" ? [{ id: "record", label: t("certificate.recordAgainst"), onSelect: () => setParams({ record: "number", number: r.number }) }] : [])}
+          hasMore={q.hasMore} loadingMore={q.isLoadingMore} onLoadMore={q.loadMore} persistKey="money-certificates" />
       </ListPage>
       <ImportDialog open={mode === "upload"} name={name} onClose={() => setParams({ record: null })} />
-      <EnterNumberDialog open={mode === "number"} name={name} onClose={() => setParams({ record: null })} />
+      <EnterNumberDialog open={mode === "number"} name={name} initialNumber={prefill ?? ""} initialDate={q.items.find((c) => c.number === prefill)?.issued_on ?? null} onClose={() => setParams({ record: null, number: null })} />
     </>
   );
 }
@@ -214,7 +225,7 @@ function ImportDialog({ open, name, onClose }: { open: boolean; name: string; on
   );
 }
 
-function EnterNumberDialog({ open, name, onClose }: { open: boolean; name: string; onClose: () => void }) {
+function EnterNumberDialog({ open, name, initialNumber, initialDate, onClose }: { open: boolean; name: string; initialNumber: string; initialDate: string | null; onClose: () => void }) {
   const t = useProceedsT();
   const errorText = useErrorText();
   const toast = useToast();
@@ -225,9 +236,18 @@ function EnterNumberDialog({ open, name, onClose }: { open: boolean; name: strin
   const ready = open_.items.filter((x) => x.stages.filter((s) => !s.done).length === 1 && !lastOf(x).done);
   const record = useRecordRealisationStage();
   const [rid, setRid] = useState("");
-  const [number, setNumber] = useState("");
-  const [date, setDate] = useState<string | null>(today);
+  const [number, setNumber] = useState(initialNumber);
+  const [date, setDate] = useState<string | null>(initialDate ?? today);
   const [error, setError] = useState<string | null>(null);
+  const [seen, setSeen] = useState({ open, initialNumber, initialDate });
+  if (seen.open !== open || seen.initialNumber !== initialNumber || seen.initialDate !== initialDate) {
+    setSeen({ open, initialNumber, initialDate });
+    if (open) {
+      setNumber(initialNumber);
+      setDate(initialDate ?? today);
+      setError(null);
+    }
+  }
   const r = ready.find((x) => x.id === rid);
   const last = r ? lastOf(r) : ready[0] ? lastOf(ready[0]) : null;
   async function submit() {
