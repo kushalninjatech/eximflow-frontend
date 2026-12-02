@@ -5,6 +5,7 @@
 // letterhead lines, logo and letterhead images, the template source (with the line of any error while typing),
 // and a live preview on sample data. Making one the default clears the other default of that language. Buyer
 // variants (TPL-03) sit below. TPL-04 (the designer) opens the same source full screen.
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
@@ -32,7 +33,7 @@ import {
   type ComposeDocType,
   type DocumentTemplate,
 } from "@/lib/api/documents";
-import { LETTERHEAD_MAX_LINES, baseLanguage, validateLetterhead, validateTemplate } from "@/lib/api/documents/logic";
+import { LETTERHEAD_MAX_LINES, addBlock, baseLanguage, layoutSource, readLayout, updateBlock, validateLetterhead, validateTemplate, type BlockKind, type Layout } from "@/lib/api/documents/logic";
 import { sampleContext, templateView } from "@/lib/api/documents/mock/compose";
 import { SHIPMENTS } from "@/lib/api/documents/mock/world";
 import { useLanguageName } from "./generate-dialog";
@@ -62,7 +63,7 @@ export function TemplateTypeScreen({ type }: { type: ComposeDocType }) {
   const list = templates.items.filter((x) => !x.archived_at);
   const selected = search.get("template");
   const newFrom = search.get("new");
-  const firstId = list.find((x) => x.is_default)?.id ?? list[0]?.id ?? null;
+  const firstId = list.find((x) => x.is_default && baseLanguage(x.locale) === "en")?.id ?? list.find((x) => x.is_default)?.id ?? list[0]?.id ?? null;
   const activeId = selected ?? (newFrom ? null : firstId);
   const typeBuiltins = (builtins.data ?? []).filter((b) => b.document_type_code === type);
   const go = (q: string) => router.replace(`/settings/templates/${type}${q}`, { scroll: false });
@@ -185,6 +186,8 @@ export function TemplateEditor({ type, template, builtin, all, onCreated, tall }
   const update = useUpdateTemplate(template?.id ?? "");
   const archive = useArchiveTemplate();
   const brand = useBrand();
+  const builtinList = useBuiltinTemplates();
+  const builtinSources = useMemo(() => (builtinList.data ?? []).filter((b) => b.document_type_code === type).map((b) => b.source), [builtinList.data, type]);
   const logo = useUploadBrandImage("logo");
   const letterhead = useUploadBrandImage("letterhead");
 
@@ -282,6 +285,7 @@ export function TemplateEditor({ type, template, builtin, all, onCreated, tall }
             error={lhProblem === "too_many" ? t("templates.letterheadTooMany", { lines: LETTERHEAD_MAX_LINES }) : lhProblem ? t("templates.letterheadLine", { line: lhProblem[0].index + 1 }) : undefined}
           />
           <BrandImages brand={brand.data ?? null} readOnly={readOnly} onLogo={(f) => logo.mutate(f, { onSuccess: () => toast(t("templates.logoSaved")), onError: (e) => toast(errorText(e), { tone: "block" }) })} onLetterhead={(f) => letterhead.mutate(f, { onSuccess: () => toast(t("templates.letterheadSaved")), onError: (e) => toast(errorText(e), { tone: "block" }) })} busy={logo.isPending || letterhead.isPending} />
+          <LayoutWording source={source} type={type} standard={!!builtinSources?.includes(source)} readOnly={readOnly} designHref={`/settings/templates/${type.toLowerCase()}/design${template ? `?template=${template.id}` : ""}`} onChange={(v) => (setSource(v), setServerError(null))} />
           <SourceEditor value={source} onChange={(v) => (setSource(v), setServerError(null))} readOnly={readOnly} errorLine={errorLine} />
           <TemplateStatus check={check} serverError={serverError} />
           {!readOnly && (
@@ -382,6 +386,66 @@ export function SourceEditor({ value, onChange, readOnly, errorLine, rows = 18 }
         />
       </div>
     </div>
+  );
+}
+
+/**
+ * The wording a designer layout prints at the foot of the page: declaration, footer, and the stamp box. Edits
+ * rewrite the source through the layout, so the designer opens it unchanged. Hand-written sources point to the
+ * designer instead.
+ */
+function LayoutWording({ source, type, standard, readOnly, designHref, onChange }: { source: string; type: ComposeDocType; standard: boolean; readOnly: boolean; designHref: string; onChange: (source: string) => void }) {
+  const t = useDocT();
+  const read = useMemo(() => readLayout(source), [source]);
+  if (read.state !== "layout") {
+    return (
+      <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-card border border-line-soft bg-subtle px-3.5 py-2.5 text-[12.5px] text-ink-3">
+        {read.state === "edited" ? t("templates.wording.edited") : standard ? t("templates.wording.standard") : t("templates.wording.byHand")}
+        <Link href={designHref} className="font-medium text-action hover:underline">
+          {t("templates.openDesigner")}
+        </Link>
+      </p>
+    );
+  }
+  const layout = read.layout;
+  const find = (k: BlockKind) => layout.blocks.find((b) => b.kind === k);
+  const set = (l: Layout) => onChange(layoutSource(l));
+  const declaration = find("declaration");
+  const footer = find("footer");
+  const signature = find("signature");
+  const add = (k: BlockKind) => {
+    const at = k === "footer" ? layout.blocks.length : signature ? layout.blocks.indexOf(signature) : layout.blocks.length;
+    set(addBlock(layout, k, at, type).layout);
+  };
+  return (
+    <fieldset className="m-0 flex min-w-0 flex-col gap-3 rounded-card border border-line-soft px-3.5 pb-3.5 pt-2.5">
+      <legend className="px-1 text-[13px] font-medium text-ink-2">{t("templates.wording.title")}</legend>
+      <p className="-mt-1 mb-0 text-[12px] text-ink-4">
+        {t("templates.wording.hint")}{" "}
+        <Link href={designHref} className="font-medium text-action hover:underline">
+          {t("templates.wording.designerLink")}
+        </Link>
+      </p>
+      {declaration ? (
+        <Textarea label={declaration.heading?.trim() || t("templates.wording.declaration")} value={declaration.text ?? ""} onChange={(v) => set(updateBlock(layout, declaration.id, { text: v }))} rows={3} maxLength={1200} disabled={readOnly} />
+      ) : (
+        !readOnly && (
+          <Button size="sm" variant="dashed" icon={<IconPlus size={13} />} onClick={() => add("declaration")} className="self-start">
+            {t("templates.wording.addDeclaration")}
+          </Button>
+        )
+      )}
+      {footer ? (
+        <Textarea label={t("templates.wording.footer")} value={footer.text ?? ""} onChange={(v) => set(updateBlock(layout, footer.id, { text: v }))} rows={2} maxLength={1200} disabled={readOnly} />
+      ) : (
+        !readOnly && (
+          <Button size="sm" variant="dashed" icon={<IconPlus size={13} />} onClick={() => add("footer")} className="self-start">
+            {t("templates.wording.addFooter")}
+          </Button>
+        )
+      )}
+      {signature && <Switch checked={!!signature.stamp} onChange={(v) => set(updateBlock(layout, signature.id, { stamp: v }))} disabled={readOnly} label={t("templates.wording.stamp")} description={t("templates.wording.stampHint")} />}
+    </fieldset>
   );
 }
 

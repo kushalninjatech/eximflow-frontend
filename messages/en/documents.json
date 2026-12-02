@@ -1035,7 +1035,21 @@
     "picker": "Template",
     "copyStandard": "Copy the EximFlow standard ({language})",
     "loading": "Loading…",
-    "count": "{count, plural, one {# template} other {# templates}} in {languages, plural, one {# language} other {# languages}}"
+    "count": "{count, plural, one {# template} other {# templates}} in {languages, plural, one {# language} other {# languages}}",
+    "wording": {
+      "title": "Wording on the page",
+      "hint": "The declaration, footer and stamp box this layout prints.",
+      "designerLink": "Change the layout in the designer",
+      "declaration": "Declaration",
+      "footer": "Footer",
+      "addDeclaration": "Add a declaration",
+      "addFooter": "Add a footer",
+      "stamp": "Space for a stamp above the signature",
+      "stampHint": "A dashed box for the company stamp.",
+      "byHand": "This template is written by hand: change its wording in the source below, or lay it out with blocks.",
+      "edited": "The source was edited by hand after the designer saved it: change it below, or reopen the layout.",
+      "standard": "This template is the EximFlow standard layout: change its wording in the source below, or lay it out with blocks."
+    }
   },
   "variants": {
     "title": "Buyer variants",
@@ -1296,6 +1310,7 @@
       "standard": "Start from the standard layout",
       "keepSource": "Keep the source and go back",
       "footnote": "Nothing changes until you save. Template settings keep the source editor for wording the designer can't express."
-    }
+    },
+    "saveShort": "Save"
   }
 }

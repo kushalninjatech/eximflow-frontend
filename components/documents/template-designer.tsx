@@ -7,6 +7,7 @@
 // with the picked block outlined. Saving writes an ordinary template source (update_template / create_template), so
 // generated documents and the API need nothing new. A template written by hand opens with a choice instead of
 // being overwritten silently. Blocks that print what the document type must print can't be removed.
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useReducer, useRef, useState, type DragEvent, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -198,6 +199,8 @@ function Designer({
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const wide = useMediaQuery("(min-width: 64rem)");
   const ultra = useMediaQuery("(min-width: 105rem)");
+  // Phones: the bar keeps the title; the Save button alone says whether there is something to save.
+  const phone = useMediaQuery("(max-width: 47.99rem)");
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const source = useMemo(() => (layout ? layoutSource(layout) : null), [layout]);
@@ -279,7 +282,7 @@ function Designer({
     <FocusBar
       title={t("designer.title", { type: typeName(type) })}
       subtitle={subtitle}
-      save={layout && !readOnly ? saveState : undefined}
+      save={layout && !readOnly && !phone ? saveState : undefined}
       doneHref={backHref}
       actions={
         layout && !readOnly ? (
@@ -289,7 +292,7 @@ function Designer({
               <IconButton label={t("designer.redo")} shortcut="mod+shift+z" icon={<IconRedo size={15} />} onClick={() => dispatch({ kind: "redo" })} disabled={!history.future.length} />
             </span>
             <Button variant="action" onClick={save} loading={busy} disabled={!dirty} className="max-md:h-11">
-              {template ? t("designer.save") : t("designer.saveNew")}
+              {phone ? t("designer.saveShort") : template ? t("designer.save") : t("designer.saveNew")}
             </Button>
           </>
         ) : null
@@ -993,9 +996,9 @@ function Inspector({
         {b.kind === "letterhead" && (
           <p className="m-0 rounded-control bg-subtle px-3 py-2 text-[12.5px] leading-[18px] text-ink-3">
             {t("designer.letterheadNote")}{" "}
-            <a href={settingsHref} className="font-medium text-action hover:underline">
+            <Link href={settingsHref} className="font-medium text-action hover:underline">
               {t("designer.letterheadLink")}
-            </a>
+            </Link>
           </p>
         )}
         {b.kind === "goods" && <p className="m-0 rounded-control bg-subtle px-3 py-2 text-[12.5px] leading-[18px] text-ink-3">{t("designer.goodsNote")}</p>}
