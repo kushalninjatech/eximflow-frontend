@@ -136,7 +136,7 @@ export function InboxScreen() {
   const noInbox = empty && filter === "all" && !channel && !q;
 
   return (
-    <div data-screen="INB-01" className="flex min-w-0 flex-col lg:h-[calc(100dvh-66px)] lg:overflow-hidden">
+    <div data-screen="INB-01" className="flex min-w-0 flex-col lg:h-[calc(var(--dvh)-66px)] lg:overflow-hidden">
       <div className="flex min-h-0 flex-1">
         {/* list pane */}
         <section aria-labelledby="inbox-title" className={cn("flex min-h-0 w-full flex-col border-line-soft lg:w-[380px] lg:shrink-0 xl:w-[400px] 2xl:w-[420px] lg:border-e", threadId && "max-lg:hidden")}>

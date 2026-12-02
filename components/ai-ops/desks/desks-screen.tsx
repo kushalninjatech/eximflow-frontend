@@ -110,7 +110,7 @@ export function DesksScreen() {
         ) : desks.error ? (
           <ErrorPanel error={desks.error} onRetry={() => desks.refetch()} />
         ) : (
-          <div className="grid gap-4 lg:grid-cols-2 ultra:grid-cols-4">
+          <div className="grid gap-4 lg:grid-cols-2">
             {desks.data!.map((d) => (
               <DeskCard key={d.key} d={d} canSetMode={actor.permissions.includes("settings:manage")} />
             ))}

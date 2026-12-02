@@ -86,7 +86,7 @@ export function ConflictDialog<R extends object>({
 
   return (
     <Dialog open onClose={onCancel} title={t("conflict.title", { noun })} className="w-[min(720px,calc(100vw-24px))]">
-      <div className="flex max-h-[80vh] flex-col">
+      <div className="flex max-h-[calc(var(--dvh)*0.8)] flex-col">
         <div className="flex flex-col gap-4 overflow-auto p-5">
           <p className="m-0 text-[13.5px] leading-5 text-ink-2">{author ? t("conflict.bodyBy", { author, noun }) : t("conflict.body", { noun })}</p>
 

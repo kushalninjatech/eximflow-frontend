@@ -40,7 +40,7 @@ export function StateScreen({
     action: "text-action bg-action-tint ring-action-line",
   }[tone];
   return (
-    <div className={cn("mx-auto flex min-h-[min(70vh,640px)] w-full max-w-[560px] flex-col items-center justify-center gap-4 px-6 py-16 text-center", className)}>
+    <div className={cn("mx-auto flex min-h-[min(calc(var(--dvh)*0.7),640px)] w-full max-w-[560px] flex-col items-center justify-center gap-4 px-6 py-16 text-center", className)}>
       <span className={cn("flex size-12 items-center justify-center rounded-[14px] ring-1 ring-inset", ring)}>
         <ShellIcon name={icon} size={22} />
       </span>

@@ -63,8 +63,8 @@ export function Dialog({ open, onClose, title, description, children, footer, si
       aria-describedby={description ? descId : undefined}
       className={cn(
         m.dialog,
-        "m-auto max-h-[min(88dvh,880px)] overflow-hidden rounded-panel border border-line bg-panel p-0 text-ink shadow-lift backdrop:bg-scrim backdrop:backdrop-blur-[2px]",
-        "max-md:mb-0 max-md:max-h-[92dvh] max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0",
+        "m-auto max-h-[min(calc(var(--dvh)*0.88),880px)] overflow-hidden rounded-panel border border-line bg-panel p-0 text-ink shadow-lift backdrop:bg-scrim backdrop:backdrop-blur-[2px]",
+        "max-md:mb-0 max-md:max-h-[calc(var(--dvh)*0.92)] max-md:w-full max-md:max-w-full max-md:rounded-b-none max-md:border-x-0 max-md:border-b-0",
         // A caller's own width wins (legacy dialogs pass `w-[…]`).
         /(^|\s)w-\[/.test(className ?? "") ? null : DIALOG_SIZE[size ?? "md"],
         className,

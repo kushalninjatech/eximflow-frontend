@@ -145,7 +145,7 @@ export function RecordLookup() {
               ))}
             </div>
           ) : (
-            <ul id={listId} role="listbox" aria-label={t("lookup.results")} className="m-0 max-h-[60vh] list-none overflow-auto p-1">
+            <ul id={listId} role="listbox" aria-label={t("lookup.results")} className="m-0 max-h-[calc(var(--dvh)*0.6)] list-none overflow-auto p-1">
               {options.map((o, i) => (
                 <li
                   key={o.key}

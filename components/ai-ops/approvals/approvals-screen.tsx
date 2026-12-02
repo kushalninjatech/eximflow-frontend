@@ -398,7 +398,7 @@ export function ApprovalsScreen() {
       <PageHeader title={view === "history" ? t("approvals.historyTitle") : t("approvals.title")} meta={meta} actions={headerActions} />
       {!aiOn && <AiOffNote />}
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(320px,400px)_minmax(0,1fr)] ultra:grid-cols-[440px_minmax(0,1fr)]">
-        <aside aria-label={t("approvals.queueLabel")} className="sticky top-14 flex h-[calc(100dvh-64px)] flex-col self-start border-e border-hairline">
+        <aside aria-label={t("approvals.queueLabel")} className="sticky top-14 flex h-[calc(var(--dvh)-64px)] flex-col self-start border-e border-hairline">
           <div className="flex flex-col gap-2 border-b border-hairline px-4 py-3">
             {view === "waiting" && tabs}
             <div className="flex items-center gap-2">

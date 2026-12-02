@@ -149,7 +149,7 @@ export function Thread({ chat, compact, empty, onRestore, showSources = true }: 
 export function PurserIntro({ prompts, onPick, compact }: { prompts: SuggestedPrompt[]; onPick: (text: string) => void; compact?: boolean }) {
   const t = useT("purser");
   return (
-    <div className={cn("flex flex-col gap-6", compact ? "pt-2" : "items-center pt-[8vh] text-center max-md:pt-6")}>
+    <div className={cn("flex flex-col gap-6", compact ? "pt-2" : "items-center pt-[calc(var(--dvh)*0.08)] text-center max-md:pt-6")}>
       <div className={cn("flex flex-col gap-3", !compact && "items-center")}>
         <span className={cn("flex items-center justify-center rounded-[14px] ring-ai", compact ? "size-10" : "size-14")}>
           <AiMark size={compact ? 20 : 26} />

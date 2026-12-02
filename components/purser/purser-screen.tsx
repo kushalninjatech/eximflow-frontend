@@ -21,7 +21,7 @@ import { DraftCard, dedupe } from "./message";
 import { PurserIntro, Thread } from "./thread";
 import { usePurserChat } from "./use-purser-chat";
 
-const HEIGHT = "h-[calc(100dvh-120px-env(safe-area-inset-bottom))] shell:h-[calc(100dvh-66px)]";
+const HEIGHT = "h-[calc(var(--dvh)-120px-env(safe-area-inset-bottom))] shell:h-[calc(var(--dvh)-66px)]";
 
 const RAIL_TYPES = ["shipment", "document", "party", "invoice", "quotation", "message_thread", "memory"] as const;
 function typeLabel(t: ReturnType<typeof useT<"purser">>, type: string): string {

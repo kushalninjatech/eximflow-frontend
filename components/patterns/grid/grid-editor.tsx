@@ -103,7 +103,7 @@ function PasteMapping<R extends GridRow>({ data, columns, onCancel, onApply }: {
   const mapped = mapping.filter(Boolean).length;
   return (
     <Dialog open onClose={onCancel} title={t("grid.pasteTitle", { count: body.length })} className="w-[min(860px,calc(100vw-24px))]">
-      <div className="flex max-h-[80vh] flex-col">
+      <div className="flex max-h-[calc(var(--dvh)*0.8)] flex-col">
         <div className="flex flex-col gap-3 overflow-auto p-5">
           <p className="m-0 text-[13.5px] text-ink-2">{t("grid.pasteBody")}</p>
           <label className="flex items-center gap-2 text-[13px] text-ink-3">

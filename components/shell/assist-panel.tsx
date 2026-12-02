@@ -232,7 +232,7 @@ export function AssistPanel() {
           "flex w-[400px] shrink-0 flex-col border-line bg-panel",
           overlay
             ? "fixed inset-y-0 end-0 z-[80] border-s shadow-[0_24px_64px_-16px_rgb(15_21_32/0.4)] motion-safe:animate-[sheet-in-right_240ms_var(--ease-out-expo)] max-shell:inset-0 max-shell:w-full max-shell:border-0"
-            : "sticky top-14 h-[calc(100dvh-64px)] rounded-panel border motion-safe:animate-[sheet-in-right_240ms_var(--ease-out-expo)]",
+            : "sticky top-14 h-[calc(var(--dvh)-64px)] rounded-panel border motion-safe:animate-[sheet-in-right_240ms_var(--ease-out-expo)]",
         )}
       >
         <div className="flex h-12 shrink-0 items-center gap-1 border-b border-line ps-2 pe-1.5 max-shell:h-14 max-shell:pt-[env(safe-area-inset-top)]">

@@ -191,7 +191,7 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
   const summary: Partial<ImportJob["summary"]> = job?.summary ?? {};
 
   return (
-    <div data-screen="IMX-02" className={cn("flex min-h-[100dvh] flex-col bg-canvas", className)}>
+    <div data-screen="IMX-02" className={cn("flex min-h-[var(--dvh)] flex-col bg-canvas", className)}>
       <header className="glass sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line px-4 md:px-6">
         <IconSpreadsheet size={18} className="text-ink-4" />
         <h1 className="m-0 min-w-0 flex-1 truncate text-[15px] font-semibold">{t("import.title", { noun })}</h1>

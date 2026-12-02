@@ -34,7 +34,7 @@ function Preview({ item, onClose }: { item: FileItem; onClose: () => void }) {
   const url = preview.data;
   return (
     <Dialog open onClose={onClose} title={item.label ?? item.original_filename} className="w-[min(920px,calc(100vw-24px))]">
-      <div className="flex h-[70vh] items-center justify-center bg-canvas p-3">
+      <div className="flex h-[calc(var(--dvh)*0.7)] items-center justify-center bg-canvas p-3">
         {preview.isLoading ? (
           <span className="text-[13px] text-ink-4">{t("common.loading")}</span>
         ) : url && item.mime_type.startsWith("image/") ? (

@@ -438,6 +438,22 @@
   [data-radix-popper-content-wrapper] > * { zoom: 1.8; }
 }
 
+/* Viewport heights under the TV zoom: inside a zoomed body `100dvh` is multiplied again (a 1440 px screen gets a
+   1944 px sidebar and access pages that scroll). `--dvh` is the visible height in the body's own pixels; use
+   `var(--dvh)` instead of `100dvh` / `NNvh` in arbitrary values (`h-[calc(var(--dvh)-64px)]`). The stock
+   h-dvh / min-h-dvh / h-screen utilities follow it below. */
+:root { --dvh: 100dvh; }
+@media (min-width: 2200px) { :root { --dvh: calc(100dvh / 1.35); } }
+@media (min-width: 3200px) { :root { --dvh: calc(100dvh / 1.8); } }
+@media (min-width: 2200px) {
+  @layer utilities {
+    .h-dvh, .h-screen { height: var(--dvh); }
+    .min-h-dvh, .min-h-screen { min-height: var(--dvh); }
+    .max-h-dvh, .max-h-screen { max-height: var(--dvh); }
+  }
+  body { min-height: var(--dvh); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

@@ -78,7 +78,7 @@ function Chrome({ children }: { children: ReactNode }) {
             <main
               id="main"
               tabIndex={-1}
-              className="flex min-h-[calc(100dvh-56px)] min-w-0 flex-1 flex-col self-stretch bg-panel pb-[calc(64px+env(safe-area-inset-bottom))] outline-none shell:min-h-[calc(100dvh-64px)] shell:rounded-panel shell:border shell:border-line shell:pb-0 shell:shadow-raise"
+              className="flex min-h-[calc(var(--dvh)-56px)] min-w-0 flex-1 flex-col self-stretch bg-panel pb-[calc(64px+env(safe-area-inset-bottom))] outline-none shell:min-h-[calc(var(--dvh)-64px)] shell:rounded-panel shell:border shell:border-line shell:pb-0 shell:shadow-raise"
             >
               <Guard>{children}</Guard>
             </main>

@@ -128,7 +128,7 @@ export function BatchDialog({ open, onClose, eligible, excluded, onConfirm, busy
       }
     >
       <DialogBody>
-      <ul className="m-0 flex max-h-[44vh] list-none flex-col divide-y divide-hairline overflow-y-auto rounded-control border border-hairline p-0">
+      <ul className="m-0 flex max-h-[calc(var(--dvh)*0.44)] list-none flex-col divide-y divide-hairline overflow-y-auto rounded-control border border-hairline p-0">
         {eligible.map((a) => (
           <li key={a.id} className="flex items-start gap-2.5 px-3 py-2.5 text-[13px]">
             <IconCheck size={13} className="mt-0.5 shrink-0 text-ok-ink" />

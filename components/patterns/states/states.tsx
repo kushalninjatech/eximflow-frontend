@@ -189,7 +189,7 @@ export function RateLimitPage({ retryAfter = 30, onRetry }: { retryAfter?: numbe
   const t = usePatternsT();
   const [ready, setReady] = useState(false);
   return (
-    <main className="flex min-h-[70vh] flex-col items-center justify-center gap-4 px-6 text-center">
+    <main className="flex min-h-[calc(var(--dvh)*0.7)] flex-col items-center justify-center gap-4 px-6 text-center">
       <EmptyGlyph kind="clock" />
       <h1 className="m-0 text-[20px] font-semibold">{t("states.rateLimitTitle")}</h1>
       <p className="m-0 max-w-md text-[14px] leading-6 text-ink-3">
@@ -206,7 +206,7 @@ export function MaintenancePage({ until, statusHref }: { until?: string | null; 
   const t = usePatternsT();
   const when = until ? new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" }).format(new Date(until)) : null;
   return (
-    <main className="flex min-h-[70vh] flex-col items-center justify-center gap-4 px-6 text-center">
+    <main className="flex min-h-[calc(var(--dvh)*0.7)] flex-col items-center justify-center gap-4 px-6 text-center">
       <EmptyGlyph kind="wrench" />
       <h1 className="m-0 text-[20px] font-semibold">{t("states.maintenanceTitle")}</h1>
       <p className="m-0 max-w-md text-[14px] leading-6 text-ink-3">{when ? t("states.maintenanceUntil", { when }) : t("states.maintenanceBody")}</p>
