@@ -458,6 +458,9 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
       const to = jump ? { r: dr ? (dr > 0 ? nRows - 1 : 0) : active.r, c: dc ? (dc > 0 ? nCols - 1 : 0) : active.c } : { r: active.r + dr, c: active.c + dc };
       move(to, e.shiftKey);
     } else if (k === "Tab") {
+      // Shift+Tab on the first cell (and Tab past the last one of a read-only grid) leaves the grid, so the
+      // keyboard is never trapped in it (WCAG 2.1.2).
+      if ((e.shiftKey && active.r === 0 && active.c === 0) || (!e.shiftKey && readOnly && active.c === nCols - 1 && active.r === nRows - 1)) return;
       e.preventDefault();
       if (e.shiftKey) move(active.c === 0 ? { r: active.r - 1, c: nCols - 1 } : { r: active.r, c: active.c - 1 });
       else if (active.c === nCols - 1 && active.r === nRows - 1 && !readOnly) {
