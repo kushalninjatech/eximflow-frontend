@@ -85,6 +85,7 @@ export function PortalShipmentScreen({ id }: { id: string }) {
                 </div>
               </div>
               <KeyValueList
+                className="max-sm:grid-cols-2"
                 items={[
                   { key: "etd", label: departed ? t("share.public.departed") : t("share.public.etd"), value: departed ? formatDateTime(departed) : s.etd ? dateShort(s.etd) : null },
                   { key: "eta", label: arrived ? t("share.public.arrived") : t("share.public.eta"), value: arrived ? formatDateTime(arrived) : s.eta ? dateShort(s.eta) : null },

@@ -2,6 +2,7 @@
 
 // POR-01 Shared link view
 import { useState } from "react";
+import { cn } from "@/lib/cn";
 import { Flag, KeyValueList, MoneyText, Skeleton, SkeletonText, useToast } from "@/components/ui";
 import { IconAlert, IconClock, IconLock, IconShip, IconVessel } from "@/components/ui/icons";
 import { useT } from "@/lib/i18n";
@@ -13,12 +14,12 @@ import { DocumentRows, GoneState, JourneyTimeline, LanguageSwitch, Panel, Powere
 
 const dateLong = (d: string) => formatDate(d, { day: "numeric", month: "short", year: "numeric" });
 
-function Place({ name, code, country }: { name: string; code: string; country: string }) {
+function Place({ name, code, country, end }: { name: string; code: string; country: string; end?: boolean }) {
   return (
     <span className="flex min-w-0 flex-col">
-      <span className="flex items-center gap-1.5 truncate text-[15px] font-semibold text-ink md:text-[17px]">
+      <span className={cn("flex min-w-0 items-center gap-1.5 text-[15px] font-semibold text-ink md:text-[17px]", end && "justify-end")}>
         <Flag country={country} size={15} />
-        {name}
+        <span className="min-w-0 truncate" title={name}>{name}</span>
       </span>
       <span className="mono text-[12px] text-ink-4">{code}</span>
     </span>
@@ -114,15 +115,15 @@ export function PublicShareScreen({ token }: { token: string }) {
               </div>
             )}
           </div>
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 md:gap-3">
             <Place {...sh.origin} />
             <span aria-hidden="true" className="flex items-center gap-1 text-ink-4">
-              <span className="h-px w-6 bg-line md:w-16" />
+              <span className="h-px w-3 bg-line sm:w-6 md:w-16" />
               <IconVessel size={16} />
-              <span className="h-px w-6 bg-line md:w-16" />
+              <span className="h-px w-3 bg-line sm:w-6 md:w-16" />
             </span>
-            <span className="justify-self-end text-end">
-              <Place {...sh.destination} />
+            <span className="min-w-0 justify-self-end text-end">
+              <Place {...sh.destination} end />
             </span>
           </div>
           <div className="flex flex-col gap-1.5">
@@ -130,6 +131,7 @@ export function PublicShareScreen({ token }: { token: string }) {
             <span className="text-[12px] text-ink-4">{t("share.public.progress", { pct })}</span>
           </div>
           <KeyValueList
+            className="max-sm:grid-cols-2"
             items={[
               { key: "etd", label: departed ? t("share.public.departed") : t("share.public.etd"), value: departed ? formatDateTime(departed) : sh.etd ? dateLong(sh.etd) : null },
               { key: "eta", label: arrived ? t("share.public.arrived") : t("share.public.eta"), value: arrived ? formatDateTime(arrived) : sh.eta ? dateLong(sh.eta) : null },

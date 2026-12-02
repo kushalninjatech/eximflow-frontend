@@ -259,6 +259,7 @@ export function PortalPoScreen({ id }: { id: string }) {
               {po.status === "acknowledged" && readyIssues.length > 0 && <Callout tone="info">{t("portal.issues.po.coa_required")}</Callout>}
               {po.status === "declined" && po.decline_reason && <Callout tone="block" title={t("portal.poStatus.declined")}>{po.decline_reason}</Callout>}
               <KeyValueList
+                className="max-sm:grid-cols-2"
                 items={[
                   { key: "ordered", label: t("portal.po.orderDate"), value: dateShort(po.order_date) },
                   { key: "required", label: t("portal.po.requiredByLabel"), value: dateShort(po.required_by) },

@@ -251,3 +251,24 @@ export function invoiceState(inv: Pick<PortalInvoice, "amount" | "paid" | "due_o
 export function invoiceTone(s: PortalInvoiceStatus): Tone {
   return s === "paid" ? "ok" : s === "overdue" ? "block" : s === "partly_paid" ? "warn" : "neutral";
 }
+
+/**
+ * The locale outside pages format numbers and dates in: the viewer's own tag when its language is the page's
+ * language, else the page's language with the viewer's region ("de-DE" reading English → "en-DE"), so a sentence in
+ * English never carries a German or Chinese date. Region comes from the preferred tag, then the browser's.
+ */
+export function viewerFormatLocale(uiLocale: string, preferred?: string | null, browser?: string | null): string {
+  const uiLang = uiLocale.split("-")[0].toLowerCase();
+  const tags = [preferred, browser].filter((x): x is string => !!x);
+  const same = tags.find((tag) => tag.split("-")[0].toLowerCase() === uiLang);
+  const pick = (tag: string) => {
+    try {
+      return Intl.getCanonicalLocales(tag)[0];
+    } catch {
+      return uiLang;
+    }
+  };
+  if (same) return pick(same);
+  const region = tags.map((tag) => tag.split("-").slice(1).find((p) => /^([A-Za-z]{2}|\d{3})$/.test(p))).find(Boolean);
+  return pick(region ? `${uiLang}-${region.toUpperCase()}` : uiLang);
+}

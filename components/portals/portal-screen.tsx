@@ -101,7 +101,7 @@ function ShipmentsTab({ session }: { session: PortalSession }) {
                   <th className="px-3 py-2.5 text-start font-medium">{t("portal.shipments.dates")}</th>
                   <th className="px-3 py-2.5 text-start font-medium">{t("portal.shipments.phase")}</th>
                   <th className="px-3 py-2.5 text-start font-medium">{t("portal.shipments.latest")}</th>
-                  {partner && <th className="px-3 py-2.5 text-start font-medium">{t("portal.requestState.open")}</th>}
+                  {partner && <th className="whitespace-nowrap px-3 py-2.5 text-start font-medium">{t("portal.requestState.open")}</th>}
                   <th className="w-10" />
                 </tr>
               </thead>
@@ -115,7 +115,7 @@ function ShipmentsTab({ session }: { session: PortalSession }) {
                       {s.buyer_po_ref && session.user.kind === "buyer" && <div className="text-[12px] text-ink-4">{t("portal.shipments.yourPo", { ref: s.buyer_po_ref })}</div>}
                     </td>
                     <td className="px-3 py-3">
-                      <span className="flex items-center gap-1.5">
+                      <span className="flex items-center gap-1.5 whitespace-nowrap">
                         <Flag country={s.origin.country} size={13} /> {s.origin.name} <span className="text-ink-4">→</span> <Flag country={s.destination.country} size={13} /> {s.destination.name}
                       </span>
                     </td>
@@ -125,7 +125,7 @@ function ShipmentsTab({ session }: { session: PortalSession }) {
                     <td className="whitespace-nowrap px-3 py-3">
                       <PhasePill phase={s.phase} />
                     </td>
-                    <td className="px-3 py-3 text-ink-3">{s.latest_milestone ? `${label(s.latest_milestone.code)} · ${formatDateTime(s.latest_milestone.actual_at)}` : "—"}</td>
+                    <td className="min-w-[180px] px-3 py-3 text-ink-3">{s.latest_milestone ? `${label(s.latest_milestone.code)} · ${formatDateTime(s.latest_milestone.actual_at)}` : "—"}</td>
                     {partner && <td className="whitespace-nowrap px-3 py-3">{s.open_requests > 0 ? <StatusText tone="warn">{t("portal.shipments.requests", { count: s.open_requests })}</StatusText> : s.pending_uploads > 0 ? <StatusText tone="info">{t("portal.shipments.inReview", { count: s.pending_uploads })}</StatusText> : <span className="text-ink-4">—</span>}</td>}
                     <td className="pe-3 text-ink-4">
                       <IconChevronRight size={14} className="rtl:-scale-x-100" />

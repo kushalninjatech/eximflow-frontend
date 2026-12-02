@@ -43,13 +43,13 @@ export function ShareLinksScreen() {
 
   const columns = useMemo<TableColumn<ShareLink>[]>(
     () => [
-      { id: "recipient", header: t("share.fields.recipient"), minWidth: 220, value: (r) => r.recipient_name, cell: (r) => <span className="flex min-w-0 flex-col"><span className="truncate font-medium text-ink">{r.recipient_name}</span>{r.recipient_email && <span className="truncate text-[12px] text-ink-4">{r.recipient_email}</span>}<span className="mono text-[12px] text-ink-3 md:hidden">{r.shipment_ref}</span></span>, card: "title", hideable: false },
+      { id: "recipient", header: t("share.fields.recipient"), minWidth: 220, value: (r) => r.recipient_name, cell: (r) => <span className="flex min-w-0 flex-col leading-tight"><span className="truncate font-medium text-ink">{r.recipient_name}</span>{r.recipient_email && <span className="truncate text-[12px] text-ink-4">{r.recipient_email}</span>}<span className="mono text-[12px] text-ink-3 md:hidden">{r.shipment_ref}</span></span>, card: "title", hideable: false },
       { id: "shipment", header: t("share.fields.shipment"), width: 150, value: (r) => r.shipment_ref, cell: (r) => <RefChip value={r.shipment_ref} href={`/shipments/${r.shipment_ref}`} size="sm" />, card: "hidden" },
       { id: "what", header: t("share.col.what"), width: 170, value: (r) => r.subject_type, cell: (r) => <span className="text-ink-2">{r.subject_type === "document_set" ? t("share.docCount", { count: r.document_ids.length }) : t("share.subject.shipment")}{r.show_commercial ? ` · ${t("share.withValues")}` : ""}</span>, card: "meta" },
       { id: "created_at", header: t("share.col.created"), kind: "date", width: 170, value: (r) => r.created_at, cell: (r) => <span className="text-ink-3">{r.created_by_name} · {formatRelative(r.created_at)}</span>, card: "hidden" },
-      { id: "expires_at", header: t("share.col.expires"), kind: "date", width: 140, value: (r) => r.expires_at, cell: (r) => <span className="tabular text-ink-3" title={formatDate(r.expires_at, { day: "numeric", month: "short", year: "numeric" })}>{linkStatus(r) === "active" ? formatRelative(r.expires_at) : formatDate(r.expires_at)}</span>, card: "meta" },
-      { id: "views", header: t("share.col.views"), width: 160, value: (r) => r.view_count, cell: (r) => <span className="text-ink-3">{t("share.views", { count: r.view_count })}</span>, card: "hidden" },
-      { id: "status", header: t("share.col.status"), kind: "status", width: 120, value: (r) => linkStatus(r), cell: (r) => <StatusText tone={linkTone(linkStatus(r))}>{t(`share.status.${linkStatus(r)}`)}</StatusText>, card: "badge" },
+      { id: "expires_at", header: t("share.col.expires"), kind: "date", width: 116, value: (r) => r.expires_at, cell: (r) => <span className="tabular text-ink-3" title={formatDate(r.expires_at, { day: "numeric", month: "short", year: "numeric" })}>{linkStatus(r) === "active" ? formatRelative(r.expires_at) : formatDate(r.expires_at)}</span>, card: "meta" },
+      { id: "views", header: t("share.col.views"), width: 136, value: (r) => r.view_count, cell: (r) => <span className="text-ink-3">{t("share.views", { count: r.view_count })}</span>, card: "hidden" },
+      { id: "status", header: t("share.col.status"), kind: "status", width: 132, value: (r) => linkStatus(r), cell: (r) => <StatusText tone={linkTone(linkStatus(r))}>{t(`share.status.${linkStatus(r)}`)}</StatusText>, card: "badge" },
     ],
     [t],
   );

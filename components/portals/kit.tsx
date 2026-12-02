@@ -14,6 +14,7 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import type { MilestoneCode } from "@/lib/api/share-links/types";
 import type { TimelineStep } from "@/lib/api/share-links/logic";
 import { getLocaleContext, setLocaleContext } from "@/lib/locale-context";
+import { viewerFormatLocale } from "@/lib/api/portals/logic";
 
 /**
  * Outside pages format numbers, money and dates for the viewer, not the sending workspace: the outside person's
@@ -21,8 +22,9 @@ import { getLocaleContext, setLocaleContext } from "@/lib/locale-context";
  * workspace session's /me sync in the same tab. Server renders of these pages show skeletons (no formatted data).
  */
 export function useViewerFormat(language?: string | null): void {
+  const uiLocale = useLocale();
   if (typeof window === "undefined") return;
-  const formatLocale = language || navigator.language || "en";
+  const formatLocale = viewerFormatLocale(uiLocale, language, navigator.language);
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const cur = getLocaleContext();
   if (cur.formatLocale !== formatLocale || cur.timeZone !== timeZone) setLocaleContext({ formatLocale, timeZone });

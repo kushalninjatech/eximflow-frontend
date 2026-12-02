@@ -98,33 +98,6 @@ export function ScreeningScreen() {
         hideable: false,
       },
       {
-        id: "trigger",
-        header: t("screening.col.trigger"),
-        width: 250,
-        value: (r) => r.trigger,
-        cell: (r) => (
-          <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-ink-2">{t(`screening.trigger.${r.trigger}`)}</span>
-            {r.context && <RefChip value={r.context.ref} href={contextHref(r.context)} size="sm" />}
-          </span>
-        ),
-        card: "subtitle",
-      },
-      {
-        id: "lists",
-        header: t("screening.col.lists"),
-        width: 92,
-        value: (r) => r.lists.length,
-        cell: (r) => (
-          <Tooltip content={<span className="whitespace-pre-line">{listsLabel(r)}</span>}>
-            <span tabIndex={0} className="tabular cursor-default rounded-chip text-ink-3 underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-action">
-              {t("screening.listsCount", { count: r.lists.length })}
-            </span>
-          </Tooltip>
-        ),
-        card: "hidden",
-      },
-      {
         id: "status",
         header: t("screening.col.result"),
         kind: "status",
@@ -147,6 +120,33 @@ export function ScreeningScreen() {
             <span className="text-ink-3">{t("screening.allDecided", { count: r.match_count })}</span>
           ),
         card: "meta",
+      },
+      {
+        id: "trigger",
+        header: t("screening.col.trigger"),
+        width: 280,
+        value: (r) => r.trigger,
+        cell: (r) => (
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-ink-2">{t(`screening.trigger.${r.trigger}`)}</span>
+            {r.context && <RefChip value={r.context.ref} href={contextHref(r.context)} size="sm" />}
+          </span>
+        ),
+        card: "subtitle",
+      },
+      {
+        id: "lists",
+        header: t("screening.col.lists"),
+        width: 92,
+        value: (r) => r.lists.length,
+        cell: (r) => (
+          <Tooltip content={<span className="whitespace-pre-line">{listsLabel(r)}</span>}>
+            <span tabIndex={0} className="tabular cursor-default rounded-chip text-ink-3 underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-action">
+              {t("screening.listsCount", { count: r.lists.length })}
+            </span>
+          </Tooltip>
+        ),
+        card: "hidden",
       },
       {
         id: "screened_by",

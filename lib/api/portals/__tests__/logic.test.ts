@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acknowledgeIssues, CAPABILITIES, cargoReadyIssues, inviteExpired, invoiceState, isLatePromise, milestoneIssues, nextMilestones, uploadIssues, validateExternalUser } from "../logic";
+import { acknowledgeIssues, CAPABILITIES, cargoReadyIssues, inviteExpired, invoiceState, isLatePromise, milestoneIssues, nextMilestones, uploadIssues, validateExternalUser, viewerFormatLocale } from "../logic";
 import type { PortalMilestone } from "../types";
 
 const codes = (xs: { code: string }[]) => xs.map((x) => x.code);
@@ -71,5 +71,22 @@ describe("purchase orders and invoices", () => {
     expect(invoiceState({ amount: usd("10.10"), paid: usd("10.10"), due_on: "2026-11-22" }, "2026-12-02")).toEqual({ balance: usd("0.00"), status: "paid" });
     expect(invoiceState({ amount: usd("100"), paid: usd("0.01"), due_on: "2026-12-22" }, "2026-12-02").status).toBe("partly_paid");
     expect(invoiceState({ amount: usd("100"), paid: usd("0"), due_on: "2026-12-22" }, "2026-12-02").status).toBe("open");
+  });
+});
+
+describe("viewer format locale", () => {
+  it("keeps the viewer's own tag when it speaks the page's language", () => {
+    expect(viewerFormatLocale("en", "en-GB", "en-US")).toBe("en-GB");
+    expect(viewerFormatLocale("de", "de-AT")).toBe("de-AT");
+    expect(viewerFormatLocale("en", "zh-CN", "en-US")).toBe("en-US");
+  });
+  it("never mixes another language's dates into the page: page language, viewer's region", () => {
+    expect(viewerFormatLocale("en", "de-DE")).toBe("en-DE");
+    expect(viewerFormatLocale("en", "zh", "zh-CN")).toBe("en-CN");
+    expect(viewerFormatLocale("en", "zh")).toBe("en");
+    expect(viewerFormatLocale("en-XA", "pt-BR")).toBe("en-BR");
+  });
+  it("falls back to the page language when the tag is unusable", () => {
+    expect(viewerFormatLocale("fr", "not a tag!")).toBe("fr");
   });
 });

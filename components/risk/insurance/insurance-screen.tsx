@@ -10,7 +10,7 @@ import { Button, DropdownMenu, EmptyState, IconButton, MoneyText, PartyChip, Pil
 import { IconArchive, IconEdit, IconMore, IconPlus, IconSearch } from "@/components/ui/icons";
 import { useT } from "@/lib/i18n";
 import { usePermission } from "@/lib/permissions";
-import { formatDate, formatMoney } from "@/lib/format";
+import { formatDate, formatMoney, formatMoneyCompact } from "@/lib/format";
 import { useArchivePolicy, useDeclarations, usePolicies, type DeclarationStatus, type InsuranceDeclaration, type InsurancePolicy } from "@/lib/api/risk";
 import { limitTone, remainingCapacity, usagePct } from "@/lib/api/risk/logic";
 import { useSetUrlParams, useUrlParam } from "../kit";
@@ -108,8 +108,8 @@ function PolicyCard({ p, canManage, onEdit, onArchive, onDeclare }: { p: Insuran
           <div className="flex flex-col gap-1.5">
             <div className="flex items-baseline justify-between gap-2 text-[12.5px]">
               <span className="text-ink-3">{t("insurance.usage", { used: Math.round(used) })}</span>
-              <span className="tabular text-ink-4">
-                {formatMoney(p.declared_total)} / {formatMoney(m.annual_limit)}
+              <span className="tabular shrink-0 whitespace-nowrap text-ink-4" title={`${formatMoney(p.declared_total)} / ${formatMoney(m.annual_limit)}`}>
+                {formatMoneyCompact(p.declared_total)} / {formatMoneyCompact(m.annual_limit)}
               </span>
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-sunken" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(used)} aria-label={t("insurance.usageLabel")}>

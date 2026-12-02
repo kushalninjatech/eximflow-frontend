@@ -161,7 +161,7 @@ function PeopleTab({ canManage }: { canManage: boolean }) {
   const [removing, setRemoving] = useState<ExternalUser | null>(null);
   const columns = useMemo<TableColumn<ExternalUser>[]>(
     () => [
-      { id: "name", header: t("people.name"), minWidth: 220, value: (r) => r.name, cell: (r) => <span className="flex min-w-0 flex-col"><span className="truncate font-medium text-ink">{r.name}</span><span className="truncate text-[12px] text-ink-4">{r.email}</span></span>, card: "title", hideable: false },
+      { id: "name", header: t("people.name"), minWidth: 220, value: (r) => r.name, cell: (r) => <span className="flex min-w-0 flex-col leading-tight"><span className="truncate font-medium text-ink">{r.name}</span><span className="truncate text-[12px] text-ink-4">{r.email}</span></span>, card: "title", hideable: false },
       { id: "company", header: t("people.company"), minWidth: 200, value: (r) => r.party_name, cell: (r) => <PartyChip name={r.party_name} country={r.party_country} outside />, card: "subtitle" },
       { id: "kind", header: t("people.kind"), width: 130, value: (r) => r.kind, cell: (r) => <span className="text-ink-2">{t(`portal.kind.${r.kind}`)}</span>, card: "meta" },
       { id: "access", header: t("people.access"), width: 150, value: (r) => r.access.mode, cell: (r) => <span className="text-ink-3">{r.access.mode === "selected" ? t("people.selectedCount", { count: r.access.shipment_ids.length + r.access.purchase_order_ids.length }) : t("people.allForCompany")}</span>, card: "hidden" },
@@ -235,9 +235,9 @@ function UploadsTab({ canReview }: { canReview: boolean }) {
   const [rejecting, setRejecting] = useState<PortalUpload | null>(null);
   const columns = useMemo<TableColumn<PortalUpload>[]>(
     () => [
-      { id: "file", header: t("people.uploads.file"), minWidth: 240, value: (r) => r.file_name, cell: (r) => <span className="flex min-w-0 flex-col"><span className="truncate font-medium text-ink">{r.file_name}</span><span className="text-[12px] text-ink-4">{t(`portal.uploadKind.${r.kind}`)} · {formatBytes(r.size_bytes)}</span></span>, card: "title", hideable: false },
+      { id: "file", header: t("people.uploads.file"), minWidth: 240, value: (r) => r.file_name, cell: (r) => <span className="flex min-w-0 flex-col leading-tight"><span className="truncate font-medium text-ink">{r.file_name}</span><span className="text-[12px] text-ink-4">{t(`portal.uploadKind.${r.kind}`)} · {formatBytes(r.size_bytes)}</span></span>, card: "title", hideable: false },
       { id: "record", header: t("people.uploads.record"), width: 150, value: (r) => r.record_ref, cell: (r) => <span className="mono text-[12.5px] text-ink-2">{r.record_ref}</span>, card: "subtitle" },
-      { id: "from", header: t("people.uploads.from"), minWidth: 200, value: (r) => r.uploaded_by_company, cell: (r) => <span className="flex min-w-0 flex-col"><span className="truncate">{r.uploaded_by_name}</span><span className="truncate text-[12px] text-ink-4">{r.uploaded_by_company}</span></span>, card: "subtitle" },
+      { id: "from", header: t("people.uploads.from"), minWidth: 200, value: (r) => r.uploaded_by_company, cell: (r) => <span className="flex min-w-0 flex-col leading-tight"><span className="truncate">{r.uploaded_by_name}</span><span className="truncate text-[12px] text-ink-4">{r.uploaded_by_company}</span></span>, card: "subtitle" },
       { id: "when", header: t("people.uploads.when"), width: 120, value: (r) => r.uploaded_at, cell: (r) => <span className="text-ink-3">{formatRelative(r.uploaded_at)}</span>, card: "meta" },
       { id: "note", header: t("people.uploads.note"), minWidth: 180, value: (r) => r.review_note ?? r.note, cell: (r) => <span className="line-clamp-2 text-[12.5px] text-ink-3">{r.review_note ?? r.note ?? "—"}</span>, card: "hidden" },
       { id: "status", header: t("people.status"), kind: "status", width: 190, value: (r) => r.status, cell: (r) => <StatusText tone={uploadTone(r.status)}>{t(`portal.uploadStatus.${r.status}`)}</StatusText>, card: "badge" },
