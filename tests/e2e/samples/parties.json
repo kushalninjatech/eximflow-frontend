@@ -1,0 +1,4 @@
+{
+  "/parties/[id]": ["7d03200c-4163-4223-85f8-abea3ed0d6f1", "18a47412-0212-4cf1-90e7-8ad4182cba1b", "a795f96a-b4e7-4027-8239-93e0b9f7ff6d", "e2853205-3f5c-4b06-a9cc-691314d832ac"],
+  "/parties/[id]/[tab]": ["7d03200c-4163-4223-85f8-abea3ed0d6f1/bank", "18a47412-0212-4cf1-90e7-8ad4182cba1b/contacts"]
+}
