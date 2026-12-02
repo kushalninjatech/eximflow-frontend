@@ -171,7 +171,7 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={cn(
-        "relative h-5 w-[34px] shrink-0 rounded-[10px] transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-action/30 max-md:after:absolute max-md:after:-inset-3 pointer-coarse:after:absolute pointer-coarse:after:-inset-3",
+        "hit relative h-5 w-[34px] shrink-0 rounded-[10px] transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-action/30",
         checked ? "bg-action" : "bg-ink-6",
       )}
     >

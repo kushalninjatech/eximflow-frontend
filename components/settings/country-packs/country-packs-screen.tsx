@@ -60,7 +60,7 @@ function PackRow({ pack: p, canEdit, onOpen, onToggle }: { pack: CountryPackSumm
   const flag = flagOf(p.code);
   return (
     <li className="flex items-center gap-3 px-4 py-3">
-      <button type="button" onClick={onOpen} className="group flex min-w-0 flex-1 items-center gap-3 text-start">
+      <button type="button" onClick={onOpen} className="hit-y group flex min-w-0 flex-1 items-center gap-3 text-start">
         <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-control bg-subtle">{flag ? <Flag country={flag} size={20} /> : <span className="mono text-[11px] font-semibold text-ink-3">{p.code}</span>}</span>
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-2">

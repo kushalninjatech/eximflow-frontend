@@ -320,7 +320,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
                         type="button"
                         onClick={() => onAdd(c.key)}
                         aria-label={addLabel ? addLabel(c) : t("viewsUi.board.addTo", { column: c.label })}
-                        className="flex size-7 items-center justify-center rounded-md text-[16px] leading-none text-ink-4 hover:bg-panel hover:text-ink max-md:size-11"
+                        className="flex size-7 items-center justify-center rounded-md text-[16px] leading-none text-ink-4 hover:bg-panel hover:text-ink touch:size-11"
                       >
                         +
                       </button>

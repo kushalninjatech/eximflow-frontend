@@ -248,12 +248,12 @@ export function PdfViewer({ src, title, boxes = [], activeBox, onBoxClick, page,
         </span>
         <span className="mx-1 h-4 w-px bg-line" />
         <IconButton size="sm" label={t("pdf.zoomOut")} shortcut="mod+-" icon={<IconZoomOut size={14} />} onClick={() => setZoom(Math.max(0.3, scale / 1.2))} />
-        <button type="button" onClick={() => setZoom("fit")} className={cn("h-7 min-w-12 rounded-md px-1.5 text-[12px] tabular-nums hover:bg-subtle max-md:h-10", zoom === "fit" ? "text-action" : "text-ink-3")} aria-label={t("pdf.fitWidth")}>
+        <button type="button" onClick={() => setZoom("fit")} className={cn("h-7 min-w-12 rounded-md px-1.5 text-[12px] tabular-nums hover:bg-subtle touch:h-11", zoom === "fit" ? "text-action" : "text-ink-3")} aria-label={t("pdf.fitWidth")}>
           {zoom === "fit" ? t("pdf.fit") : `${pct}%`}
         </button>
         <IconButton size="sm" label={t("pdf.zoomIn")} shortcut="mod+=" icon={<IconZoomIn size={14} />} onClick={() => setZoom(Math.min(4, scale * 1.2))} />
         <span className="flex-1" />
-        <a href={src} download={downloadName ?? true} className="inline-flex size-7 items-center justify-center rounded-[7px] text-ink-3 hover:bg-subtle hover:text-ink max-md:size-10" aria-label={t("pdf.download")}>
+        <a href={src} download={downloadName ?? true} className="inline-flex size-7 items-center justify-center rounded-[7px] text-ink-3 hover:bg-subtle hover:text-ink touch:size-11" aria-label={t("pdf.download")}>
           <IconDownload size={14} />
         </a>
       </div>

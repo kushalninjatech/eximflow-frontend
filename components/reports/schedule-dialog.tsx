@@ -390,14 +390,14 @@ export function ScheduleDialog({
             )}
           </p>
           <div className="flex shrink-0 gap-2 max-md:flex-col-reverse">
-            <Button onClick={onClose} disabled={busy} className="max-md:h-11">
+            <Button onClick={onClose} disabled={busy} className="touch:h-11">
               {tl("views.cancel")}
             </Button>
             <Button
               variant="primary"
               onClick={submit}
               loading={busy}
-              className="max-md:h-11"
+              className="touch:h-11"
             >
               {schedule
                 ? outside && reopens
@@ -590,7 +590,7 @@ export function ScheduleDialog({
                         })
                       }
                       className={cn(
-                        "press h-8 min-w-11 rounded-full border px-3 text-[12.5px] font-medium max-md:h-11",
+                        "press h-8 min-w-11 rounded-full border px-3 text-[12.5px] font-medium touch:h-11",
                         on
                           ? "border-ink bg-ink text-on-ink"
                           : "border-control bg-panel text-ink-2 hover:bg-subtle",

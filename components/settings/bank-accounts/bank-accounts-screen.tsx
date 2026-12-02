@@ -154,7 +154,7 @@ function AccountCard({ account: a, canWrite, canReveal, onEdit, onArchive, onDef
         <dd className="m-0 flex min-w-0 items-center gap-1.5">
           <span className="mono truncate text-ink">{visible ?? t("common.notStated")}</span>
           {number && canReveal && !a.masked ? (
-            <button type="button" onClick={() => setShown((s) => !s)} aria-label={shown ? t("bank.hideNumber") : t("bank.showNumber")} className="flex size-6 items-center justify-center rounded-control text-ink-4 hover:bg-subtle hover:text-ink max-md:size-11">
+            <button type="button" onClick={() => setShown((s) => !s)} aria-label={shown ? t("bank.hideNumber") : t("bank.showNumber")} className="flex size-6 items-center justify-center rounded-control text-ink-4 hover:bg-subtle hover:text-ink touch:size-11">
               {shown ? <IconEyeOff size={13} /> : <IconEye size={13} />}
             </button>
           ) : a.masked ? (

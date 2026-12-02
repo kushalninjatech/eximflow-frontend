@@ -113,7 +113,7 @@ export function PortalFrame({ active: activeProp, children, title }: { active?: 
         <DropdownMenu
           label={t("portal.account")}
           trigger={
-            <button type="button" aria-label={t("portal.accountOf", { name: s.user.name })} className="press flex size-8 items-center justify-center rounded-full bg-subtle text-[12px] font-semibold text-ink-2 hover:bg-line max-md:size-11">
+            <button type="button" aria-label={t("portal.accountOf", { name: s.user.name })} className="press flex size-8 items-center justify-center rounded-full bg-subtle text-[12px] font-semibold text-ink-2 hover:bg-line touch:size-11">
               {s.user.name
                 .split(/\s+/)
                 .slice(0, 2)

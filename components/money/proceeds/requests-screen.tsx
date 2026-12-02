@@ -248,7 +248,7 @@ function DecideDialog({ request: r, to, onClose }: { request: RealisationRequest
       <div className="flex flex-col gap-3">
         {to === "sent" && r.approval_id && (
           <p className="m-0 text-[13px] text-ink-3">
-            <Link href={subjectHref("approval", r.approval_id) ?? "/approvals"} className="text-action hover:underline">
+            <Link href={subjectHref("approval", r.approval_id) ?? "/approvals"} className="hit-y text-action hover:underline">
               {t("request.openApproval")}
             </Link>
           </p>

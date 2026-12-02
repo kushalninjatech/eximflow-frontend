@@ -126,7 +126,7 @@ function MatchCard({
         ]}
       />
       {m.entry.source_url && (
-        <a href={m.entry.source_url} target="_blank" rel="noreferrer" className="inline-flex w-fit items-center gap-1 text-[13px] text-action hover:underline">
+        <a href={m.entry.source_url} target="_blank" rel="noreferrer" className="hit-y inline-flex w-fit items-center gap-1 text-[13px] text-action hover:underline">
           {t("screening.actions.viewEntry")} <IconExternal size={13} />
         </a>
       )}

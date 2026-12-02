@@ -145,7 +145,7 @@ export function InvoiceScreen({ id }: { id: string }) {
           ) : inv?.status === "cancelled" ? (
             <Banner tone="warn">{t("invoice.cancelledBanner", { reason: inv.cancel_reason ?? t("common.notStated") })}</Banner>
           ) : pendingReminder ? (
-            <Banner tone="info" action={<Link href="/approvals" className="text-[13px] font-medium text-ink underline underline-offset-2 hover:text-action">{t("invoice.openApprovals")}</Link>}>
+            <Banner tone="info" action={<Link href="/approvals" className="hit-y text-[13px] font-medium text-ink underline underline-offset-2 hover:text-action">{t("invoice.openApprovals")}</Link>}>
               {t("invoice.reminderWaiting")}
             </Banner>
           ) : null
@@ -243,7 +243,7 @@ export function InvoiceScreen({ id }: { id: string }) {
                     {pack.realises && inv.status !== "draft" && inv.kind === "commercial" && (
                       <section className="flex flex-col gap-1.5 px-4 py-4">
                         <h2 className="m-0 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-4">{pack.pack?.realisation?.name}</h2>
-                        <Link href={`/payments/realisation?invoice=${inv.id}`} className="text-[13px] font-medium text-action hover:underline">
+                        <Link href={`/payments/realisation?invoice=${inv.id}`} className="hit-y text-[13px] font-medium text-action hover:underline">
                           {t("invoice.openRealisation")}
                         </Link>
                       </section>

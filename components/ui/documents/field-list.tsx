@@ -139,7 +139,7 @@ export function FieldList({ fields, active, onSelect, onEdit, title, className }
                         setEditing(f.key);
                         setDraft(f.value ?? "");
                       }}
-                      className="flex size-6 shrink-0 items-center justify-center rounded-md text-ink-5 opacity-0 transition-opacity hover:bg-line hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 group-focus-visible:opacity-100 max-md:size-9 max-md:opacity-100"
+                      className="flex size-6 shrink-0 items-center justify-center rounded-md text-ink-5 opacity-0 transition-opacity hover:bg-line hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 group-focus-visible:opacity-100 touch:size-11 touch:opacity-100"
                     >
                       <IconEdit size={12} />
                     </button>

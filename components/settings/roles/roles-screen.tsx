@@ -52,7 +52,7 @@ export function RolesScreen() {
                     <Panel className="flex h-full flex-col gap-1.5 p-3.5">
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[14px] font-semibold text-ink">{role.name(r)}</span>
-                        <Link href={`/settings/users?q=${r}`} className="text-[12px] text-action hover:underline">
+                        <Link href={`/settings/users?q=${r}`} className="hit-y text-[12px] text-action hover:underline">
                           {t("roles.members", { count: info?.member_count ?? 0 })}
                         </Link>
                       </div>

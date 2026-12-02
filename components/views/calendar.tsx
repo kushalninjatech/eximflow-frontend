@@ -88,7 +88,7 @@ export function Calendar({ label, events, now, caption, defaultMode = "week" }: 
     mode === "week" ? `${formatDay(week)} – ${formatDay(addDays(week, 6), { day: "numeric", month: "short", year: "numeric" })}` : formatDay(monthStart(anchor), { month: "long", year: "numeric" });
   const go = (d: number) => setAnchor((a) => (mode === "week" ? addDays(weekStart(a), d * 7) : addMonths(a, d)));
   const inView = days.includes(today) && (mode === "week" || today.slice(0, 7) === month);
-  const btn = "press flex size-[30px] items-center justify-center rounded-control border border-control bg-panel text-ink-2 hover:bg-subtle max-md:size-11";
+  const btn = "press flex size-[30px] items-center justify-center rounded-control border border-control bg-panel text-ink-2 hover:bg-subtle touch:size-11";
   const pickedDay = picked && days.includes(picked) ? picked : null;
 
   return (
@@ -105,7 +105,7 @@ export function Calendar({ label, events, now, caption, defaultMode = "week" }: 
             ›
           </button>
           {!inView && (
-            <button type="button" onClick={() => setAnchor(today)} className="ml-1 text-[12.5px] font-medium text-action hover:underline max-md:min-h-11">
+            <button type="button" onClick={() => setAnchor(today)} className="ml-1 text-[12.5px] font-medium text-action hover:underline touch:min-h-11">
               {t("viewsUi.today")}
             </button>
           )}
@@ -119,7 +119,7 @@ export function Calendar({ label, events, now, caption, defaultMode = "week" }: 
                 type="button"
                 aria-pressed={mode === m}
                 onClick={() => setMode(m)}
-                className={cn("relative h-6 rounded-md px-2.5 text-[12px] capitalize max-md:after:absolute max-md:after:-inset-y-2.5 max-md:after:inset-x-0", mode === m ? "bg-panel font-medium text-ink shadow-tab" : "text-ink-3 hover:text-ink")}
+                className={cn("relative h-6 rounded-md px-2.5 text-[12px] capitalize touch:after:absolute touch:after:-inset-y-2.5 touch:after:inset-x-0", mode === m ? "bg-panel font-medium text-ink shadow-tab" : "text-ink-3 hover:text-ink")}
               >
                 {t(`viewsUi.calendar.${m}`)}
               </button>
@@ -198,7 +198,7 @@ export function Calendar({ label, events, now, caption, defaultMode = "week" }: 
             <div role="region" aria-label={t("viewsUi.calendar.itemsOn", { day: formatDay(pickedDay) })} className="flex flex-col gap-2 rounded-card border border-hairline bg-panel p-3">
               <div className="flex items-center justify-between">
                 <h3 className="m-0 text-[13px] font-semibold">{formatDay(pickedDay, { weekday: "long", day: "numeric", month: "long" })}</h3>
-                <button type="button" onClick={() => setPicked(null)} className="text-[12.5px] text-ink-3 hover:text-ink max-md:min-h-11">
+                <button type="button" onClick={() => setPicked(null)} className="text-[12.5px] text-ink-3 hover:text-ink touch:min-h-11">
                   {t("common.close")}
                 </button>
               </div>

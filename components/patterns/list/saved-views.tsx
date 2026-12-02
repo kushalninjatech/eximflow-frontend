@@ -78,7 +78,7 @@ function SaveViewDialog({ open, onClose, onSave, saving, initialName = "", canTe
       >
         <label className="flex flex-col gap-1.5 text-[13px] font-medium">
           {t("views.name")}
-          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t("views.namePlaceholder")} className="h-9 rounded-control border border-control bg-panel px-3 text-[14px] font-normal outline-none focus:border-action max-md:h-11" />
+          <input autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={80} placeholder={t("views.namePlaceholder")} className="h-9 rounded-control border border-control bg-panel px-3 text-[14px] font-normal outline-none focus:border-action touch:h-11" />
         </label>
         <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
           <legend className="mb-1.5 p-0 text-[13px] font-medium">{t("views.whoSees")}</legend>
@@ -93,10 +93,10 @@ function SaveViewDialog({ open, onClose, onSave, saving, initialName = "", canTe
           ))}
         </fieldset>
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
+          <button type="button" onClick={onClose} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover touch:h-11">
             {t("common.cancel")}
           </button>
-          <button type="submit" disabled={!name.trim() || saving} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11">
+          <button type="submit" disabled={!name.trim() || saving} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 touch:h-11">
             {saving ? t("common.saving") : t("views.save")}
           </button>
         </div>
@@ -187,7 +187,7 @@ export function SavedViewsMenu<Row>({ list, allLabel, canManageTeam = true, clas
           <button
             {...p}
             type="button"
-            className={cn("press inline-flex h-8 max-w-[260px] items-center gap-1.5 rounded-control px-2 text-[13px] text-ink-2 hover:bg-hover max-md:h-11", className)}
+            className={cn("press inline-flex h-8 max-w-[260px] items-center gap-1.5 rounded-control px-2 text-[13px] text-ink-2 hover:bg-hover touch:h-11", className)}
           >
             <IconBookmark size={14} className="text-ink-4" />
             <span className="truncate font-medium">{current ? current.name : l.isFiltered ? t("views.unsaved") : allLabel}</span>

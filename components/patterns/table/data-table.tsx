@@ -304,7 +304,7 @@ function ColumnPicker<Row>({ columns, order, hidden, onChange, onReset }: { colu
       label={t("table.columns")}
       align="end"
       trigger={(p) => (
-        <button {...p} type="button" aria-label={t("table.columns")} className="flex size-7 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink">
+        <button {...p} type="button" aria-label={t("table.columns")} className="hit flex size-7 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink">
           <IconColumns size={14} />
         </button>
       )}
@@ -317,7 +317,7 @@ function ColumnPicker<Row>({ columns, order, hidden, onChange, onReset }: { colu
           const locked = i === 0 || c.hideable === false;
           const shown = !hidden.includes(id);
           return (
-            <div key={id} className="flex min-h-8 items-center gap-2 rounded-control px-2 hover:bg-hover max-md:min-h-11">
+            <div key={id} className="flex min-h-8 items-center gap-2 rounded-control px-2 hover:bg-hover touch:min-h-11">
               <Checkbox id={`col-${id}`} checked={shown} disabled={locked} onChange={() => onChange(order, shown ? [...hidden, id] : hidden.filter((h) => h !== id))} />
               <label htmlFor={`col-${id}`} className="min-w-0 flex-1 truncate text-[13px] text-ink-2">
                 {c.header}
@@ -371,7 +371,7 @@ export function BulkBar<Row>({ rows, actions, onClear }: { rows: Row[]; actions:
               title={reason ?? undefined}
               onClick={() => a.run(rows, onClear)}
               className={cn(
-                "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 hover:bg-on-ink/10 disabled:opacity-40 max-md:h-11",
+                "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 hover:bg-on-ink/10 disabled:opacity-40 touch:h-11",
                 a.tone === "danger" ? "text-block-line" : "text-on-ink",
               )}
             >
@@ -380,7 +380,7 @@ export function BulkBar<Row>({ rows, actions, onClear }: { rows: Row[]; actions:
             </button>
           );
         })}
-        <button type="button" onClick={onClear} className="ml-1 h-8 shrink-0 whitespace-nowrap rounded-control px-2.5 text-on-ink/70 hover:bg-on-ink/10 hover:text-on-ink max-md:h-11">
+        <button type="button" onClick={onClear} className="ml-1 h-8 shrink-0 whitespace-nowrap rounded-control px-2.5 text-on-ink/70 hover:bg-on-ink/10 hover:text-on-ink touch:h-11">
           {t("table.clearSelection")}
         </button>
       </div>
@@ -878,7 +878,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                   type="button"
                   aria-label={t("table.rowActionsFor", { row: String(valueOf(columns[0], row.original) ?? "") })}
                   tabIndex={-1}
-                  className="flex size-7 items-center justify-center rounded-control text-ink-4 opacity-0 transition-opacity hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 aria-expanded:opacity-100"
+                  className="hit flex size-7 items-center justify-center rounded-control text-ink-4 opacity-0 transition-opacity touch:opacity-100 hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 aria-expanded:opacity-100"
                 >
                   <IconMore size={16} />
                 </button>
@@ -996,7 +996,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                     <button
                       type="button"
                       onClick={(e) => h.column.toggleSorting(sorted === "asc", e.shiftKey)}
-                      className={cn("flex min-h-6 min-w-8 items-center gap-1 truncate rounded-[5px] py-1 hover:text-ink", sorted && "text-ink")}
+                      className={cn("flex min-h-6 min-w-8 items-center gap-1 truncate touch:min-h-11 rounded-[5px] py-1 hover:text-ink", sorted && "text-ink")}
                     >
                       <span className="truncate">{c.header}</span>
                       {sorted && <span aria-hidden="true">{sorted === "asc" ? "↑" : "↓"}</span>}
@@ -1010,7 +1010,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                       items={headerItems}
                       align={alignOf(c) === "end" ? "end" : "start"}
                       trigger={(p) => (
-                        <button {...p} type="button" aria-label={t("table.columnMenu", { column: c.header })} className="flex size-6 shrink-0 items-center justify-center rounded-[5px] text-ink-4 opacity-0 hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/h:opacity-100 aria-expanded:opacity-100">
+                        <button {...p} type="button" aria-label={t("table.columnMenu", { column: c.header })} className="hit-y flex size-6 shrink-0 items-center justify-center rounded-[5px] text-ink-4 opacity-0 touch:opacity-100 hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/h:opacity-100 aria-expanded:opacity-100">
                           <IconChevronDown size={12} />
                         </button>
                       )}
@@ -1079,7 +1079,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 {t("table.loadingMore")}
               </span>
             ) : (
-              <button type="button" onClick={onLoadMore} className="h-8 rounded-control px-3 text-[12.5px] text-ink-3 hover:bg-hover">
+              <button type="button" onClick={onLoadMore} className="h-8 rounded-control px-3 text-[12.5px] text-ink-3 hover:bg-hover touch:h-11">
                 {t("table.loadMore")}
               </button>
             )}

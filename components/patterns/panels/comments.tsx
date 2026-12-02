@@ -201,7 +201,7 @@ function CommentItem({ c, members, readOnly }: { c: Comment; members: Member[]; 
             <Popover
               label={t("comments.editHistory")}
               trigger={(p) => (
-                <button {...p} type="button" className="relative text-[12px] text-ink-4 underline decoration-dotted underline-offset-2 after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 hover:text-ink">
+                <button {...p} type="button" className="hit-y text-[12px] text-ink-4 underline decoration-dotted underline-offset-2 hover:text-ink">
                   {t("comments.edited")}
                 </button>
               )}
@@ -217,7 +217,7 @@ function CommentItem({ c, members, readOnly }: { c: Comment; members: Member[]; 
                 { id: "delete", label: t("comments.delete"), tone: "danger", onSelect: () => archive.mutate({ path: { comment_id: c.id }, ifMatch: etagFor(c.version) }, { onError: (e) => toast(errorMessage(e), { tone: "block" }) }) },
               ]}
               trigger={(p) => (
-                <button {...p} type="button" aria-label={t("comments.actions")} className="ml-auto flex size-6 items-center justify-center rounded text-ink-4 opacity-0 hover:bg-hover group-hover/c:opacity-100 focus-visible:opacity-100 max-md:size-9 max-md:opacity-100">
+                <button {...p} type="button" aria-label={t("comments.actions")} className="ml-auto flex size-6 items-center justify-center rounded text-ink-4 opacity-0 hover:bg-hover group-hover/c:opacity-100 focus-visible:opacity-100 touch:size-11 touch:opacity-100">
                   <IconMore size={14} />
                 </button>
               )}
@@ -228,10 +228,10 @@ function CommentItem({ c, members, readOnly }: { c: Comment; members: Member[]; 
           <div className="flex flex-col gap-1.5">
             <MentionInput value={draft} onChange={setDraft} onSubmit={save} members={members} label={t("comments.edit")} placeholder="" autoFocus />
             <div className="flex gap-1.5">
-              <button type="button" onClick={save} disabled={!draft.trim() || update.isPending} className="h-8 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-50 max-md:h-11">
+              <button type="button" onClick={save} disabled={!draft.trim() || update.isPending} className="h-8 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-50 touch:h-11">
                 {t("record.save")}
               </button>
-              <button type="button" onClick={() => setEditing(false)} className="h-8 rounded-control px-2.5 text-[12.5px] text-ink-3 hover:bg-hover max-md:h-11">
+              <button type="button" onClick={() => setEditing(false)} className="h-8 rounded-control px-2.5 text-[12.5px] text-ink-3 hover:bg-hover touch:h-11">
                 {t("common.cancel")}
               </button>
             </div>
@@ -298,7 +298,7 @@ export function CommentsPanel({ subject, readOnly, compact, className }: { subje
           <MentionInput value={draft} onChange={setDraft} onSubmit={post} members={all} label={t("comments.write")} placeholder={t("comments.placeholder")} />
           <div className="flex items-center justify-between">
             <span className="text-[11.5px] text-ink-4 max-md:hidden">{t("comments.hint")}</span>
-            <button type="submit" disabled={!draft.trim() || create.isPending} className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-40 max-md:h-11">
+            <button type="submit" disabled={!draft.trim() || create.isPending} className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-40 touch:h-11">
               <IconSend size={13} />
               {create.isPending ? t("common.saving") : t("comments.post")}
             </button>

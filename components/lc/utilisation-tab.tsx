@@ -4,13 +4,11 @@
 // settled, balance; the drawings; the linked orders and shipments.
 // LC-06 Link LC: link sales orders and shipments; unlink (refused while a live bill covers the shipment).
 import Link from "next/link";
-import { cn } from "@/lib/cn";
 import { useState } from "react";
 import { ApiError } from "@/lib/api/core/errors";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { Button, Callout, Combobox, IconButton, RefChip, useToast } from "@/components/ui";
-import { touchTarget } from "@/components/ui/styles";
 import { IconPlus, IconTrash } from "@/components/ui/icons";
 import { DateText, DependentsList, MoneyText, NotStated, StatusText } from "@/components/patterns";
 import { isEnded, useLcUtilisation, useLinkLetterOfCredit, useUnlinkLetterOfCredit, type LCLink, type LetterOfCredit } from "@/lib/api/lc";
@@ -158,7 +156,7 @@ function LinksPanel({ lc, links, readOnly, onLink }: { lc: LetterOfCredit; links
               <span className="flex min-w-0 items-center gap-2">
                 <span className="text-[12px] text-ink-4">{l.subject_type === "shipment" ? t("links.shipment") : t("links.salesOrder")}</span>
                 {l.ref ? (
-                  <Link href={l.subject_type === "shipment" ? `/shipments/${l.ref}` : `/sales/orders/${l.subject_id}`} className={cn(touchTarget, "mono text-[13px] font-medium text-action hover:underline")}>
+                  <Link href={l.subject_type === "shipment" ? `/shipments/${l.ref}` : `/sales/orders/${l.subject_id}`} className="hit-y mono text-[13px] font-medium text-action hover:underline">
                     {l.ref}
                   </Link>
                 ) : (

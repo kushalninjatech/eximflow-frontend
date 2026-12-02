@@ -72,7 +72,7 @@ export function OverviewScreen() {
       <PageBody>
         {legacyId && (
           <p className="m-0 mb-4 text-[13px]">
-            <Link className="text-action hover:underline" href={`/payments/receipts?id=${legacyId}`}>
+            <Link className="hit-y text-action hover:underline" href={`/payments/receipts?id=${legacyId}`}>
               {t("overview.openReceipt")}
             </Link>
           </p>
@@ -109,7 +109,7 @@ export function OverviewScreen() {
             <Card className="p-4 md:p-5">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <h2 className="m-0 text-[15px] font-semibold">{t("overview.ageingTitle")}</h2>
-                <Link href="/payments/ageing" className="inline-flex items-center gap-1 text-[13px] font-medium text-action hover:underline max-md:min-h-11">
+                <Link href="/payments/ageing" className="hit-y inline-flex items-center gap-1 text-[13px] font-medium text-action hover:underline touch:min-h-11">
                   {t("overview.openAgeing")}
                   <IconArrowRight size={14} className="rtl:-scale-x-100" />
                 </Link>
@@ -236,7 +236,7 @@ function ListCard({ title, sub, href, linkLabel, loading, empty, children }: { t
           <h2 className="m-0 text-[15px] font-semibold">{title}</h2>
           {sub && <p className="m-0 text-[12px] text-ink-4">{sub}</p>}
         </div>
-        <Link href={href} className="inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-action hover:underline max-md:min-h-11">
+        <Link href={href} className="hit-y inline-flex shrink-0 items-center gap-1 text-[13px] font-medium text-action hover:underline touch:min-h-11">
           {linkLabel}
           <IconArrowRight size={14} className="rtl:-scale-x-100" />
         </Link>

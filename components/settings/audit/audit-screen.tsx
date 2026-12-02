@@ -147,7 +147,7 @@ function Entry({ entry: e, who, subjectName }: { entry: AuditEntry; who: string 
             <span className="tabular">{formatTime(e.created_at)}</span>
             <span aria-hidden="true">·</span>
             {href ? (
-              <Link href={href} className="text-action hover:underline">
+              <Link href={href} className="hit-y text-action hover:underline">
                 {subjectName}
               </Link>
             ) : (
@@ -156,7 +156,7 @@ function Entry({ entry: e, who, subjectName }: { entry: AuditEntry; who: string 
             {e.ai_run_id && (
               <>
                 <span aria-hidden="true">·</span>
-                <Link href={`/ai/runs/${e.ai_run_id}`} className="text-action hover:underline">
+                <Link href={`/ai/runs/${e.ai_run_id}`} className="hit-y text-action hover:underline">
                   {t("audit.seeRun")}
                 </Link>
               </>
@@ -164,7 +164,7 @@ function Entry({ entry: e, who, subjectName }: { entry: AuditEntry; who: string 
           </div>
         </div>
         {diffs.length > 0 && (
-          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="inline-flex h-7 shrink-0 items-center gap-1 rounded-control px-2 text-[12px] text-ink-3 hover:bg-subtle hover:text-ink max-md:h-11">
+          <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="inline-flex h-7 shrink-0 items-center gap-1 rounded-control px-2 text-[12px] text-ink-3 hover:bg-subtle hover:text-ink touch:h-11">
             {t("audit.changes", { count: diffs.length })}
             <IconChevronDown size={12} className={cn("transition-transform duration-200", open && "rotate-180")} />
           </button>

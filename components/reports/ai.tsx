@@ -183,7 +183,7 @@ export function AskReportDialog({
                       <Link
                         href={reportHref(a.report_key)}
                         onClick={onClose}
-                        className="text-[13px] text-action hover:underline"
+                        className="hit-y text-[13px] text-action hover:underline"
                       >
                         {titleOf(a.report_key)}{" "}
                         <span className="text-ink-4">· {a.explanation}</span>

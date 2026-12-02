@@ -112,7 +112,7 @@ export function WorkspaceSwitcher({ variant = "sidebar", hideLabelClass }: { var
           aria-label={t("workspace.label", { name: ws.name })}
           data-tip={ws.name}
           className={cn(
-            "press flex h-9 w-full items-center gap-2 rounded-control px-1.5 text-start transition-colors hover:bg-hover",
+            "press flex h-9 w-full touch:h-11 items-center gap-2 rounded-control px-1.5 text-start transition-colors hover:bg-hover",
             variant === "sidebar" && "group-data-[c=true]/sb:justify-center group-data-[c=true]/sb:px-0 max-[1279.98px]:group-data-[c=auto]/sb:justify-center max-[1279.98px]:group-data-[c=auto]/sb:px-0",
             open && "bg-hover",
           )}

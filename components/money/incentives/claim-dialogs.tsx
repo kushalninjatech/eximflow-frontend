@@ -102,7 +102,7 @@ export function UpdateClaimDialog({ claim: c, readOnly, onClose }: { claim: Ince
               ))}
             </ul>
             {c.amendment_approval_id ? (
-              <Link href={subjectHref("approval", c.amendment_approval_id) ?? "/approvals"} className="mt-2 inline-block text-[13px] font-medium text-action hover:underline">
+              <Link href={subjectHref("approval", c.amendment_approval_id) ?? "/approvals"} className="hit-y mt-2 inline-block text-[13px] font-medium text-action hover:underline">
                 {t("incentive.openAmendment")}
               </Link>
             ) : c.blockers.some((b) => b.action === "amend_declaration") ? (

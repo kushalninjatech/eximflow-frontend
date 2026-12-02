@@ -331,7 +331,7 @@ export function SchedulesScreen() {
             size="sm"
             variant="ghost"
             aria-label={tl("schedule.actionsFor", { name: s.name })}
-            className="px-1.5 max-md:size-11"
+            className="px-1.5 touch:size-11"
           >
             <IconMore size={16} />
           </Button>
@@ -373,7 +373,7 @@ export function SchedulesScreen() {
                 aria-pressed={quick === t.key}
                 onClick={() => setQuick(t.key)}
                 className={cn(
-                  "press inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium max-md:h-11",
+                  "press inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium touch:h-11",
                   quick === t.key
                     ? "border-ink bg-ink text-on-ink"
                     : "border-control bg-panel text-ink-2 hover:bg-subtle",
@@ -459,7 +459,7 @@ export function SchedulesScreen() {
                   <button
                     type="button"
                     onClick={() => setOpen(s.id)}
-                    className="min-w-0 text-start"
+                    className="hit-y min-w-0 text-start"
                   >
                     <span className="block truncate text-[14px] font-semibold text-ink">
                       {s.name}
@@ -521,7 +521,7 @@ export function SchedulesScreen() {
                       <button
                         type="button"
                         onClick={() => setOpen(s.id)}
-                        className="max-w-[240px] truncate text-start font-medium text-ink hover:text-action hover:underline focus-visible:outline-2 focus-visible:outline-action"
+                        className="max-w-[240px] truncate text-start font-medium touch:min-h-11 text-ink hover:text-action hover:underline focus-visible:outline-2 focus-visible:outline-action"
                       >
                         {s.name}
                       </button>

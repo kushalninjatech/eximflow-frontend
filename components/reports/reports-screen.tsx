@@ -235,7 +235,7 @@ function DashboardStrip() {
               <select
                 value={current.id}
                 onChange={(e) => setPicked(e.target.value)}
-                className="h-8 max-w-[200px] rounded-control border border-control bg-panel pe-7 ps-2.5 text-[12.5px] font-medium text-ink-2 max-md:h-11"
+                className="h-8 max-w-[200px] rounded-control border border-control bg-panel pe-7 ps-2.5 text-[12.5px] font-medium text-ink-2 touch:h-11"
               >
                 {list.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -250,7 +250,7 @@ function DashboardStrip() {
             size="sm"
             variant="ghost"
             iconEnd={<IconArrowRight size={13} className="rtl:-scale-x-100" />}
-            className="max-md:h-11"
+            className="touch:h-11"
           >
             {tl("dashboard.openFull")}
           </ButtonLink>

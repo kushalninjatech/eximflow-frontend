@@ -692,7 +692,7 @@ function ReportScreen({
                         e.target.value === "reference" ? null : e.target.value,
                     })
                   }
-                  className="h-8 rounded-control border border-control bg-panel pe-7 ps-2.5 text-[12.5px] font-medium text-ink-2 hover:bg-subtle"
+                  className="h-8 rounded-control border border-control bg-panel pe-7 ps-2.5 text-[12.5px] font-medium text-ink-2 hover:bg-subtle touch:h-11"
                 >
                   {(["reference", "bank", "manual"] as const).map((r) => (
                     <option key={r} value={r}>

@@ -35,7 +35,7 @@ export function PageHeader({
               <span key={i}>
                 {i > 0 && <span className="mx-1 text-ink-6">/</span>}
                 {c.href ? (
-                  <Link href={c.href} className="text-ink-4 hover:text-ink">{c.label}</Link>
+                  <Link href={c.href} className="hit-y text-ink-4 hover:text-ink">{c.label}</Link>
                 ) : (
                   <span className={cn("text-ink", c.mono && "mono")} aria-current={i === crumbs.length - 1 ? "page" : undefined}>{c.label}</span>
                 )}

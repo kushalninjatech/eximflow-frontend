@@ -39,7 +39,7 @@ export function MarginScreen() {
             />
           </div>
           {ref && (
-            <Link href={`/shipments/${ref.id}`} className="inline-flex h-9 items-center text-[13px] font-medium text-action hover:underline max-md:h-11">
+            <Link href={`/shipments/${ref.id}`} className="hit-y inline-flex h-9 items-center text-[13px] font-medium text-action hover:underline touch:h-11">
               {t("margin.openShipment", { ref: ref.ref })}
             </Link>
           )}

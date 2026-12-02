@@ -6,7 +6,7 @@
 
 /** Box of a text-like control (input wrapper, select button). */
 export const controlBox =
-  "flex w-full min-w-0 items-center gap-2 rounded-control border bg-panel px-3 text-start text-[13.5px] text-ink transition-[border-color,box-shadow] duration-150 h-9 in-data-[density=compact]:h-8 max-md:h-11 max-md:in-data-[density=compact]:h-11";
+  "flex w-full min-w-0 items-center gap-2 rounded-control border bg-panel px-3 text-start text-[13.5px] text-ink transition-[border-color,box-shadow] duration-150 h-9 in-data-[density=compact]:h-8 touch:h-11 touch:in-data-[density=compact]:h-11";
 
 export const controlBorder = "border-control hover:border-ink-6";
 export const controlInvalid = "border-block hover:border-block";
@@ -23,20 +23,13 @@ export const surface = "rounded-card border border-line bg-panel text-ink shadow
 
 /** Menu / listbox row. */
 export const menuItem =
-  "relative flex min-h-8 cursor-default select-none items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] text-ink-2 outline-none data-highlighted:bg-subtle data-highlighted:text-ink data-disabled:pointer-events-none data-disabled:opacity-50 max-md:min-h-11";
+  "relative flex min-h-8 cursor-default select-none items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] text-ink-2 outline-none data-highlighted:bg-subtle data-highlighted:text-ink data-disabled:pointer-events-none data-disabled:opacity-50 touch:min-h-11";
 
 /** Small eyebrow heading. */
 export const eyebrow = "text-[11px] font-medium uppercase tracking-[0.06em] text-ink-4";
 
 /** Visually hidden but read by screen readers. */
 export const srOnly = "sr-only";
-
-/**
- * A 44 px hit area around a small control without changing how it looks: on phones and on any touch screen
- * (iPad portrait and landscape). The control must not clip overflow.
- */
-export const touchTarget =
-  "relative max-md:after:absolute max-md:after:left-1/2 max-md:after:top-1/2 max-md:after:h-11 max-md:after:w-full max-md:after:min-w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[''] pointer-coarse:after:absolute pointer-coarse:after:left-1/2 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:w-full pointer-coarse:after:min-w-11 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-['']";
 
 /** Mirrors a direction icon in right-to-left layouts. */
 export const mirror = "rtl:-scale-x-100";
