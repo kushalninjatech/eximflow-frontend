@@ -956,6 +956,7 @@
   },
   "templates": {
     "title": "Modèles de documents",
+    "settings": "Paramètres",
     "meta": "L’apparence de chaque document, par langue",
     "showArchived": "Afficher les archivés",
     "cols": {

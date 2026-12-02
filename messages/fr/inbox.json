@@ -419,6 +419,7 @@
   "templates": {
     "title": "Modèles de messages",
     "meta": "Formulations e-mail et WhatsApp pour chaque enregistrement",
+    "settings": "Paramètres",
     "new": "Nouveau modèle",
     "newHint": "Les champs de fusion se remplissent à partir de l’enregistrement quand quelqu’un écrit depuis celui-ci.",
     "editHint": "Les modifications s’appliquent aux messages rédigés à partir de maintenant.",
@@ -460,6 +461,8 @@
     "previewEmpty": "Rédigez le message pour le voir rempli.",
     "previewMissing": "Absent de l’enregistrement d’exemple : {fields}",
     "previewNote": "Données d’exemple. Dans l’éditeur, ce sont les informations de l’enregistrement qui s’insèrent.",
+    "realRecord": "Aperçu avec un vrai enregistrement",
+    "realRecordHint": "Choisissez un enregistrement pour voir exactement ce qui serait rédigé.",
     "save": "Enregistrer le modèle",
     "create": "Créer le modèle",
     "saved": "« {name} » enregistré",
