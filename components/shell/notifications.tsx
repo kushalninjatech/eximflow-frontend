@@ -138,7 +138,7 @@ export function NotificationsDrawer() {
             role="tab"
             aria-selected={filter === f}
             onClick={() => setFilter(f)}
-            className={cn("h-7 rounded-[7px] px-2.5 text-[12.5px] font-medium transition-colors max-md:h-11 pointer-coarse:h-11", filter === f ? "bg-ink text-on-ink" : "text-ink-3 hover:bg-hover hover:text-ink")}
+            className={cn("hit h-7 rounded-[7px] px-2.5 text-[12.5px] font-medium transition-colors max-md:h-9 max-md:px-3.5 pointer-coarse:h-9 pointer-coarse:px-3.5", filter === f ? "bg-ink text-on-ink" : "text-ink-3 hover:bg-hover hover:text-ink")}
           >
             {t(`notifications.${f}`)}
           </button>

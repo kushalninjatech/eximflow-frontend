@@ -211,6 +211,24 @@ export function AssistPanel() {
     .sort((a, b) => a.order - b.order);
   const current = merged.find((x) => x.id === assistTab) ?? merged[0];
 
+  // Below 1280 px the panel covers the page: it is a moment, not a layout. It closes when the page changes and
+  // never comes back on its own when the app opens (the remembered state is for the side-by-side panel).
+  const pathname = usePathname();
+  const shownOn = useRef<string | null>(null);
+  useEffect(() => {
+    if (!assistOpen || wide) {
+      shownOn.current = null;
+      return;
+    }
+    if (shownOn.current === null) shownOn.current = pathname;
+    else if (shownOn.current !== pathname) shell.closeAssist();
+  }, [assistOpen, wide, pathname, shell]);
+  useEffect(() => {
+    if (!window.matchMedia("(min-width: 1280px)").matches) shell.closeAssist();
+    // Mount only: a remembered open panel stays closed on smaller screens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     if (!assistOpen) return;
     const onKey = (e: KeyboardEvent) => {
