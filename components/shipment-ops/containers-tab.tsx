@@ -219,8 +219,8 @@ function SummaryTile({ label, value, tone, extra }: { label: string; value: stri
   return (
     <div className="flex min-w-0 flex-col gap-1 rounded-card border border-hairline bg-panel px-4 py-3 shadow-raise">
       <span className="text-[12px] text-ink-4">{label}</span>
-      <span className={cn("flex items-center gap-1.5 truncate text-[15px] font-semibold tabular-nums", tone === "ok" ? "text-ok-ink" : tone === "block" ? "text-block-ink" : tone === "warn" ? "text-warn-ink" : "text-ink")}>
-        {tone && <span className={cn("size-1.5 shrink-0 rounded-full", tone === "ok" ? "bg-ok" : tone === "block" ? "bg-block" : "bg-warn")} aria-hidden="true" />}
+      <span className={cn("flex items-baseline gap-1.5 text-[15px] font-semibold leading-snug tabular-nums [overflow-wrap:anywhere]", tone === "ok" ? "text-ok-ink" : tone === "block" ? "text-block-ink" : tone === "warn" ? "text-warn-ink" : "text-ink")}>
+        {tone && <span className={cn("size-1.5 shrink-0 self-center rounded-full", tone === "ok" ? "bg-ok" : tone === "block" ? "bg-block" : "bg-warn")} aria-hidden="true" />}
         {value}
       </span>
       {extra}
