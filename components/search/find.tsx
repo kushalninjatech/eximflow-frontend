@@ -113,7 +113,7 @@ export function SearchField({
         }}
         aria-label={label ?? t("find.search")}
         placeholder={placeholder ?? t("find.search")}
-        className="h-[30px] w-full rounded-control border border-control bg-white ps-8 pe-14 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-5 focus:border-action max-shell:h-11 [&::-webkit-search-cancel-button]:hidden"
+        className="h-[30px] w-full rounded-control border border-control bg-white ps-8 pe-14 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-5 focus:border-action max-shell:h-11 pointer-coarse:h-11 [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
         <button type="button" onClick={() => { onChange(""); ref.current?.focus(); }} aria-label={t("find.clear")} className="absolute end-1 flex size-7 items-center justify-center rounded-md text-ink-4 hover:bg-canvas hover:text-ink max-shell:size-10">
@@ -239,13 +239,13 @@ function FindBar({ focusSignal, onClose }: { focusSignal: number; onClose: () =>
       <span id={statusId} aria-live="polite" className="mono shrink-0 px-1 text-[11.5px] text-ink-4">
         {status}
       </span>
-      <button type="button" onClick={() => step(-1)} disabled={!ranges.length} aria-label={t("find.previous")} className="flex size-8 items-center justify-center rounded-md text-ink-3 hover:bg-canvas disabled:opacity-40 max-md:size-11">
+      <button type="button" onClick={() => step(-1)} disabled={!ranges.length} aria-label={t("find.previous")} className="flex size-8 items-center justify-center rounded-md text-ink-3 hover:bg-canvas disabled:opacity-40 max-md:size-11 pointer-coarse:size-11">
         ↑
       </button>
-      <button type="button" onClick={() => step(1)} disabled={!ranges.length} aria-label={t("find.next")} className="flex size-8 items-center justify-center rounded-md text-ink-3 hover:bg-canvas disabled:opacity-40 max-md:size-11">
+      <button type="button" onClick={() => step(1)} disabled={!ranges.length} aria-label={t("find.next")} className="flex size-8 items-center justify-center rounded-md text-ink-3 hover:bg-canvas disabled:opacity-40 max-md:size-11 pointer-coarse:size-11">
         ↓
       </button>
-      <button type="button" onClick={onClose} aria-label={t("find.close")} className="flex size-8 items-center justify-center rounded-md text-ink-3 hover:bg-canvas max-md:size-11">
+      <button type="button" onClick={onClose} aria-label={t("find.close")} className="flex size-8 items-center justify-center rounded-md text-ink-3 hover:bg-canvas max-md:size-11 pointer-coarse:size-11">
         <IconClose size={13} />
       </button>
     </div>

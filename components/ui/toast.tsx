@@ -91,7 +91,7 @@ function ToastView({ t, onDismiss }: { t: ToastItem; onDismiss: (id: number) => 
             t.undo?.();
             onDismiss(t.id);
           }}
-          className="shrink-0 rounded-md px-2 py-0.5 text-[13px] font-semibold text-on-ink underline decoration-on-ink/40 underline-offset-2 hover:bg-on-ink/10 max-md:min-h-11"
+          className="shrink-0 rounded-md px-2 py-0.5 text-[13px] font-semibold text-on-ink underline decoration-on-ink/40 underline-offset-2 hover:bg-on-ink/10 max-md:min-h-11 pointer-coarse:min-h-11"
         >
           {tr("toast.undo")}
         </button>
@@ -103,7 +103,7 @@ function ToastView({ t, onDismiss }: { t: ToastItem; onDismiss: (id: number) => 
             t.action?.onClick();
             onDismiss(t.id);
           }}
-          className="shrink-0 rounded-md px-2 py-0.5 text-[13px] font-semibold text-on-ink underline decoration-on-ink/40 underline-offset-2 hover:bg-on-ink/10 max-md:min-h-11"
+          className="shrink-0 rounded-md px-2 py-0.5 text-[13px] font-semibold text-on-ink underline decoration-on-ink/40 underline-offset-2 hover:bg-on-ink/10 max-md:min-h-11 pointer-coarse:min-h-11"
         >
           {t.action.label}
         </button>

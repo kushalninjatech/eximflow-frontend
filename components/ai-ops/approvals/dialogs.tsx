@@ -85,7 +85,7 @@ export function RejectDialog({ approval, open, onClose, onReject, busy, error }:
                   type="button"
                   aria-pressed={on}
                   onClick={() => setCode(on ? null : c)}
-                  className={cn("press inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[12.5px] transition-colors max-md:h-11", on ? "border-ink bg-ink text-on-ink" : "border-line bg-panel text-ink-2 hover:border-ink-6")}
+                  className={cn("press inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[12.5px] transition-colors max-md:h-11 pointer-coarse:h-11", on ? "border-ink bg-ink text-on-ink" : "border-line bg-panel text-ink-2 hover:border-ink-6")}
                 >
                   {on && <IconCheck size={11} />}
                   {tx(`approvals.reasonCodes.${c}`)}

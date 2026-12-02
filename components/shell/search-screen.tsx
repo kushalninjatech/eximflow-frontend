@@ -161,7 +161,7 @@ export function SearchScreen() {
               })}
             </ul>
             {list.hasMore && (
-              <button type="button" onClick={() => list.loadMore()} disabled={list.isLoadingMore} className="press mx-auto h-9 rounded-control border border-control bg-panel px-4 text-[13px] font-medium text-ink-2 hover:bg-subtle max-md:h-11">
+              <button type="button" onClick={() => list.loadMore()} disabled={list.isLoadingMore} className="press mx-auto h-9 rounded-control border border-control bg-panel px-4 text-[13px] font-medium text-ink-2 hover:bg-subtle max-md:h-11 pointer-coarse:h-11">
                 {list.isLoadingMore ? t("search.loadingMore") : t("search.loadMore")}
               </button>
             )}

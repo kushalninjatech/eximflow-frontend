@@ -135,7 +135,7 @@ function PolicyRow({ v, p, canManage, onReadiness }: { v: AutomationView; p: Pol
         </div>
       )}
       {gateFor(p.action_type, p.recipient_class) && (
-        <button type="button" onClick={onReadiness} className="inline-flex w-fit items-center gap-1 text-[12px] font-medium text-action hover:underline max-md:min-h-11">
+        <button type="button" onClick={onReadiness} className="inline-flex w-fit items-center gap-1 text-[12px] font-medium text-action hover:underline max-md:min-h-11 pointer-coarse:min-h-11">
           {t("automations.readiness")}
           <IconChevronRight size={10} className="rtl:-scale-x-100" />
         </button>

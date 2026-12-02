@@ -89,11 +89,11 @@ export function RunsScreen() {
             <Select label={t("runs.filters.status")} size="sm" className="w-[160px] max-md:w-full" value={filters.status ?? ""} onChange={(v) => set("status", v || null)} options={[any, ...STATUSES.map((s) => ({ value: s, label: tx(`runs.statuses.${s}`) }))]} />
             <Select label={t("runs.filters.mode")} size="sm" className="w-[150px] max-md:col-span-2 max-md:w-full" value={filters.mode ?? ""} onChange={(v) => set("mode", v || null)} options={[any, { value: "on", label: tx("modes.on") }, { value: "shadow", label: tx("modes.shadow") }]} />
           </div>
-          <Button variant={attention ? "primary" : "secondary"} aria-pressed={attention} onClick={() => set("attention", attention ? null : "1")} className="max-md:h-11 md:h-9">
+          <Button variant={attention ? "primary" : "secondary"} aria-pressed={attention} onClick={() => set("attention", attention ? null : "1")} className="max-md:h-11 pointer-coarse:h-11 md:h-9">
             {t("runs.filters.attention")}
           </Button>
           {filtered && (
-            <Button variant="ghost" onClick={() => router.replace("/ai/activity", { scroll: false })} className="max-md:h-11 md:h-9">
+            <Button variant="ghost" onClick={() => router.replace("/ai/activity", { scroll: false })} className="max-md:h-11 pointer-coarse:h-11 md:h-9">
               {t("runs.filters.clear")}
             </Button>
           )}

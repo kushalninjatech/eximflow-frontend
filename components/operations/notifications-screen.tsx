@@ -170,7 +170,7 @@ export function NotificationsScreen() {
                             type="button"
                             onClick={() => markRead.mutate(n.id)}
                             aria-label={t("notifications.markRead", { title: n.title })}
-                            className="relative z-[1] -me-1.5 flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-action-tint max-md:size-11"
+                            className="relative z-[1] -me-1.5 flex size-6 shrink-0 items-center justify-center rounded-full hover:bg-action-tint max-md:size-11 pointer-coarse:size-11"
                           >
                             <span className="size-2.5 rounded-full bg-action" />
                           </button>

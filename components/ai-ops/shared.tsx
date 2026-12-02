@@ -128,7 +128,7 @@ export function LevelControl({ value, onChange, refusals = {}, disabled, label, 
             aria-disabled={disabled || (!!refusal && !on) || undefined}
             onClick={() => !disabled && !on && !refusal && onChange(level)}
             className={cn(
-              "press relative inline-flex items-center gap-1 whitespace-nowrap rounded-md font-medium transition-colors max-md:min-h-11",
+              "press relative inline-flex items-center gap-1 whitespace-nowrap rounded-md font-medium transition-colors max-md:min-h-11 pointer-coarse:min-h-11",
               size === "sm" ? "h-6 px-2 text-[12px]" : "h-7 px-2.5 text-[12.5px]",
               on ? "bg-panel text-ink shadow-tab" : "text-ink-3 hover:text-ink",
               (disabled || refusal) && !on && "cursor-not-allowed opacity-50 hover:text-ink-3",

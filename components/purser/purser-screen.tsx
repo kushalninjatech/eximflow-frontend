@@ -83,7 +83,7 @@ function SkillPicker({ value, onChange }: { value: string | null; onChange: (nam
       label={t("skillPicker.label")}
       align="start"
       trigger={
-        <button type="button" className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-panel px-3 text-[12.5px] text-ink-3 hover:border-ink-6 hover:text-ink max-md:h-11">
+        <button type="button" className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-panel px-3 text-[12.5px] text-ink-3 hover:border-ink-6 hover:text-ink max-md:h-11 pointer-coarse:h-11">
           <IconSpark size={12} />
           {value ? t("skillPicker.using", { name: value }) : t("skillPicker.none")}
           <IconChevronDown size={12} />

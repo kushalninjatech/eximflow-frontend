@@ -115,7 +115,7 @@ function PurserDefault() {
         <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
           {prompts.map((k) => (
             <li key={k}>
-              <button type="button" onClick={() => ask(t(k))} className="w-full rounded-control border border-line bg-panel px-3 py-2.5 text-start text-[13px] text-ink-2 transition-colors hover:border-ink-6 hover:bg-subtle max-md:min-h-11">
+              <button type="button" onClick={() => ask(t(k))} className="w-full rounded-control border border-line bg-panel px-3 py-2.5 text-start text-[13px] text-ink-2 transition-colors hover:border-ink-6 hover:bg-subtle max-md:min-h-11 pointer-coarse:min-h-11">
                 {t(k)}
               </button>
             </li>
@@ -148,7 +148,7 @@ function PurserDefault() {
             placeholder={t("assist.askPlaceholder")}
             className="min-h-10 flex-1 resize-none border-0 bg-transparent px-1.5 py-1 text-[13.5px] text-ink outline-none placeholder:text-ink-5"
           />
-          <button type="submit" disabled={!q.trim()} className="press h-8 shrink-0 rounded-[8px] bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-40 max-md:h-11">
+          <button type="submit" disabled={!q.trim()} className="press h-8 shrink-0 rounded-[8px] bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-40 max-md:h-11 pointer-coarse:h-11">
             {t("assist.ask")}
           </button>
         </div>
@@ -247,7 +247,7 @@ export function AssistPanel() {
                 aria-controls="assist-tabpanel"
                 onClick={() => shell.openAssist(x.id)}
                 className={cn(
-                  "flex h-8 shrink-0 items-center gap-1.5 rounded-[7px] px-2 text-[12.5px] font-medium transition-colors max-shell:h-11 [&[aria-selected=false]>svg]:hidden",
+                  "flex h-8 shrink-0 items-center gap-1.5 rounded-[7px] px-2 text-[12.5px] font-medium transition-colors max-shell:h-11 pointer-coarse:h-11 [&[aria-selected=false]>svg]:hidden",
                   x.id === current.id ? "bg-hover text-ink" : "text-ink-4 hover:text-ink",
                 )}
               >
@@ -257,7 +257,7 @@ export function AssistPanel() {
               </button>
             ))}
           </div>
-          <button type="button" onClick={shell.closeAssist} aria-label={t("assist.close")} className="flex size-8 shrink-0 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink max-shell:size-11">
+          <button type="button" onClick={shell.closeAssist} aria-label={t("assist.close")} className="flex size-8 shrink-0 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink max-shell:size-11 pointer-coarse:size-11">
             <ShellIcon name="close" size={15} />
           </button>
         </div>

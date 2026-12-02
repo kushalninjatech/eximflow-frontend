@@ -317,7 +317,7 @@ function ColumnPicker<Row>({ columns, order, hidden, onChange, onReset }: { colu
           const locked = i === 0 || c.hideable === false;
           const shown = !hidden.includes(id);
           return (
-            <div key={id} className="flex min-h-8 items-center gap-2 rounded-control px-2 hover:bg-hover max-md:min-h-11">
+            <div key={id} className="flex min-h-8 items-center gap-2 rounded-control px-2 hover:bg-hover max-md:min-h-11 pointer-coarse:min-h-11">
               <Checkbox id={`col-${id}`} checked={shown} disabled={locked} onChange={() => onChange(order, shown ? [...hidden, id] : hidden.filter((h) => h !== id))} />
               <label htmlFor={`col-${id}`} className="min-w-0 flex-1 truncate text-[13px] text-ink-2">
                 {c.header}
@@ -371,7 +371,7 @@ export function BulkBar<Row>({ rows, actions, onClear }: { rows: Row[]; actions:
               title={reason ?? undefined}
               onClick={() => a.run(rows, onClear)}
               className={cn(
-                "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 hover:bg-on-ink/10 disabled:opacity-40 max-md:h-11",
+                "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 hover:bg-on-ink/10 disabled:opacity-40 max-md:h-11 pointer-coarse:h-11",
                 a.tone === "danger" ? "text-block-line" : "text-on-ink",
               )}
             >
@@ -380,7 +380,7 @@ export function BulkBar<Row>({ rows, actions, onClear }: { rows: Row[]; actions:
             </button>
           );
         })}
-        <button type="button" onClick={onClear} className="ml-1 h-8 shrink-0 whitespace-nowrap rounded-control px-2.5 text-on-ink/70 hover:bg-on-ink/10 hover:text-on-ink max-md:h-11">
+        <button type="button" onClick={onClear} className="ml-1 h-8 shrink-0 whitespace-nowrap rounded-control px-2.5 text-on-ink/70 hover:bg-on-ink/10 hover:text-on-ink max-md:h-11 pointer-coarse:h-11">
           {t("table.clearSelection")}
         </button>
       </div>

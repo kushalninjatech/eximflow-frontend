@@ -149,7 +149,7 @@ export function InboxScreen() {
                 <p className="m-0 mt-0.5 text-[12.5px] text-ink-4">{t("subline", { unread: unreadCount, filed: linkedCount })}</p>
               </div>
               <Tooltip content={t("templatesLink")}>
-                <Link href="/settings/message-templates" className="inline-flex size-8 shrink-0 items-center justify-center rounded-control text-ink-3 hover:bg-subtle hover:text-ink max-md:size-11" aria-label={t("templatesLink")}>
+                <Link href="/settings/message-templates" className="inline-flex size-8 shrink-0 items-center justify-center rounded-control text-ink-3 hover:bg-subtle hover:text-ink max-md:size-11 pointer-coarse:size-11" aria-label={t("templatesLink")}>
                   <IconSettings size={15} />
                 </Link>
               </Tooltip>

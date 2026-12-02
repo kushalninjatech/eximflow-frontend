@@ -104,7 +104,7 @@ export const VoicePlayer = forwardRef<PlayerHandle, { src: string; durationMs: n
         type="button"
         onClick={playing ? pause : play}
         aria-label={playing ? t("voice.pause") : t("voice.play")}
-        className="press flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-on-ink hover:bg-ink-2 max-md:size-11"
+        className="press flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-on-ink hover:bg-ink-2 max-md:size-11 pointer-coarse:size-11"
       >
         {playing ? <IconPause size={15} /> : <IconPlay size={15} className="translate-x-px" />}
       </button>

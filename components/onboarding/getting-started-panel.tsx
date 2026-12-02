@@ -40,7 +40,7 @@ export function GettingStartedPanel({ className, force }: { className?: string; 
           const ok = s.checklist.items[c.key];
           return (
             <li key={c.key}>
-              <Link href={c.href} className="group flex items-center gap-3 rounded-control px-2 py-2 text-[13px] hover:bg-subtle max-md:min-h-11">
+              <Link href={c.href} className="group flex items-center gap-3 rounded-control px-2 py-2 text-[13px] hover:bg-subtle max-md:min-h-11 pointer-coarse:min-h-11">
                 <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-full border", ok ? "border-ok bg-ok text-on-status" : "border-line")}>{ok && <IconCheck size={11} />}</span>
                 <span className={cn("min-w-0 flex-1", ok ? "text-ink-4 line-through" : "text-ink-2")}>{tx(`checklist.${c.key}`)}</span>
                 {!ok && <IconChevronRight size={13} className="text-ink-5 transition-transform group-hover:translate-x-0.5 rtl:-scale-x-100" />}

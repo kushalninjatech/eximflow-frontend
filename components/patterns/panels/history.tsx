@@ -52,7 +52,7 @@ export function HistoryList({ subject, runHref = (id) => `/ai/runs/${id}`, class
   }, [entries]);
 
   const who = (e: AuditEntry) => (e.actor_type === "ai" ? t("history.ai") : e.actor_type === "system" ? t("history.system") : (memberName(members.data, e.actor_id) ?? t("history.someone")));
-  const select = "h-8 rounded-control border border-control bg-panel px-2 text-[12.5px] text-ink-2 outline-none focus:border-action max-md:h-11";
+  const select = "h-8 rounded-control border border-control bg-panel px-2 text-[12.5px] text-ink-2 outline-none focus:border-action max-md:h-11 pointer-coarse:h-11";
 
   return (
     <div data-screen="W-06" className={cn("flex flex-col gap-4", className)}>
@@ -145,7 +145,7 @@ export function HistoryList({ subject, runHref = (id) => `/ai/runs/${id}`, class
         </ol>
       )}
       {audit.hasMore && (
-        <button type="button" onClick={() => void audit.loadMore()} disabled={audit.isLoadingMore} className="h-9 self-center rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
+        <button type="button" onClick={() => void audit.loadMore()} disabled={audit.isLoadingMore} className="h-9 self-center rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
           {audit.isLoadingMore ? t("common.loading") : t("history.older")}
         </button>
       )}

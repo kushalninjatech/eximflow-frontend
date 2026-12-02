@@ -28,7 +28,7 @@ export function HelpMenu() {
       label={t("help.label")}
       className="w-[260px] p-1.5"
       trigger={
-        <button type="button" aria-label={t("help.label")} className="flex size-8 items-center justify-center rounded-control text-ink-3 transition-colors hover:bg-hover hover:text-ink max-shell:hidden">
+        <button type="button" aria-label={t("help.label")} className="flex size-8 items-center justify-center rounded-control text-ink-3 transition-colors hover:bg-hover hover:text-ink max-shell:hidden pointer-coarse:size-11">
           <ShellIcon name="help" size={17} />
         </button>
       }
@@ -80,10 +80,10 @@ export function SupportDrawer() {
       title={t("support.title")}
       footer={
         <div className="flex items-center justify-end gap-2">
-          <button type="button" onClick={shell.close} className="press h-9 rounded-control px-3 text-[13px] font-medium text-ink-3 hover:bg-hover max-md:h-11">
+          <button type="button" onClick={shell.close} className="press h-9 rounded-control px-3 text-[13px] font-medium text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
             {t("common.cancel")}
           </button>
-          <button type="button" onClick={send} disabled={!text.trim() || sending} className="press h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink hover:bg-navy disabled:opacity-40 max-md:h-11">
+          <button type="button" onClick={send} disabled={!text.trim() || sending} className="press h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink hover:bg-navy disabled:opacity-40 max-md:h-11 pointer-coarse:h-11">
             {sending ? t("support.sending") : t("support.send")}
           </button>
         </div>

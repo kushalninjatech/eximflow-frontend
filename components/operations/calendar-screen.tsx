@@ -120,7 +120,7 @@ export function CalendarScreen() {
                 aria-pressed={on}
                 onClick={() => toggleKind(k)}
                 className={cn(
-                  "press inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12.5px] transition-colors max-md:h-11",
+                  "press inline-flex h-7 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12.5px] transition-colors max-md:h-11 pointer-coarse:h-11",
                   on ? "border-ink bg-ink text-on-ink" : "border-line bg-panel text-ink-2 hover:border-ink-6",
                 )}
               >
@@ -130,7 +130,7 @@ export function CalendarScreen() {
             );
           })}
           {kinds.length > 0 && (
-            <button type="button" onClick={() => set({ kind: null })} className="h-7 shrink-0 rounded-full px-2.5 text-[12.5px] text-action hover:text-action-hover max-md:h-11">
+            <button type="button" onClick={() => set({ kind: null })} className="h-7 shrink-0 rounded-full px-2.5 text-[12.5px] text-action hover:text-action-hover max-md:h-11 pointer-coarse:h-11">
               {t("calendar.clearKinds")}
             </button>
           )}

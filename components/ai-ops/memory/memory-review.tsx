@@ -110,10 +110,10 @@ function FactRow({ m, all, permissions, compact }: { m: Memory; all: Memory[]; p
         <div className="flex flex-col gap-2">
           {noteOpen && <TextInput label={t("memory.note")} value={note} onChange={setNote} maxLength={1000} autoFocus />}
           <div className="flex flex-wrap items-center gap-2">
-            <Button size="sm" variant="primary" icon={<IconCheck size={12} />} onClick={() => run(true)} disabled={busy} className="max-md:h-11">
+            <Button size="sm" variant="primary" icon={<IconCheck size={12} />} onClick={() => run(true)} disabled={busy} className="max-md:h-11 pointer-coarse:h-11">
               {t("memory.confirm")}
             </Button>
-            <Button size="sm" variant="ghost" icon={<IconClose size={11} />} onClick={() => run(false)} disabled={busy} className="max-md:h-11">
+            <Button size="sm" variant="ghost" icon={<IconClose size={11} />} onClick={() => run(false)} disabled={busy} className="max-md:h-11 pointer-coarse:h-11">
               {t("memory.reject")}
             </Button>
             {!noteOpen && (

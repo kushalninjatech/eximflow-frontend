@@ -26,7 +26,7 @@ export function Tile({ title, aside, href, hrefLabel, children, className, delay
         <div className="flex items-center gap-2">
           {aside}
           {href && (
-            <Link href={href} className="group/see inline-flex items-center gap-1 rounded-chip text-[12.5px] font-medium text-action hover:text-action-hover max-md:min-h-11">
+            <Link href={href} className="group/see inline-flex items-center gap-1 rounded-chip text-[12.5px] font-medium text-action hover:text-action-hover max-md:min-h-11 pointer-coarse:min-h-11">
               {hrefLabel}
               <IconArrowRight size={12} className="transition-transform group-hover/see:translate-x-0.5 rtl:-scale-x-100" />
             </Link>

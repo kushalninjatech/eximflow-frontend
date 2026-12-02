@@ -165,8 +165,8 @@ export function FilesPanel({ subject, readOnly, className }: { subject: Subject;
                         relabel.mutate({ path: { file_link_id: f.link_id! }, body: { label: label.trim() || null } }, { onSuccess: () => setEditing(null), onError: (err) => toast(errorMessage(err), { tone: "block" }) });
                       }}
                     >
-                      <input autoFocus value={label} onChange={(e) => setLabel(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setEditing(null)} aria-label={t("files.label")} placeholder={f.original_filename} className="h-8 min-w-0 flex-1 rounded-control border border-action bg-panel px-2 text-[13px] outline-none max-md:h-11" />
-                      <button type="submit" className="h-8 rounded-control bg-ink px-2.5 text-[12px] font-medium text-on-ink max-md:h-11">
+                      <input autoFocus value={label} onChange={(e) => setLabel(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setEditing(null)} aria-label={t("files.label")} placeholder={f.original_filename} className="h-8 min-w-0 flex-1 rounded-control border border-action bg-panel px-2 text-[13px] outline-none max-md:h-11 pointer-coarse:h-11" />
+                      <button type="submit" className="h-8 rounded-control bg-ink px-2.5 text-[12px] font-medium text-on-ink max-md:h-11 pointer-coarse:h-11">
                         {t("record.save")}
                       </button>
                     </form>
@@ -202,7 +202,7 @@ export function FilesPanel({ subject, readOnly, className }: { subject: Subject;
                     !readOnly && !!f.link_id && { id: "remove", label: t("files.remove"), icon: <IconTrash size={14} />, tone: "danger", separator: true, onSelect: () => setRemoving(f) },
                   ]}
                   trigger={(p) => (
-                    <button {...p} type="button" aria-label={t("files.actions", { name: f.original_filename })} className="flex size-8 shrink-0 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink max-md:size-11">
+                    <button {...p} type="button" aria-label={t("files.actions", { name: f.original_filename })} className="flex size-8 shrink-0 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink max-md:size-11 pointer-coarse:size-11">
                       <IconMore size={16} />
                     </button>
                   )}
@@ -218,7 +218,7 @@ export function FilesPanel({ subject, readOnly, className }: { subject: Subject;
           <div className="flex flex-col gap-4 p-5">
             <p className="m-0 text-[13.5px] text-ink-2">{t("files.removeBody")}</p>
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setRemoving(null)} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
+              <button type="button" onClick={() => setRemoving(null)} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
                 {t("common.cancel")}
               </button>
               <button
@@ -229,7 +229,7 @@ export function FilesPanel({ subject, readOnly, className }: { subject: Subject;
                     { onSuccess: () => (toast(t("files.removed")), setRemoving(null)), onError: (err) => toast(errorMessage(err), { tone: "block" }) },
                   )
                 }
-                className="h-9 rounded-control border border-block-line bg-panel px-3.5 text-[13px] font-medium text-block-ink hover:bg-block-tint max-md:h-11"
+                className="h-9 rounded-control border border-block-line bg-panel px-3.5 text-[13px] font-medium text-block-ink hover:bg-block-tint max-md:h-11 pointer-coarse:h-11"
               >
                 {t("files.removeConfirm")}
               </button>

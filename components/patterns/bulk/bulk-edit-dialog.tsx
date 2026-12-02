@@ -75,7 +75,7 @@ export function BulkEditDialog<Row>({ open, onClose, rows, fields, rowLabel, app
     }
   };
 
-  const input = "h-9 w-full rounded-control border border-control bg-panel px-3 text-[14px] outline-none focus:border-action disabled:opacity-50 max-md:h-11";
+  const input = "h-9 w-full rounded-control border border-control bg-panel px-3 text-[14px] outline-none focus:border-action disabled:opacity-50 max-md:h-11 pointer-coarse:h-11";
 
   return (
     <Dialog open={open} onClose={running ? () => undefined : onClose} title={t("bulk.title", { count: rows.length, noun })}>
@@ -175,11 +175,11 @@ export function BulkEditDialog<Row>({ open, onClose, rows, fields, rowLabel, app
 
         <div className="flex justify-end gap-2">
           {!progress && (
-            <button type="button" onClick={onClose} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
+            <button type="button" onClick={onClose} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
               {t("common.cancel")}
             </button>
           )}
-          <button type="submit" disabled={running || (!progress && !clear && !value)} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11">
+          <button type="submit" disabled={running || (!progress && !clear && !value)} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11 pointer-coarse:h-11">
             {finished ? t("common.close") : running ? t("common.saving") : t("bulk.apply", { count: rows.length, noun })}
           </button>
         </div>

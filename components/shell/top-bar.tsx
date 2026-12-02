@@ -28,7 +28,7 @@ function useScrolled(): boolean {
   return s;
 }
 
-const iconBtn = "relative flex size-8 shrink-0 items-center justify-center rounded-control text-ink-3 transition-colors hover:bg-hover hover:text-ink max-shell:size-11";
+const iconBtn = "relative flex size-8 shrink-0 items-center justify-center rounded-control text-ink-3 transition-colors hover:bg-hover hover:text-ink max-shell:size-11 pointer-coarse:size-11";
 
 export function ApprovalsCounter() {
   const t = useT("shell");
@@ -38,7 +38,7 @@ export function ApprovalsCounter() {
       href="/approvals"
       aria-label={t("topbar.waiting", { count: n })}
       className={cn(
-        "group flex h-8 shrink-0 items-center gap-2 rounded-full ps-1 pe-2.5 text-[12.5px] font-medium transition-colors max-shell:h-11 max-shell:pe-1.5",
+        "group flex h-8 shrink-0 items-center gap-2 rounded-full ps-1 pe-2.5 text-[12.5px] font-medium transition-colors max-shell:h-11 max-shell:pe-1.5 pointer-coarse:h-11",
         n > 0 ? "text-ink hover:bg-hover" : "text-ink-3 hover:bg-hover hover:text-ink",
       )}
     >
@@ -74,7 +74,7 @@ function AskPurser() {
       type="button"
       onClick={() => shell.toggleAssist("purser")}
       aria-keyshortcuts="Meta+J"
-      className="press group flex h-8 shrink-0 items-center gap-2 rounded-control border border-line bg-panel/70 ps-2 pe-2.5 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-ink-6 hover:text-ink"
+      className="press group flex h-8 shrink-0 items-center gap-2 rounded-control border border-line bg-panel/70 ps-2 pe-2.5 pointer-coarse:h-11 text-[12.5px] font-medium text-ink-2 transition-colors hover:border-ink-6 hover:text-ink"
     >
       <span aria-hidden="true" className="size-3.5 rounded-[4px] bg-gradient-to-br from-ai-cyan via-ai-blue to-ai-coral" />
       <span>{t("topbar.askPurser")}</span>

@@ -34,7 +34,7 @@ export function ShortcutsDialog() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t("shortcuts.filter")}
-            className="h-9 w-full rounded-control border border-control bg-panel pe-3 ps-8 text-[13px] text-ink outline-none placeholder:text-ink-5 focus:border-action max-md:h-11"
+            className="h-9 w-full rounded-control border border-control bg-panel pe-3 ps-8 text-[13px] text-ink outline-none placeholder:text-ink-5 focus:border-action max-md:h-11 pointer-coarse:h-11"
           />
         </label>
       </div>

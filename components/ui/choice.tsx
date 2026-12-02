@@ -35,7 +35,7 @@ export function Checkbox({ checked, onChange, label, ariaLabel, description, dis
   const auto = useId();
   const cid = id ?? auto;
   return (
-    <span className={cn("inline-flex items-start gap-2.5 max-md:min-h-11 max-md:items-center", className)}>
+    <span className={cn("inline-flex items-start gap-2.5 max-md:min-h-11 pointer-coarse:min-h-11 max-md:items-center", className)}>
       <span className="flex h-5 items-center">
         <RC.Root
           id={cid}
@@ -44,7 +44,7 @@ export function Checkbox({ checked, onChange, label, ariaLabel, description, dis
           disabled={disabled}
           aria-label={label ? undefined : ariaLabel}
           aria-invalid={invalid || undefined}
-          className={cn(box, "relative size-4 rounded-[5px] border-ink-6 hover:border-ink-5 data-[state=checked]:border-action data-[state=checked]:bg-action data-[state=indeterminate]:border-action data-[state=indeterminate]:bg-action max-md:after:absolute max-md:after:-inset-3.5", invalid && "border-block")}
+          className={cn(box, "hit size-4 rounded-[5px] border-ink-6 hover:border-ink-5 data-[state=checked]:border-action data-[state=checked]:bg-action data-[state=indeterminate]:border-action data-[state=indeterminate]:bg-action", invalid && "border-block")}
         >
           <RC.Indicator className="text-on-action">
             {checked === "indeterminate" ? (
@@ -105,7 +105,7 @@ export function RadioGroup<V extends string>({
         const rid = `${base}-${o.value}`;
         const on = o.value === value;
         const radio = (
-          <RR.Item id={rid} value={o.value} disabled={o.disabled} className={cn(box, "relative size-4 rounded-full border-ink-6 hover:border-ink-5 data-[state=checked]:border-action max-md:after:absolute max-md:after:-inset-3.5")}>
+          <RR.Item id={rid} value={o.value} disabled={o.disabled} className={cn(box, "hit size-4 rounded-full border-ink-6 hover:border-ink-5 data-[state=checked]:border-action")}>
             <RR.Indicator className="size-2 rounded-full bg-action" />
           </RR.Item>
         );
@@ -120,7 +120,7 @@ export function RadioGroup<V extends string>({
             </label>
           );
         return (
-          <span key={o.value} className="inline-flex items-start gap-2.5 max-md:min-h-11 max-md:items-center">
+          <span key={o.value} className="inline-flex items-start gap-2.5 max-md:min-h-11 pointer-coarse:min-h-11 max-md:items-center">
             <span className="flex h-5 items-center">{radio}</span>
             <ChoiceLabel htmlFor={rid} label={o.label} description={o.description} disabled={o.disabled || disabled} />
           </span>
@@ -135,7 +135,7 @@ export function Switch({ checked, onChange, label, ariaLabel, description, disab
   const auto = useId();
   const sid = id ?? auto;
   return (
-    <span className={cn("inline-flex items-start gap-2.5 max-md:min-h-11 max-md:items-center", className)}>
+    <span className={cn("inline-flex items-start gap-2.5 max-md:min-h-11 pointer-coarse:min-h-11 max-md:items-center", className)}>
       <span className="flex h-5 items-center">
         <RW.Root
           id={sid}
@@ -144,7 +144,7 @@ export function Switch({ checked, onChange, label, ariaLabel, description, disab
           disabled={disabled}
           aria-label={label ? undefined : ariaLabel}
           className={cn(
-            "relative inline-flex shrink-0 items-center rounded-full bg-ink-6 outline-none transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-action/30 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-action max-md:after:absolute max-md:after:-inset-3",
+            "hit inline-flex shrink-0 items-center rounded-full bg-ink-6 outline-none transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-action/30 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-action",
             // Small switches take the regular size on touch layouts (target size).
             size === "sm" ? "h-4 w-7 max-md:h-5 max-md:w-9" : "h-5 w-9",
           )}
@@ -191,7 +191,7 @@ export function Slider({
         <span className="font-medium text-ink-2">{label}</span>
         <span className="tabular-nums text-ink-3">{value.map(format).join(" – ")}</span>
       </div>
-      <RS.Root value={value} onValueChange={onChange} min={min} max={max} step={step} disabled={disabled} className="relative flex h-5 w-full touch-none select-none items-center data-disabled:opacity-50 max-md:h-11">
+      <RS.Root value={value} onValueChange={onChange} min={min} max={max} step={step} disabled={disabled} className="relative flex h-5 w-full touch-none select-none items-center data-disabled:opacity-50 max-md:h-11 pointer-coarse:h-11">
         <RS.Track className="relative h-1 grow overflow-hidden rounded-full bg-line">
           <RS.Range className="absolute h-full rounded-full bg-action" />
         </RS.Track>

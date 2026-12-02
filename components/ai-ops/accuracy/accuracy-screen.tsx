@@ -110,7 +110,7 @@ function JobRow({ j, onOpen, selected }: { j: JobAccuracy; onOpen: () => void; s
       </div>
       <div className="flex items-center gap-3 md:justify-end md:self-end wide:flex-col wide:items-end wide:self-auto">
         <Trend points={j.trend} label={t("accuracy.trend")} />
-        <Button size="sm" variant="secondary" onClick={onOpen} iconEnd={<IconChevronRight size={11} className="rtl:-scale-x-100" />} className="max-md:h-11">
+        <Button size="sm" variant="secondary" onClick={onOpen} iconEnd={<IconChevronRight size={11} className="rtl:-scale-x-100" />} className="max-md:h-11 pointer-coarse:h-11">
           {t("accuracy.disagreements")}
         </Button>
       </div>
@@ -184,7 +184,7 @@ function SampleCard({ s, canReview }: { s: ShadowSample; canReview: boolean }) {
           }}
         >
           <TextInput label={t("accuracy.reviewNote")} value={note} onChange={setNote} maxLength={1000} className="min-w-0 flex-1" />
-          <Button type="submit" size="md" variant="secondary" loading={review.isPending} className="max-md:h-11">
+          <Button type="submit" size="md" variant="secondary" loading={review.isPending} className="max-md:h-11 pointer-coarse:h-11">
             {t("accuracy.markReviewed")}
           </Button>
         </form>

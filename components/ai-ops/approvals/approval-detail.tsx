@@ -228,13 +228,13 @@ export function ApprovalDetail(p: ApprovalDetailProps) {
                 {tx(`approvals.blocks.${block}`)}
               </span>
             ) : (
-              <Button variant="primary" size={p.sheet ? "lg" : "md"} onClick={p.onApprove} loading={p.approving} icon={<IconCheck size={13} />} className="max-shell:h-11 max-shell:flex-1" data-testid="approve">
+              <Button variant="primary" size={p.sheet ? "lg" : "md"} onClick={p.onApprove} loading={p.approving} icon={<IconCheck size={13} />} className="max-shell:h-11 pointer-coarse:h-11 max-shell:flex-1" data-testid="approve">
                 {tx(p.editing ? "approvals.approve.editedSend" : approveLabelKey(a))}
                 <Kbd keys="mod+enter" tone="inverse" className="ms-1 max-md:hidden" />
               </Button>
             )}
             {msg && (
-              <Button variant="secondary" onClick={p.onToggleEdit} icon={<IconEdit size={13} />} className="max-shell:h-11" aria-pressed={p.editing}>
+              <Button variant="secondary" onClick={p.onToggleEdit} icon={<IconEdit size={13} />} className="max-shell:h-11 pointer-coarse:h-11" aria-pressed={p.editing}>
                 {p.editing ? t("approvals.doneEditing") : t("approvals.edit")}
                 <Kbd className="ms-1 max-md:hidden">E</Kbd>
               </Button>
@@ -245,7 +245,7 @@ export function ApprovalDetail(p: ApprovalDetailProps) {
                 <Kbd className="ms-1">J</Kbd>
               </Button>
             )}
-            <Button variant="ghost" onClick={p.onReject} icon={<IconClose size={12} />} className="ms-auto max-shell:h-11">
+            <Button variant="ghost" onClick={p.onReject} icon={<IconClose size={12} />} className="ms-auto max-shell:h-11 pointer-coarse:h-11">
               {t("approvals.reject")}
               <Kbd className="ms-1 max-md:hidden">R</Kbd>
             </Button>

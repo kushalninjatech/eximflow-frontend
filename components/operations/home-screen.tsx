@@ -218,7 +218,7 @@ function CutoffTile({ s }: { s: OperationsSummary }) {
               ))}
             </ul>
           )}
-          <Link href="/calendar?kind=cutoff" className="mt-auto inline-flex items-center gap-1 pt-3 text-[12.5px] font-medium max-md:min-h-11">
+          <Link href="/calendar?kind=cutoff" className="mt-auto inline-flex items-center gap-1 pt-3 text-[12.5px] font-medium max-md:min-h-11 pointer-coarse:min-h-11">
             {t("cutoff.calendar")}
             <IconArrowRight size={12} className="rtl:-scale-x-100" />
           </Link>
@@ -260,7 +260,7 @@ function DocumentsTile({ s, className }: { s: OperationsSummary; className?: str
         </ul>
       </div>
       {d.mismatches > 0 && (
-        <Link href="/documents?filter=mismatch" className="mt-auto inline-flex items-center gap-1 pt-3 text-[12.5px] font-medium max-md:min-h-11">
+        <Link href="/documents?filter=mismatch" className="mt-auto inline-flex items-center gap-1 pt-3 text-[12.5px] font-medium max-md:min-h-11 pointer-coarse:min-h-11">
           {t("documents.reviewMismatches", { count: d.mismatches })}
           <IconArrowRight size={12} className="rtl:-scale-x-100" />
         </Link>
@@ -305,18 +305,18 @@ function MoneyTile({ s, className }: { s: OperationsSummary; className?: string 
             </ul>
           )}
           <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line-soft pt-3 text-[12.5px]">
-            <Link href="/payments/invoices?filter=overdue" className="flex flex-col gap-0.5 rounded-control text-ink-3 hover:text-action max-md:min-h-11">
+            <Link href="/payments/invoices?filter=overdue" className="flex flex-col gap-0.5 rounded-control text-ink-3 hover:text-action max-md:min-h-11 pointer-coarse:min-h-11">
               <span className={cn("font-medium", r.overdue_invoices > 0 ? "text-block-ink" : "text-ink-2")}>{t("money.overdue", { count: r.overdue_invoices })}</span>
               <span className="mono text-[12px] text-ink-4">
                 {state === "amounts" ? overdue.map((m) => (m.amount !== null ? <MoneyText key={m.currency} amount={m.amount} currency={m.currency} compact className="me-2 text-[12px]" /> : null)) : t("money.hidden")}
               </span>
             </Link>
-            <Link href="/approvals?kind=payment_reminder" className="flex flex-col gap-0.5 rounded-control text-ink-3 hover:text-action max-md:min-h-11">
+            <Link href="/approvals?kind=payment_reminder" className="flex flex-col gap-0.5 rounded-control text-ink-3 hover:text-action max-md:min-h-11 pointer-coarse:min-h-11">
               <span className="font-medium text-ink-2">{t("money.reminders", { count: r.reminders_waiting })}</span>
               <span className="text-[12px] text-ink-4">{t("money.remindersHint")}</span>
             </Link>
             {r.realisation_open > 0 && (
-              <Link href="/payments/realisation" className="col-span-2 flex items-center justify-between gap-2 rounded-control text-ink-3 hover:text-action max-md:min-h-11">
+              <Link href="/payments/realisation" className="col-span-2 flex items-center justify-between gap-2 rounded-control text-ink-3 hover:text-action max-md:min-h-11 pointer-coarse:min-h-11">
                 <span>{t("money.realisation", { count: r.realisation_open })}</span>
                 <IconArrowRight size={12} className="rtl:-scale-x-100" />
               </Link>
@@ -458,14 +458,14 @@ function TasksDueTile({ className }: { className?: string }) {
       {(total > shown.length || canWrite) && (
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-line-soft pt-3 max-md:mt-3">
           {total > shown.length ? (
-            <Link href="/tasks" className="text-[12.5px] text-ink-4 hover:text-action max-md:inline-flex max-md:min-h-11 max-md:items-center">
+            <Link href="/tasks" className="text-[12.5px] text-ink-4 hover:text-action max-md:inline-flex max-md:min-h-11 pointer-coarse:min-h-11 max-md:items-center">
               {t("tasks.more", { count: total - shown.length })}
             </Link>
           ) : (
             <span />
           )}
           {canWrite && (
-            <Link href="/tasks?new=1" className="inline-flex items-center gap-1.5 rounded-control px-2 py-1 text-[12.5px] font-medium text-ink-3 hover:bg-subtle hover:text-ink max-md:min-h-11">
+            <Link href="/tasks?new=1" className="inline-flex items-center gap-1.5 rounded-control px-2 py-1 text-[12.5px] font-medium text-ink-3 hover:bg-subtle hover:text-ink max-md:min-h-11 pointer-coarse:min-h-11">
               <IconPlus size={13} />
               {t("tasks.new")}
             </Link>

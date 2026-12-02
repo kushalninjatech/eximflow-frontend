@@ -139,7 +139,7 @@ export function ToolLine({ tools }: { tools: ToolCall[] }) {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="inline-flex min-h-7 items-center gap-1.5 rounded-control px-1.5 -ms-1.5 text-[12px] text-ink-4 transition-colors hover:bg-hover hover:text-ink-2 max-md:min-h-11"
+        className="inline-flex min-h-7 items-center gap-1.5 rounded-control px-1.5 -ms-1.5 text-[12px] text-ink-4 transition-colors hover:bg-hover hover:text-ink-2 max-md:min-h-11 pointer-coarse:min-h-11"
       >
         <IconChevronDown size={12} className={cn("transition-transform duration-200", !open && "-rotate-90 rtl:rotate-90")} />
         {t("answer.steps", { count: tools.length })}
@@ -185,7 +185,7 @@ export function DraftCard({ draft, stacked }: { draft: DraftView; stacked?: bool
       {!draft.failed && (
         <Link
           href={draft.href}
-          className={cn("press inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-control border border-line bg-panel px-3 text-[12.5px] font-medium text-ink hover:border-ink-6 hover:bg-subtle hover:text-ink max-md:h-11 max-md:w-full", stacked && "w-full")}
+          className={cn("press inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-control border border-line bg-panel px-3 text-[12.5px] font-medium text-ink hover:border-ink-6 hover:bg-subtle hover:text-ink max-md:h-11 pointer-coarse:h-11 max-md:w-full", stacked && "w-full")}
         >
           {draft.opens === "form" ? t("drafts.openForm") : t("drafts.openApproval")}
           <IconArrowRight size={13} className="rtl:-scale-x-100" />
@@ -300,7 +300,7 @@ export function AnswerMessage({ message, showSources = true, compact }: { messag
             <button
               type="button"
               onClick={copy}
-              className="inline-flex h-7 items-center gap-1.5 rounded-control px-2 text-[12px] text-ink-4 hover:bg-hover hover:text-ink max-md:h-11"
+              className="inline-flex h-7 items-center gap-1.5 rounded-control px-2 text-[12px] text-ink-4 hover:bg-hover hover:text-ink max-md:h-11 pointer-coarse:h-11"
             >
               {copied ? <IconCheck size={12} className="text-ok-ink" /> : <IconCopy size={12} />}
               {copied ? t("answer.copied") : t("answer.copy")}

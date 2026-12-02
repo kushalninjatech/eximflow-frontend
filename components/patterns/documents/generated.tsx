@@ -90,13 +90,13 @@ export function GeneratedDocumentSurface({ screen = "DOC-04", title, documentId,
         <span className={cn("size-1.5 rounded-full", preview.error ? "bg-block" : stale ? "animate-pulse bg-warn" : "bg-ok")} />
         <span aria-live="polite">{preview.error ? t("doc.previewFailed") : stale ? t("doc.updating") : t("doc.upToDate")}</span>
         <span className="ml-auto flex items-center gap-1">
-          <button type="button" onClick={() => setZoom(Math.max(0.4, +(zoom - 0.1).toFixed(2)))} aria-label={t("doc.zoomOut")} className="flex size-7 items-center justify-center rounded-control hover:bg-hover max-md:size-11">
+          <button type="button" onClick={() => setZoom(Math.max(0.4, +(zoom - 0.1).toFixed(2)))} aria-label={t("doc.zoomOut")} className="flex size-7 items-center justify-center rounded-control hover:bg-hover max-md:size-11 pointer-coarse:size-11">
             −
           </button>
-          <button type="button" onClick={() => setZoom(null)} title={t("doc.fit")} className="mono h-7 w-12 rounded-control text-center hover:bg-hover max-md:h-11">
+          <button type="button" onClick={() => setZoom(null)} title={t("doc.fit")} className="mono h-7 w-12 rounded-control text-center hover:bg-hover max-md:h-11 pointer-coarse:h-11">
             {Math.round(zoom * 100)}%
           </button>
-          <button type="button" onClick={() => setZoom(Math.min(1.6, +(zoom + 0.1).toFixed(2)))} aria-label={t("doc.zoomIn")} className="flex size-7 items-center justify-center rounded-control hover:bg-hover max-md:size-11">
+          <button type="button" onClick={() => setZoom(Math.min(1.6, +(zoom + 0.1).toFixed(2)))} aria-label={t("doc.zoomIn")} className="flex size-7 items-center justify-center rounded-control hover:bg-hover max-md:size-11 pointer-coarse:size-11">
             +
           </button>
         </span>
@@ -142,11 +142,11 @@ export function GeneratedDocumentSurface({ screen = "DOC-04", title, documentId,
           {actions}
           {documentId &&
             (locked ? (
-              <button type="button" onClick={() => setRevising(true)} className="h-9 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 hover:bg-subtle max-md:h-11">
+              <button type="button" onClick={() => setRevising(true)} className="h-9 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 hover:bg-subtle max-md:h-11 pointer-coarse:h-11">
                 {t("doc.revise")}
               </button>
             ) : (
-              <button type="button" onClick={() => setConfirming(true)} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink max-md:h-11">
+              <button type="button" onClick={() => setConfirming(true)} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink max-md:h-11 pointer-coarse:h-11">
                 {t("doc.finalize", { number: docNumber ?? title })}
               </button>
             ))}
@@ -162,7 +162,7 @@ export function GeneratedDocumentSurface({ screen = "DOC-04", title, documentId,
             aria-selected={tab === x.id}
             disabled={x.disabled}
             onClick={() => setTab(x.id)}
-            className={cn("relative h-10 px-2.5 text-[13.5px] disabled:opacity-40 max-md:h-11", tab === x.id ? "font-medium text-ink after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-ink" : "text-ink-4 hover:text-ink")}
+            className={cn("relative h-10 px-2.5 text-[13.5px] disabled:opacity-40 max-md:h-11 pointer-coarse:h-11", tab === x.id ? "font-medium text-ink after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-ink" : "text-ink-4 hover:text-ink")}
           >
             {x.label}
           </button>
@@ -216,7 +216,7 @@ export function GeneratedDocumentSurface({ screen = "DOC-04", title, documentId,
                         setAgainst((versions.data ?? []).find((x) => x.version === v.version - 1)?.id ?? null);
                         setTab("diff");
                       }}
-                      className="h-8 rounded-control px-2 text-[12.5px] text-action hover:bg-action-tint max-md:h-11"
+                      className="h-8 rounded-control px-2 text-[12.5px] text-action hover:bg-action-tint max-md:h-11 pointer-coarse:h-11"
                     >
                       {t("doc.compareWith", { n: v.version - 1 })}
                     </button>
@@ -252,7 +252,7 @@ export function GeneratedDocumentSurface({ screen = "DOC-04", title, documentId,
           <div className="flex flex-col gap-4 p-5">
             <p className="m-0 text-[13.5px] leading-5 text-ink-2">{t("doc.finalizeBody")}</p>
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setConfirming(false)} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
+              <button type="button" onClick={() => setConfirming(false)} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
                 {t("doc.keepDraft")}
               </button>
               <button
@@ -271,7 +271,7 @@ export function GeneratedDocumentSurface({ screen = "DOC-04", title, documentId,
                     },
                   )
                 }
-                className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11"
+                className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11 pointer-coarse:h-11"
               >
                 {finalize.isPending ? t("common.saving") : t("doc.finalize", { number: docNumber ?? title })}
               </button>
@@ -306,10 +306,10 @@ export function GeneratedDocumentSurface({ screen = "DOC-04", title, documentId,
               <textarea autoFocus required value={reason} onChange={(e) => setReason(e.target.value)} rows={3} placeholder={t("doc.reasonPlaceholder")} className="rounded-control border border-control bg-panel px-3 py-2 text-[14px] font-normal outline-none focus:border-action" />
             </label>
             <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setRevising(false)} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
+              <button type="button" onClick={() => setRevising(false)} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
                 {t("common.cancel")}
               </button>
-              <button type="submit" disabled={!reason.trim() || revise.isPending} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11">
+              <button type="submit" disabled={!reason.trim() || revise.isPending} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11 pointer-coarse:h-11">
                 {revise.isPending ? t("common.saving") : t("doc.createVersion", { n: version + 1 })}
               </button>
             </div>
