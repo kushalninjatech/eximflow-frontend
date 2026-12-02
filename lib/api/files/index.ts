@@ -48,8 +48,17 @@ function file(subject: Subject, name: string, mime: string, size: number, ago: n
   };
 }
 
+/** A domain's own demo files for its subject type (e.g. a party's KYC documents), instead of the generic set. */
+export type FilesSeeder = (subject: Subject, make: (name: string, mime: string, size: number, ago: number, extra?: Partial<FileItem>) => FileItem) => FileItem[] | null;
+const seeders = new Map<Subject["type"], FilesSeeder>();
+export function seedFilesMockFor(type: Subject["type"], seeder: FilesSeeder) {
+  seeders.set(type, seeder);
+}
+
 function filesOf(subject: Subject): FileItem[] {
   const k = `${subject.type}:${subject.id}`;
+  const own = !store.has(k) ? seeders.get(subject.type)?.(subject, (...a) => file(subject, ...a)) : null;
+  if (own) store.set(k, own);
   if (!store.has(k))
     store.set(k, [
       file(subject, "buyer-po-88213.pdf", "application/pdf", 182_340, 3 * HOUR, { label: "Buyer purchase order", doc_number: "PO-88213", document_type_code: "PO", via: "document" }),
