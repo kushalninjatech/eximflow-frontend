@@ -13,6 +13,16 @@ function humanise(key: string): string {
   return spaced.charAt(0).toUpperCase() + spaced.slice(1).toLowerCase();
 }
 
+/**
+ * Locale ICU formats `#` and `{n, number}` with. Arabic keeps Western digits, like lib/format.ts (the workspace's
+ * format locale) and Arabic documents (Gulf trade practice), so counts and amounts read the same on one screen.
+ */
+function icuLocale(locale: Locale): string {
+  if (locale === "en-XA") return "en";
+  if (locale === "ar" || locale === "ar-XB") return "ar-u-nu-latn";
+  return locale;
+}
+
 const warned = new Set<string>();
 
 /**
@@ -22,7 +32,7 @@ const warned = new Set<string>();
 export function makeTranslator<N extends Namespace>(namespace: N, locale: Locale = DEFAULT_LOCALE, messages: Messages = enMessages, timeZone?: string): T<N> {
   const english = locale === DEFAULT_LOCALE || messages === enMessages ? null : createTranslator({ locale: "en", messages: enMessages, namespace });
   return createTranslator({
-    locale: locale === "en-XA" ? "en" : locale === "ar-XB" ? "ar" : locale,
+    locale: icuLocale(locale),
     messages,
     namespace,
     timeZone: timeZone ?? getLocaleContext().timeZone,
