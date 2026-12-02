@@ -94,8 +94,8 @@ function KindCard({ kind, samples, lang }: { kind: PrintKind; samples: PrintSamp
         )}
         <div className="mt-3 flex items-center gap-2 px-1">
           <span className="mono rounded-md border border-line bg-subtle px-1.5 py-px text-[11px] text-ink-3">{meta.screen}</span>
-          <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-ink-4">{t(`ui.group.${meta.group}`)}</span>
-          <span className="ms-auto text-[12px] tabular-nums text-ink-4">{t("ui.gallery.samples", { count: samples.length })}</span>
+          <span className="text-[11.5px] font-medium uppercase tracking-[0.06em] text-ink-3">{t(`ui.group.${meta.group}`)}</span>
+          <span className="ms-auto text-[12px] tabular-nums text-ink-3">{t("ui.gallery.samples", { count: samples.length })}</span>
         </div>
         <h2 className="m-0 mt-1.5 px-1 text-[15px] font-semibold leading-5 tracking-[-0.01em] text-ink">{title}</h2>
         <ul className="m-0 mt-2 flex list-none flex-col gap-0.5 p-0">
@@ -106,7 +106,7 @@ function KindCard({ kind, samples, lang }: { kind: PrintKind; samples: PrintSamp
                 className="flex min-h-9 items-center gap-2 rounded-md px-1.5 text-[12.5px] text-ink-3 transition-colors hover:bg-subtle hover:text-ink max-md:min-h-11"
               >
                 <span className="min-w-0 flex-1 truncate">{s.summary}</span>
-                {s.data.paper === "Letter" && <span className="shrink-0 rounded border border-line px-1 text-[10.5px] text-ink-4">Letter</span>}
+                {s.data.paper === "Letter" && <span className="shrink-0 rounded border border-line px-1 text-[10.5px] text-ink-3">{t("ui.paperSize.Letter")}</span>}
                 <span className="mono shrink-0 rounded bg-subtle px-1 text-[10.5px] uppercase text-ink-3" title={LANG_NATIVE[s.data.lang]}>
                   {s.data.lang}
                 </span>
@@ -164,14 +164,14 @@ export function PrintGalleryScreen() {
         <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-4 md:px-8 md:py-5">
           <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
             <div className="min-w-0 flex-1">
-              <Link href="/documents" className="mb-1 inline-flex min-h-8 items-center gap-1 text-[12.5px] font-medium text-ink-4 hover:text-ink max-md:min-h-11">
+              <Link href="/documents" className="mb-1 inline-flex min-h-8 items-center gap-1 text-[12.5px] font-medium text-ink-3 hover:text-ink max-md:min-h-11">
                 <IconArrowLeft size={13} className="rtl:-scale-x-100" />
                 {t("ui.gallery.back")}
               </Link>
               <h1 className="m-0 text-[22px] font-semibold leading-7 tracking-[-0.02em] text-ink md:text-[26px] md:leading-8">{t("ui.gallery.title")}</h1>
               <p className="m-0 mt-1 text-[13.5px] text-ink-3">{t("ui.gallery.subtitle")}</p>
             </div>
-            <span className="text-[12.5px] tabular-nums text-ink-4" aria-live="polite" data-testid="layout-count">
+            <span className="text-[12.5px] tabular-nums text-ink-3" aria-live="polite" data-testid="layout-count">
               {t("ui.gallery.count", { count: shown.length })}
             </span>
           </div>
@@ -182,6 +182,7 @@ export function PrintGalleryScreen() {
               <input
                 ref={searchRef}
                 type="search"
+                aria-keyshortcuts="/"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 onKeyDown={(e) => {
@@ -194,16 +195,16 @@ export function PrintGalleryScreen() {
                 className="h-full w-full rounded-control border border-control bg-panel ps-9 pe-14 text-[13.5px] text-ink outline-none placeholder:text-ink-5 focus:border-action focus:ring-2 focus:ring-action/20 [&::-webkit-search-cancel-button]:hidden"
               />
               {q ? (
-                <button type="button" onClick={() => setQ("")} aria-label={t("ui.gallery.clear")} className="absolute end-2 flex size-7 items-center justify-center rounded-md text-ink-4 hover:bg-hover hover:text-ink">
+                <button type="button" onClick={() => setQ("")} aria-label={t("ui.gallery.clear")} className="absolute end-2 flex size-7 items-center justify-center rounded-md text-ink-3 hover:bg-hover hover:text-ink">
                   <IconClose size={13} />
                 </button>
               ) : (
-                <span className="pointer-events-none absolute end-2.5 max-md:hidden">
-                  <Kbd keys="/" />
+                <span className="pointer-events-none absolute end-2.5 max-md:hidden" aria-hidden="true">
+                  <Kbd>/</Kbd>
                 </span>
               )}
             </label>
-            <div className="max-w-full overflow-x-auto max-md:-mx-1 max-md:px-1">
+            <div className="max-w-full overflow-x-auto [scrollbar-width:none] max-md:-mx-4 max-md:max-w-[calc(100%+2rem)] max-md:px-4">
               <Segmented
                 label={t("ui.gallery.groupLabel")}
                 value={group}
@@ -213,7 +214,7 @@ export function PrintGalleryScreen() {
               />
             </div>
             <div className="flex items-center gap-2 md:ms-auto max-md:flex-1">
-              <span className="shrink-0 text-[12.5px] text-ink-4" aria-hidden="true">
+              <span className="shrink-0 text-[12.5px] text-ink-3" aria-hidden="true">
                 {t("ui.gallery.previewIn")}
               </span>
               <Select label={t("ui.gallery.previewIn")} labelHidden size="sm" value={lang} options={langOptions} onChange={(v) => setLang(v as LangChoice)} className="w-[170px] max-md:min-w-0 max-md:flex-1" />

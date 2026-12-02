@@ -52,14 +52,27 @@ describe("print preview (PRN-01…20)", () => {
     expect(print).toHaveBeenCalled();
   });
 
-  it("says when a document is hidden for the role", async () => {
+  it("says when a document is hidden for the role, without document controls", async () => {
     wrap(<PrintPreviewScreen kind="commercial-invoice" id="demo-forbidden" />);
     expect(await screen.findByText("Hidden for your role")).toBeInTheDocument();
+    expect(screen.queryByTestId("preview-controls")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Print or save PDF" })).toBeNull();
   });
 
-  it("says when a document doesn't exist", async () => {
+  it("says when a document doesn't exist, and P prints nothing", async () => {
+    const print = vi.spyOn(window, "print").mockImplementation(() => {});
+    print.mockClear();
     wrap(<PrintPreviewScreen kind="commercial-invoice" id="no-such-doc" />);
     expect(await screen.findByText("This document doesn't exist")).toBeInTheDocument();
+    expect(screen.queryByTestId("preview-controls")).toBeNull();
+    fireEvent.keyDown(window, { key: "p" });
+    expect(print).not.toHaveBeenCalled();
+  });
+
+  it("offers the sample switcher only for sample ids", async () => {
+    wrap(<PrintPreviewScreen kind="commercial-invoice" id="ci-in-sa-0047" />);
+    await screen.findByTestId("print-stack");
+    expect(screen.getByRole("combobox", { name: "Sample" })).toBeInTheDocument();
   });
 
   it("offers a retry when the service fails", async () => {

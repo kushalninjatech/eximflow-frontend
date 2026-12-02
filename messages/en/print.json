@@ -47,6 +47,10 @@
       "unknownKindTitle": "There's no print layout called “{kind}”",
       "shortcuts": "Shortcuts: + and − zoom, 0 fits to width, P prints",
       "rtl": "Right to left"
+    },
+    "paperSize": {
+      "A4": "A4",
+      "Letter": "Letter"
     }
   },
   "kinds": {
