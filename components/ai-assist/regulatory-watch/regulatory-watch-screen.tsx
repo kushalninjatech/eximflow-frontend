@@ -11,7 +11,7 @@ import { EmptyState, Flag, Segmented } from "@/components/ui";
 import { IconChevronRight, IconExternal } from "@/components/ui/icons";
 import { ErrorPanel, StatusText } from "@/components/patterns";
 import { PageBody, PageHeader } from "@/components/shell/panel";
-import { AiOffPanel, CardsSkeleton, useParam } from "../shared";
+import { AiOffPanel, CardsSkeleton, ScrollRail, useParam } from "../shared";
 import { ProposalDrawer } from "./proposal-drawer";
 import { DiffInline } from "./value";
 
@@ -159,7 +159,7 @@ export function RegulatoryWatchScreen() {
         <p className="m-0 -mt-1 text-[13px] text-ink-4 md:hidden">{t("regwatch.subtitle")}</p>
         <div className="flex flex-wrap items-center gap-3">
           {!sources && (
-            <div className="no-scrollbar -mx-4 max-w-[calc(100%+32px)] overflow-x-auto px-4 md:mx-0 md:max-w-full md:px-0">
+            <ScrollRail active={status} className="-mx-4 max-w-[calc(100%+32px)] px-4 md:mx-0 md:max-w-full md:px-0">
               <Segmented
                 label={t("regwatch.statusFilter")}
                 value={status}
@@ -167,9 +167,10 @@ export function RegulatoryWatchScreen() {
                 className="w-max max-w-none! flex-nowrap!"
                 items={STATUSES.map((s) => ({ key: s, label: t(`regwatch.statusTab.${s}`), count: counts?.[s] }))}
               />
-            </div>
+            </ScrollRail>
           )}
-          <div role="group" aria-label={t("regwatch.packFilter")} className="no-scrollbar flex max-w-full items-center gap-1.5 overflow-x-auto">
+          <ScrollRail active={pack} className="-mx-4 max-w-[calc(100%+32px)] px-4 md:mx-0 md:max-w-full md:px-0">
+          <div role="group" aria-label={t("regwatch.packFilter")} className="flex w-max items-center gap-1.5">
             <button
               type="button"
               aria-pressed={!pack}
@@ -195,6 +196,7 @@ export function RegulatoryWatchScreen() {
               </button>
             ))}
           </div>
+          </ScrollRail>
         </div>
 
         {sources ? (

@@ -70,7 +70,7 @@ function MeterTile({ m, daily, days }: { m: MeterView; daily: string[]; days: nu
       )}
       {!m.distinct && <Bars daily={daily} days={days} tone={m.tone} label={t("usage.dailyLabel", { meter: t(`usage.meter.${m.meter}`) })} />}
       <p className={cn("m-0 mt-auto text-[12px] leading-[17px]", m.projectedOver ? "text-warn-ink" : "text-ink-4")}>
-        {m.distinct ? t("usage.distinct") : t("usage.projected", { value: quantity(t, m.unit, m.projected) })}
+        {m.distinct ? t(m.unit === "container_month" ? "usage.distinctContainers" : "usage.distinct") : t("usage.projected", { value: quantity(t, m.unit, m.projected) })}
         {m.overage !== "0" && Number(m.overage) > 0 && <span className="block text-block-ink">{t("usage.overAllowance", { value: quantity(t, m.unit, m.overage) })}</span>}
       </p>
     </li>
@@ -214,7 +214,7 @@ export function UsageScreen() {
               </div>
               <div className="rounded-card border border-hairline bg-panel p-4 shadow-raise">
                 <p className="m-0 text-[12.5px] text-ink-4">{t("usage.budgetToday")}</p>
-                <p className="m-0 mt-1 text-[22px] font-semibold tabular-nums tracking-[-0.015em] text-ink">{left !== null ? formatMoney({ amount: left, currency: "USD" }) : t("usage.noBudget")}</p>
+                <p className="m-0 mt-1 text-[22px] font-semibold tabular-nums tracking-[-0.015em] text-ink">{left !== null ? formatMoney({ amount: left, currency: "USD" }) : usage.totalCostUsd === null ? <HiddenForRole /> : t("usage.noBudget")}</p>
                 {u.daily_budget_usd && <p className="m-0 mt-1 text-[12px] text-ink-4">{t("usage.budgetOf", { amount: formatMoney({ amount: u.daily_budget_usd, currency: "USD" }) })}</p>}
               </div>
               <div className="rounded-card border border-hairline bg-panel p-4 shadow-raise">

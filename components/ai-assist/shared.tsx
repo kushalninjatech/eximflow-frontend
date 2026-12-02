@@ -2,7 +2,7 @@
 
 /** Small building blocks the AI assist screens share (voice notes, regulatory watch, external systems, AI settings). */
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
 import { isApiError, isConflictError } from "@/lib/api/core/errors";
@@ -189,3 +189,52 @@ export function DrawerSection({ title, children, aside, className }: { title: Re
     </section>
   );
 }
+
+/**
+ * A horizontal rail for tabs or filter chips that don't fit on a phone: it scrolls inside itself, keeps the
+ * selected item in view (deep links like ?tab=activity) and fades the edge that has more to scroll to.
+ */
+export function ScrollRail({ active, className, children }: { active?: string | null; className?: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: false, end: false });
+  const measure = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const left = Math.abs(el.scrollLeft);
+    const max = el.scrollWidth - el.clientWidth;
+    setEdges((e) => {
+      const next = { start: left > 2, end: max - left > 2 };
+      return e.start === next.start && e.end === next.end ? e : next;
+    });
+  }, []);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const on = el.querySelector<HTMLElement>('[aria-selected="true"], [aria-pressed="true"]');
+    if (on && el.scrollWidth > el.clientWidth) {
+      const box = el.getBoundingClientRect();
+      const r = on.getBoundingClientRect();
+      if (r.right > box.right - 24 || r.left < box.left + 24) el.scrollLeft += r.left - box.left - (box.width - r.width) / 2;
+    }
+    measure();
+  }, [active, measure]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure]);
+  const fade = edges.start && edges.end ? "rail-fade-both" : edges.end ? "rail-fade-end" : edges.start ? "rail-fade-start" : "";
+  return (
+    <div ref={ref} onScroll={measure} data-fade={fade || undefined} className={cn("no-scrollbar overflow-x-auto", className)} style={fade ? { maskImage: FADES[fade], WebkitMaskImage: FADES[fade] } : undefined}>
+      {children}
+    </div>
+  );
+}
+
+const FADES = {
+  "rail-fade-end": "linear-gradient(to right, black calc(100% - 32px), transparent)",
+  "rail-fade-start": "linear-gradient(to left, black calc(100% - 32px), transparent)",
+  "rail-fade-both": "linear-gradient(to right, transparent, black 32px, black calc(100% - 32px), transparent)",
+} as const;

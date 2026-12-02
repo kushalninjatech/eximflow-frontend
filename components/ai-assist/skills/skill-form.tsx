@@ -62,7 +62,7 @@ export function SkillForm({ initial, withName, errors, onChange }: { initial: Sk
         rows={6}
         maxRows={16}
         maxLength={8000}
-        className="mono"
+        className="[&_textarea]:font-mono [&_textarea]:text-[12.5px]"
       />
       <fieldset className="m-0 border-0 p-0">
         <legend className="mb-1 text-[12.5px] font-medium text-ink-2">{t("skills.allowlist")}</legend>

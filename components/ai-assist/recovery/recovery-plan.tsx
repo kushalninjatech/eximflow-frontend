@@ -94,17 +94,17 @@ function OptionCard({ o, selected, chosen, onSelect, disabled }: { o: OptionView
         )}
       </button>
       <div className="mt-auto border-t border-line-soft">
-        <button type="button" aria-expanded={open} onClick={() => setOpen((x) => !x)} className="flex w-full items-center gap-3 px-4 py-2.5 text-start text-[12px] text-ink-3 hover:text-ink max-md:min-h-11">
-          <span className="inline-flex items-center gap-1">
+        <button type="button" aria-expanded={open} onClick={() => setOpen((x) => !x)} className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2.5 text-start text-[12px] text-ink-3 hover:text-ink max-md:min-h-11">
+          <span className="inline-flex items-center gap-1 whitespace-nowrap">
             <IconMail size={12} />
             {t("exceptions.approvals", { count: o.approvalsNeeded })}
           </span>
-          <span className="inline-flex items-center gap-1">
+          <span className="inline-flex items-center gap-1 whitespace-nowrap">
             <IconClipboard size={12} />
             {t("exceptions.tasks", { count: o.tasks.length })}
           </span>
           {o.followUpHours.length > 0 && (
-            <span className="inline-flex items-center gap-1">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap">
               <IconClock size={12} />
               {t("exceptions.followUps", { hours: o.followUpHours.join(", ") })}
             </span>

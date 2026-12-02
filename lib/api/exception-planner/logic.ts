@@ -9,6 +9,9 @@ import type { BuyerImpact, ExceptionFacts, ExceptionKind, ExceptionOutcome, Opti
 const DAY = 86_400_000;
 const IMPACT_RANK: Record<BuyerImpact, number> = { none: 0, minor: 1, major: 2 };
 
+/** Planner text (server-written in http mode): "1 day", "7 days". */
+const days = (n: number | string) => `${n} ${Number(n) === 1 ? "day" : "days"}`;
+
 export function factsOf(e: Pick<ShipmentException, "facts">): ExceptionFacts {
   return (e.facts ?? {}) as ExceptionFacts;
 }
@@ -143,14 +146,14 @@ const BUILDERS: Record<RecoveryOptionKey, Builder> = {
     return {
       key: "next_sailing",
       title: "Accept the next sailing",
-      detail: `Stay with the carrier on its next vessel. No extra freight; arrival moves by about ${delay} day(s).`,
+      detail: `Stay with the carrier on its next vessel. No extra freight; arrival moves by about ${days(delay)}.`,
       delay_days: delay,
       cost: null,
       cost_note: "none",
       buyer_impact: impactFor(delay),
       buyer_impact_label: IMPACT_LABEL[impactFor(delay)],
       new_eta: shift(p.eta, delay),
-      messages: [msg("customer", "send_buyer_update", "new_date", `${p.ref}: new sailing date`, `Dear team at ${p.buyerName}, ${p.ref} moves to the next sailing; the new arrival is about ${delay} day(s) later.`)],
+      messages: [msg("customer", "send_buyer_update", "new_date", `${p.ref}: new sailing date`, `Dear team at ${p.buyerName}, ${p.ref} moves to the next sailing; the new arrival is about ${days(delay)} later.`)],
       tasks: [{ title: `Confirm the new vessel and cut-offs for ${p.ref}`, due_in_hours: 12 }],
       follow_up_hours: [24],
       quote_id: null,
@@ -162,7 +165,7 @@ const BUILDERS: Record<RecoveryOptionKey, Builder> = {
     return {
       key: "rebook_other_carrier",
       title: `Rebook with ${a.provider}`,
-      detail: `Book the cheapest valid alternative quote (${a.currency} ${a.extraCost}). Arrival moves by about ${a.delayDays} day(s).`,
+      detail: `Book the cheapest valid alternative quote (${a.currency} ${a.extraCost}). Arrival moves by about ${days(a.delayDays)}.`,
       delay_days: a.delayDays,
       cost: { amount: a.extraCost, currency: a.currency },
       cost_note: "difference",

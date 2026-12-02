@@ -776,6 +776,7 @@
     "subtitle": "What AI did for you this month, against your plan.",
     "projected": "On track for {value} by month end",
     "distinct": "Each record counts once this month, however often AI works on it",
+    "distinctContainers": "Each container counts once this month, however often it's tracked",
     "overAllowance": "{value} over your plan",
     "attention": "{meter} is at {pct}% of your plan",
     "cost": "Model cost {amount}",

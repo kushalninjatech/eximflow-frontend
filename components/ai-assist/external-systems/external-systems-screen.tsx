@@ -42,7 +42,7 @@ import { Button, Checkbox, ConfirmDialog, Dialog, PartyChip, Segmented, Select, 
 import { IconAlert, IconCheckCircle, IconExternal, IconLock, IconPlug, IconPlus, IconXCircle } from "@/components/ui/icons";
 import { DependentsList, ErrorPanel, StatusText } from "@/components/patterns";
 import { PageBody, PageHeader } from "@/components/shell/panel";
-import { AiOffPanel, CardsSkeleton, Figure, StaleDialog, isStale, useParam } from "../shared";
+import { AiOffPanel, CardsSkeleton, Figure, ScrollRail, StaleDialog, isStale, useParam } from "../shared";
 
 type Tab = "clients" | "partners" | "assistants" | "activity";
 const TABS: Tab[] = ["clients", "partners", "assistants", "activity"];
@@ -686,7 +686,7 @@ export function ExternalSystemsScreen() {
     <div data-screen="AIA-04" className="flex flex-1 flex-col">
       <PageHeader title={t("external.title")} meta={t("external.subtitle")} />
       <PageBody width="narrow">
-        <div className="no-scrollbar -mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
+        <ScrollRail active={tab} className="-mx-4 px-4 md:mx-0 md:px-0">
           <Segmented
             label={t("external.title")}
             value={tab}
@@ -694,7 +694,7 @@ export function ExternalSystemsScreen() {
             className="w-max max-w-none! flex-nowrap!"
             items={TABS.map((k) => ({ key: k, label: t(`external.tab.${k}`) }))}
           />
-        </div>
+        </ScrollRail>
         {off ? (
           <AiOffPanel
             title={t("external.aiOffTitle")}

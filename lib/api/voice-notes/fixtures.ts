@@ -9,6 +9,14 @@ const ship = (ref: string): RecordRef => {
   const s = SHIPMENTS.find((x) => x.ref === ref)!;
   return { type: "shipment", id: s.id, label: s.ref };
 };
+/** "Tomorrow morning": 09:00 the next day in the demo company's zone (UTC+5:30), whatever time it is now. */
+function tomorrowMorning(): string {
+  const d = new Date(Date.now() + 5.5 * HOUR);
+  d.setUTCDate(d.getUTCDate() + 1);
+  d.setUTCHours(9, 0, 0, 0);
+  return new Date(d.getTime() - 5.5 * HOUR).toISOString();
+}
+
 const partyRef = (i: number): RecordRef => ({ type: "party", id: PARTIES[i].id, label: PARTIES[i].name });
 
 /** Sentences → segments with times proportional to their length. */
@@ -91,7 +99,7 @@ export function voiceNotesFixture(): VoiceNote[] {
       subject: ship("EXP-0421"),
       transcript: transcript(t1, 48.6),
       proposals: [
-        proposal("task", "Call Oceanic Line about the next vessel for EXP-0421", { due_at: fromNow(18 * HOUR), subject: ship("EXP-0421"), assignee: PEOPLE[0], quote: "call Oceanic Line tomorrow morning about the next vessel", at: [0, 14_000] }),
+        proposal("task", "Call Oceanic Line about the next vessel for EXP-0421", { due_at: tomorrowMorning(), subject: ship("EXP-0421"), assignee: PEOPLE[0], quote: "call Oceanic Line tomorrow morning about the next vessel", at: [0, 14_000] }),
         proposal("memory", "Al Noor Trading wants a sortex report on every cumin order", { subject: partyRef(1), confidence: 0.86, quote: "Al Noor wants a sortex report on every cumin order", at: [14_000, 31_000] }),
         proposal("record_note", "The buyer agreed to a two-day delay", { subject: ship("EXP-0421"), quote: "the buyer agreed to a two day delay", at: [31_000, 48_600] }),
       ],
