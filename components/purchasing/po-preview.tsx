@@ -71,7 +71,7 @@ function PreviewBody({ po }: { po: PurchaseOrderDetail }) {
   };
 
   return (
-    <>
+    <div className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-4 py-4 md:px-6 md:py-6">
       <GeneratedDocumentSurface
         screen="PO-03"
         title={t("preview.surfaceTitle")}
@@ -109,7 +109,7 @@ function PreviewBody({ po }: { po: PurchaseOrderDetail }) {
         onRevised={() => void client.invalidateQueries({ queryKey: purchasingKeys.detail(po.id) })}
       />
       {sending && <SendDialog po={po} onClose={() => setSending(false)} />}
-    </>
+    </div>
   );
 }
 

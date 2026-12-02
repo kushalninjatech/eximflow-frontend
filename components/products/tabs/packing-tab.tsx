@@ -235,7 +235,7 @@ function UnitsSection({ product: p, readOnly }: { product: ProductDetail; readOn
             {(units.data?.conversions ?? []).map((c) => (
               <li key={c.unit} className="flex items-center justify-between gap-2 rounded-control border border-hairline bg-subtle px-3 py-2">
                 <span className="mono tabular text-[13px] text-ink">
-                  1 {c.unit} = {c.factor} {base}
+                  1 {c.unit} = {formatDecimal(c.factor)} {base}
                 </span>
                 <span className="flex items-center gap-1.5 text-[12px] text-ink-4">
                   {c.name}

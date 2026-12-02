@@ -8,6 +8,9 @@ import { partyById } from "@/lib/api/products/parties";
 import { mockProduct } from "@/lib/api/products/mock";
 import { mockPurchaseOrder } from "./mock";
 import { minorUnits, priceOrder } from "./logic";
+import { formatDate, formatDecimal } from "@/lib/format";
+
+const longDate = (d: string) => formatDate(d, { day: "numeric", month: "long", year: "numeric" });
 
 const esc = (s: string | null | undefined) => (s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
@@ -28,7 +31,7 @@ export function renderSupplierPo(poId: string, docDate?: string | null): string 
   const rows = o.lines
     .map((l, i) => {
       const net = totals?.lines[i]?.net ?? null;
-      return `<tr><td>${i + 1}</td><td><b>${esc(mockProduct(l.product_id)?.sku)}</b><br>${esc(l.description)}${l.packing ? `<br><span class="m">${esc(l.packing)}</span>` : ""}</td><td class="r">${esc(l.quantity)} ${esc(l.unit)}</td><td class="r">${l.unit_price ? esc(l.unit_price) : "—"}</td><td class="r">${amount(net, o.currency)}</td></tr>`;
+      return `<tr><td>${i + 1}</td><td><b>${esc(mockProduct(l.product_id)?.sku)}</b><br>${esc(l.description)}${l.packing ? `<br><span class="m">${esc(l.packing)}</span>` : ""}</td><td class="r">${esc(formatDecimal(l.quantity, (l.quantity.split(".")[1] ?? "").replace(/0+$/, "").length))} ${esc(l.unit)}</td><td class="r">${l.unit_price ? esc(formatDecimal(l.unit_price)) : "—"}</td><td class="r">${amount(net, o.currency)}</td></tr>`;
     })
     .join("");
   return `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -41,11 +44,11 @@ export function renderSupplierPo(poId: string, docDate?: string | null): string 
   .tot{margin-left:auto;width:300px;margin-top:16px} .tot div{display:flex;justify-content:space-between;padding:3px 0} .tot .g{border-top:2px solid #1d2433;font-weight:700;font-size:15px;margin-top:4px;padding-top:6px}
   .warn{background:#fff7e6;border:1px solid #f0c36d;padding:8px 12px;border-radius:6px;margin-bottom:16px}
   </style></head><body>
-  <div class="top"><div><div class="lbl">Meridian Exports</div><h1>Purchase order</h1><div class="m">${esc(o.ref)} · ${esc(docDate ?? o.order_date)}</div></div><div style="text-align:right"><div class="lbl">Status</div><b>${esc(o.status.replace("_", " "))}</b></div></div>
+  <div class="top"><div><div class="lbl">Meridian Exports</div><h1>Purchase order</h1><div class="m">${esc(o.ref)}</div></div><div style="text-align:right"><div class="lbl">Date</div><b>${esc(longDate(docDate ?? o.order_date))}</b></div></div>
   ${totals ? "" : `<div class="warn">Prices are missing on some lines; totals will appear once every line is priced.</div>`}
   <div class="grid"><div><div class="lbl">Supplier</div><b>${esc(supplier?.name)}</b><br><span class="m">${esc(supplier?.country)}</span></div>
   <div><div class="lbl">Terms</div>${esc([o.incoterm, o.incoterm_place].filter(Boolean).join(" ") || "—")}<br><span class="m">${esc(o.payment_terms ?? "")}</span></div>
-  <div><div class="lbl">Cargo ready</div>${esc(o.cargo_ready_date ?? "To be confirmed")}</div><div><div class="lbl">Currency</div>${esc(o.currency)}</div></div>
+  <div><div class="lbl">Cargo ready</div>${esc(o.cargo_ready_date ? longDate(o.cargo_ready_date) : "To be confirmed")}</div><div><div class="lbl">Currency</div>${esc(o.currency)}</div></div>
   <table><thead><tr><th>#</th><th>Item</th><th class="r">Quantity</th><th class="r">Unit price</th><th class="r">Amount (${esc(o.currency)})</th></tr></thead><tbody>${rows}</tbody></table>
   ${totals ? `<div class="tot"><div><span>Subtotal</span><span class="r">${amount(totals.subtotal, o.currency)}</span></div>${Number(totals.discount) ? `<div><span>Discount</span><span class="r">−${amount(totals.discount, o.currency)}</span></div>` : ""}${Number(totals.freight) ? `<div><span>Freight</span><span class="r">${amount(totals.freight, o.currency)}</span></div>` : ""}${Number(totals.insurance) ? `<div><span>Insurance</span><span class="r">${amount(totals.insurance, o.currency)}</span></div>` : ""}<div class="g"><span>Total ${esc(o.currency)}</span><span class="r">${amount(totals.total, o.currency)}</span></div></div>` : ""}
   ${o.notes ? `<p class="m" style="margin-top:24px">${esc(o.notes)}</p>` : ""}

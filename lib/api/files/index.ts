@@ -48,8 +48,17 @@ function file(subject: Subject, name: string, mime: string, size: number, ago: n
   };
 }
 
+type FileSeed = (subject: Subject, make: (name: string, mime: string, size: number, ago: number, extra?: Partial<FileItem>) => FileItem) => FileItem[] | null;
+const seeds = new Map<string, FileSeed>();
+/** A module seeds the mock files of its own subject type (e.g. product certificates); null falls back to the generic set. */
+export function registerMockFileSeed(subjectType: string, seed: FileSeed): void {
+  seeds.set(subjectType, seed);
+}
+
 function filesOf(subject: Subject): FileItem[] {
   const k = `${subject.type}:${subject.id}`;
+  const seeded = !store.has(k) ? seeds.get(subject.type)?.(subject, (...a) => file(subject, ...a)) : null;
+  if (seeded) store.set(k, seeded);
   if (!store.has(k))
     store.set(k, [
       file(subject, "buyer-po-88213.pdf", "application/pdf", 182_340, 3 * HOUR, { label: "Buyer purchase order", doc_number: "PO-88213", document_type_code: "PO", via: "document" }),

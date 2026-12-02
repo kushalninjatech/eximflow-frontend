@@ -294,7 +294,7 @@ function LookupPanel({ detail: d }: { detail: PriceListDetail }) {
                       <span className="flex items-center gap-3">
                         {c.unit_price && (
                           <span className="mono tabular text-ink-2">
-                            {c.unit_price} {c.unit}
+                            {formatDecimal(c.unit_price)} {c.unit}
                           </span>
                         )}
                         <StatusText tone={c.outcome === "matched" ? "ok" : c.outcome === "outranked" ? "info" : "neutral"}>{lt.has(`candidate.${c.outcome}`) ? lt(`candidate.${c.outcome}`) : c.outcome_label}</StatusText>

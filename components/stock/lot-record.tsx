@@ -12,7 +12,7 @@ import { useDeallocateLot, useInspections, useLot, useUpdateLot } from "@/lib/ap
 import { useProductSpecs } from "@/lib/api/products/hooks";
 import { subjectHref } from "@/components/shell/subject-links";
 import { Section, useApiErrorText, useIssueText, useLooseT, usePermSet, useToday } from "@/components/products/shared";
-import { ExpiryText, QcPill, Qty } from "./common";
+import { ExpiryText, QcPill, Qty, qtyText } from "./common";
 import { AllocateDialog } from "./allocate-dialog";
 import { InspectionDialog } from "./inspection-dialog";
 
@@ -94,7 +94,7 @@ export function LotScreen({ id }: { id: string }) {
                             <span className="truncate text-[12px] text-ink-4">{[m.ref, m.note].filter(Boolean).join(" · ")}</span>
                           </span>
                           <span className={`mono tabular text-end text-[13.5px] ${m.quantity.startsWith("-") ? "text-block-ink" : m.kind === "qc" ? "text-ink-4" : "text-ok-ink"}`}>
-                            {m.kind === "qc" ? "—" : `${m.quantity.startsWith("-") ? "−" : "+"}${m.quantity.replace("-", "")} ${l.unit}`}
+                            {m.kind === "qc" ? "—" : `${m.quantity.startsWith("-") ? "−" : "+"}${qtyText(m.quantity.replace("-", ""))} ${l.unit}`}
                           </span>
                         </li>
                       ))}

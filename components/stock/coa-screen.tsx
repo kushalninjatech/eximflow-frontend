@@ -143,8 +143,8 @@ function CoaBody({ lot: l }: { lot: LotDetail }) {
           {[
             [t("coaScreen.product"), `${l.product_name} (${l.sku})`],
             [t("coaScreen.batch"), l.batch_no ?? "—"],
-            [t("coaScreen.mfg"), l.mfg_date ?? "—"],
-            [t("coaScreen.expiry"), l.expiry_date ?? "—"],
+            [t("coaScreen.mfg"), l.mfg_date ? formatDate(`${l.mfg_date}T00:00:00Z`, { day: "numeric", month: "short", year: "numeric" }, "UTC") : "—"],
+            [t("coaScreen.expiry"), l.expiry_date ? formatDate(`${l.expiry_date}T00:00:00Z`, { day: "numeric", month: "short", year: "numeric" }, "UTC") : "—"],
           ].map(([k, v]) => (
             <div key={k}>
               <dt className="text-[10.5px] uppercase tracking-[0.06em] text-(--paper-ink-3)">{k}</dt>

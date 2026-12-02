@@ -14,6 +14,11 @@ export function QcPill({ status }: { status: QcStatus }) {
   return <Pill tone={QC_TONE[status]}>{lt(`qc.${status}`)}</Pill>;
 }
 
+/** A quantity with grouping, keeping up to 3 places of its own precision. */
+export function qtyText(value: string): string {
+  return formatDecimal(value, Math.min(3, (value.split(".")[1] ?? "").replace(/0+$/, "").length));
+}
+
 export function Qty({ value, unit, strong, muted }: { value: string; unit?: string; strong?: boolean; muted?: boolean }) {
   const places = Math.min(3, (value.split(".")[1] ?? "").replace(/0+$/, "").length);
   return (

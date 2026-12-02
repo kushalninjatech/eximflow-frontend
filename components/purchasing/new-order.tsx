@@ -7,6 +7,7 @@ import { GridEditor } from "@/components/patterns";
 import { Button, CurrencyPicker, DateInput, IncotermPicker, NumberInput, PartyPicker, Select, TextInput, Textarea, useToast } from "@/components/ui";
 import { PageBody, PageHeader } from "@/components/shell/panel";
 import { useUnsavedWork } from "@/components/shell/system-banners";
+import { useBreadcrumb } from "@/components/shell/shell-context";
 import { useT } from "@/lib/i18n";
 import { chargeRules, minorUnits, SALES_ORDERS, toPoLinesIn, validatePoGrid, type PurchaseOrderCreate } from "@/lib/api/purchasing";
 import { useCreatePurchaseOrder } from "@/lib/api/purchasing/hooks";
@@ -35,6 +36,7 @@ interface Header {
 
 export function NewPurchaseOrderScreen() {
   const t = useT("purchasing");
+  useBreadcrumb(t("create.title"));
   const issueText = useIssueText("purchasing");
   const errorText = useApiErrorText("purchasing");
   const fieldErrorsOf = useApiFieldErrors("purchasing");

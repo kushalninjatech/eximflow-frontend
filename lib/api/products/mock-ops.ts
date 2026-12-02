@@ -6,6 +6,7 @@ import { defineMockOp } from "@/lib/api/core/ops";
 import { mockProductsApi as m } from "./mock";
 import { versionFrom } from "./mock-kit";
 import { registerReferenceStandins } from "./reference";
+import { registerProductFileSeeds } from "./file-seeds";
 import type { DGInfoRead, ProductBoard, ProductPage } from "./types";
 import { mockError } from "@/lib/api/core/mock";
 
@@ -15,6 +16,7 @@ export function registerProductMockOps(): void {
   if (done) return;
   done = true;
   registerReferenceStandins();
+  registerProductFileSeeds();
   defineMockOp("list_products", ({ query }) => (query?.group_by ? m.board({ ...query, group_by: query.group_by }) : m.list(query ?? {})) as Promise<ProductPage | ProductBoard>);
   defineMockOp("get_product", ({ path }) => m.get(path!.product_id));
   defineMockOp("create_product", ({ body }) => m.create(body!));
