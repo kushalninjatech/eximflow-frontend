@@ -226,3 +226,13 @@ rail={{ ai: <AiActivityFeed subject={{ type: "shipment", id }} limit={6} />, ext
 ```
 
 The legacy screens (`components/approvals`, `components/automations`) and `lib/api/automations/legacy` are gone. `components/approvals/use-hotkeys.ts` stays for Document review; `lib/api/approvals/legacy` stays behind `lib/api/approvals/mock-state.ts` for Document review's correction requests, which are also proposed into the Approvals 2.0 store with the same id.
+
+---
+
+## 17. Completion audit (2 Dec 2026)
+
+Every screen in scope was opened at 390, 768, 1024, 1440, 1920 and 2560 px in light and dark (plus AI off), with no horizontal scroll and no console errors, and clicked through in mock mode: approve/undo, edit, reject with code, batch, history, phone swipe and drawer, automations level/pause, readiness, memory confirm/reject with note, desk mode, case pause/resume/run now, run filters, accuracy review, autonomy proposals and limits (412 path).
+
+Fixed in the audit: dialog bodies had no padding (reject, batch, swipe confirm now use `DialogBody`); R focuses the reject reason (the native dialog focused Close); automations KPI strip balanced at every width with captions on each tile and numbers through `formatNumber`; desk cards show accuracy, spend and last run in one row; case rows keep full labels, with the next run beside the ref and plan meters in one aligned column; the case summary shows a progress meter and keeps chips beside the ref on phone; phone run filters sit behind a "Filters · n" toggle; run totals show placeholders while loading and the cache share through `formatPercent`; segmented filters and record refs never wrap mid-word on phone; the Never-automatic list sits beside the proposals with lock marks; accuracy rows use two columns on tablets and say plainly when a job has no shadow comparisons; the automations AI-off state names the manual way.
+
+Still open (not this module's files): record pages (shipments, invoices, enquiries, parties) have not mounted `AiActivityFeed` / `NextStepsPanel` in their rails yet (§16 shows the one line); the assist panel's AI activity tab already covers every record route.
