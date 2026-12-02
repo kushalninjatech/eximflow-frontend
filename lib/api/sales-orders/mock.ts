@@ -65,7 +65,7 @@ import type {
   ShipmentRead,
   TransportMode,
 } from "@/lib/api/sales/types";
-import type { CreditExposure, SalesOrdersApi, ShipmentPick } from "./api";
+import type { CreditExposure, OrderInvoice, OrderLc, OrderPayments, SalesOrdersApi, ShipmentPick } from "./api";
 import { salesOrdersHttp } from "./http";
 import { pickValue } from "./logic";
 
@@ -368,6 +368,96 @@ function fulfilment(id: string): Fulfilment {
   return { sales_order_id: so.id, ref: so.ref, status: so.status, fully_shipped: lines.length > 0 && lines.every((l) => dec(l.balance).lte(0)), lines };
 }
 
+/* ------------------------------------------------------------------ payments (SO-02f) */
+
+const LC_BANKS = ["Rhein Handelsbank AG", "Banco Atlântico Comercial", "Saigon Trade Commercial Bank", "Gulf Mercantile Bank"];
+const ADVANCE_PAID = new Set(["confirmed", "partially_shipped", "shipped", "closed"]);
+
+function isoDay(ms: number): string {
+  return new Date(ms).toISOString().slice(0, 10);
+}
+
+/** What the invoice and LC lists would hold for this order: the advance PI, one invoice per shipped shipment, the LC. */
+function payments(id: string): OrderPayments {
+  const so = requireSalesOrder(id);
+  const digits = digitsOf(so.currency);
+  const now = Date.now();
+  const day = 86_400_000;
+  const terms = Number(/(\d+)/.exec(so.payment_terms ?? "")?.[1] ?? 30);
+  const invoices: OrderInvoice[] = [];
+  const advance = so.advance_amount ? dec(so.advance_amount) : null;
+  if (advance && advance.gt(0) && so.pi_number && so.status !== "cancelled") {
+    const paid = ADVANCE_PAID.has(so.status);
+    const issued = so.pi_date ?? isoDay(now - 20 * day);
+    invoices.push({
+      id: `inv-adv-${so.id}`,
+      ref: so.pi_number,
+      kind: "proforma",
+      status: paid ? "paid" : "open",
+      status_label: paid ? "Paid" : "Open",
+      shipment_id: null,
+      currency: so.currency,
+      issue_date: issued,
+      due_date: issued,
+      days_overdue: 0,
+      amounts_visible: true,
+      total_amount: advance.toFixed(digits),
+      settled_amount: paid ? advance.toFixed(digits) : Dec.ZERO.toFixed(digits),
+      outstanding_amount: paid ? Dec.ZERO.toFixed(digits) : advance.toFixed(digits),
+    });
+  }
+  const f = fulfilment(id);
+  const shipped = new Map<string, { ref: string; value: Dec }>();
+  for (const l of f.lines) {
+    const line = so.lines.find((x) => x.id === l.line_id);
+    for (const sh of l.shipments.filter((x) => x.shipped)) {
+      const v = line ? pickValue(line, sh.quantity, so.currency) : null;
+      const cur = shipped.get(sh.shipment_id) ?? { ref: sh.ref, value: Dec.ZERO };
+      shipped.set(sh.shipment_id, { ref: sh.ref, value: v ? cur.value.add(v) : cur.value });
+    }
+  }
+  [...shipped.entries()].forEach(([shipmentId, { ref, value }], i) => {
+    const issuedMs = now - (18 + 11 * i) * day;
+    const dueMs = issuedMs + terms * day;
+    const paid = so.status === "closed";
+    const outstanding = paid ? Dec.ZERO : value;
+    const overdue = !paid && dueMs < now ? Math.floor((now - dueMs) / day) : 0;
+    invoices.push({
+      id: `inv-${shipmentId}`,
+      ref: `INV-${ref.replace(/^[A-Z]+-/, "")}`,
+      kind: "commercial",
+      status: paid ? "paid" : "open",
+      status_label: paid ? "Paid" : "Open",
+      shipment_id: shipmentId,
+      currency: so.currency,
+      issue_date: isoDay(issuedMs),
+      due_date: isoDay(dueMs),
+      days_overdue: overdue,
+      amounts_visible: true,
+      total_amount: value.toFixed(digits),
+      settled_amount: value.sub(outstanding).toFixed(digits),
+      outstanding_amount: outstanding.toFixed(digits),
+    });
+  });
+  const letters: OrderLc[] = [];
+  if ((so.payment_method === "lc_sight" || so.payment_method === "lc_usance") && so.status !== "draft" && so.status !== "cancelled") {
+    const drawn = sum(invoices.filter((i) => i.kind === "commercial").map((i) => i.total_amount ?? "0"));
+    const amount = dec(so.total_amount ?? "0");
+    letters.push({
+      id: `lc-${so.id}`,
+      lc_number: `ILC${so.ref.replace(/\D/g, "")}`,
+      status: so.status === "closed" ? "utilized" : so.status === "pi_issued" ? "under_review" : "accepted",
+      issuing_bank: LC_BANKS[so.ref.length % LC_BANKS.length] ?? LC_BANKS[0],
+      currency: so.currency,
+      amount: amount.toFixed(digits),
+      balance: amount.sub(drawn).toFixed(digits),
+      expiry_date: isoDay((so.latest_ship_date ? Date.parse(so.latest_ship_date) : now + 30 * day) + 21 * day),
+      latest_shipment_date: so.latest_ship_date ?? isoDay(now + 30 * day),
+    });
+  }
+  return { invoices, letters_of_credit: letters };
+}
+
 function requiredDocuments(id: string, mode: TransportMode = "sea"): OrderRequirements {
   const so = requireSalesOrder(id);
   const c = customerById(so.customer_id);
@@ -628,6 +718,7 @@ const salesOrdersBase: SalesOrdersApi = {
   cancelLine: (id, lineId, body, version) => mocked(() => salesOrderDetail(cancelLine(id, lineId, body, W(version)))),
   fulfilment: (id) => mocked(() => fulfilment(id)),
   requiredDocuments: (id, mode) => mocked(() => requiredDocuments(id, mode)),
+  payments: (id) => mocked(() => payments(id)),
   issueProforma: (id, body, version) => mocked(() => salesOrderDetail(issuePi(id, body?.pi_date, W(version)))),
   createPurchaseOrders: (id, body) => mocked(() => createPurchaseOrders(id, body)),
   createShipment: (id, body, picks) => mocked(() => createShipment(id, body, picks)),

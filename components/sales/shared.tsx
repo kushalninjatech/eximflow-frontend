@@ -15,7 +15,8 @@ import { dayKey } from "@/lib/dates";
 import { canSeeCosts, usePermission, usePermissions } from "@/lib/permissions";
 import { useAiFeature } from "@/lib/api/me";
 import type { Tone } from "@/lib/api/core/types";
-import { MoneyText as UiMoneyText, PartyChip, Tooltip } from "@/components/ui";
+import { MoneyText as UiMoneyText, PartyChip, Tooltip, countryName } from "@/components/ui";
+import { usePort } from "@/lib/api/reference";
 import { NotStated, StatusText, formatDecimal } from "@/components/patterns";
 import { getLocaleContext } from "@/lib/locale-context";
 import { statusTone, type ChainLink } from "@/lib/api/sales";
@@ -110,9 +111,9 @@ export function ChainStrip({ links, className }: { links: ChainLink[]; className
   const t = useSalesT();
   if (links.length < 2) return null;
   return (
-    <nav aria-label={t("chain.label")} className={cn("flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[12.5px]", className)}>
+    <nav aria-label={t("chain.label")} className={cn("no-scrollbar flex min-w-0 items-center gap-x-1.5 gap-y-1 text-[12.5px] max-md:-mx-4 max-md:overflow-x-auto max-md:px-4 md:flex-wrap", className)}>
       {links.map((l, i) => (
-        <span key={`${l.kind}-${l.id}-${i}`} className="inline-flex items-center gap-1.5">
+        <span key={`${l.kind}-${l.id}-${i}`} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap">
           {i > 0 && (
             <span aria-hidden="true" className="text-ink-5 rtl:-scale-x-100">
               →
@@ -204,7 +205,7 @@ export function CurrencyTotals({ totals, className, max = 3 }: { totals: readonl
 
 /** Where a dependent listed by a 409 `has_dependents` opens (W-04): the sales list, searched by its number. */
 export function salesDependentHref(d: { subject_type: string }, ref: string): string | undefined {
-  const base: Record<string, string> = { requirement: "/sales/enquiries", quotation: "/sales/quotations", sales_order: "/sales/orders", shipment: "/shipments", purchase_order: "/purchasing/orders", invoice: "/money/invoices" };
+  const base: Record<string, string> = { requirement: "/sales/enquiries", quotation: "/sales/quotations", sales_order: "/sales/orders", shipment: "/shipments", purchase_order: "/purchasing/orders", invoice: "/payments/invoices" };
   const b = base[d.subject_type];
   return b ? `${b}?q=${encodeURIComponent(ref)}` : undefined;
 }
@@ -232,4 +233,19 @@ export function ScrollX({ label, className, children }: { label: string; classNa
       {children}
     </div>
   );
+}
+
+/** A destination as people say it: the port's name ("Mombasa") with its UN/LOCODE on hover, else the country's name. */
+export function PlaceName({ port, country, className }: { port: string | null | undefined; country: string | null | undefined; className?: string }) {
+  const { data } = usePort(port || null);
+  if (port) {
+    return (
+      <span className={className} title={port}>
+        {data?.name ?? port}
+        {data?.country_code || country ? <span className="ms-1 text-ink-4">· {countryName(data?.country_code ?? country ?? "")}</span> : null}
+      </span>
+    );
+  }
+  if (country) return <span className={className} title={country}>{countryName(country)}</span>;
+  return <NotStated />;
 }

@@ -158,7 +158,7 @@ export function QuoteEditor({
         key: "product_id",
         header: t("fields.product"),
         type: "picker",
-        width: 150,
+        width: 116,
         placeholder: t("quotation.pickProduct"),
         aliases: ["sku", "item code", "product code", "code"],
         picker: {
@@ -176,18 +176,17 @@ export function QuoteEditor({
           display: (row) => directorySku(row.product_id) ?? (row.product_id ? t("quotation.linked") : ""),
         },
       },
-      { key: "description", header: t("fields.description"), type: "text", width: 240, aliases: ["desc", "description", "goods", "item description"], validate: (_v, row) => validateRow(row).description ?? null },
-      { key: "packing", header: t("fields.packing"), type: "text", width: 130, aliases: ["packing", "pack"] },
-      { key: "quantity", header: t("fields.quantity"), type: "decimal", scale: 3, width: 104, required: true, min: "0.001", aliases: ["qty", "quantity", "menge", "cantidad", "pcs"], total: true },
-      { key: "unit", header: t("fields.unit"), type: "text", width: 72, required: true, aliases: ["uom", "unit"] },
-      { key: "unit_price", header: t("quotation.unitPriceIn", { currency }), type: "decimal", scale: 4, width: 124, aliases: ["price", "rate", "unit price", "preis"], validate: (_v, row) => validateRow(row).unit_price ?? null },
-      { key: "discount_pct", header: t("fields.discountPct"), type: "decimal", scale: 2, width: 88, unit: "%", aliases: ["disc", "discount"], validate: (_v, row) => validateRow(row).discount_pct ?? null },
+      { key: "description", header: t("fields.description"), type: "text", width: 176, aliases: ["desc", "description", "goods", "item description"], validate: (_v, row) => validateRow(row).description ?? null },
+      { key: "quantity", header: t("fields.quantity"), type: "decimal", scale: 3, width: 96, required: true, min: "0.001", aliases: ["qty", "quantity", "menge", "cantidad", "pcs"], total: true },
+      { key: "unit", header: t("fields.unit"), type: "text", width: 58, required: true, aliases: ["uom", "unit"] },
+      { key: "unit_price", header: t("quotation.unitPriceIn", { currency }), type: "decimal", scale: 4, width: 112, aliases: ["price", "rate", "unit price", "preis"], validate: (_v, row) => validateRow(row).unit_price ?? null },
+      { key: "discount_pct", header: t("fields.discountPct"), type: "decimal", scale: 2, width: 64, unit: "%", aliases: ["disc", "discount"], validate: (_v, row) => validateRow(row).discount_pct ?? null },
       {
         key: "line_total",
         header: t("quotation.lineTotalIn", { currency }),
         type: "computed",
         scale: digits,
-        width: 130,
+        width: 118,
         compute: (row) => {
           try {
             const r = priceLine({ quantity: parseNumberCell(row.quantity) ?? "0", unit_price: parseNumberCell(row.unit_price), discount_pct: parseNumberCell(row.discount_pct) ?? "0" }, currency);
@@ -198,8 +197,10 @@ export function QuoteEditor({
         },
       },
     ];
+    // Packing (and cost) come after the line total, so the numbers that make the price stay in view beside the rail.
+    cols.push({ key: "packing", header: t("fields.packing"), type: "text", width: 110, aliases: ["packing", "pack"] });
     if (costsVisible)
-      cols.push({ key: "unit_cost", header: t("quotation.unitCostIn", { currency }), type: "decimal", scale: 4, width: 116, aliases: ["cost", "unit cost"], validate: (_v, row) => validateRow(row).unit_cost ?? null });
+      cols.push({ key: "unit_cost", header: t("quotation.unitCostIn", { currency }), type: "decimal", scale: 4, width: 108, aliases: ["cost", "unit cost"], validate: (_v, row) => validateRow(row).unit_cost ?? null });
     return cols;
   }, [t, currency, digits, costsVisible, lookupPrice]);
 

@@ -35,10 +35,11 @@ import { supplierName } from "@/lib/api/sales/directory";
 import { AttachPoDialog, CancelLinesDialog, PurchaseOrdersDialog } from "./order-dialogs";
 import { AmendDialog } from "./amend-dialog";
 import { ShipmentDialog } from "./shipment-dialog";
+import { PaymentsTab } from "./payments-tab";
 import { ShippedBar } from "./orders-screen";
 import { CreditPanel } from "../credit-panel";
 import { ReasonDialog } from "../reason-dialog";
-import { Amount, ChainStrip, Facts, Qty, SalesStatus, Section, qty, salesDependentHref, useSalesAccess, useSalesT, useSalesTx, ScrollX } from "../shared";
+import { Amount, ChainStrip, Qty, SalesStatus, Section, qty, salesDependentHref, useSalesAccess, useSalesT, useSalesTx, ScrollX } from "../shared";
 
 type DialogKind = null | "po" | "amend" | "cancelLines" | "shipment" | "pos" | "cancel" | "confirm";
 
@@ -322,27 +323,7 @@ export function SalesOrderScreen({ id }: { id: string }) {
                   id: "payments",
                   label: t("tabs.payments"),
                   content: (
-                    <Section title={t("tabs.payments")}>
-                      <Facts
-                        columns={4}
-                        items={[
-                          { label: t("fields.total"), value: <Amount amount={so.total_amount} currency={so.currency} /> },
-                          { label: t("order.advanceDue"), value: so.advance_amount ? <Amount amount={so.advance_amount} currency={so.currency} /> : <NotStated /> },
-                          { label: t("fields.balance"), value: <Amount amount={so.balance_amount ?? so.total_amount} currency={so.currency} /> },
-                          { label: t("fields.paymentMethod"), value: so.payment_method ? tx(`paymentMethod.${so.payment_method}`) : <NotStated /> },
-                        ]}
-                      />
-                      <div className="mt-4 flex flex-wrap gap-3 text-[13px]">
-                        <Link href={`/money/invoices?sales_order_id=${id}`} className="font-medium text-action hover:underline">
-                          {t("order.invoicesLink")}
-                        </Link>
-                        {(so.payment_method === "lc_sight" || so.payment_method === "lc_usance") && (
-                          <Link href={`/money/letters-of-credit?sales_order_id=${id}`} className="font-medium text-action hover:underline">
-                            {t("order.lcLink")}
-                          </Link>
-                        )}
-                      </div>
-                    </Section>
+                    <PaymentsTab so={so} />
                   ),
                 },
                 { id: "files", label: t("tabs.files"), content: <FilesPanel subject={subject} readOnly={!access.canWrite || !!so.archived_at} /> },
@@ -502,7 +483,7 @@ function FulfilmentTable({ f, onCancel, canCancel }: { f: Fulfilment | undefined
                 </td>
                 <td className="px-4 py-2.5 text-end md:pe-5">
                   {canCancel && Number(l.balance) > 0 && (
-                    <button type="button" className="text-[12.5px] text-action hover:underline max-md:min-h-11" onClick={() => onCancel(l.line_id)}>
+                    <button type="button" className="whitespace-nowrap text-[12.5px] text-action hover:underline max-md:min-h-11" onClick={() => onCancel(l.line_id)}>
                       {t("actions.cancelLine")}
                     </button>
                   )}

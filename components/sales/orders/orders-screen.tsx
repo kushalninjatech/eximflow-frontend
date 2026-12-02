@@ -77,11 +77,9 @@ export function SalesOrdersScreen() {
   };
 
   const columns: TableColumn<SalesOrderRow>[] = [
-    { id: "ref", header: t("cols.ref"), kind: "ref", value: (r) => r.ref, cell: (r) => <span className="mono text-[12.5px] font-medium text-ink">{r.ref}</span>, card: "title", hideable: false },
+    { id: "ref", header: t("cols.ref"), kind: "ref", width: 128, value: (r) => r.ref, cell: (r) => <span className="mono text-[12.5px] font-medium text-ink">{r.ref}</span>, card: "title", hideable: false },
     { id: "buyer", header: t("fields.buyer"), kind: "party", value: (r) => r.customer_name, cell: (r) => <BuyerChip id={r.customer_id} name={r.customer_name} size="sm" />, card: "subtitle" },
     { id: "status", header: t("cols.status"), kind: "status", value: (r) => r.status, cell: (r) => <SalesStatus status={r.status} />, card: "badge" },
-    { id: "po", header: t("fields.buyerPo"), value: (r) => r.customer_po_number, cell: (r) => (r.customer_po_number ? <span className="mono text-[12.5px]">{r.customer_po_number}</span> : <NotStated />), card: "hidden" },
-    { id: "pi", header: t("fields.piNumber"), value: (r) => r.pi_number, cell: (r) => (r.pi_number ? <span className="mono text-[12.5px]">{r.pi_number}</span> : <span className="text-ink-5">—</span>), card: "hidden" },
     { id: "total", header: t("fields.total"), kind: "money", value: (r) => r.total_amount, cell: (r) => <Amount amount={r.total_amount} currency={r.currency} size="sm" />, card: "meta" },
     {
       id: "shipped",
@@ -95,7 +93,9 @@ export function SalesOrdersScreen() {
       card: "hidden",
     },
     { id: "latest_ship", header: t("fields.latestShipDate"), kind: "date", value: (r) => r.latest_ship_date, cell: (r) => (r.latest_ship_date ? <DateText value={r.latest_ship_date} mode="relative" /> : <NotStated />), card: "hidden" },
-    { id: "method", header: t("fields.paymentMethod"), value: (r) => r.payment_method, cell: (r) => (r.payment_method ? <span className="text-[12.5px] text-ink-3">{tx(`paymentMethod.${r.payment_method}`)}</span> : <NotStated />), card: "hidden" },
+    { id: "po", header: t("fields.buyerPo"), value: (r) => r.customer_po_number, cell: (r) => (r.customer_po_number ? <span className="mono text-[12.5px]">{r.customer_po_number}</span> : <NotStated />), width: 140, card: "hidden" },
+    { id: "pi", header: t("fields.piNumber"), value: (r) => r.pi_number, cell: (r) => (r.pi_number ? <span className="mono text-[12.5px]">{r.pi_number}</span> : <span className="text-ink-5">—</span>), width: 120, card: "hidden" },
+    { id: "method", header: t("fields.paymentMethod"), value: (r) => r.payment_method, cell: (r) => (r.payment_method ? <span className="text-[12.5px] text-ink-3">{tx(`paymentMethod.${r.payment_method}`)}</span> : <NotStated />), hidden: true, card: "hidden" },
     { id: "updated", header: t("pipeline.updated"), kind: "date", value: (r) => r.updated_at, cell: (r) => <DateText value={r.updated_at} mode="relative" />, hidden: true, card: "hidden" },
   ];
 

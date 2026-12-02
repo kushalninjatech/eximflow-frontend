@@ -861,5 +861,56 @@
     "defaultSubject": "Proforma invoice {pi} for order {ref}",
     "defaultBody": "Dear buyer,\n\nPlease find proforma invoice {pi} attached.\n\nKind regards",
     "undone": "Message called back."
+  },
+  "payments": {
+    "invoiced": "Invoiced",
+    "toInvoice": "Still to invoice",
+    "received": "Received",
+    "outstanding": "Outstanding",
+    "overdue": "overdue",
+    "advance": "Advance",
+    "advanceReceived": "Received",
+    "advanceDue": "Due before production",
+    "noAdvance": "No advance on this order",
+    "invoicesTitle": "Invoices",
+    "invoicesDescription": "The advance proforma and one commercial invoice per shipment.",
+    "noInvoices": "No invoices yet. The commercial invoice is raised from each shipment when it sails.",
+    "kind": {
+      "proforma": "Advance (PI)",
+      "commercial": "Commercial"
+    },
+    "issued": "Issued",
+    "due": "Due",
+    "overdueDays": "{days} d overdue",
+    "status": {
+      "draft": "Draft",
+      "open": "Open",
+      "partially_paid": "Partially paid",
+      "paid": "Paid",
+      "credited": "Credited",
+      "cancelled": "Cancelled"
+    },
+    "lcTitle": "Letter of credit",
+    "lcDescription": "The buyer's LC that pays for this order.",
+    "lcWaiting": "The buyer pays by LC and none is recorded yet. Ask for the draft LC before you ship.",
+    "lcAmount": "LC amount",
+    "lcBalance": "Undrawn",
+    "lcExpiry": "Expires",
+    "lcLatestShipment": "Latest shipment",
+    "lcStatus": {
+      "draft_received": "Draft received",
+      "received": "Received",
+      "under_review": "Under review",
+      "amendment_requested": "Amendment requested",
+      "accepted": "Accepted",
+      "utilized": "Drawn",
+      "expired": "Expired",
+      "closed": "Closed",
+      "cancelled": "Cancelled"
+    },
+    "allInvoices": "All invoices",
+    "allLcs": "All letters of credit",
+    "hiddenAmounts": "Hidden for your role",
+    "loadFailed": "Invoices couldn't be loaded."
   }
 }

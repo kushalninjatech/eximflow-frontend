@@ -502,3 +502,37 @@ export function creditCheck(x: CreditExposure, order: Pick<SalesOrder, "id" | "t
     tone: over ? "block" : util !== null && util >= 0.85 ? "warn" : "ok",
   };
 }
+
+/* ------------------------------------------------------------------ payments (SO-02f) */
+
+export interface OrderPaymentsSummary {
+  /** Commercial invoices raised so far. */
+  invoiced: string;
+  /** Order value not invoiced yet (never below zero). */
+  toInvoice: string;
+  /** Settled on every invoice of the order, advance included. */
+  received: string;
+  outstanding: string;
+  overdue: string;
+  /** The advance PI, when the order asks for one: paid or still due. */
+  advance: { amount: string; received: boolean } | null;
+}
+
+/** Totals for the Payments tab, in the order's currency, rounded to its minor unit. Hidden amounts count as zero. */
+export function orderPaymentsSummary(so: Pick<SalesOrder, "total_amount" | "currency" | "advance_amount">, p: { invoices: readonly { kind: string; status: string; total_amount: string | null; settled_amount: string | null; outstanding_amount: string | null; days_overdue: number | null }[] }): OrderPaymentsSummary {
+  const d = digits(so.currency);
+  const live = p.invoices.filter((i) => i.status !== "cancelled" && i.status !== "draft");
+  const commercial = live.filter((i) => i.kind === "commercial");
+  const add = (xs: readonly (string | null)[]) => xs.reduce((a, x) => (x ? a.add(x) : a), Dec.ZERO);
+  const invoiced = add(commercial.map((i) => i.total_amount));
+  const left = dec(so.total_amount ?? "0").sub(invoiced);
+  const pi = live.find((i) => i.kind === "proforma");
+  return {
+    invoiced: invoiced.toFixed(d),
+    toInvoice: (left.gt(0) ? left : Dec.ZERO).toFixed(d),
+    received: add(live.map((i) => i.settled_amount)).toFixed(d),
+    outstanding: add(live.map((i) => i.outstanding_amount)).toFixed(d),
+    overdue: add(live.filter((i) => (i.days_overdue ?? 0) > 0).map((i) => i.outstanding_amount)).toFixed(d),
+    advance: so.advance_amount && dec(so.advance_amount).gt(0) ? { amount: dec(so.advance_amount).toFixed(d), received: pi?.status === "paid" } : null,
+  };
+}

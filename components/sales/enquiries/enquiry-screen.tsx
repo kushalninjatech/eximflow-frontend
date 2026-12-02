@@ -33,7 +33,7 @@ import { AnalysisPanel } from "./analysis-panel";
 import { FollowUpDialog } from "./follow-up-dialog";
 import { ReasonDialog } from "../reason-dialog";
 import { lostReasons } from "../stage-moves";
-import { Amount, ChainStrip, Qty, SalesStatus, Section, salesDependentHref, useSalesAccess, useSalesT, useSalesTx, ScrollX } from "../shared";
+import { Amount, ChainStrip, PlaceName, Qty, SalesStatus, Section, salesDependentHref, useSalesAccess, useSalesT, useSalesTx, ScrollX } from "../shared";
 
 export function EnquiryScreen({ id }: { id: string }) {
   const t = useSalesT();
@@ -142,7 +142,7 @@ export function EnquiryScreen({ id }: { id: string }) {
                 facts: [
                   { label: t("cols.received"), value: <DateText value={r.received_at} mode="relative" /> },
                   { label: t("fields.source"), value: tx(`source.${r.source_channel}`) },
-                  { label: t("fields.destination"), value: r.destination_port || r.destination_country ? <span className="mono">{r.destination_port ?? r.destination_country}</span> : <NotStated /> },
+                  { label: t("fields.destination"), value: <PlaceName port={r.destination_port} country={r.destination_country} /> },
                   { label: t("fields.incoterm"), value: r.incoterm ? `${r.incoterm}${r.incoterm_place ? ` ${r.incoterm_place}` : ""}` : <NotStated /> },
                   { label: t("fields.requiredBy"), value: r.delivery_to ? <DateText value={r.delivery_to} /> : <NotStated /> },
                   { label: t("enquiry.indicative"), value: value ? <span title={t("enquiry.indicativeHint")}>~ <Amount amount={value.amount} currency={value.currency} /></span> : <NotStated /> },

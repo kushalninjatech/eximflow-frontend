@@ -35,6 +35,8 @@ export const salesOrderKeys = {
   fulfilment: (id: string) => opKey("get_sales_order_fulfilment", p(id)),
   documents: (id: string, mode?: TransportMode) => opKey("get_sales_order_requirements", { ...p(id), query: { mode } }),
   credit: (partyId: string) => ["parties", "exposure", partyId] as const,
+  // Invoices and LCs live in other domains: the key sits under "orders" so invalidateSales() refreshes it too.
+  payments: (id: string) => ["orders", "sales-order-payments", id] as const,
 };
 
 export function useSalesOrders(query: SalesOrderListQuery = {}, opts: { enabled?: boolean } = {}) {
@@ -60,6 +62,11 @@ export function useFulfilment(id: string | null | undefined) {
 /** SO-01 "shipped vs balance" for the visible rows: one fulfilment read per order (cached per order). */
 export function useFulfilments(ids: readonly string[]) {
   return useQueries({ queries: ids.map((id) => ({ queryKey: salesOrderKeys.fulfilment(id), queryFn: () => salesOrdersApi.fulfilment(id), staleTime: 60_000 })) });
+}
+
+/** SO-02f the order's invoices and letters of credit. */
+export function useOrderPayments(id: string | null | undefined) {
+  return useQuery({ queryKey: salesOrderKeys.payments(id ?? ""), queryFn: () => salesOrdersApi.payments(id as string), enabled: !!id });
 }
 
 export function useRequiredDocuments(id: string | null | undefined, mode?: TransportMode) {

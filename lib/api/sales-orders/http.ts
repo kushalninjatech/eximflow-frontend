@@ -26,6 +26,14 @@ export const salesOrdersHttp: SalesOrdersApi = {
   cancelLine: (id, lineId, body, version) => callOp("cancel_sales_order_line", { path: { sales_order_id: id, line_id: lineId }, body, ifMatch: ifMatch(version) }),
   fulfilment: (id) => callOp("get_sales_order_fulfilment", { path: path(id) }),
   requiredDocuments: (id, mode) => callOp("get_sales_order_requirements", { path: path(id), query: { mode } }),
+  payments: async (id) => {
+    // Neither list filters by order: read the buyer's invoices and the LCs, keep the ones on this order.
+    const so = await callOp("get_sales_order", { path: path(id) });
+    const [inv, lcs] = await Promise.all([callOp("list_invoices", { query: { customer_id: so.customer_id, limit: 200 } }), callOp("list_letters_of_credit", { query: { limit: 200 } })]);
+    const invoices = "items" in inv ? inv.items.filter((i) => i.sales_order_id === id) : [];
+    const letters_of_credit = lcs.items.filter((l) => l.sales_order_id === id || (l.links ?? []).some((k) => k.subject_type === "sales_order" && k.subject_id === id));
+    return { invoices, letters_of_credit };
+  },
   issueProforma: (id, body, version) => callOp("issue_proforma", { path: path(id), body, ifMatch: ifMatch(version) }),
   createPurchaseOrders: (id, body, opts) => callOp("create_purchase_orders", { path: path(id), body, idempotencyKey: opts?.idempotencyKey }),
   createShipment: async (id, body, picks, opts) => {

@@ -73,7 +73,7 @@ export function SalesDocumentPreview({
   return (
     <div data-screen={screen} className="flex min-h-dvh flex-col bg-sunken">
       <FocusBar title={title} subtitle={subtitle} doneHref={backHref} doneLabel={t("preview.backToEditor")} />
-      <div className="mx-auto grid w-full max-w-[1280px] flex-1 grid-cols-1 gap-6 px-4 py-6 md:px-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="mx-auto grid w-full max-w-[1120px] flex-1 grid-cols-1 gap-6 px-4 py-6 md:px-6 lg:grid-cols-[minmax(0,760px)_280px] lg:justify-center">
         <main className="min-w-0 [container-type:inline-size]">
           {loading ? (
             <Skeleton className="mx-auto aspect-[1/1.414] w-full max-w-[720px]" rounded="card" />

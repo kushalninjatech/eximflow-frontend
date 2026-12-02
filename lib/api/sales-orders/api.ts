@@ -4,6 +4,7 @@
  * credit check.
  */
 import type { OpInit } from "@/lib/api/core/ops";
+import type { Schema } from "@/lib/api/core/typed";
 import type {
   BoardQuery,
   Fulfilment,
@@ -60,6 +61,18 @@ export interface CreditExposure {
   as_of: string;
 }
 
+/** SO-02f an invoice raised against the order (advance proforma or commercial, per shipment). */
+export type OrderInvoice = Pick<
+  Schema<"InvoiceRead">,
+  "id" | "ref" | "kind" | "status" | "status_label" | "shipment_id" | "currency" | "issue_date" | "due_date" | "days_overdue" | "amounts_visible" | "total_amount" | "settled_amount" | "outstanding_amount"
+>;
+/** SO-02f a letter of credit that covers the order. */
+export type OrderLc = Pick<Schema<"LCRead">, "id" | "lc_number" | "status" | "issuing_bank" | "currency" | "amount" | "balance" | "expiry_date" | "latest_shipment_date">;
+export interface OrderPayments {
+  invoices: OrderInvoice[];
+  letters_of_credit: OrderLc[];
+}
+
 export interface SalesOrdersApi {
   list(query: SalesOrderListQuery): Promise<SalesOrderPage>;
   board(query: SalesOrderBoardQuery): Promise<SalesOrderBoard>;
@@ -81,6 +94,8 @@ export interface SalesOrdersApi {
   fulfilment(id: string): Promise<Fulfilment>;
   /** SO-02c documents required, from rule packs, buyer profile and LC. */
   requiredDocuments(id: string, mode?: TransportMode): Promise<OrderRequirements>;
+  /** SO-02f the order's invoices and letters of credit (read from the invoice and LC lists). */
+  payments(id: string): Promise<OrderPayments>;
   /** PI-01 allocate the PI number and draft the PI document. */
   issueProforma(id: string, body: ProformaIssue | null, version?: number): Promise<SalesOrder>;
   /** SO-07 one PO per supplier from the order's lines. */

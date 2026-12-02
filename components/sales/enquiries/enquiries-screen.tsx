@@ -15,7 +15,7 @@ import { useArchiveEnquiry, useEnquiries, useEnquiryBoard } from "@/lib/api/enqu
 import { NewEnquiryDialog } from "./new-enquiry-dialog";
 import { loadBuyerOptions, serverQuery } from "../list-query";
 import { useStageMoves } from "../stage-moves";
-import { BuyerChip, SalesStatus, useSalesAccess, useSalesT, useSalesTx, useToday } from "../shared";
+import { BuyerChip, PlaceName, SalesStatus, useSalesAccess, useSalesT, useSalesTx, useToday } from "../shared";
 
 const STATUSES = ["new", "analysing", "quoted", "won", "lost", "cancelled"] as const;
 const SOURCES = ["email", "whatsapp", "phone", "portal", "manual"] as const;
@@ -80,7 +80,7 @@ export function EnquiriesScreen() {
     { id: "source", header: t("fields.source"), value: (r) => r.source_channel, cell: (r) => <span className="text-[12.5px] text-ink-3">{tx(`source.${r.source_channel}`)}</span>, card: "meta" },
     { id: "received", header: t("cols.received"), kind: "date", value: (r) => r.received_at, cell: (r) => <DateText value={r.received_at} mode="relative" />, card: "meta" },
     { id: "terms", header: t("cols.terms"), value: (r) => r.incoterm, cell: (r) => (r.incoterm ? <span className="text-[12.5px]">{[r.incoterm, r.incoterm_place].filter(Boolean).join(" ")}</span> : <NotStated />), card: "hidden" },
-    { id: "destination", header: t("fields.destinationCountry"), value: (r) => r.destination_port ?? r.destination_country, cell: (r) => (r.destination_port || r.destination_country ? <span className="mono text-[12.5px] text-ink-3">{r.destination_port ?? r.destination_country}</span> : <NotStated />), card: "hidden" },
+    { id: "destination", header: t("fields.destinationCountry"), value: (r) => r.destination_port ?? r.destination_country, cell: (r) => <PlaceName port={r.destination_port} country={r.destination_country} className="text-[12.5px] text-ink-3" />, card: "hidden" },
     { id: "required_by", header: t("fields.requiredBy"), kind: "date", value: (r) => r.delivery_to, cell: (r) => (r.delivery_to ? <DateText value={r.delivery_to} /> : <NotStated />), card: "hidden" },
     ...(aiOn
       ? [
