@@ -337,15 +337,22 @@ export function TasksScreen() {
               <KeyHints
                 label={t("keys.label")}
                 className="hidden pt-1 shell:flex"
-                items={[
-                  ["J K", t("keys.short.move")],
-                  ["X", t("keys.short.complete")],
-                  ["E", t("keys.short.open")],
-                  ["A", t("keys.short.assign")],
-                  ["D", t("keys.short.due")],
-                  ["S", t("keys.short.select")],
-                  ["C", t("keys.short.new")],
-                ]}
+                items={
+                  canWrite
+                    ? [
+                        ["J K", t("keys.short.move")],
+                        ["X", t("keys.short.complete")],
+                        ["E", t("keys.short.open")],
+                        ["A", t("keys.short.assign")],
+                        ["D", t("keys.short.due")],
+                        ["S", t("keys.short.select")],
+                        ["C", t("keys.short.new")],
+                      ]
+                    : [
+                        ["J K", t("keys.short.move")],
+                        ["E", t("keys.short.open")],
+                      ]
+                }
               />
             </div>
           )

@@ -52,7 +52,8 @@ export function HomeScreen() {
 
   const refresh = () => qc.invalidateQueries({ queryKey: ["operations"] }).then(() => qc.invalidateQueries({ queryKey: ["tasks"] }));
   useShortcut({ id: "home-refresh", keys: "r", group: "general", label: t("shortcuts.refresh"), run: () => void refresh() });
-  usePaletteAction({ id: "home-new-shipment", label: t("actions.newShipment"), keywords: t("actions.newShipmentKw"), icon: "plus", run: () => router.push("/shipments?new=1") });
+  const canCreate = usePermission("trade:write");
+  usePaletteAction(canCreate ? { id: "home-new-shipment", label: t("actions.newShipment"), keywords: t("actions.newShipmentKw"), icon: "plus", run: () => router.push("/shipments?new=1") } : null);
 
   const empty = s && s.phases.every((p) => p.count === 0) && s.at_risk.count === 0 && s.next_cutoffs.length === 0;
 
@@ -61,14 +62,16 @@ export function HomeScreen() {
       <PageHeader
         title={t("title")}
         actions={
-          <>
-            <ButtonLink href="/import?kind=shipments" variant="secondary" icon={<IconUpload size={14} />} className="max-md:hidden">
-              {t("actions.import")}
-            </ButtonLink>
-            <ButtonLink href="/shipments?new=1" variant="primary">
-              {t("actions.newShipment")}
-            </ButtonLink>
-          </>
+          canCreate ? (
+            <>
+              <ButtonLink href="/import?kind=shipments" variant="secondary" icon={<IconUpload size={14} />} className="max-md:hidden">
+                {t("actions.import")}
+              </ButtonLink>
+              <ButtonLink href="/shipments?new=1" variant="primary">
+                {t("actions.newShipment")}
+              </ButtonLink>
+            </>
+          ) : null
         }
       />
       <PageBody className="gap-4 md:gap-5">
@@ -577,6 +580,7 @@ function ActivityTile({ className }: { className?: string }) {
 
 function FirstRun() {
   const t = useT("home");
+  const canCreate = usePermission("trade:write");
   return (
     <div className="flex flex-col items-center gap-4 rounded-panel border border-hairline bg-panel px-6 py-14 text-center shadow-raise">
       <span className="flex size-12 items-center justify-center rounded-full bg-action-tint text-action">
@@ -586,10 +590,12 @@ function FirstRun() {
         <h2 className="m-0 text-heading">{t("firstRun.title")}</h2>
         <p className="m-0 text-[13.5px] text-ink-3">{t("firstRun.body")}</p>
       </div>
-      <div className="flex flex-wrap justify-center gap-2">
-        <ButtonLink href="/shipments?new=1" variant="primary">{t("actions.newShipment")}</ButtonLink>
-        <ButtonLink href="/import?kind=shipments" variant="secondary" icon={<IconUpload size={14} />}>{t("actions.import")}</ButtonLink>
-      </div>
+      {canCreate && (
+        <div className="flex flex-wrap justify-center gap-2">
+          <ButtonLink href="/shipments?new=1" variant="primary">{t("actions.newShipment")}</ButtonLink>
+          <ButtonLink href="/import?kind=shipments" variant="secondary" icon={<IconUpload size={14} />}>{t("actions.import")}</ButtonLink>
+        </div>
+      )}
       <p className="m-0 inline-flex items-center gap-1.5 text-[12px] text-ink-4">
         <IconAlert size={12} />
         {t("firstRun.hint")}

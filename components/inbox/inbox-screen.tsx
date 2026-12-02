@@ -220,15 +220,22 @@ export function InboxScreen() {
           <KeyHints
             label={t("keys.label")}
             className="hidden border-t border-line-soft px-4 py-2.5 lg:flex"
-            items={[
-              ["J K", t("keys.short.move")],
-              ["E", t("keys.short.archive")],
-              ["U", t("keys.short.read")],
-              ["A", t("keys.short.assign")],
-              ["L", t("keys.short.link")],
-              ["R", t("keys.short.reply")],
-              ["/", t("keys.short.search")],
-            ]}
+            items={
+              canWrite
+                ? [
+                    ["J K", t("keys.short.move")],
+                    ["E", t("keys.short.archive")],
+                    ["U", t("keys.short.read")],
+                    ["A", t("keys.short.assign")],
+                    ["L", t("keys.short.link")],
+                    ["R", t("keys.short.reply")],
+                    ["/", t("keys.short.search")],
+                  ]
+                : [
+                    ["J K", t("keys.short.move")],
+                    ["/", t("keys.short.search")],
+                  ]
+            }
           />
         </section>
 
