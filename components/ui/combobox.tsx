@@ -450,7 +450,7 @@ export function Select(props: SelectProps) {
         )}
       >
         {selected?.leading && <span className="flex shrink-0 items-center">{selected.leading}</span>}
-        <span className={cn("min-w-0 flex-1 truncate", !selected && "text-ink-5")}>{selected?.label ?? placeholder ?? t("combobox.choose")}</span>
+        <span className={cn("min-w-0 flex-1 truncate", !selected && "text-ink-4")}>{selected?.label ?? placeholder ?? t("combobox.choose")}</span>
         {selected?.hint && <span className="mono shrink-0 text-[12px] text-ink-4">{selected.hint}</span>}
         <IconChevronsUpDown size={14} className="shrink-0 text-ink-5" />
       </button>

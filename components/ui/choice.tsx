@@ -145,13 +145,14 @@ export function Switch({ checked, onChange, label, ariaLabel, description, disab
           aria-label={label ? undefined : ariaLabel}
           className={cn(
             "relative inline-flex shrink-0 items-center rounded-full bg-ink-6 outline-none transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-action/30 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-action max-md:after:absolute max-md:after:-inset-3",
-            size === "sm" ? "h-4 w-7" : "h-5 w-9",
+            // Small switches take the regular size on touch layouts (target size).
+            size === "sm" ? "h-4 w-7 max-md:h-5 max-md:w-9" : "h-5 w-9",
           )}
         >
           <RW.Thumb
             className={cn(
               "block rounded-full bg-paper shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-transform duration-200 [transition-timing-function:var(--ease-out-expo)]",
-              size === "sm" ? "size-3 translate-x-0.5 data-[state=checked]:translate-x-3.5 rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-3.5" : "size-4 translate-x-0.5 data-[state=checked]:translate-x-[18px] rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-[18px]",
+              size === "sm" ? "size-3 translate-x-0.5 data-[state=checked]:translate-x-3.5 rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-3.5 max-md:size-4 max-md:data-[state=checked]:translate-x-[18px] max-md:rtl:data-[state=checked]:-translate-x-[18px]" : "size-4 translate-x-0.5 data-[state=checked]:translate-x-[18px] rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-[18px]",
             )}
           />
         </RW.Root>

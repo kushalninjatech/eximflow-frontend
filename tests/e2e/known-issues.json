@@ -1,21 +1,3 @@
 {
-  "_about": "Route-sweep findings in screens built before F0, reported as annotations instead of failures. The module that owns the route fixes them and deletes its line. Keys: 'h1' or 'axe:<rule id>'.",
-  "/documents": [
-    "axe:color-contrast"
-  ],
-  "/documents/[id]": [
-    "axe:color-contrast"
-  ],
-  "/parties": [
-    "axe:aria-prohibited-attr"
-  ],
-  "/purser": [
-    "axe:color-contrast"
-  ],
-  "/shipments": [
-    "axe:color-contrast"
-  ],
-  "/shipments/[id]": [
-    "axe:color-contrast"
-  ]
+  "_about": "Route-sweep findings in screens built before F0, reported as annotations instead of failures. The module that owns the route fixes them and deletes its line. Keys: 'h1' or 'axe:<rule id>'."
 }
