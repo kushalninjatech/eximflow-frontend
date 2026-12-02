@@ -5,7 +5,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render } from "@testing-library/react";
-import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { NAMESPACES } from "@/lib/i18n/config";
 import { loadMessages } from "@/lib/i18n/messages";
@@ -76,10 +75,10 @@ describe("Spanish catalogue", () => {
 
   it("formats dates in Spanish when the UI is Spanish, English formats otherwise", async () => {
     const messages = await loadMessages("es");
-    render(createElement(I18nProvider, { locale: "es", messages, children: null }));
+    render(<I18nProvider locale="es" messages={messages}>{null}</I18nProvider>);
     expect(getLocaleContext().formatLocale).toBe("es");
     expect(formatDate("2026-12-02T10:00:00Z", { day: "numeric", month: "long" })).toContain("diciembre");
-    render(createElement(I18nProvider, { locale: "ar-XB", messages, children: null }));
+    render(<I18nProvider locale="ar-XB" messages={messages}>{null}</I18nProvider>);
     expect(getLocaleContext().formatLocale).toBe("en-IN");
     resetLocaleContext();
   });
