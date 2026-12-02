@@ -716,7 +716,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         ) : rows.length === 0 ? (
           empty
         ) : (
-          <ul aria-label={label} className="m-0 grid list-none grid-cols-1 gap-2 p-0 min-[640px]:grid-cols-2">
+          <ul aria-label={label} className="m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-2 p-0 min-[640px]:grid-cols-[repeat(2,minmax(0,1fr))]">
             {items.map((it) =>
               it.type === "group" ? (
                 <li key={`g-${it.key}`} className="col-span-full flex items-center justify-between gap-2 px-1 pt-3 text-[12px] font-medium uppercase tracking-[0.06em] text-ink-4">
@@ -728,7 +728,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                   {sumCols[0] && <TotalText total={it.totals[sumCols[0].id]} className="normal-case tracking-normal" />}
                 </li>
               ) : (
-                <li key={it.row.id} className={cn("flex items-stretch gap-2 rounded-card border border-hairline bg-panel", rowMuted?.(it.row.original) && "opacity-60", selection[it.row.id] && "border-action bg-action-tint")}>
+                <li key={it.row.id} className={cn("flex min-w-0 items-stretch gap-2 rounded-card border border-hairline bg-panel", rowMuted?.(it.row.original) && "opacity-60", selection[it.row.id] && "border-action bg-action-tint")}>
                   {selectable && (
                     <label className="flex w-11 shrink-0 items-center justify-center" aria-label={t("table.selectRow")}>
                       <Checkbox checked={!!selection[it.row.id]} onChange={() => toggle(it.index, false)} />
