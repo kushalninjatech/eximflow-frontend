@@ -1,0 +1,186 @@
+{
+  "tally": {
+    "title": "Tally",
+    "intro": "Les factures, avoirs et encaissements sont comptabilisés dans Tally via un petit connecteur installé sur l’ordinateur où tourne Tally. Rien n’est comptabilisé tant qu’un enregistrement n’est pas définitif.",
+    "readOnly": "Les propriétaires et administrateurs modifient la configuration Tally ; la finance peut la consulter.",
+    "syncNow": "Synchroniser maintenant",
+    "syncQueued": "Synchronisation planifiée. Les pièces en attente seront comptabilisées dans la minute.",
+    "bridgeOffline": "Le connecteur est hors ligne. Lancez EximFlow Bridge sur l’ordinateur Tally, puis synchronisez à nouveau.",
+    "offlineTitle": "Le connecteur ne répond pas",
+    "offlineBody": "Les pièces attendent son retour. Vérifiez que {machine} est allumé et qu’EximFlow Bridge est lancé.",
+    "bridge": {
+      "online": "En ligne",
+      "offline": "Hors ligne",
+      "never_connected": "Non connecté"
+    },
+    "facts": {
+      "bridge": "Connecteur",
+      "company": "Société Tally",
+      "lastSync": "Dernière synchro",
+      "today": "Aujourd’hui"
+    },
+    "notInstalled": "Pas encore installé",
+    "none": "Non défini",
+    "never": "Jamais",
+    "seen": "vu {when}",
+    "next": "prochaine {when}",
+    "synced": "{count} synchronisées",
+    "pendingFailed": "{pending} en attente · {failed} en échec",
+    "kinds": {
+      "sales_invoice": "Facture commerciale",
+      "credit_note": "Avoir",
+      "debit_note": "Note de débit",
+      "receipt": "Encaissement",
+      "bank_charges": "Frais bancaires",
+      "forex_gain_loss": "Gain ou perte de change",
+      "ledger": "Compte",
+      "party": "Compte de tiers"
+    },
+    "ledgers": {
+      "sales_export": "Ventes à l’export",
+      "sales_domestic": "Ventes nationales",
+      "freight": "Fret refacturé",
+      "insurance": "Assurance refacturée",
+      "bank_charges": "Frais bancaires",
+      "forex_gain_loss": "Gain ou perte de change",
+      "round_off": "Arrondi"
+    },
+    "log": {
+      "title": "Journal de synchronisation",
+      "meta": "Échecs en premier : une correction en règle souvent plusieurs",
+      "filter": "Afficher",
+      "filters": {
+        "all": "Tout",
+        "failed": "En échec",
+        "pending": "En attente",
+        "synced": "Synchronisées"
+      },
+      "group": "{message} · {count, plural, one {# pièce} other {# pièces}}",
+      "empty": "Rien à afficher.",
+      "more": "Charger les entrées plus anciennes",
+      "retry": "Réessayer",
+      "retrying": "Nouvelle tentative pour {ref}",
+      "attempts": "{count} tentatives",
+      "status": {
+        "synced": "Synchronisée",
+        "pending": "En attente",
+        "failed": "En échec",
+        "retrying": "Nouvelle tentative"
+      }
+    },
+    "map": {
+      "title": "Correspondance des pièces et des comptes",
+      "meta": "Noms exactement tels qu’ils figurent dans Tally",
+      "vouchers": "Types de pièces",
+      "ledgers": "Comptes",
+      "parties": "Comptes de tiers",
+      "perParty": "Un compte par tiers",
+      "perPartyHelp": "Créé dans Tally sous Sundry Debtors s’il n’existe pas.",
+      "single": "Un seul compte pour tous",
+      "singleHelp": "Tous les acheteurs sont comptabilisés sur le même compte.",
+      "singleLedger": "Nom du compte",
+      "costCentre": "Centre de coûts",
+      "costCentreHelp": "Facultatif. Appliqué à chaque pièce.",
+      "auto": "Comptabiliser automatiquement",
+      "autoHelp": "Les factures et encaissements définitifs sont comptabilisés d’eux-mêmes. Désactivé : ils attendent « Synchroniser maintenant ».",
+      "nameError": "Saisissez le nom exactement comme dans Tally (guillemets, barres obliques inverses et chevrons interdits).",
+      "save": "Enregistrer la correspondance",
+      "saved": "Correspondance enregistrée",
+      "discard": "Abandonner les modifications",
+      "conflict": "Quelqu’un d’autre a modifié la correspondance. Rechargez pour la voir, puis refaites votre modification."
+    },
+    "bridgeSetup": {
+      "title": "Installer le connecteur",
+      "meta": "Une fois par ordinateur Tally",
+      "step1": "Installez EximFlow Bridge sur l’ordinateur où tourne Tally.",
+      "download": "Télécharger pour Windows",
+      "step2": "Ouvrez le connecteur et collez une clé d’appairage. Une clé ne sert qu’une fois et expire au bout d’une heure.",
+      "createKey": "Créer une clé d’appairage",
+      "copy": "Copier la clé",
+      "copied": "Copiée",
+      "expires": "expire {when}",
+      "step3": "Choisissez la société Tally. Le connecteur apparaît « En ligne » ici en moins d’une minute."
+    }
+  },
+  "title": "Import et export",
+  "intro": "Importez les données des tableurs que vous utilisez déjà, et exportez-les quand vous voulez. Chaque liste dispose aussi de son propre export.",
+  "importButton": "Importer depuis Excel",
+  "show": "Afficher",
+  "more": "Afficher les plus anciens",
+  "cancel": "Annuler",
+  "imports": {
+    "title": "Imports",
+    "meta": "Rien n’est créé tant que vous n’avez pas confirmé les lignes vérifiées",
+    "rows": "{count, plural, one {# ligne} other {# lignes}}",
+    "kinds": {
+      "parties": "Tiers",
+      "products": "Produits",
+      "contacts": "Contacts"
+    },
+    "status": {
+      "mapping_proposed": "Colonnes à faire correspondre",
+      "validated": "Lignes vérifiées",
+      "completed": "Importé",
+      "failed": "En échec"
+    },
+    "summaryDone": "{created} importés, {invalid} à corriger, {duplicate} existent déjà",
+    "summaryOpen": "{valid} prêts, {invalid} à corriger, {duplicate} existent déjà",
+    "continue": "Continuer",
+    "empty": {
+      "title": "Aucun import pour l’instant",
+      "body": "Importez vos tiers et produits depuis les tableurs que vous utilisez déjà. Téléchargez un modèle ou chargez votre propre fichier."
+    },
+    "importFailedAgain": "{count, plural, one {Réimporter la ligne en échec} other {Réimporter les # lignes en échec}}"
+  },
+  "exports": {
+    "title": "Exports",
+    "meta": "Listes que vous avez exportées ; les liens restent valables un jour",
+    "formats": {
+      "csv": "CSV",
+      "xlsx": "Excel"
+    },
+    "status": {
+      "queued": "En file d’attente",
+      "running": "En préparation",
+      "ready": "Prêt",
+      "failed": "En échec",
+      "expired": "Expiré"
+    },
+    "size": "{rows} lignes · {size}",
+    "preparing": "Préparation du fichier…",
+    "download": "Télécharger",
+    "linkExpired": "Lien expiré ; relancez l’export",
+    "empty": {
+      "title": "Aucun export pour l’instant",
+      "body": "Utilisez Exporter sur n’importe quelle liste (tiers, expéditions, factures) pour la télécharger. Les exports s’affichent ici."
+    }
+  },
+  "workspace": {
+    "button": "Tout exporter",
+    "title": "Exports complets de l’espace de travail",
+    "meta": "Tous les enregistrements, fichiers et la piste d’audit",
+    "requested": "Demandé {when}",
+    "status": {
+      "queued": "En file d’attente",
+      "scheduled": "Planifié",
+      "running": "En préparation",
+      "ready": "Prêt",
+      "retaining": "Conservé pour archives",
+      "completed": "Terminé",
+      "cancelled": "Annulé",
+      "failed": "En échec",
+      "expired": "Expiré"
+    },
+    "download": "Télécharger ({size})",
+    "dialogTitle": "Exporter tout l’espace de travail",
+    "dialogBody": "Une archive zip de tout, envoyée par e-mail dès qu’elle est prête.",
+    "point1": "Enregistrements en CSV et JSON, fichiers dans leur format d’origine, et le journal d’audit complet.",
+    "point2": "Le lien de téléchargement est envoyé par e-mail aux propriétaires et reste valable 7 jours.",
+    "point3": "Les grands espaces de travail peuvent prendre jusqu’à une heure.",
+    "confirm": "Lancer l’export complet",
+    "started": "Export lancé. Nous vous enverrons le lien par e-mail dès qu’il sera prêt.",
+    "running": "Un export est déjà en préparation. Attendez qu’il se termine.",
+    "listsNote": "Besoin d’une seule liste ?",
+    "listsLink": "Utilisez Exporter sur cette liste."
+  }
+}

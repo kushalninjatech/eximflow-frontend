@@ -1,0 +1,207 @@
+{
+  "title": "Opérations",
+  "greeting": "{greeting}, {name}",
+  "actions": {
+    "import": "Importer depuis Excel",
+    "newShipment": "Nouvelle expédition",
+    "newShipmentKw": "créer expédition réservation export import"
+  },
+  "shortcuts": {
+    "refresh": "Actualiser l’accueil des opérations",
+    "next": "Élément suivant",
+    "prev": "Élément précédent"
+  },
+  "errors": {
+    "summary": "Impossible de charger le résumé des opérations"
+  },
+  "decisions": {
+    "cta": "{count, plural, one {# décision vous attend} other {# décisions vous attendent}}",
+    "line": "{count, plural, one {# décision vous attend.} other {# décisions vous attendent.}}",
+    "none": "Aucune décision ne vous attend.",
+    "review": "Examiner",
+    "oldest": "la plus ancienne"
+  },
+  "overnight": {
+    "done": "{count, plural, one {# tâche terminée cette nuit.} other {# tâches terminées cette nuit.}}",
+    "by": "{name} · {count}"
+  },
+  "cutoff": {
+    "title": "Prochaine date limite ferme",
+    "left": "{label} : il reste {time}",
+    "calendar": "Toutes les échéances",
+    "none": "Aucune date limite à venir",
+    "noneBody": "Les dates limites de vos réservations s’affichent ici avec un compte à rebours en direct."
+  },
+  "documents": {
+    "title": "Documents prêts pour l’expédition",
+    "all": "Documents",
+    "ringLabel": "{pct} % des documents prêts",
+    "mismatches": "écarts bloquants",
+    "awaited": "attendus de tiers",
+    "inReview": "en revue",
+    "ready": "vérifiés et prêts",
+    "reviewMismatches": "{count, plural, one {Examiner l’écart} other {Examiner les # écarts}}"
+  },
+  "money": {
+    "title": "Argent en mouvement",
+    "all": "Paiements",
+    "unavailable": "Les créances ne sont pas disponibles pour le moment.",
+    "outstanding": "Créances en cours",
+    "nothingOutstanding": "Aucune créance en cours.",
+    "hidden": "Masqué pour votre rôle",
+    "invoices": "{count, plural, one {# facture} other {# factures}}",
+    "overdue": "{count, plural, =0 {Aucune facture en retard} one {# facture en retard} other {# factures en retard}}",
+    "reminders": "{count, plural, =0 {Aucune relance en attente} one {# relance en attente} other {# relances en attente}}",
+    "remindersHint": "Rédigées, en attente de validation",
+    "realisation": "{count, plural, one {# export en attente de rapatriement des fonds} other {# exports en attente de rapatriement des fonds}}"
+  },
+  "atRisk": {
+    "title": "À risque",
+    "all": "Toutes les expéditions",
+    "none": "Rien à risque",
+    "noneBody": "Les expéditions qui pourraient manquer une date limite, un document ou un paiement s’affichent ici.",
+    "noReason": "À examiner",
+    "etd": "ETD {date}",
+    "noEtd": "Pas d’ETD"
+  },
+  "tasks": {
+    "title": "Mes tâches à échéance",
+    "all": "Toutes les tâches",
+    "completed": "« {title} » terminée",
+    "failed": "Impossible de mettre à jour la tâche. Réessayez.",
+    "none": "Rien à faire aujourd’hui ni demain",
+    "noneBody": "Les tâches qui vous sont attribuées avec une échéance arrivent ici.",
+    "more": "{count, plural, one {# autre bientôt à échéance} other {# autres bientôt à échéance}}",
+    "new": "Nouvelle tâche",
+    "group": {
+      "overdue": "En retard",
+      "today": "Aujourd’hui",
+      "tomorrow": "Demain"
+    }
+  },
+  "phases": {
+    "title": "Expéditions par phase",
+    "all": "{count, plural, one {# expédition} other {# expéditions}}"
+  },
+  "ai": {
+    "title": "L’IA au travail",
+    "all": "Activité de l’IA",
+    "none": "Aucun travail de l’IA depuis hier.",
+    "byAutomation": "Travail des automatisations"
+  },
+  "activity": {
+    "title": "Activité récente",
+    "all": "Toute l’activité",
+    "none": "Rien ne s’est encore passé aujourd’hui.",
+    "someone": "Quelqu’un",
+    "ai": "IA",
+    "system": "EximFlow",
+    "viewRun": "Voir l’exécution de l’IA",
+    "subject": {
+      "shipment": "Expédition",
+      "sales_order": "Commande client",
+      "purchase_order": "Bon de commande",
+      "quotation": "Devis",
+      "invoice": "Facture",
+      "party": "Tiers",
+      "document": "Document",
+      "message_thread": "Conversation",
+      "task": "Tâche",
+      "letter_of_credit": "Crédit documentaire",
+      "payment": "Paiement",
+      "approval": "Validation",
+      "other": "Enregistrement"
+    }
+  },
+  "firstRun": {
+    "title": "Votre accueil des opérations se remplit au fil de votre travail",
+    "body": "Ajoutez une expédition ou importez vos expéditions en cours depuis Excel. Dates limites, documents, argent et tâches s’afficheront ensuite ici chaque matin.",
+    "hint": "Rien n’est envoyé nulle part tant que vous ne l’avez pas validé."
+  },
+  "days": {
+    "today": "Aujourd’hui",
+    "yesterday": "Hier",
+    "tomorrow": "Demain"
+  },
+  "activityPage": {
+    "title": "Activité",
+    "noun": "événements",
+    "meta": "Tout ce que les personnes, l’IA et EximFlow ont fait, du plus récent au plus ancien.",
+    "search": "Rechercher dans l’activité",
+    "empty": "Rien ne s’est passé sur cette période",
+    "emptyBody": "Les modifications des expéditions, commandes, documents, paiements et tâches apparaissent ici au fur et à mesure.",
+    "loadMore": "Charger l’activité antérieure",
+    "filteredNote": "Les filtres s’appliquent à l’activité déjà chargée. Chargez l’activité antérieure pour remonter plus loin.",
+    "fields": {
+      "person": "Personne",
+      "record": "Type d’enregistrement",
+      "when": "Date"
+    },
+    "quick": {
+      "ai": "IA",
+      "people": "Personnes",
+      "shipments": "Expéditions",
+      "week": "7 derniers jours"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "unreadMeta": "{count, plural, one {# non lue} other {# non lues}}",
+    "caughtUp": "Vous êtes à jour",
+    "preferences": "Paramètres de notification",
+    "markAll": "Tout marquer comme lu",
+    "allRead": "Toutes les notifications sont marquées comme lues",
+    "failed": "Impossible de mettre à jour les notifications. Réessayez.",
+    "tabsLabel": "Afficher les notifications",
+    "tabs": {
+      "all": "Toutes",
+      "unread": "Non lues"
+    },
+    "empty": "Aucune notification pour l’instant",
+    "emptyUnread": "Vous êtes à jour",
+    "emptyBody": "Les attributions, mentions, validations et échéances qui vous concernent s’affichent ici.",
+    "unread": "Non lue",
+    "open": "Ouvrir",
+    "markRead": "Marquer « {title} » comme lue",
+    "loadMore": "Charger les notifications plus anciennes"
+  },
+  "calendar": {
+    "title": "Échéances",
+    "meta": "Dates limites, départs, dates de crédit documentaire, paiements et expirations dans un seul calendrier.",
+    "viewLabel": "Vue du calendrier",
+    "month": "Mois",
+    "agenda": "Agenda",
+    "prev": "Mois précédent",
+    "next": "Mois suivant",
+    "today": "Aujourd’hui",
+    "count": "{count, plural, =0 {Aucune échéance} one {# échéance} other {# échéances}}",
+    "kindsLabel": "Types d’échéances affichés",
+    "clearKinds": "Afficher tous les types",
+    "more": "+{count} de plus",
+    "dayPanel": "Échéances du jour sélectionné",
+    "closeDay": "Fermer",
+    "allDay": "Toute la journée",
+    "zones": "{place} · {viewer} votre heure",
+    "nextWeek": "7 prochains jours",
+    "nothingNextWeek": "Aucune échéance dans les 7 prochains jours.",
+    "empty": "Aucune échéance ce mois-ci",
+    "emptyBody": "Changez de mois ou affichez plus de types d’échéances.",
+    "kinds": {
+      "cutoff": "Dates limites",
+      "etd": "ETD",
+      "eta": "ETA",
+      "lc_presentation": "Présentation du crédit documentaire",
+      "lc_expiry": "Expiration du crédit documentaire",
+      "payment_due": "Paiements à échéance",
+      "realisation_due": "Rapatriement à échéance",
+      "licence_expiry": "Expiration de licence",
+      "certificate_expiry": "Expiration de certificat",
+      "task_due": "Tâches"
+    }
+  },
+  "attention": {
+    "held": "Un message suspect a été retenu pour que vous le vérifiiez",
+    "reminder": "Rappel : {title}",
+    "promiseLate": "Un engagement pris dans une conversation est en retard ; une relance a été rédigée"
+  }
+}
