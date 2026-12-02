@@ -1807,7 +1807,7 @@
       "wa_param": "{field} no es un campo combinado."
     },
     "fx": {
-      "jump": "Está un {pct} % por encima o por debajo del tipo del {date} ({rate}). Revisa el número antes de guardar.",
+      "jump": "Difiere un {pct} % del tipo del {date} ({rate}). Revisa el número antes de guardar.",
       "base": "Elige la moneda desde la que conviertes.",
       "quote": "Elige la moneda a la que conviertes.",
       "same": "Elige dos monedas distintas.",

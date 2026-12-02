@@ -522,7 +522,7 @@
     "add": "Añadir contenedor",
     "emptyTitle": "Aún no hay contenedores",
     "emptyBody": "Añade los contenedores de la reserva a medida que el transportista los libera.",
-    "airNote": "La carga aérea la embala y pesa el agente de handling de la aerolínea. Mantén la lista de empaque al día.",
+    "airNote": "La carga aérea la embala y pesa el operador de handling de la aerolínea. Mantén la lista de empaque al día.",
     "lclNote": "La carga LCL la consolida el transportista o el consolidador. Mantén la lista de empaque al día.",
     "numberNeeded": "Número necesario para la VGM",
     "typeUnknown": "Tamaño/tipo no indicado",
