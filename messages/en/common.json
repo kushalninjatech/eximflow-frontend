@@ -124,7 +124,6 @@
     "inZone": "{time} {zone}",
     "yourTime": "{time} your time",
     "fiscalYear": "FY {year}",
-    "fiscalYearSpan": "FY {start}–{end}",
-    "weekStarts": "Week starts {day}"
+    "fiscalYearSpan": "FY {start}–{end}"
   }
 }
