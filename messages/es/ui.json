@@ -1,0 +1,500 @@
+{
+  "field": {
+    "optional": "Opcional",
+    "hiddenForRole": "Oculto para tu rol",
+    "notStated": "No indicado"
+  },
+  "dialog": {
+    "close": "Cerrar",
+    "cancel": "Cancelar"
+  },
+  "confirm": {
+    "typeToConfirm": "Escribe {text} para confirmar"
+  },
+  "button": {
+    "moreOptions": "Más opciones"
+  },
+  "toast": {
+    "undo": "Deshacer",
+    "dismiss": "Descartar"
+  },
+  "input": {
+    "clear": "Borrar",
+    "emailInvalid": "Introduce un correo como nombre@empresa.com",
+    "tooManyDecimals": "{scale, plural, =0 {Solo números enteros} one {Usa como máximo # decimal} other {Usa como máximo # decimales}}",
+    "between": "Introduce un valor entre {min} y {max}",
+    "atLeast": "Introduce {min} o más",
+    "atMost": "Introduce {max} o menos",
+    "increase": "Aumentar",
+    "decrease": "Disminuir"
+  },
+  "ai": {
+    "label": "IA",
+    "confident": "{pct} % de confianza",
+    "checkThis": "Revisa esto",
+    "page": "p. {page}",
+    "openEvidence": "Abrir evidencia: {source}",
+    "why": "¿Por qué?",
+    "whyTitle": "Por qué este valor",
+    "noReasoning": "No se registró ninguna explicación.",
+    "sources": "Fuentes",
+    "details": "Detalles",
+    "model": "Modelo",
+    "prompt": "Instrucción",
+    "run": "Ejecución",
+    "suggested": "Sugerido por IA",
+    "suggestedValue": "Sugerido por IA: {value}",
+    "editedSuggestion": "Sugerido por IA, editado",
+    "accept": "Aceptar",
+    "reject": "Rechazar",
+    "draft": {
+      "button": "Redactar con IA",
+      "drafting": "Redactando…",
+      "nothing": "Nada que añadir: el formulario ya coincide con lo que encontró la IA",
+      "failed": "No se pudo redactar este formulario",
+      "applied": "{count, plural, one {# campo completado por IA} other {# campos completados por IA}}",
+      "reviewThenSave": "Revisa el formulario y guárdalo como siempre.",
+      "reviewTitle": "Redactar con IA",
+      "reviewDescription": "{count, plural, one {La IA sugiere # campo.} other {La IA sugiere # campos.}} Elige qué usar; no se guarda nada hasta que guardes el formulario.",
+      "nothingSaved": "No se guarda nada hasta que guardes el formulario",
+      "discard": "Descartar borrador",
+      "apply": "{count, plural, =0 {Elige los campos que usarás} one {Usar # campo} other {Usar # campos}}",
+      "selectAll": "Seleccionar todo",
+      "selected": "{n} de {total} seleccionados",
+      "useField": "Usar el valor sugerido de {label}"
+    },
+    "autonomy": {
+      "always_ask": "Preguntar siempre",
+      "ask_if_unsure": "Preguntar si hay dudas",
+      "act_then_tell": "Actuar y avisarme",
+      "never": "Nunca automático",
+      "hint": {
+        "always_ask": "La IA lo prepara; una persona lo aprueba cada vez.",
+        "ask_if_unsure": "La IA actúa cuando tiene confianza y pregunta cuando no.",
+        "act_then_tell": "La IA lo hace y te avisa después. Puedes deshacerlo.",
+        "never": "Siempre lo hace una persona: enviar dinero, cambiar datos bancarios, primer contacto, trámites ante el gobierno."
+      }
+    },
+    "activity": {
+      "read": "leyó",
+      "checked": "revisó",
+      "decided": "decidió",
+      "proposed": "propuso",
+      "drafted": "redactó",
+      "acted": "hizo"
+    },
+    "outcome": {
+      "pending": "Pendiente para ti",
+      "approved": "Aprobado",
+      "edited": "Editado",
+      "rejected": "Rechazado",
+      "sent": "Enviado por ti",
+      "undone": "Deshecho"
+    },
+    "outcomeBy": "{outcome} por {by}",
+    "approval": {
+      "to": "Para",
+      "risks": "Señales de riesgo",
+      "approve": "Aprobar y enviar",
+      "edit": "Editar",
+      "reject": "Rechazar",
+      "rejectConfirm": "Rechazar sugerencia",
+      "reasonLabel": "¿Por qué rechazas esto?",
+      "reasonPlaceholder": "p. ej. Contacto del comprador incorrecto, usar la oficina de Hamburgo",
+      "reasonHint": "La IA aprende de tu motivo.",
+      "sendingIn": "Se envía en {time}",
+      "sent": "Enviado por ti",
+      "rejected": "Rechazado. La IA no enviará esto.",
+      "risk": {
+        "first_contact": "Primer contacto",
+        "bank_change": "Datos bancarios modificados",
+        "above_limit": "Por encima de tu límite",
+        "new_recipient": "Destinatario nuevo"
+      }
+    }
+  },
+  "party": {
+    "outside": "Externo a tu empresa"
+  },
+  "route": {
+    "label": "De {pol} a {pod}, {pct} % del viaje"
+  },
+  "docs": {
+    "notStarted": "sin empezar",
+    "awaited": "pendiente",
+    "verified": "verificado",
+    "mismatch": "discrepancia"
+  },
+  "error": {
+    "title": "No se pudo cargar",
+    "generic": "Algo salió mal. Inténtalo de nuevo en un momento.",
+    "retry": "Reintentar"
+  },
+  "combobox": {
+    "choose": "Elegir",
+    "loading": "Cargando…",
+    "noMatches": "Sin coincidencias",
+    "nothingToChoose": "No hay nada que elegir",
+    "search": "Buscar"
+  },
+  "multiselect": {
+    "more": "+{count} más",
+    "remove": "Quitar {label}"
+  },
+  "countdown": {
+    "dh": "{d} d {h} h",
+    "hm": "{h} h {m} min",
+    "m": "{m} min",
+    "missed": "Incumplido · {ago}",
+    "yourTime": "Tu hora"
+  },
+  "date": {
+    "anyDate": "Cualquier fecha",
+    "invalid": "Introduce una fecha como 2 dic 2026",
+    "invalidTime": "Introduce una hora como 14:30",
+    "last7": "Últimos 7 días",
+    "last30": "Últimos 30 días",
+    "thisMonth": "Este mes",
+    "lastMonth": "Mes pasado",
+    "next14": "Próximos 14 días",
+    "prevMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "openCalendar": "Abrir calendario",
+    "outOfRange": "Esta fecha está fuera del rango permitido",
+    "placeholder": "Fecha",
+    "time": "Hora",
+    "timeZone": "Zona horaria",
+    "today": "Hoy",
+    "yourTime": "= {time} tu hora, {date}"
+  },
+  "diff": {
+    "caption": "Campos modificados",
+    "field": "Campo",
+    "before": "Antes",
+    "after": "Después"
+  },
+  "files": {
+    "drop": "Suelta archivos aquí o",
+    "browse": "explora",
+    "rejected": "{count, plural, one {No se pudo añadir {names}} other {No se pudieron añadir # archivos: {names}}}. Revisa el tipo y el tamaño del archivo.",
+    "maxSize": "Hasta {max} cada uno."
+  },
+  "lanes": {
+    "ops": "Operaciones",
+    "documents": "Documentos",
+    "money": "Dinero",
+    "regulatory": "Normativa",
+    "summary": "{name}: {done} de {steps} pasos completados. {status}"
+  },
+  "money": {
+    "baseEquivalent": "≈ {amount} {currency} a {rate} el {date}",
+    "currency": "Moneda",
+    "noNegative": "Introduce un importe igual o mayor que cero",
+    "tooPrecise": "{currency} tiene {scale, plural, =0 {cero decimales} one {# decimal} other {# decimales}}. Quita los dígitos sobrantes."
+  },
+  "phone": {
+    "country": "Código de país",
+    "invalid": "Introduce el número completo con el código de país, como +49 621 555 0142",
+    "placeholder": "Número de teléfono"
+  },
+  "quantity": {
+    "converted": "Convertido desde {from}",
+    "unit": "Unidad"
+  },
+  "ref": {
+    "copied": "Se copió {value}",
+    "copy": "Copiar",
+    "copyLabel": "Copiar {value}",
+    "openLabel": "Abrir {value}"
+  },
+  "slider": {
+    "min": "Mínimo de {label}",
+    "max": "Máximo de {label}"
+  },
+  "phase": {
+    "planning": "Planificación",
+    "pre_shipment": "Preembarque",
+    "in_transit": "En tránsito",
+    "post_shipment": "Posembarque",
+    "closed": "Cerrado",
+    "on_hold": "En pausa"
+  },
+  "unit": {
+    "XBX": "{count, plural, one {caja} other {cajas}}",
+    "XCT": "{count, plural, one {caja de cartón} other {cajas de cartón}}",
+    "XCS": "{count, plural, one {estuche} other {estuches}}",
+    "XCR": "{count, plural, one {jaula} other {jaulas}}",
+    "XPK": "{count, plural, one {bulto} other {bultos}}",
+    "XPX": "{count, plural, one {palé} other {palés}}",
+    "XBG": "{count, plural, one {bolsa} other {bolsas}}",
+    "XSA": "{count, plural, one {saco} other {sacos}}",
+    "XBA": "{count, plural, one {barril} other {barriles}}",
+    "XDR": "{count, plural, one {bidón} other {bidones}}",
+    "XBE": "{count, plural, one {fardo} other {fardos}}",
+    "XRO": "{count, plural, one {rollo} other {rollos}}",
+    "NAR": "{count, plural, one {artículo} other {artículos}}",
+    "PR": "{count, plural, one {par} other {pares}}",
+    "CEN": "{count, plural, one {centena} other {centenas}}",
+    "MIL": "{count, plural, one {millar} other {millares}}",
+    "SET": "{count, plural, one {juego} other {juegos}}"
+  },
+  "kbd": {
+    "then": ", luego "
+  },
+  "pickers": {
+    "country": "País",
+    "currency": "Moneda",
+    "common": "Frecuentes",
+    "allCurrencies": "Todas las monedas",
+    "minorUnits": "{n, plural, =0 {Sin decimales} one {# decimal} other {# decimales}}",
+    "port": "Puerto, ciudad o UN/LOCODE",
+    "noPorts": "Ningún puerto coincide. Prueba con la ciudad o el UN/LOCODE de 5 letras.",
+    "portFn": {
+      "seaport": "Puerto marítimo",
+      "rail": "Ferrocarril",
+      "road": "Carretera",
+      "airport": "Aeropuerto",
+      "icd": "Depósito interior"
+    },
+    "incoterm": {
+      "placeholder": "Incoterm",
+      "risk": "Riesgo:",
+      "cost": "Costo:",
+      "seaOnly": "Solo transporte marítimo y fluvial. Para contenedores, FCA o CPT suelen encajar mejor.",
+      "groupSea": "Marítimo y fluvial",
+      "groupAny": "Cualquier modo de transporte",
+      "place": {
+        "place_of_delivery": "Lugar de entrega convenido",
+        "place_of_destination": "Lugar de destino convenido",
+        "port_of_shipment": "Puerto de embarque convenido",
+        "port_of_destination": "Puerto de destino convenido"
+      }
+    },
+    "hs": {
+      "placeholder": "Código HS o descripción",
+      "wco": "HS (OMA)",
+      "national": "{country} · {schedule}",
+      "unit": "Unidad {unit}",
+      "level": {
+        "section": "Sección",
+        "chapter": "Capítulo",
+        "heading": "Partida"
+      }
+    },
+    "unit": "Unidad",
+    "unitKind": {
+      "weight": "Peso",
+      "volume": "Volumen",
+      "length": "Longitud",
+      "area": "Superficie",
+      "count": "Recuento",
+      "packaging": "Embalaje"
+    },
+    "package": "Tipo de bulto",
+    "container": "Tipo de contenedor",
+    "teu": "{teu} TEU",
+    "containerGroup": {
+      "general": "Uso general",
+      "reefer": "Refrigerado",
+      "open_top": "Techo abierto",
+      "flat_rack": "Flat rack",
+      "tank": "Tanque",
+      "ventilated": "Ventilado",
+      "bulk": "Granel"
+    },
+    "paymentTerm": "Condiciones de pago",
+    "party": "Busca por nombre o identificador fiscal",
+    "createParty": "Añadir «{name}» como {role}",
+    "role": {
+      "party": "contraparte",
+      "customer": "Cliente",
+      "supplier": "Proveedor",
+      "shipping_line": "Naviera",
+      "freight_forwarder": "Transitario",
+      "customs_broker": "Representante aduanero",
+      "certifying_body": "Organismo certificador",
+      "inspection_agency": "Empresa de inspección",
+      "bank": "Banco",
+      "insurer": "Aseguradora",
+      "notify_party": "Parte a notificar",
+      "consignee": "Consignatario",
+      "trucker": "Transportista terrestre",
+      "other": "Otro"
+    },
+    "newParty": {
+      "title": "Nueva contraparte",
+      "description": "Añade lo básico ahora; completa los identificadores fiscales y los contactos más tarde.",
+      "create": "Crear {name}",
+      "legalName": "Razón social",
+      "country": "País",
+      "role": "Rol",
+      "nameRequired": "Introduce la razón social",
+      "countryRequired": "Elige el país"
+    },
+    "primary": "Principal",
+    "contact": "Contacto",
+    "contactNeedsParty": "Elige primero una contraparte",
+    "noContacts": "Aún no hay contactos",
+    "product": "Producto, SKU o código HS",
+    "dg": "Mercancías peligrosas",
+    "user": "Persona",
+    "users": "Añadir personas",
+    "memberRole": {
+      "owner": "Propietario",
+      "admin": "Administrador",
+      "sales": "Ventas",
+      "operations": "Operaciones",
+      "purchasing": "Compras",
+      "finance": "Finanzas",
+      "viewer": "Lector"
+    },
+    "record": "Referencia o nombre",
+    "recordHint": "Escribe una referencia como EXP-0418 o un nombre"
+  },
+  "chart": {
+    "category": "Categoría",
+    "value": "Valor",
+    "total": "Total",
+    "showTable": "Mostrar tabla",
+    "showChart": "Mostrar gráfico"
+  },
+  "map": {
+    "keys": "Las flechas desplazan, más y menos hacen zoom, 0 restablece.",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "reset": "Ajustar a los marcadores",
+    "port": "{name} ({code})",
+    "vessel": "{name}, de {from} a {to}, {pct} % del viaje. {label}"
+  },
+  "pdf": {
+    "prevPage": "Página anterior",
+    "nextPage": "Página siguiente",
+    "pageOf": "Página {page} de {total}",
+    "zoomIn": "Acercar",
+    "zoomOut": "Alejar",
+    "fitWidth": "Ajustar al ancho",
+    "fit": "Ajustar",
+    "download": "Descargar PDF",
+    "failed": "No se pudo abrir este PDF. Descárgalo para verlo o inténtalo de nuevo.",
+    "pageLabel": "Página {page} de {total}, {title}"
+  },
+  "paper": {
+    "draft": "Borrador",
+    "billTo": "Facturar a",
+    "date": "Fecha",
+    "description": "Descripción",
+    "hs": "Código HS",
+    "qty": "Cantidad",
+    "price": "Precio unitario",
+    "amount": "Importe ({currency})"
+  },
+  "fields": {
+    "title": "Leído por IA",
+    "needReview": "{count, plural, one {# por revisar} other {# por revisar}}",
+    "allGood": "Todos los campos cuadran",
+    "mismatch": "No coincide",
+    "matches": "Coincide con el registro",
+    "save": "Guardar",
+    "edit": "Editar {label}",
+    "expected": "El registro dice {value}"
+  },
+  "upload": {
+    "hint": "PDF, imágenes, archivos de Office o correos, hasta {max} cada uno",
+    "listLabel": "Archivos subidos",
+    "progress": "Subiendo {name}",
+    "failed": "Falló la subida. Comprueba tu conexión y vuelve a intentarlo.",
+    "cancelled": "Subida cancelada",
+    "type": "Tipo",
+    "typeFor": "Tipo de documento de {name}",
+    "cancel": "Cancelar la subida de {name}",
+    "retry": "Reintentar {name}",
+    "remove": "Quitar {name}",
+    "done": "Subido",
+    "kind": {
+      "commercial_invoice": "Factura comercial",
+      "packing_list": "Lista de empaque",
+      "bill_of_lading": "Conocimiento de embarque",
+      "certificate_of_origin": "Certificado de origen",
+      "purchase_order": "Orden de compra",
+      "letter_of_credit": "Carta de crédito",
+      "insurance": "Certificado de seguro",
+      "shipping_bill": "Declaración de exportación",
+      "other": "Otro documento"
+    }
+  },
+  "catalogue": {
+    "title": "Catálogo de componentes",
+    "subtitle": "Cada primitiva con sus estados · cambia tema, densidad, dirección e IA",
+    "theme": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "system": "Sistema",
+    "density": "Densidad",
+    "comfortable": "Cómoda",
+    "compact": "Compacta",
+    "direction": "Dirección",
+    "ai": "IA activada",
+    "jump": "Ir al grupo",
+    "groupsNav": "Grupos",
+    "groups": {
+      "actions": "Acciones",
+      "inputs": "Campos",
+      "pickers": "Selectores de dominio",
+      "display": "Visualización",
+      "overlays": "Superposiciones",
+      "charts": "Gráficos",
+      "map": "Mapa",
+      "documents": "Documentos",
+      "ai": "IA"
+    },
+    "desc": {
+      "actions": "Etiquetas que empiezan por un verbo y nombran el resultado. Una acción principal por vista; la variante de IA solo para trabajo de IA.",
+      "inputs": "Valores exactos: los importes y las cantidades son cadenas decimales y las fechas indican explícitamente su zona horaria.",
+      "pickers": "Datos de referencia de la API (conjuntos simulados en la demo): países y monedas ISO, puertos UN/LOCODE, Incoterms 2020, HS, unidades, contenedores ISO 6346.",
+      "display": "El color solo transmite significado. Los valores que faltan dicen «No indicado»; los restringidos, «Oculto para tu rol».",
+      "overlays": "Esc cierra, el foco vuelve al disparador y en teléfonos se usan hojas a ancho completo.",
+      "charts": "Marcas finas, un eje, leyenda para dos o más series y una vista de tabla para cada gráfico. Se cargan de forma diferida.",
+      "map": "Puertos y buques sobre un mundo punteado y sereno. Se carga de forma diferida.",
+      "documents": "Documentos leídos con recuadros de evidencia, vistas previas generadas en papel blanco y subidas con progreso.",
+      "ai": "El degradado marca solo el trabajo de IA. Cada valor de IA tiene evidencia y nivel de confianza; nada se guarda ni se envía solo."
+    },
+    "states": {
+      "variants": "Variantes",
+      "sizes": "Tamaños",
+      "states": "Estados"
+    },
+    "notes": {
+      "iconButton": "con etiqueta + tooltip",
+      "split": "acción principal + alternativas",
+      "buttonLink": "navegación",
+      "kbd": "⌘ en Mac, Ctrl en los demás",
+      "exact": "cadenas decimales, nunca flotantes",
+      "money": "unidades menores ISO 4217",
+      "quantity": "conversiones exactas",
+      "dates": "calendario con teclado · zonas",
+      "combobox": "escribe para filtrar · crea nuevos",
+      "slider": "poco frecuente",
+      "fileDrop": "suelta, explora o pega",
+      "party": "busca por nombre o identificador fiscal · crea en línea",
+      "port": "~300 puertos principales",
+      "incoterm": "indicación de riesgo y costo",
+      "hs": "OMA + arancel nacional",
+      "tracks": "Operaciones · Documentos · Dinero · Normativa",
+      "moneyText": "exacto, código atenuado detrás",
+      "countdown": "> 48 h tinta · ≤ 48 h aviso · ≤ 6 h bloqueo",
+      "kv": "No indicado · Oculto para tu rol",
+      "diff": "campo anterior → nuevo",
+      "dialog": "confirmación escrita para acciones irreversibles",
+      "menus": "flechas, búsqueda al escribir, submenús",
+      "toast": "con cuenta atrás para deshacer",
+      "chartTable": "pasa el cursor, teclas ← → o Mostrar tabla",
+      "map": "arrastra, +/−, flechas",
+      "pdf": "haz clic en un campo o un recuadro",
+      "paper": "siempre blanco",
+      "uploader": "nombra un archivo *fail* para ver un error",
+      "suggestion": "Tab acepta · Esc rechaza",
+      "draft": "POST /ai/drafts · nada se guarda",
+      "approval": "enfoca una tarjeta: A · E · R"
+    }
+  }
+}
