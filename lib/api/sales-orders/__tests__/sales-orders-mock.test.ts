@@ -6,6 +6,9 @@ import { sid } from "@/lib/api/sales/fixtures/directory";
 import { resetSalesMock } from "@/lib/api/sales/mock/db";
 import { requestAiDraft } from "@/lib/api/sales/ai-drafts";
 import { salesOrdersApi } from "../mock";
+import { mockShipmentsApi } from "@/lib/api/shipments/mock/adapter";
+import { registerShipmentsMockOps } from "@/lib/api/shipments/mock/register";
+import { findShipmentContext } from "@/lib/api/shipment-ops/context";
 
 const SO = (n: number) => sid("so", n);
 
@@ -160,7 +163,14 @@ describe("sales orders mock: purchase orders and shipments", () => {
     expect(over.message).toBe("Only 3000 pcs of line 1 is left to ship.");
     const shipment = await salesOrdersApi.createShipment(SO(8), { mode: "sea", copy_lines: false }, [{ sales_order_id: SO(8), line_id: so.lines[0].id, quantity: "1000" }]);
     expect(shipment).toMatchObject({ sales_order_id: SO(8), destination_country: "AU", incoterm: "CIF", value_currency: "AUD", phase: "planning" });
-    expect(shipment.ref).toMatch(/^EXP-0432$/);
+    // Numbered by the shipments mock (no clash with its EXP- fixtures), which then knows the shipment and its cargo.
+    expect(shipment.ref).toMatch(/^EXP-\d{4}$/);
+    const file = await mockShipmentsApi.get(shipment.id);
+    expect(file.ref).toBe(shipment.ref);
+    expect(file.lines.map((l) => [l.quantity, l.quantity_unit, l.sales_order_line_id])).toEqual([["1000", "pcs", so.lines[0].id]]);
+    // …and so do booking, containers and the packing list (the shipment-ops mocks).
+    registerShipmentsMockOps();
+    expect(findShipmentContext(shipment.ref)).toMatchObject({ id: shipment.id, ref: shipment.ref, lines: [{ quantity: "1000" }] });
     expect((await salesOrdersApi.fulfilment(SO(8))).lines[0].allocated).toBe("4000");
   });
 });

@@ -33,6 +33,8 @@ export default defineConfig({
         reuseExistingServer: false,
         timeout: 240_000,
         // Same latency as `pnpm dev` (.env.example) so loading and streaming states are exercised.
-        env: { NEXT_PUBLIC_API_MODE: "mock", NEXT_PUBLIC_MOCK_LATENCY_MS: "250" },
+        // The component catalogue and pattern demos (/ui, app/(dev)) are only routed in a production build that opts in;
+        // f0-ui.spec and patterns.spec test them.
+        env: { NEXT_PUBLIC_API_MODE: "mock", NEXT_PUBLIC_MOCK_LATENCY_MS: "250", NEXT_PUBLIC_DEV_CATALOGUE: "1" },
       },
 });

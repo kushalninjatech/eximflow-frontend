@@ -5,13 +5,66 @@
  * modules.
  */
 import { defineMockOp } from "@/lib/api/core/ops";
-import { mockShipmentsApi as m } from "./adapter";
+import { setShipmentContextFallback, type OpsPort, type OpsShipment } from "@/lib/api/shipment-ops/context";
+import { MERIDIAN, PORTS as OPS_PORTS } from "@/lib/api/shipment-ops/fixtures";
+import { mockShipmentsApi as m, sessionShipments } from "./adapter";
+import { PORTS, partyName } from "./fixtures";
+import type { ShipmentRecord } from "./state";
+
+function opsPort(code: string | null, fallback: string): OpsPort {
+  const c = code ?? fallback;
+  const known = OPS_PORTS[c];
+  if (known) return known;
+  const p = PORTS[c];
+  return p ? { code: c, name: p.name, country: p.country, timezone: p.timezone } : { code: c, name: c, country: c.slice(0, 2), timezone: "UTC" };
+}
+
+/** A shipment created in this session, as the shipment-ops mocks (booking, containers, packing list…) see it. */
+function opsShipment(r: ShipmentRecord): OpsShipment {
+  const s = r.row;
+  const name = partyName(s.customer_id) ?? "Buyer";
+  const buyer = { id: s.customer_id, name, country: s.destination_country ?? "ZZ", address: "", contacts: [] };
+  return {
+    id: s.id,
+    ref: s.ref,
+    version: s.version,
+    mode: s.mode,
+    is_fcl: s.is_fcl ?? true,
+    ops_state: s.tracks.ops.state as OpsShipment["ops_state"],
+    incoterm: s.incoterm as OpsShipment["incoterm"],
+    incoterm_place: s.incoterm_place ?? null,
+    freight_terms: s.freight_terms ?? null,
+    pol: opsPort(s.pol, "INNSA"),
+    pod: opsPort(s.pod, "ZZZZZ"),
+    place_of_receipt: s.place_of_receipt ?? null,
+    place_of_delivery: s.place_of_delivery ?? null,
+    customer_name: name,
+    shipper: MERIDIAN,
+    consignee: buyer,
+    notify: null,
+    forwarder: null,
+    carrier: null,
+    lc: null,
+    lines: r.lines,
+    dg: {},
+    gated_in_at: null,
+    status: s.status,
+  };
+}
 
 let registered = false;
 
 export function registerShipmentsMockOps(): void {
   if (registered) return;
   registered = true;
+  // Booking, containers, packing list and the other shipment-ops mocks answer for shipments created here too.
+  setShipmentContextFallback({
+    get: (key) => {
+      const r = sessionShipments().find((x) => x.row.id === key || x.row.ref === key);
+      return r ? opsShipment(r) : null;
+    },
+    list: () => sessionShipments().map(opsShipment),
+  });
   const id = (p: { shipment_id: string }) => p.shipment_id;
 
   defineMockOp("list_shipments", ({ query }) => m.list(query ?? {}));

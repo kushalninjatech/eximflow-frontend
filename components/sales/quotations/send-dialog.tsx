@@ -73,7 +73,8 @@ export function SendQuotationDialog({ open, onClose, q, onSent }: { open: boolea
           <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button variant="primary" onClick={() => void submit()} loading={send.isPending} disabled={!readiness.ready}>
+          {/* Until the buyer's contacts arrive there is nobody to send to: wait rather than refuse. */}
+          <Button variant="primary" onClick={() => void submit()} loading={send.isPending} disabled={!readiness.ready || (!noMessage && contacts.isLoading)}>
             {noMessage ? t("actions.markSent") : t("actions.approveAndSend")}
           </Button>
         </>

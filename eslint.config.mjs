@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Vendored static files (pdf.js worker, flags).
     "public/**",
+    // Playwright output (traces carry the app's minified bundles).
+    "test-results/**",
+    "playwright-report/**",
   ]),
 ]);
 

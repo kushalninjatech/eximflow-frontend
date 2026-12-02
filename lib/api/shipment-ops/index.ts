@@ -13,6 +13,7 @@ export { useShipmentOpsEtag, shipmentEtagKey } from "./hooks";
 export { shipmentOpsSnapshot, cutoffsRead, resetShipmentOps } from "./state";
 export {
   setShipmentContextSource,
+  setShipmentContextFallback,
   shipmentContext,
   shipmentVersion,
   onShipmentVersion,

@@ -68,6 +68,7 @@ import type {
 import type { CreditExposure, OrderInvoice, OrderLc, OrderPayments, SalesOrdersApi, ShipmentPick } from "./api";
 import { salesOrdersHttp } from "./http";
 import { pickValue } from "./logic";
+import { adoptShipmentFromOrder, nextShipmentRef } from "@/lib/api/shipments/mock/adapter";
 
 const ALL_STATUSES: SalesOrderStatus[] = ["draft", "pi_issued", "confirmed", "partially_shipped", "shipped", "closed", "cancelled"];
 const W = (v: number | undefined) => (v === undefined ? undefined : `W/"${v}"`);
@@ -608,7 +609,7 @@ function createShipment(id: string, body: ShipmentFromOrder, picks?: ShipmentPic
     return { p, order, line };
   });
   const shipmentId = newId();
-  const ref = nextNumber("shipment");
+  const ref = nextShipmentRef(so.trade_direction);
   let value = Dec.ZERO;
   for (const { p, order, line } of checked) {
     d.shipmentLines.push({ sales_order_line_id: line.id, shipment_id: shipmentId, shipment_ref: ref, shipment_status: "open", ops_state: "planning", quantity: dec(p.quantity).toString(), unit: line.unit });
@@ -668,6 +669,14 @@ function createShipment(id: string, body: ShipmentFromOrder, picks?: ShipmentPic
     updated_at: now,
   };
   d.shipments.push(shipment);
+  // The shipments module's mock keeps the shipment file: give it the same id, number and cargo.
+  adoptShipmentFromOrder(
+    shipment,
+    checked.map(({ p, order, line }) => {
+      const v = pickValue(line, p.quantity, order.currency);
+      return { sales_order_line_id: line.id, description: line.description, quantity: dec(p.quantity).toString(), unit: line.unit, product_id: line.product_id ?? null, value_amount: v ?? null, value_currency: v ? order.currency : null };
+    }),
+  );
   return shipment;
 }
 

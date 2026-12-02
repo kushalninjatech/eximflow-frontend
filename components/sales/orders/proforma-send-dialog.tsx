@@ -57,7 +57,7 @@ export function ProformaSendDialog({ open, onClose, so }: { open: boolean; onClo
           <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button variant="primary" onClick={() => void submit()} loading={send.isPending} disabled={!so.pi_number}>
+          <Button variant="primary" onClick={() => void submit()} loading={send.isPending} disabled={!so.pi_number || contacts.isLoading}>
             {t("actions.approveAndSend")}
           </Button>
         </>

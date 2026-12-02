@@ -98,15 +98,22 @@ export interface ShipmentContextSource {
 }
 
 let fixtures: OpsShipment[] = SHIPMENT_FIXTURES();
+/** Shipments the stand-in fixtures don't know, e.g. one created from a sales order in this session. */
+let fallback: ShipmentContextSource | null = null;
 const fixtureSource: ShipmentContextSource = {
-  get: (id) => fixtures.find((s) => s.id === id || s.ref === id) ?? null,
-  list: () => fixtures,
+  get: (id) => fixtures.find((s) => s.id === id || s.ref === id) ?? fallback?.get(id) ?? null,
+  list: () => (fallback ? [...fixtures, ...fallback.list().filter((s) => !fixtures.some((f) => f.ref === s.ref))] : fixtures),
 };
 let source: ShipmentContextSource = fixtureSource;
 
 /** ship-core: serve shipments from your store instead of these stand-in fixtures. `null` restores them. */
 export function setShipmentContextSource(next: ShipmentContextSource | null): void {
   source = next ?? fixtureSource;
+}
+
+/** ship-core: answer for shipments the stand-in fixtures don't have (the fixtures still win on id or reference). */
+export function setShipmentContextFallback(next: ShipmentContextSource | null): void {
+  fallback = next;
 }
 
 export function shipmentContext(shipmentId: string): OpsShipment {

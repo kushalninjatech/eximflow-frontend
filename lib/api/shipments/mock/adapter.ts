@@ -440,16 +440,23 @@ function checkPorts(body: { pol?: string | null; pod?: string | null }) {
   if (issues.length) invalid(issues);
 }
 
-function newRecord(body: Partial<Shipment> & Pick<Shipment, "customer_id" | "destination_country" | "incoterm" | "payment_method">): ShipmentRecord {
+/** Shipments created in this session (not seeded): the shipment-ops mocks serve these from here. */
+const sessionCreated = new Set<string>();
+
+export function sessionShipments(): ShipmentRecord[] {
+  return [...sessionCreated].map((id) => shipmentsDb().shipments.get(id)).filter((r): r is ShipmentRecord => !!r);
+}
+
+function newRecord(body: Partial<Shipment> & Pick<Shipment, "customer_id" | "destination_country" | "incoterm" | "payment_method">, given?: { id: string; ref: string }): ShipmentRecord {
   const d = shipmentsDb();
   const direction = body.trade_direction ?? "export";
   const prefix = direction === "import" ? "IMP" : "EXP";
-  d.counters[prefix] += 1;
+  if (!given) d.counters[prefix] += 1;
   const at = nowIso();
-  const id = newId("shipment");
+  const id = given?.id ?? newId("shipment");
   const row: Shipment = {
     id,
-    ref: `${prefix}-${String(d.counters[prefix]).padStart(4, "0")}`,
+    ref: given?.ref ?? `${prefix}-${String(d.counters[prefix]).padStart(4, "0")}`,
     customer_id: body.customer_id,
     trade_direction: direction,
     mode: body.mode ?? "sea",
@@ -523,6 +530,7 @@ function newRecord(body: Partial<Shipment> & Pick<Shipment, "customer_id" | "des
     costs: [],
     flags: { transport_document: null, documents_lodged: false, packing_list_status: null, dg: null, cargo_category: null },
   };
+  sessionCreated.add(id);
   r.requirements = requirementsForRecord(r);
   r.requirements_computed_at = at;
   r.rules_source = direction === "export" ? "Export starter pack v3 · India pack" : "Import starter pack v2 · India pack";
@@ -534,6 +542,41 @@ function newRecord(body: Partial<Shipment> & Pick<Shipment, "customer_id" | "des
 
 export { defaultFreightTerms, defaultInsurance } from "../logic/terms";
 import { defaultFreightTerms, defaultInsurance } from "../logic/terms";
+
+/** A cargo line the sales module puts on a shipment it creates from a sales order. */
+export interface AdoptedLine {
+  sales_order_line_id: string;
+  description: string;
+  quantity: string;
+  unit: string;
+  product_id?: string | null;
+  value_amount?: string | null;
+  value_currency?: string | null;
+}
+
+/** The next shipment number (EXP-/IMP-), shared with the sales module's mock so numbers never collide. */
+export function nextShipmentRef(direction: "export" | "import" | null | undefined): string {
+  const d = shipmentsDb();
+  const prefix = direction === "import" ? "IMP" : "EXP";
+  d.counters[prefix] += 1;
+  return `${prefix}-${String(d.counters[prefix]).padStart(4, "0")}`;
+}
+
+/**
+ * The sales module's mock creates shipments from sales orders (SO-06) under its own number. Taking the same
+ * id and reference here means the toast's Open link, search and the shipment file all find it, with the
+ * order's lines as cargo. Idempotent: a shipment already known is left alone.
+ */
+export function adoptShipmentFromOrder(shipment: Partial<Shipment> & Pick<Shipment, "id" | "ref" | "customer_id" | "incoterm" | "payment_method">, lines: readonly AdoptedLine[]): void {
+  const d = shipmentsDb();
+  if (d.shipments.has(shipment.id)) return;
+  const { id, ref, ...body } = shipment;
+  const r = newRecord({ ...body, destination_country: body.destination_country ?? "ZZ" }, { id, ref });
+  r.lines = lines.map((l, i) =>
+    normalizeLine({ id: newId("line"), shipment_id: id, line_no: i + 1, description: l.description, quantity: l.quantity, quantity_unit: l.unit, product_id: l.product_id ?? null, sales_order_line_id: l.sales_order_line_id, value_amount: l.value_amount ?? null, value_currency: l.value_currency ?? null }),
+  );
+  recompute(r);
+}
 
 function copyLine(l: ShipmentLine, shipmentId: string, lineNo: number): ShipmentLine {
   return { ...structuredClone(l), id: newId("line"), shipment_id: shipmentId, line_no: lineNo };
