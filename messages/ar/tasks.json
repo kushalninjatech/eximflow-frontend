@@ -1,1 +1,309 @@
-{}
+{
+  "title": "مهامي",
+  "noun": "المهام",
+  "search": "ابحث في المهام",
+  "loadMore": "حمّل مزيدًا من المهام",
+  "actions": {
+    "new": "مهمة جديدة",
+    "newKw": "إضافة مهمة تذكير متابعة add task todo reminder follow up"
+  },
+  "scopes": {
+    "label": "مهام من",
+    "mine": "مهامي",
+    "team": "الفريق",
+    "unassigned": "غير مسندة",
+    "overdue": "متأخرة",
+    "done": "منجزة"
+  },
+  "groupBy": {
+    "due": "تاريخ الاستحقاق",
+    "record": "السجل",
+    "status": "الحالة"
+  },
+  "groups": {
+    "noRecord": "بلا سجل"
+  },
+  "buckets": {
+    "overdue": "متأخرة",
+    "today": "اليوم",
+    "tomorrow": "غدًا",
+    "this_week": "هذا الأسبوع",
+    "later": "لاحقًا",
+    "no_date": "بلا تاريخ استحقاق",
+    "closed": "منتهية"
+  },
+  "status": {
+    "open": "مفتوحة",
+    "in_progress": "قيد التنفيذ",
+    "waiting_external": "بانتظار الآخرين",
+    "blocked": "متوقفة",
+    "done": "منجزة",
+    "cancelled": "ملغاة"
+  },
+  "priority": {
+    "urgent": "عاجلة",
+    "high": "عالية",
+    "normal": "عادية",
+    "low": "منخفضة"
+  },
+  "source": {
+    "ai": "اقتراح من الذكاء الاصطناعي",
+    "aiCreated": "أنشأتها المتابعات",
+    "timer": "أنشأها مؤقّت موعد نهائي",
+    "tracking": "أنشأها التتبع المباشر"
+  },
+  "sources": {
+    "manual": "الأشخاص",
+    "ai": "الذكاء الاصطناعي",
+    "timer": "مؤقّتات المواعيد النهائية",
+    "tracking": "التتبع المباشر"
+  },
+  "recordTypes": {
+    "shipment": "شحنة",
+    "sales_order": "أمر بيع",
+    "purchase_order": "أمر شراء",
+    "quotation": "عرض سعر",
+    "invoice": "فاتورة",
+    "party": "جهة",
+    "letter_of_credit": "اعتماد مستندي",
+    "document": "مستند"
+  },
+  "quick": {
+    "urgent": "عاجلة وعالية",
+    "week": "مستحقة هذا الأسبوع",
+    "blocked": "متوقفة أو بالانتظار",
+    "ai": "من الذكاء الاصطناعي"
+  },
+  "fields": {
+    "title": "المهمة",
+    "status": "الحالة",
+    "priority": "الأولوية",
+    "assignee": "المكلَّف",
+    "due": "الاستحقاق",
+    "remind": "ذكّرني",
+    "remindDone": "المهام المنجزة لا ترسل تذكيرات.",
+    "detail": "التفاصيل",
+    "detailPlaceholder": "ما المطلوب، والروابط، ومن يُسأل",
+    "noDate": "بلا تاريخ",
+    "record": "السجل",
+    "recordType": "نوع السجل",
+    "source": "أنشأها"
+  },
+  "row": {
+    "complete": "أنجز «{title}»",
+    "reopen": "أعد فتح «{title}»",
+    "select": "حدّد «{title}»",
+    "overdue": "متأخرة · {when}",
+    "checklistLabel": "قائمة التحقق: أُنجز {done} من {total}",
+    "archived": "مؤرشفة",
+    "aiOwner": "يتولاها الذكاء الاصطناعي",
+    "unassigned": "غير مسندة",
+    "swipeHint": "إنجاز",
+    "noDue": "بلا تاريخ استحقاق"
+  },
+  "keys": {
+    "next": "المهمة التالية",
+    "prev": "المهمة السابقة",
+    "complete": "أنجز المهمة أو أعد فتحها",
+    "open": "افتح المهمة",
+    "assign": "أسند المهمة",
+    "due": "غيّر تاريخ الاستحقاق",
+    "select": "حدّد المهمة",
+    "short": {
+      "move": "تنقّل",
+      "complete": "إنجاز",
+      "open": "فتح",
+      "assign": "إسناد",
+      "due": "تاريخ الاستحقاق",
+      "select": "تحديد",
+      "new": "مهمة جديدة"
+    },
+    "label": "اختصارات لوحة المفاتيح"
+  },
+  "toast": {
+    "completed": "تم إنجاز «{title}»",
+    "reload": "إعادة التحميل",
+    "bulkCompleted": "{count, plural, one {أُنجزت مهمة واحدة} two {أُنجزت مهمتان} few {أُنجزت # مهام} many {أُنجزت # مهمة} other {أُنجزت # مهمة}}",
+    "bulkAssigned": "{count, plural, one {أُعيد إسناد مهمة واحدة} two {أُعيد إسناد مهمتين} few {أُعيد إسناد # مهام} many {أُعيد إسناد # مهمة} other {أُعيد إسناد # مهمة}}",
+    "bulkRescheduled": "{count, plural, one {أُعيدت جدولة مهمة واحدة} two {أُعيدت جدولة مهمتين} few {أُعيدت جدولة # مهام} many {أُعيدت جدولة # مهمة} other {أُعيدت جدولة # مهمة}}",
+    "bulkPriority": "{count, plural, one {عُيّنت الأولوية لمهمة واحدة} two {عُيّنت الأولوية لمهمتين} few {عُيّنت الأولوية لـ # مهام} many {عُيّنت الأولوية لـ # مهمة} other {عُيّنت الأولوية لـ # مهمة}}",
+    "bulkArchived": "{count, plural, one {أُرشفت مهمة واحدة} two {أُرشفت مهمتان} few {أُرشفت # مهام} many {أُرشفت # مهمة} other {أُرشفت # مهمة}}",
+    "bulkPartial": "تم {ok} · {failed, plural, one {تعذّر تغيير مهمة واحدة (غيّرها شخص آخر). تبقى محددة.} two {تعذّر تغيير مهمتين (غيّرهما شخص آخر). تبقيان محددتين.} other {تعذّر تغيير # مهام (غيّرها شخص آخر). تبقى محددة.}}"
+  },
+  "bulk": {
+    "complete": "أنجز",
+    "allDone": "هذه المهام منجزة بالفعل",
+    "assign": "أعد الإسناد…",
+    "reschedule": "أعد الجدولة…",
+    "priority": "عيّن الأولوية…",
+    "archive": "أرشف",
+    "assignTitle": "{count, plural, one {أعد إسناد مهمة واحدة} two {أعد إسناد مهمتين} few {أعد إسناد # مهام} many {أعد إسناد # مهمة} other {أعد إسناد # مهمة}}",
+    "rescheduleTitle": "{count, plural, one {أعد جدولة مهمة واحدة} two {أعد جدولة مهمتين} few {أعد جدولة # مهام} many {أعد جدولة # مهمة} other {أعد جدولة # مهمة}}",
+    "priorityTitle": "{count, plural, one {عيّن الأولوية لمهمة واحدة} two {عيّن الأولوية لمهمتين} few {عيّن الأولوية لـ # مهام} many {عيّن الأولوية لـ # مهمة} other {عيّن الأولوية لـ # مهمة}}",
+    "assignApply": "{count, plural, one {أعد إسناد المهمة} two {أعد إسناد المهمتين} few {أعد إسناد # مهام} many {أعد إسناد # مهمة} other {أعد إسناد # مهمة}}",
+    "rescheduleApply": "{count, plural, one {أعد جدولة المهمة} two {أعد جدولة المهمتين} few {أعد جدولة # مهام} many {أعد جدولة # مهمة} other {أعد جدولة # مهمة}}",
+    "priorityApply": "{count, plural, one {عيّن الأولوية} two {عيّن الأولوية للمهمتين} few {عيّن الأولوية لـ # مهام} many {عيّن الأولوية لـ # مهمة} other {عيّن الأولوية لـ # مهمة}}"
+  },
+  "board": {
+    "label": "المهام حسب الحالة",
+    "empty": "لا توجد مهام",
+    "readOnly": "دورك لا يسمح بتغيير المهام."
+  },
+  "empty": {
+    "filtered": "لا توجد مهام تطابق عوامل التصفية هذه",
+    "mine": {
+      "title": "لا شيء في قائمتك",
+      "body": "تظهر هنا المهام التي تنشئها أو تُسند إليك، مرتبة حسب موعد استحقاقها."
+    },
+    "team": {
+      "title": "لا توجد مهام مفتوحة لدى الفريق",
+      "body": "تظهر هنا المهام المفتوحة في كل الشحنات والطلبات والجهات."
+    },
+    "unassigned": {
+      "title": "لكل مهمة مسؤول",
+      "body": "تظهر هنا المهام التي لم يتولَّها أحد بعد."
+    },
+    "overdue": {
+      "title": "لا شيء متأخر",
+      "body": "تظهر هنا المهام المفتوحة التي تجاوزت تاريخ استحقاقها."
+    },
+    "done": {
+      "title": "لا توجد مهام منتهية بعد",
+      "body": "تنتقل إلى هنا المهام التي تنجزها."
+    }
+  },
+  "drawer": {
+    "title": "المهمة",
+    "noun": "مهمة",
+    "notFound": "هذه المهمة غير موجودة أو أُزيلت.",
+    "loadFailed": "تعذّر تحميل هذه المهمة. حاول مرة أخرى.",
+    "more": "إجراءات أخرى للمهمة",
+    "copyLink": "انسخ الرابط",
+    "linkCopied": "تم نسخ رابط المهمة",
+    "archive": "أرشف المهمة",
+    "archived": "تمت أرشفة «{title}»",
+    "restore": "استعادة",
+    "archivedBanner": "أُرشفت في {when}. استعدها لتتمكن من تغييرها.",
+    "tabsLabel": "التعليقات والسجل",
+    "comments": "التعليقات",
+    "history": "السجل",
+    "created": "أُنشئت {when}",
+    "completedAt": "أُنجزت {when}",
+    "overdue": "متأخرة",
+    "close": "إغلاق",
+    "complete": "أنجز المهمة",
+    "reopen": "أعد فتح المهمة"
+  },
+  "checklist": {
+    "title": "قائمة التحقق",
+    "progress": "أُنجز {done} من {total}",
+    "remove": "أزل «{label}»",
+    "add": "بند جديد في قائمة التحقق",
+    "addPlaceholder": "أضف بندًا واضغط Enter",
+    "addButton": "أضف البند"
+  },
+  "create": {
+    "title": "مهمة جديدة",
+    "titlePlaceholder": "اتصل بالمشتري بشأن تعديل الاعتماد",
+    "recordPlaceholder": "شحنة، طلب، جهة…",
+    "checklistHint": "بند في كل سطر",
+    "another": "أنشئ أخرى",
+    "cancel": "إلغاء",
+    "submit": "أنشئ المهمة",
+    "created": "تم إنشاء «{title}»"
+  },
+  "errors": {
+    "titleRequired": "سمِّ المهمة",
+    "recordRequired": "اختر السجل الذي تخصه هذه المهمة",
+    "remindPast": "اختر وقت تذكير في المستقبل",
+    "checklistFull": "يمكن أن تحتوي قائمة التحقق على {max} بندًا كحد أقصى"
+  },
+  "anchors": {
+    "booking_confirmed": "تأكيد الحجز",
+    "si_cutoff": "الموعد النهائي لتعليمات الشحن (SI)",
+    "vgm_cutoff": "الموعد النهائي لـ VGM",
+    "cy_cutoff": "الموعد النهائي لساحة الحاويات (CY)",
+    "etd": "المغادرة المتوقعة",
+    "eta": "الوصول المتوقع",
+    "delivered": "التسليم"
+  },
+  "anchorsShort": {
+    "booking_confirmed": "الحجز",
+    "si_cutoff": "SI",
+    "vgm_cutoff": "VGM",
+    "cy_cutoff": "CY",
+    "etd": "ETD",
+    "eta": "ETA",
+    "delivered": "التسليم"
+  },
+  "playbooks": {
+    "title": "أدلة الإجراءات",
+    "meta": "قوالب مهام للشحنات",
+    "intro": "يضيف دليل الإجراءات المهام نفسها إلى كل شحنة يناسبها، باستحقاق نسبةً إلى تواريخ الشحنة، مثل VGM قبل يوم من الموعد النهائي لـ VGM.",
+    "new": "دليل إجراءات جديد",
+    "showArchived": "اعرض المؤرشف",
+    "empty": "لا توجد أدلة إجراءات بعد",
+    "emptyBody": "أنشئ دليلًا للخطوات التي تكررها في كل شحنة.",
+    "steps": "{count, plural, one {خطوة واحدة} two {خطوتان} few {# خطوات} many {# خطوة} other {# خطوة}}",
+    "updated": "حُدّث {when}",
+    "archived": "مؤرشف",
+    "actions": "إجراءات {name}",
+    "apply": "طبّقه على شحنة…",
+    "archive": "أرشف",
+    "archiveTitle": "أرشفة «{name}»؟",
+    "archiveBody": "المهام التي أنشأها بالفعل تبقى في شحناتها. لا يمكن تطبيق أدلة الإجراءات المؤرشفة.",
+    "archiveConfirm": "أرشف دليل الإجراءات",
+    "archivedToast": "تمت أرشفة «{name}»",
+    "timeline": "الخطوات بالترتيب",
+    "offsetChip": "{anchor} {direction, select, before {−} other {+}}{count} ي",
+    "editorHint": "تُحسب تواريخ الاستحقاق من تواريخ الشحنة، بالمنطقة الزمنية لمساحة العمل.",
+    "name": "الاسم",
+    "appliesTo": "ينطبق على",
+    "appliesToPlaceholder": "تصدير · حاوية كاملة FCL",
+    "description": "الوصف",
+    "stepsTitle": "الخطوات",
+    "stepTitle": "المهمة",
+    "anchor": "يُحسب من",
+    "offset": "الأيام",
+    "hour": "الساعة",
+    "shipmentOwner": "مسؤول الشحنة",
+    "removeStep": "أزل الخطوة {n}",
+    "addStep": "أضف خطوة",
+    "stepSummary": "{count, plural, =0 {في يوم} one {{direction, select, before {قبل} other {بعد}} يوم واحد من} two {{direction, select, before {قبل} other {بعد}} يومين من} few {{direction, select, before {قبل} other {بعد}} # أيام من} many {{direction, select, before {قبل} other {بعد}} # يومًا من} other {{direction, select, before {قبل} other {بعد}} # يوم من}} {anchor}، الساعة {hour}:00",
+    "save": "احفظ دليل الإجراءات",
+    "create": "أنشئ دليل الإجراءات",
+    "saved": "تم حفظ «{name}»",
+    "created": "تم إنشاء «{name}»",
+    "errors": {
+      "name": "سمِّ دليل الإجراءات",
+      "nameTaken": "يوجد دليل إجراءات آخر بهذا الاسم",
+      "stepTitle": "سمِّ المهمة",
+      "offset": "بين −365 و365 يومًا",
+      "hour": "ساعة من 0 إلى 23",
+      "noSteps": "أضف خطوة واحدة على الأقل"
+    }
+  },
+  "apply": {
+    "title": "طبّق دليل إجراءات",
+    "description": "اختر شحنة ودليل إجراءات لمعاينة المهام التي يضيفها.",
+    "descriptionFor": "عاين المهام التي يضيفها دليل الإجراءات إلى {ref}.",
+    "shipment": "الشحنة",
+    "shipmentPlaceholder": "ابحث في الشحنات",
+    "playbook": "دليل الإجراءات",
+    "playbookPlaceholder": "اختر دليل إجراءات",
+    "previewCaption": "المهام التي سينشئها دليل الإجراءات",
+    "colTask": "المهمة",
+    "colDue": "الاستحقاق",
+    "colOwner": "المكلَّف",
+    "checklist": "{count, plural, one {بند واحد في قائمة التحقق} two {بندان في قائمة التحقق} few {# بنود في قائمة التحقق} many {# بندًا في قائمة التحقق} other {# بند في قائمة التحقق}}",
+    "inPast": "فات بالفعل",
+    "whenKnown": "عند معرفة {anchor}",
+    "summary": "{count, plural, =0 {لا يمكن تحديد تاريخ لأي مهمة بعد.} one {ستُنشأ مهمة واحدة.} two {ستُنشأ مهمتان.} few {ستُنشأ # مهام.} many {ستُنشأ # مهمة.} other {ستُنشأ # مهمة.}}",
+    "waitingNote": "{count, plural, one {مهمة واحدة تنتظر تاريخها.} two {مهمتان تنتظران تاريخيهما.} few {# مهام تنتظر تواريخها.} many {# مهمة تنتظر تواريخها.} other {# مهمة تنتظر تواريخها.}}",
+    "alreadyNote": "{count, plural, one {طُبّقت واحدة بالفعل.} two {طُبّقت اثنتان بالفعل.} few {طُبّقت # بالفعل.} many {طُبّقت # بالفعل.} other {طُبّقت # بالفعل.}}",
+    "pastNote": "بعض تواريخ الاستحقاق فاتت بالفعل؛ وستظهر كمتأخرة.",
+    "submit": "{count, plural, =0 {أنشئ المهام} one {أنشئ مهمة واحدة} two {أنشئ مهمتين} few {أنشئ # مهام} many {أنشئ # مهمة} other {أنشئ # مهمة}}",
+    "done": "{count, plural, =0 {لم تُضف مهام جديدة} one {أُضيفت مهمة واحدة} two {أُضيفت مهمتان} few {أُضيفت # مهام} many {أُضيفت # مهمة} other {أُضيفت # مهمة}}",
+    "readOnly": "دورك لا يسمح بإضافة مهام إلى الشحنات."
+  }
+}
