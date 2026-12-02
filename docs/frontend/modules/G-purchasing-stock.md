@@ -27,7 +27,8 @@ Sidebar group **Buy**: Purchase orders · Stock (P1) (SCOPE §6).
 | `/stock` | STK-01 |
 | `/stock/lots/[id]` | STK-02 |
 | `(focus)` `/stock/lots/[id]/coa` | QC-02 |
-| `/purchasing/rfqs` | RFQ-01 (P2, not built in this wave) |
+| `/purchasing/rfqs` | RFQ-01 (P2; mock data layer `lib/api/purchasing/rfq.ts`) |
+| `/purchasing/receipts` | GRN-01 receipts list |
 
 ## Roles
 
@@ -119,7 +120,7 @@ Left: spec vs results per parameter (`coaRows(specs, lot.results)`: limit, resul
 
 ## RFQ-01 Supplier RFQ and comparison (Page, P2)
 
-Not in this wave (P2; `/purchasing/rfqs` not in openapi.json). Placeholder route only if the shell needs it; no data layer yet.
+Built ahead of phase (P2): list, compare quotes ranked by price and lead time, enter a quote, award, new RFQ. **MOCK: `/purchasing/rfqs`, `/purchasing/rfqs/{id}/quotes`, `/purchasing/rfqs/{id}/award` not in openapi.json** (`lib/api/purchasing/rfq.ts`).
 
 ---
 
@@ -139,3 +140,10 @@ Business rules enforced in mock mode (and mirrored by the pure logic): PO status
 **MOCK endpoints (not in openapi.json):** `GET/POST /outgoing-payments`, `GET/PATCH /outgoing-payments/{id}`, `POST /outgoing-payments/{id}/cancel`; `GET /warehouses`; `GET/POST /goods-receipts`, `GET/PATCH /goods-receipts/{id}`, `POST /goods-receipts/{id}/reverse`; `GET /stock`; `GET/POST /lots`, `GET/PATCH /lots/{id}`; `POST /lots/{id}/allocations`, `DELETE /lots/{id}/allocations/{alloc_id}`; `GET/POST /inspections`.
 
 **Stream invalidation:** registered with `lib/api/stream/registry` at import (`registerPurchasingStream`, `registerStockStream`): `purchase_order.*`, `outgoing_payment.*`, approvals on supplier payments, `goods_receipt.*`, `lot.*`, `inspection.*`. Purchase-order keys live under the operations' `orders` domain but are narrowed to `["orders", "list_purchase_orders"]` / `["orders", "get_purchase_order"]` so sales lists don't refetch.
+
+## Audit notes (2 Dec 2026)
+
+- Mock parties: `partyById` (lib/api/products/parties.ts) falls back to the parties the shared PartyPicker offers in mock mode (`lib/api/reference` fixtures), so a supplier or buyer picked in a picker is accepted by the PO, price-list and approved-supplier mocks. `partyHasRole` checks either role.
+- GridEditor: text typed into a picker cell resolves like pasted text (typing `CHM-IPA-99` then Tab fills description and unit).
+- Board refusals read "A purchase order can't go from Ready to Draft."
+- QC-02 shows one pane at a time (Results · Preview) below 1100 px.

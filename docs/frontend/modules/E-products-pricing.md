@@ -212,3 +212,10 @@ Mode: `productsApi()` / `priceListsApi()` read `getApiMode()` per call. In mock 
 **Stream invalidation:** registered with `lib/api/stream/registry` at import (`registerProductStream`: `product.*` → products and price lists; `registerPriceListStream`: `price_list.*`).
 
 **Fixtures (synthetic, global):** 17 products across chemicals, spices, rice, textiles, ceramics, pumps, flanges, pharma, electronics (origins IN, CN, TR, VN; one archived, one variant); national codes for IN, US, EU, AE, BR, VN, KE; 8 price lists in EUR/USD for buyers in DE, AE, KE, US, FR and country lists for the EU and GCC.
+
+## Audit notes (2 Dec 2026)
+
+- PRD-03f: mock product files are seeded per product (`lib/api/products/file-seeds.ts`, through `seedFilesMockFor`): IPA has an expired ISO, a REACH certificate expiring in 38 days and a current SDS. Labels written in the viewer's language parse back to their kind.
+- PRD-03c: packings render as reflowing cards (figures grid) at every width instead of a wide table.
+- PRD-03h: buyer, quantity and unit price stay visible with the rail open; kind, Incoterm, discount and status are in the column picker.
+- Lists fit 1440 px without inner scrolling (unit column on products starts hidden).
