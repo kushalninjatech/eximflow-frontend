@@ -181,7 +181,10 @@ describe("usage meter", () => {
     const over = meterView({ meter: "ai_drafts", unit: "draft", quantity: "512", allowance: "500", cost_usd: null, daily: [] }, u);
     expect(over).toMatchObject({ tone: "block", overage: "12" });
     const unlimited = meterView({ meter: "external_agent_calls", unit: "call", quantity: "350", allowance: null, cost_usd: "0.28", daily: [] }, u);
-    expect(unlimited).toMatchObject({ pct: null, tone: "neutral", projectedOver: false });
+    expect(unlimited).toMatchObject({ pct: null, tone: "neutral", projectedOver: false, distinct: false });
+    // Record-month meters count each record once: the month-end figure is what's counted so far, not a daily trend.
+    const records = meterView({ meter: "ai_managed_records", unit: "record_month", quantity: "138", allowance: "150", cost_usd: null, daily: [] }, u);
+    expect(records).toMatchObject({ distinct: true, projected: "138", projectedOver: false, pct: "92.0", tone: "warn" });
     expect(meterTone("79.9")).toBe("neutral");
     expect(projectMonthEnd("10", 0, 31)).toBe("10");
   });

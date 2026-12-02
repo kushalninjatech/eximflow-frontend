@@ -96,6 +96,8 @@ export interface MeterView {
   tone: "neutral" | "warn" | "block";
   /** Linear projection to the end of the month (same unit, 1 decimal for minutes, else whole). */
   projected: string;
+  /** Counts each record once a month (record_month, container_month): no daily flow, no projection. */
+  distinct: boolean;
   /** Projection crosses the allowance. */
   projectedOver: boolean;
   /** Units beyond the allowance (billed as overage when behaviour = continue). */

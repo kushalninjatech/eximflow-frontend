@@ -79,7 +79,7 @@ function onListKey(e: KeyboardEvent<HTMLElement>) {
 }
 
 /** Conversation history: search, new conversation, groups by recency, archived conversations below. */
-export function HistoryPanel({ activeId, onNew, onOpen, className }: { activeId: string | null; onNew: () => void; onOpen?: () => void; className?: string }) {
+export function HistoryPanel({ activeId, onNew, onOpen, className }: { activeId: string | null; onNew?: () => void; onOpen?: () => void; className?: string }) {
   const t = useT("purser");
   const [q, setQ] = useState("");
   const [showArchived, setShowArchived] = useState(false);
@@ -91,6 +91,7 @@ export function HistoryPanel({ activeId, onNew, onOpen, className }: { activeId:
   return (
     <div className={cn("flex min-h-0 flex-col", className)}>
       <div className="flex flex-col gap-2 p-3">
+        {onNew && (
         <button
           type="button"
           onClick={onNew}
@@ -99,6 +100,7 @@ export function HistoryPanel({ activeId, onNew, onOpen, className }: { activeId:
           <IconPlus size={14} />
           {t("page.newConversation")}
         </button>
+        )}
         <div className="relative">
           <IconSearch size={14} className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-ink-4" />
           <label htmlFor="purser-history-search" className="sr-only">

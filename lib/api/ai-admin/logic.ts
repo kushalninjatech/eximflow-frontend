@@ -251,7 +251,9 @@ export function daysInPeriod(u: Pick<UsageRead, "period_start" | "period_end">):
 export function meterView(m: UsageRead["meters"][number], u: Pick<UsageRead, "period_start" | "period_end" | "days_elapsed">): MeterView {
   const dec = meterDecimals(m.meter);
   const pct = m.allowance && !D.isZero(m.allowance) ? D.percent(m.quantity, m.allowance, 1) : null;
-  const projected = projectMonthEnd(m.quantity, u.days_elapsed, daysInPeriod(u), dec);
+  // Record-month and container-month meters count each record once a month: they don't grow per day.
+  const distinct = m.unit === "record_month" || m.unit === "container_month";
+  const projected = distinct ? D.format(D.parse(m.quantity), dec) : projectMonthEnd(m.quantity, u.days_elapsed, daysInPeriod(u), dec);
   const over = m.allowance ? D.subtract(m.quantity, m.allowance, dec) : D.format(BigInt(0), dec);
   return {
     meter: m.meter,
@@ -261,6 +263,7 @@ export function meterView(m: UsageRead["meters"][number], u: Pick<UsageRead, "pe
     pct,
     tone: meterTone(pct),
     projected,
+    distinct,
     projectedOver: !!m.allowance && D.compare(projected, m.allowance) > 0,
     overage: D.isNegative(over) ? D.format(BigInt(0), dec) : over,
     costUsd: m.cost_usd,

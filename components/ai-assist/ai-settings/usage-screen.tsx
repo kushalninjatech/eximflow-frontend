@@ -3,7 +3,7 @@
 
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
-import { formatDecimal, formatMoney } from "@/lib/format";
+import { formatDate, formatDecimal, formatMoney } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { usePermission } from "@/lib/permissions";
@@ -20,6 +20,11 @@ type T = ReturnType<typeof useT<"purser">>;
 function quantity(t: T, unit: MeterView["unit"], value: string): string {
   if (unit === "minute") return t("usage.unit.minute", { count: formatDecimal(value) });
   return t(`usage.unit.${unit}`, { count: Number(value) });
+}
+
+/** "120.0" → "120"; keeps real fractions ("12.5"). */
+function trimZeros(v: string): string {
+  return v.includes(".") ? v.replace(/\.?0+$/, "") : v;
 }
 
 const NOT_BILLED = ["shadow_runs", "evals", "regulatory_watch"] as const;
@@ -55,7 +60,7 @@ function MeterTile({ m, daily, days }: { m: MeterView; daily: string[]; days: nu
       </div>
       <p className="m-0 flex flex-wrap items-baseline gap-x-1.5 tabular-nums">
         <span className="text-[22px] font-semibold leading-7 tracking-[-0.015em] text-ink">{quantity(t, m.unit, m.quantity)}</span>
-        {m.allowance && <span className="text-[12.5px] text-ink-4">{t("usage.ofAllowance", { allowance: formatDecimal(m.allowance) })}</span>}
+        {m.allowance && <span className="text-[12.5px] text-ink-4">{t("usage.ofAllowance", { allowance: formatDecimal(trimZeros(m.allowance)) })}</span>}
         {!m.allowance && <span className="text-[12.5px] text-ink-4">{t("usage.unlimited")}</span>}
       </p>
       {pct !== null && (
@@ -63,9 +68,9 @@ function MeterTile({ m, daily, days }: { m: MeterView; daily: string[]; days: nu
           <div className={cn("h-full rounded-full transition-[width] duration-500 [transition-timing-function:var(--ease-out-expo)]", TONE_BAR[m.tone])} style={{ width: `${pct}%` }} />
         </div>
       )}
-      <Bars daily={daily} days={days} tone={m.tone} label={t("usage.dailyLabel", { meter: t(`usage.meter.${m.meter}`) })} />
-      <p className={cn("m-0 text-[12px] leading-[17px]", m.projectedOver ? "text-warn-ink" : "text-ink-4")}>
-        {t("usage.projected", { value: quantity(t, m.unit, m.projected) })}
+      {!m.distinct && <Bars daily={daily} days={days} tone={m.tone} label={t("usage.dailyLabel", { meter: t(`usage.meter.${m.meter}`) })} />}
+      <p className={cn("m-0 mt-auto text-[12px] leading-[17px]", m.projectedOver ? "text-warn-ink" : "text-ink-4")}>
+        {m.distinct ? t("usage.distinct") : t("usage.projected", { value: quantity(t, m.unit, m.projected) })}
         {m.overage !== "0" && Number(m.overage) > 0 && <span className="block text-block-ink">{t("usage.overAllowance", { value: quantity(t, m.unit, m.overage) })}</span>}
       </p>
     </li>
@@ -77,7 +82,7 @@ function monthOptions(current: string, locale?: string) {
   return Array.from({ length: 6 }, (_, i) => {
     const d = new Date(Date.UTC(y, mo - 1 - i, 1));
     const value = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
-    return { value, label: new Intl.DateTimeFormat(locale, { month: "long", year: "numeric", timeZone: "UTC" }).format(d) };
+    return { value, label: formatDate(d, { month: "long", year: "numeric" }, "UTC", locale) };
   });
 }
 

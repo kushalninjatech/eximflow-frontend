@@ -11,7 +11,16 @@ import { expect as baseExpect, test, type Page } from "@playwright/test";
 const expect = baseExpect.configure({ timeout: 20_000 });
 test.describe.configure({ timeout: 150_000 });
 
-const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 768;
+const width = (page: Page) => page.viewportSize()?.width ?? 1440;
+const isPhone = (page: Page) => width(page) < 768;
+/** Below 900 px the shell has bottom tabs and no sidebar or top-bar Ask Purser (tablet portrait included). */
+const compactShell = (page: Page) => width(page) < 900;
+/** The Purser history sits beside the thread from 1280 px; narrower, it opens as a drawer. */
+async function openHistory(page: Page) {
+  if (width(page) >= 1280) return page.getByRole("navigation", { name: "Conversations" }).first();
+  await page.getByRole("button", { name: "Conversations" }).first().click();
+  return page.getByRole("dialog", { name: "Conversations" }).getByRole("navigation", { name: "Conversations" });
+}
 
 async function as(page: Page, subject: string) {
   const url = new URL(test.info().project.use.baseURL ?? "http://localhost:3215");
@@ -89,7 +98,8 @@ test.describe("Purser (AI-01)", () => {
   test("history: search, archive and restore", async ({ page }) => {
     test.skip(isPhone(page), "desktop sidebar; phone has its own history test");
     await page.goto("/purser");
-    const history = page.getByRole("navigation", { name: "Conversations" }).first();
+    await expect(composer(page)).toBeVisible();
+    const history = await openHistory(page);
     await expect(history.getByRole("link", { name: /Remind Al Noor about EXP-0421/ })).toBeVisible();
     await page.getByRole("searchbox", { name: "Search conversations" }).first().fill("overdue");
     await expect(history.getByRole("link", { name: /Which invoices are overdue/ })).toBeVisible();
@@ -125,7 +135,7 @@ test.describe("Purser (AI-01)", () => {
 
 test.describe("Purser tab in the assist panel (AIA-01)", () => {
   test("Ask Purser opens the tab with the page's prompts and answers in place", async ({ page }) => {
-    test.skip(isPhone(page), "the phone opens the panel full screen from the top bar");
+    test.skip(compactShell(page), "below 900 px the shell has no top-bar Ask Purser; ⌘K asks Purser instead");
     await page.goto("/shipments");
     const ask = page.getByRole("button", { name: /Ask Purser/ });
     await ask.focus();
@@ -366,7 +376,7 @@ test.describe("AI features and usage (AIA-06)", () => {
     await page.getByRole("switch", { name: "Voice notes" }).click();
     await expect(page.getByText("Voice notes turned off").first()).toBeVisible();
     // Mock switches live in this tab's memory: a client-side navigation keeps them.
-    if (!isPhone(page)) {
+    if (!compactShell(page)) {
       await page.getByRole("link", { name: "Purser", exact: true }).first().click();
       await expect(page.getByRole("heading", { name: "Purser is off" })).toBeVisible();
     }

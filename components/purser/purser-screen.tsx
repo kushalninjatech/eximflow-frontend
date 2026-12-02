@@ -67,7 +67,7 @@ function ConversationRail({ messages }: { messages: MessageView[] }) {
           </div>
         </section>
       )}
-      <p className="m-0 mt-auto text-[11.5px] leading-[17px] text-ink-4">{t("page.rule")}</p>
+      {messages.length > 0 && <p className="m-0 mt-auto text-[11.5px] leading-[17px] text-ink-4">{t("page.rule")}</p>}
     </aside>
   );
 }
@@ -202,7 +202,7 @@ export function PurserScreen() {
 
   if (!ai.loading && !ai.enabled) return <AiOffState />;
 
-  const history = <HistoryPanel activeId={conversationId} onNew={newConversation} onOpen={() => setHistoryOpen(false)} className="h-full" />;
+  const history = <HistoryPanel activeId={conversationId} onNew={showHistoryOnly ? undefined : newConversation} onOpen={() => setHistoryOpen(false)} className="h-full" />;
 
   if (showHistoryOnly) {
     return (
@@ -256,7 +256,7 @@ export function PurserScreen() {
                   ]}
                 />
               )}
-              <Button variant="secondary" icon={<IconPlus size={14} />} onClick={newConversation} className="max-md:hidden">
+              <Button variant="secondary" icon={<IconPlus size={14} />} onClick={newConversation} className="max-md:hidden wide:hidden">
                 {t("page.newConversation")}
               </Button>
             </>
