@@ -102,6 +102,12 @@ export function buildChartData(
 ): ReportChartData {
   const chronological = isChronological(spec.dimension, result);
   const top = chronological ? null : (spec.top ?? null);
+  // Averages, maxima and rates don't add up into an "Other" bar.
+  const measureCol = def.columns.find((c) => c.key === spec.measure);
+  const fold =
+    spec.measure === "count" ||
+    measureCol?.aggregate === "sum" ||
+    (!measureCol?.aggregate && measureCol?.type !== "percent");
   const currency =
     def.columns.find((c) => c.key === spec.measure)?.type === "money_base"
       ? result.base_currency
@@ -202,6 +208,7 @@ export function buildChartData(
     seriesOrder: declared,
     otherLabel,
     currency,
+    fold,
   });
 
   // Sales comparison (dumbbell) and meter wholes ride along on the same categories.

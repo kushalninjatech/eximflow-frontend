@@ -732,7 +732,7 @@ export interface ChartPoint {
  * Chart data from points: categories largest-first (or chronological for periods), capped at `top` with the
  * rest folded into "Other"; series capped at 8 in stable order with the tail folded into "Other".
  */
-export function chartData(points: readonly ChartPoint[], opts: { top?: number | null; chronological?: boolean; seriesOrder?: readonly string[]; otherLabel?: string; currency?: string | null } = {}): ChartData {
+export function chartData(points: readonly ChartPoint[], opts: { top?: number | null; chronological?: boolean; seriesOrder?: readonly string[]; otherLabel?: string; currency?: string | null; /** False for averages and rates, which don't add up: the chart keeps the top N and drops the rest instead of an "Other" sum. */ fold?: boolean } = {}): ChartData {
   const otherLabel = opts.otherLabel ?? "Other";
   const catTotals = new Map<string, Dec>();
   const catLabels = new Map<string, string>();
@@ -750,8 +750,11 @@ export function chartData(points: readonly ChartPoint[], opts: { top?: number | 
   let folded = false;
   const top = opts.top ?? null;
   if (top && cats.length > top) {
-    cats = [...cats.slice(0, top - 1), OTHER_KEY];
-    folded = true;
+    if (opts.fold === false) cats = cats.slice(0, top);
+    else {
+      cats = [...cats.slice(0, top - 1), OTHER_KEY];
+      folded = true;
+    }
   }
   const keepCat = new Set(cats);
   let sers = stableSeriesOrder([...serTotals.keys()], opts.seriesOrder);
@@ -764,6 +767,7 @@ export function chartData(points: readonly ChartPoint[], opts: { top?: number | 
   const keepSer = new Set(sers);
   const grid = new Map<string, Dec>();
   for (const p of points) {
+    if (opts.fold === false && !keepCat.has(p.category)) continue;
     const c = keepCat.has(p.category) ? p.category : OTHER_KEY;
     const s = keepSer.has(p.series) ? p.series : OTHER_KEY;
     const k = `${c}\u0000${s}`;

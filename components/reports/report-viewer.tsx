@@ -274,7 +274,7 @@ export function ReportViewer({ reportKey }: { reportKey: ReportKey }) {
   );
   useBreadcrumb(labels.title(reportKey));
 
-  if (definition.isPending) return <ViewerSkeleton reportKey={reportKey} />;
+  if (definition.isPending) return <ViewerSkeleton />;
   if (definition.isError)
     return (
       <>

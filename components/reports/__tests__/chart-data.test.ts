@@ -143,6 +143,18 @@ describe("chart data for report results", () => {
     expect(isChronological("dimension", { group_by: "country" })).toBe(false);
   });
 
+  it("freight: an average per TEU keeps the top lanes and never sums the rest into Other", () => {
+    const def = reportDefinition("freight")!;
+    const result = run("freight", { group_by: "lane" });
+    const spec = { ...def.chart!, top: 3 };
+    const d = buildChartData(def, spec, result, labels, "Other");
+    expect(d.categoryKeys).not.toContain(OTHER_KEY);
+    expect(d.categories.length).toBeLessThanOrEqual(3);
+    const values = d.series[0].values.filter((v): v is number => v !== null);
+    // ranked, and each value is one lane's own average (not a sum)
+    expect([...values].sort((a, b) => b - a)).toEqual(values);
+  });
+
   it("licences: meters carry the obligation as their whole", () => {
     const def = reportDefinition("licences")!;
     const result = run("licences");
