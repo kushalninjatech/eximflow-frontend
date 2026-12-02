@@ -197,8 +197,16 @@ test.describe("accessibility", () => {
 
 /* ------------------------------------------------------------ keyboard only */
 
-/** Tab from the top of the page until the control named `name` has focus. Returns the number of presses. */
-async function tabTo(page: Page, name: RegExp, max = 160) {
+/**
+ * Tab until the control named `name` has focus. Starts at the page heading (what "Skip to content" lands on) so the
+ * sidebar's links don't count; focus routes have no sidebar and start from the top. Returns the number of presses.
+ */
+async function tabTo(page: Page, name: RegExp, max = 120) {
+  await page.locator("main h1, h1").first().evaluate((h) => {
+    if (!h.closest("main")) return;
+    h.setAttribute("tabindex", "-1");
+    (h as HTMLElement).focus();
+  });
   for (let i = 0; i < max; i++) {
     const hit = await page.evaluate((src) => {
       const el = document.activeElement as HTMLElement | null;
@@ -238,20 +246,22 @@ test.describe("keyboard: each page's main action", () => {
   for (const [label, path, control, dialog] of DIALOGS) {
     test(`${label} opens from the keyboard and Escape returns focus`, async ({ page }) => {
       await open(page, path);
+      await expect(page.getByRole("button", { name: control }).or(page.getByRole("link", { name: control })).first()).toBeVisible();
       await tabTo(page, control);
       await focusVisible(page);
       await page.keyboard.press("Enter");
       const dlg = page.getByRole("dialog", { name: dialog });
       await expect(dlg).toBeVisible();
-      expect(await dlg.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+      await expect.poll(() => dlg.evaluate((d) => d.contains(document.activeElement))).toBe(true);
       await page.keyboard.press("Escape");
       await expect(dlg).toBeHidden();
-      expect(await page.evaluate(() => (document.activeElement?.textContent ?? "").trim())).toMatch(control);
+      await expect.poll(() => page.evaluate(() => (document.activeElement?.textContent ?? "").trim())).toMatch(control);
     });
   }
 
   test("record tabs move with the keyboard (shipment → Tracking)", async ({ page }) => {
     await open(page, "/shipments/EXP-0391");
+    await expect(page.getByRole("link", { name: /^Tracking$/ })).toBeVisible();
     await tabTo(page, /^Tracking$/);
     await focusVisible(page);
     await page.keyboard.press("Enter");
@@ -273,7 +283,8 @@ test.describe("keyboard: each page's main action", () => {
       ["/shipments/EXP-0418/dg-declaration", /^Finali[sz]e/],
     ] as const) {
       await open(page, path);
-      await expect(page.getByRole("button", { name: primary }).first()).toBeVisible();
+      await expect(page.getByRole("button", { name: primary }).first()).toBeEnabled();
+      await page.waitForLoadState("networkidle").catch(() => {});
       await tabTo(page, primary);
       await focusVisible(page);
     }
