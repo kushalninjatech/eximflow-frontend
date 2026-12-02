@@ -54,7 +54,7 @@ interface Drag<T> {
 }
 
 const CARD =
-  "relative flex select-none flex-col gap-[9px] rounded-[10px] border border-hairline bg-panel px-[13px] py-3 text-left text-ink shadow-[0_1px_2px_rgb(24_24_27/0.04)] transition-[border-color,box-shadow,transform,opacity] duration-200 [-webkit-touch-callout:none] hover:border-ink-6 hover:text-ink hover:shadow-[0_8px_20px_-10px_rgb(24_24_27/0.18)]";
+  "relative flex select-none flex-col gap-[9px] rounded-[10px] border border-hairline bg-panel px-[13px] py-3 text-start text-ink shadow-[0_1px_2px_rgb(24_24_27/0.04)] transition-[border-color,box-shadow,transform,opacity] duration-200 [-webkit-touch-callout:none] hover:border-ink-6 hover:text-ink hover:shadow-[0_8px_20px_-10px_rgb(24_24_27/0.18)]";
 
 const START_PX = 5;
 const LONG_PRESS_MS = 220;
@@ -313,7 +313,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
                   {c.glyph}
                   <span className="truncate text-[13px] font-medium">{c.label}</span>
                   <span className="mono text-[12.5px] text-ink-4">{c.items.length}</span>
-                  <span className="ml-auto flex items-center gap-1">
+                  <span className="ms-auto flex items-center gap-1">
                     {c.meta && c.items.length > 0 && <span className="mono text-[12px] text-ink-4">{c.meta}</span>}
                     {onAdd && (
                       <button
@@ -392,7 +392,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
           <div
             ref={ghostRef}
             aria-hidden="true"
-            className={cn(CARD.replace("relative ", ""), "pointer-events-none fixed left-0 top-0 z-[120] shadow-[0_18px_40px_-12px_rgb(24_24_27/0.35)]")}
+            className={cn(CARD.replace("relative ", ""), "pointer-events-none fixed start-0 top-0 z-[120] shadow-[0_18px_40px_-12px_rgb(24_24_27/0.35)]")}
             style={{ width: ghost.width, transform: `translate(${ghost.x - ghost.dx}px, ${ghost.y - ghost.dy}px) rotate(1.5deg)` }}
           >
             {renderCard(drag.item)}

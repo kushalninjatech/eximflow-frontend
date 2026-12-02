@@ -130,7 +130,7 @@ export function Timeline({
             {l.label}
           </span>
         ))}
-        <span className="mono ml-auto text-ink-4" aria-live="polite">
+        <span className="mono ms-auto text-ink-4" aria-live="polite">
           {formatDay(startDay)} – {formatDay(addDays(startDay, z.days - 1), { day: "numeric", month: "short", year: "numeric" })}
         </span>
       </div>
@@ -180,7 +180,7 @@ export function Timeline({
                     </span>
                   </>
                 );
-                const cls = "grid items-center border-t border-canvas text-left text-ink transition-colors hover:bg-subtle hover:text-ink";
+                const cls = "grid items-center border-t border-canvas text-start text-ink transition-colors hover:bg-subtle hover:text-ink";
                 const style = { gridTemplateColumns: `${LEFT}px 1fr` };
                 return r.href ? (
                   <Link key={r.id} href={r.href} aria-label={r.ariaLabel} className={cls} style={style}>
@@ -194,7 +194,7 @@ export function Timeline({
               })}
               {todayIn && (
                 <>
-                  <span aria-hidden="true" className="pointer-events-none absolute bottom-0 top-8 border-l-2 border-dashed border-action" style={{ left: `calc(${LEFT}px + (100% - ${LEFT}px) * ${today})` }} />
+                  <span aria-hidden="true" className="pointer-events-none absolute bottom-0 top-8 border-s-2 border-dashed border-action" style={{ left: `calc(${LEFT}px + (100% - ${LEFT}px) * ${today})` }} />
                   <span aria-hidden="true" className="mono absolute top-0.5 -translate-x-1/2 rounded bg-action px-1.5 py-px text-[10.5px] font-semibold text-on-action" style={{ left: `calc(${LEFT}px + (100% - ${LEFT}px) * ${today})` }}>
                     {t("viewsUi.today")}
                   </span>
@@ -220,7 +220,7 @@ export function Timeline({
                   </span>
                 </>
               );
-              const cls = "flex w-full flex-col gap-1.5 border-t border-canvas px-4 py-3 text-left text-ink hover:text-ink";
+              const cls = "flex w-full flex-col gap-1.5 border-t border-canvas px-4 py-3 text-start text-ink hover:text-ink";
               return (
                 <li key={r.id}>
                   {r.href ? (

@@ -89,7 +89,7 @@ export function GeneratedDocumentSurface({ screen = "DOC-04", title, documentId,
       <div className="flex items-center gap-2 border-b border-line-soft bg-panel px-3 py-2 text-[12px] text-ink-4">
         <span className={cn("size-1.5 rounded-full", preview.error ? "bg-block" : stale ? "animate-pulse bg-warn" : "bg-ok")} />
         <span aria-live="polite">{preview.error ? t("doc.previewFailed") : stale ? t("doc.updating") : t("doc.upToDate")}</span>
-        <span className="ml-auto flex items-center gap-1">
+        <span className="ms-auto flex items-center gap-1">
           <button type="button" onClick={() => setZoom(Math.max(0.4, +(zoom - 0.1).toFixed(2)))} aria-label={t("doc.zoomOut")} className="flex size-7 items-center justify-center rounded-control hover:bg-hover touch:size-11">
             −
           </button>
