@@ -1,1 +1,207 @@
-{}
+{
+  "title": "Operations",
+  "greeting": "{greeting}, {name}",
+  "actions": {
+    "import": "Import from Excel",
+    "newShipment": "New shipment",
+    "newShipmentKw": "create shipment booking export import"
+  },
+  "shortcuts": {
+    "refresh": "Refresh the operations home",
+    "next": "Next item",
+    "prev": "Previous item"
+  },
+  "errors": {
+    "summary": "Couldn't load the operations summary"
+  },
+  "decisions": {
+    "cta": "{count, plural, one {# decision needs you} other {# decisions need you}}",
+    "line": "{count, plural, one {# decision needs you.} other {# decisions need you.}}",
+    "none": "Nothing is waiting for your decision.",
+    "review": "Review",
+    "oldest": "oldest"
+  },
+  "overnight": {
+    "done": "{count, plural, one {# task done overnight.} other {# tasks done overnight.}}",
+    "by": "{name} · {count}"
+  },
+  "cutoff": {
+    "title": "Next hard cut-off",
+    "left": "{label}: {time} left",
+    "calendar": "All deadlines",
+    "none": "No cut-offs coming up",
+    "noneBody": "Cut-offs from your bookings show here with a live countdown."
+  },
+  "documents": {
+    "title": "Documents ready to ship",
+    "all": "Documents",
+    "ringLabel": "{pct} percent of documents ready",
+    "mismatches": "blocking mismatches",
+    "awaited": "awaited from others",
+    "inReview": "in review",
+    "ready": "verified and ready",
+    "reviewMismatches": "{count, plural, one {Review the mismatch} other {Review # mismatches}}"
+  },
+  "money": {
+    "title": "Money in motion",
+    "all": "Payments",
+    "unavailable": "Receivables aren't available right now.",
+    "outstanding": "Outstanding receivables",
+    "nothingOutstanding": "Nothing outstanding.",
+    "hidden": "Hidden for your role",
+    "invoices": "{count, plural, one {# invoice} other {# invoices}}",
+    "overdue": "{count, plural, =0 {No overdue invoices} one {# overdue invoice} other {# overdue invoices}}",
+    "reminders": "{count, plural, =0 {No reminders waiting} one {# reminder waiting} other {# reminders waiting}}",
+    "remindersHint": "Drafted, waiting for approval",
+    "realisation": "{count, plural, one {# export awaiting proceeds realisation} other {# exports awaiting proceeds realisation}}"
+  },
+  "atRisk": {
+    "title": "At risk",
+    "all": "All shipments",
+    "none": "Nothing at risk",
+    "noneBody": "Shipments that could miss a cut-off, a document or a payment show here.",
+    "noReason": "Needs a look",
+    "etd": "ETD {date}",
+    "noEtd": "No ETD"
+  },
+  "tasks": {
+    "title": "My tasks due",
+    "all": "All tasks",
+    "completed": "Completed “{title}”",
+    "failed": "Couldn't update the task. Try again.",
+    "none": "Nothing due today or tomorrow",
+    "noneBody": "Tasks assigned to you with a due date land here.",
+    "more": "{count, plural, one {# more due soon} other {# more due soon}}",
+    "new": "New task",
+    "group": {
+      "overdue": "Overdue",
+      "today": "Today",
+      "tomorrow": "Tomorrow"
+    }
+  },
+  "phases": {
+    "title": "Shipments by phase",
+    "all": "{count, plural, one {# shipment} other {# shipments}}"
+  },
+  "ai": {
+    "title": "AI at work",
+    "all": "AI activity",
+    "none": "No AI work since yesterday.",
+    "byAutomation": "Work by automation"
+  },
+  "activity": {
+    "title": "Recent activity",
+    "all": "All activity",
+    "none": "Nothing has happened yet today.",
+    "someone": "Someone",
+    "ai": "AI",
+    "system": "EximFlow",
+    "viewRun": "View AI run",
+    "subject": {
+      "shipment": "Shipment",
+      "sales_order": "Sales order",
+      "purchase_order": "Purchase order",
+      "quotation": "Quotation",
+      "invoice": "Invoice",
+      "party": "Party",
+      "document": "Document",
+      "message_thread": "Conversation",
+      "task": "Task",
+      "letter_of_credit": "Letter of credit",
+      "payment": "Payment",
+      "approval": "Approval",
+      "other": "Record"
+    }
+  },
+  "firstRun": {
+    "title": "Your operations home fills up as you work",
+    "body": "Add a shipment or import your open shipments from Excel. Cut-offs, documents, money and tasks then show here every morning.",
+    "hint": "Nothing here is sent anywhere until you approve it."
+  },
+  "days": {
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "tomorrow": "Tomorrow"
+  },
+  "activityPage": {
+    "title": "Activity",
+    "noun": "events",
+    "meta": "Everything people, AI and EximFlow did, newest first.",
+    "search": "Search activity",
+    "empty": "Nothing happened in this range",
+    "emptyBody": "Changes to shipments, orders, documents, money and tasks appear here as they happen.",
+    "loadMore": "Load earlier activity",
+    "filteredNote": "Filters apply to the activity loaded so far. Load earlier activity to look further back.",
+    "fields": {
+      "person": "Person",
+      "record": "Record type",
+      "when": "Date"
+    },
+    "quick": {
+      "ai": "AI",
+      "people": "People",
+      "shipments": "Shipments",
+      "week": "Last 7 days"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "unreadMeta": "{count, plural, one {# unread} other {# unread}}",
+    "caughtUp": "You're all caught up",
+    "preferences": "Notification settings",
+    "markAll": "Mark all as read",
+    "allRead": "All notifications marked as read",
+    "failed": "Couldn't update notifications. Try again.",
+    "tabsLabel": "Show notifications",
+    "tabs": {
+      "all": "All",
+      "unread": "Unread"
+    },
+    "empty": "No notifications yet",
+    "emptyUnread": "You're all caught up",
+    "emptyBody": "Assignments, mentions, approvals and deadlines that need you show up here.",
+    "unread": "Unread",
+    "open": "Open",
+    "markRead": "Mark “{title}” as read",
+    "loadMore": "Load older notifications"
+  },
+  "calendar": {
+    "title": "Deadlines",
+    "meta": "Cut-offs, sailings, LC dates, payments and expiries in one calendar.",
+    "viewLabel": "Calendar view",
+    "month": "Month",
+    "agenda": "Agenda",
+    "prev": "Previous month",
+    "next": "Next month",
+    "today": "Today",
+    "count": "{count, plural, =0 {No deadlines} one {# deadline} other {# deadlines}}",
+    "kindsLabel": "Show deadline kinds",
+    "clearKinds": "Show all kinds",
+    "more": "+{count} more",
+    "dayPanel": "Deadlines on the selected day",
+    "closeDay": "Close",
+    "allDay": "All day",
+    "zones": "{place} · {viewer} your time",
+    "nextWeek": "Next 7 days",
+    "nothingNextWeek": "No deadlines in the next 7 days.",
+    "empty": "No deadlines this month",
+    "emptyBody": "Change the month or show more deadline kinds.",
+    "kinds": {
+      "cutoff": "Cut-offs",
+      "etd": "ETD",
+      "eta": "ETA",
+      "lc_presentation": "LC presentation",
+      "lc_expiry": "LC expiry",
+      "payment_due": "Payments due",
+      "realisation_due": "Realisation due",
+      "licence_expiry": "Licence expiry",
+      "certificate_expiry": "Certificate expiry",
+      "task_due": "Tasks"
+    }
+  },
+  "attention": {
+    "held": "A suspicious message was held for you to check",
+    "reminder": "Reminder: {title}",
+    "promiseLate": "A promise in a conversation is late; a follow-up is drafted"
+  }
+}

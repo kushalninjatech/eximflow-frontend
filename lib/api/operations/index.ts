@@ -1,76 +1,53 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { mockResponse, pickAdapter, request, type Page } from "@/lib/api/core";
-import { rowsForView, summaryFixture } from "./fixtures";
-import type { OperationsSummary, OperationsView, OperationsViewPreference, ShipmentRow } from "./types";
+/**
+ * Home and work domain (group C): operations home, activity, my tasks, notifications page, deadlines calendar and
+ * playbooks. Each API is one interface with two adapters (mock, http) chosen per call by the API mode; screens use
+ * `@/lib/api/operations/hooks`. `./legacy` keeps only the old fixtures other domains' tests import.
+ */
+import { defineMockOp, hasMockOp } from "@/lib/api/core";
+import { byMode } from "./mock-kit";
+import type { NotificationsApi, OperationsApi, TasksApi } from "./api";
+import { notificationsHttp, operationsHttp, tasksHttp } from "./http";
+import { notificationsMock, operationsMock, tasksMock } from "./mock";
+import { registerHomeStream } from "./stream";
 
+export type { CreateOpts, NotificationsApi, OperationsApi, TasksApi } from "./api";
 export type * from "./types";
-export { searchRows } from "./logic";
+export * from "./logic";
+export * from "./decimal";
+export { notificationsHttp, operationsHttp, tasksHttp } from "./http";
+export { notificationsMock, operationsMock, tasksMock, resetOperationsMock, pushMockNotification, MAX_CHECKLIST_ITEMS } from "./mock";
+export { HOME_STREAM_RULES, homeKeysForEvent, registerHomeStream } from "./stream";
+export { MOCK_MEMBERS, MOCK_ME_ID, mockSession } from "./mock-kit";
 
-export interface OperationsApi {
-  summary(): Promise<OperationsSummary>;
-  shipments(view: OperationsView): Promise<Page<ShipmentRow>>;
-  preference(): Promise<OperationsViewPreference>;
-  savePreference(pref: OperationsViewPreference): Promise<OperationsViewPreference>;
-}
+export const operationsApi: OperationsApi = byMode({ mock: operationsMock, http: operationsHttp });
+// Tasks use F0's contract (`/tasks`, the same operations F0's `lib/api/tasks` calls for a record's TasksPanel); this adds
+// the cross-record lists TSK-01 needs (mine, team, overdue). notificationsApi runs on F0 shell's notifications mock.
+export const tasksApi: TasksApi = byMode({ mock: tasksMock, http: tasksHttp });
+export const notificationsApi: NotificationsApi = byMode({ mock: notificationsMock, http: notificationsHttp });
 
-const http: OperationsApi = {
-  summary: () => request("/operations/summary"),
-  shipments: (view) => request("/shipments", { query: { view, limit: 25 } }),
-  preference: () => request("/me/view-preferences/operations"),
-  savePreference: (pref) => request("/me/view-preferences/operations", { method: "PUT", body: pref }),
-};
-
-const PREF_KEY = "eximflow:view-pref:operations";
-export const DEFAULT_OPERATIONS_PREFERENCE: OperationsViewPreference = { layout: "list" };
-
-function readPref(): OperationsViewPreference {
-  try {
-    const raw = typeof window === "undefined" ? null : window.localStorage.getItem(PREF_KEY);
-    return raw ? { ...DEFAULT_OPERATIONS_PREFERENCE, ...(JSON.parse(raw) as Partial<OperationsViewPreference>) } : DEFAULT_OPERATIONS_PREFERENCE;
-  } catch {
-    return DEFAULT_OPERATIONS_PREFERENCE;
-  }
-}
-
-const mock: OperationsApi = {
-  summary: () => mockResponse(summaryFixture()),
-  shipments: (view) => mockResponse({ items: rowsForView(view), next_cursor: null }),
-  preference: () => mockResponse(readPref()),
-  savePreference: (pref) => {
-    try {
-      window.localStorage.setItem(PREF_KEY, JSON.stringify(pref));
-    } catch {
-      // storage unavailable: keep it for this session only
-    }
-    return mockResponse(pref);
-  },
-};
-
-export const operationsApi = pickAdapter({ mock, http });
-
-export const operationsKeys = {
-  all: ["operations"] as const,
-  summary: () => [...operationsKeys.all, "summary"] as const,
-  shipments: (view: OperationsView) => [...operationsKeys.all, "shipments", view] as const,
-  preference: () => ["me", "view-preferences", "operations"] as const,
-};
-
-export function useOperationsSummary() {
-  return useQuery({ queryKey: operationsKeys.summary(), queryFn: operationsApi.summary });
-}
-
-export function useOperationsShipments(view: OperationsView) {
-  return useQuery({ queryKey: operationsKeys.shipments(view), queryFn: () => operationsApi.shipments(view), placeholderData: (prev) => prev });
-}
-
-export function useOperationsPreference() {
-  return useQuery({ queryKey: operationsKeys.preference(), queryFn: operationsApi.preference, staleTime: Infinity });
-}
-
-export function useSaveOperationsPreference() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: operationsApi.savePreference,
-    onMutate: (pref) => qc.setQueryData(operationsKeys.preference(), pref),
+function registerMockOps(): void {
+  // Don't replace a handler another module registered first for an operation this domain doesn't own.
+  const def: typeof defineMockOp = (id, handler) => (hasMockOp(id) ? () => undefined : defineMockOp(id, handler));
+  // Tasks: this store mirrors the backend's task rules and filters (assignee, status, due, overdue) across records, so it
+  // replaces F0's per-record demo handlers: a record's TasksPanel and My tasks then read and write the same tasks.
+  const own: typeof defineMockOp = (id, handler) => defineMockOp(id, handler);
+  const o = operationsMock;
+  const t = tasksMock;
+  def("operations_summary", (i) => o.summary(i.query));
+  def("activity_feed", (i) => o.activity(i.query));
+  own("list_tasks", (i) => t.list(i.query));
+  own("get_task", (i) => t.get(i.path!.task_id));
+  own("create_task", (i) => t.create(i.body!, { idempotencyKey: i.idempotencyKey || undefined }));
+  own("update_task", (i) => t.update(i.path!.task_id, i.body!, i.ifMatch ?? ""));
+  own("archive_task", async (i) => {
+    await t.archive(i.path!.task_id, i.ifMatch ?? "");
+    return undefined;
   });
+  own("restore_task", (i) => t.restore(i.path!.task_id));
+  own("add_checklist_item", (i) => t.addItem(i.path!.task_id, i.body!, i.ifMatch ?? ""));
+  own("update_checklist_item", (i) => t.updateItem(i.path!.task_id, i.path!.checklist_item_id, i.body!, i.ifMatch ?? ""));
+  own("remove_checklist_item", (i) => t.removeItem(i.path!.task_id, i.path!.checklist_item_id, i.ifMatch ?? ""));
 }
+
+registerMockOps();
+registerHomeStream();

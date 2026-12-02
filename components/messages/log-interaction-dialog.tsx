@@ -1,0 +1,135 @@
+// INB-05 Log call or meeting (dialog): /inbox?log=<type>:<id>[&party=][&return=], or from a thread's more menu.
+"use client";
+
+import { useState } from "react";
+import { useT } from "@/lib/i18n";
+import { formatDateTime } from "@/lib/format";
+import { getLocaleContext } from "@/lib/locale-context";
+import { useErrorText } from "@/lib/i18n/errors";
+import type { ApiError, SubjectType } from "@/lib/api/core";
+import { Button, DateTimeInput, Dialog, NumberInput, Select, TextInput, Textarea, useToast } from "@/components/ui";
+import { useThread } from "@/lib/api/inbox/hooks";
+import type { InteractionKind } from "@/lib/api/messages";
+import { useInteractions, useLogInteraction, useRecipients, useRecordParty } from "@/lib/api/messages/hooks";
+
+const KINDS: InteractionKind[] = ["call", "meeting", "visit", "email", "whatsapp", "follow_up", "note"];
+type Direction = "outbound" | "inbound" | "internal";
+
+export function LogInteractionDialog({ subject: given, partyId: givenParty, onClose }: { subject: { type: SubjectType; id: string }; partyId?: string | null; onClose: () => void }) {
+  const t = useT("inbox");
+  const toast = useToast();
+  const errorText = useErrorText();
+  // From a conversation, the call is logged on its party (or the record it's filed on).
+  const thread = useThread(given.type === "message_thread" ? given.id : null);
+  const subject: { type: SubjectType; id: string } | null =
+    given.type !== "message_thread" ? given : thread.data ? (thread.data.party_id ? { type: "party", id: thread.data.party_id } : thread.data.shipment_id ? { type: "shipment", id: thread.data.shipment_id } : null) : null;
+  const recordParty = useRecordParty(subject && !givenParty ? subject : null);
+  const partyId = givenParty ?? (subject?.type === "party" ? subject.id : (recordParty.data ?? null));
+  const contacts = useRecipients(partyId);
+  const recent = useInteractions(subject);
+  const log = useLogInteraction();
+  const tz = getLocaleContext().timeZone;
+  const [kind, setKind] = useState<InteractionKind>("call");
+  const [direction, setDirection] = useState<Direction>("outbound");
+  const [contact, setContact] = useState("");
+  const [when, setWhen] = useState<string | null>(() => new Date().toISOString());
+  const [duration, setDuration] = useState("");
+  const [summary, setSummary] = useState("");
+  const [outcome, setOutcome] = useState("");
+  const [next, setNext] = useState("");
+  const [nextAt, setNextAt] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const submit = () => {
+    const e: Record<string, string> = {};
+    if (!summary.trim()) e.summary = t("log.errors.summary");
+    if (!when) e.occurred_at = t("log.errors.when");
+    else if (Date.parse(when) > Date.now() + 86_400_000) e.occurred_at = t("log.errors.future");
+    const mins = duration.trim() === "" ? null : Number(duration);
+    if (mins !== null && (!Number.isInteger(mins) || mins < 0 || mins > 1440)) e.duration_minutes = t("log.errors.duration");
+    if (nextAt && !next.trim()) e.next_step = t("log.errors.nextStep");
+    setErrors(e);
+    if (Object.keys(e).length || !subject || !when) return;
+    log.mutate(
+      { subject_type: subject.type, subject_id: subject.id, kind, direction, contact_id: contact || null, occurred_at: when, duration_minutes: mins, summary: summary.trim(), outcome: outcome.trim() || null, next_step: next.trim() || null, next_step_at: nextAt },
+      {
+        onSuccess: () => {
+          toast(t("log.done", { kind: t(`log.kindLabels.${kind}`) }), { tone: "ok", description: nextAt ? t("log.reminderNote") : undefined });
+          onClose();
+        },
+        onError: (err) => {
+          const fe = (err as ApiError).fieldErrors ?? {};
+          if (Object.keys(fe).length) setErrors(fe);
+          else toast(errorText(err), { tone: "block" });
+        },
+      },
+    );
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      size="lg"
+      title={t("log.title")}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button variant="primary" onClick={submit} loading={log.isPending} disabled={!subject}>
+            {t("log.submit", { kind: t(`log.kinds.${kind}`) })}
+          </Button>
+        </>
+      }
+    >
+      <form
+        noValidate
+        data-screen="INB-05"
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+            e.preventDefault();
+            submit();
+          }
+        }}
+        className="flex flex-col gap-4 px-5 py-4"
+      >
+        {given.type === "message_thread" && thread.data && !subject && <p className="m-0 text-[13px] text-warn-ink">{t("log.noRecord")}</p>}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <Select label={t("log.kind")} value={kind} onChange={(v) => setKind(v as InteractionKind)} options={KINDS.map((k) => ({ value: k, label: t(`log.kindLabels.${k}`) }))} />
+          <Select label={t("log.direction")} value={direction} onChange={(v) => setDirection(v as Direction)} options={(["outbound", "inbound", "internal"] as const).map((k) => ({ value: k, label: t(`log.directions.${k}`) }))} />
+          <Select label={t("log.contact")} value={contact} onChange={setContact} options={[{ value: "", label: t("log.noContact") }, ...(contacts.data ?? []).map((c) => ({ value: c.id, label: c.name, hint: c.role ?? undefined }))]} />
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_140px]">
+          <DateTimeInput label={t("log.when")} value={when} onChange={setWhen} timeZone={tz} error={errors.occurred_at} />
+          <NumberInput label={t("log.duration")} value={duration} onChange={setDuration} min="0" max="1440" suffix={t("log.minutes")} error={errors.duration_minutes} optional />
+        </div>
+        <Textarea label={t("log.summary")} required value={summary} onChange={setSummary} rows={3} error={errors.summary} placeholder={t("log.summaryPlaceholder")} autoFocus />
+        <TextInput label={t("log.outcome")} optional value={outcome} onChange={setOutcome} placeholder={t("log.outcomePlaceholder")} />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <TextInput label={t("log.next")} optional value={next} onChange={setNext} error={errors.next_step} placeholder={t("log.nextPlaceholder")} />
+          <DateTimeInput label={t("log.nextAt")} value={nextAt} onChange={setNextAt} timeZone={tz} hint={t("log.nextAtHint")} />
+        </div>
+        {recent.items.length > 0 && (
+          <section className="flex flex-col gap-1.5 border-t border-line-soft pt-3">
+            <h3 className="eyebrow m-0">{t("log.recent")}</h3>
+            <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+              {recent.items.slice(0, 3).map((i) => (
+                <li key={i.id} className="text-[12.5px]">
+                  <span className="font-medium text-ink-2">{i.kind_label}</span>
+                  <span className="text-ink-4"> · {formatDateTime(i.occurred_at)}</span>
+                  <span className="block truncate text-ink-3">{i.summary}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        <button type="submit" hidden />
+      </form>
+    </Dialog>
+  );
+}

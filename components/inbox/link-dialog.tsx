@@ -1,94 +1,147 @@
+// INB-03 Link thread: to exactly one shipment or sales order, or mark it as not needing a link.
 "use client";
 
-import { useId, useState } from "react";
-import { useLinkTargets, useLinkThread, type LinkTarget, type ThreadDetail } from "@/lib/api/inbox";
+import { useState } from "react";
 import { cn } from "@/lib/cn";
-import { Dialog } from "@/components/ui/overlay";
-import { IconCheck, IconSearch } from "@/components/ui/icons";
-import { EmptyState, ErrorState, Skeleton } from "@/components/ui/primitives";
-import { useToast } from "@/components/ui/toast";
+import { useT } from "@/lib/i18n";
+import { formatConfidence } from "@/lib/format";
+import { useErrorText } from "@/lib/i18n/errors";
+import { useAiFeature } from "@/lib/api/me";
+import type { ApiError } from "@/lib/api/core";
+import { Button, Dialog, TextInput, useToast } from "@/components/ui";
+import { AiMark } from "@/components/ai";
+import { IconSearch, IconShip, IconClipboard } from "@/components/ui/icons";
+import { confidentCandidate, linkBodyError, type ThreadLinkBody } from "@/lib/api/inbox";
+import { useLinkTargets, useLinkThread, useThread, useThreadAnalysis } from "@/lib/api/inbox/hooks";
+import { useDebounced } from "@/components/patterns";
 
-/** "Link to…": attach the thread to a shipment or an order. */
-export function LinkDialog({ thread, open, onClose }: { thread: ThreadDetail; open: boolean; onClose: () => void }) {
-  const [q, setQ] = useState("");
-  const targets = useLinkTargets(q, open);
-  const link = useLinkThread();
+interface Choice {
+  kind: "shipment" | "order";
+  id: string;
+  label: string;
+  line: string;
+  score?: number;
+  reasons?: string[];
+}
+
+export function LinkDialog({ threadId, onClose }: { threadId: string; onClose: () => void }) {
+  const t = useT("inbox");
   const toast = useToast();
-  const inputId = useId();
+  const errorText = useErrorText();
+  const ai = useAiFeature("smart_inbox");
+  const thread = useThread(threadId);
+  const analysis = useThreadAnalysis(threadId, { enabled: ai.enabled });
+  const [q, setQ] = useState("");
+  const dq = useDebounced(q, 200);
+  const targets = useLinkTargets(dq);
+  const link = useLinkThread();
+  const best = analysis.data ? confidentCandidate(analysis.data) : null;
+  const [picked, setPicked] = useState<string | null>(null);
+  const chosen = picked ?? (best ? best.target_id : null);
 
-  const pick = (target: LinkTarget) =>
+  const suggested: Choice[] = (analysis.data?.latest?.link_candidates ?? [])
+    .slice()
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((c) => ({ kind: c.target_type === "shipment" ? "shipment" : "order", id: c.target_id, label: c.label, line: c.reasons.join(" · "), score: c.score, reasons: c.reasons }));
+  const others: Choice[] = (targets.data ?? []).filter((x) => !suggested.some((s) => s.id === x.id)).map((x) => ({ kind: x.kind, id: x.id, label: x.label, line: x.line }));
+  const all = [...suggested, ...others];
+  const selected = all.find((c) => c.id === chosen) ?? null;
+
+  const run = (body: ThreadLinkBody, label: string) => {
+    const err = linkBodyError(body);
+    if (err) return;
     link.mutate(
-      { id: thread.id, target },
+      { id: threadId, body },
       {
         onSuccess: () => {
-          toast(`Linked to ${target.label}`);
+          toast(body.ignore ? t("link.ignored") : t("link.done", { label }), { tone: "ok" });
           onClose();
         },
-        onError: () => toast("Couldn’t link this thread. Try again.", { tone: "block" }),
+        onError: (e) => toast((e as ApiError).code === "link_target_missing" ? t("link.missing") : errorText(e), { tone: "block" }),
       },
     );
+  };
 
-  const groups = (["shipment", "order"] as const)
-    .map((kind) => ({ kind, items: targets.data?.filter((t) => t.kind === kind) ?? [] }))
-    .filter((g) => g.items.length > 0);
+  const option = (c: Choice, ai?: boolean) => {
+    const Icon = c.kind === "shipment" ? IconShip : IconClipboard;
+    const on = chosen === c.id;
+    return (
+      <li key={c.id}>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={on}
+          onClick={() => setPicked(c.id)}
+          onDoubleClick={() => run(c.kind === "shipment" ? { shipment_id: c.id, order_id: null, ignore: false } : { order_id: c.id, shipment_id: null, ignore: false }, c.label)}
+          className={cn("flex w-full items-center gap-3 rounded-control border px-3 py-2.5 text-start transition-colors max-md:min-h-14", on ? "border-action bg-action-tint/50" : "border-line-soft hover:border-line hover:bg-subtle")}
+        >
+          <span className={cn("flex size-4 shrink-0 items-center justify-center rounded-full border-[1.5px]", on ? "border-action" : "border-ink-5")}>{on && <span className="size-2 rounded-full bg-action" />}</span>
+          <Icon size={14} className="shrink-0 text-ink-4" />
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="mono text-[13px] text-ink">{c.label}</span>
+            <span className="truncate text-[12px] text-ink-4">{c.line}</span>
+          </span>
+          {ai && c.score !== undefined && (
+            <span className="inline-flex items-center gap-1 text-[12px] text-ink-4">
+              <AiMark size={11} />
+              {formatConfidence(c.score)}
+            </span>
+          )}
+        </button>
+      </li>
+    );
+  };
 
   return (
-    <Dialog open={open} onClose={onClose} title={thread.link ? "Change link" : "Link to a shipment or order"}>
-      <div className="flex flex-col gap-3 p-5">
-        <label htmlFor={inputId} className="flex h-9 items-center gap-2 rounded-control border border-control px-3 text-ink-4 focus-within:border-action">
-          <IconSearch size={14} />
-          <span className="sr-only">Search shipments and orders</span>
-          <input
-            id={inputId}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search by reference, buyer or product"
-            className="min-w-0 flex-1 border-0 bg-transparent text-[13.5px] text-ink outline-none"
-          />
-        </label>
-        <div className="max-h-[52vh] overflow-auto">
-          {targets.isError ? (
-            <ErrorState error={targets.error} onRetry={() => targets.refetch()} />
-          ) : targets.isLoading ? (
-            <div className="flex flex-col gap-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-12" />)}</div>
-          ) : groups.length === 0 ? (
-            <EmptyState title="No matches">Try a shipment reference like EXP-0418 or a buyer name.</EmptyState>
+    <Dialog
+      open
+      onClose={onClose}
+      size="md"
+      title={t("link.title")}
+      description={thread.data?.subject ?? undefined}
+      footer={
+        <>
+          <Button variant="ghost" onClick={() => run({ ignore: true, shipment_id: null, order_id: null }, "")} loading={link.isPending && !!link.variables?.body.ignore}>
+            {t("link.ignore")}
+          </Button>
+          <Button
+            variant="primary"
+            disabled={!selected}
+            loading={link.isPending && !link.variables?.body.ignore}
+            onClick={() => selected && run(selected.kind === "shipment" ? { shipment_id: selected.id, order_id: null, ignore: false } : { order_id: selected.id, shipment_id: null, ignore: false }, selected.label)}
+          >
+            {selected ? t("link.submitTo", { label: selected.label }) : t("link.submit")}
+          </Button>
+        </>
+      }
+    >
+      <div data-screen="INB-03" className="flex flex-col gap-4 px-5 py-4">
+        <TextInput label={t("link.search")} labelHidden value={q} onChange={setQ} placeholder={t("link.searchPlaceholder")} leading={<IconSearch size={14} />} autoFocus clearable />
+        {suggested.length > 0 && !q && (
+          <section className="flex flex-col gap-1.5">
+            <h3 className="eyebrow m-0 flex items-center gap-1.5">
+              <AiMark size={11} />
+              {t("link.suggested")}
+            </h3>
+            <ul role="radiogroup" aria-label={t("link.suggested")} className="m-0 flex list-none flex-col gap-1.5 p-0">
+              {suggested.map((c) => option(c, true))}
+            </ul>
+          </section>
+        )}
+        <section className="flex flex-col gap-1.5">
+          <h3 className="eyebrow m-0">{q ? t("link.results") : t("link.recent")}</h3>
+          {targets.isLoading ? (
+            <span className="skeleton h-12 w-full" />
+          ) : others.length === 0 ? (
+            <p className="m-0 text-[13px] text-ink-3">{t("link.none")}</p>
           ) : (
-            groups.map((g) => (
-              <div key={g.kind} className="mb-3 last:mb-0">
-                <h3 className="m-0 mb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.03em] text-ink-4">{g.kind === "shipment" ? "Shipments" : "Orders"}</h3>
-                <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
-                  {g.items.map((t) => {
-                    const current = thread.link?.id === t.id && thread.link.kind === t.kind;
-                    return (
-                      <li key={`${t.kind}-${t.id}`}>
-                        <button
-                          type="button"
-                          disabled={current || link.isPending}
-                          onClick={() => pick(t)}
-                          className={cn(
-                            "press flex min-h-11 w-full items-center gap-3 rounded-[10px] border px-3 py-2 text-left",
-                            current ? "border-action bg-action-tint" : "border-hairline bg-white hover:bg-subtle",
-                          )}
-                        >
-                          <span className="min-w-0 flex-1">
-                            <span className="mono block text-[13px] font-medium">{t.label}</span>
-                            <span className="block truncate text-[12.5px] text-ink-4">{t.line}</span>
-                          </span>
-                          {current && (
-                            <span className="flex items-center gap-1 text-[12px] font-medium text-action">
-                              <IconCheck size={13} /> Linked
-                            </span>
-                          )}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))
+            <ul role="radiogroup" aria-label={t("link.results")} className="m-0 flex max-h-[300px] list-none flex-col gap-1.5 overflow-y-auto p-0">
+              {others.slice(0, 30).map((c) => option(c))}
+            </ul>
           )}
-        </div>
+        </section>
+        <p className="m-0 text-[12px] text-ink-4">{t("link.partyNote")}</p>
       </div>
     </Dialog>
   );

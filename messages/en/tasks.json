@@ -1,1 +1,309 @@
-{}
+{
+  "title": "My tasks",
+  "noun": "tasks",
+  "search": "Search tasks",
+  "loadMore": "Load more tasks",
+  "actions": {
+    "new": "New task",
+    "newKw": "add task todo reminder follow up"
+  },
+  "scopes": {
+    "label": "Whose tasks",
+    "mine": "Mine",
+    "team": "Team",
+    "unassigned": "Unassigned",
+    "overdue": "Overdue",
+    "done": "Done"
+  },
+  "groupBy": {
+    "due": "Due date",
+    "record": "Record",
+    "status": "Status"
+  },
+  "groups": {
+    "noRecord": "No record"
+  },
+  "buckets": {
+    "overdue": "Overdue",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "this_week": "This week",
+    "later": "Later",
+    "no_date": "No due date",
+    "closed": "Finished"
+  },
+  "status": {
+    "open": "Open",
+    "in_progress": "In progress",
+    "waiting_external": "Waiting on others",
+    "blocked": "Blocked",
+    "done": "Done",
+    "cancelled": "Cancelled"
+  },
+  "priority": {
+    "urgent": "Urgent",
+    "high": "High",
+    "normal": "Normal",
+    "low": "Low"
+  },
+  "source": {
+    "ai": "Suggested by AI",
+    "aiCreated": "Created by Follow-ups",
+    "timer": "Created by a deadline timer",
+    "tracking": "Created by Live tracking"
+  },
+  "sources": {
+    "manual": "People",
+    "ai": "AI",
+    "timer": "Deadline timers",
+    "tracking": "Live tracking"
+  },
+  "recordTypes": {
+    "shipment": "Shipment",
+    "sales_order": "Sales order",
+    "purchase_order": "Purchase order",
+    "quotation": "Quotation",
+    "invoice": "Invoice",
+    "party": "Party",
+    "letter_of_credit": "Letter of credit",
+    "document": "Document"
+  },
+  "quick": {
+    "urgent": "Urgent and high",
+    "week": "Due this week",
+    "blocked": "Blocked or waiting",
+    "ai": "From AI"
+  },
+  "fields": {
+    "title": "Task",
+    "status": "Status",
+    "priority": "Priority",
+    "assignee": "Assignee",
+    "due": "Due",
+    "remind": "Remind me",
+    "remindDone": "Done tasks don't send reminders.",
+    "detail": "Details",
+    "detailPlaceholder": "What needs doing, links, who to ask",
+    "noDate": "No date",
+    "record": "Record",
+    "recordType": "Record type",
+    "source": "Created by"
+  },
+  "row": {
+    "complete": "Complete “{title}”",
+    "reopen": "Reopen “{title}”",
+    "select": "Select “{title}”",
+    "overdue": "Overdue · {when}",
+    "checklistLabel": "Checklist {done} of {total} done",
+    "archived": "Archived",
+    "aiOwner": "Handled by AI",
+    "unassigned": "Unassigned",
+    "swipeHint": "Complete",
+    "noDue": "No due date"
+  },
+  "keys": {
+    "next": "Next task",
+    "prev": "Previous task",
+    "complete": "Complete or reopen the task",
+    "open": "Open the task",
+    "assign": "Assign the task",
+    "due": "Change the due date",
+    "select": "Select the task",
+    "short": {
+      "move": "move",
+      "complete": "complete",
+      "open": "open",
+      "assign": "assign",
+      "due": "due date",
+      "select": "select",
+      "new": "new task"
+    },
+    "label": "Keyboard shortcuts"
+  },
+  "toast": {
+    "completed": "Completed “{title}”",
+    "reload": "Reload",
+    "bulkCompleted": "{count, plural, one {# task completed} other {# tasks completed}}",
+    "bulkAssigned": "{count, plural, one {# task reassigned} other {# tasks reassigned}}",
+    "bulkRescheduled": "{count, plural, one {# task rescheduled} other {# tasks rescheduled}}",
+    "bulkPriority": "{count, plural, one {Priority set on # task} other {Priority set on # tasks}}",
+    "bulkArchived": "{count, plural, one {# task archived} other {# tasks archived}}",
+    "bulkPartial": "{ok} done · {failed, plural, one {# couldn't change (someone else changed it). It stays selected.} other {# couldn't change (someone else changed them). They stay selected.}}"
+  },
+  "bulk": {
+    "complete": "Complete",
+    "allDone": "These tasks are already done",
+    "assign": "Reassign…",
+    "reschedule": "Reschedule…",
+    "priority": "Set priority…",
+    "archive": "Archive",
+    "assignTitle": "{count, plural, one {Reassign # task} other {Reassign # tasks}}",
+    "rescheduleTitle": "{count, plural, one {Reschedule # task} other {Reschedule # tasks}}",
+    "priorityTitle": "{count, plural, one {Set priority on # task} other {Set priority on # tasks}}",
+    "assignApply": "{count, plural, one {Reassign task} other {Reassign # tasks}}",
+    "rescheduleApply": "{count, plural, one {Reschedule task} other {Reschedule # tasks}}",
+    "priorityApply": "{count, plural, one {Set priority} other {Set priority on # tasks}}"
+  },
+  "board": {
+    "label": "Tasks by status",
+    "empty": "No tasks",
+    "readOnly": "Your role can't change tasks."
+  },
+  "empty": {
+    "filtered": "No tasks match these filters",
+    "mine": {
+      "title": "Nothing on your list",
+      "body": "Tasks you create or are assigned land here, sorted by when they're due."
+    },
+    "team": {
+      "title": "The team has no open tasks",
+      "body": "Open tasks across every shipment, order and party show here."
+    },
+    "unassigned": {
+      "title": "Every task has an owner",
+      "body": "Tasks nobody has picked up yet show here."
+    },
+    "overdue": {
+      "title": "Nothing is overdue",
+      "body": "Open tasks past their due date show here."
+    },
+    "done": {
+      "title": "No finished tasks yet",
+      "body": "Tasks you complete move here."
+    }
+  },
+  "drawer": {
+    "title": "Task",
+    "noun": "task",
+    "notFound": "This task doesn't exist or was removed.",
+    "loadFailed": "Couldn't load this task. Try again.",
+    "more": "More task actions",
+    "copyLink": "Copy link",
+    "linkCopied": "Link to the task copied",
+    "archive": "Archive task",
+    "archived": "Archived “{title}”",
+    "restore": "Restore",
+    "archivedBanner": "Archived on {when}. Restore it to change it.",
+    "tabsLabel": "Comments and history",
+    "comments": "Comments",
+    "history": "History",
+    "created": "Created {when}",
+    "completedAt": "completed {when}",
+    "overdue": "Overdue",
+    "close": "Close",
+    "complete": "Complete task",
+    "reopen": "Reopen task"
+  },
+  "checklist": {
+    "title": "Checklist",
+    "progress": "{done} of {total} done",
+    "remove": "Remove “{label}”",
+    "add": "New checklist item",
+    "addPlaceholder": "Add an item and press Enter",
+    "addButton": "Add item"
+  },
+  "create": {
+    "title": "New task",
+    "titlePlaceholder": "Call the buyer about the LC amendment",
+    "recordPlaceholder": "Shipment, order, party…",
+    "checklistHint": "One item per line",
+    "another": "Create another",
+    "cancel": "Cancel",
+    "submit": "Create task",
+    "created": "Created “{title}”"
+  },
+  "errors": {
+    "titleRequired": "Name the task",
+    "recordRequired": "Pick the record this task is about",
+    "remindPast": "Pick a reminder time in the future",
+    "checklistFull": "A checklist can have up to {max} items"
+  },
+  "anchors": {
+    "booking_confirmed": "Booking confirmed",
+    "si_cutoff": "SI cut-off",
+    "vgm_cutoff": "VGM cut-off",
+    "cy_cutoff": "CY cut-off",
+    "etd": "ETD",
+    "eta": "ETA",
+    "delivered": "Delivered"
+  },
+  "anchorsShort": {
+    "booking_confirmed": "Booking",
+    "si_cutoff": "SI",
+    "vgm_cutoff": "VGM",
+    "cy_cutoff": "CY",
+    "etd": "ETD",
+    "eta": "ETA",
+    "delivered": "Delivery"
+  },
+  "playbooks": {
+    "title": "Playbooks",
+    "meta": "Task templates for shipments",
+    "intro": "A playbook adds the same tasks to every shipment it fits, due relative to the shipment's dates, e.g. VGM one day before the VGM cut-off.",
+    "new": "New playbook",
+    "showArchived": "Show archived",
+    "empty": "No playbooks yet",
+    "emptyBody": "Create one for the steps you repeat on every shipment.",
+    "steps": "{count, plural, one {# step} other {# steps}}",
+    "updated": "Updated {when}",
+    "archived": "Archived",
+    "actions": "Actions for {name}",
+    "apply": "Apply to a shipment…",
+    "archive": "Archive",
+    "archiveTitle": "Archive “{name}”?",
+    "archiveBody": "Tasks it already created stay on their shipments. Archived playbooks can't be applied.",
+    "archiveConfirm": "Archive playbook",
+    "archivedToast": "Archived “{name}”",
+    "timeline": "Steps in order",
+    "offsetChip": "{anchor} {direction, select, before {−} other {+}}{count}d",
+    "editorHint": "Due dates count from the shipment's dates, in the workspace time zone.",
+    "name": "Name",
+    "appliesTo": "Applies to",
+    "appliesToPlaceholder": "Export · FCL",
+    "description": "Description",
+    "stepsTitle": "Steps",
+    "stepTitle": "Task",
+    "anchor": "Counts from",
+    "offset": "Days",
+    "hour": "Hour",
+    "shipmentOwner": "Shipment owner",
+    "removeStep": "Remove step {n}",
+    "addStep": "Add step",
+    "stepSummary": "{count, plural, =0 {On the day of} one {# day {direction, select, before {before} other {after}}} other {# days {direction, select, before {before} other {after}}}} {anchor}, at {hour}:00",
+    "save": "Save playbook",
+    "create": "Create playbook",
+    "saved": "Saved “{name}”",
+    "created": "Created “{name}”",
+    "errors": {
+      "name": "Name the playbook",
+      "nameTaken": "Another playbook already has this name",
+      "stepTitle": "Name the task",
+      "offset": "Between −365 and 365 days",
+      "hour": "An hour from 0 to 23",
+      "noSteps": "Add at least one step"
+    }
+  },
+  "apply": {
+    "title": "Apply a playbook",
+    "description": "Pick a shipment and a playbook to preview the tasks it adds.",
+    "descriptionFor": "Preview the tasks the playbook adds to {ref}.",
+    "shipment": "Shipment",
+    "shipmentPlaceholder": "Search shipments",
+    "playbook": "Playbook",
+    "playbookPlaceholder": "Pick a playbook",
+    "previewCaption": "Tasks the playbook will create",
+    "colTask": "Task",
+    "colDue": "Due",
+    "colOwner": "Assignee",
+    "checklist": "{count, plural, one {# checklist item} other {# checklist items}}",
+    "inPast": "Already past",
+    "whenKnown": "When {anchor} is known",
+    "summary": "{count, plural, =0 {No tasks can be dated yet.} one {# task will be created.} other {# tasks will be created.}}",
+    "waitingNote": "{count, plural, one {# waits for its date.} other {# wait for their dates.}}",
+    "alreadyNote": "{count, plural, one {# was already applied.} other {# were already applied.}}",
+    "pastNote": "Some due dates are already past; they'll show as overdue.",
+    "submit": "{count, plural, =0 {Create tasks} one {Create # task} other {Create # tasks}}",
+    "done": "{count, plural, =0 {No new tasks added} one {# task added} other {# tasks added}}",
+    "readOnly": "Your role can't add tasks to shipments."
+  }
+}
