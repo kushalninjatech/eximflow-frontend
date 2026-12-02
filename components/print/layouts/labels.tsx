@@ -54,11 +54,11 @@ function Label({ d, ctx, n, l }: { d: LabelsData; ctx: DocContext; n: number; l:
       <div className="pr-label-row">
         <span>
           <span className="pr-cap">{ctx.t("doc.labels.net")}</span>
-          <Num>{ctx.t("doc.unit.kg", { value: ctx.num(l.netKg, 2) })}</Num>
+          <Num>{ctx.num(l.netKg, 2)} kg</Num>
         </span>
         <span>
           <span className="pr-cap">{ctx.t("doc.labels.gross")}</span>
-          <Num>{ctx.t("doc.unit.kg", { value: ctx.num(l.grossKg, 2) })}</Num>
+          <Num>{ctx.num(l.grossKg, 2)} kg</Num>
         </span>
         <span>
           <span className="pr-cap">{ctx.t("doc.col.batch")}</span>

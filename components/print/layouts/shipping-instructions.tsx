@@ -56,7 +56,7 @@ export const ShippingInstructions = makeLayout<"shipping-instructions">((d, ctx)
             <div className="pr-desc">{d.totalPackages}</div>
             <div className="pr-pre">{d.goodsDescription.join("\n")}</div>
             <div className="pr-detail">
-              {ctx.t("doc.si.hs")} <span className="pr-mono">{d.hs.join(", ")}</span>
+              HS <span className="pr-mono">{d.hs.join(", ")}</span>
             </div>
           </>
         ),

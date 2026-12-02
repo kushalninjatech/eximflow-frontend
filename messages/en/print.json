@@ -182,9 +182,7 @@
       "account": "Account no.",
       "routing": "Routing code",
       "intermediary": "Intermediary bank",
-      "advisingBank": "Advising bank",
-      "iban": "IBAN",
-      "swift": "SWIFT / BIC"
+      "advisingBank": "Advising bank"
     },
     "sign": {
       "for": "For {company}",
@@ -222,8 +220,7 @@
       "payableAt": "Payable at",
       "goods": "Number and kind of packages; description of goods",
       "special": "Special instructions",
-      "note": "Please print the blocks exactly as shown. Send the draft bill of lading for approval before issuing originals.",
-      "hs": "HS"
+      "note": "Please print the blocks exactly as shown. Send the draft bill of lading for approval before issuing originals."
     },
     "vgm": {
       "subtitle": "Verified gross mass under SOLAS chapter VI, regulation 2",
@@ -413,8 +410,7 @@
       "packingCertificate": "Container packing certificate",
       "packingText": "I hereby declare that the goods described above have been packed or loaded into the container in accordance with the provisions of the IMDG Code.",
       "handling": "Handling",
-      "handlingText": "Keep away from heat and sources of ignition. Stow in accordance with the IMDG segregation table.",
-      "unNumber": "UN {number}"
+      "handlingText": "Keep away from heat and sources of ignition. Stow in accordance with the IMDG segregation table."
     },
     "ins": {
       "subtitle": "Declaration under open policy {policy}",
@@ -474,9 +470,6 @@
         "keep-dry": "Keep dry",
         "no-hooks": "Use no hooks"
       }
-    },
-    "unit": {
-      "kg": "{value} kg"
     }
   },
   "decl": {

@@ -31,6 +31,7 @@ import { FocusBar, type SaveState } from "@/components/shell/focus-shell";
 import { useShortcut } from "@/components/shell/shortcuts";
 import { ErrorPanel, FormSkeleton } from "@/components/patterns";
 import { Button, Callout, Checkbox, DateTimeInput, Drawer, NumberInput, Segmented, Select, TextInput, Textarea, Tooltip, useToast } from "@/components/ui";
+import paper from "@/components/ui/documents/paper.module.css";
 import { IconLock, IconSend } from "@/components/ui/icons";
 import { ZonedTime, errorCode, errorDetails, useOpsErrorText, useOpsT, type OpsT, qty, trimZeros, useOpsCanWrite, isShipmentClosed, ClosedNotice } from "./shared";
 import { useCutoffs } from "./use-cutoffs";
@@ -461,7 +462,7 @@ function SiPaper({ si, facts }: { si: ShippingInstructions; facts: ShipmentFacts
     </div>
   );
   return (
-    <article aria-label={t("si.previewLabel")} className="mx-auto w-full overflow-hidden rounded-[4px] bg-paper p-[5%] text-(--paper-ink) shadow-lift ring-1 ring-black/5 [container-type:inline-size]" data-testid="si-paper">
+    <article aria-label={t("si.previewLabel")} className={cn(paper.paper, "mx-auto w-full overflow-hidden rounded-[4px] bg-paper p-[5%] text-(--paper-ink) shadow-lift ring-1 ring-black/5 [container-type:inline-size]")} data-testid="si-paper">
       <div className="text-[clamp(8.5px,2.05cqw,12px)]">
         <header className="mb-[1.2em] flex items-start justify-between gap-4 border-b border-(--paper-line) pb-[0.8em]">
           <div>

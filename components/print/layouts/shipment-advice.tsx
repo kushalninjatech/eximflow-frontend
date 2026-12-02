@@ -39,7 +39,7 @@ export const ShipmentAdvice = makeLayout<"shipment-advice">((d, ctx) => ({
       </Cell>
       <Cell label={ctx.t("doc.label.grossWeight")}>
         <KV>
-          <Num>{ctx.t("doc.unit.kg", { value: ctx.kg(d.grossKg) })}</Num>
+          <Num>{ctx.kg(d.grossKg)} kg</Num>
         </KV>
       </Cell>
       <Cell label={ctx.t("doc.advice.invoiceValue")}>

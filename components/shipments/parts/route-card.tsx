@@ -80,7 +80,7 @@ export function RouteCard(p: RouteCardProps) {
         <div className="relative mt-2 min-w-0 max-sm:hidden">
           {caption && <div className="mb-1 truncate text-center text-[12px] text-ink-4">{caption}</div>}
           <div className="relative h-10">
-            <svg viewBox="0 0 100 36" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden="true">
+            <svg viewBox="0 0 100 36" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible rtl:-scale-x-100" aria-hidden="true">
               <path d={`M${P0} Q${P1} ${P2}`} fill="none" stroke="var(--color-action)" strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="5 5" vectorEffect="non-scaling-stroke" />
               {progress > 0 && <path d={`M${P0} Q${sub.c} ${sub.e}`} fill="none" stroke="var(--color-action)" strokeWidth="2" strokeLinecap="round" vectorEffect="non-scaling-stroke" />}
             </svg>

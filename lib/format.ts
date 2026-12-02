@@ -11,13 +11,25 @@ import type { Money, Quantity, Tone } from "@/lib/api/core/types";
 import { getLocaleContext } from "@/lib/locale-context";
 import { activeMessages } from "@/lib/i18n/messages";
 import { makeTranslator, type T } from "@/lib/i18n/translator";
-import { isLocale } from "@/lib/i18n/config";
+import { isLocale, localeDir } from "@/lib/i18n/config";
 
 /* ------------------------------------------------------------------ */
 /* internals                                                           */
 /* ------------------------------------------------------------------ */
 
 const MINUS = "−";
+
+/**
+ * Right-to-left UI with a left-to-right format locale (an Arabic reader in a workspace that formats in en-IN):
+ * "19 Nov, 22:51 IST" or "15,600 kg" inside right-to-left text would be reordered by the bidi algorithm
+ * ("Nov, 22:51 IST 19"). Wrapping the value in FIRST STRONG ISOLATE … POP DIRECTIONAL ISOLATE keeps it in its own
+ * reading order wherever it lands (text, t() messages, aria-labels). Left-to-right UIs get the plain string.
+ */
+function iso(text: string): string {
+  const { uiLocale, formatLocale } = getLocaleContext();
+  if (localeDir(uiLocale) !== "rtl" || localeDir(formatLocale) === "rtl") return text;
+  return `\u2068${text}\u2069`;
+}
 const cache = new Map<string, Intl.NumberFormat | Intl.DateTimeFormat | Intl.RelativeTimeFormat>();
 
 function nf(locale: string, opts: Intl.NumberFormatOptions): Intl.NumberFormat {
@@ -185,8 +197,8 @@ export function formatMoney(m: Money, opts: MoneyFormatOptions = {}): string {
     const spaced = /^[A-Z]{2,}$/.test(sym) || sym.length > 1 ? `${sym} ` : sym;
     body = p.symbolFirst ? `${spaced}${p.amount}` : `${p.amount} ${sym}`;
   }
-  if (!p.negative) return body;
-  return (opts.negative ?? "minus") === "parens" ? `(${body})` : `${MINUS}${body}`;
+  if (!p.negative) return iso(body);
+  return iso((opts.negative ?? "minus") === "parens" ? `(${body})` : `${MINUS}${body}`);
 }
 
 /** Compact money for KPIs: "$1.84M", "$212K", "₹4.2L", "€3.5 Mio." — three significant digits. */
@@ -201,7 +213,7 @@ export function formatMoneyCompact(m: Money): string {
   } catch {
     out = `${m.currency} ${absDecimal(m.amount)}`;
   }
-  return negative ? `${MINUS}${out}` : out;
+  return iso(negative ? `${MINUS}${out}` : out);
 }
 
 /**
@@ -239,7 +251,7 @@ export function formatNumber(n: number | string, decimals = 0, locale?: string):
 
 /** A quantity always carries its unit: "18.400 MT", "80 drums". Keeps the value's precision unless `decimals`. */
 export function formatQuantity(q: Quantity, opts: { decimals?: number; locale?: string } = {}): string {
-  return `${formatDecimal(q.value, opts.decimals, opts.locale)} ${q.unit}`;
+  return iso(`${formatDecimal(q.value, opts.decimals, opts.locale)} ${q.unit}`);
 }
 
 /** "12.5%" from a 0–1 ratio. */
@@ -260,18 +272,18 @@ type DateInput = string | number | Date;
 const toDate = (d: DateInput) => (d instanceof Date ? d : new Date(d));
 
 /** "18:00" in the user's zone (or `timeZone`): 24-hour unless `hour12`. */
-export function formatTime(iso: DateInput, timeZone?: string, opts: { hour12?: boolean; locale?: string } = {}): string {
-  return dtf(fmtLocale(opts.locale), { hour: "2-digit", minute: "2-digit", hourCycle: opts.hour12 ? "h12" : "h23", timeZone: tz(timeZone) }).format(toDate(iso));
+export function formatTime(at: DateInput, timeZone?: string, opts: { hour12?: boolean; locale?: string } = {}): string {
+  return iso(dtf(fmtLocale(opts.locale), { hour: "2-digit", minute: "2-digit", hourCycle: opts.hour12 ? "h12" : "h23", timeZone: tz(timeZone) }).format(toDate(at)));
 }
 
 /** "1 Dec" by default; any Intl date options; in the user's zone unless `timeZone`. */
-export function formatDate(iso: DateInput, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }, timeZone?: string, locale?: string): string {
-  return dtf(fmtLocale(locale), { ...opts, timeZone: tz(timeZone) }).format(toDate(iso));
+export function formatDate(at: DateInput, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }, timeZone?: string, locale?: string): string {
+  return iso(dtf(fmtLocale(locale), { ...opts, timeZone: tz(timeZone) }).format(toDate(at)));
 }
 
 /** "1 Dec 2026, 18:00" */
-export function formatDateTime(iso: DateInput, opts: { timeZone?: string; year?: boolean; zone?: boolean; locale?: string } = {}): string {
-  return dtf(fmtLocale(opts.locale), {
+export function formatDateTime(at: DateInput, opts: { timeZone?: string; year?: boolean; zone?: boolean; locale?: string } = {}): string {
+  const text = dtf(fmtLocale(opts.locale), {
     day: "numeric",
     month: "short",
     ...(opts.year ? { year: "numeric" } : {}),
@@ -280,7 +292,8 @@ export function formatDateTime(iso: DateInput, opts: { timeZone?: string; year?:
     hourCycle: "h23",
     ...(opts.zone ? { timeZoneName: "short" } : {}),
     timeZone: tz(opts.timeZone),
-  }).format(toDate(iso));
+  }).format(toDate(at));
+  return iso(text);
 }
 
 /** Short zone name for an instant in a zone: "IST", "GMT+4", "CET". */
@@ -303,7 +316,7 @@ export function formatInZones(iso: DateInput, placeTimeZone: string, viewerTimeZ
 
 /** "Tuesday, 1 December" */
 export function formatLongDate(d: DateInput = new Date(), timeZone?: string, locale?: string): string {
-  return dtf(fmtLocale(locale), { weekday: "long", day: "numeric", month: "long", timeZone: tz(timeZone) }).format(toDate(d));
+  return iso(dtf(fmtLocale(locale), { weekday: "long", day: "numeric", month: "long", timeZone: tz(timeZone) }).format(toDate(d)));
 }
 
 /** "Good morning" / "Good afternoon" / "Good evening" in the user's zone. */
@@ -318,16 +331,16 @@ const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
 
 /** "in 6h", "3d ago", "now" — relative to `now`; the absolute date belongs in a tooltip. */
-export function formatRelative(iso: DateInput, now: number = Date.now(), locale?: string): string {
-  const diff = toDate(iso).getTime() - now;
+export function formatRelative(at: DateInput, now: number = Date.now(), locale?: string): string {
+  const diff = toDate(at).getTime() - now;
   const abs = Math.abs(diff);
   const f = rtf(fmtLocale(locale));
   if (abs < MIN) return tc()("time.now");
-  if (abs < HOUR) return f.format(Math.round(diff / MIN), "minute");
-  if (abs < DAY) return f.format(Math.round(diff / HOUR), "hour");
-  if (abs < 30 * DAY) return f.format(Math.round(diff / DAY), "day");
-  if (abs < 365 * DAY) return f.format(Math.round(diff / (30 * DAY)), "month");
-  return f.format(Math.round(diff / (365 * DAY)), "year");
+  if (abs < HOUR) return iso(f.format(Math.round(diff / MIN), "minute"));
+  if (abs < DAY) return iso(f.format(Math.round(diff / HOUR), "hour"));
+  if (abs < 30 * DAY) return iso(f.format(Math.round(diff / DAY), "day"));
+  if (abs < 365 * DAY) return iso(f.format(Math.round(diff / (30 * DAY)), "month"));
+  return iso(f.format(Math.round(diff / (365 * DAY)), "year"));
 }
 
 /** "14h 10m", "1d 4h", "45m"; negative durations read "overdue 3d". */
@@ -339,7 +352,7 @@ export function formatDuration(ms: number): string {
   const h = Math.floor((total % 1440) / 60);
   const m = total % 60;
   const body = d > 0 ? (h ? t("format.duration.dh", { d, h }) : t("format.duration.d", { d })) : h > 0 ? t("format.duration.hm", { h, m }) : t("format.duration.m", { m });
-  return overdue ? t("format.overdue", { duration: body }) : body;
+  return iso(overdue ? t("format.overdue", { duration: body }) : body);
 }
 
 /** "HH:MM:SS" countdown clock. */

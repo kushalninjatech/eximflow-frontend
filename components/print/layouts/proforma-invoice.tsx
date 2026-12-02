@@ -19,7 +19,7 @@ export const ProformaInvoice = makeLayout<"proforma-invoice">((d, ctx) => {
           <Cell label={ctx.t("doc.bank.advisingBank")}>
             <KV>{d.lcBeneficiary.advisingBank}</KV>
           </Cell>
-          <Cell label={ctx.t("doc.bank.swift")}>
+          <Cell label="SWIFT / BIC">
             <KV mono>{d.lcBeneficiary.swift}</KV>
           </Cell>
         </div>
