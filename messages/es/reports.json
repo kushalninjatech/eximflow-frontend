@@ -1,0 +1,960 @@
+{
+  "catalogue": {
+    "title": "Informes",
+    "subtitle": "Cada cifra sale de los registros que ya llevas. Filtra, agrupa, grafica, exporta, guarda y programa.",
+    "search": "Buscar un informe",
+    "categories": {
+      "sales": "Ventas",
+      "shipments": "Embarques",
+      "money": "Dinero",
+      "compliance": "Cumplimiento"
+    },
+    "savedViews": "{count, plural, =0 {Sin vistas guardadas} one {# vista guardada} other {# vistas guardadas}}",
+    "schedules": "{count, plural, =0 {Sin programar} one {Se envía en # programación} other {Se envía en # programaciones}}",
+    "unavailable": {
+      "forbidden": "Tu rol no puede abrir este informe",
+      "pack_not_enabled": "No se usa en tus paquetes de país"
+    },
+    "hiddenColumns": "{count, plural, one {# columna oculta para tu rol} other {# columnas ocultas para tu rol}}",
+    "dashboards": "Paneles",
+    "schedulesLink": "Informes programados",
+    "ask": "Pregunta con tus palabras",
+    "allReports": "Todos los informes",
+    "allSchedules": "Todos los informes programados",
+    "noMatch": "Ningún informe coincide con «{q}».",
+    "noSchedules": "Todavía no hay nada programado. Abre un informe y elige Programar este informe.",
+    "noViews": "Guarda una vista desde cualquier informe para encontrarla aquí.",
+    "openReport": "Abrir informe: {name}",
+    "pausedCount": "{count, plural, one {# programación en pausa} other {# programaciones en pausa}}",
+    "scheduled": "Próximos envíos",
+    "subtitleShort": "Cifras de los registros que ya llevas",
+    "waitingApproval": "{count, plural, one {# programación espera aprobación} other {# programaciones esperan aprobación}}"
+  },
+  "reports": {
+    "order-book": {
+      "title": "Cartera de pedidos",
+      "description": "Pedidos de venta abiertos línea por línea: pedido, embarcado y saldo, con los retrasos respecto a la fecha prometida."
+    },
+    "shipment-register": {
+      "title": "Registro de embarques",
+      "description": "Cada embarque con sus fechas, las cuatro pistas de estado y las excepciones abiertas."
+    },
+    "pending-documents": {
+      "title": "Documentos pendientes",
+      "description": "Documentos requeridos que aún no están listos, por embarque, responsable y plazo."
+    },
+    "ageing": {
+      "title": "Antigüedad de cuentas por cobrar",
+      "description": "Lo que debe cada comprador, por tramos de antigüedad, en la moneda de la factura y en tu moneda base."
+    },
+    "realisation": {
+      "title": "Realización pendiente",
+      "description": "Declaraciones de exportación cuyas divisas aún no se han recibido por completo, por fecha de vencimiento."
+    },
+    "incentives": {
+      "title": "Incentivos pendientes",
+      "description": "Solicitudes de incentivos a la exportación por régimen y estado, con lo que aún falta por recibir."
+    },
+    "export-register": {
+      "title": "Registro de exportaciones",
+      "description": "Cada factura de exportación con su declaración, puerto, comprador, código HS, valor FOB, conocimiento de embarque y divisas."
+    },
+    "lc": {
+      "title": "Registro de cartas de crédito",
+      "description": "Cartas de crédito con lo que queda por utilizar y los plazos que importan: vencimiento, último embarque, presentación."
+    },
+    "sales": {
+      "title": "Análisis de ventas",
+      "description": "Pedidos por producto, país, comprador, vendedor o periodo, comparados con el periodo anterior."
+    },
+    "margin": {
+      "title": "Margen por embarque",
+      "description": "Margen presupuestado frente a margen real por embarque, y de dónde vino la diferencia."
+    },
+    "freight": {
+      "title": "Costo de flete y logística",
+      "description": "Lo que cuesta mover la mercancía por ruta, transportista y transitario: por contenedor, tiempo de tránsito y puntualidad."
+    },
+    "licences": {
+      "title": "Obligaciones de licencias",
+      "description": "Obligaciones de exportación frente a licencias de importación libre de aranceles: requerido, cumplido, pendiente y plazo."
+    }
+  },
+  "columns": {
+    "order-book": {
+      "order": "Pedido",
+      "buyer": "Comprador",
+      "product": "Producto",
+      "ordered": "Pedido",
+      "shipped": "Embarcado",
+      "balance": "Saldo",
+      "fulfilment": "% embarcado",
+      "balance_value": "Valor del saldo",
+      "balance_value_base": "Valor del saldo (base)",
+      "promised": "Fecha de embarque prometida",
+      "delay_days": "Retraso",
+      "salesperson": "Vendedor",
+      "status": "Estado",
+      "order_date": "Fecha del pedido"
+    },
+    "shipment-register": {
+      "shipment": "Embarque",
+      "buyer": "Comprador",
+      "phase": "Fase",
+      "tracks": "Pistas",
+      "pol": "Puerto de carga",
+      "pod": "Puerto de descarga",
+      "mode": "Modo",
+      "carrier": "Transportista",
+      "etd": "ETD",
+      "eta": "ETA",
+      "atd": "Zarpó",
+      "containers": "Contenedores",
+      "exceptions": "Excepciones",
+      "value": "Valor",
+      "value_base": "Valor (base)",
+      "owner": "Responsable"
+    },
+    "pending-documents": {
+      "shipment": "Embarque",
+      "document": "Documento",
+      "status": "Estado",
+      "owner": "Responsable",
+      "due": "Plazo",
+      "blocking": "Bloquea el embarque",
+      "buyer": "Comprador",
+      "etd": "ETD"
+    },
+    "ageing": {
+      "buyer": "Comprador",
+      "currency": "Moneda",
+      "invoices": "Facturas",
+      "current": "No vencido",
+      "1_30": "1–30 días",
+      "31_60": "31–60 días",
+      "61_90": "61–90 días",
+      "90_plus": "Más de 90 días",
+      "total": "Total",
+      "total_base": "Total (base)",
+      "secured": "Garantizado por carta de crédito"
+    },
+    "realisation": {
+      "declaration": "Declaración",
+      "declaration_date": "Fecha de la declaración",
+      "shipment": "Embarque",
+      "buyer": "Comprador",
+      "invoice_value": "Valor de la factura",
+      "realised": "Recibido",
+      "outstanding": "Pendiente",
+      "outstanding_base": "Pendiente (base)",
+      "due": "Vence",
+      "status": "Estado",
+      "certificate": "Certificado"
+    },
+    "incentives": {
+      "declaration": "Declaración",
+      "shipment": "Embarque",
+      "scheme": "Régimen",
+      "amount": "Importe",
+      "status": "Estado",
+      "claimed_on": "Solicitado",
+      "credited_on": "Abonado",
+      "age_days": "Días desde el embarque"
+    },
+    "export-register": {
+      "invoice": "Factura",
+      "invoice_date": "Fecha de la factura",
+      "declaration": "Declaración",
+      "declaration_date": "Fecha de la declaración",
+      "port": "Puerto",
+      "buyer": "Comprador",
+      "country": "Destino",
+      "hs_code": "Código HS",
+      "fob": "FOB",
+      "fob_base": "FOB (base)",
+      "bl": "Conocimiento de embarque",
+      "realisation": "Divisas",
+      "certificate": "Certificado"
+    },
+    "lc": {
+      "lc": "Carta de crédito",
+      "buyer": "Ordenante",
+      "bank": "Banco emisor",
+      "amount": "Importe",
+      "utilised": "Utilizado",
+      "balance": "Saldo",
+      "balance_base": "Saldo (base)",
+      "latest_shipment": "Último embarque",
+      "expiry": "Vencimiento",
+      "presentation_days": "Días de presentación",
+      "status": "Estado"
+    },
+    "sales": {
+      "dimension": "Nombre",
+      "orders": "Pedidos",
+      "quantity": "Cantidad",
+      "value_base": "Valor (base)",
+      "previous_base": "Periodo anterior",
+      "change": "Variación",
+      "share": "Participación"
+    },
+    "margin": {
+      "shipment": "Embarque",
+      "buyer": "Comprador",
+      "revenue_base": "Ingresos",
+      "costed_cost_base": "Costo presupuestado",
+      "costed_margin": "Margen presupuestado",
+      "actual_cost_base": "Costo real",
+      "actual_margin": "Margen real",
+      "variance_base": "Desviación",
+      "variance_driver": "Causa principal",
+      "etd": "ETD"
+    },
+    "freight": {
+      "shipment": "Embarque",
+      "lane": "Ruta",
+      "carrier": "Transportista",
+      "forwarder": "Transitario",
+      "teu": "TEU",
+      "freight_base": "Flete",
+      "local_base": "Gastos locales",
+      "per_teu_base": "Por TEU",
+      "transit_days": "Días de tránsito",
+      "on_time": "A tiempo",
+      "etd": "ETD"
+    },
+    "licences": {
+      "licence": "Licencia",
+      "type": "Tipo",
+      "issued": "Emitida",
+      "eo_required_base": "Obligación",
+      "eo_fulfilled_base": "Cumplido",
+      "eo_balance_base": "Pendiente de exportar",
+      "fulfilled": "% cumplido",
+      "eo_deadline": "Fin de la obligación",
+      "status": "Estado"
+    }
+  },
+  "filters": {
+    "order-book": {
+      "buyer": "Comprador",
+      "country": "País del comprador",
+      "salesperson": "Vendedor",
+      "status": "Estado",
+      "promised": "Fecha de embarque prometida",
+      "delayed": "Solo retrasados",
+      "currency": "Moneda"
+    },
+    "shipment-register": {
+      "phase": "Fase",
+      "etd": "ETD",
+      "buyer": "Comprador",
+      "country": "País de destino",
+      "carrier": "Transportista",
+      "mode": "Modo",
+      "has_exceptions": "Con excepciones"
+    },
+    "pending-documents": {
+      "owner": "Responsable",
+      "document": "Documento",
+      "status": "Estado",
+      "due": "Plazo",
+      "overdue": "Solo vencidos",
+      "blocking": "Solo bloqueantes"
+    },
+    "ageing": {
+      "currency": "Moneda",
+      "overdue_only": "Solo vencido"
+    },
+    "realisation": {
+      "due": "Vence",
+      "status": "Estado",
+      "buyer": "Comprador",
+      "currency": "Moneda",
+      "overdue": "Solo vencidas"
+    },
+    "incentives": {
+      "scheme": "Régimen",
+      "status": "Estado",
+      "shipped": "Embarcado"
+    },
+    "export-register": {
+      "invoice_date": "Fecha de la factura",
+      "buyer": "Comprador",
+      "country": "Destino",
+      "port": "Puerto",
+      "currency": "Moneda",
+      "hs_code": "El código HS empieza por",
+      "realisation": "Divisas"
+    },
+    "lc": {
+      "status": "Estado",
+      "expiry": "Vencimiento",
+      "buyer": "Ordenante",
+      "currency": "Moneda"
+    },
+    "sales": {
+      "period": "Periodo",
+      "compare": "Comparar con",
+      "country": "País del comprador",
+      "category": "Categoría de producto",
+      "salesperson": "Vendedor"
+    },
+    "margin": {
+      "etd": "ETD",
+      "buyer": "Comprador",
+      "below_costed": "Por debajo del margen presupuestado"
+    },
+    "freight": {
+      "etd": "ETD",
+      "carrier": "Transportista",
+      "forwarder": "Transitario",
+      "mode": "Modo"
+    },
+    "licences": {
+      "type": "Tipo",
+      "status": "Estado",
+      "eo_deadline": "Fin de la obligación"
+    },
+    "ui": {
+      "any": "Cualquiera",
+      "clearOne": "Borrar {name}",
+      "contains": "Contiene…",
+      "filters": "Filtros",
+      "filtersCount": "Filtros ({count})",
+      "find": "Buscar",
+      "from": "desde el {date}",
+      "noChoices": "No hay nada que elegir",
+      "openSheet": "{count, plural, =0 {Abrir filtros} one {Abrir filtros, # aplicado} other {Abrir filtros, # aplicados}}",
+      "showResults": "Mostrar resultados",
+      "startsWith": "Empieza por…",
+      "until": "hasta el {date}"
+    }
+  },
+  "groupBy": {
+    "order-book": {
+      "buyer": "Comprador",
+      "product": "Producto",
+      "salesperson": "Vendedor",
+      "country": "País del comprador",
+      "promised_month": "Mes prometido"
+    },
+    "shipment-register": {
+      "phase": "Fase",
+      "buyer": "Comprador",
+      "carrier": "Transportista",
+      "country": "País de destino",
+      "etd_month": "Mes de ETD"
+    },
+    "pending-documents": {
+      "shipment": "Embarque",
+      "owner": "Responsable",
+      "document": "Documento",
+      "status": "Estado"
+    },
+    "ageing": {
+      "currency": "Moneda"
+    },
+    "realisation": {
+      "due_month": "Mes de vencimiento",
+      "buyer": "Comprador",
+      "currency": "Moneda",
+      "status": "Estado"
+    },
+    "incentives": {
+      "scheme": "Régimen",
+      "status": "Estado",
+      "shipped_month": "Mes de embarque"
+    },
+    "export-register": {
+      "invoice_month": "Mes de la factura",
+      "buyer": "Comprador",
+      "country": "Destino",
+      "port": "Puerto",
+      "hs_chapter": "Capítulo HS"
+    },
+    "lc": {
+      "buyer": "Ordenante",
+      "bank": "Banco emisor",
+      "currency": "Moneda",
+      "status": "Estado",
+      "expiry_month": "Mes de vencimiento"
+    },
+    "sales": {
+      "product": "Producto",
+      "category": "Categoría",
+      "country": "País",
+      "buyer": "Comprador",
+      "salesperson": "Vendedor",
+      "month": "Mes",
+      "quarter": "Trimestre"
+    },
+    "margin": {
+      "buyer": "Comprador",
+      "etd_month": "Mes de ETD",
+      "variance_driver": "Causa principal"
+    },
+    "freight": {
+      "lane": "Ruta",
+      "carrier": "Transportista",
+      "forwarder": "Transitario",
+      "etd_month": "Mes de ETD"
+    },
+    "licences": {
+      "type": "Tipo",
+      "status": "Estado"
+    }
+  },
+  "status": {
+    "planning": "Planificación",
+    "pre_shipment": "Preembarque",
+    "in_transit": "En tránsito",
+    "post_shipment": "Posembarque",
+    "closed": "Cerrado",
+    "on_hold": "En pausa",
+    "confirmed": "Confirmado",
+    "part_shipped": "Embarcado en parte",
+    "missing": "Falta",
+    "draft": "Borrador",
+    "in_review": "En revisión",
+    "rejected": "Rechazado",
+    "open": "Abierto",
+    "part_realised": "Recibido en parte",
+    "overdue": "Vencido",
+    "extension_requested": "Prórroga solicitada",
+    "realised": "Recibido",
+    "not_claimed": "Sin solicitar",
+    "claimed": "Solicitado",
+    "sanctioned": "Concedido",
+    "credited": "Abonado",
+    "advised": "Avisada",
+    "partly_utilised": "Utilizada en parte",
+    "fully_utilised": "Utilizada por completo",
+    "expired": "Vencida",
+    "eo_fulfilled": "Obligación cumplida",
+    "redeemed": "Cancelada",
+    "lapsed": "Caducada",
+    "sea_fcl": "Marítimo, contenedor completo",
+    "sea_lcl": "Marítimo, contenedor compartido",
+    "air": "Aéreo",
+    "freight": "Flete",
+    "purchase": "Costo de compra",
+    "fx": "Tipo de cambio",
+    "duties": "Aranceles",
+    "other": "Otro",
+    "none": "Sin cambio"
+  },
+  "documents": {
+    "commercial_invoice": "Factura comercial",
+    "packing_list": "Lista de empaque",
+    "certificate_of_origin": "Certificado de origen",
+    "bill_of_lading": "Conocimiento de embarque",
+    "insurance_certificate": "Certificado de seguro",
+    "phytosanitary": "Certificado fitosanitario",
+    "inspection_certificate": "Certificado de inspección",
+    "shipping_instructions": "Instrucciones de embarque",
+    "vgm": "Masa bruta verificada"
+  },
+  "schemes": {
+    "rodtep": "RoDTEP",
+    "drawback": "Drawback",
+    "rosctl": "RoSCTL"
+  },
+  "licenceTypes": {
+    "advance_authorisation": "Advance Authorisation",
+    "epcg": "EPCG"
+  },
+  "buckets": {
+    "current": "No vencido",
+    "1_30": "1–30 días",
+    "31_60": "31–60 días",
+    "61_90": "61–90 días",
+    "90_plus": "Más de 90 días"
+  },
+  "compare": {
+    "previous_period": "Periodo anterior",
+    "previous_year": "Mismo periodo del año pasado",
+    "none": "Sin comparación"
+  },
+  "presets": {
+    "today": "Hoy",
+    "last_7": "Últimos 7 días",
+    "last_30": "Últimos 30 días",
+    "last_90": "Últimos 90 días",
+    "next_30": "Próximos 30 días",
+    "this_month": "Este mes",
+    "last_month": "Mes pasado",
+    "this_quarter": "Este trimestre",
+    "last_quarter": "Trimestre pasado",
+    "this_fy": "Este ejercicio fiscal",
+    "last_fy": "Ejercicio fiscal anterior",
+    "ytd": "En lo que va de año",
+    "custom": "Rango personalizado"
+  },
+  "viewer": {
+    "asOf": "A fecha {date} · {zone}",
+    "rows": "{count, plural, =0 {Sin filas} one {# fila} other {# filas}}",
+    "groupBy": "Agrupar por",
+    "noGrouping": "Sin agrupar",
+    "sort": "Ordenar",
+    "columns": "Columnas",
+    "show": {
+      "table": "Tabla",
+      "chart": "Gráfico",
+      "both": "Gráfico y tabla",
+      "bothShort": "Ambos"
+    },
+    "total": "Total",
+    "subtotal": "Subtotal",
+    "other": "Otros",
+    "baseNote": "Cifras en moneda base con tipos de {source} del {date}",
+    "missingRates": "No hay tipo de cambio para {currencies}. Esos importes quedan fuera de los totales en moneda base.",
+    "hiddenForRole": "Oculto para tu rol",
+    "loadMore": "Mostrar más filas",
+    "empty": {
+      "title": "Nada coincide con estos filtros",
+      "body": "Quita un filtro o amplía las fechas.",
+      "clear": "Borrar filtros",
+      "nothing": "Todavía no hay nada en este informe."
+    },
+    "notAvailable": {
+      "forbidden": "Este informe necesita un permiso que tu rol no tiene.",
+      "pack": "Este informe solo se aplica a {packs}.",
+      "packTitle": "No se usa en este espacio de trabajo"
+    },
+    "openRecord": "Abrir {ref}",
+    "days": "{count, plural, one {# día} other {# días}}",
+    "late": "{count, plural, one {# día de retraso} other {# días de retraso}}",
+    "left": "{count, plural, one {Queda # día} other {Quedan # días}}",
+    "rate": "{rate} el {date}",
+    "addRate": "Añadir un tipo de cambio",
+    "agg": {
+      "avg": "promedio",
+      "max": "máximo"
+    },
+    "analyseBy": "Analizar por",
+    "backToReports": "Volver a los informes",
+    "chartLabel": "Gráfico",
+    "copyLink": "Copiar enlace",
+    "inTime": "en {when}",
+    "linkCopied": "Enlace copiado",
+    "linkFailed": "No se pudo copiar el enlace",
+    "matching": "Filas",
+    "missed": "{when} de retraso",
+    "more": "Más acciones",
+    "no": "No",
+    "yes": "Sí",
+    "notStated": "No indicado",
+    "print": "Imprimir",
+    "rateItem": "1 {currency} = {rate} {base}",
+    "rateSource": "Tipos de cambio",
+    "resetColumns": "Restablecer valores predeterminados",
+    "rowsOf": "{count} de {total} filas",
+    "search": "Buscar en este informe",
+    "searchPlaceholder": "Buscar",
+    "showLabel": "Mostrar",
+    "tableLabel": "Filas",
+    "today": "Vence hoy",
+    "tryAgain": "Reintentar",
+    "updated": "Actualizado ahora mismo",
+    "lanes": {
+      "ops": "Operaciones",
+      "documents": "Documentos",
+      "money": "Dinero",
+      "regulatory": "Normativa"
+    },
+    "trackState": {
+      "done": "hecho",
+      "active": "en curso",
+      "waiting": "en espera",
+      "blocked": "bloqueado",
+      "not_started": "sin empezar"
+    },
+    "salesPeriodHint": "Elige un periodo para comparar cada cifra con la del periodo anterior.",
+    "salesCompareFy": "Este ejercicio fiscal frente al anterior"
+  },
+  "views": {
+    "title": "Vistas guardadas",
+    "save": "Guardar vista",
+    "saveChanges": "Guardar cambios",
+    "saveAs": "Guardar como vista nueva",
+    "rename": "Cambiar nombre",
+    "delete": "Eliminar vista",
+    "name": "Nombre de la vista",
+    "scope": {
+      "user": "Solo yo",
+      "team": "Todo el espacio de trabajo"
+    },
+    "deleteConfirm": "¿Eliminar «{name}»?",
+    "inUse": "Hay informes programados o paneles que todavía usan esta vista. Cámbialos primero.",
+    "saved": "Vista guardada",
+    "deleted": "Vista eliminada",
+    "unsaved": "Cambios sin guardar",
+    "cancel": "Cancelar",
+    "default": "Vista predeterminada",
+    "deleteHelp": "Todas las personas con las que se comparte la pierden. Los informes y sus datos no cambian.",
+    "gotIt": "Entendido",
+    "inUseTitle": "Esta vista todavía está en uso",
+    "menuLabel": "Vistas guardadas: {name}",
+    "nameRequired": "Ponle nombre a la vista",
+    "saveHelp": "Conserva los filtros, la agrupación, el orden, las columnas y el gráfico.",
+    "saveTitle": "Guardar esta vista",
+    "teamShort": "Equipo",
+    "updatedAgo": "actualizada {when}",
+    "who": "Quién la ve"
+  },
+  "export": {
+    "action": "Exportar",
+    "format": {
+      "xlsx": "Excel",
+      "csv": "CSV",
+      "pdf": "PDF"
+    },
+    "preparing": "Preparando {name}…",
+    "ready": "{name} está listo",
+    "download": "Descargar",
+    "failed": "La exportación no terminó. Inténtalo de nuevo.",
+    "scope": "Columnas visibles, con los filtros aplicados",
+    "errors": {
+      "formatNotAllowed": "Este informe no se puede exportar en ese formato.",
+      "tooManyRowsForPdf": "El PDF admite como máximo 2000 filas. Exporta a Excel en su lugar.",
+      "tooManyColumnsForPdf": "El PDF admite como máximo 14 columnas. Oculta algunas o exporta a Excel.",
+      "nothingToExport": "No hay filas para exportar."
+    },
+    "short": {
+      "formatNotAllowed": "No disponible para este informe",
+      "tooManyRowsForPdf": "Demasiadas filas",
+      "tooManyColumnsForPdf": "Demasiadas columnas",
+      "nothingToExport": "Sin filas"
+    }
+  },
+  "schedule": {
+    "title": "Programar informe",
+    "list": "Informes programados",
+    "new": "Programar este informe",
+    "edit": "Editar programación",
+    "name": "Nombre",
+    "report": "Informe",
+    "view": "Vista guardada",
+    "dashboard": "Panel",
+    "frequency": {
+      "daily": "Cada día",
+      "weekly": "Cada semana",
+      "monthly": "Cada mes"
+    },
+    "weekdays": "Los",
+    "dayOfMonth": "El día",
+    "lastDay": "Último día del mes",
+    "time": "A las",
+    "timezone": "Zona horaria",
+    "format": "Enviar como",
+    "recipients": "Enviar a",
+    "addRecipient": "Añadir una persona o un correo",
+    "subject": "Asunto",
+    "message": "Mensaje",
+    "skipIfEmpty": "No enviar si el informe está vacío",
+    "external": "Externo a la empresa",
+    "needsApproval": "Los correos fuera de la empresa necesitan una aprobación antes del primer envío.",
+    "create": "Programar informe",
+    "createForApproval": "Programar y pedir aprobación",
+    "saveChanges": "Guardar cambios",
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "sendNow": "Enviar ahora",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "approve": "Aprobar programación",
+    "reject": "Rechazar",
+    "rejectReason": "¿Por qué no?",
+    "nextRun": "Siguiente: {when}",
+    "lastRun": "Último envío {when}",
+    "never": "Aún sin enviar",
+    "status": {
+      "pending_approval": "Esperando aprobación",
+      "active": "Activa",
+      "paused": "En pausa",
+      "rejected": "Rechazada",
+      "archived": "Archivada"
+    },
+    "runStatus": {
+      "sent": "Enviado",
+      "skipped_empty": "Omitido (sin filas)",
+      "failed": "Fallido"
+    },
+    "runs": "Envíos recientes",
+    "trigger": {
+      "schedule": "Según la programación",
+      "manual": "Enviado a mano"
+    },
+    "sent": "Enviado a {count, plural, one {# persona} other {# personas}}",
+    "errors": {
+      "nameRequired": "Ponle nombre",
+      "nameTooLong": "Acorta el nombre",
+      "targetRequired": "Elige un informe o un panel",
+      "cadenceRequired": "Elige cuándo se envía",
+      "timeInvalid": "Usa una hora como 08:30",
+      "timezoneInvalid": "Elige una zona horaria",
+      "weekdaysRequired": "Elige al menos un día",
+      "weekdaysInvalid": "Elige días de la semana",
+      "dayOfMonthInvalid": "Elige un día del 1 al 28, o el último día",
+      "frequencyInvalid": "Elige diario, semanal o mensual",
+      "formatNotAllowed": "Este informe no se puede enviar en ese formato",
+      "recipientsRequired": "Añade al menos un destinatario",
+      "tooManyRecipients": "Como máximo 20 destinatarios",
+      "emailInvalid": "Introduce una dirección de correo",
+      "emailDuplicate": "Esta dirección ya está en la lista",
+      "subjectTooLong": "Acorta el asunto",
+      "messageTooLong": "Acorta el mensaje"
+    },
+    "actionsFor": "Acciones de {name}",
+    "approved": "Aprobada. Ahora se envía según la programación.",
+    "archived": "Programación archivada",
+    "cadence": {
+      "daily": "Cada día a las {time}",
+      "weekly": "{days} a las {time}",
+      "monthly": "El día {day} de cada mes a las {time}",
+      "monthlyLast": "El último día de cada mes a las {time}"
+    },
+    "chooseReport": "Elige un informe",
+    "cols": {
+      "name": "Nombre",
+      "what": "Envía",
+      "when": "Cuándo",
+      "to": "Para",
+      "status": "Estado",
+      "next": "Próximo envío",
+      "last": "Último envío",
+      "actions": "Acciones"
+    },
+    "days": {
+      "1": "Lunes",
+      "2": "Martes",
+      "3": "Miércoles",
+      "4": "Jueves",
+      "5": "Viernes",
+      "6": "Sábado",
+      "7": "Domingo"
+    },
+    "daysShort": {
+      "1": "Lun",
+      "2": "Mar",
+      "3": "Mié",
+      "4": "Jue",
+      "5": "Vie",
+      "6": "Sáb",
+      "7": "Dom"
+    },
+    "defaultView": "El informe tal como se abre",
+    "editAndAsk": "Editar y volver a pedir",
+    "help": "El informe sale como archivo con los filtros de la vista que elijas.",
+    "insideOnly": "Solo lo reciben personas de tu espacio de trabajo.",
+    "listMeta": "Informes y paneles enviados por correo según una programación",
+    "namePlaceholder": "p. ej. Cartera de pedidos de los lunes",
+    "noNextRun": "Elige cuándo se envía para ver el próximo envío.",
+    "none": "Todavía no hay nada programado",
+    "noneMatch": "Ninguna programación coincide",
+    "noneBody": "Envía por correo un informe o un panel cada día, semana o mes. Las direcciones externas necesitan antes una aprobación.",
+    "outsideCount": "{count, plural, one {# externo} other {# externos}}",
+    "paused": "Programación en pausa",
+    "pendingBanner": "Esperando a quien aprueba. No se envía nada hasta entonces.",
+    "quick": {
+      "all": "Todas",
+      "mine": "Mías",
+      "archived": "Archivadas",
+      "label": "Mostrar"
+    },
+    "recipientsHint": "Personas de tu espacio de trabajo o cualquier dirección de correo. Pulsa Enter después de cada una.",
+    "rejectTitle": "¿Rechazar «{name}»?",
+    "rejected": "Programación rechazada",
+    "rejectedBanner": "Rechazada: {reason}",
+    "removeRecipient": "Quitar {name}",
+    "reopens": "Añadiste una dirección externa a la empresa. La programación vuelve a esperar una aprobación antes de enviarse.",
+    "restored": "Programación restaurada. Está en pausa hasta que la reanudes.",
+    "resumed": "Programación reanudada",
+    "saveForApproval": "Guardar y pedir aprobación",
+    "saved": "Informe programado",
+    "savedPending": "Programado. Espera una aprobación antes del primer envío.",
+    "search": "Buscar una programación",
+    "sendBlocked": "Esperando aprobación",
+    "short": "Programar",
+    "unsavedView": "Tus cambios sin guardar en esta vista no forman parte de la programación. Guarda primero la vista para enviar exactamente lo que ves.",
+    "what": "Qué envía",
+    "when": "Cuándo",
+    "whenEmpty": "Si está vacío",
+    "yourTime": "{when} tu hora",
+    "noneMatchBody": "Prueba con otro filtro o borra la búsqueda.",
+    "showAll": "Mostrar todas las programaciones"
+  },
+  "dashboard": {
+    "title": "Paneles",
+    "new": "Nuevo panel",
+    "edit": "Editar panel",
+    "done": "Listo",
+    "addWidget": "Añadir un widget",
+    "removeWidget": "Quitar widget",
+    "moveUp": "Subir",
+    "moveDown": "Bajar",
+    "makeDefault": "Hacerlo predeterminado del equipo",
+    "default": "Predeterminado del equipo",
+    "scope": {
+      "user": "Solo yo",
+      "team": "Todo el espacio de trabajo"
+    },
+    "kinds": {
+      "kpi": "Número",
+      "chart": "Gráfico",
+      "table": "Tabla"
+    },
+    "sizes": {
+      "s": "Pequeño",
+      "m": "Mediano",
+      "l": "Ancho"
+    },
+    "measure": "Mostrar",
+    "groupBy": "Por",
+    "compare": "Comparar con el periodo anterior",
+    "vsPrevious": "{change} frente al periodo anterior",
+    "archive": "Archivar panel",
+    "archived": "Panel archivado",
+    "inUse": "Hay informes programados que todavía envían este panel por correo. Cámbialos primero.",
+    "empty": {
+      "title": "Aún no hay widgets",
+      "body": "Añade números, gráficos y tablas de cualquier informe."
+    },
+    "errors": {
+      "nameRequired": "Ponle nombre",
+      "nameTooLong": "Acorta el nombre",
+      "nameTaken": "Ya hay un panel con este nombre",
+      "tooManyWidgets": "Un panel admite como máximo 12 widgets",
+      "unknownReport": "Elige un informe",
+      "kindInvalid": "Elige un tipo de widget",
+      "measureInvalid": "Elige un número para mostrar",
+      "groupByInvalid": "Este informe no se puede agrupar así",
+      "groupByRequired": "Elige por qué graficar"
+    },
+    "add": "Añadir widget",
+    "addHelp": "Elige un informe, qué mostrar y con qué tamaño.",
+    "all": "Todos los paneles",
+    "anyTime": "Cualquier momento",
+    "archiveConfirm": "¿Archivar «{name}»?",
+    "archiveHelp": "Desaparece de la lista para todos. Puedes restaurarlo más tarde.",
+    "archivedBanner": "Este panel está archivado. Restáuralo para volver a usarlo.",
+    "compareNeedsPeriod": "Elige primero un periodo.",
+    "copyOf": "Copia de {name}",
+    "count": "Número de filas",
+    "create": "Crear panel",
+    "defaultSet": "Ahora es el panel predeterminado del equipo",
+    "duplicate": "Duplicar",
+    "editHelp": "{count, plural, one {# widget} other {# widgets}} · los cambios se guardan sobre la marcha. Alt + flechas mueve un widget.",
+    "inUseTitle": "Todavía se envía por correo según una programación",
+    "kind": "Mostrar como",
+    "moveDownNamed": "Bajar {name}",
+    "moveUpNamed": "Subir {name}",
+    "name": "Nombre",
+    "noPrevious": "No hay cifra del periodo anterior",
+    "none": "Aún no hay paneles",
+    "notAvailable": "Este informe no está disponible en este espacio de trabajo.",
+    "openFull": "Abrir panel",
+    "openReport": "Abrir informe",
+    "openReportFor": "Abrir el informe de {name}",
+    "period": "Periodo",
+    "removeNamed": "Quitar {name}",
+    "rename": "Cambiar nombre",
+    "restored": "Panel restaurado",
+    "schedule": "Programar",
+    "showArchived": "Mostrar archivados",
+    "size": "Tamaño",
+    "subtitle": "Números, gráficos y tablas de cualquier informe, de un vistazo",
+    "switch": "Panel",
+    "teamNeedsManage": "Solo los administradores del espacio de trabajo pueden compartir paneles con todos.",
+    "updated": "Actualizado {when}",
+    "widgetActions": "Organizar {name}",
+    "widgetCount": "{count, plural, =0 {Sin widgets} one {# widget} other {# widgets}}",
+    "widgetFailed": "Este widget no se cargó.",
+    "widgetTitle": "Título",
+    "explain": "Explicar con Purser",
+    "explainQuestion": "Explica el panel {name}: ¿qué cambió y qué requiere atención?",
+    "byTitle": "{report} por {by}",
+    "moreRows": "{count, plural, one {# fila más} other {# filas más}} en el informe"
+  },
+  "ai": {
+    "ask": "Pregunta con tus palabras",
+    "askPlaceholder": "p. ej. ¿Qué compradores de Alemania están en mora?",
+    "askAction": "Buscar el informe",
+    "readAs": "Interpretado como: {explanation}",
+    "open": "Abrir este informe",
+    "notWhatIMeant": "Otras interpretaciones",
+    "summary": "Hallazgos clave",
+    "summarise": "Resumir con IA",
+    "suggested": "Sugerido por IA",
+    "evidence": "Mostrar {count, plural, one {la fila} other {# filas}}",
+    "off": "La IA está desactivada en este espacio de trabajo. Elige un informe de la lista.",
+    "askHelp": "Haz una pregunta sobre tus cifras. Se abre el informe adecuado con los filtros completados; no se ejecuta nada más.",
+    "hide": "Ocultar",
+    "hideEvidence": "Ocultar filas",
+    "nothing": "Nada destaca en estas filas.",
+    "question": "Tu pregunta"
+  },
+  "chart": {
+    "abovePlan": "Mejor que lo presupuestado",
+    "belowPlan": "Peor que lo presupuestado",
+    "category": "Categoría",
+    "empty": "No hay nada que graficar con estos filtros",
+    "failed": "El gráfico no se cargó. La tabla de abajo sigue teniendo todas las filas.",
+    "filterTo": "Filtrar por {name}",
+    "of": "De",
+    "open": "Abrir {name}",
+    "previousPeriod": "Periodo anterior",
+    "showChart": "Mostrar gráfico",
+    "showTable": "Mostrar tabla",
+    "thisPeriod": "Este periodo",
+    "value": "Valor"
+  },
+  "charts": {
+    "order-book": "Valor del saldo por comprador",
+    "shipment-register": "Embarques por mes de ETD y fase",
+    "pending-documents": "Documentos por responsable y estado",
+    "ageing": "Cuentas por cobrar por comprador y antigüedad",
+    "realisation": "Pendiente por mes de vencimiento",
+    "incentives": "Incentivos por régimen y estado",
+    "export-register": "Valor FOB por mes de factura",
+    "lc": "Saldo por utilizar por mes de vencimiento",
+    "sales": "Valor de ventas",
+    "margin": "Desviación frente al margen presupuestado",
+    "freight": "Costo por TEU por ruta",
+    "licences": "Obligación cumplida"
+  },
+  "facts": {
+    "balance_value_base": "Valor del saldo"
+  },
+  "packs": {
+    "IN": "India",
+    "BD": "Bangladés",
+    "LK": "Sri Lanka",
+    "PK": "Pakistán",
+    "NG": "Nigeria",
+    "EG": "Egipto",
+    "EU": "la UE",
+    "US": "EE. UU."
+  },
+  "rates": {
+    "reference": "Referencia",
+    "bank": "Banco",
+    "manual": "Manual"
+  },
+  "shortcuts": {
+    "export": "Exportar el informe",
+    "filters": "Abrir filtros",
+    "group": "Cambiar agrupación",
+    "rows": "Moverse entre filas (J / K)",
+    "save": "Guardar la vista",
+    "search": "Buscar en el informe"
+  },
+  "productCategories": {
+    "spices": "Especias",
+    "food": "Alimentos",
+    "textiles": "Textiles",
+    "chemicals": "Químicos",
+    "engineering": "Bienes de ingeniería"
+  }
+}
