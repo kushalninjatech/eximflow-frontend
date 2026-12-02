@@ -185,7 +185,7 @@ export function ShipmentsScreen() {
       {attention > 0 && <span className="text-warn-ink">· {t("list.meta.attention", { count: attention })}</span>}
       {atSea > 0 && <span>· {t("list.meta.atSea", { count: atSea })}</span>}
       {purser.enabled && (
-        <button type="button" onClick={() => shell.openAssist("purser")} className="ms-2 inline-flex items-center gap-1.5 rounded-full text-[12.5px] text-ink-3 hover:text-ink max-md:hidden">
+        <button type="button" onClick={() => shell.openAssist("purser")} className="hit-y ms-2 inline-flex items-center gap-1.5 rounded-full text-[12.5px] text-ink-3 hover:text-ink max-md:hidden">
           <AiMark size={12} />
           {t("list.askPurser")}
         </button>

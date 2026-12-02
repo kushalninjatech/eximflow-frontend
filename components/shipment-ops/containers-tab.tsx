@@ -464,7 +464,7 @@ function PackingCard({ refId, data, loading, canWrite, finalizing, onFinalize }:
             )}
           </div>
           {data?.exists && data.status === "draft" && !data.can_finalize && <span className="text-[12px] text-ink-4">{t("packingList.cantFinalize")}</span>}
-          <Link href={`/shipments/${refId}/si`} className="text-[12.5px] font-medium text-action max-md:py-2">
+          <Link href={`/shipments/${refId}/si`} className="hit-y text-[12.5px] font-medium text-action max-md:py-2">
             {t("containers.toSi")}
           </Link>
         </div>

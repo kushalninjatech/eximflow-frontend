@@ -657,10 +657,10 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
   return (
     <section aria-label={label} className={cn("flex min-w-0 flex-col rounded-card border border-hairline bg-panel", className)}>
       <div className="flex items-center gap-1 border-b border-line-soft px-2 py-1.5">
-        <button type="button" onClick={undo} disabled={!hist.past || readOnly} aria-label={t("grid.undo")} title={`${t("grid.undo")} (⌘Z)`} className="flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-hover disabled:opacity-30">
+        <button type="button" onClick={undo} disabled={!hist.past || readOnly} aria-label={t("grid.undo")} title={`${t("grid.undo")} (⌘Z)`} className="hit flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-hover disabled:opacity-30">
           <IconUndo size={15} />
         </button>
-        <button type="button" onClick={redo} disabled={!hist.future || readOnly} aria-label={t("grid.redo")} title={`${t("grid.redo")} (⇧⌘Z)`} className="flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-hover disabled:opacity-30">
+        <button type="button" onClick={redo} disabled={!hist.future || readOnly} aria-label={t("grid.redo")} title={`${t("grid.redo")} (⇧⌘Z)`} className="hit flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-hover disabled:opacity-30">
           <IconRedo size={15} />
         </button>
         <span className="mx-1 h-4 w-px bg-line" />
@@ -671,7 +671,7 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
           label={t("grid.shortcuts")}
           align="end"
           trigger={(p) => (
-            <button {...p} type="button" className="h-8 rounded-control px-2 text-[12px] text-ink-3 hover:bg-hover">
+            <button {...p} type="button" className="hit-y h-8 rounded-control px-2 text-[12px] text-ink-3 hover:bg-hover">
               {t("grid.shortcuts")}
             </button>
           )}
@@ -748,7 +748,7 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
                       { id: "del", label: t("grid.deleteRow"), hint: "⇧⌘⌫", tone: "danger", separator: true, onSelect: () => deleteRows(ri, ri) },
                     ]}
                     trigger={(p) => (
-                      <button {...p} type="button" tabIndex={-1} aria-label={t("grid.rowActions", { n: ri + 1 })} className="flex size-6 items-center justify-center rounded text-ink-4 opacity-0 hover:bg-hover hover:text-ink group-hover/row:opacity-100 aria-expanded:opacity-100">
+                      <button {...p} type="button" tabIndex={-1} aria-label={t("grid.rowActions", { n: ri + 1 })} className="hit-y flex size-6 items-center justify-center rounded text-ink-4 opacity-0 hover:bg-hover hover:text-ink group-hover/row:opacity-100 aria-expanded:opacity-100 touch:opacity-100">
                         <IconMore size={13} />
                       </button>
                     )}
@@ -839,7 +839,7 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
               setAnchor({ r: nRows, c: 0 });
               focusGrid();
             }}
-            className="flex h-8 items-center gap-1.5 rounded-control px-2 text-[12.5px] text-ink-3 hover:bg-hover hover:text-ink"
+            className="hit-y flex h-8 items-center gap-1.5 rounded-control px-2 text-[12.5px] text-ink-3 hover:bg-hover hover:text-ink"
           >
             <IconPlus size={13} />
             {t("grid.addRow", { noun: rowNoun ?? t("grid.line") })}

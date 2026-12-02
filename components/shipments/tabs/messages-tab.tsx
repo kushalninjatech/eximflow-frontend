@@ -83,7 +83,7 @@ export function MessagesTab() {
                     )}
                     {m.status && <span className={cn(failed ? "font-medium text-block-ink" : m.status === "scheduled" || m.status === "queued" ? "text-warn-ink" : "text-ink-4")}>{m.status_label}</span>}
                     {m.thread_id && (
-                      <Link href={relatedHref.inboxThread(m.thread_id)} className="text-action hover:underline">
+                      <Link href={relatedHref.inboxThread(m.thread_id)} className="hit-y text-action hover:underline">
                         {t("messages.openThread")}
                       </Link>
                     )}

@@ -95,7 +95,7 @@ function MilestoneRow({ m, last }: { m: Milestone; last: boolean }) {
         {m.location && <div className="mt-0.5 text-[12px] text-ink-4">{m.location}</div>}
         {revisions.length > 0 && (
           <div className="mt-1">
-            <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="rounded-sm text-[12px] text-ink-4 underline decoration-dotted underline-offset-2 hover:text-ink">
+            <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="hit-y rounded-sm text-[12px] text-ink-4 underline decoration-dotted underline-offset-2 hover:text-ink">
               {t("tracking.revisions", { count: revisions.length })}
             </button>
             {open && (

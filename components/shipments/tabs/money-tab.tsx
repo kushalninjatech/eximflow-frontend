@@ -112,7 +112,7 @@ export function MoneyTab() {
                 {list.map((i) => (
                   <tr key={i.id} className="border-b border-hairline last:border-0">
                     <td className="py-2.5 pe-3 ps-4 md:ps-5">
-                      <Link href={relatedHref.invoice(i.id)} className="mono text-action hover:underline">
+                      <Link href={relatedHref.invoice(i.id)} className="hit-y mono text-action hover:underline">
                         {i.ref ?? i.pi_number ?? i.id.slice(0, 8)}
                       </Link>
                       <div className="text-[11.5px] text-ink-4">{l(`money.kind.${i.kind}`, i.kind)}</div>

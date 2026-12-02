@@ -425,12 +425,12 @@ function Rail({ ctx }: { ctx: ShipmentRecordCtx }) {
       {(d.sales_order_id || d.lc_id) && (
         <div className="-mt-px flex flex-wrap gap-x-4 gap-y-1 border-t border-line-soft px-4 py-3 text-[12.5px]">
           {d.sales_order_id && (
-            <Link href={relatedHref.salesOrder(d.sales_order_id)} className="text-action hover:underline">
+            <Link href={relatedHref.salesOrder(d.sales_order_id)} className="hit-y text-action hover:underline">
               {t("record.rail.openSalesOrder")}
             </Link>
           )}
           {d.lc_id && (
-            <Link href={relatedHref.letterOfCredit(d.lc_id)} className="text-action hover:underline">
+            <Link href={relatedHref.letterOfCredit(d.lc_id)} className="hit-y text-action hover:underline">
               {t("record.rail.openLc")}
             </Link>
           )}

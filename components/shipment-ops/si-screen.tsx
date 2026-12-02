@@ -180,7 +180,7 @@ function Si({ facts }: { facts: ShipmentFacts }) {
             {si.status === "sent" && si.sent_at && <SentBanner si={si} facts={facts} />}
             {changedSinceSent && <Callout tone="warn">{t("si.changedSinceSent")}</Callout>}
             {!facts.forwarder && (
-              <Callout tone="block" title={t("si.issue.no_forwarder")} action={<Link href={`/shipments/${facts.ref}/parties`} className="text-[13px] font-medium text-action">{t("si.setForwarder")}</Link>} />
+              <Callout tone="block" title={t("si.issue.no_forwarder")} action={<Link href={`/shipments/${facts.ref}/parties`} className="hit-y text-[13px] font-medium text-action">{t("si.setForwarder")}</Link>} />
             )}
             {saveError && <Callout tone="block">{saveError}</Callout>}
 
@@ -237,7 +237,7 @@ function Si({ facts }: { facts: ShipmentFacts }) {
                   </div>
                 </Section>
 
-                <Section title={t("si.cargo")} aside={<Link href={`/shipments/${facts.ref}/containers`} className="text-[12.5px] font-medium text-action">{t("si.editCargo")}</Link>}>
+                <Section title={t("si.cargo")} aside={<Link href={`/shipments/${facts.ref}/containers`} className="hit-y text-[12.5px] font-medium text-action">{t("si.editCargo")}</Link>}>
                   <CargoTable si={si} />
                 </Section>
 
@@ -287,7 +287,7 @@ function Si({ facts }: { facts: ShipmentFacts }) {
                     {si.document_id ? (stale || dirty ? t("si.docStale", { number: si.doc_number ?? "" }) : t("si.docCurrent", { number: si.doc_number ?? "" })) : t("si.noDoc")}
                   </span>
                   {si.document_id && (
-                    <Link href={`/documents/${si.document_id}`} className="font-medium text-action">
+                    <Link href={`/documents/${si.document_id}`} className="hit-y font-medium text-action">
                       {t("si.openDoc")}
                     </Link>
                   )}
@@ -445,7 +445,7 @@ function SentBanner({ si, facts }: { si: ShippingInstructions; facts: ShipmentFa
   const t = useOpsT();
   const now = useNow(30_000);
   return (
-    <Callout tone="ok" title={t("si.sentTo", { name: facts.forwarder?.name ?? "", when: formatRelative(si.sent_at!, now) })} action={si.sent_message_id ? <Link href={`/inbox?message=${si.sent_message_id}`} className="text-[13px] font-medium text-action">{t("si.openMessage")}</Link> : undefined}>
+    <Callout tone="ok" title={t("si.sentTo", { name: facts.forwarder?.name ?? "", when: formatRelative(si.sent_at!, now) })} action={si.sent_message_id ? <Link href={`/inbox?message=${si.sent_message_id}`} className="hit-y text-[13px] font-medium text-action">{t("si.openMessage")}</Link> : undefined}>
       {formatDate(si.sent_at!, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
     </Callout>
   );
