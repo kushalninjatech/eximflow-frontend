@@ -16,7 +16,7 @@ export interface LocaleContext {
   baseCurrency?: string;
   /**
    * First day of the week, ISO numbering (1 = Monday … 6 = Saturday, 7 = Sunday). The person's own choice, else
-   * the workspace locale's convention (en-US and en-IN Sunday, de-DE Monday, ar-AE Saturday). Unset → from formatLocale.
+   * the workspace locale's convention (en-US and en-IN Sunday, de-DE Monday, ar-EG Saturday). Unset → from formatLocale.
    */
   firstDayOfWeek?: number;
   /** Month the workspace's fiscal year starts in (1 = January, 4 = April for India, 7 = July for Kenya). */

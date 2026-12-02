@@ -371,7 +371,7 @@ export function formatCountdown(dueIso: DateInput, now: number = Date.now()): { 
 
 /** CLDR's week start by region where it isn't Monday (used when the runtime has no Intl.Locale week info). */
 const SUNDAY_FIRST = new Set("AG AS BD BR BS BT BW BZ CA CN CO DM DO ET GT GU HK HN ID IL IN JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW".split(" "));
-const SATURDAY_FIRST = new Set("AE AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY".split(" "));
+const SATURDAY_FIRST = new Set("AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY".split(" "));
 
 /** The first day of the week a locale's region uses: 1 = Monday … 6 = Saturday, 7 = Sunday (ISO numbering). */
 export function localeFirstDayOfWeek(locale: string): number {

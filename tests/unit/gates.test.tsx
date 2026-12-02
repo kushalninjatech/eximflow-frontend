@@ -127,7 +127,10 @@ describe("country packs", () => {
     expect(packTerm("IN", "exportDeclaration")).toBe("Shipping bill");
     expect(packTerm("US", "exportDeclaration")).toBe("EEI");
     expect(packTerm("DE", "exportDeclaration")).toBe("Export declaration (MRN)");
-    expect(packTerm("BR", "exportDeclaration")).toBe("Export declaration");
+    expect(packTerm("BR", "exportDeclaration")).toBe("DU-E");
+    expect(packTerm("GB", "exportDeclaration")).toBe("Export declaration (CDS)");
+    expect(packTerm("KE", "taxId")).toBe("KRA PIN");
+    expect(packTerm("AR", "exportDeclaration")).toBe("Export declaration");
     expect(packCodeFor("fr")).toBe("EU");
     const india = await callOp("get_country_pack", { path: { code: "IN" } });
     expect(packTerm("IN", "proceedsCertificate", india)).toBe("e-BRC");

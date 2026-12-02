@@ -164,3 +164,55 @@ describe("wording follows the UI catalogue", () => {
     expect(formatConfidence(0.5)).toMatch(/^\[50% çóñƒíðéñţ ~+\]$/);
   });
 });
+
+describe("week start and fiscal year (plan §7)", () => {
+  it("takes the first day of the week from the workspace locale", async () => {
+    const { localeFirstDayOfWeek, getFirstDayOfWeek, weekdayNames } = await import("@/lib/format");
+    expect(localeFirstDayOfWeek("de-DE")).toBe(1);
+    expect(localeFirstDayOfWeek("en-US")).toBe(7);
+    expect(localeFirstDayOfWeek("ar-EG")).toBe(6);
+    expect(localeFirstDayOfWeek("en-GB")).toBe(1);
+    setLocaleContext({ formatLocale: "de-DE" });
+    expect(getFirstDayOfWeek()).toBe(1);
+    expect(weekdayNames("short")[0]).toBe("Mon");
+    setLocaleContext({ formatLocale: "en-US" });
+    expect(weekdayNames("short")[0]).toBe("Sun");
+  });
+
+  it("lets the person's own week start win over the workspace's", async () => {
+    const { getFirstDayOfWeek, weekdayOrder } = await import("@/lib/format");
+    setLocaleContext({ formatLocale: "en-US", firstDayOfWeek: 1 });
+    expect(getFirstDayOfWeek()).toBe(1);
+    expect(weekdayOrder(6)).toEqual([6, 7, 1, 2, 3, 4, 5]);
+  });
+
+  it("starts weeks and month grids on the viewer's first day", async () => {
+    const { weekStart, monthGrid } = await import("@/lib/dates");
+    setLocaleContext({ firstDayOfWeek: 1 });
+    expect(weekStart("2026-12-02")).toBe("2026-11-30"); // Monday
+    expect(monthGrid("2026-12-15")[0]).toBe("2026-11-30");
+    setLocaleContext({ firstDayOfWeek: 7 });
+    expect(weekStart("2026-12-02")).toBe("2026-11-29"); // Sunday
+    setLocaleContext({ firstDayOfWeek: 6 });
+    expect(weekStart("2026-12-02")).toBe("2026-11-28"); // Saturday
+  });
+
+  it("names the fiscal year from the workspace's start month", async () => {
+    const { fiscalYearOf } = await import("@/lib/format");
+    setLocaleContext({ fiscalYearStartMonth: 4 }); // India
+    expect(fiscalYearOf("2026-12-02")).toMatchObject({ startYear: 2026, from: "2026-04-01", to: "2027-03-31", label: "FY 2026–27" });
+    expect(fiscalYearOf("2027-02-10").label).toBe("FY 2026–27");
+    setLocaleContext({ fiscalYearStartMonth: 7 }); // Kenya
+    expect(fiscalYearOf("2026-06-30")).toMatchObject({ from: "2025-07-01", to: "2026-06-30", label: "FY 2025–26" });
+    setLocaleContext({ fiscalYearStartMonth: 1 });
+    expect(fiscalYearOf("2026-12-02")).toMatchObject({ from: "2026-01-01", to: "2026-12-31", label: "FY 2026" });
+  });
+
+  it("uses the workspace's zone for calendar days", async () => {
+    const { dayKey } = await import("@/lib/dates");
+    setLocaleContext({ workspaceTimeZone: "America/New_York" });
+    expect(dayKey("2026-12-02T03:00:00Z")).toBe("2026-12-01");
+    setLocaleContext({ workspaceTimeZone: "Asia/Kolkata" });
+    expect(dayKey("2026-12-01T20:00:00Z")).toBe("2026-12-02");
+  });
+});
