@@ -147,7 +147,7 @@ function ValueEditor({ field, clause, onChange }: { field: FilterField<unknown>;
       }}
       aria-label={label}
       placeholder={numeric ? "0.00" : undefined}
-      className={cn(INPUT, numeric && "mono text-right")}
+      className={cn(INPUT, numeric && "mono text-end")}
     />
   );
   if (arity === 2)
@@ -186,7 +186,7 @@ function ClauseEditor<Row>({ fields, initial, onApply, onRemove, onCancel }: { f
                     key={f.id}
                     type="button"
                     onClick={() => setClause({ field: f.id, op: defaultOperator(f as FilterField<unknown>), values: [] })}
-                    className="flex min-h-8 items-center justify-between gap-2 rounded-control px-2 text-left text-[13px] text-ink-2 hover:bg-hover focus-visible:bg-hover max-md:min-h-11 pointer-coarse:min-h-11"
+                    className="flex min-h-8 items-center justify-between gap-2 rounded-control px-2 text-start text-[13px] text-ink-2 hover:bg-hover focus-visible:bg-hover max-md:min-h-11 pointer-coarse:min-h-11"
                   >
                     <span className="truncate">{fieldLabel(f, packs)}</span>
                     <span className="text-[11px] text-ink-4">{t(`filter.type.${f.type}`)}</span>
@@ -277,7 +277,7 @@ function ActiveChip<Row>({ clause, fields, onChange, onRemove, known }: { clause
       <Popover
         label={t("filter.editFilter", { field: txt.field })}
         trigger={(p) => (
-          <button {...p} ref={p.ref as (el: HTMLButtonElement | null) => void} type="button" className="flex h-8 items-center gap-1 pl-3 pr-1.5 hover:bg-action/10 max-md:h-11 pointer-coarse:h-11">
+          <button {...p} ref={p.ref as (el: HTMLButtonElement | null) => void} type="button" className="flex h-8 items-center gap-1 ps-3 pe-1.5 hover:bg-action/10 max-md:h-11 pointer-coarse:h-11">
             <span className="text-ink-3">{txt.field}</span>
             <span className="text-ink-4">{txt.op}</span>
             {txt.value && <span className="max-w-[220px] truncate font-medium">{txt.value}</span>}
@@ -336,7 +336,7 @@ export function ListSearch({ value, onChange, placeholder, className }: { value:
   }, []);
   return (
     <label className={cn("relative flex min-w-0 items-center", className)}>
-      <IconSearch size={14} className="pointer-events-none absolute left-2.5 text-ink-4" />
+      <IconSearch size={14} className="pointer-events-none absolute start-2.5 text-ink-4" />
       <input
         ref={ref}
         type="search"
@@ -351,9 +351,9 @@ export function ListSearch({ value, onChange, placeholder, className }: { value:
         }}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-8 w-full rounded-control border border-control bg-panel pl-8 pr-7 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-4 focus:border-action max-md:h-11 pointer-coarse:h-11 [&::-webkit-search-cancel-button]:hidden"
+        className="h-8 w-full rounded-control border border-control bg-panel ps-8 pe-7 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-4 focus:border-action max-md:h-11 pointer-coarse:h-11 [&::-webkit-search-cancel-button]:hidden"
       />
-      {!draft && <kbd className="mono pointer-events-none absolute right-2 rounded border border-control px-1 text-[10.5px] text-ink-4 max-md:hidden">/</kbd>}
+      {!draft && <kbd className="mono pointer-events-none absolute end-2 rounded border border-control px-1 text-[10.5px] text-ink-4 max-md:hidden">/</kbd>}
       {draft && (
         <button
           type="button"
@@ -362,7 +362,7 @@ export function ListSearch({ value, onChange, placeholder, className }: { value:
             onChange("");
           }}
           aria-label={placeholder}
-          className="absolute right-1 flex size-6 items-center justify-center rounded text-ink-4 hover:text-ink max-md:size-10"
+          className="absolute end-1 flex size-6 items-center justify-center rounded text-ink-4 hover:text-ink max-md:size-10 pointer-coarse:size-10"
         >
           <IconClose size={12} />
         </button>
@@ -417,7 +417,7 @@ export function FilterBar<Row>({ list, searchPlaceholder, groupOptions = [], sor
     <div className={cn("flex flex-col gap-2", className)} role="search" aria-label={t("filter.barLabel")}>
       <div className="flex flex-wrap items-center gap-2">
         <ListSearch value={list.q} onChange={(q) => list.set({ q }, { history: "replace" })} placeholder={searchPlaceholder ?? t("filter.search")} className="w-[260px] max-md:order-1 max-md:w-auto max-md:min-w-0 max-md:flex-1" />
-        <div className="-mx-4 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] max-md:order-3 max-md:basis-full md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+        <div className="-mx-4 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] max-wide:order-3 max-wide:basis-full md:mx-0 md:px-0 wide:flex-wrap wide:overflow-visible">
           {list.quickFilters.map((qf) => {
             const on = list.quick.includes(qf.id);
             return (
@@ -475,7 +475,7 @@ export function FilterBar<Row>({ list, searchPlaceholder, groupOptions = [], sor
             </button>
           )}
         </div>
-        <div className="flex items-center gap-1.5 max-md:order-2">
+        <div className="flex items-center gap-1.5 max-md:order-2 max-wide:ms-auto">
           {groupOptions.length > 0 && (
             <Menu
               label={t("filter.groupBy")}

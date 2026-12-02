@@ -125,7 +125,7 @@ export function ConflictDialog<R extends object>({
                         <label
                           key={c}
                           className={cn(
-                            "flex cursor-pointer items-start gap-2.5 border-line-soft px-3 py-2.5 text-[13px] transition-colors md:border-l",
+                            "flex cursor-pointer items-start gap-2.5 border-line-soft px-3 py-2.5 text-[13px] transition-colors md:border-s",
                             pick === c ? "bg-action-tint" : "hover:bg-subtle",
                           )}
                         >

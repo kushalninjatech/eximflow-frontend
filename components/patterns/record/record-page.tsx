@@ -340,7 +340,7 @@ export function RecordPage(p: RecordPageProps) {
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {p.back && (
-              <Link href={p.back.href} className="-ml-1.5 inline-flex h-7 items-center gap-1 rounded-control px-1.5 text-[12.5px] text-ink-4 hover:bg-hover hover:text-ink max-md:h-11 pointer-coarse:h-11">
+              <Link href={p.back.href} className="-ms-1.5 inline-flex h-7 items-center gap-1 rounded-control px-1.5 text-[12.5px] text-ink-4 hover:bg-hover hover:text-ink max-md:h-11 pointer-coarse:h-11">
                 <IconArrowLeft size={13} />
                 {p.back.label}
               </Link>

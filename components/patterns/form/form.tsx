@@ -277,8 +277,8 @@ export function FormField({ field: f, form, disabled }: { field: FieldSpec; form
     const cf = f.currencyField ?? `${f.name}_currency`;
     control = (
       <div className={cn("flex overflow-hidden rounded-control border border-control bg-panel focus-within:border-action focus-within:shadow-[0_0_0_3px_var(--color-action-tint)]", err && "border-block")}>
-        <input {...common} inputMode="decimal" autoComplete="off" value={value} placeholder="0.00" onChange={(e) => form.setValue(f.name, e.target.value)} className="mono h-9 min-w-0 flex-1 bg-transparent px-3 text-right text-[14px] outline-none max-md:h-11 pointer-coarse:h-11" />
-        <select aria-label={t("form.currencyOf", { field: f.label })} value={str(form.values[cf])} disabled={disabled || f.readOnly} onChange={(e) => form.setValue(cf, e.target.value)} className="mono h-9 border-l border-control bg-subtle px-2 text-[13px] text-ink-2 outline-none max-md:h-11 pointer-coarse:h-11">
+        <input {...common} inputMode="decimal" autoComplete="off" value={value} placeholder="0.00" onChange={(e) => form.setValue(f.name, e.target.value)} className="mono h-9 min-w-0 flex-1 bg-transparent px-3 text-end text-[14px] outline-none max-md:h-11 pointer-coarse:h-11" />
+        <select aria-label={t("form.currencyOf", { field: f.label })} value={str(form.values[cf])} disabled={disabled || f.readOnly} onChange={(e) => form.setValue(cf, e.target.value)} className="mono h-9 border-s border-control bg-subtle px-2 text-[13px] text-ink-2 outline-none max-md:h-11 pointer-coarse:h-11">
           {(f.currencies ?? ["USD", "EUR", "GBP", "AED", "INR", "BRL", "KES", "VND", "JPY", "CNY"]).map((c) => (
             <option key={c} value={c}>
               {c}
@@ -298,13 +298,13 @@ export function FormField({ field: f, form, disabled }: { field: FieldSpec; form
         value={value}
         placeholder={f.placeholder}
         onChange={(e) => form.setValue(f.name, e.target.value)}
-        className={cn(CONTROL, numeric && "mono text-right", f.unit && "rounded-r-none")}
+        className={cn(CONTROL, numeric && "mono text-end", f.unit && "rounded-e-none")}
       />
     );
     control = f.unit ? (
       <div className="flex">
         {input}
-        <span className="flex h-9 shrink-0 items-center rounded-r-control border border-l-0 border-control bg-subtle px-2.5 text-[13px] text-ink-4 max-md:h-11 pointer-coarse:h-11">{f.unit}</span>
+        <span className="flex h-9 shrink-0 items-center rounded-e-control border border-s-0 border-control bg-subtle px-2.5 text-[13px] text-ink-4 max-md:h-11 pointer-coarse:h-11">{f.unit}</span>
       </div>
     ) : (
       input
@@ -322,7 +322,7 @@ export function FormField({ field: f, form, disabled }: { field: FieldSpec; form
             </span>
           )}
           {f.ai && (
-            <span className="ml-auto inline-flex items-center gap-1 text-[11.5px] font-normal text-ink-4">
+            <span className="ms-auto inline-flex items-center gap-1 text-[11.5px] font-normal text-ink-4">
               <span aria-hidden="true" className="size-3 rounded-[4px] bg-gradient-to-br from-ai-cyan via-ai-blue to-ai-coral" />
               {t("form.suggestedByAi", { pct: Math.round(f.ai.confidence * 100) })}
             </span>

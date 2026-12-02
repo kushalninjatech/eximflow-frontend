@@ -133,7 +133,7 @@ export function MentionInput({
         className="block w-full resize-none rounded-control border border-control bg-panel px-3 py-2 text-[13.5px] leading-5 text-ink outline-none placeholder:text-ink-4 focus:border-action focus:shadow-[0_0_0_3px_var(--color-action-tint)]"
       />
       {query && matches.length > 0 && (
-        <ul id="mention-list" role="listbox" aria-label={t("comments.mention")} className="absolute bottom-full left-0 z-30 mb-1 w-64 overflow-hidden rounded-card border border-line bg-panel p-1 shadow-lift">
+        <ul id="mention-list" role="listbox" aria-label={t("comments.mention")} className="absolute bottom-full start-0 z-30 mb-1 w-64 overflow-hidden rounded-card border border-line bg-panel p-1 shadow-lift">
           {matches.map((m, i) => (
             <li
               key={m.user_id}
@@ -217,7 +217,7 @@ function CommentItem({ c, members, readOnly }: { c: Comment; members: Member[]; 
                 { id: "delete", label: t("comments.delete"), tone: "danger", onSelect: () => archive.mutate({ path: { comment_id: c.id }, ifMatch: etagFor(c.version) }, { onError: (e) => toast(errorMessage(e), { tone: "block" }) }) },
               ]}
               trigger={(p) => (
-                <button {...p} type="button" aria-label={t("comments.actions")} className="ml-auto flex size-6 items-center justify-center rounded text-ink-4 opacity-0 hover:bg-hover group-hover/c:opacity-100 focus-visible:opacity-100 max-md:size-9 max-md:opacity-100">
+                <button {...p} type="button" aria-label={t("comments.actions")} className="ms-auto flex size-6 items-center justify-center rounded text-ink-4 opacity-0 hover:bg-hover group-hover/c:opacity-100 focus-visible:opacity-100 max-md:size-9 max-md:opacity-100">
                   <IconMore size={14} />
                 </button>
               )}
@@ -298,7 +298,7 @@ export function CommentsPanel({ subject, readOnly, compact, className }: { subje
           <MentionInput value={draft} onChange={setDraft} onSubmit={post} members={all} label={t("comments.write")} placeholder={t("comments.placeholder")} />
           <div className="flex items-center justify-between">
             <span className="text-[11.5px] text-ink-4 max-md:hidden">{t("comments.hint")}</span>
-            <button type="submit" disabled={!draft.trim() || create.isPending} className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-40 max-md:h-11 pointer-coarse:h-11">
+            <button type="submit" disabled={!draft.trim() || create.isPending} className="ms-auto inline-flex h-8 items-center gap-1.5 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-40 max-md:h-11 pointer-coarse:h-11">
               <IconSend size={13} />
               {create.isPending ? t("common.saving") : t("comments.post")}
             </button>

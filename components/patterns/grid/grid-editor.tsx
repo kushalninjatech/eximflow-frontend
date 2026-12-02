@@ -115,7 +115,7 @@ function PasteMapping<R extends GridRow>({ data, columns, onCancel, onApply }: {
               <thead>
                 <tr className="bg-subtle">
                   {headers.map((h, i) => (
-                    <th key={i} className="min-w-[140px] border-b border-r border-line px-2 py-2 text-left align-top font-normal last:border-r-0">
+                    <th key={i} className="min-w-[140px] border-b border-e border-line px-2 py-2 text-start align-top font-normal last:border-e-0">
                       <span className="mb-1.5 block truncate text-[11.5px] text-ink-4">{h || t("grid.pastedColumn", { n: i + 1 })}</span>
                       <select
                         value={mapping[i] ?? ""}
@@ -138,7 +138,7 @@ function PasteMapping<R extends GridRow>({ data, columns, onCancel, onApply }: {
                 {body.slice(0, 4).map((r, ri) => (
                   <tr key={ri}>
                     {headers.map((_, i) => (
-                      <td key={i} className={cn("max-w-[200px] truncate border-b border-r border-line-soft px-2 py-1.5 last:border-r-0", !mapping[i] && "text-ink-4 line-through")}>
+                      <td key={i} className={cn("max-w-[200px] truncate border-b border-e border-line-soft px-2 py-1.5 last:border-e-0", !mapping[i] && "text-ink-4 line-through")}>
                         {r[i] ?? ""}
                       </td>
                     ))}
@@ -228,7 +228,7 @@ function PickerEditor<R extends GridRow>({ col, initial, onPick, onCancel, onTex
         }}
         className="size-full rounded-[3px] border-2 border-action bg-panel px-2 text-[13px] outline-none"
       />
-      <ul id={listId} role="listbox" aria-label={col.header} className="absolute left-0 top-full mt-1 max-h-64 w-[max(100%,320px)] overflow-auto rounded-card border border-line bg-panel p-1 shadow-lift">
+      <ul id={listId} role="listbox" aria-label={col.header} className="absolute start-0 top-full mt-1 max-h-64 w-[max(100%,320px)] overflow-auto rounded-card border border-line bg-panel p-1 shadow-lift">
         {loading && results.length === 0 && <li className="px-2.5 py-2 text-[12.5px] text-ink-4">{t("common.loading")}</li>}
         {!loading && results.length === 0 && !create && <li className="px-2.5 py-2 text-[12.5px] text-ink-4">{t("grid.noMatches")}</li>}
         {results.map((o, i) => (
@@ -617,7 +617,7 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
                         ))}
                       </select>
                     ) : col.type === "picker" ? (
-                      <button type="button" onClick={() => (setActive({ r: ri, c: ci }), setEditing({ r: ri, c: ci, draft: display(col, row) }))} className={cn("relative flex h-11 items-center rounded-control border bg-panel px-3 text-left text-[14px] text-ink", err ? "border-block" : "border-control")}>
+                      <button type="button" onClick={() => (setActive({ r: ri, c: ci }), setEditing({ r: ri, c: ci, draft: display(col, row) }))} className={cn("relative flex h-11 items-center rounded-control border bg-panel px-3 text-start text-[14px] text-ink", err ? "border-block" : "border-control")}>
                         {display(col, row) || <span className="text-ink-4">{col.placeholder ?? t("grid.choose", { field: col.header })}</span>}
                         {editing && editing.r === ri && editing.c === ci && (
                           <PickerEditor col={col} row={row} initial={editing.draft} onPick={pick} onCancel={() => setEditing(null)} onText={() => setEditing(null)} />
@@ -631,9 +631,9 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
                           inputMode={numeric(col.type) ? "decimal" : undefined}
                           onBlur={(e) => e.target.value !== cellValue(col, row) && commit(setCell(ri, ci, e.target.value))}
                           aria-invalid={!!err}
-                          className={cn("h-11 w-full min-w-0 rounded-control border border-control bg-panel px-3 text-[14px] text-ink outline-none focus:border-action aria-[invalid=true]:border-block", numeric(col.type) && "mono text-right", unit && "rounded-r-none")}
+                          className={cn("h-11 w-full min-w-0 rounded-control border border-control bg-panel px-3 text-[14px] text-ink outline-none focus:border-action aria-[invalid=true]:border-block", numeric(col.type) && "mono text-end", unit && "rounded-e-none")}
                         />
-                        {unit && <span className="flex h-11 items-center rounded-r-control border border-l-0 border-control bg-subtle px-2 text-[13px]">{unit}</span>}
+                        {unit && <span className="flex h-11 items-center rounded-e-control border border-s-0 border-control bg-subtle px-2 text-[13px]">{unit}</span>}
                       </span>
                     )}
                     {err && <span className="text-[12px] text-block-ink">{err}</span>}
@@ -721,12 +721,12 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
           onPointerUp={() => (dragging.current = false)}
         >
           <div role="row" className="contents">
-            <div role="columnheader" className="sticky left-0 top-0 z-20 border-b border-r border-line bg-subtle" />
+            <div role="columnheader" className="sticky start-0 top-0 z-20 border-b border-e border-line bg-subtle" />
             {columns.map((c) => (
-              <div key={c.key} role="columnheader" className={cn("sticky top-0 z-10 flex h-9 items-center border-b border-r border-line bg-subtle px-2 text-[12px] font-medium text-ink-3 last:border-r-0", numeric(c.type) && "justify-end")}>
+              <div key={c.key} role="columnheader" className={cn("sticky top-0 z-10 flex h-9 items-center border-b border-e border-line bg-subtle px-2 text-[12px] font-medium text-ink-3 last:border-e-0", numeric(c.type) && "justify-end")}>
                 <span className="truncate">{c.header}</span>
                 {c.required && (
-                  <span className="ml-0.5 text-block" aria-hidden="true">
+                  <span className="ms-0.5 text-block" aria-hidden="true">
                     *
                   </span>
                 )}
@@ -735,7 +735,7 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
           </div>
           {shownRows.map((row, ri) => (
             <div key={row.id} role="row" aria-rowindex={ri + 2} className="group/row contents">
-              <div role="rowheader" className={cn("sticky left-0 z-[5] flex items-center justify-between border-b border-r border-line-soft bg-subtle pl-2 pr-0.5 text-[11.5px] text-ink-4", ri >= sel.r0 && ri <= sel.r1 && "bg-action-tint text-action")} style={{ height: ROW_H }}>
+              <div role="rowheader" className={cn("sticky start-0 z-[5] flex items-center justify-between border-b border-e border-line-soft bg-subtle ps-2 pe-0.5 text-[11.5px] text-ink-4", ri >= sel.r0 && ri <= sel.r1 && "bg-action-tint text-action")} style={{ height: ROW_H }}>
                 <span className="mono">{ri + 1}</span>
                 {!readOnly && (
                   <Menu
@@ -785,7 +785,7 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
                     onPointerEnter={() => dragging.current && setActive({ r: ri, c: ci })}
                     onDoubleClick={() => startEdit({ r: ri, c: ci })}
                     className={cn(
-                      "relative flex min-w-0 items-center border-b border-r border-line-soft px-2 text-[13px] last:border-r-0",
+                      "relative flex min-w-0 items-center border-b border-e border-line-soft px-2 text-[13px] last:border-e-0",
                       numeric(col.type) && "justify-end",
                       selected && !isActive ? "bg-action-tint text-ink" : ro ? "bg-sunken text-ink-3" : "bg-panel text-ink",
                       isActive && "z-[2] shadow-[inset_0_0_0_2px_var(--color-action)]",
@@ -819,7 +819,7 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
                     ) : (
                       <>
                         <span className={cn("min-w-0 truncate", numeric(col.type) && "mono", !text && "text-ink-4")}>{text || (isActive && !ro ? (col.placeholder ?? "") : "")}</span>
-                        {unit && text && <span className="ml-1 shrink-0 text-[11.5px] text-ink-4">{unit}</span>}
+                        {unit && text && <span className="ms-1 shrink-0 text-[11.5px] text-ink-4">{unit}</span>}
                       </>
                     )}
                   </div>
@@ -904,7 +904,7 @@ function CellInput<R extends GridRow>({ col, initial, onCommit, onCancel }: { co
         ))}
       </select>
     );
-  return <input ref={ref} defaultValue={initial} onKeyDown={keys} onBlur={(e) => onCommit(e.target.value, null)} aria-label={col.header} inputMode={numeric(col.type) ? "decimal" : undefined} className={cn(cls, numeric(col.type) && "mono text-right")} />;
+  return <input ref={ref} defaultValue={initial} onKeyDown={keys} onBlur={(e) => onCommit(e.target.value, null)} aria-label={col.header} inputMode={numeric(col.type) ? "decimal" : undefined} className={cn(cls, numeric(col.type) && "mono text-end")} />;
 }
 
 function TotalBar({ t, items, count, noun, errors, onNextError, sticky }: { t: PatternsT; items: TotalItem[]; count: number; noun?: string; errors: number; onNextError?: () => void; sticky?: boolean }) {
@@ -923,7 +923,7 @@ function TotalBar({ t, items, count, noun, errors, onNextError, sticky }: { t: P
             {t("grid.errors", { count: errors })}
           </span>
         ))}
-      <span className="ml-auto flex flex-wrap items-baseline gap-x-6 gap-y-1">
+      <span className="ms-auto flex flex-wrap items-baseline gap-x-6 gap-y-1">
         {items.map((it) => (
           <span key={it.label} className="flex items-baseline gap-2">
             <span className="text-ink-4">{it.label}</span>

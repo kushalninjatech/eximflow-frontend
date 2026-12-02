@@ -171,7 +171,7 @@ export function FilesPanel({ subject, readOnly, className }: { subject: Subject;
                       </button>
                     </form>
                   ) : (
-                    <button type="button" onClick={() => previewable && setPreviewing(f)} className={cn("flex min-w-0 items-center gap-2 text-left text-[13.5px] font-medium", previewable ? "hover:text-action" : "cursor-default")}>
+                    <button type="button" onClick={() => previewable && setPreviewing(f)} className={cn("flex min-w-0 items-center gap-2 text-start text-[13.5px] font-medium", previewable ? "hover:text-action" : "cursor-default")}>
                       <span className="truncate">{f.label ?? f.original_filename}</span>
                       {f.version > 1 && <span className="mono shrink-0 rounded-[5px] bg-canvas px-1 text-[10.5px] text-ink-4">v{f.version}</span>}
                     </button>

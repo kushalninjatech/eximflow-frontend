@@ -164,7 +164,7 @@ export function ReceivedDocumentReview({ screen = "DOC-05", documentId, title, r
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[12px] text-ink-4">
                         {f.label}
-                        {f.is_high_stakes && <span className="ml-1.5 rounded-[4px] bg-canvas px-1 text-[10.5px] text-ink-3">{t("review.highStakes")}</span>}
+                        {f.is_high_stakes && <span className="ms-1.5 rounded-[4px] bg-canvas px-1 text-[10.5px] text-ink-3">{t("review.highStakes")}</span>}
                       </span>
                       <span className={cn("rounded-full px-1.5 py-0.5 text-[11px] font-medium", f.status === "needs_review" ? ((f.confidence ?? 1) < 0.8 ? "bg-block-tint text-block-ink" : "bg-warn-tint text-warn-ink") : f.status === "auto_accepted" ? "bg-canvas text-ink-4" : "bg-ok-tint text-ok-ink")}>
                         {t(`review.status.${f.status}`)}

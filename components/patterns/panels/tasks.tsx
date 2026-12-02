@@ -51,7 +51,7 @@ function TaskRow({ task, readOnly }: { task: Task; readOnly?: boolean }) {
         </label>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
           <span className={cn("text-[13.5px] leading-5", done ? "text-ink-4 line-through decoration-ink-6" : "text-ink")}>
-            {task.source === "ai" && <AiMark size={11} className="mr-1.5 inline-block rounded-[3px] align-[-1px]" />}
+            {task.source === "ai" && <AiMark size={11} className="me-1.5 inline-block rounded-[3px] align-[-1px]" />}
             {task.title}
           </span>
           <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px]">
@@ -95,7 +95,7 @@ function TaskRow({ task, readOnly }: { task: Task; readOnly?: boolean }) {
         )}
       </div>
       {open && (
-        <ul className="m-0 ml-8 mt-1.5 flex list-none flex-col gap-1 border-l border-line-soft p-0 pl-3">
+        <ul className="m-0 ms-8 mt-1.5 flex list-none flex-col gap-1 border-s border-line-soft p-0 ps-3">
           {task.checklist.map((i) => (
             <li key={i.id} className="flex items-center gap-2 text-[13px]">
               <Checkbox
@@ -157,7 +157,7 @@ export function TasksPanel({ subject, readOnly, className }: { subject: Subject;
             add();
           }}
         >
-          <IconPlus size={14} className="ml-1.5 text-ink-4" />
+          <IconPlus size={14} className="ms-1.5 text-ink-4" />
           <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("tasks.new")} aria-label={t("tasks.new")} className="h-8 min-w-[140px] flex-1 bg-transparent px-1 text-[13.5px] outline-none placeholder:text-ink-4 max-md:h-11 pointer-coarse:h-11" />
           <input type="date" value={due} onChange={(e) => setDue(e.target.value)} aria-label={t("tasks.due")} className="h-8 rounded-[6px] border border-line-soft bg-subtle px-1.5 text-[12px] text-ink-3 outline-none max-md:h-11 pointer-coarse:h-11" />
           <select value={assignee} onChange={(e) => setAssignee(e.target.value)} aria-label={t("tasks.owner")} className="h-8 max-w-[140px] rounded-[6px] border border-line-soft bg-subtle px-1.5 text-[12px] text-ink-3 outline-none max-md:h-11 pointer-coarse:h-11">

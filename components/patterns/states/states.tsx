@@ -330,7 +330,7 @@ export function GridSkeleton({ rows = 6, columns = 6 }: { rows?: number; columns
       {Array.from({ length: rows + 1 }, (_, r) => (
         <div key={r} className={cn("grid border-b border-line-soft", r === 0 && "bg-subtle")} style={{ gridTemplateColumns: `40px repeat(${columns}, minmax(0,1fr))` }}>
           {Array.from({ length: columns + 1 }, (_, i) => (
-            <span key={i} className="flex h-9 items-center border-r border-line-soft px-2">
+            <span key={i} className="flex h-9 items-center border-e border-line-soft px-2">
               <Bar className="h-2.5 w-3/4" />
             </span>
           ))}
