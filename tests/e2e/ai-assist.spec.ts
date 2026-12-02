@@ -301,6 +301,26 @@ test.describe("External systems (AIA-04)", () => {
     await noHorizontalScroll(page);
   });
 
+  test("connect a partner: the address is checked, then finish connecting", async ({ page }) => {
+    await page.goto("/settings/external-systems?tab=partners");
+    await page.getByRole("button", { name: "Connect a partner" }).click();
+    const dialog = page.getByRole("dialog", { name: "Connect a partner" });
+    await dialog.getByRole("button", { name: "Connect partner" }).click();
+    await expect(dialog.getByText("Choose a partner").first()).toBeVisible();
+    await dialog.getByRole("combobox", { name: /Partner/ }).click();
+    await page.getByRole("option", { name: /Oceanic Line/ }).click();
+    await dialog.getByRole("textbox", { name: /Server address/ }).fill("http://mcp.oceanic-line.example/v1");
+    await dialog.getByRole("button", { name: "Connect partner" }).click();
+    await expect(dialog.getByText("The address must start with https://.")).toBeVisible();
+    await dialog.getByRole("textbox", { name: /Server address/ }).fill("https://mcp.oceanic-line.example/v1");
+    await dialog.getByRole("button", { name: "Connect partner" }).click();
+    await expect(page.getByText("Oceanic Line added. Finish connecting with their consent.").first()).toBeVisible();
+    const oceanic = page.getByRole("listitem").filter({ hasText: "Oceanic Line" }).first();
+    await oceanic.getByRole("button", { name: "Finish connecting" }).click();
+    await expect(page.getByText("Partner connected. Choose which tools to allow.").first()).toBeVisible();
+    await noHorizontalScroll(page);
+  });
+
   test("assistants: verify Harbor Lane; Mekong and Sertão can't be verified; filter the log to failures", async ({ page }) => {
     await page.goto("/settings/external-systems?tab=assistants");
     const harbor = page.getByRole("listitem").filter({ hasText: "Harbor Lane Foods Inc." });
@@ -395,6 +415,14 @@ test.describe("AI features and usage (AIA-06)", () => {
     await noHorizontalScroll(page);
   });
 
+  test("usage downloads as CSV for the month", async ({ page }) => {
+    test.skip(isPhone(page), "same link on the phone");
+    await page.goto("/settings/ai/usage");
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Download usage (CSV)" }).click()]);
+    expect(download.suggestedFilename()).toMatch(/^ai-usage-\d{4}-\d{2}\.csv$/);
+    await expect(page.getByText("Each record counts once this month, however often AI works on it")).toBeVisible();
+  });
+
   test("sales sees quantities without cost", async ({ page }) => {
     await as(page, "demo_sales");
     await page.goto("/settings/ai/usage");
@@ -423,6 +451,27 @@ test.describe("Recovery plans (AIA-07)", () => {
     await expect(drawer.getByText(/Chose “Rebook with Kestrel/)).toBeVisible();
     await noHorizontalScroll(page);
     if (!isPhone(page)) await axe(page);
+  });
+
+  test("plan a recovery for a shipment with none open; the new plan opens", async ({ page }) => {
+    await page.goto("/ai/recovery");
+    await page.getByRole("button", { name: "Plan recovery" }).click();
+    const pick = page.getByRole("dialog", { name: "Plan a recovery" });
+    await expect(pick.getByRole("button", { name: "Continue" })).toBeDisabled();
+    await pick.getByRole("combobox", { name: /Shipment/ }).click();
+    await page.getByRole("option", { name: /EXP-0425/ }).click();
+    await pick.getByRole("button", { name: "Continue" }).click();
+    const plan = page.getByRole("dialog", { name: "Plan the recovery" });
+    await plan.getByRole("combobox", { name: /What happened/ }).click();
+    await page.getByRole("option", { name: "Arrival late" }).click();
+    await plan.getByRole("button", { name: "Plan recovery" }).click();
+    await expect(page.getByText("Recovery options are ready to compare").first()).toBeVisible();
+    await expect(page).toHaveURL(/[?&]id=/);
+    const drawer = page.getByRole("dialog", { name: /EXP-0425/ });
+    await expect(drawer.getByRole("radio").first()).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(drawer).toBeHidden();
+    await expect(page.getByRole("button", { name: /Arrival late/ }).filter({ hasText: "EXP-0425" }).first()).toBeVisible();
   });
 
   test("a viewer gets Hidden for your role", async ({ page }) => {

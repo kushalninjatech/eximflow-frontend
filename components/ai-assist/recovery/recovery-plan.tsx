@@ -138,7 +138,7 @@ function OptionCard({ o, selected, chosen, onSelect, disabled }: { o: OptionView
   );
 }
 
-export function ReplanDialog({ open, onClose, shipmentId, kind }: { open: boolean; onClose: () => void; shipmentId: string; kind?: ExceptionKind }) {
+export function ReplanDialog({ open, onClose, shipmentId, kind, onPlanned }: { open: boolean; onClose: () => void; shipmentId: string; kind?: ExceptionKind; onPlanned?: (exceptionId: string) => void }) {
   const t = useT("purser");
   const toast = useToast();
   const errorText = useErrorText();
@@ -163,9 +163,10 @@ export function ReplanDialog({ open, onClose, shipmentId, kind }: { open: boolea
               plan.mutate(
                 { kind: k, note: note.trim() || null },
                 {
-                  onSuccess: () => {
-                    toast(t("exceptions.planned"), { tone: "ok" });
+                  onSuccess: (e) => {
+                    toast(t("exceptions.plannedToast"), { tone: "ok" });
                     onClose();
+                    onPlanned?.(e.id);
                   },
                   onError: (e) => toast(isApiError(e) && (e as ApiError).code === "shipment_closed" ? t("exceptions.shipmentClosed") : errorText(e), { tone: "block" }),
                 },

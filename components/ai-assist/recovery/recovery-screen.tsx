@@ -7,6 +7,8 @@ import { formatRelative } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { isApiError } from "@/lib/api/core/errors";
 import { usePermission } from "@/lib/permissions";
+import { useAiEnabled } from "@/lib/api/me";
+import { AiMark } from "@/components/ai";
 import { exceptionTone, useExceptions, usePlannableShipments, useShipmentExceptions, type ExceptionListItem } from "@/lib/api/exception-planner";
 import { citationHref } from "@/lib/api/purser";
 import { Button, Dialog, Drawer, EmptyState, PartyChip, Select } from "@/components/ui";
@@ -39,7 +41,7 @@ function ExceptionRow({ e, onOpen, i }: { e: ExceptionListItem; onOpen: () => vo
   );
 }
 
-function PlanNewDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+function PlanNewDialog({ open, onClose, onPlanned }: { open: boolean; onClose: () => void; onPlanned: (shipmentId: string, exceptionId: string) => void }) {
   const t = useT("purser");
   const shipments = usePlannableShipments(open);
   const [id, setId] = useState("");
@@ -49,7 +51,7 @@ function PlanNewDialog({ open, onClose }: { open: boolean; onClose: () => void }
     setId("");
     onClose();
   };
-  if (next && id) return <ReplanDialog open shipmentId={id} onClose={done} />;
+  if (next && id) return <ReplanDialog open shipmentId={id} onClose={done} onPlanned={(e) => onPlanned(id, e)} />;
   return (
     <Dialog
       open={open}
@@ -82,6 +84,7 @@ export function RecoveryScreen() {
   const [shipment] = useParam("shipment");
   const setParams = useSetParams();
   const [planning, setPlanning] = useState(false);
+  const ai = useAiEnabled();
   const list = useExceptions({});
   const open = list.items.filter((e) => e.status === "open");
   const closed = list.items.filter((e) => e.status !== "open");
@@ -105,6 +108,12 @@ export function RecoveryScreen() {
       />
       <PageBody width="narrow">
         <p className="m-0 -mt-1 text-[13px] text-ink-4 md:hidden">{t("exceptions.subtitle")}</p>
+        {!ai.loading && !ai.enabled && (
+          <p role="status" className="m-0 flex items-start gap-2 rounded-card border border-line bg-subtle px-4 py-3 text-[13px] leading-5 text-ink-3">
+            <AiMark size={14} className="mt-0.5 shrink-0 opacity-60 grayscale" />
+            {t("exceptions.aiOff")}
+          </p>
+        )}
         {list.query.isLoading ? (
           <CardsSkeleton />
         ) : hidden ? (
@@ -167,7 +176,7 @@ export function RecoveryScreen() {
       >
         {id && shipment && <RecoveryPlan shipmentId={shipment} exceptionId={id} />}
       </Drawer>
-      <PlanNewDialog open={planning} onClose={() => setPlanning(false)} />
+      <PlanNewDialog open={planning} onClose={() => setPlanning(false)} onPlanned={(shipment, e) => setParams({ shipment, id: e }, { push: true })} />
     </div>
   );
 }

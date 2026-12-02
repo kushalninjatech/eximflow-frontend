@@ -624,6 +624,7 @@
     "optionsWaiting": "{count, plural, one {# option to choose} other {# options to choose}}",
     "planHint": "Pick the shipment whose plan broke; you'll say what happened next.",
     "planned": "Planned {date}",
+    "plannedToast": "Recovery options are ready to compare",
     "planTitle": "Plan a recovery",
     "replan": "Plan again",
     "replanHint": "Options are worked out again from the shipment's latest facts.",
