@@ -196,7 +196,7 @@ test.describe("audit flows", () => {
     await page.getByRole("button", { name: "Create draft purchase order" }).click();
     await expect(page.getByText(/created as a draft/)).toBeVisible();
     await expect(page).toHaveURL(/\/purchasing\/orders\/[0-9a-f-]{36}$/);
-    await expect(page.getByText("Mekong Textile").first()).toBeVisible();
+    await expect(page.getByText("Mekong Textile").filter({ visible: true }).first()).toBeVisible();
   });
 
   test("recording an inspection needs the agency, then saves", async ({ page }) => {
