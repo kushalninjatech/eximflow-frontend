@@ -45,14 +45,13 @@ function useAnchored(anchor: RefObject<HTMLElement | null>, open: boolean, minWi
       const up = below < want && above > below;
       const rtl = getComputedStyle(a).direction === "rtl";
       const left = rtl ? r.right - width : r.left;
-      // TV widths zoom <body> (globals.css): rects are in viewport px, but this list's own px are zoomed again.
+      // The list inherits body zoom (TV breakpoints in globals.css), which would scale these viewport px again.
       const z = (el as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom || 1;
-      const px = (v: number) => `${v / z}px`;
-      el.style.left = px(Math.max(8, Math.min(left, window.innerWidth - width - 8)));
-      el.style.width = px(width);
-      el.style.maxHeight = px(Math.max(140, Math.min(320, up ? above : below)));
-      el.style.top = up ? "" : px(r.bottom + 4);
-      el.style.bottom = up ? px(window.innerHeight - r.top + 4) : "";
+      el.style.left = `${Math.max(8, Math.min(left, window.innerWidth - width - 8)) / z}px`;
+      el.style.width = `${width / z}px`;
+      el.style.maxHeight = `${Math.max(140, Math.min(320, up ? above : below)) / z}px`;
+      el.style.top = up ? "" : `${(r.bottom + 4) / z}px`;
+      el.style.bottom = up ? `${(window.innerHeight - r.top + 4) / z}px` : "";
     };
     place();
     let raf = 0;

@@ -1,0 +1,4 @@
+{
+  "/reports/[key]": ["order-book", "shipments", "pending-documents", "ageing", "realisation", "incentives", "export-register", "lc", "sales", "margin", "freight", "licences"],
+  "/reports/dashboards/[id]": ["72646200-0000-4000-8000-000000000001"]
+}

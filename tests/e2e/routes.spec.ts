@@ -93,7 +93,8 @@ for (const { route, url } of visits) {
     expect(res?.status(), "HTTP status").toBe(200);
     await page.waitForLoadState("networkidle");
     await expect(page.locator("h1").first()).toBeAttached();
-    const h1s = await page.locator("h1").count();
+    // Headings inside aria-hidden/inert previews (e.g. print gallery thumbnails) are not part of the page outline.
+    const h1s = await page.locator('h1:not([aria-hidden="true"] *, [inert] *)').count();
     if (known(route, "h1") && h1s !== 1) info.annotations.push({ type: "known issue", description: `${h1s} h1 elements` });
     else expect(h1s, "exactly one h1").toBe(1);
 
