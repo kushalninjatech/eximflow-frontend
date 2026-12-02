@@ -38,10 +38,12 @@ export function Dialog({ open, onClose, title, description, children, footer, si
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descId = useId();
+  const opener = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) {
+      opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       if (typeof d.showModal === "function") d.showModal();
       else d.setAttribute("open", "");
     }
@@ -50,6 +52,18 @@ export function Dialog({ open, onClose, title, description, children, footer, si
       else d.removeAttribute("open");
     }
   }, [open]);
+  // A dialog its caller unmounts while open (`{x && <Dialog open />}`) never runs close(), so the browser can't
+  // return focus: give it back to the control that opened it.
+  useEffect(
+    () => () => {
+      const el = opener.current;
+      if (!el) return;
+      requestAnimationFrame(() => {
+        if (el.isConnected && (!document.activeElement || document.activeElement === document.body)) el.focus({ preventScroll: true });
+      });
+    },
+    [],
+  );
   return (
     <dialog
       ref={ref}

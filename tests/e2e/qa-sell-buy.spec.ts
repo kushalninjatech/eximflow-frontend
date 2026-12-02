@@ -215,13 +215,13 @@ test.describe("keyboard: each area's main action", () => {
     { url: "/sales/quotations", action: /^New quotation$/, dialog: /quotation/i },
     { url: `/sales/enquiries/${ENQ}`, action: /^Log follow-up$/, dialog: /follow-up/i },
     { url: `/stock/lots/${LOT}`, action: /^Record inspection$/, dialog: /inspection/i },
-    { url: "/parties", action: /^New party$/, dialog: /party/i },
+    { url: "/parties", action: /^Add party$/, dialog: /party/i },
     { url: "/products", action: /^New product$/, dialog: /product/i },
   ];
   for (const c of cases) {
     test(`${c.url}: ${c.action.source} opens from the keyboard and Esc returns focus`, async ({ page }) => {
       await open(page, c.url);
-      const trigger = page.getByRole("button", { name: c.action }).first();
+      const trigger = page.getByRole("button", { name: c.action }).filter({ visible: true }).first();
       await trigger.focus();
       await expect(trigger).toBeFocused();
       await page.keyboard.press("Enter");
@@ -231,7 +231,9 @@ test.describe("keyboard: each area's main action", () => {
       // Focus moves into the dialog and Tab stays inside it.
       await page.keyboard.press("Tab");
       expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+      // The first Esc may close an open picker inside the form; the next one closes the dialog.
       await page.keyboard.press("Escape");
+      if (await dialog.isVisible()) await page.keyboard.press("Escape");
       await expect(dialog).toBeHidden();
       await expect(trigger).toBeFocused();
     });
