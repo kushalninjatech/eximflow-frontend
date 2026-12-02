@@ -44,6 +44,10 @@ export function StatusDialog({ ctx, open, onClose, initialTrack, initialTo, onMi
 
   const options = useMemo(() => sortedMoves(d.transitions.filter((o) => o.track === track)), [d.transitions, track]);
   const chosen = options.find((o) => o.to === to) ?? null;
+  // Earlier steps the facts don't allow are rarely what someone wants: tucked behind "Show earlier steps".
+  const [showBack, setShowBack] = useState(false);
+  const hiddenBack = options.filter((o) => o.backward && !o.allowed);
+  const visible = showBack ? options : options.filter((o) => !(o.backward && !o.allowed) || o.to === to);
   const current = track === "shipment" ? d.status : d.tracks[track as ParallelTrack].state;
   const currentLabel = track === "shipment" ? L.state("shipment", d.status) : L.state(track, current, d.tracks[track as ParallelTrack].label);
   const needsReason = !!chosen?.needs_reason;
@@ -89,7 +93,7 @@ export function StatusDialog({ ctx, open, onClose, initialTrack, initialTo, onMi
       description={t("dialogs.status.description", { ref: d.ref })}
       footer={<DialogActions form={form} onCancel={onClose} busy={move.isPending} disabled={!chosen || !chosen.allowed} primary={chosen ? verb(chosen) : t("dialogs.status.pick")} tone={chosen?.to === "cancelled" ? "dangerSolid" : "primary"} />}
     >
-      <form id={form} onSubmit={submit} noValidate className="flex flex-col gap-4" data-screen="SHP-16">
+      <form id={form} onSubmit={submit} noValidate className="flex flex-col gap-4 px-5 py-4" data-screen="SHP-16">
         <div className="-mx-1 overflow-x-auto px-1 [scrollbar-width:none]">
           <Segmented
             label={t("dialogs.status.track")}
@@ -97,6 +101,7 @@ export function StatusDialog({ ctx, open, onClose, initialTrack, initialTo, onMi
             onChange={(k) => {
               setTrack(k);
               setTo(null);
+              setShowBack(false);
               move.reset();
             }}
             items={TRACKS.map((k) => ({ key: k, label: L.track(k), count: counts[k] || undefined }))}
@@ -113,7 +118,7 @@ export function StatusDialog({ ctx, open, onClose, initialTrack, initialTo, onMi
         ) : (
           <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
             <legend className="mb-2 text-[12.5px] font-medium text-ink-3">{t("dialogs.status.moveTo_legend")}</legend>
-            {options.map((o) => {
+            {visible.map((o) => {
               const on = o.to === to;
               const id = `${form}-${o.to}`;
               return (
@@ -151,6 +156,11 @@ export function StatusDialog({ ctx, open, onClose, initialTrack, initialTo, onMi
                 </div>
               );
             })}
+            {hiddenBack.length > 0 && (
+              <button type="button" onClick={() => setShowBack((v) => !v)} aria-expanded={showBack} className="self-start rounded-control px-1 py-1 text-[12.5px] font-medium text-ink-3 hover:text-ink max-md:min-h-11">
+                {showBack ? t("dialogs.status.hideBack") : t("dialogs.status.showBack", { count: hiddenBack.length })}
+              </button>
+            )}
           </fieldset>
         )}
 

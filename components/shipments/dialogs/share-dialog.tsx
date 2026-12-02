@@ -96,7 +96,7 @@ export function ShareDialog({ ctx, open, onClose }: { ctx: ShipmentRecordCtx; op
         </>
       }
     >
-      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-4" data-screen="SHP-21">
+      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-4 px-5 py-4" data-screen="SHP-21">
         <RadioGroup<ShareScope>
           label={t("share.scope")}
           value={scope}

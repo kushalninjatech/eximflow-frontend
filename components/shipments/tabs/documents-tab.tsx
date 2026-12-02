@@ -51,7 +51,7 @@ function WaiveDialog({ doc, onClose }: { doc: RequiredDocument | null; onClose: 
   };
   return (
     <Dialog open={!!doc} onClose={onClose} size="sm" title={t("documents.waiveTitle", { name: doc?.name ?? "" })} description={t("documents.waiveDescription")} footer={<DialogActions form={formId} onCancel={onClose} busy={waive.isPending} primary={t("documents.waiveAction")} />}>
-      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-3">
+      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-3 px-5 py-4">
         <Textarea label={t("documents.waiveReason")} required value={reason} onChange={setReason} rows={3} maxLength={500} error={tried && problem ? t("documents.waiveReasonNeeded") : undefined} hint={t("documents.waiveHint")} />
         <DialogError error={waive.error} />
       </form>

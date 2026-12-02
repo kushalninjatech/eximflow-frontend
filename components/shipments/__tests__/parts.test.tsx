@@ -1,14 +1,15 @@
 import "@/components/ui/__tests__/helpers";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Providers } from "@/components/ui/__tests__/helpers";
-import { mockShipmentsApi, resetShipmentsMock, type ShipmentDetail } from "@/lib/api/shipments";
+import { mockShipmentsApi, resetShipmentsMock, type ShipmentDetail, type ShipmentRow } from "@/lib/api/shipments";
 import { shipmentId } from "@/lib/api/shipments/mock/ids";
 import { inlandPaperwork, portTimeZone } from "@/lib/api/shipments/logic";
 import { TrackLanes, PhasePill } from "../parts/track-lanes";
 import { RequirementChips } from "../parts/requirement-chips";
 import { StatusDialog } from "../dialogs/status-dialog";
 import type { ShipmentRecordCtx } from "../record/context";
+import { ShipmentPreviewRail, mostUrgent, type ActiveRowStore } from "../list/preview-rail";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn() }), usePathname: () => "/shipments/EXP-0431", useSearchParams: () => new URLSearchParams() }));
 
@@ -71,6 +72,37 @@ describe("SHP-16 Change status", () => {
     fireEvent.click(submit);
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect((await mockShipmentsApi.get(exp0431.id)).status).toBe("on_hold");
+  });
+});
+
+describe("SHP-16 earlier steps", () => {
+  it("tucks refused backward moves away until asked", () => {
+    render(<Providers><StatusDialog ctx={ctxOf(exp0418)} open onClose={vi.fn()} initialTrack="ops" onMilestone={vi.fn()} /></Providers>);
+    expect(screen.getByRole("radio", { name: /Arrived/ })).toBeTruthy();
+    expect(screen.queryByRole("radio", { name: /Planning/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Show \d+ earlier steps?/ }));
+    expect(screen.getByRole("radio", { name: /Planning/ })).toBeTruthy();
+  });
+});
+
+describe("SHP-01 preview rail", () => {
+  const storeOf = (): ActiveRowStore => {
+    let v: string | null = null;
+    const subs = new Set<() => void>();
+    return { get: () => v, set: (id) => ((v = id), subs.forEach((f) => f())), subscribe: (f) => (subs.add(f), () => void subs.delete(f)) };
+  };
+
+  it("starts on the most urgent shipment and follows the row being looked at", async () => {
+    const rows: ShipmentRow[] = (await mockShipmentsApi.list({}, { limit: 100 })).items;
+    const first = mostUrgent(rows)!;
+    expect(first.risk_level).toBe("blocking");
+    const store = storeOf();
+    render(<Providers><ShipmentPreviewRail rows={rows} store={store} canSeeValue /></Providers>);
+    expect(screen.getByRole("complementary", { name: `Preview of ${first.ref}` })).toBeTruthy();
+    const other = rows.find((r) => r.id !== first.id && r.risk_level === "on_track")!;
+    act(() => store.set(other.id));
+    expect(await screen.findByRole("complementary", { name: `Preview of ${other.ref}` })).toBeTruthy();
+    expect(screen.getByRole("link", { name: `Open ${other.ref}` }).getAttribute("href")).toBe(`/shipments/${other.ref}`);
   });
 });
 

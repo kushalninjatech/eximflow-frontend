@@ -78,7 +78,7 @@ export function BoardView({ rows, group, canWrite, canSeeValue, loading }: { row
       .filter((k) => group.showEmpty || rows.some((r) => (group.value(r) ?? "") === k))
       .map((k) => {
         const items = rows.filter((r) => (group.value(r) ?? "") === k);
-        return { key: k, label: group.labelOf ? group.labelOf(k, items[0]) : k, items, meta: <span className="tabular-nums text-ink-4">{items.length}</span> };
+        return { key: k, label: group.labelOf ? group.labelOf(k, items[0]) : k, items };
       });
   }, [rows, group]);
 

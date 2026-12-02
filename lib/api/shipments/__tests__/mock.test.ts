@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ApiError, ConflictError } from "@/lib/api/core/errors";
 import { etagFor } from "@/lib/api/core/etag";
-import { callOp } from "@/lib/api/core/ops";
+import { callOp, defineMockOp } from "@/lib/api/core/ops";
+import { mockResponse } from "@/lib/api/core/mock";
 import { resetMockGates, setMockWorkspaceAi } from "@/lib/api/me/mock";
 import { subscribeMockStream } from "@/lib/api/stream/mock";
 import type { StreamEvent } from "@/lib/api/stream/types";
@@ -322,6 +323,23 @@ describe("tasks and messages", () => {
     expect(done.completed_at).toBeTruthy();
     expect((await rejects(api.updateTask(t.id, { status: "open" }, { ifMatch: etagFor(1) }))).kind).toBe("precondition_failed");
     expect((await rejects(api.createTask(S2, { title: " " }))).kind).toBe("validation");
+  });
+
+  it("keeps a shipment's log when another module's stand-in holds the operation but has nothing for it", async () => {
+    const undo = defineMockOp("list_communication_log", (() => mockResponse({ items: [], next_cursor: null })) as never);
+    try {
+      expect((await api.messages(S1)).items).toHaveLength(3);
+    } finally {
+      undo();
+    }
+  });
+
+  it("counts every cut-off as met once the cargo is on board", async () => {
+    const imp = await api.get(shipmentId(18)); // IMP-0052, sailed; the supplier's side filed the cut-offs
+    expect(imp.cutoffs.length).toBeGreaterThan(0);
+    expect(imp.cutoffs.every((c) => c.done)).toBe(true);
+    const planning = await api.get(S5); // cargo ready, nothing loaded yet
+    expect(planning.cutoffs.some((c) => !c.done)).toBe(true);
   });
 
   it("serves the communication log newest first", async () => {

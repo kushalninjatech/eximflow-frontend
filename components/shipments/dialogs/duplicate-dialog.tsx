@@ -52,7 +52,7 @@ export function DuplicateDialog({ ctx, open, onClose }: { ctx: ShipmentRecordCtx
 
   return (
     <Dialog open={open} onClose={onClose} dismissible={!dup.isPending} size="sm" title={t("duplicate.title", { ref: d.ref })} description={t("duplicate.description")} footer={<DialogActions form={formId} onCancel={onClose} busy={dup.isPending} primary={t("duplicate.action")} />}>
-      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-3" data-screen="SHP-22">
+      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-3 px-5 py-4" data-screen="SHP-22">
         <Checkbox label={t("duplicate.parties")} description={t("duplicate.partiesHint")} checked={parties} onChange={setParties} />
         <Checkbox label={t("duplicate.route")} description={t("duplicate.routeHint", { route: [d.pol, d.pod].filter(Boolean).join(" → ") || "—" })} checked={route} onChange={setRoute} />
         <Checkbox label={t("duplicate.lines")} description={t("duplicate.linesHint", { count: d.lines.length })} checked={lines} onChange={setLines} disabled={d.lines.length === 0} />

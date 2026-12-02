@@ -961,8 +961,8 @@ export const mockShipmentsApi: ShipmentsApi = {
     }),
 
   /* messages */
-  messages: (id, opts = {}) =>
-    owned("list_communication_log", { query: { subject_type: "shipment", subject_id: id, cursor: opts.cursor ?? undefined, limit: opts.limit } }, () => {
+  messages: async (id, opts = {}) => {
+    const ours = () => {
       recordOf(id);
       const items = related()
         .messages.filter((m) => m.shipment_id === id)
@@ -973,7 +973,15 @@ export const mockShipmentsApi: ShipmentsApi = {
           return entry;
         });
       return mockPage(items, { cursor: opts.cursor, limit: opts.limit });
-    }),
+    };
+    const page = await owned("list_communication_log", { query: { subject_type: "shipment", subject_id: id, cursor: opts.cursor ?? undefined, limit: opts.limit } }, ours);
+    // Another module's stand-in (e.g. the parties log) may hold this op without any shipment entries: keep ours then.
+    if (!opts.cursor && page.items.length === 0) {
+      const mine = ours();
+      if (mine.items.length) return mockResponse(mine);
+    }
+    return page;
+  },
 
   /* freight quotes */
   listQuotes: (id, query = {}, opts = {}) => {

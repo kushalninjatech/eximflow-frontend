@@ -155,7 +155,7 @@ export function NewShipmentDialog({ open, onClose, salesOrderId }: { open: boole
       description={source === "order" ? t("create.fromOrderDescription") : t("create.blankDescription")}
       footer={<DialogActions form={formId} onCancel={onClose} busy={busy} primary={t("create.action")} />}
     >
-      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-4" data-screen="SHP-02">
+      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-4 px-5 py-4" data-screen="SHP-02">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Segmented label={t("create.source")} value={source} onChange={(s) => (setSource(s), setTried(false))} items={[{ key: "order", label: t("create.fromOrder") }, { key: "blank", label: t("create.blank") }]} />
           {source === "blank" && (

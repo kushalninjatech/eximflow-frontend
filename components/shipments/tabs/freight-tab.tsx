@@ -84,7 +84,7 @@ function RequestDialog({ open, onClose, lane, equipment, count }: { open: boolea
   };
   return (
     <Dialog open={open} onClose={onClose} size="md" title={t("freight.requestTitle")} description={t("freight.requestDescription", { lane: `${lane.origin} → ${lane.destination}`, equipment, count })} footer={<DialogActions form={formId} onCancel={onClose} busy={request.isPending} primary={t("freight.requestAction", { count: providers.length })} />}>
-      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-3">
+      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-3 px-5 py-4">
         <PartyPicker
           label={t("freight.addForwarder")}
           role="freight_forwarder"
@@ -231,7 +231,7 @@ function QuoteDrawer({ open, onClose, quote, lane, equipment, count }: { open: b
         </div>
       }
     >
-      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-4" data-screen="SHP-19">
+      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-4 px-5 py-4" data-screen="SHP-19">
         <div className="grid gap-3 sm:grid-cols-2">
           <PartyPicker label={t("freight.forwarder")} required role="freight_forwarder" value={provider} onChange={setProvider} error={tried && missingProvider ? t("freight.forwarderNeeded") : undefined} />
           <TextInput label={t("freight.carrier")} optional value={carrier} onChange={setCarrier} />

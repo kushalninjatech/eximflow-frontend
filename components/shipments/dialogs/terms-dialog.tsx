@@ -137,7 +137,7 @@ export function TermsDialog({ ctx, open, onClose }: { ctx: ShipmentRecordCtx; op
           </div>
         }
       >
-        <form id={form} onSubmit={submit} noValidate className="flex flex-col gap-6" data-screen="SHP-04">
+        <form id={form} onSubmit={submit} noValidate className="flex flex-col gap-6 px-5 py-4" data-screen="SHP-04">
           <section className="flex flex-col gap-3">
             <h3 className="m-0 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-4">{t("parties.partiesTitle")}</h3>
             <PartyPicker label={isImport ? t("parties.shipperSupplier") : t("parties.shipper")} value={v.shipper_id ?? ""} onChange={(x) => set("shipper_id", x || null)} role={isImport ? "supplier" : undefined} error={errors.shipper_id} />

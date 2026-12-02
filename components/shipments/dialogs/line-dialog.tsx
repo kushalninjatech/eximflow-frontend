@@ -142,7 +142,7 @@ export function LineDialog({ ctx, open, onClose, line }: { ctx: ShipmentRecordCt
       description={t("cargo.dialogDescription", { ref: d.ref })}
       footer={<DialogActions form={formId} onCancel={onClose} busy={busy} primary={line ? t("cargo.saveLine") : t("cargo.addLine")} />}
     >
-      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-5" data-screen="SHP-05">
+      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-5 px-5 py-4" data-screen="SHP-05">
         <div className="grid gap-3 sm:grid-cols-2">
           <ProductPicker
             label={t("cargo.product")}

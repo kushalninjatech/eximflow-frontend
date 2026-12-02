@@ -104,7 +104,7 @@ export function TripDialog({ ctx, open, onClose, trip }: { ctx: ShipmentRecordCt
   const statuses: InlandTripStatus[] = ["planned", "dispatched", "in_transit", "delivered", "cancelled"];
   return (
     <Dialog open={open} onClose={onClose} dismissible={!busy} size="lg" title={trip ? t("trip.editTitle") : t("trip.addTitle")} description={t("trip.description", { ref: d.ref })} footer={<DialogActions form={formId} onCancel={onClose} busy={busy} primary={trip ? t("trip.save") : t("trip.add")} />}>
-      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-4" data-screen="SHP-18">
+      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-4 px-5 py-4" data-screen="SHP-18">
         <div className="grid gap-3 sm:grid-cols-2">
           <Select label={t("trip.leg")} value={f.leg} onChange={(x) => set("leg", x as InlandTripLeg)} options={[{ value: "pre_carriage", label: t("trip.legs.pre_carriage") }, { value: "on_carriage", label: t("trip.legs.on_carriage") }]} />
           <Select

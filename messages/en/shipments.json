@@ -323,7 +323,9 @@
       "reasonHint": "Kept in the history with the change.",
       "reasonRequired": "Give a reason of a few words.",
       "pick": "Pick a status",
-      "moveTo": "Move {track} to {state}"
+      "moveTo": "Move {track} to {state}",
+      "showBack": "{count, plural, one {Show # earlier step} other {Show # earlier steps}}",
+      "hideBack": "Hide earlier steps"
     }
   },
   "parties": {

@@ -114,7 +114,7 @@ export function SplitMergeDialog({ ctx, open, onClose, mode: initialMode }: { ct
       description={mode === "split" ? t("planning.splitDescription") : t("planning.mergeDescription")}
       footer={<DialogActions form={formId} onCancel={onClose} busy={busy} primary={mode === "split" ? t("planning.splitAction") : t("planning.mergeAction", { count: mergeIds.length, ref: d.ref })} />}
     >
-      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-4" data-screen="SHP-17">
+      <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-4 px-5 py-4" data-screen="SHP-17">
         <Segmented label={t("planning.mode")} value={mode} onChange={(m) => (setMode(m), setTried(false))} items={[{ key: "split", label: t("planning.split") }, { key: "merge", label: t("planning.merge") }]} />
 
         {mode === "split" ? (

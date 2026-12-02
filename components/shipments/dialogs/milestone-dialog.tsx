@@ -103,7 +103,7 @@ export function MilestoneDialog({ ctx, open, onClose, code: initialCode, milesto
           />
         }
       >
-        <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-4" data-screen="SHP-15">
+        <form id={formId} onSubmit={submit} noValidate className="flex flex-col gap-4 px-5 py-4" data-screen="SHP-15">
           {!milestone && <Select label={t("milestones.milestone")} value={code} onChange={(c) => pickCode(c as MilestoneCode)} options={choices.map((c) => ({ value: c, label: L.milestone(c), hint: d.milestones.some((m) => m.code === c && m.actual_at) ? t("milestones.done") : undefined }))} required />}
           {existing && !milestone && <Callout tone="info">{t("milestones.revises")}</Callout>}
           <div className="grid gap-3 sm:grid-cols-2">
