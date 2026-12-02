@@ -59,7 +59,7 @@ import {
   useReportWorkspace,
 } from "./context";
 import { ReportChart } from "./report-chart";
-import { ReportTable } from "./report-table";
+import { ReportTable, widthOf } from "./report-table";
 import { formatRatio } from "./cells";
 
 const SPAN: Record<WidgetSize, string> = {
@@ -88,8 +88,14 @@ function widgetHref(
   return `${reportHref(w.report_key)}${qs ? `?${qs}` : ""}`;
 }
 
-const WIDGET_CHART_LINE =
-  "md:[&_figure>div:first-child]:-mt-[35px] md:[&_figure>div:first-child]:min-h-7 md:[&_figure>div:first-child]:ps-[46%] md:[&_figure>div:first-child]:pe-[104px]";
+// A chart widget's "Show table" sits on the title's line beside "Open report"; its legend stays
+// under the title (and an empty legend row takes no space).
+const WIDGET_CHART_LINE = cn(
+  "relative",
+  "[&_figure>div:first-child>:last-child]:absolute [&_figure>div:first-child>:last-child]:top-[5px] [&_figure>div:first-child>:last-child]:end-[56px]",
+  "md:[&_figure>div:first-child>:last-child]:top-[11px] md:[&_figure>div:first-child>:last-child]:end-[112px]",
+  "[&_figure>div:first-child:has(>div:first-child:empty)]:-mb-3",
+);
 
 function WidgetFrame({
   title,
@@ -128,7 +134,7 @@ function WidgetFrame({
         <h3
           className={cn(
             "m-0 line-clamp-2 min-w-0 text-[13px] font-semibold leading-[18px] text-ink",
-            chartLine && "md:max-w-[44%] md:truncate",
+            chartLine && "pe-[88px]",
           )}
         >
           {title}
@@ -333,21 +339,31 @@ export function WidgetView({
         />
       );
     }
-    // A half-width widget has room for four columns; the grouping column is already the group heading.
+    // Columns that fit the widget's width without scrolling (the grouping column is already the group heading).
+    const budget = widget.size === "l" ? 1080 : 500;
+    let used = 0;
     const cols = shownColumns(result.columns, view?.columns ?? null)
       .filter((c) => c.pinned || c.key !== result.group_by)
-      .slice(0, widget.size === "l" ? 6 : 4);
+      .filter((c, i) => {
+        if (i > 0 && used + widthOf(c) > budget) return false;
+        used += widthOf(c);
+        return true;
+      });
     if (!result.rows.length)
       return (
         <p className="m-0 py-6 text-center text-[13px] text-ink-4">
           {tl("viewer.empty.title")}
         </p>
       );
+    // Half-width tables stop at six rows so they sit level with the charts beside them.
+    const rows = result.rows.slice(0, widget.size === "l" ? 10 : 6);
+    const more = result.total_count - rows.length;
     return (
+      <div className="flex min-w-0 flex-col gap-2">
       <ReportTable
         reportKey={widget.report_key}
         result={result}
-        rows={result.rows}
+        rows={rows}
         columns={cols}
         labels={labels}
         sort={null}
@@ -358,6 +374,15 @@ export function WidgetView({
         now={now}
         compact
       />
+        {more > 0 && !editing && (
+          <Link
+            href={href}
+            className="self-start rounded-md text-[12.5px] font-medium text-ink-4 hover:text-action focus-visible:outline-2 focus-visible:outline-action max-md:py-2"
+          >
+            {tl("dashboard.moreRows", { count: more })}
+          </Link>
+        )}
+      </div>
     );
   };
 

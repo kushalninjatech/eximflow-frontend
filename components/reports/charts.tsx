@@ -302,7 +302,7 @@ function RowShell({
       className={cn(
         s.row,
         on && s.rowActive,
-        "relative grid grid-cols-[minmax(84px,32%)_1fr_auto] items-center gap-3 rounded-md px-1.5 py-[5px] outline-none focus-visible:ring-2 focus-visible:ring-action/40 max-md:py-2",
+        "relative grid grid-cols-[minmax(84px,min(32%,240px))_1fr_auto] items-center gap-3 rounded-md px-1.5 py-[5px] outline-none focus-visible:ring-2 focus-visible:ring-action/40 max-md:py-2",
         selectable && "cursor-pointer",
       )}
     >

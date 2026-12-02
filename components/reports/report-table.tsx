@@ -40,7 +40,7 @@ const TONE_BAR: Partial<Record<Tone, string>> = {
   warn: "bg-warn",
 };
 
-function widthOf(col: ReportColumn): number {
+export function widthOf(col: ReportColumn): number {
   switch (col.type) {
     case "ref":
       return 140;

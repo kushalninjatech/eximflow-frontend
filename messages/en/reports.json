@@ -871,7 +871,8 @@
     "widgetTitle": "Title",
     "explain": "Explain with Purser",
     "explainQuestion": "Explain the {name} dashboard: what changed and what needs attention?",
-    "byTitle": "{report} by {by}"
+    "byTitle": "{report} by {by}",
+    "moreRows": "{count, plural, one {# more row} other {# more rows}} in the report"
   },
   "ai": {
     "ask": "Ask in words",
