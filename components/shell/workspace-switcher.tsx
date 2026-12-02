@@ -12,10 +12,12 @@ import { Popover } from "@/components/ui/overlay";
 import { menuKeyDown } from "./menu-keys";
 import { useShellSession as useSession, useSwitchWorkspace, type ShellWorkspace as Workspace } from "./session";
 import { useT } from "./i18n";
+import { getLocaleContext } from "@/lib/locale-context";
 
+/** "Germany", "Allemagne", "ألمانيا": the country in the viewer's language (pseudo-locales read English). */
 function regionName(code: string): string {
   try {
-    return new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
+    return new Intl.DisplayNames([getLocaleContext().uiLocale.replace(/-X[AB]$/, ""), "en"], { type: "region" }).of(code) ?? code;
   } catch {
     return code;
   }
@@ -69,7 +71,7 @@ export function WorkspaceList({ onDone }: { onDone?: () => void }) {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13.5px] font-medium text-ink">{ws.name}</span>
                   <span className="block truncate text-[12px] text-ink-4">
-                    {regionName(ws.country)} · {ws.baseCurrency}
+                    {[ws.country ? regionName(ws.country) : "", ws.baseCurrency].filter(Boolean).join(" · ")}
                     {ws.status === "suspended" && <span className="text-warn-ink"> · {t("workspace.onHold")}</span>}
                   </span>
                 </span>

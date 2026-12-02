@@ -442,3 +442,9 @@ export function fiscalYearOf(date: DateInput, startMonth: number = getFiscalYear
   const label = startMonth === 1 ? tc()("format.fiscalYear", { year: String(startYear) }) : tc()("format.fiscalYearSpan", { start: String(startYear), end: String(startYear + 1).slice(2) });
   return { startYear, from, to, label };
 }
+
+/** A month's name in the UI language, for sentences ("Fiscal year starts in April"): monthName(4) → "April". */
+export function monthName(month: number, style: "long" | "short" = "long"): string {
+  const lang = getLocaleContext().uiLocale.replace(/-X[AB]$/, "");
+  return dtf(lang, { month: style, timeZone: "UTC" }).format(new Date(Date.UTC(2024, Math.min(12, Math.max(1, month)) - 1, 15)));
+}

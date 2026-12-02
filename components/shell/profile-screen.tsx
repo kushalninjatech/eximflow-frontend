@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { TextInput } from "@/components/ui/text-input";
 import { errorMessage } from "@/lib/api/core";
-import { formatDate, formatMoney, formatNumber, formatTime, formatZoneName, weekdayNames } from "@/lib/format";
+import { formatDate, formatMoney, formatNumber, formatTime, formatZoneName, monthName, weekdayNames } from "@/lib/format";
 import { LOCALES, LOCALE_NAMES, type Locale } from "@/lib/i18n";
 import { useTheme, type Density, type ThemePreference } from "@/lib/theme";
 import { useNow } from "@/lib/use-now";
@@ -273,16 +273,16 @@ function WeekStartField({ value, workspaceDay, onChange }: { value: number | nul
 function FormatsSample({ locale, fiscalMonth, currency }: { locale: string; fiscalMonth: number; currency: string }) {
   const t = useT("shell");
   const sample = "2026-12-04T09:30:00Z";
-  const month = formatDate(`2026-${String(fiscalMonth).padStart(2, "0")}-15T12:00:00Z`, { month: "long" }, "UTC");
+  const month = monthName(fiscalMonth);
   return (
     <div data-testid="formats-sample" className="flex flex-col gap-1.5 rounded-card border border-hairline bg-subtle px-3.5 py-3">
       <span className="text-[13px] font-medium text-ink-2">{t("profile.formats")}</span>
       <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
         <dt className="text-ink-4">{t("profile.formatsSample")}</dt>
         <dd className="m-0 flex flex-wrap gap-x-3 gap-y-0.5 text-ink">
-          <span className="mono tabular" dir="ltr">{formatNumber("1234567.89", 2)}</span>
-          <span className="mono tabular" dir="ltr">{formatMoney({ amount: "1234567.89", currency: currency || "USD" })}</span>
-          <span className="tabular">{formatDate(sample, { day: "numeric", month: "short", year: "numeric" })}</span>
+          <span className="mono tabular" dir="ltr">{formatNumber("1234567.89", 2, locale)}</span>
+          <span className="mono tabular" dir="ltr">{formatMoney({ amount: "1234567.89", currency: currency || "USD" }, { locale })}</span>
+          <span className="tabular">{formatDate(sample, { day: "numeric", month: "short", year: "numeric" }, undefined, locale)}</span>
         </dd>
       </dl>
       <span className="text-[12.5px] text-ink-4">{t("profile.formatsHint", { locale, month })}</span>

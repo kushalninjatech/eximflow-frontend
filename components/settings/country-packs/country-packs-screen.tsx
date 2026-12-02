@@ -6,7 +6,7 @@ import { canToggle, needsVerification, parameterTimelines, sortPacks, type Count
 import { usePackDetail, usePackList, useTogglePack } from "@/lib/api/country-packs/hooks";
 import { Callout, Drawer, Flag, Pill, Switch, TextInput } from "@/components/ui";
 import { IconSearch, IconChevronRight } from "@/components/ui/icons";
-import { formatDate } from "@/lib/format";
+import { formatDate, monthName } from "@/lib/format";
 import { packRequiredDocuments, type TradeDirection } from "@/lib/packs";
 import { cn } from "@/lib/cn";
 import { DATE_Y, DrawerBody, Eyebrow, Panel, QueryGate, ReadOnlyNote, SettingsPage, useHas, useRun, useSettingsT } from "../kit";
@@ -32,7 +32,7 @@ export function CountryPacksScreen() {
           <Panel className="overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft px-4 py-2.5">
               <TextInput label={t("packs.search")} labelHidden value={search} onChange={setSearch} placeholder={t("packs.searchPlaceholder")} leading={<IconSearch size={14} />} clearable className="w-full sm:w-[260px]" />
-              <span className="text-[12.5px] text-ink-4">{t("packs.enabledCount", { count: q.data!.enabled.length })}</span>
+              <span className="text-[12.5px] text-ink-4">{t("packs.enabledCount", { count: q.data!.enabled.filter((c) => c !== q.data!.home).length })}</span>
             </div>
             <ul className="m-0 list-none divide-y divide-hairline p-0">
               {items.map((p) => (
@@ -124,7 +124,7 @@ function DetailBody({ pack }: { pack: CountryPackDetail }) {
         </div>
         <div>
           <dt className="text-[12px] text-ink-4">{t("packs.fiscalYear")}</dt>
-          <dd className="m-0 text-ink">{formatDate(`2026-${String(pack.fiscal_year_start_month || 1).padStart(2, "0")}-15T12:00:00Z`, { month: "long" }, "UTC")}</dd>
+          <dd className="m-0 text-ink">{monthName(pack.fiscal_year_start_month || 1)}</dd>
         </div>
         {pack.customs_systems.length > 0 && (
           <div className="col-span-2">
