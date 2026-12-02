@@ -179,7 +179,7 @@ function Chip({ active, onClick, label, count, more }: { active: boolean; onClic
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-colors max-md:h-10",
+        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-colors max-md:h-11 pointer-coarse:h-11",
         active ? "border-ink bg-ink text-on-ink" : "border-control bg-panel text-ink-2 hover:border-ink-6 hover:text-ink",
       )}
     >

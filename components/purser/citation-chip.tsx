@@ -39,7 +39,7 @@ export function CitationChip({ type, label, href, className }: { type: string; l
     </>
   );
   const base = cn(
-    "mx-0.5 inline-flex h-[22px] max-w-[260px] items-center gap-1 rounded-chip border px-1.5 align-[-5px] text-[12.5px] font-medium leading-none transition-colors",
+    "hit mx-0.5 inline-flex h-[22px] max-w-[260px] items-center gap-1 rounded-chip border px-1.5 align-[-5px] text-[12.5px] font-medium leading-none transition-colors",
     className,
   );
   if (!href)

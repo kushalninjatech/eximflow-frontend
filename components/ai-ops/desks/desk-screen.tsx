@@ -120,7 +120,7 @@ export function DeskScreen({ desk }: { desk: DeskKey }) {
               title={t("desks.autonomy")}
               id="autonomy"
               actions={
-                <Link href="/ai/autonomy" className="inline-flex items-center gap-1 text-[12.5px]">
+                <Link href="/ai/autonomy" className="hit inline-flex items-center gap-1 text-[12.5px]">
                   {t("desks.changeAutonomy")}
                   <IconChevronRight size={10} className="rtl:-scale-x-100" />
                 </Link>
@@ -158,7 +158,7 @@ export function DeskScreen({ desk }: { desk: DeskKey }) {
               title={t("desks.accuracy")}
               id="accuracy"
               actions={
-                <Link href="/ai/accuracy" className="inline-flex items-center gap-1 text-[12.5px]">
+                <Link href="/ai/accuracy" className="hit inline-flex items-center gap-1 text-[12.5px]">
                   {t("accuracy.open")}
                   <IconChevronRight size={10} className="rtl:-scale-x-100" />
                 </Link>

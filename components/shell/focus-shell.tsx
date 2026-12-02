@@ -99,7 +99,7 @@ export function FocusBar({
       )}
     >
       {doneHref ? (
-        <Link href={doneHref} aria-label={t("focus.back")} className="flex size-8 shrink-0 items-center justify-center rounded-control text-ink-3 hover:bg-hover hover:text-ink max-md:size-11">
+        <Link href={doneHref} aria-label={t("focus.back")} className="flex size-8 shrink-0 items-center justify-center rounded-control text-ink-3 hover:bg-hover hover:text-ink max-md:size-11 pointer-coarse:size-11">
           <ShellIcon name="arrowLeft" size={16} />
         </Link>
       ) : (

@@ -213,7 +213,7 @@ export function RunScreen({ id }: { id: string }) {
           )}
         </Panel>
         <details className="rounded-card border border-hairline bg-panel px-4 py-3 text-[12.5px] shadow-raise">
-          <summary className="cursor-pointer select-none font-medium text-ink-3">{t("runs.provenance")}</summary>
+          <summary className="flex cursor-pointer select-none items-center font-medium text-ink-3 pointer-coarse:min-h-11 max-md:min-h-11">{t("runs.provenance")}</summary>
           <dl className="m-0 mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
             <dt className="text-ink-4">{t("runs.model")}</dt>
             <dd className="m-0 mono">{r.model ? `${r.model} (${r.provider})` : "—"}</dd>

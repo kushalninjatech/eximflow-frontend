@@ -186,13 +186,13 @@ export function ApprovalDetail(p: ApprovalDetailProps) {
 
         <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px]">
           {aiOn && a.ai_run_id && (
-            <Link href={`/ai/activity/${a.ai_run_id}`} className="inline-flex items-center gap-1">
+            <Link href={`/ai/activity/${a.ai_run_id}`} className="hit inline-flex items-center gap-1">
               {t("approvals.openRun")}
               <IconChevronRight size={11} className="rtl:-scale-x-100" />
             </Link>
           )}
           {aiOn && a.desk_case_id && (
-            <Link href={`/ai/desks/cases/${a.desk_case_id}`} className="inline-flex items-center gap-1">
+            <Link href={`/ai/desks/cases/${a.desk_case_id}`} className="hit inline-flex items-center gap-1">
               {t("approvals.openPlan")}
               <IconChevronRight size={11} className="rtl:-scale-x-100" />
             </Link>

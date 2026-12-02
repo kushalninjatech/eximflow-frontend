@@ -246,7 +246,7 @@ export function NumberInput({ value, onChange, min, max, step = "1", scale, step
         <>
           {suffix && <span className="text-[12.5px] text-ink-4">{suffix}</span>}
           {steppers && !rest.disabled && (
-            <span className="-me-1.5 flex flex-col">
+            <span className="-me-1.5 flex flex-col max-md:hidden pointer-coarse:hidden">
               <button type="button" tabIndex={-1} aria-label={t("input.increase")} onMouseDown={(e) => e.preventDefault()} onClick={() => bump(1)} className="flex h-3.5 w-5 items-center justify-center rounded-sm text-ink-4 hover:bg-subtle hover:text-ink">
                 <IconChevronUp size={10} />
               </button>

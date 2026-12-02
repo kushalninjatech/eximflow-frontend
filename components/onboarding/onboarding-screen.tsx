@@ -119,7 +119,7 @@ function StepRail({ state, step, onGo }: { state: OnboardingState; step: Step; o
                 type="button"
                 onClick={() => onGo(k)}
                 aria-current={active ? "step" : undefined}
-                className={cn("flex w-full items-center gap-3 rounded-control px-2.5 py-2 text-start text-[13.5px] transition-colors hover:bg-subtle", active ? "bg-panel font-medium text-ink shadow-raise" : "text-ink-3")}
+                className={cn("flex w-full items-center gap-3 rounded-control px-2.5 py-2 text-start text-[13.5px] transition-colors hover:bg-subtle pointer-coarse:min-h-11", active ? "bg-panel font-medium text-ink shadow-raise" : "text-ink-3")}
               >
                 <span
                   className={cn(

@@ -413,6 +413,22 @@
   animation-delay: calc(min(var(--i, 0), 8) * 20ms);
 }
 
+/* A 44 px touch target on touch screens (phones, iPads) and phone widths without changing the visual size: an
+   invisible ::after grows the hit area around the control's centre. Use on any small control people tap. */
+@utility hit {
+  position: relative;
+  @media (pointer: coarse), (max-width: 47.99rem) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      inset-inline: min(0px, calc(50% - 22px));
+      height: max(100%, 44px);
+      translate: 0 -50%;
+    }
+  }
+}
+
 /* Hide scrollbars on horizontal chip rails while keeping scroll. */
 @utility no-scrollbar {
   scrollbar-width: none;

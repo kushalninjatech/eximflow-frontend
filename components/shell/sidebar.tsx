@@ -55,7 +55,7 @@ function Item({ item, active, count }: { item: NavItem; active: boolean; count?:
   const shell = useShell();
   const label = t(`nav.${item.id}`);
   const cls = cn(
-    "relative flex h-8 w-full items-center gap-2.5 rounded-control px-2.5 text-[13.5px] outline-offset-[-2px] transition-[background-color,color] duration-150",
+    "relative flex h-8 w-full items-center gap-2.5 rounded-control px-2.5 pointer-coarse:h-11 text-[13.5px] outline-offset-[-2px] transition-[background-color,color] duration-150",
     "group-data-[c=true]/sb:justify-center group-data-[c=true]/sb:px-0 max-[1279.98px]:group-data-[c=auto]/sb:justify-center max-[1279.98px]:group-data-[c=auto]/sb:px-0",
     active ? "bg-panel font-medium text-ink shadow-raise hover:text-ink" : "text-ink-2 hover:bg-hover hover:text-ink",
   );
@@ -220,7 +220,7 @@ export function Sidebar() {
       )}
     >
       <div className="flex h-14 shrink-0 items-center gap-1 px-3 group-data-[c=true]/sb:justify-center group-data-[c=true]/sb:px-0 max-[1279.98px]:group-data-[c=auto]/sb:justify-center max-[1279.98px]:group-data-[c=auto]/sb:px-0">
-        <Link href="/" aria-label={t("brand.home")} className="flex min-w-0 items-center gap-2 rounded-control px-1.5 py-1">
+        <Link href="/" aria-label={t("brand.home")} className="hit flex min-w-0 items-center gap-2 rounded-control px-1.5 py-1">
           <LogoMark id="sb" width={30} height={20} />
           <span className={HIDE_C}>
             <Wordmark className="text-[16.5px]" />

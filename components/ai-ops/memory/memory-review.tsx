@@ -164,7 +164,7 @@ export function MemoryPanel() {
         </ul>
       )}
       <footer className="border-t border-hairline px-4 py-2.5">
-        <Link href="/ai/memory" className="inline-flex items-center gap-1 text-[13px] font-medium">
+        <Link href="/ai/memory" className="hit inline-flex items-center gap-1 text-[13px] font-medium">
           {t("memory.reviewAll")}
           <IconChevronRight size={11} className="rtl:-scale-x-100" />
         </Link>

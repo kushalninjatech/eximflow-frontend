@@ -190,7 +190,7 @@ function SampleCard({ s, canReview }: { s: ShadowSample; canReview: boolean }) {
         </form>
       ) : null}
       {s.ai_run_id && (
-        <Link href={`/ai/activity/${s.ai_run_id}`} className="text-[12px]">
+        <Link href={`/ai/activity/${s.ai_run_id}`} className="hit text-[12px]">
           {t("desks.openRun")}
         </Link>
       )}

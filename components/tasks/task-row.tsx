@@ -37,7 +37,7 @@ export function CompleteBox({ task, disabled, onToggle, size = "md" }: { task: P
         onToggle();
       }}
       className={cn(
-        "press group/box relative flex shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors max-md:after:absolute max-md:after:-inset-3 disabled:cursor-default",
+        "press group/box hit flex shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors disabled:cursor-default",
         size === "sm" ? "size-4" : "size-[18px]",
         done ? "border-ok bg-ok text-on-status" : "border-ink-5 bg-panel text-transparent hover:border-ok hover:text-ok",
         disabled && !done && "border-ink-6 hover:border-ink-6 hover:text-transparent",

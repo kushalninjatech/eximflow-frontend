@@ -32,7 +32,7 @@ function DeskCard({ d, canSetMode }: { d: DeskRead; canSetMode: boolean }) {
         </span>
         <div className="min-w-0 flex-1">
           <h2 id={`desk-${d.key}`} className="m-0 text-[15px] font-semibold">
-            <Link href={`/ai/desks/${d.key}`} className="text-ink hover:text-action">
+            <Link href={`/ai/desks/${d.key}`} className="hit text-ink hover:text-action">
               {tx(`deskNames.${d.key}`)}
             </Link>
           </h2>

@@ -103,7 +103,7 @@ export function RefChip({ value, href, label, className, size = "md" }: { value:
     toast(t("ref.copied", { value }), { tone: "info", duration: 2000 });
     setTimeout(() => setCopied(false), 1200);
   };
-  const chip = cn("mono inline-flex items-center gap-1 whitespace-nowrap rounded-[6px] border border-line bg-subtle text-ink-2 transition-colors", size === "sm" ? "h-5 px-1.5 text-[11.5px] max-md:h-6" : "h-6 px-2 text-[12px]");
+  const chip = cn("mono hit inline-flex items-center gap-1 whitespace-nowrap rounded-[6px] border border-line bg-subtle text-ink-2 transition-colors", size === "sm" ? "h-5 px-1.5 text-[11.5px] max-md:h-6" : "h-6 px-2 text-[12px]");
   if (!href)
     return (
       <Tooltip content={t("ref.copy")}>

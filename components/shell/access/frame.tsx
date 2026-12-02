@@ -28,7 +28,7 @@ export function AuthFrame({ children, wide = false }: { children: ReactNode; wid
   return (
     <div className="flex min-h-dvh bg-canvas">
       <aside className="relative hidden w-[44%] max-w-[620px] shrink-0 flex-col justify-between overflow-hidden border-e border-line px-12 py-10 min-[1024px]:flex">
-        <Link href="/" aria-label={t("brand.home")} className="flex w-fit items-center gap-2.5">
+        <Link href="/" aria-label={t("brand.home")} className="hit flex w-fit items-center gap-2.5">
           <LogoMark id="auth" width={38} height={25} />
           <Wordmark className="text-[20px]" />
         </Link>
@@ -44,7 +44,7 @@ export function AuthFrame({ children, wide = false }: { children: ReactNode; wid
         <p className="m-0 text-[12px] text-ink-3">{t("access.aside.footer")}</p>
       </aside>
       <main className="flex min-w-0 flex-1 flex-col items-center justify-center bg-panel px-4 py-10 sm:px-8">
-        <Link href="/" aria-label={t("brand.home")} className="mb-8 flex items-center gap-2 min-[1024px]:hidden">
+        <Link href="/" aria-label={t("brand.home")} className="hit mb-8 flex w-fit items-center gap-2 min-[1024px]:hidden">
           <LogoMark id="auth-m" width={34} height={22} />
           <Wordmark className="text-[18px]" />
         </Link>
@@ -69,9 +69,9 @@ export function AuthCard({ children, className }: { children: ReactNode; classNa
 }
 
 export const authPrimary =
-  "press inline-flex h-10 w-full items-center justify-center gap-2 rounded-[9px] bg-ink px-4 text-[14px] font-medium text-on-ink hover:bg-navy hover:text-on-ink disabled:opacity-50 max-md:h-12";
+  "press inline-flex h-10 w-full items-center justify-center gap-2 rounded-[9px] bg-ink px-4 text-[14px] font-medium text-on-ink hover:bg-navy hover:text-on-ink disabled:opacity-50 max-md:h-12 pointer-coarse:h-11";
 export const authSecondary =
-  "press inline-flex h-10 w-full items-center justify-center gap-2 rounded-[9px] border border-control bg-panel px-4 text-[14px] font-medium text-ink-2 hover:bg-subtle hover:text-ink disabled:opacity-50 max-md:h-12";
+  "press inline-flex h-10 w-full items-center justify-center gap-2 rounded-[9px] border border-control bg-panel px-4 text-[14px] font-medium text-ink-2 hover:bg-subtle hover:text-ink disabled:opacity-50 max-md:h-12 pointer-coarse:h-11";
 
 export function Divider({ children }: { children: ReactNode }) {
   return (

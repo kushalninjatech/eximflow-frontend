@@ -296,7 +296,7 @@ export function AutomationsScreen() {
                       {deskName(g.desk)}
                     </h2>
                     {g.desk !== "other" && (
-                      <Link href={`/ai/desks/${g.desk}`} className="text-[12px]">
+                      <Link href={`/ai/desks/${g.desk}`} className="hit text-[12px]">
                         {t("automations.openDesk")}
                       </Link>
                     )}

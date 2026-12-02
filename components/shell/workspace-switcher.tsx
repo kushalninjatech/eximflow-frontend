@@ -80,7 +80,7 @@ export function WorkspaceList({ onDone }: { onDone?: () => void }) {
         })}
       </ul>
       <div className="border-t border-line p-1">
-        <Link href="/sign-up?new=1" onClick={onDone} role="menuitem" className="flex min-h-11 items-center gap-2.5 rounded-control px-2 text-[13px] text-ink-2 hover:bg-hover hover:text-ink shell:min-h-9">
+        <Link href="/sign-up?new=1" onClick={onDone} role="menuitem" className="flex min-h-11 items-center gap-2.5 rounded-control px-2 text-[13px] text-ink-2 hover:bg-hover hover:text-ink shell:min-h-9 pointer-coarse:min-h-11">
           <span className="flex size-[26px] items-center justify-center rounded-[6px] border border-dashed border-ink-6 text-ink-4">
             <ShellIcon name="plus" size={13} />
           </span>
@@ -112,7 +112,7 @@ export function WorkspaceSwitcher({ variant = "sidebar", hideLabelClass }: { var
           aria-label={t("workspace.label", { name: ws.name })}
           data-tip={ws.name}
           className={cn(
-            "press flex h-9 w-full items-center gap-2 rounded-control px-1.5 text-start transition-colors hover:bg-hover",
+            "press flex h-9 w-full items-center gap-2 rounded-control px-1.5 text-start transition-colors hover:bg-hover pointer-coarse:h-11",
             variant === "sidebar" && "group-data-[c=true]/sb:justify-center group-data-[c=true]/sb:px-0 max-[1279.98px]:group-data-[c=auto]/sb:justify-center max-[1279.98px]:group-data-[c=auto]/sb:px-0",
             open && "bg-hover",
           )}
