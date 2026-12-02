@@ -87,7 +87,7 @@ export function ReviseDialog({ open, onClose, q }: { open: boolean; onClose: () 
         )}
         {preview && (
           <ScrollX label={t("revise.fromCounter")} className="rounded-control border border-hairline">
-            <table className="w-full min-w-[420px] border-collapse text-[12.5px]">
+            <table className="table-stack w-full min-w-[420px] border-collapse text-[12.5px]">
               <thead>
                 <tr className="text-ink-4">
                   <th className="px-3 py-2 text-start font-medium">{t("fields.description")}</th>
@@ -98,9 +98,9 @@ export function ReviseDialog({ open, onClose, q }: { open: boolean; onClose: () 
               <tbody>
                 {preview.lines.map((l) => (
                   <tr key={l.line_no} className="border-t border-line-soft">
-                    <td className="px-3 py-2">{l.description}</td>
-                    <td className="mono px-3 py-2 text-end">{l.from.quantity === l.to.quantity ? l.to.quantity : `${l.from.quantity} → ${l.to.quantity}`}</td>
-                    <td className="mono px-3 py-2 text-end">{l.from.unit_price === l.to.unit_price ? (l.to.unit_price ?? "—") : `${l.from.unit_price ?? "—"} → ${l.to.unit_price ?? "—"}`}</td>
+                    <td data-stack="title" className="px-3 py-2">{l.description}</td>
+                    <td data-label={t("fields.quantity")} className="mono px-3 py-2 text-end">{l.from.quantity === l.to.quantity ? l.to.quantity : `${l.from.quantity} → ${l.to.quantity}`}</td>
+                    <td data-label={t("fields.unitPrice")} className="mono px-3 py-2 text-end">{l.from.unit_price === l.to.unit_price ? (l.to.unit_price ?? "—") : `${l.from.unit_price ?? "—"} → ${l.to.unit_price ?? "—"}`}</td>
                   </tr>
                 ))}
               </tbody>

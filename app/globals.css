@@ -419,6 +419,32 @@
   &::-webkit-scrollbar { display: none; }
 }
 
+/* Phones: a small table that reads as one card per row instead of scrolling sideways. Put `table-stack` on the
+   <table> and `data-label` (the column name) on each <td>; `data-stack="title"` heads the card (no label),
+   `data-stack="hide"` drops a cell on phones. From 768 px up it is an ordinary table. */
+@media (width < 48rem) {
+  table.table-stack { display: block; width: 100%; min-width: 0; }
+  table.table-stack > thead {
+    position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  table.table-stack > tbody, table.table-stack > tfoot { display: block; }
+  table.table-stack > tbody > tr, table.table-stack > tfoot > tr {
+    display: flex; flex-direction: column; gap: 6px; height: auto; padding: 12px 16px;
+  }
+  table.table-stack > tbody > tr > :is(td, th), table.table-stack > tfoot > tr > :is(td, th) {
+    display: flow-root; width: auto; min-width: 0; padding: 0; text-align: end;
+  }
+  table.table-stack :is(td, th)[data-label]::before {
+    content: attr(data-label); float: inline-start; margin-inline-end: 12px; text-align: start;
+    font-size: 12px; line-height: 20px; font-weight: 400; color: var(--color-ink-4);
+  }
+  table.table-stack :is(td, th)[data-stack="title"] { text-align: start; font-weight: 500; }
+  table.table-stack :is(td, th)[data-stack="title"]::before { content: none; }
+  table.table-stack :is(td, th)[data-stack="hide"] { display: none; }
+  /* A mono cell is LTR-isolated in RTL; keep its label on the reading side of the card. */
+  [dir="rtl"] table.table-stack > * > tr > :is(td, th).mono { direction: rtl; }
+}
+
 /* ⌘F find bar matches (components/search/find.tsx) */
 ::highlight(find) { background-color: var(--color-highlight); color: inherit; }
 ::highlight(find-current) { background-color: var(--color-highlight-strong); color: var(--color-ink); }

@@ -114,7 +114,7 @@ export function AllocateDialog({ productId, lotId, onClose }: { productId?: stri
         {shortfall !== "0" && picks.length > 0 && <p className="m-0 rounded-control border border-warn-line bg-warn-tint px-3 py-2 text-[13px] text-warn-ink">{t("allocate.shortfall", { qty: shortfall, unit })}</p>}
         {productId_ && (
           <div className="overflow-x-auto rounded-card border border-hairline">
-            <table className="w-full min-w-[560px] border-collapse text-[13px]">
+            <table className="table-stack w-full min-w-[560px] border-collapse text-[13px]">
               <thead className="bg-subtle text-[12px] text-ink-4">
                 <tr>
                   <th className="px-3 py-2 text-start font-medium">{t("stock.lot")}</th>
@@ -129,18 +129,20 @@ export function AllocateDialog({ productId, lotId, onClose }: { productId?: stri
                   const issue = pickIssues.find((x) => x.lot === l.id)?.issue;
                   return (
                     <tr key={l.id} className="border-t border-line-soft">
-                      <td className="px-3 py-2">
+                      <td data-stack="title" className="px-3 py-2">
                         <span className="mono text-ink">{l.lot_no}</span>
                         <span className="ms-2 text-[12px] text-ink-4">{l.warehouse_name}</span>
                       </td>
-                      <td className="px-3 py-2">
+                      <td data-label={t("stock.expiry")} className="px-3 py-2">
                         <ExpiryText date={l.expiry_date} today={today} />
                       </td>
-                      <td className="px-3 py-2 text-end">
+                      <td data-label={t("stock.free")} className="px-3 py-2 text-end">
                         <Qty value={l.quantity_free} unit={l.unit} />
                       </td>
-                      <td className="w-[180px] px-3 py-1.5">
-                        <NumberInput label={t("allocate.reserveFrom", { lot: l.lot_no })} labelHidden value={pick?.quantity ?? ""} onChange={(v) => setPick(l.id, v)} scale={3} min="0" error={issue ? issueText(issue) : undefined} />
+                      <td data-label={t("allocate.reserve")} className="w-[180px] px-3 py-1.5">
+                        <div className="max-md:inline-block max-md:w-44 max-md:text-start max-md:align-middle">
+                          <NumberInput label={t("allocate.reserveFrom", { lot: l.lot_no })} labelHidden value={pick?.quantity ?? ""} onChange={(v) => setPick(l.id, v)} scale={3} min="0" error={issue ? issueText(issue) : undefined} />
+                        </div>
                       </td>
                     </tr>
                   );
