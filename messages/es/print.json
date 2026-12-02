@@ -1,4 +1,58 @@
 {
+  "ui": {
+    "gallery": {
+      "title": "Formatos de impresión",
+      "subtitle": "Veinte documentos de comercio exterior, cada uno imprimible en A4 o Carta en siete idiomas.",
+      "search": "Buscar formatos o identificadores PRN",
+      "searchLabel": "Buscar formatos",
+      "previewIn": "Vista previa en",
+      "all": "Todos",
+      "count": "{count, plural, one {# formato} other {# formatos}}",
+      "samples": "{count, plural, one {# muestra} other {# muestras}}",
+      "open": "Abrir {title}",
+      "emptyTitle": "Ningún formato coincide con «{query}»",
+      "emptyBody": "Prueba con el nombre de un documento como «factura», un identificador de pantalla como PRN-04 o un país.",
+      "clear": "Borrar búsqueda",
+      "pages": "Las páginas repiten los encabezados y arrastran los totales",
+      "back": "Documentos",
+      "groupLabel": "Grupo de documentos"
+    },
+    "group": {
+      "sales": "Ventas",
+      "shipping": "Embarque",
+      "bank": "Banco",
+      "compliance": "Cumplimiento"
+    },
+    "preview": {
+      "back": "Todos los formatos",
+      "language": "Idioma del documento",
+      "paper": "Papel",
+      "zoom": "Zoom",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "fit": "Ajustar al ancho",
+      "print": "Imprimir o guardar PDF",
+      "printShort": "Imprimir",
+      "sample": "Muestra",
+      "pages": "{count, plural, one {# página} other {# páginas}}",
+      "buyerLanguage": "Idioma del comprador",
+      "loading": "Preparando el documento…",
+      "notFoundTitle": "Este documento no existe",
+      "notFoundBody": "Puede que se haya sustituido por una versión más reciente. Abre los formatos para elegir otro documento.",
+      "forbiddenTitle": "Oculto para tu rol",
+      "forbiddenBody": "Tu rol no puede abrir este documento. Pide acceso a los documentos a un administrador del espacio de trabajo.",
+      "errorTitle": "No se pudo cargar el documento",
+      "errorBody": "El servicio de documentos no responde. Comprueba tu conexión e inténtalo de nuevo.",
+      "retry": "Reintentar",
+      "unknownKindTitle": "No existe ningún formato de impresión llamado «{kind}»",
+      "shortcuts": "Atajos: + y − para zoom, 0 ajusta al ancho, P imprime",
+      "rtl": "De derecha a izquierda"
+    },
+    "paperSize": {
+      "A4": "A4",
+      "Letter": "Carta"
+    }
+  },
   "kinds": {
     "quotation": "Cotización",
     "proforma-invoice": "Factura proforma",
@@ -13,7 +67,7 @@
     "shipment-advice": "Aviso de embarque",
     "certificate-of-origin": "Datos del certificado de origen",
     "non-hazardous-declaration": "Declaración de mercancía no peligrosa",
-    "cha-authority": "Carta de autorización al agente de aduanas",
+    "cha-authority": "Carta de autorización al representante aduanero",
     "dg-declaration": "Declaración de mercancías peligrosas",
     "insurance-declaration": "Declaración de seguro",
     "certificate-of-analysis": "Certificado de análisis",
@@ -322,7 +376,7 @@
       "statement3": "Las fichas de datos de seguridad están disponibles a petición. Asumimos plena responsabilidad por esta declaración."
     },
     "cha": {
-      "licence": "Licencia de agente de aduanas",
+      "licence": "Licencia de representante aduanero",
       "station": "Aduana",
       "subject": "Autorización para actuar en nuestro nombre en el despacho del embarque {shipment}",
       "body": "Nosotros, {company}, autorizamos a {broker} a actuar en nuestro nombre ante las autoridades aduaneras de {station} para el embarque indicado, y a realizar lo siguiente:",
@@ -330,7 +384,7 @@
       "validity": "Esta autorización es válida hasta el {date}, salvo revocación previa por escrito.",
       "responsibility": "Confirmamos que los documentos y la información que les facilitamos son veraces y completos, y que seguimos siendo responsables de ellos.",
       "accepted": "Aceptado por {broker}",
-      "brokerSign": "Firma y sello del agente de aduanas"
+      "brokerSign": "Firma y sello del representante aduanero"
     },
     "scope": {
       "file": "Presentar la declaración de exportación y los documentos justificativos en nuestro nombre.",

@@ -1,0 +1,127 @@
+{
+  "actions": {
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "back": "Volver",
+    "edit": "Editar",
+    "create": "Crear",
+    "archive": "Archivar",
+    "restore": "Restaurar",
+    "delete": "Eliminar",
+    "retry": "Reintentar",
+    "reload": "Recargar",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "open": "Abrir",
+    "more": "Más",
+    "showMore": "Mostrar más",
+    "showLess": "Mostrar menos",
+    "loadMore": "Cargar más",
+    "clearFilters": "Borrar filtros",
+    "discard": "Descartar cambios",
+    "keepEditing": "Seguir editando",
+    "signOut": "Cerrar sesión"
+  },
+  "values": {
+    "notStated": "No indicado",
+    "hiddenForRole": "Oculto para tu rol",
+    "none": "Ninguno",
+    "yes": "Sí",
+    "no": "No",
+    "unknown": "Desconocido"
+  },
+  "states": {
+    "loading": "Cargando…",
+    "empty": "Aún no hay nada aquí",
+    "noResults": "Ningún resultado coincide con estos filtros",
+    "offline": "Estás sin conexión. Los cambios se sincronizarán cuando vuelvas a conectarte.",
+    "reconnecting": "Reconectando…",
+    "live": "En vivo",
+    "archived": "Archivado",
+    "aiOff": "La IA está desactivada en este espacio de trabajo"
+  },
+  "errors": {
+    "title": "Algo salió mal",
+    "network": "No se puede conectar con EximFlow. Comprueba tu conexión e inténtalo de nuevo.",
+    "unauthenticated": "Tu sesión ha finalizado. Vuelve a iniciar sesión para continuar.",
+    "forbidden": "Tu rol no permite esta acción. Pide acceso a un administrador.",
+    "costs_hidden": "Tu rol no puede ver los costos de proveedores.",
+    "not_found": "Este registro no existe o se eliminó.",
+    "has_dependents": "Todavía lo usa trabajo abierto. Cierra o mueve ese trabajo primero.",
+    "archived": "Este registro está archivado. Restáuralo para modificarlo.",
+    "ai_disabled": "Esta función de IA está desactivada en tu espacio de trabajo.",
+    "conflict": "Esto entra en conflicto con el estado actual del registro. Recarga e inténtalo de nuevo.",
+    "precondition_failed": "Otra persona modificó esto mientras editabas. Revisa su versión y vuelve a guardar.",
+    "precondition_required": "Recarga el registro antes de modificarlo.",
+    "validation": "Algunos campos requieren atención.",
+    "too_large": "Este archivo es demasiado grande.",
+    "rate_limited": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
+    "unavailable": "Un servicio conectado no responde. Inténtalo de nuevo en un minuto.",
+    "server": "EximFlow tuvo un problema interno. Inténtalo de nuevo en un minuto.",
+    "unknown": "Algo salió mal. Inténtalo de nuevo.",
+    "reference": "Referencia {traceId}",
+    "conflictVersion": "La versión {version} es la más reciente."
+  },
+  "time": {
+    "now": "ahora",
+    "overdue": "Vencido",
+    "missed": "Incumplido por {duration}",
+    "inDuration": "en {duration}",
+    "agoDuration": "hace {duration}"
+  },
+  "count": {
+    "items": "{count, plural, =0 {Ningún elemento} one {# elemento} other {# elementos}}",
+    "selected": "{count, plural, one {# seleccionado} other {# seleccionados}}"
+  },
+  "theme": {
+    "label": "Tema",
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Oscuro"
+  },
+  "density": {
+    "label": "Densidad de filas",
+    "comfortable": "Cómoda",
+    "compact": "Compacta"
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "permission": {
+    "hidden": "Oculto para tu rol",
+    "noAccess": "No tienes acceso a esto",
+    "askAdmin": "Pide a un administrador del espacio de trabajo que cambie tu rol."
+  },
+  "stream": {
+    "connected": "Actualizaciones en vivo activadas",
+    "connecting": "Conectando…",
+    "reconnecting": "Reconectando…",
+    "offline": "Actualizaciones en vivo en pausa",
+    "attention": {
+      "approval": "Nueva aprobación pendiente: {title}",
+      "approvalGeneric": "Nueva aprobación pendiente",
+      "reset": "Actualizaciones en vivo al día. Se actualizó la página."
+    },
+    "view": "Ver"
+  },
+  "format": {
+    "confident": "{percent} % de confianza",
+    "baseEquivalent": "{amount} a {rate} el {date}",
+    "overdue": "vencido hace {duration}",
+    "duration": {
+      "dh": "{d} d {h} h",
+      "d": "{d} d",
+      "hm": "{h} h {m} min",
+      "m": "{m} min"
+    },
+    "greeting": {
+      "morning": "Buenos días",
+      "afternoon": "Buenas tardes",
+      "evening": "Buenas noches"
+    },
+    "inZone": "{time} {zone}",
+    "yourTime": "{time} tu hora"
+  }
+}

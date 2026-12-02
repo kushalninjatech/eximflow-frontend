@@ -1,0 +1,309 @@
+{
+  "title": "Mis tareas",
+  "noun": "tareas",
+  "search": "Buscar tareas",
+  "loadMore": "Cargar más tareas",
+  "actions": {
+    "new": "Nueva tarea",
+    "newKw": "añadir tarea pendiente recordatorio seguimiento"
+  },
+  "scopes": {
+    "label": "De quién son las tareas",
+    "mine": "Mías",
+    "team": "Equipo",
+    "unassigned": "Sin asignar",
+    "overdue": "Vencidas",
+    "done": "Hechas"
+  },
+  "groupBy": {
+    "due": "Fecha de vencimiento",
+    "record": "Registro",
+    "status": "Estado"
+  },
+  "groups": {
+    "noRecord": "Sin registro"
+  },
+  "buckets": {
+    "overdue": "Vencidas",
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "this_week": "Esta semana",
+    "later": "Más adelante",
+    "no_date": "Sin fecha de vencimiento",
+    "closed": "Terminadas"
+  },
+  "status": {
+    "open": "Abierta",
+    "in_progress": "En curso",
+    "waiting_external": "Esperando a otros",
+    "blocked": "Bloqueada",
+    "done": "Hecha",
+    "cancelled": "Cancelada"
+  },
+  "priority": {
+    "urgent": "Urgente",
+    "high": "Alta",
+    "normal": "Normal",
+    "low": "Baja"
+  },
+  "source": {
+    "ai": "Sugerida por IA",
+    "aiCreated": "Creada por Seguimientos",
+    "timer": "Creada por un temporizador de vencimiento",
+    "tracking": "Creada por Seguimiento en vivo"
+  },
+  "sources": {
+    "manual": "Personas",
+    "ai": "IA",
+    "timer": "Temporizadores de vencimiento",
+    "tracking": "Seguimiento en vivo"
+  },
+  "recordTypes": {
+    "shipment": "Embarque",
+    "sales_order": "Pedido de venta",
+    "purchase_order": "Orden de compra",
+    "quotation": "Cotización",
+    "invoice": "Factura",
+    "party": "Contraparte",
+    "letter_of_credit": "Carta de crédito",
+    "document": "Documento"
+  },
+  "quick": {
+    "urgent": "Urgentes y altas",
+    "week": "Vencen esta semana",
+    "blocked": "Bloqueadas o en espera",
+    "ai": "De la IA"
+  },
+  "fields": {
+    "title": "Tarea",
+    "status": "Estado",
+    "priority": "Prioridad",
+    "assignee": "Responsable",
+    "due": "Vence",
+    "remind": "Recordarme",
+    "remindDone": "Las tareas hechas no envían recordatorios.",
+    "detail": "Detalles",
+    "detailPlaceholder": "Qué hay que hacer, enlaces, a quién preguntar",
+    "noDate": "Sin fecha",
+    "record": "Registro",
+    "recordType": "Tipo de registro",
+    "source": "Creada por"
+  },
+  "row": {
+    "complete": "Completar «{title}»",
+    "reopen": "Reabrir «{title}»",
+    "select": "Seleccionar «{title}»",
+    "overdue": "Vencida · {when}",
+    "checklistLabel": "Lista: {done} de {total} hechos",
+    "archived": "Archivada",
+    "aiOwner": "A cargo de la IA",
+    "unassigned": "Sin asignar",
+    "swipeHint": "Completar",
+    "noDue": "Sin fecha de vencimiento"
+  },
+  "keys": {
+    "next": "Tarea siguiente",
+    "prev": "Tarea anterior",
+    "complete": "Completar o reabrir la tarea",
+    "open": "Abrir la tarea",
+    "assign": "Asignar la tarea",
+    "due": "Cambiar la fecha de vencimiento",
+    "select": "Seleccionar la tarea",
+    "short": {
+      "move": "mover",
+      "complete": "completar",
+      "open": "abrir",
+      "assign": "asignar",
+      "due": "vencimiento",
+      "select": "seleccionar",
+      "new": "nueva tarea"
+    },
+    "label": "Atajos de teclado"
+  },
+  "toast": {
+    "completed": "Se completó «{title}»",
+    "reload": "Recargar",
+    "bulkCompleted": "{count, plural, one {# tarea completada} other {# tareas completadas}}",
+    "bulkAssigned": "{count, plural, one {# tarea reasignada} other {# tareas reasignadas}}",
+    "bulkRescheduled": "{count, plural, one {# tarea reprogramada} other {# tareas reprogramadas}}",
+    "bulkPriority": "{count, plural, one {Prioridad establecida en # tarea} other {Prioridad establecida en # tareas}}",
+    "bulkArchived": "{count, plural, one {# tarea archivada} other {# tareas archivadas}}",
+    "bulkPartial": "{ok} hechas · {failed, plural, one {# no se pudo modificar (otra persona la modificó). Sigue seleccionada.} other {# no se pudieron modificar (otra persona las modificó). Siguen seleccionadas.}}"
+  },
+  "bulk": {
+    "complete": "Completar",
+    "allDone": "Estas tareas ya están hechas",
+    "assign": "Reasignar…",
+    "reschedule": "Reprogramar…",
+    "priority": "Establecer prioridad…",
+    "archive": "Archivar",
+    "assignTitle": "{count, plural, one {Reasignar # tarea} other {Reasignar # tareas}}",
+    "rescheduleTitle": "{count, plural, one {Reprogramar # tarea} other {Reprogramar # tareas}}",
+    "priorityTitle": "{count, plural, one {Establecer prioridad en # tarea} other {Establecer prioridad en # tareas}}",
+    "assignApply": "{count, plural, one {Reasignar tarea} other {Reasignar # tareas}}",
+    "rescheduleApply": "{count, plural, one {Reprogramar tarea} other {Reprogramar # tareas}}",
+    "priorityApply": "{count, plural, one {Establecer prioridad} other {Establecer prioridad en # tareas}}"
+  },
+  "board": {
+    "label": "Tareas por estado",
+    "empty": "Sin tareas",
+    "readOnly": "Tu rol no puede modificar tareas."
+  },
+  "empty": {
+    "filtered": "Ninguna tarea coincide con estos filtros",
+    "mine": {
+      "title": "No hay nada en tu lista",
+      "body": "Aquí llegan las tareas que creas o que te asignan, ordenadas por fecha de vencimiento."
+    },
+    "team": {
+      "title": "El equipo no tiene tareas abiertas",
+      "body": "Aquí aparecen las tareas abiertas de todos los embarques, pedidos y contrapartes."
+    },
+    "unassigned": {
+      "title": "Todas las tareas tienen responsable",
+      "body": "Aquí aparecen las tareas que nadie ha tomado todavía."
+    },
+    "overdue": {
+      "title": "No hay nada vencido",
+      "body": "Aquí aparecen las tareas abiertas que pasaron su fecha de vencimiento."
+    },
+    "done": {
+      "title": "Aún no hay tareas terminadas",
+      "body": "Las tareas que completas se mueven aquí."
+    }
+  },
+  "drawer": {
+    "title": "Tarea",
+    "noun": "tarea",
+    "notFound": "Esta tarea no existe o se eliminó.",
+    "loadFailed": "No se pudo cargar esta tarea. Inténtalo de nuevo.",
+    "more": "Más acciones de la tarea",
+    "copyLink": "Copiar enlace",
+    "linkCopied": "Enlace a la tarea copiado",
+    "archive": "Archivar tarea",
+    "archived": "Se archivó «{title}»",
+    "restore": "Restaurar",
+    "archivedBanner": "Archivada el {when}. Restáurala para modificarla.",
+    "tabsLabel": "Comentarios e historial",
+    "comments": "Comentarios",
+    "history": "Historial",
+    "created": "Creada {when}",
+    "completedAt": "completada {when}",
+    "overdue": "Vencida",
+    "close": "Cerrar",
+    "complete": "Completar tarea",
+    "reopen": "Reabrir tarea"
+  },
+  "checklist": {
+    "title": "Lista de comprobación",
+    "progress": "{done} de {total} hechos",
+    "remove": "Quitar «{label}»",
+    "add": "Nuevo elemento de la lista",
+    "addPlaceholder": "Añade un elemento y pulsa Enter",
+    "addButton": "Añadir elemento"
+  },
+  "create": {
+    "title": "Nueva tarea",
+    "titlePlaceholder": "Llamar al comprador por la enmienda de la carta de crédito",
+    "recordPlaceholder": "Embarque, pedido, contraparte…",
+    "checklistHint": "Un elemento por línea",
+    "another": "Crear otra",
+    "cancel": "Cancelar",
+    "submit": "Crear tarea",
+    "created": "Se creó «{title}»"
+  },
+  "errors": {
+    "titleRequired": "Ponle nombre a la tarea",
+    "recordRequired": "Elige el registro al que se refiere esta tarea",
+    "remindPast": "Elige una hora de recordatorio futura",
+    "checklistFull": "Una lista puede tener hasta {max} elementos"
+  },
+  "anchors": {
+    "booking_confirmed": "Reserva confirmada",
+    "si_cutoff": "Cierre de SI",
+    "vgm_cutoff": "Cierre de VGM",
+    "cy_cutoff": "Cierre de CY",
+    "etd": "ETD",
+    "eta": "ETA",
+    "delivered": "Entregado"
+  },
+  "anchorsShort": {
+    "booking_confirmed": "Reserva",
+    "si_cutoff": "SI",
+    "vgm_cutoff": "VGM",
+    "cy_cutoff": "CY",
+    "etd": "ETD",
+    "eta": "ETA",
+    "delivered": "Entrega"
+  },
+  "playbooks": {
+    "title": "Procedimientos",
+    "meta": "Plantillas de tareas para embarques",
+    "intro": "Un procedimiento añade las mismas tareas a cada embarque al que se aplica, con vencimientos relativos a las fechas del embarque, p. ej. VGM un día antes del cierre de VGM.",
+    "new": "Nuevo procedimiento",
+    "showArchived": "Mostrar archivados",
+    "empty": "Aún no hay procedimientos",
+    "emptyBody": "Crea uno para los pasos que repites en cada embarque.",
+    "steps": "{count, plural, one {# paso} other {# pasos}}",
+    "updated": "Actualizado {when}",
+    "archived": "Archivado",
+    "actions": "Acciones de {name}",
+    "apply": "Aplicar a un embarque…",
+    "archive": "Archivar",
+    "archiveTitle": "¿Archivar «{name}»?",
+    "archiveBody": "Las tareas que ya creó se quedan en sus embarques. Los procedimientos archivados no se pueden aplicar.",
+    "archiveConfirm": "Archivar procedimiento",
+    "archivedToast": "Se archivó «{name}»",
+    "timeline": "Pasos en orden",
+    "offsetChip": "{anchor} {direction, select, before {−} other {+}}{count} d",
+    "editorHint": "Las fechas de vencimiento cuentan desde las fechas del embarque, en la zona horaria del espacio de trabajo.",
+    "name": "Nombre",
+    "appliesTo": "Se aplica a",
+    "appliesToPlaceholder": "Exportación · FCL",
+    "description": "Descripción",
+    "stepsTitle": "Pasos",
+    "stepTitle": "Tarea",
+    "anchor": "Cuenta desde",
+    "offset": "Días",
+    "hour": "Hora",
+    "shipmentOwner": "Responsable del embarque",
+    "removeStep": "Quitar el paso {n}",
+    "addStep": "Añadir paso",
+    "stepSummary": "{count, plural, =0 {El mismo día de} one {# día {direction, select, before {antes de} other {después de}}} other {# días {direction, select, before {antes de} other {después de}}}} {anchor}, a las {hour}:00",
+    "save": "Guardar procedimiento",
+    "create": "Crear procedimiento",
+    "saved": "Se guardó «{name}»",
+    "created": "Se creó «{name}»",
+    "errors": {
+      "name": "Ponle nombre al procedimiento",
+      "nameTaken": "Ya hay otro procedimiento con este nombre",
+      "stepTitle": "Ponle nombre a la tarea",
+      "offset": "Entre −365 y 365 días",
+      "hour": "Una hora de 0 a 23",
+      "noSteps": "Añade al menos un paso"
+    }
+  },
+  "apply": {
+    "title": "Aplicar un procedimiento",
+    "description": "Elige un embarque y un procedimiento para ver las tareas que añade.",
+    "descriptionFor": "Vista previa de las tareas que el procedimiento añade a {ref}.",
+    "shipment": "Embarque",
+    "shipmentPlaceholder": "Buscar embarques",
+    "playbook": "Procedimiento",
+    "playbookPlaceholder": "Elige un procedimiento",
+    "previewCaption": "Tareas que creará el procedimiento",
+    "colTask": "Tarea",
+    "colDue": "Vence",
+    "colOwner": "Responsable",
+    "checklist": "{count, plural, one {# elemento de lista} other {# elementos de lista}}",
+    "inPast": "Ya pasó",
+    "whenKnown": "Cuando se conozca {anchor}",
+    "summary": "{count, plural, =0 {Todavía no se puede fechar ninguna tarea.} one {Se creará # tarea.} other {Se crearán # tareas.}}",
+    "waitingNote": "{count, plural, one {# espera su fecha.} other {# esperan sus fechas.}}",
+    "alreadyNote": "{count, plural, one {# ya se aplicó.} other {# ya se aplicaron.}}",
+    "pastNote": "Algunas fechas de vencimiento ya pasaron; aparecerán como vencidas.",
+    "submit": "{count, plural, =0 {Crear tareas} one {Crear # tarea} other {Crear # tareas}}",
+    "done": "{count, plural, =0 {No se añadieron tareas nuevas} one {# tarea añadida} other {# tareas añadidas}}",
+    "readOnly": "Tu rol no puede añadir tareas a los embarques."
+  }
+}
