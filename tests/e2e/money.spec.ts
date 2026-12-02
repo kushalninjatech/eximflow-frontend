@@ -174,7 +174,7 @@ test.describe("receipts (RCP-01…03)", () => {
   test("statement upload adds payments and skips duplicates", async ({ page }) => {
     test.skip(isPhone(page), "desktop flow");
     await page.goto("/payments/receipts");
-    await page.getByRole("button", { name: /More/ }).first().click();
+    await page.locator("main").getByRole("button", { name: /More/ }).first().click();
     await page.getByRole("menuitem", { name: "Upload statement" }).click();
     const dialog = page.getByRole("dialog", { name: "Upload bank statement" });
     const csv = "date,description,reference,amount,currency\n2026-11-30,SAVANNAH AGRO SUPPLIES,UTR 26113300918,18900.00,USD\n2026-12-01,NEW BUYER LTD,REF-E2E-77,5400.00,USD\n";

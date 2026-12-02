@@ -234,7 +234,7 @@ test.describe("settings, AI off, roles, missing records", () => {
   test("payment settings save and switching reminders off disables drafting", async ({ page }) => {
     test.skip(isPhone(page), "desktop flow");
     await page.goto("/payments/reminders");
-    await page.getByRole("button", { name: /More/ }).first().click();
+    await page.locator("main").getByRole("button", { name: /More/ }).first().click();
     await page.getByRole("menuitem").first().click();
     const dialog = page.getByRole("dialog", { name: "Payment settings" });
     await dialog.getByRole("switch", { name: "Draft payment reminders" }).click();
