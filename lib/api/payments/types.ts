@@ -1,174 +1,246 @@
-import type { Evidence, Grouped, Money, Tone } from "@/lib/api/core/types";
-
-/** Receivables ageing buckets, by days past the due date. */
-export type AgeingBucket = "not_due" | "overdue_1_30" | "overdue_31_60" | "overdue_60_plus";
-
-export type InvoiceGroupBy = "status" | "ageing" | "buyer" | "terms";
-
 /**
- * Where collecting this invoice stands, as the person chasing it records it.
- * "reminded" is only ever set by a sent reminder (which went through Approvals), never by hand.
+ * Money types. Contract types are aliases of the generated schema (`lib/api/schema.d.ts`); the P1 resources that
+ * aren't in openapi.json yet (forward contracts, vendor bills, shipment margin) are written here in the backend's
+ * style (decimal strings, ISO codes, `version`, `*_label`) and served by the mock adapter (`// MOCK:` in http.ts).
  */
-export type CollectionStatus = "open" | "reminded" | "promised" | "disputed" | "on_hold";
+import type { QueryOf, Schema } from "@/lib/api/core/typed";
 
-export interface CollectionInput {
-  status: CollectionStatus;
-  /** YYYY-MM-DD in tenant time; required for "promised". */
-  promised_on?: string;
+// ---------------------------------------------------------------- contract (openapi.json)
+
+export type PaymentsSummary = Schema<"PaymentsSummary">;
+export type CurrencyAmount = Schema<"app__schemas__payments__CurrencyAmount">;
+export type BucketTotal = Schema<"BucketTotal">;
+export type AgeingBucket = Schema<"AgeingBucket">;
+export type AgeingReport = Schema<"AgeingReport">;
+export type AgeingGroup = Schema<"AgeingGroup">;
+export type AgeingCurrency = Schema<"AgeingCurrency">;
+export type AgeingAmount = Schema<"AgeingAmount">;
+export type AgeingBase = Schema<"AgeingBase">;
+export type AgeingRateUsed = Schema<"AgeingRateUsed">;
+export type AgeingQuery = QueryOf<"/payments/ageing">;
+export type FxRateSource = Schema<"FxRateSource">;
+export type FxRate = Schema<"FxRateRead">;
+export type PaymentSettings = Schema<"PaymentSettingsRead">;
+export type PaymentSettingsUpdate = Schema<"PaymentSettingsUpdate">;
+export type LabelledCode = Schema<"LabelledCode">;
+
+/** A decimal amount with its ISO 4217 currency (what `lib/format.ts` formats). */
+export interface Money {
+  amount: string;
+  currency: string;
 }
 
-/**
- * Jurisdiction-specific names for realisation and incentives come from the tenant's
- * country pack (backend ADR 0003), never from components. India: FIRA → e-BRC → DGFT.
- */
-export interface RealisationStageDef {
-  key: RealisationStage;
-  /** Short label under the progress bar, e.g. "FIRA". */
-  label: string;
-  /** Longer phrase for the tracker header, e.g. "FIRA from bank". */
+// ---------------------------------------------------------------- P1, not in openapi.json yet
+
+/** FX-02. `// MOCK: /fx-contracts` (API_PLAN §11, status "new"). */
+export type ForwardStatus = "booked" | "partly_utilised" | "utilised" | "rolled_over" | "cancelled" | "expired";
+
+export interface ForwardUtilisation {
+  id: string;
+  payment_id: string | null;
+  reference: string | null;
+  /** In the contract's base currency (the currency sold forward, e.g. USD). */
+  amount: string;
+  utilised_on: string;
+  /** Spot rate that day (quote per 1 base), for gain or loss. */
+  spot_rate: string;
+  /** (forward − spot) × amount in the quote currency; positive is a gain. */
+  gain_loss: string;
+}
+
+export interface ForwardRollover {
+  id: string;
+  from_maturity: string;
+  to_maturity: string;
+  from_rate: string;
+  to_rate: string;
+  rolled_on: string;
+  amount: string;
+}
+
+export interface ForwardContract {
+  id: string;
+  ref: string;
+  bank_name: string;
+  /** Currency sold forward (the receivable's currency). */
+  base: string;
+  /** Currency bought (usually the workspace's base currency). */
+  quote: string;
+  amount: string;
+  rate: string;
+  booked_on: string;
+  maturity_date: string;
+  utilised_amount: string;
+  balance_amount: string;
+  status: ForwardStatus;
+  status_label: string;
+  utilisations: ForwardUtilisation[];
+  rollovers: ForwardRollover[];
+  cancelled_on: string | null;
+  cancel_reason: string | null;
+  /** Gain or loss so far in the quote currency (utilisations + cancellation). */
+  gain_loss: string;
+  notes: string | null;
+  amounts_visible: boolean;
+  version: number;
+  created_at: string;
+}
+
+export interface ForwardCreate {
+  bank_name: string;
+  base: string;
+  quote: string;
+  amount: string;
+  rate: string;
+  booked_on?: string | null;
+  maturity_date: string;
+  ref?: string | null;
+  notes?: string | null;
+}
+
+export interface ForwardUtilise {
+  amount: string;
+  spot_rate: string;
+  utilised_on?: string | null;
+  payment_id?: string | null;
+  reference?: string | null;
+}
+
+export interface ForwardRolloverRequest {
+  to_maturity: string;
+  to_rate: string;
+}
+
+export interface ForwardCancel {
+  reason: string;
+  /** Spot rate on the cancellation day, for the gain or loss on the balance. */
+  spot_rate: string;
+}
+
+export interface ForwardQuery {
+  status?: ForwardStatus[] | null;
+  base?: string | null;
+  cursor?: string | null;
+  limit?: number | null;
+}
+
+export interface Page<T> {
+  items: T[];
+  next_cursor?: string | null;
+}
+
+/** CST-01/02. `// MOCK: /vendor-bills` (API_PLAN §11, status "new"). */
+export type VendorBillCategory = "freight" | "customs_broker" | "transport" | "inspection" | "bank" | "insurance" | "port" | "other";
+export type VendorBillStatus = "unpaid" | "partly_paid" | "paid" | "disputed";
+
+export interface VendorBillLine {
+  id: string;
+  category: VendorBillCategory;
   description: string;
+  amount: string;
+  tax_amount: string;
 }
 
-export type RealisationStage = "paid" | "bank_advice" | "certificate_filed" | "certificate_issued";
-
-export interface CountryPackCopy {
-  code: string;
-  name: string;
-  /** Bank's payment advice, e.g. "FIRA". */
-  bank_advice: string;
-  /** Realisation certificate, e.g. "e-BRC". */
-  certificate: string;
-  /** Authority that issues it, e.g. "DGFT". */
-  authority: string;
-  stages: RealisationStageDef[];
-  /** How claims are handled for this pack, shown under incentive claims. */
-  incentives_note: string;
-  /** Days from the invoice date within which the proceeds must be realised. */
-  realisation_window_days: number;
-}
-
-export interface PaymentsSummary {
-  /** Sums across currencies are only ever made in this currency, from each invoice's converted figure. */
-  reporting_currency: string;
-  outstanding: { amount: Money; invoices: number; buyers: number };
-  overdue: { amount: Money; invoices: number; oldest_days: number };
-  awaiting_certificate: { count: number };
-  incentives_due: { amount: Money; programs: string[]; shipping_bills: number };
-  ageing: { key: AgeingBucket; label: string; amount: Money; count: number }[];
-  pack: CountryPackCopy;
-}
-
-export type PaymentTerms = "CAD" | "DA 30" | "DA 45" | "DA 60" | "LC 60" | "Advance";
-
-export interface InvoiceRow {
+export interface VendorBillAllocation {
   id: string;
-  number: string;
-  buyer: { id: string; name: string; initials: string };
-  shipment_ref: string;
-  terms: PaymentTerms;
-  /** In the invoice currency. */
-  amount: Money;
-  /** The same amount in the reporting currency, from the data (rate + date), never converted in the UI. */
-  reporting_amount: Money;
-  fx?: { rate: string; as_of: string };
-  issued_at: string;
-  due_at: string;
-  bucket: AgeingBucket;
-  /** Positive when overdue. */
-  days_overdue: number;
-  /** "they usually pay 4 days late" — learned pattern, if any. */
-  buyer_pattern?: string;
-  collection_status: CollectionStatus;
-  /** YYYY-MM-DD the buyer promised to pay, when `collection_status` is "promised". */
-  promised_on?: string;
-  /** When the last reminder for this invoice was sent (after approval). */
-  last_reminded_at?: string;
-  /** Last day the proceeds can be realised for the country pack's certificate (India: 9 months from export). */
-  realise_by: string;
+  shipment_id: string;
+  shipment_ref: string | null;
+  amount: string;
 }
 
-export type InvoicesPage = Grouped<InvoiceRow>;
-
-export interface InvoiceQuery {
-  bucket: AgeingBucket | "all";
-  group_by: InvoiceGroupBy;
-  include_empty: boolean;
-  buyer?: string;
-  terms?: PaymentTerms;
-}
-
-export type ReminderChannel = "email" | "whatsapp";
-export type ReminderStatus = "ready" | "approved" | "snoozed";
-
-/** A drafted payment reminder. It is a pending approval: nothing is sent until a person approves it. */
-export interface PaymentReminder {
+export interface VendorBill {
   id: string;
-  approval_id: string;
-  invoice_id: string;
-  to: string;
-  channel: ReminderChannel;
-  why: string;
-  body: string;
-  status: ReminderStatus;
-  /** When the reminder was drafted (it has waited in Approvals since). */
-  drafted_at?: string;
-  snoozed_until?: string;
-  edited?: boolean;
+  vendor_id: string;
+  vendor_name: string | null;
+  bill_no: string;
+  bill_date: string;
+  due_date: string | null;
+  currency: string;
+  lines: VendorBillLine[];
+  subtotal: string;
+  tax_total: string;
+  total: string;
+  paid_amount: string;
+  outstanding_amount: string;
+  allocations: VendorBillAllocation[];
+  allocated_amount: string;
+  status: VendorBillStatus;
+  status_label: string;
+  notes: string | null;
+  archived_at: string | null;
+  amounts_visible: boolean;
+  version: number;
+  created_at: string;
 }
 
-export interface RealisationRow {
-  id: string;
-  invoice_id: string;
-  invoice_number: string;
-  buyer: string;
-  received: Money;
-  /** How many of `pack.stages` are complete (0–4); the next one is in progress. */
-  completed: number;
-  next: { text: string; tone: Tone };
-  /** True when the bank advice is matched and the certificate can be drafted for filing. */
-  can_file: boolean;
-  shortfall?: Money;
-  /** Last day to file the certificate, while it is still to be filed. */
-  file_by?: string;
-  filing_draft?: { field: string; value: string }[];
+export interface VendorBillLineInput {
+  category: VendorBillCategory;
+  description: string;
+  amount: string;
+  tax_amount?: string | null;
 }
 
-export interface RealisationResponse {
-  pack: CountryPackCopy;
-  items: RealisationRow[];
+export interface VendorBillAllocationInput {
+  shipment_id: string;
+  amount: string;
 }
 
-export interface IncentiveProgram {
-  key: string;
-  name: string;
-  due: Money;
-  how: string;
-  /** Shipping bills per state. */
-  done: { count: number; label: string };
-  pending: { count: number; label: string };
-  issues: { count: number; label: string };
-  note: string;
-  evidence?: Evidence;
-  /** The drafted claim or amendment waiting in Approvals, if any. */
-  approval_id?: string;
+export interface VendorBillCreate {
+  vendor_id: string;
+  bill_no: string;
+  bill_date: string;
+  due_date?: string | null;
+  currency: string;
+  lines: VendorBillLineInput[];
+  allocations?: VendorBillAllocationInput[];
+  notes?: string | null;
 }
 
-export interface IncentivesResponse {
-  pack: CountryPackCopy;
-  programs: IncentiveProgram[];
+export type VendorBillUpdate = Partial<Omit<VendorBillCreate, "vendor_id">> & { status?: VendorBillStatus; paid_amount?: string };
+
+export interface VendorBillQuery {
+  vendor_id?: string | null;
+  shipment_id?: string | null;
+  category?: VendorBillCategory | null;
+  status?: VendorBillStatus[] | null;
+  q?: string | null;
+  include_archived?: boolean;
+  cursor?: string | null;
+  limit?: number | null;
 }
 
-export interface RecordPaymentInput {
-  invoice_id: string;
-  amount: Money;
-  received_on: string;
-  reference: string;
+/** MRG-01. `// MOCK: GET /shipments/{id}/margin` (API_PLAN §11, status "new"). */
+export type MarginLineKey =
+  | "revenue"
+  | "product_cost"
+  | "freight"
+  | "customs_broker"
+  | "inland"
+  | "insurance"
+  | "inspection"
+  | "bank_charges"
+  | "fx"
+  | "incentives"
+  | "other";
+
+export interface MarginLine {
+  key: MarginLineKey;
+  label: string;
+  /** Revenue and incentives add; costs subtract. Amounts are positive in base currency. */
+  kind: "income" | "cost";
+  costed: string | null;
+  actual: string | null;
 }
 
-export type InvoicesView = "list" | "board" | "timeline" | "calendar";
-
-export interface ViewPreference {
-  layout: InvoicesView;
-  group_by: InvoiceGroupBy;
-  show_empty: boolean;
+export interface ShipmentMargin {
+  shipment_id: string;
+  currency: string;
+  lines: MarginLine[];
+  costed_margin: string | null;
+  actual_margin: string | null;
+  costed_margin_pct: string | null;
+  actual_margin_pct: string | null;
+  amounts_visible: boolean;
+  /** "Actual" isn't final while bills or receipts are still to come. */
+  provisional: boolean;
 }

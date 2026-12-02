@@ -1,0 +1,175 @@
+"use client";
+
+// INV-03 Credit or debit note — correct an issued invoice; credit lowers what the buyer owes, debit raises it.
+import { useState } from "react";
+import { Button, Callout, DateInput, MoneyInput, Segmented, Textarea } from "@/components/ui";
+import { balanceOf, noteProblem, notePreview, noteUpdateProblem, useCreateInvoiceNote, useUpdateInvoiceNote, type InvoiceDetail, type InvoiceNote } from "@/lib/api/invoices";
+import * as D from "@/lib/api/payments/decimal";
+import { useErrorText } from "@/lib/i18n/errors";
+import { Dialog, Amount, useMoneyT, useRuleText, useWorkspaceDay } from "../shared";
+
+type Kind = "credit" | "debit";
+
+export function NoteDialog({ invoice, kind: initialKind, note, open, onClose }: { invoice: InvoiceDetail; kind: Kind; note?: InvoiceNote | null; open: boolean; onClose: () => void }) {
+  const t = useMoneyT();
+  const ruleText = useRuleText();
+  const errorText = useErrorText();
+  const { today } = useWorkspaceDay();
+  const [kind, setKind] = useState<Kind>(initialKind);
+  const [amount, setAmount] = useState("");
+  const [tax, setTax] = useState("");
+  const [date, setDate] = useState<string | null>(today);
+  const [reason, setReason] = useState("");
+  const [touched, setTouched] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [wasOpen, setWasOpen] = useState(open);
+  const create = useCreateInvoiceNote(invoice.id);
+  const update = useUpdateInvoiceNote(invoice.id);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setKind(note?.kind ?? initialKind);
+      setAmount(note?.amount ?? "");
+      setTax(note?.tax_amount ?? "");
+      setDate(note?.note_date ?? today);
+      setReason(note?.reason ?? "");
+      setTouched(false);
+      setError(null);
+    }
+  }
+  const balance = balanceOf(invoice);
+  const body = { kind, amount, tax_amount: tax || null, note_date: date, reason };
+  const p = !balance
+    ? null
+    : note
+      ? noteUpdateProblem({ currency: invoice.currency, balance }, note, { amount, tax_amount: tax || null, note_date: date, reason })
+      : noteProblem({ status: invoice.status, currency: invoice.currency, balance }, body);
+  // Editing: take the note's current amount out first, so the preview shows it at the new amount.
+  const base = balance && note ? (kind === "credit" ? { ...balance, credited: D.sub(balance.credited, note.amount) } : { ...balance, debited: D.sub(balance.debited, note.amount) }) : balance;
+  const preview = base && amount && D.isDecimal(amount) ? notePreview(base, kind, amount, invoice.currency) : null;
+  const fieldErr = (f: string) => (touched && p?.field === f ? (ruleText(p) ?? undefined) : undefined);
+  const busy = create.isPending || update.isPending;
+
+  async function submit() {
+    setTouched(true);
+    if (p) return;
+    setError(null);
+    try {
+      if (note) await update.mutateAsync({ noteId: note.id, version: note.version, body: { amount, tax_amount: tax || null, note_date: date, reason } });
+      else await create.mutateAsync(body);
+      onClose();
+    } catch (e) {
+      setError(errorText(e));
+    }
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      size="md"
+      dismissible={!busy}
+      title={note ? t("note.editTitle", { ref: note.ref }) : t("note.title", { kind })}
+      description={t("note.description", { invoice: invoice.ref ?? "" })}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button variant="primary" onClick={submit} loading={busy}>
+            {note ? t("note.save") : t("note.issueKind", { kind })}
+          </Button>
+        </>
+      }
+    >
+      <form
+        noValidate
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        {!note && (
+          <Segmented
+            label={t("note.kindLabel")}
+            value={kind}
+            onChange={setKind}
+            items={[
+              { key: "credit", label: t("note.credit") },
+              { key: "debit", label: t("note.debit") },
+            ]}
+          />
+        )}
+        <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+          <MoneyInput label={t("note.amount")} required currencyLocked value={{ amount, currency: invoice.currency }} onChange={(m) => setAmount(m.amount)} error={fieldErr("amount")} />
+          <MoneyInput label={t("note.tax")} optional currencyLocked value={{ amount: tax, currency: invoice.currency }} onChange={(m) => setTax(m.amount)} error={fieldErr("tax_amount")} hint={t("note.taxHint")} />
+        </div>
+        <DateInput label={t("note.date")} value={date} onChange={setDate} />
+        <Textarea label={t("note.reason")} required value={reason} onChange={setReason} maxLength={500} error={fieldErr("reason")} placeholder={kind === "credit" ? t("note.reasonCreditPlaceholder") : t("note.reasonDebitPlaceholder")} />
+        {preview && (
+          <div className="grid grid-cols-2 gap-3 rounded-card border border-line-soft bg-subtle/60 p-3" aria-live="polite">
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[12px] text-ink-4">{t("note.adjustedAfter")}</span>
+              <Amount amount={preview.adjusted} currency={invoice.currency} className="font-semibold" />
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <span className="text-[12px] text-ink-4">{t("note.outstandingAfter")}</span>
+              <Amount amount={preview.outstanding} currency={invoice.currency} className="font-semibold" />
+            </div>
+          </div>
+        )}
+        {touched && p && !p.field && <Callout tone="block">{ruleText(p)}</Callout>}
+        {error && <Callout tone="block">{error}</Callout>}
+      </form>
+    </Dialog>
+  );
+}
+
+export function CancelNoteDialog({ invoice, note, open, onClose }: { invoice: InvoiceDetail; note: InvoiceNote; open: boolean; onClose: () => void }) {
+  const t = useMoneyT();
+  const ruleText = useRuleText();
+  const errorText = useErrorText();
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const update = useUpdateInvoiceNote(invoice.id);
+  const balance = balanceOf(invoice);
+  const p = balance ? noteUpdateProblem({ currency: invoice.currency, balance }, note, { status: "cancelled", cancel_reason: reason }) : null;
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      size="sm"
+      title={t("note.cancelTitle", { ref: note.ref })}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            {t("common.keep")}
+          </Button>
+          <Button
+            variant="dangerSolid"
+            loading={update.isPending}
+            disabled={!reason.trim() || !!p}
+            onClick={async () => {
+              try {
+                await update.mutateAsync({ noteId: note.id, version: note.version, body: { status: "cancelled", cancel_reason: reason.trim() } });
+                onClose();
+              } catch (e) {
+                setError(errorText(e));
+              }
+            }}
+          >
+            {t("note.cancel")}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3">
+        <p className="m-0 text-[13px] text-ink-3">{t("note.cancelBody", { kind: note.kind })}</p>
+        <Textarea label={t("note.cancelReason")} required value={reason} onChange={setReason} maxLength={300} />
+        {p && <Callout tone="block">{ruleText(p)}</Callout>}
+        {error && <Callout tone="block">{error}</Callout>}
+      </div>
+    </Dialog>
+  );
+}

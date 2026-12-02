@@ -27,9 +27,6 @@
   "/parties": [
     "axe:aria-prohibited-attr"
   ],
-  "/payments": [
-    "axe:color-contrast"
-  ],
   "/rule-packs": [
     "axe:color-contrast"
   ],

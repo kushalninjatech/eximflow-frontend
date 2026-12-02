@@ -1,0 +1,124 @@
+"use client";
+
+/** TanStack Query hooks for incentive claims, scrips, licences and the compliance calendar. */
+import { useQuery } from "@tanstack/react-query";
+import { opKey } from "@/lib/api/core/ops";
+import { useCursorList } from "@/lib/api/core/pagination";
+import { INCENTIVE_STATUS_LABELS } from "@/lib/api/payments/copy";
+import { patchQueries, useMoneyMutation } from "@/lib/api/payments/query";
+import type {
+  ComplianceQuery,
+  Incentive,
+  IncentiveCreate,
+  IncentivePage,
+  IncentiveQuery,
+  IncentiveUpdate,
+  Licence,
+  LicenceCreate,
+  LicenceLinkCreate,
+  Scrip,
+  ScripCreate,
+  ScripTransfer,
+  ScripUtilise,
+} from "./api";
+import { incentivesApi } from "./mock";
+
+export const incentiveKeys = {
+  list: (q: IncentiveQuery) => [...opKey("list_incentives", { query: q }), "infinite"] as const,
+  detail: (id: string) => opKey("get_incentive", { path: { incentive_id: id } }),
+  scrips: () => ["money", "scrips"] as const,
+  licences: () => ["money", "licences"] as const,
+  licence: (id: string) => ["money", "licences", "detail", id] as const,
+  calendar: (q: ComplianceQuery) => ["money", "compliance", q] as const,
+};
+
+/** INC-01. */
+export function useIncentives(query: IncentiveQuery = {}, opts: { enabled?: boolean } = {}) {
+  return useCursorList<Incentive, IncentivePage>({ queryKey: incentiveKeys.list(query), fetchPage: (cursor) => incentivesApi.list({ ...query, cursor }), enabled: opts.enabled });
+}
+
+export function useIncentive(id: string | null | undefined) {
+  return useQuery({ queryKey: incentiveKeys.detail(id ?? ""), queryFn: () => incentivesApi.get(id as string), enabled: !!id });
+}
+
+export function useCreateIncentive() {
+  return useMoneyMutation<IncentiveCreate, Incentive>({
+    mutationFn: (body, idempotencyKey) => incentivesApi.create(body, { idempotencyKey }),
+    affects: ["incentive"],
+    idempotent: true,
+    onSuccess: (qc, c) => qc.setQueryData(incentiveKeys.detail(c.id), c),
+  });
+}
+
+/** INC-02: a manual status change shows at once and rolls back if the server refuses (blockers, no amount…). */
+export function useUpdateIncentive() {
+  return useMoneyMutation<{ id: string; version: number; body: IncentiveUpdate }, Incentive>({
+    mutationFn: ({ id, body, version }) => incentivesApi.update(id, body, version),
+    affects: ["incentive"],
+    optimistic: (qc, { id, body }) => {
+      const patch = (c: Incentive): Incentive =>
+        c.id !== id
+          ? c
+          : {
+              ...c,
+              ...(body.status ? { status: body.status, status_label: INCENTIVE_STATUS_LABELS[body.status] } : {}),
+              ...(body.scrip_ref !== undefined ? { scrip_ref: body.scrip_ref ?? null } : {}),
+              ...(body.notes !== undefined ? { notes: body.notes ?? null } : {}),
+            };
+      return patchQueries<unknown>(qc, ["incentives"], (d) => {
+        if (!d || typeof d !== "object") return d;
+        const x = d as { id?: string; pages?: IncentivePage[] };
+        if (x.id) return patch(d as Incentive);
+        if (Array.isArray(x.pages)) return { ...x, pages: x.pages.map((pg) => ({ ...pg, items: pg.items.map(patch) })) };
+        return d;
+      });
+    },
+    onSuccess: (qc, c) => qc.setQueryData(incentiveKeys.detail(c.id), c),
+  });
+}
+
+// ---------------------------------------------------------------- INC-03 scrips (MOCK endpoints)
+
+export function useScrips() {
+  return useQuery({ queryKey: incentiveKeys.scrips(), queryFn: () => incentivesApi.scrips() });
+}
+
+export function useCreateScrip() {
+  return useMoneyMutation<ScripCreate, Scrip>({ mutationFn: (body, idempotencyKey) => incentivesApi.createScrip(body, { idempotencyKey }), affects: ["p1"], idempotent: true });
+}
+
+export function useUtiliseScrip() {
+  return useMoneyMutation<{ id: string; version: number; body: ScripUtilise }, Scrip>({ mutationFn: ({ id, body, version }) => incentivesApi.utiliseScrip(id, body, version), affects: ["p1"] });
+}
+
+export function useTransferScrip() {
+  return useMoneyMutation<{ id: string; version: number; body: ScripTransfer }, Scrip>({ mutationFn: ({ id, body, version }) => incentivesApi.transferScrip(id, body, version), affects: ["p1"] });
+}
+
+// ---------------------------------------------------------------- LIC-01…03 licences (MOCK endpoints)
+
+export function useLicences() {
+  return useQuery({ queryKey: incentiveKeys.licences(), queryFn: () => incentivesApi.licences() });
+}
+
+export function useLicence(id: string | null | undefined) {
+  return useQuery({ queryKey: incentiveKeys.licence(id ?? ""), queryFn: () => incentivesApi.licence(id as string), enabled: !!id });
+}
+
+export function useCreateLicence() {
+  return useMoneyMutation<LicenceCreate, Licence>({ mutationFn: (body, idempotencyKey) => incentivesApi.createLicence(body, { idempotencyKey }), affects: ["p1"], idempotent: true });
+}
+
+export function useLinkLicence() {
+  return useMoneyMutation<{ id: string; version: number; body: LicenceLinkCreate }, Licence>({
+    mutationFn: ({ id, body, version }) => incentivesApi.linkLicence(id, body, version),
+    affects: ["p1"],
+    onSuccess: (qc, l) => qc.setQueryData(incentiveKeys.licence(l.id), l),
+  });
+}
+
+// ---------------------------------------------------------------- CMP-01 compliance calendar (MOCK endpoint)
+
+export function useComplianceCalendar(query: ComplianceQuery = {}) {
+  return useQuery({ queryKey: incentiveKeys.calendar(query), queryFn: () => incentivesApi.calendar(query) });
+}

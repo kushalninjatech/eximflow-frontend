@@ -1,0 +1,134 @@
+"use client";
+
+/** TanStack Query hooks for realisation, inward remittances, certificates and requests (RLS-01…05). */
+import { useQuery } from "@tanstack/react-query";
+import { opKey } from "@/lib/api/core/ops";
+import { useCursorList } from "@/lib/api/core/pagination";
+import { patchQueries, useMoneyMutation } from "@/lib/api/payments/query";
+import type {
+  Certificate,
+  CertificateImportResult,
+  CertificatePage,
+  CertificateQuery,
+  Realisation,
+  RealisationPage,
+  RealisationQuery,
+  RealisationRequest,
+  RealisationRequestCreate,
+  RealisationRequestUpdate,
+  Remittance,
+  RemittanceAllocate,
+  RemittanceCreate,
+  RemittanceDetail,
+  RemittancePage,
+  RemittanceQuery,
+  StageRecord,
+} from "./api";
+import { proceedsApi } from "./mock";
+
+export const proceedsKeys = {
+  realisations: (q: RealisationQuery) => [...opKey("list_realisations", { query: q }), "infinite"] as const,
+  remittances: (q: RemittanceQuery) => [...opKey("list_irms", { query: q }), "infinite"] as const,
+  remittance: (id: string) => opKey("get_irm", { path: { irm_id: id } }),
+  certificates: (q: CertificateQuery) => [...opKey("list_ebrcs", { query: q }), "infinite"] as const,
+  requests: () => ["money", "realisation-requests"] as const,
+};
+
+/** RLS-01. */
+export function useRealisations(query: RealisationQuery = {}, opts: { enabled?: boolean } = {}) {
+  return useCursorList<Realisation, RealisationPage>({ queryKey: proceedsKeys.realisations(query), fetchPage: (cursor) => proceedsApi.realisations({ ...query, cursor }), enabled: opts.enabled });
+}
+
+/** Record the next stage; the row's pips move at once and roll back if refused. */
+export function useRecordRealisationStage() {
+  return useMoneyMutation<{ id: string; version?: number; body: StageRecord }, Realisation>({
+    mutationFn: ({ id, body, version }) => proceedsApi.recordStage(id, body, version),
+    affects: ["realisation"],
+    optimistic: (qc, { id, body }) =>
+      patchQueries<{ pages: RealisationPage[] }>(qc, ["realisations"], (d) =>
+        d && Array.isArray(d.pages)
+          ? {
+              ...d,
+              pages: d.pages.map((pg) => ({
+                ...pg,
+                items: pg.items.map((r) =>
+                  r.id === id ? { ...r, current_stage: body.stage, stages: r.stages.map((s) => (s.code === body.stage ? { ...s, done: true, reference: body.reference ?? null } : s)) } : r,
+                ),
+              })),
+            }
+          : d,
+      ),
+  });
+}
+
+/** RLS-02. */
+export function useRemittances(query: RemittanceQuery = {}, opts: { enabled?: boolean } = {}) {
+  return useCursorList<Remittance, RemittancePage>({ queryKey: proceedsKeys.remittances(query), fetchPage: (cursor) => proceedsApi.remittances({ ...query, cursor }), enabled: opts.enabled });
+}
+
+export function useRemittance(id: string | null | undefined) {
+  return useQuery({ queryKey: proceedsKeys.remittance(id ?? ""), queryFn: () => proceedsApi.remittance(id as string), enabled: !!id });
+}
+
+export function useCreateRemittance() {
+  return useMoneyMutation<RemittanceCreate, RemittanceDetail>({
+    mutationFn: (body, idempotencyKey) => proceedsApi.createRemittance(body, { idempotencyKey }),
+    affects: ["remittance"],
+    idempotent: true,
+    onSuccess: (qc, r) => qc.setQueryData(proceedsKeys.remittance(r.id), r),
+  });
+}
+
+/** RLS-03. */
+export function useAllocateRemittance() {
+  return useMoneyMutation<{ id: string; body: RemittanceAllocate }, RemittanceDetail>({
+    mutationFn: ({ id, body }, idempotencyKey) => proceedsApi.allocateRemittance(id, body, { idempotencyKey }),
+    affects: ["remittance"],
+    idempotent: true,
+    onSuccess: (qc, r) => qc.setQueryData(proceedsKeys.remittance(r.id), r),
+  });
+}
+
+export function useUndoRemittanceAllocation() {
+  return useMoneyMutation<{ id: string; allocationId: string; reason?: string | null }, RemittanceDetail>({
+    mutationFn: ({ id, allocationId, reason }) => proceedsApi.undoRemittanceAllocation(id, allocationId, reason),
+    affects: ["remittance"],
+    optimistic: (qc, { id, allocationId }) => patchQueries<RemittanceDetail>(qc, proceedsKeys.remittance(id), (r) => ({ ...r, allocations: r.allocations.filter((a) => a.id !== allocationId) })),
+    onSuccess: (qc, r) => qc.setQueryData(proceedsKeys.remittance(r.id), r),
+  });
+}
+
+/** RLS-04 certificates tab. */
+export function useCertificates(query: CertificateQuery = {}, opts: { enabled?: boolean } = {}) {
+  return useCursorList<Certificate, CertificatePage>({ queryKey: proceedsKeys.certificates(query), fetchPage: (cursor) => proceedsApi.certificates({ ...query, cursor }), enabled: opts.enabled });
+}
+
+export function useImportCertificates() {
+  return useMoneyMutation<{ file: File | Blob }, CertificateImportResult>({
+    mutationFn: ({ file }, idempotencyKey) => proceedsApi.importCertificates(file, { idempotencyKey }),
+    affects: ["certificate"],
+    idempotent: true,
+  });
+}
+
+/** RLS-05 (MOCK endpoints). */
+export function useRealisationRequests() {
+  return useQuery({ queryKey: proceedsKeys.requests(), queryFn: () => proceedsApi.requests() });
+}
+
+export function useCreateRealisationRequest() {
+  return useMoneyMutation<RealisationRequestCreate, RealisationRequest>({
+    mutationFn: (body, idempotencyKey) => proceedsApi.createRequest(body, { idempotencyKey }),
+    affects: ["p1"],
+    idempotent: true,
+  });
+}
+
+export function useUpdateRealisationRequest() {
+  return useMoneyMutation<{ id: string; version: number; body: RealisationRequestUpdate }, RealisationRequest>({
+    mutationFn: ({ id, body, version }) => proceedsApi.updateRequest(id, body, version),
+    affects: ["p1"],
+    optimistic: (qc, { id, body }) =>
+      patchQueries<{ items: RealisationRequest[] }>(qc, proceedsKeys.requests(), (d) => ({ ...d, items: d.items.map((r) => (r.id === id && body.status ? { ...r, status: body.status } : r)) })),
+  });
+}

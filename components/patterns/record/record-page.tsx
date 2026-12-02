@@ -279,6 +279,14 @@ export function RecordPage(p: RecordPageProps) {
     return (
       <div data-screen={p.screen} className="px-4 py-5 md:px-6">
         <ErrorPanel error={p.error} onRetry={p.onRetry} />
+        {p.back && (
+          <div className="-mt-10 flex justify-center">
+            <Link href={p.back.href} className="inline-flex h-8 items-center gap-1.5 rounded-control border border-line bg-panel px-3 text-[13px] font-medium text-ink-2 hover:bg-hover hover:text-ink max-md:h-11">
+              <IconArrowLeft size={14} className="rtl:-scale-x-100" />
+              {p.back.label}
+            </Link>
+          </div>
+        )}
       </div>
     );
 
