@@ -9,6 +9,7 @@ import { DEFAULT_SERIES } from "@/lib/api/numbering/logic";
 import { STAGE_ORDER } from "@/lib/api/rule-packs";
 import { STEPS, CHECKLIST } from "@/lib/api/onboarding/logic";
 import { CATALOGUE } from "@/lib/api/integrations/logic";
+import { MASTER_KINDS, PLACE_KINDS, PROBLEM_COPY, UNIT_KINDS } from "@/lib/api/master-lists";
 import { SETTINGS_SECTIONS, GROUP_LABELS } from "../sections";
 import { apiErrorFrom, fieldErrorsOf } from "@/lib/api/core/errors";
 import { fieldError, flattenErrors, throwIfErrors } from "../kit";
@@ -29,6 +30,12 @@ describe("catalogue covers every enum the screens label at run time", () => {
     expect(missing(settings, SETTINGS_SECTIONS.flatMap((s) => [`sections.${s.key}.label`, `sections.${s.key}.description`]))).toEqual([]);
     expect(missing(settings, Object.keys(GROUP_LABELS).map((g) => `groups.${g}`))).toEqual([]);
     expect(missing(settings, CATALOGUE.filter((c) => c.via === "planned").map((c) => `integrations.planned.${c.key}`))).toEqual([]);
+    expect(missing(settings, UNIT_KINDS.map((u) => `lists.master.unitKinds.${u}`))).toEqual([]);
+    expect(missing(settings, PLACE_KINDS.map((p) => `lists.master.placeKinds.${p}`))).toEqual([]);
+    expect(missing(settings, ["seaport", "rail", "road", "airport", "icd"].map((f) => `lists.master.portFunctions.${f}`))).toEqual([]);
+    expect(missing(settings, Object.keys(PROBLEM_COPY).map((c) => `lists.master.problems.${c}`))).toEqual([]);
+    const perKind = ["ownTitle", "ownMeta", "add", "addConfirm", "codeHelp", "codePlaceholder", "namePlaceholder", "empty.title", "empty.body", "searchStandard"];
+    expect(missing(settings, MASTER_KINDS.flatMap((k) => perKind.map((x) => `lists.master.${k}.${x}`)))).toEqual([]);
   });
   it("onboarding and data", () => {
     expect(missing(onboarding, [...STEPS.map((s) => `steps.${s.key}.title`), "steps.ready.title"])).toEqual([]);

@@ -14,6 +14,7 @@ import "@/lib/api/approval-limits/mock";
 import "@/lib/api/numbering/mock";
 import "@/lib/api/payment-terms/mock";
 import "@/lib/api/locations/mock";
+import "@/lib/api/master-lists/mock";
 import "@/lib/api/document-templates/mock";
 import "@/lib/api/message-templates/mock";
 import "@/lib/api/fx-rates/mock";

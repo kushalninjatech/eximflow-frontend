@@ -709,32 +709,14 @@
     "conflict": "Someone else changed this series. Close and open it again to see their change."
   },
   "lists": {
-    "intro": "Lists your documents pick from. Payment terms print on quotations, proformas and invoices; their parts drive due dates and reminders.",
+    "intro": "Lists your documents pick from. Payment terms print on quotations, proformas and invoices. Units, package types and places add your own entries to the standard lists.",
     "readOnly": "Owners, admins and finance change payment terms.",
     "tabs": {
       "label": "List",
       "terms": "Payment terms",
       "units": "Units",
       "packages": "Package types",
-      "ports": "Custom ports"
-    },
-    "planned": {
-      "units": {
-        "title": "Units come from the standard list",
-        "body": "All UN/ECE units are available in every picker. Your own units are coming soon."
-      },
-      "packages": {
-        "title": "Package types come from the standard list",
-        "body": "Drums, bags, pallets and the rest of the UN/ECE list are available. Your own package types are coming soon."
-      },
-      "ports": {
-        "title": "Ports come from UN/LOCODE",
-        "body": "Every UN/LOCODE port and inland depot is available. Adding a private terminal or warehouse is coming soon."
-      },
-      "terms": {
-        "title": "",
-        "body": ""
-      }
+      "ports": "Ports and places"
     },
     "col": {
       "name": "Name",
@@ -807,6 +789,155 @@
     "empty": {
       "title": "No payment terms yet",
       "body": "Start from a common term like 30% advance or LC at sight."
+    },
+    "master": {
+      "readOnly": "Owners and admins add to these lists.",
+      "searchOwn": "Search your entries",
+      "searchOwnPlaceholder": "Search code or name",
+      "standardTitle": "Standard list",
+      "allKinds": "All kinds",
+      "showingOf": "Showing {shown} of {total}",
+      "matches": "{count, plural, =0 {No matches} one {# match} other {# matches}}",
+      "noMatch": "Nothing matches",
+      "noMatchBody": "Try another code or name.",
+      "noMatchStandard": "Try another code or name, or add your own entry above.",
+      "base": "Base unit",
+      "restore": "Restore",
+      "restored": "{code} restored",
+      "editTitle": "Edit {code}",
+      "archiveTitle": "Archive {code} · {name}?",
+      "archiveConfirm": "Archive entry",
+      "archiveBody": "It won't be offered in pickers. Records that already use it keep it.",
+      "inUse": "Records still use this entry. Change them first:",
+      "chooseBase": "Choose a unit",
+      "chooseKindFirst": "Choose what it measures first",
+      "col": {
+        "code": "Code",
+        "name": "Name",
+        "measures": "Measures",
+        "equals": "Equals",
+        "symbol": "Symbol",
+        "factor": "To base unit",
+        "size": "Outer size",
+        "volume": "Volume",
+        "tare": "Empty weight",
+        "placeKind": "Kind",
+        "region": "Region",
+        "via": "Ships via",
+        "functions": "Handles"
+      },
+      "fields": {
+        "code": "Code",
+        "name": "Name",
+        "unitKind": "Measures",
+        "symbol": "Symbol",
+        "base": "Converts to",
+        "factor": "How many of the base unit",
+        "length": "Length",
+        "width": "Width",
+        "height": "Height",
+        "tare": "Empty weight",
+        "placeKind": "Kind of place",
+        "country": "Country",
+        "subdivision": "State or region",
+        "via": "Ships via port",
+        "notes": "Notes"
+      },
+      "sections": {
+        "size": "Size and weight"
+      },
+      "help": {
+        "factor": "1 of this unit equals this many of the base unit, e.g. 25 for a 25 kg bag.",
+        "tare": "Used to work out gross weight on packing lists.",
+        "via": "The UN/LOCODE port this place feeds. Documents print it as the port of loading."
+      },
+      "unitKinds": {
+        "weight": "Weight",
+        "volume": "Volume",
+        "length": "Length",
+        "area": "Area",
+        "count": "Count",
+        "packaging": "Packaging"
+      },
+      "placeKinds": {
+        "icd": "Inland container depot",
+        "cfs": "Container freight station",
+        "terminal": "Private terminal or jetty",
+        "warehouse": "Bonded warehouse",
+        "border": "Land border post"
+      },
+      "portFunctions": {
+        "seaport": "Seaport",
+        "rail": "Rail",
+        "road": "Road",
+        "airport": "Airport",
+        "icd": "Inland depot"
+      },
+      "problems": {
+        "code_required": "Enter a code.",
+        "code_format": "Use 2 to 6 capital letters or digits.",
+        "port_code_format": "Use five characters: the country code and three letters or digits 2–9.",
+        "port_code_country": "The code starts with the place's country code.",
+        "code_standard": "That code is in the standard list already. Pick it there, or choose another code.",
+        "name_required": "Give it a name.",
+        "unit_kind_required": "Choose what the unit measures.",
+        "base_required": "Choose the standard unit it converts to.",
+        "base_kind": "Convert to a standard unit of the same kind.",
+        "factor_positive": "Enter a number above zero.",
+        "dimension_positive": "Enter a number above zero, or leave it empty.",
+        "country_required": "Choose the country.",
+        "place_kind_required": "Choose what kind of place it is.",
+        "nearest_port_format": "Use the port's UN/LOCODE, like INNSA."
+      },
+      "units": {
+        "ownTitle": "Your units",
+        "ownMeta": "{count, plural, =0 {None yet} one {# unit} other {# units}} · trade units that convert exactly to a standard unit",
+        "add": "Add unit",
+        "addConfirm": "Add unit",
+        "codeHelp": "2 to 6 capital letters or digits, not a standard code.",
+        "codePlaceholder": "BG25",
+        "namePlaceholder": "Bag of 25 kg",
+        "empty": {
+          "title": "No units of your own",
+          "body": "Add trade units like a 25 kg bag or a carton of 12; they convert exactly to kilograms or pieces on documents."
+        },
+        "standardMeta": "UN/ECE Recommendation 20 · {count} units",
+        "searchStandard": "Search units"
+      },
+      "package_types": {
+        "ownTitle": "Your package types",
+        "ownMeta": "{count, plural, =0 {None yet} one {# package type} other {# package types}} · with size and empty weight for packing lists",
+        "add": "Add package type",
+        "addConfirm": "Add package type",
+        "codeHelp": "2 to 6 capital letters or digits, not a standard code.",
+        "codePlaceholder": "EPL",
+        "namePlaceholder": "Euro pallet, heat-treated",
+        "empty": {
+          "title": "No package types of your own",
+          "body": "Add the pallets, crates and bags you use, with their size and empty weight, so packing lists fill themselves."
+        },
+        "standardMeta": "UN/ECE Recommendation 21 · {count} package types",
+        "searchStandard": "Search package types"
+      },
+      "ports": {
+        "ownTitle": "Your places",
+        "ownMeta": "{count, plural, =0 {None yet} one {# place} other {# places}} · depots, terminals and border posts not in UN/LOCODE",
+        "add": "Add place",
+        "addConfirm": "Add place",
+        "codeHelp": "Five characters starting with the country code, not an existing UN/LOCODE.",
+        "codePlaceholder": "INZAK",
+        "namePlaceholder": "Ankleshwar private siding",
+        "empty": {
+          "title": "No places of your own",
+          "body": "Add an inland depot, private siding or border post that UN/LOCODE doesn't list, and the port it ships through."
+        },
+        "standardTitle": "UN/LOCODE",
+        "standardMeta": "Every port, airport and inland depot in the UN list",
+        "searchStandard": "Search ports by name or code",
+        "typeToSearch": "Type at least two letters to search the UN/LOCODE list.",
+        "noPort": "No port matches. Add it as your own place above."
+      },
+      "showMore": "Show {count} more"
     }
   },
   "fx": {

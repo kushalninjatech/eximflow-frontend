@@ -1,7 +1,8 @@
 "use client";
 
-// SET-10 Payment terms and lists: payment terms (built), units, package types and custom ports (planned).
+// SET-10 Master lists: payment terms, and the workspace's own units, package types and places beside the standard lists.
 import { useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { componentsProblem, describeTerm, instalments, NEEDS_DAYS, NO_DAYS, remainingPercent, TERM_PRESETS, type PaymentTerm, type TermComponent, type TermKind, type TermTrigger } from "@/lib/api/payment-terms";
 import { useArchivePaymentTerm, useCreatePaymentTerm, usePaymentTerms, useUpdatePaymentTerm } from "@/lib/api/payment-terms/hooks";
 import { useWorkspace } from "@/lib/api/workspace/hooks";
@@ -12,21 +13,36 @@ import { Button, ConfirmDialog, Drawer, DropdownMenu, EmptyState, NumberInput, P
 import { IconPlus, IconTrash, IconChevronDown } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { DrawerBody, Panel, ReadOnlyNote, SettingsPage, useHas, useRun, useSettingsT } from "../kit";
+import { MasterListTab } from "./master-list-tab";
 
 const KINDS: TermKind[] = ["advance", "lc_sight", "lc_usance", "dp", "da", "open_account", "milestone"];
 const TRIGGERS: TermTrigger[] = ["order", "bl_date", "invoice_date", "sight", "arrival", "delivery"];
 type Tab = "terms" | "units" | "packages" | "ports";
 
+const TABS: Tab[] = ["terms", "units", "packages", "ports"];
+const TAB_KIND = { units: "units", packages: "package_types", ports: "ports" } as const;
+
 export function ListsScreen() {
   const { t } = useSettingsT();
-  const [tab, setTab] = useState<Tab>("terms");
+  const params = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const fromUrl = params.get("list") as Tab | null;
+  const tab: Tab = fromUrl && TABS.includes(fromUrl) ? fromUrl : "terms";
+  const setTab = (next: Tab) => {
+    const sp = new URLSearchParams(params.toString());
+    if (next === "terms") sp.delete("list");
+    else sp.set("list", next);
+    const qs = sp.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
   return (
     <SettingsPage screen="SET-10" title={t("sections.lists.label")} description={t("lists.intro")}>
       <Segmented
         label={t("lists.tabs.label")}
         value={tab}
         onChange={setTab}
-        className="self-start"
+        className="self-start max-sm:w-full max-sm:overflow-x-auto"
         items={[
           { key: "terms", label: t("lists.tabs.terms") },
           { key: "units", label: t("lists.tabs.units") },
@@ -34,15 +50,7 @@ export function ListsScreen() {
           { key: "ports", label: t("lists.tabs.ports") },
         ]}
       />
-      {tab === "terms" ? (
-        <PaymentTerms />
-      ) : (
-        <Panel>
-          <EmptyState title={t(`lists.planned.${tab}.title`)} drawing="doc">
-            {t(`lists.planned.${tab}.body`)}
-          </EmptyState>
-        </Panel>
-      )}
+      {tab === "terms" ? <PaymentTerms /> : <MasterListTab key={tab} kind={TAB_KIND[tab]} />}
     </SettingsPage>
   );
 }

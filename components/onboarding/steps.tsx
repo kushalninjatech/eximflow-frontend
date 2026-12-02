@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { fiscalYearLabel, formatAddress, isTimeZone, MONTHS, tenantPatch, type Tenant, type TradeRole } from "@/lib/api/workspace";
 import { useUpdateWorkspace, useWorkspace } from "@/lib/api/workspace/hooks";
+import { formatDate } from "@/lib/format";
 import { useRegistrations } from "@/lib/api/registrations/hooks";
 import { useBankAccounts, useCreateBankAccount } from "@/lib/api/bank-accounts/hooks";
 import { useInvitations, useMembers } from "@/lib/api/members/hooks";
@@ -84,7 +85,7 @@ function CompanyForm({ tenant, canEdit }: { tenant: Tenant; canEdit: boolean }) 
     { name: "city", label: t("company.city"), type: "text", required: true, section: t("company.address") },
     { name: "postal_code", label: t("company.postalCode"), type: "text", section: t("company.address") },
     { name: "base_currency", label: t("company.baseCurrency"), type: "custom", required: true, section: t("company.moneyTime"), render: (p) => <CurrencyPicker id={p.id} value={p.value} onChange={(v) => p.onChange(v)} invalid={p.invalid} disabled={p.disabled} /> },
-    { name: "fiscal_year_start_month", label: t("company.fyStart"), type: "select", section: t("company.moneyTime"), options: MONTHS.map((m, i) => ({ value: String(i + 1), label: m })) },
+    { name: "fiscal_year_start_month", label: t("company.fyStart"), type: "select", section: t("company.moneyTime"), options: MONTHS.map((_, i) => ({ value: String(i + 1), label: formatDate(Date.UTC(2026, i, 15), { month: "long" }, "UTC") })) },
     { name: "timezone", label: t("company.timezone"), type: "custom", required: true, section: t("company.moneyTime"), validate: (v) => (v && !isTimeZone(v) ? t("company.badZone") : null), render: (p) => <Combobox id={p.id} value={p.value} onChange={(v) => p.onChange(v)} options={zoneOptions(p.value)} invalid={p.invalid} disabled={p.disabled} /> },
   ];
   const form = useForm(fields, {
