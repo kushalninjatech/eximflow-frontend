@@ -184,3 +184,8 @@ Facilities (packing credit, PCFC, bill discounting, negotiation, overdraft) per 
 | BNK-02 | dialog | `components/bank/new-bill-dialog.tsx`; the covering letter's content shows on the bill, the PDF links to `/documents/new?template=lc_cover&subject_type=bank_submission&subject_id=…` |
 | BNK-03, BNK-04 | dialogs on the bill | `bill-record.tsx` |
 | BNK-05 | `/settings/bank-facilities` | `components/bank/facilities.tsx` |
+
+## Audit (stage 3)
+
+- Every LC and BNK id has its screen; states checked in mock mode: empty and no-match registers, not-found records, viewer read-only (no Add letter of credit, New bank submission, Add facility), AI off (no PDF reading in LC-02/LC-05).
+- Responsive and theme pass at 390, 768, 1024, 1440, 1920 and 2560 in light and dark. Fixes: LC register columns ordered by what matters (dates and balance before amount) and sized so the countdowns show at 1440; utilisation bars use the progress tone (a fully drawn LC is complete, not an error; facilities keep the limit tone); scrutiny and the LC-04 request show clauses in words (`clauseText`: "Not allowed", formatted 32B amount, 31D and 44C dates) instead of enum values; amendment changes show ISO days as dates (`changeValue`); the drawings table folds route and "not counted as drawn" under the status; LC terms stack label over value on phones; covering-letter instructions numbered; facility drawdown dialogs format amounts; new facilities default to the workspace's base currency.

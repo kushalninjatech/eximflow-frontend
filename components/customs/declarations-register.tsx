@@ -45,11 +45,14 @@ export function DeclarationsRegister() {
   const [creating, setCreating] = useState<ShipmentOption | null>(null);
   usePaletteAction(canWrite ? { id: "customs-new-declaration", label: t("register.new"), keywords: t("register.paletteKeywords"), icon: "plus", run: () => setPicking(true) } : null);
 
-  // Links from elsewhere: /customs?id=… opens the record; /customs?new=1&shipment=… starts a declaration.
+  // Links from elsewhere: /customs?id=… opens the record; /customs?new=1&shipment=… starts a declaration;
+  // /customs?shipment=… (the shipment page's "Open customs job") opens that shipment's broker job.
   const legacyId = params.get("id");
+  const jobFor = params.get("new") ? null : params.get("shipment");
   useEffect(() => {
     if (legacyId) router.replace(`/customs/${legacyId}`);
-  }, [legacyId, router]);
+    else if (jobFor) router.replace(`/customs/jobs/${jobFor}`);
+  }, [legacyId, jobFor, router]);
   const newFor = params.get("new") ? params.get("shipment") : null;
   const prefill = useShipmentInfo(newFor);
   const [prefillSeen, setPrefillSeen] = useState<string | null>(null);

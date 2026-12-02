@@ -154,7 +154,7 @@ Loading: the pattern's skeleton (rows / record / form). Empty: one line + primar
 
 | Screen | Route / mount | Component |
 |---|---|---|
-| CUS-01 | `/customs` (`?id=` redirects to the record; `?new=1&shipment=<id>` starts a declaration) | `components/customs/declarations-register.tsx` |
+| CUS-01 | `/customs` (`?id=` redirects to the record; `?shipment=<id>` redirects to that shipment's broker job; `?new=1&shipment=<id>` starts a declaration) | `components/customs/declarations-register.tsx` |
 | CUS-04 / CUS-06 / CUS-07 record | `/customs/[id]` | `components/customs/declaration-record.tsx` |
 | CUS-04 / CUS-06 / CUS-07 editor (one pack-driven drawer) | from the register and the record | `components/customs/declaration-editor.tsx` (+ `ai-draft.ts` mock fixture for Draft with AI) |
 | CUS-05 | dialog on the record (`?event=1` opens it) | `components/customs/event-dialog.tsx` |
@@ -162,3 +162,10 @@ Loading: the pattern's skeleton (rows / record / form). Empty: one line + primar
 | CUS-03 | dialog on CUS-02 | `components/customs/checklist-review.tsx` (+ `lib/api/customs/reading.ts`) |
 
 Pickers for records other modules own (shipments, parties by role, a shipment's documents, sales orders, our bank accounts) go through `lib/api/customs/lookup.ts`: the shared directory in mock mode, the owning module's list endpoints in http mode. Pack rules that span fields (LUT needs its ARN) are put on their field before saving, even when the field is empty; the server's 422 issues land the same way.
+
+## Audit (stage 3)
+
+- Every CUS id has its screen (table above); states checked in mock mode: loading skeletons, empty and no-match registers, not-found records, viewer read-only (no Record declaration, no Save broker job), AI off (checklist typed in, no Draft with AI).
+- Responsive and theme pass at 390, 768, 1024, 1440, 1920 and 2560 in light and dark: no page overflow, no console errors. Fixes: the editor drawer's body padding, scheme flags on one line (two tags + "+N"), IGST values in words, Office hidden by default (column picker), documents-sent rows on phones, the broker picker's width, formatted charge totals, the breadcrumb ("Customs broker · EXP-0412").
+- Charges default to the workspace's base currency (`useBaseCurrency`), not INR; currency choices come from `currencyChoices` (base, those in use, then common trade currencies).
+- Mock checklist PDFs for the seeded checklists (`public/customs/checklist-EXP-0412.pdf`, `…EXP-0418.pdf`, synthetic) so the CUS-03 viewer shows the broker's checklist beside the comparison.

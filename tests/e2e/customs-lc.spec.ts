@@ -290,6 +290,14 @@ test.describe("states, roles and AI off (J, K)", () => {
     expect(errors).toEqual([]);
   });
 
+  test("links from the shipment page land on the record and the broker job", async ({ page }) => {
+    await page.goto(`/customs?id=${ID.sb0418}`);
+    await expect(page).toHaveURL(new RegExp(`/customs/${ID.sb0418}$`));
+    await page.goto(`/customs?shipment=${ID.job0412}`);
+    await expect(page).toHaveURL(new RegExp(`/customs/jobs/${ID.job0412}$`));
+    await expect(page.getByRole("heading", { level: 1, name: "Customs broker" })).toBeVisible();
+  });
+
   test("a search with no match says so on each register", async ({ page }) => {
     await page.goto("/customs?q=zzzz-no-such-declaration");
     await expect(page.getByText(/No .*match|Nothing matches|No results/i).first()).toBeVisible();
