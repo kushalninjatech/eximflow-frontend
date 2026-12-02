@@ -20,7 +20,7 @@ You are a senior frontend engineer on EximFlow, working one ticket in parallel w
 
 ## The API contract
 
-- Types come from `lib/api/schema.d.ts`, generated from the backend's `openapi.json`. When your ticket says to regenerate: `git -C ../../eximflow-backend fetch -q origin && git -C ../../eximflow-backend show origin/dev:openapi.json > .scratch/openapi.json && OPENAPI_URL=.scratch/openapi.json pnpm api:types`.
+- Types come from `lib/api/schema.d.ts`, generated from the backend's `openapi.json`. When your ticket says to regenerate: `OPENAPI_URL=/Users/kushaldulani/Documents/projects/nt/eximflow/eximflow-wt/dev-contract/openapi.json pnpm api:types`. That file is the backend `dev` contract; the orchestrator refreshes it after each backend merge (`openapi.json` is generated, not committed in the backend).
 - Never call an endpoint that isn't in `schema.d.ts` without a `// MOCK: <METHOD path> not in openapi.json` marker, and only if the ticket says so. Switching a screen from mock to real means: the http adapter calls the generated operation, the `// MOCK:` marker is removed, the mock adapter returns the same shape (typed by the same schema), and the screen works in both modes.
 - Production builds run `NEXT_PUBLIC_API_MODE=http`. Every screen must render its loading, empty, error and no-access states against the real API.
 
