@@ -198,11 +198,23 @@ Notes and deviations:
 - Partner candidates (connect dialog) read `list_parties` in http mode; recovery "Plan recovery" lists shipments with `list_shipments`.
 - The legacy pre-contract Purser module (`lib/api/purser/legacy`) and its old e2e spec (`tests/e2e/purser.spec.ts`) are deleted; `tests/e2e/ai-assist.spec.ts` covers the acceptance lines above at desktop and phone.
 
+## Completion audit (2 Dec 2026)
+
+Every id above was clicked through in mock mode at 390, 768, 1024, 1440, 1920 and 2560 px in light and dark, plus AI off and the viewer role, with no console errors and no horizontal scroll. Fixes from the audit:
+- Purser: one "New conversation" per layout (sidebar from 1280 px, header below it, page header on the phone history screen); the rail's "never sends" note shows only once there are answers.
+- Usage: record-month and container-month meters count each record once, so they show no daily bars or month-end projection; whole allowances print without ".0"; the daily budget reads "Hidden for your role" where costs are hidden; the month label goes through `lib/format`.
+- Tab and pack rails (regulatory watch, external systems) keep the selected item in view on phones (`?tab=activity` deep links) and fade the edge that scrolls (`ScrollRail` in `components/ai-assist/shared.tsx`).
+- Recovery: planner text says "7 days", not "day(s)"; option footers wrap item by item; "Plan recovery" opens the new plan in the drawer; the planned toast no longer reads a missing `{date}`; an AI-off note shows on the list.
+- Regulatory watch: rejected and replaced proposals show their date without an "In force" countdown.
+- Skills: only the instructions box is monospace (its label and hint use the UI face).
+- Voice notes: the "tomorrow morning" task is due 09:00 the next day.
+- e2e: runs at the tablet projects too (history drawer below 1280 px; panel and sidebar steps need the 900 px shell); new flows for connecting a partner, planning a recovery for a new shipment and the usage CSV.
+
 ## Stage-2 checklist
 
 - [x] Screen id comment at the top of each screen component.
 - [x] Every state above, both themes; RTL (ar-XB) checked on Purser.
-- [x] Phone 390, tablet 1024, laptop 1440, TV 2560 screenshots checked; no horizontal scroll at 390 in the e2e spec.
+- [x] 390, 768, 1024, 1440, 1920 and 2560 screenshots checked in both themes; no horizontal scroll in the e2e spec at every project.
 - [x] Keyboard paths: ask and open a chip (AI-01), reject a suggestion (AIA-02), approve with note (AIA-03), revoke (AIA-04), run evals and activate (AIA-05), toggle a feature with Space (AIA-06), choose a plan with Enter (AIA-07).
 - [x] `tests/e2e/ai-assist.spec.ts` covering the acceptance lines at desktop and phone, axe on each page.
 - [x] `lib/api/purser/legacy` deleted.
