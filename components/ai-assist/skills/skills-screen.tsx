@@ -32,7 +32,8 @@ export const GATE_TONE: Record<VersionGate, "ok" | "warn" | "block" | "neutral" 
 export function serverFieldErrors(e: unknown, prefix: string): Record<string, string> | null {
   if (!isApiError(e)) return null;
   const err = e as ApiError;
-  if (err.kind === "validation") return err.fieldErrors;
+  const fields = err.fieldErrors;
+  if (Object.keys(fields).length) return fields;
   const field = err.problem.details?.field as string | undefined;
   if (field) return { [field === "name" ? "name" : `${prefix}${field}`]: err.message };
   return null;

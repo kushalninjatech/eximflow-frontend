@@ -164,7 +164,7 @@ export function RegulatoryWatchScreen() {
                 label={t("regwatch.statusFilter")}
                 value={status}
                 onChange={(s) => setStatus(s === "proposed" ? null : s)}
-                className="flex-nowrap"
+                className="w-max max-w-none! flex-nowrap!"
                 items={STATUSES.map((s) => ({ key: s, label: t(`regwatch.statusTab.${s}`), count: counts?.[s] }))}
               />
             </div>

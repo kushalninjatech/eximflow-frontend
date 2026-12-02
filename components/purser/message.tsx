@@ -166,7 +166,7 @@ export function ToolLine({ tools }: { tools: ToolCall[] }) {
 export function DraftCard({ draft, stacked }: { draft: DraftView; stacked?: boolean }) {
   const t = useT("purser");
   return (
-    <div className={cn("flex flex-wrap items-center gap-3 rounded-card border border-line bg-panel px-3.5 py-3 shadow-raise", draft.failed && "opacity-80", stacked && "flex-col items-stretch")}>
+    <div className={cn("flex flex-wrap items-center gap-3 rounded-card border border-line bg-panel px-3.5 py-3 shadow-raise", draft.failed && "bg-subtle shadow-none", stacked && "flex-col items-stretch")}>
       {!stacked && (
         <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-subtle text-ink-3">
           <AiMark size={14} />
@@ -200,7 +200,7 @@ export function DraftCard({ draft, stacked }: { draft: DraftView; stacked?: bool
 export function UserMessage({ message, pending }: { message: Pick<MessageView, "segments" | "createdAt">; pending?: boolean }) {
   return (
     <div className="flex justify-end motion-safe:animate-up">
-      <div className={cn("max-w-[85%] rounded-[16px] rounded-ee-[6px] bg-subtle px-4 py-2.5 text-[14.5px] leading-[22px] text-ink compact:text-[14px]", pending && "opacity-80")}>
+      <div className={cn("max-w-[85%] rounded-[16px] rounded-ee-[6px] bg-subtle px-4 py-2.5 text-[14.5px] leading-[22px] text-ink compact:text-[14px]", pending && "text-ink-2")}>
         <p dir="auto" className="m-0 whitespace-pre-wrap break-words">
           {segmentsText(message.segments)}
         </p>

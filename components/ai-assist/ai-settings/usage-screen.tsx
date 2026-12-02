@@ -124,7 +124,7 @@ function SettingsForm({ u, canManage }: { u: UsageRead; canManage: boolean }) {
             onChange={(val) => setBudget(val)}
             inputMode="decimal"
             disabled={!canManage}
-            prefix="USD"
+            leading={<span className="text-[12px] text-ink-4">USD</span>}
             error={problem ? t(`usage.budget.${problem}`) : undefined}
           />
         </div>
@@ -235,7 +235,7 @@ export function UsageScreen() {
                 </ul>
               </Section>
             )}
-            <SettingsForm key={`${u.behaviour}-${u.daily_budget_usd}`} u={u} canManage={canManage} />
+            <SettingsForm key={u.month} u={u} canManage={canManage} />
           </>
         ) : null}
       </PageBody>

@@ -32,11 +32,10 @@ function Row({ c, active, onOpen, archived }: { c: ConversationRead; active: boo
         className={cn(
           "flex min-h-[52px] flex-col justify-center gap-0.5 rounded-control py-2 pe-9 ps-3 transition-colors max-md:min-h-14",
           active ? "bg-hover text-ink" : "text-ink-2 hover:bg-hover/60 hover:text-ink",
-          archived && "opacity-75",
         )}
       >
         <span className="line-clamp-1 text-[13.5px] font-medium">{c.title || t("history.untitled")}</span>
-        <span className="flex items-center gap-1.5 text-[11.5px] text-ink-4">
+        <span className={cn("flex items-center gap-1.5 text-[11.5px]", active ? "text-ink-3" : "text-ink-4")}>
           {c.skill_id && (
             <span className="inline-flex items-center gap-1">
               <IconSpark size={10} />

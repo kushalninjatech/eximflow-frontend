@@ -59,7 +59,7 @@ function partyRoleLabel(t: T, role: string): string {
 }
 
 function Row({ children, muted, className }: { children: React.ReactNode; muted?: boolean; className?: string }) {
-  return <li className={cn("rounded-card border border-line bg-panel p-4 shadow-raise transition-opacity md:p-5", muted && "opacity-60 shadow-none", className)}>{children}</li>;
+  return <li className={cn("rounded-card border border-line bg-panel p-4 shadow-raise transition-opacity md:p-5", muted && "bg-subtle shadow-none", className)}>{children}</li>;
 }
 
 function useFailure() {
@@ -355,14 +355,14 @@ function PartnerCard({ c }: { c: PartnerConnection }) {
             const state = toolState(tool);
             return (
               <li key={tool.name} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 py-2.5">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 max-md:basis-full">
                   <p className="m-0 flex items-center gap-2">
                     <span className="mono text-[12.5px] text-ink">{tool.name}</span>
                     <span className={cn("rounded-chip px-1.5 py-px text-[11px] font-medium", tool.kind === "write" ? "bg-subtle text-ink-4" : "bg-action-tint text-action")}>{t(`external.toolKind.${tool.kind}`)}</span>
                   </p>
                   <p className="m-0 mt-0.5 text-[12px] text-ink-4">{tool.description}</p>
                 </div>
-                <span className={cn("text-[12px]", state === "approved" ? "text-ok-ink" : state === "changed" ? "text-warn-ink" : "text-ink-4")}>{t(`external.toolState.${state}`)}</span>
+                <span className={cn("text-[12px] max-md:me-auto", state === "approved" ? "text-ok-ink" : state === "changed" ? "text-warn-ink" : "text-ink-4")}>{t(`external.toolState.${state}`)}</span>
                 {tool.kind === "write" ? (
                   <span className="inline-flex items-center gap-1 text-[12px] text-ink-4">
                     <IconLock size={12} />
@@ -691,7 +691,7 @@ export function ExternalSystemsScreen() {
             label={t("external.title")}
             value={tab}
             onChange={(k) => setTab(k === "clients" ? null : k)}
-            className="flex-nowrap"
+            className="w-max max-w-none! flex-nowrap!"
             items={TABS.map((k) => ({ key: k, label: t(`external.tab.${k}`) }))}
           />
         </div>
