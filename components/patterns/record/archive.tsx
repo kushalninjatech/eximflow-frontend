@@ -225,7 +225,7 @@ export function ArchivedBanner({ archivedAt, by, reason, canRestore, onRestore, 
       }
     >
       <span className="font-medium">{t("archive.bannerTitle", { noun })}</span>{" "}
-      <span className="text-warn-ink/90">
+      <span className="text-warn-ink">
         {by ? t("archive.bannerBy", { when: formatAbsolute(archivedAt), by }) : t("archive.bannerWhen", { when: formatAbsolute(archivedAt) })}
         {reason ? ` · “${reason}”` : ""}
         {!canRestore && ` · ${t("archive.askToRestore")}`}

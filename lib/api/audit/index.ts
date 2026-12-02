@@ -67,10 +67,20 @@ function seedFor(subject: Subject): AuditEntry[] {
   ];
 }
 
+/** A domain's own demo trail for its subject type (real field names), instead of the generic one. */
+export type AuditSeeder = (
+  subject: Subject,
+  make: (ago: number, actor: string | null, actor_type: ActorType, action: string, summary: string | null, changes: ChangeIn[], ai_run_id?: string | null) => AuditEntry,
+) => AuditEntry[] | null;
+const seeders = new Map<Subject["type"], AuditSeeder>();
+export function seedAuditMockFor(type: Subject["type"], seeder: AuditSeeder) {
+  seeders.set(type, seeder);
+}
+
 const seeded = new Map<string, AuditEntry[]>();
 function trail(subject: Subject): AuditEntry[] {
   const k = `${subject.type}:${subject.id}`;
-  if (!seeded.has(k)) seeded.set(k, seedFor(subject));
+  if (!seeded.has(k)) seeded.set(k, seeders.get(subject.type)?.(subject, (...a) => entry(subject, ...a)) ?? seedFor(subject));
   return [...(extra.get(k) ?? []), ...seeded.get(k)!];
 }
 
