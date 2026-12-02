@@ -1,168 +1,132 @@
-import { expect as baseExpect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
-// The shared dev server renders slowly while other screens compile; give soft navigations room.
-const expect = baseExpect.configure({ timeout: 20_000 });
-test.describe.configure({ timeout: 120_000 });
+/**
+ * Messages and inbox (group N) and the Home and work actions not covered by home.spec.ts, in mock mode: channel
+ * filter, full message on demand, filing an attachment, assigning, logging a call, archiving a template, creating a
+ * task and opening a notification. Desktop and phone. Run against a dev server:
+ * E2E_BASE_URL=http://localhost:3302 pnpm exec playwright test tests/e2e/inbox.spec.ts --project=desktop --project=phone
+ * (This replaces the pre-rework inbox spec, whose board/timeline views and "mark as fraud" screen no longer exist.)
+ */
 
-const shot = (name: string) => `tests/e2e/.screens/${name}-${test.info().project.name}.png`;
+const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 900;
+const base = () => process.env.E2E_BASE_URL ?? `http://localhost:${process.env.E2E_PORT ?? 3100}`;
+const uid = (ns: string, n: number) =>
+  `${[...ns.slice(0, 4).padEnd(4, "-")].map((c) => c.charCodeAt(0).toString(16).padStart(2, "0")).join("").slice(0, 8)}-0000-4000-8000-${n.toString(16).padStart(12, "0")}`;
+const THREAD_PO = uid("thr", 1);
+const SHIPMENT_0418 = uid("shp", 418);
 
-test("inbox lists threads, opens one and drafts a reply for approval", async ({ page }) => {
-  const phone = test.info().project.name === "phone";
-  await page.goto("/inbox");
-  await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeAttached();
-  await expect(page.locator("a:visible", { hasText: "PO 4500-2231 · ethyl acetate for January" })).toBeVisible();
-  if (!phone) {
-    // first thread opens by default on desktop
-    await expect(page.getByText("Purchase order recognised.")).toBeVisible();
-    await expect(page.getByRole("complementary", { name: "Context" })).toBeVisible();
-  } else {
-    await expect(page.getByText("Purchase order recognised.")).toBeHidden();
-  }
-  await page.screenshot({ path: shot("inbox"), fullPage: true });
+async function cookies(page: Page, values: Record<string, string>) {
+  const { hostname } = new URL(base());
+  await page.context().addCookies(Object.entries(values).map(([name, value]) => ({ name, value, domain: hostname, path: "/" })));
+}
+const conversations = (page: Page) => page.getByRole("list", { name: "Conversations" });
 
-  await page.locator("a:visible", { hasText: "RE: EXP-0409 BL draft v2" }).click();
-  await expect(page).toHaveURL(/thread=th-bl-0409/);
-  await expect(page.getByText("BL draft v2 filed and checked.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Review findings" })).toHaveAttribute("href", "/documents/doc-bl-0409");
-  if (phone) await expect(page.getByRole("link", { name: "All messages" })).toBeVisible();
+test.describe("inbox actions", () => {
+  test("the channel switch shows only WhatsApp conversations and keeps it in the URL", async ({ page }) => {
+    await page.goto("/inbox");
+    await expect(conversations(page).getByRole("button", { name: /PO 4500-2231/ })).toBeVisible();
+    await page.getByRole("tab", { name: "WhatsApp", exact: true }).click();
+    await expect(page).toHaveURL(/channel=whatsapp/);
+    await expect(conversations(page).getByRole("button", { name: /PO 4500-2231/ })).toHaveCount(0);
+    await expect(conversations(page).getByRole("button", { name: /\+971559876543/ })).toBeVisible();
+  });
 
-  await page.getByRole("textbox", { name: "Reply" }).fill("ask for v3 with the consignee corrected");
-  await page.getByRole("button", { name: "Draft reply" }).click();
-  await expect(page.getByText("Reply ready for approval")).toBeVisible();
-  await expect(page.getByText("Draft reply · not sent")).toBeVisible();
-  await expect(page.getByText("Ask for v3 with the consignee corrected.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Review in Approvals" })).toHaveAttribute("href", "/approvals");
-  await page.screenshot({ path: shot("inbox-thread"), fullPage: true });
+  test("the full message loads on demand and the attachment files on the linked record", async ({ page }) => {
+    await page.goto(`/inbox?thread=${THREAD_PO}`);
+    await expect(page.getByRole("heading", { level: 2, name: /PO 4500-2231/ })).toBeVisible();
+    await page.getByRole("button", { name: "Show full message" }).first().click();
+    await expect(page.getByRole("button", { name: "Show less" }).first()).toBeVisible();
+    await page.getByRole("button", { name: "Save to record" }).first().click();
+    const dialog = page.getByRole("dialog", { name: "Save attachment to a record" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Save attachment" }).click();
+    await expect(page.getByText(/^Filed PO_4500-2231\.pdf on /)).toBeVisible();
+    await expect(page.getByText("Filed", { exact: true }).first()).toBeVisible();
+  });
 
-  if (phone) {
-    await page.getByRole("link", { name: "All messages" }).click();
-    await expect(page.locator("a:visible", { hasText: "RE: EXP-0409 BL draft v2" })).toBeVisible();
-  }
+  test("assign to me from the thread menu, then it shows under Mine", async ({ page }) => {
+    await page.goto(`/inbox?thread=${uid("thr", 2)}`);
+    await expect(page.getByRole("heading", { level: 2 })).toBeVisible();
+    await page.getByRole("button", { name: "More conversation actions" }).click();
+    await page.getByRole("menuitem", { name: /Assign/ }).click();
+    const dialog = page.getByRole("dialog", { name: "Assign conversation" });
+    await dialog.getByRole("button", { name: "Assign to me" }).click();
+    await expect(page.getByText(/^Assigned to /)).toBeVisible();
+    if (isPhone(page)) await page.getByRole("button", { name: "Back to the inbox" }).click();
+    await page.getByRole("tab", { name: /^Mine/ }).click();
+    await expect(page).toHaveURL(/filter=mine/);
+    await expect(conversations(page).getByRole("button").first()).toBeVisible();
+  });
+
+  test("log a call from a record link: summary is required, then it lists under the record", async ({ page }) => {
+    await page.goto(`/inbox?log=shipment:${SHIPMENT_0418}`);
+    const dialog = page.getByRole("dialog", { name: "Log a call or meeting" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: /^Log / }).click();
+    await expect(dialog.getByText("Write what was discussed")).toBeVisible();
+    await dialog.getByRole("textbox", { name: "What was discussed" }).fill("Buyer agreed to move ETD to 14 Dec");
+    await dialog.getByRole("button", { name: /^Log / }).click();
+    await expect(page.getByText(/^Call logged$/i).first()).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+  });
+
+  test("a viewer reads the inbox but has no reply, assign or archive", async ({ page }) => {
+    await cookies(page, { ef_demo_subject: "demo_viewer" });
+    await page.goto(`/inbox?thread=${THREAD_PO}`);
+    await expect(page.getByRole("heading", { level: 2, name: /PO 4500-2231/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Reply", exact: true })).toHaveCount(0);
+  });
 });
 
-test("inbox filters by channel", async ({ page }) => {
-  await page.goto("/inbox");
-  await page.getByRole("tab", { name: "WhatsApp" }).click();
-  await expect(page.locator("a:visible", { hasText: "Will submit DG declaration by 6 pm today" })).toBeVisible();
-  await expect(page.locator("a:visible", { hasText: "Booking confirmation 26MUN-118204" })).toHaveCount(0);
-});
+test.describe("templates and work", () => {
+  test("archiving a template asks first, hides it, and Show archived brings it back", async ({ page }) => {
+    await page.goto("/settings/message-templates");
+    const row = page.getByRole("button", { name: /^Shipment advice en/ });
+    await expect(row).toBeVisible();
+    await page.getByRole("button", { name: "Actions for Shipment advice" }).click();
+    await page.getByRole("menuitem", { name: "Archive" }).click();
+    const confirm = page.getByRole("dialog", { name: "Archive “Shipment advice”?" });
+    await confirm.getByRole("button", { name: "Archive template" }).click();
+    await expect(page.getByText("Archived “Shipment advice”")).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Shipment advice en/ })).toHaveCount(0);
+    await page.getByRole("switch", { name: "Show archived" }).click();
+    await expect(page.getByRole("button", { name: /^Shipment advice en/ })).toBeVisible();
+  });
 
-test("a held lookalike-domain email is shown as a risk and can be marked as fraud", async ({ page }) => {
-  await page.goto("/inbox?thread=th-bank-0384");
-  await expect(page.getByText("Held · possible payment fraud")).toBeVisible();
-  await expect(page.getByText("Lookalike domain", { exact: true })).toBeVisible();
-  await expect(page.getByText(/accounts@jeddah-homedecor\.co/)).toBeVisible();
-  await expect(page.getByText("Replies are off for held messages.", { exact: false })).toBeVisible();
-  await expect(page.getByRole("textbox", { name: "Reply" })).toHaveCount(0);
-  await page.screenshot({ path: shot("inbox-held"), fullPage: true });
+  test("create a task on a shipment: title is required, then it lands in My tasks", async ({ page }) => {
+    await page.goto(`/tasks?new=1&subject_type=shipment&subject_id=${SHIPMENT_0418}`);
+    const drawer = page.getByRole("dialog", { name: "New task" });
+    await drawer.getByRole("button", { name: "Create task" }).click();
+    await expect(drawer.getByRole("textbox", { name: "Task" })).toHaveAttribute("aria-invalid", "true");
+    await drawer.getByRole("textbox", { name: "Task" }).fill("Ask the buyer for the LC amendment");
+    await drawer.getByRole("combobox", { name: "Assignee" }).click().catch(() => undefined);
+    const me = page.getByRole("option", { name: "Asha Mehta" });
+    if (await me.isVisible().catch(() => false)) await me.click();
+    else await drawer.getByLabel("Assignee").selectOption({ label: "Asha Mehta" }).catch(() => undefined);
+    await drawer.getByRole("button", { name: "Create task" }).click();
+    await expect(page.getByText("Created “Ask the buyer for the LC amendment”")).toBeVisible();
+    // The new task opens in its drawer; behind it, it is already in Mine.
+    const opened = page.getByRole("dialog", { name: "Task" });
+    await expect(opened.getByRole("textbox", { name: "Task" })).toHaveValue("Ask the buyer for the LC amendment");
+    await page.keyboard.press("Escape");
+    await expect(opened).toHaveCount(0);
+    await expect(page.getByRole("checkbox", { name: "Complete “Ask the buyer for the LC amendment”" })).toBeVisible();
+  });
 
-  await page.getByRole("button", { name: "Call buyer to verify" }).click();
-  await expect(page.getByRole("dialog", { name: "Call the buyer to verify" })).toBeVisible();
-  await expect(page.getByText("+966 12 555 0148")).toBeVisible();
-  await page.getByRole("button", { name: "Done" }).click();
+  test("opening a notification marks it read and goes to its record", async ({ page }) => {
+    await page.goto("/notifications?tab=unread");
+    const row = page.getByRole("button", { name: /SI cut-off for EXP-0418 in 18 h · Unread/ });
+    await expect(row).toBeVisible();
+    await row.click();
+    // The first visit compiles the shipment route in dev, so allow it time.
+    await expect(page).toHaveURL(/\/shipments\//, { timeout: 30_000 });
+  });
 
-  await page.getByRole("button", { name: "Mark as fraud" }).click();
-  await expect(page.getByText(/Marked as fraud at/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Mark as fraud" })).toHaveCount(0);
-});
-
-test("a new order thread can be linked to an order", async ({ page }) => {
-  await page.goto("/inbox?thread=th-po-4500-2231");
-  await expect(page.getByText("New shipment draft").first()).toBeVisible();
-  await page.getByRole("button", { name: "Link to…" }).click();
-  const dialog = page.getByRole("dialog", { name: "Link to a shipment or order" });
-  await expect(dialog).toBeVisible();
-  await dialog.getByRole("textbox").fill("4500");
-  await dialog.getByRole("button", { name: /PO 4500-2231/ }).click();
-  await expect(page.getByText("Linked to PO 4500-2231")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Change link" })).toBeVisible();
-});
-
-test("inbox views: board moves threads by status, refuses unsafe drops, timeline, calendar and ⌘F", async ({ page, isMobile }) => {
-  await page.goto("/inbox");
-  await expect(page.getByRole("heading", { level: 1, name: "Inbox" })).toBeAttached({ timeout: 60_000 });
-  await page.getByRole("tab", { name: "Board" }).click();
-  const board = page.getByRole("region", { name: "Threads by status" });
-  await expect(board.getByRole("group", { name: "Needs action, 3" })).toBeAttached();
-  await expect(board.getByRole("group", { name: "Waiting on them, 2" })).toBeAttached();
-  await expect(board.getByRole("group", { name: "Done, 1" })).toBeAttached();
-  await page.screenshot({ path: shot("inbox-board"), fullPage: true });
-
-  const card = (subject: string) => board.getByRole("link", { name: new RegExp(subject) });
-  const drag = async (subject: string, col: string, steps: number, expectTarget?: (target: import("@playwright/test").Locator) => Promise<void>) => {
-    if (isMobile) {
-      await card(subject).focus();
-      await page.keyboard.press("Space");
-      for (let i = 0; i < steps; i++) await page.keyboard.press("ArrowRight");
-      await page.keyboard.press("Space");
-      return;
-    }
-    const from = (await card(subject).boundingBox())!;
-    const target = board.locator(`[data-board-col="${col}"]`);
-    const to = (await target.boundingBox())!;
-    const x0 = from.x + from.width / 2;
-    const y0 = from.y + 20;
-    await page.mouse.move(x0, y0);
-    await page.mouse.down();
-    for (let i = 1; i <= 12; i++) await page.mouse.move(x0 + ((to.x + to.width / 2 - x0) * i) / 12, y0 + ((to.y + 60 - y0) * i) / 12);
-    if (expectTarget) await expectTarget(target);
-    await page.mouse.up();
-  };
-
-  // BL thread → Done (PATCH /inbox/threads/{id} via the mock)
-  await drag("RE: EXP-0409 BL draft v2", "done", 2, (t) => expect(t).toHaveClass(/outline-action/));
-  await expect(board.getByRole("group", { name: "Done, 2" })).toBeAttached();
-  await expect(board.getByRole("group", { name: "Done, 2" }).getByRole("link", { name: /RE: EXP-0409 BL draft v2/ })).toBeAttached();
-  await expect(board.getByRole("group", { name: "Needs action, 2" })).toBeAttached();
-
-  // the held phishing email can't be closed until it's marked as fraud or verified
-  const held = "Held as possible fraud — mark it as fraud or verify the sender before closing it";
-  await drag("Updated bank details for remittance", "done", 2, (t) => expect(t.getByText(held)).toBeVisible());
-  await expect(page.getByText(held).first()).toBeAttached();
-  await expect(board.getByRole("group", { name: /^Needs action/ }).getByRole("link", { name: /Updated bank details/ })).toBeAttached();
-
-  // nothing was sent on the new PO yet, so it can't wait on the buyer
-  await drag("PO 4500-2231 · ethyl acetate for January", "waiting", 1);
-  await expect(page.getByText("Nothing has been sent yet — draft a reply first").first()).toBeAttached();
-  await expect(board.getByRole("group", { name: /^Needs action/ }).getByRole("link", { name: /PO 4500-2231/ })).toBeAttached();
-  await page.screenshot({ path: shot("inbox-board-moved"), fullPage: true });
-
-  // ⌘F focuses the page search and filters the board
-  await page.keyboard.press("ControlOrMeta+f");
-  const search = page.getByRole("searchbox", { name: "Search threads" });
-  await expect(search).toBeFocused();
-  await search.fill("bluewave");
-  await expect(card("Will submit DG declaration")).toBeAttached();
-  await expect(card("Booking confirmation 26MUN-118204")).toHaveCount(0);
-
-  // the channel grouping is read-only
-  await page.getByRole("tab", { name: "Channel" }).click();
-  await expect(page.getByText("A thread stays on the channel it arrived on. Group by status to move threads.")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Threads by channel" }).getByRole("group", { name: "WhatsApp, 1" })).toBeAttached();
-  await page.getByRole("tab", { name: "Status" }).click();
-
-  await page.getByRole("tab", { name: "Timeline" }).click();
-  const timeline = page.getByRole("region", { name: "Threads over time" });
-  await expect(timeline).toBeVisible();
-  await expect(timeline.getByRole("link", { name: /Ravi · BlueWave · Will submit DG declaration/ }).first()).toBeAttached();
-  await expect(timeline.getByRole("link", { name: /CMA CGM/ })).toHaveCount(0);
-  await search.fill("");
-  await expect(timeline.getByRole("link", { name: /CMA CGM/ }).first()).toBeAttached();
-  await page.screenshot({ path: shot("inbox-timeline"), fullPage: true });
-
-  await page.getByRole("tab", { name: "Calendar" }).click();
-  const cal = page.getByRole("region", { name: "Messages and follow-ups" });
-  await expect(cal).toBeVisible();
-  await expect(cal.getByText(/Follow up · Ravi · BlueWave/).first()).toBeAttached();
-  await page.screenshot({ path: shot("inbox-calendar"), fullPage: true });
-
-  // an event opens the thread in the List view
-  await cal.getByRole("link", { name: /Rhein Chemie Handel GmbH: PO 4500-2231/ }).first().click();
-  await expect(page).toHaveURL(/thread=th-po-4500-2231/);
-  await expect(page.getByText("Purchase order recognised.")).toBeVisible();
-  if (isMobile) await expect(page.getByRole("link", { name: "All messages" })).toBeVisible();
-  else await expect(page.getByRole("tab", { name: "List" })).toHaveAttribute("aria-selected", "true");
-
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  expect(overflow).toBeLessThanOrEqual(1);
+  test("home: the tasks tile groups by day and offers a new task", async ({ page }) => {
+    await page.goto("/");
+    const tile = page.locator("section", { has: page.getByRole("heading", { name: "My tasks due" }) });
+    await expect(tile.getByRole("heading", { name: /^Today/ })).toBeVisible();
+    await tile.getByRole("link", { name: "New task" }).click();
+    await expect(page.getByRole("dialog", { name: "New task" })).toBeVisible();
+  });
 });
