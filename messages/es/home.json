@@ -1,0 +1,207 @@
+{
+  "title": "Operaciones",
+  "greeting": "{greeting}, {name}",
+  "actions": {
+    "import": "Importar desde Excel",
+    "newShipment": "Nuevo embarque",
+    "newShipmentKw": "crear embarque reserva booking exportación importación"
+  },
+  "shortcuts": {
+    "refresh": "Actualizar el inicio de operaciones",
+    "next": "Elemento siguiente",
+    "prev": "Elemento anterior"
+  },
+  "errors": {
+    "summary": "No se pudo cargar el resumen de operaciones"
+  },
+  "decisions": {
+    "cta": "{count, plural, one {# decisión te necesita} other {# decisiones te necesitan}}",
+    "line": "{count, plural, one {# decisión te necesita.} other {# decisiones te necesitan.}}",
+    "none": "No hay nada esperando tu decisión.",
+    "review": "Revisar",
+    "oldest": "la más antigua"
+  },
+  "overnight": {
+    "done": "{count, plural, one {# tarea hecha durante la noche.} other {# tareas hechas durante la noche.}}",
+    "by": "{name} · {count}"
+  },
+  "cutoff": {
+    "title": "Próximo cierre firme",
+    "left": "{label}: quedan {time}",
+    "calendar": "Todos los vencimientos",
+    "none": "No hay cierres próximos",
+    "noneBody": "Los cierres de tus reservas aparecen aquí con una cuenta atrás en vivo."
+  },
+  "documents": {
+    "title": "Documentos listos para embarcar",
+    "all": "Documentos",
+    "ringLabel": "{pct} por ciento de los documentos listos",
+    "mismatches": "discrepancias que bloquean",
+    "awaited": "pendientes de terceros",
+    "inReview": "en revisión",
+    "ready": "verificados y listos",
+    "reviewMismatches": "{count, plural, one {Revisar la discrepancia} other {Revisar # discrepancias}}"
+  },
+  "money": {
+    "title": "Dinero en movimiento",
+    "all": "Pagos",
+    "unavailable": "Las cuentas por cobrar no están disponibles ahora mismo.",
+    "outstanding": "Cuentas por cobrar pendientes",
+    "nothingOutstanding": "No hay nada pendiente.",
+    "hidden": "Oculto para tu rol",
+    "invoices": "{count, plural, one {# factura} other {# facturas}}",
+    "overdue": "{count, plural, =0 {No hay facturas vencidas} one {# factura vencida} other {# facturas vencidas}}",
+    "reminders": "{count, plural, =0 {No hay recordatorios pendientes} one {# recordatorio pendiente} other {# recordatorios pendientes}}",
+    "remindersHint": "Redactados, a la espera de aprobación",
+    "realisation": "{count, plural, one {# exportación pendiente de realización de divisas} other {# exportaciones pendientes de realización de divisas}}"
+  },
+  "atRisk": {
+    "title": "En riesgo",
+    "all": "Todos los embarques",
+    "none": "Nada en riesgo",
+    "noneBody": "Aquí aparecen los embarques que podrían incumplir un cierre, un documento o un pago.",
+    "noReason": "Requiere revisión",
+    "etd": "ETD {date}",
+    "noEtd": "Sin ETD"
+  },
+  "tasks": {
+    "title": "Mis tareas por vencer",
+    "all": "Todas las tareas",
+    "completed": "Se completó «{title}»",
+    "failed": "No se pudo actualizar la tarea. Inténtalo de nuevo.",
+    "none": "Nada vence hoy ni mañana",
+    "noneBody": "Aquí llegan las tareas asignadas a ti con fecha de vencimiento.",
+    "more": "{count, plural, one {# más vence pronto} other {# más vencen pronto}}",
+    "new": "Nueva tarea",
+    "group": {
+      "overdue": "Vencidas",
+      "today": "Hoy",
+      "tomorrow": "Mañana"
+    }
+  },
+  "phases": {
+    "title": "Embarques por fase",
+    "all": "{count, plural, one {# embarque} other {# embarques}}"
+  },
+  "ai": {
+    "title": "La IA trabajando",
+    "all": "Actividad de IA",
+    "none": "Sin trabajo de IA desde ayer.",
+    "byAutomation": "Trabajo por automatización"
+  },
+  "activity": {
+    "title": "Actividad reciente",
+    "all": "Toda la actividad",
+    "none": "Todavía no ha pasado nada hoy.",
+    "someone": "Alguien",
+    "ai": "IA",
+    "system": "EximFlow",
+    "viewRun": "Ver ejecución de IA",
+    "subject": {
+      "shipment": "Embarque",
+      "sales_order": "Pedido de venta",
+      "purchase_order": "Orden de compra",
+      "quotation": "Cotización",
+      "invoice": "Factura",
+      "party": "Contraparte",
+      "document": "Documento",
+      "message_thread": "Conversación",
+      "task": "Tarea",
+      "letter_of_credit": "Carta de crédito",
+      "payment": "Pago",
+      "approval": "Aprobación",
+      "other": "Registro"
+    }
+  },
+  "firstRun": {
+    "title": "Tu inicio de operaciones se llena a medida que trabajas",
+    "body": "Añade un embarque o importa tus embarques abiertos desde Excel. Después, cada mañana verás aquí cierres, documentos, dinero y tareas.",
+    "hint": "Nada de lo que hay aquí se envía a ningún sitio hasta que lo apruebes."
+  },
+  "days": {
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "tomorrow": "Mañana"
+  },
+  "activityPage": {
+    "title": "Actividad",
+    "noun": "eventos",
+    "meta": "Todo lo que hicieron las personas, la IA y EximFlow, primero lo más reciente.",
+    "search": "Buscar actividad",
+    "empty": "No pasó nada en este periodo",
+    "emptyBody": "Los cambios en embarques, pedidos, documentos, dinero y tareas aparecen aquí a medida que ocurren.",
+    "loadMore": "Cargar actividad anterior",
+    "filteredNote": "Los filtros se aplican a la actividad cargada hasta ahora. Carga actividad anterior para buscar más atrás.",
+    "fields": {
+      "person": "Persona",
+      "record": "Tipo de registro",
+      "when": "Fecha"
+    },
+    "quick": {
+      "ai": "IA",
+      "people": "Personas",
+      "shipments": "Embarques",
+      "week": "Últimos 7 días"
+    }
+  },
+  "notifications": {
+    "title": "Notificaciones",
+    "unreadMeta": "{count, plural, one {# sin leer} other {# sin leer}}",
+    "caughtUp": "Estás al día",
+    "preferences": "Configuración de notificaciones",
+    "markAll": "Marcar todas como leídas",
+    "allRead": "Todas las notificaciones marcadas como leídas",
+    "failed": "No se pudieron actualizar las notificaciones. Inténtalo de nuevo.",
+    "tabsLabel": "Mostrar notificaciones",
+    "tabs": {
+      "all": "Todas",
+      "unread": "Sin leer"
+    },
+    "empty": "Aún no hay notificaciones",
+    "emptyUnread": "Estás al día",
+    "emptyBody": "Aquí aparecen las asignaciones, menciones, aprobaciones y vencimientos que te necesitan.",
+    "unread": "Sin leer",
+    "open": "Abrir",
+    "markRead": "Marcar «{title}» como leída",
+    "loadMore": "Cargar notificaciones anteriores"
+  },
+  "calendar": {
+    "title": "Vencimientos",
+    "meta": "Cierres, salidas, fechas de cartas de crédito, pagos y caducidades en un solo calendario.",
+    "viewLabel": "Vista del calendario",
+    "month": "Mes",
+    "agenda": "Agenda",
+    "prev": "Mes anterior",
+    "next": "Mes siguiente",
+    "today": "Hoy",
+    "count": "{count, plural, =0 {Sin vencimientos} one {# vencimiento} other {# vencimientos}}",
+    "kindsLabel": "Mostrar tipos de vencimiento",
+    "clearKinds": "Mostrar todos los tipos",
+    "more": "+{count} más",
+    "dayPanel": "Vencimientos del día seleccionado",
+    "closeDay": "Cerrar",
+    "allDay": "Todo el día",
+    "zones": "{place} · {viewer} tu hora",
+    "nextWeek": "Próximos 7 días",
+    "nothingNextWeek": "No hay vencimientos en los próximos 7 días.",
+    "empty": "No hay vencimientos este mes",
+    "emptyBody": "Cambia de mes o muestra más tipos de vencimiento.",
+    "kinds": {
+      "cutoff": "Cierres",
+      "etd": "ETD",
+      "eta": "ETA",
+      "lc_presentation": "Presentación de carta de crédito",
+      "lc_expiry": "Vencimiento de carta de crédito",
+      "payment_due": "Pagos por vencer",
+      "realisation_due": "Realización de divisas por vencer",
+      "licence_expiry": "Caducidad de licencias",
+      "certificate_expiry": "Caducidad de certificados",
+      "task_due": "Tareas"
+    }
+  },
+  "attention": {
+    "held": "Se retuvo un mensaje sospechoso para que lo revises",
+    "reminder": "Recordatorio: {title}",
+    "promiseLate": "Un compromiso de una conversación está atrasado; hay un seguimiento redactado"
+  }
+}
