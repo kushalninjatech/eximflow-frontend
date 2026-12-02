@@ -77,7 +77,7 @@ function RfqDrawer({ rfq, canWrite, onClose }: { rfq: Rfq; canWrite: boolean; on
   const waiting = rfq.supplier_ids.filter((s) => !rfq.quotes.some((q) => q.supplier_id === s));
   const closed = rfq.status === "awarded" || rfq.status === "closed";
   return (
-    <Drawer open onClose={onClose} size="md" title={`${rfq.ref} · ${rfq.product_name}`} description={t("rfq.drawerHint", { qty: qtyText(rfq.quantity), unit: rfq.unit })}>
+    <Drawer open onClose={onClose} size="md" title={`${rfq.ref} · ${rfq.product_name}`} description={t("rfq.drawerHint", { qty: qtyText(rfq.quantity), unit: unitLabel(rfq.unit) })}>
       <div className="flex flex-col gap-4 p-4 md:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <StatusText tone={TONE[rfq.status]}>{lt(`rfq.statuses.${rfq.status}`)}</StatusText>
@@ -186,7 +186,7 @@ function QuoteDialog({ rfq, onClose }: { rfq: Rfq; onClose: () => void }) {
     >
       <div className="grid gap-4 px-5 py-4 sm:grid-cols-2">
         <Select label={t("list.supplier")} required value={f.supplier_id} onChange={(v) => set("supplier_id", v)} options={rfq.supplier_ids.map((s) => ({ value: s, label: SUPPLIERS.find((x) => x.id === s)?.name ?? s }))} error={err("supplier_id")} className="sm:col-span-2" />
-        <NumberInput label={t("rfq.unitPrice", { unit: rfq.unit })} required value={f.unit_price} onChange={(v) => set("unit_price", v)} scale={4} min="0" error={err("unit_price")} />
+        <NumberInput label={t("rfq.unitPrice", { unit: unitLabel(rfq.unit) })} required value={f.unit_price} onChange={(v) => set("unit_price", v)} scale={4} min="0" error={err("unit_price")} />
         <CurrencyPicker label={t("list.currency")} value={f.currency} onChange={(v) => set("currency", v)} error={err("currency")} />
         <NumberInput label={t("rfq.leadTime")} value={f.lead} onChange={(v) => set("lead", v)} scale={0} min="0" optional />
         <DateInput label={t("rfq.validUntilLabel")} value={f.valid_until} onChange={(v) => set("valid_until", v ?? "")} optional />

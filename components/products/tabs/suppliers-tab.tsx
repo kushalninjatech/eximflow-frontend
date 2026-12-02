@@ -72,7 +72,7 @@ export function SuppliersTab({ product: p, readOnly }: { product: ProductDetail;
               </span>
               <span className="flex flex-col text-[12.5px] text-ink-3">
                 <span>{s.lead_time_days != null ? t("suppliers.leadTimeValue", { days: s.lead_time_days }) : t("suppliers.noLeadTime")}</span>
-                <span>{s.moq ? t("suppliers.moqValue", { moq: s.moq, unit: s.unit }) : t("suppliers.noMoq")}</span>
+                <span>{s.moq ? t("suppliers.moqValue", { moq: s.moq, unit: unitLabel(s.unit) }) : t("suppliers.noMoq")}</span>
                 {s.approved_on && (
                   <span className="text-ink-4">
                     {t("suppliers.approvedOn")} <DateText value={s.approved_on} />
@@ -197,7 +197,7 @@ function SupplierDialog({ product: p, link, costs, onClose }: { product: Product
         ) : (
           <PartyPicker label={t("suppliers.supplier")} required role="supplier" value={f.supplier_id} onChange={(v) => set("supplier_id", v)} error={errs.supplier_id} className="sm:col-span-2" />
         )}
-        <NumberInput label={t("suppliers.lastPriceUnit", { unit: p.unit })} value={f.last_price} onChange={(v) => set("last_price", v)} scale={4} min="0" error={errs.last_price} hidden={!costs} optional />
+        <NumberInput label={t("suppliers.lastPriceUnit", { unit: unitLabel(p.unit) })} value={f.last_price} onChange={(v) => set("last_price", v)} scale={4} min="0" error={errs.last_price} hidden={!costs} optional />
         <CurrencyPicker label={t("suppliers.currency")} value={f.currency} onChange={(v) => set("currency", v)} error={errs.currency} hidden={!costs} />
         <NumberInput label={t("suppliers.leadTime")} value={f.lead_time_days} onChange={(v) => set("lead_time_days", v)} scale={0} min="0" suffix={<span className="text-[12px] text-ink-4">{t("suppliers.days")}</span>} error={errs.lead_time_days} optional />
         <NumberInput label={t("suppliers.moq")} value={f.moq} onChange={(v) => set("moq", v)} scale={3} min="0" suffix={<span className="text-[12px] text-ink-4">{unitLabel(p.unit)}</span>} error={errs.moq} optional />

@@ -4,7 +4,7 @@
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { DataTable, ListPage, useListState, type FilterField, type TableColumn } from "@/components/patterns";
-import { RefChip, Segmented } from "@/components/ui";
+import { RefChip, Segmented, unitLabel } from "@/components/ui";
 import { useShortcut } from "@/components/shell/shortcuts";
 import { useT } from "@/lib/i18n";
 import { cmp } from "@/lib/api/products/decimal";
@@ -166,7 +166,7 @@ export function StockScreen() {
                 </span>
                 <span className="truncate text-[14px] font-medium text-ink">{r.product_name}</span>
                 <span className="flex items-center justify-between gap-2 text-[12.5px] text-ink-3">
-                  <span>{t("stock.cardOnHand", { qty: qtyText(r.on_hand), unit: r.unit, lots: r.lots })}</span>
+                  <span>{t("stock.cardOnHand", { qty: qtyText(r.on_hand), unit: unitLabel(r.unit), lots: r.lots })}</span>
                   <ExpiryText date={r.earliest_expiry} today={today} />
                 </span>
               </span>

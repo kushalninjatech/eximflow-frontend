@@ -159,7 +159,7 @@ export function ArchiveDialog({ open, onClose, mode = "archive", label, noun, re
               <span className="flex flex-wrap gap-1.5">
                 {linked.map((l) =>
                   l.href ? (
-                    <Link key={l.label} href={l.href} className="mono rounded-[6px] bg-canvas px-1.5 py-0.5 text-[12px]">
+                    <Link key={l.label} href={l.href} className="mono rounded-[6px] bg-canvas px-1.5 py-0.5 text-[12px] text-ink-2 underline decoration-line underline-offset-2 hover:text-action">
                       {l.label}
                     </Link>
                   ) : (

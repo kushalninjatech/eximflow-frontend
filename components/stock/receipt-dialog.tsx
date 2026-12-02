@@ -145,7 +145,7 @@ function ReceiptForm({ purchaseOrderId, onClose, onDone }: { purchaseOrderId: st
                     <span className="mono text-[12px] text-ink-4">#{pl.line_no}</span>
                     <span className="truncate">{pl.description}</span>
                   </label>
-                  <span className="mono tabular text-[12px] text-ink-4">{t("grn.progress", { ordered: p?.ordered ?? pl.quantity, accepted: p?.accepted ?? "0", unit: pl.unit })}</span>
+                  <span className="mono tabular text-[12px] text-ink-4">{t("grn.progress", { ordered: p?.ordered ?? pl.quantity, accepted: p?.accepted ?? "0", unit: unitLabel(pl.unit) })}</span>
                 </div>
                 {l.include && (
                   <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4 wide:grid-cols-8">

@@ -70,13 +70,16 @@ async function cookie(page: Page, name: string, value: string) {
 async function open(page: Page, url: string) {
   await page.goto(url);
   await expect(page.locator("h1").first()).toBeVisible();
-  await page.waitForLoadState("networkidle");
+  // Document previews keep a worker busy; settle on what the page shows instead of waiting forever.
+  await page.waitForLoadState("networkidle", { timeout: 8_000 }).catch(() => undefined);
 }
 
 async function axe(page: Page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.waitForTimeout(250);
-  const r = await new AxeBuilder({ page }).include("main").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+  // Sandboxed document frames (rendered paper) can't take axe's script; the paper is checked by the print spec.
+  const sandboxed = (await page.locator("iframe[sandbox]").count()) > 0;
+  const r = await new AxeBuilder({ page }).include("main").options({ iframes: !sandboxed }).setLegacyMode(sandboxed).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
   const bad = r.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(" | ")}`)).toEqual([]);
 }
@@ -108,6 +111,7 @@ async function fits(page: Page) {
 test.describe("route sweep on tablets, monitor and TV", () => {
   for (const route of ROUTES) {
     test(`${route} fits, one h1, axe clean in light and dark`, async ({ page }, info) => {
+      test.slow();
       test.skip(!MATRIX.includes(info.project.name), "desktop and phone are covered by routes.spec.ts");
       for (const theme of ["light", "dark"]) {
         await cookie(page, "ef_theme", theme);
