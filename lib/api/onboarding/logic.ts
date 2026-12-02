@@ -2,6 +2,7 @@
 import type { ShipmentFacts } from "@/lib/api/rule-packs/engine";
 import { EU_MEMBERS } from "@/lib/api/rule-packs/engine";
 import type { ChecklistKey, OnboardingState, StepKey, StepStatus, TradeLane } from "./api";
+import { tSetup } from "@/lib/api/setup/copy";
 
 export const STEPS: readonly { key: StepKey; id: string; label: string; optional: boolean }[] = [
   { key: "company", id: "ONB-01", label: "Company details", optional: false },
@@ -75,9 +76,9 @@ export function laneKey(l: TradeLane): string {
 
 export function laneErrors(l: Partial<TradeLane>): Record<string, string> {
   const e: Record<string, string> = {};
-  if (!l.product_category) e.product_category = "Choose what you ship.";
-  if (!l.destination_country || !/^[A-Z]{2}$/.test(l.destination_country)) e.destination_country = "Choose where it goes.";
-  if (l.hs_prefix && !/^\d{2,8}$/.test(l.hs_prefix)) e.hs_prefix = "An HS chapter or heading is 2 to 8 digits.";
+  if (!l.product_category) e.product_category = tSetup("logic.onboarding.product");
+  if (!l.destination_country || !/^[A-Z]{2}$/.test(l.destination_country)) e.destination_country = tSetup("logic.onboarding.destination");
+  if (l.hs_prefix && !/^\d{2,8}$/.test(l.hs_prefix)) e.hs_prefix = tSetup("logic.onboarding.hs");
   return e;
 }
 

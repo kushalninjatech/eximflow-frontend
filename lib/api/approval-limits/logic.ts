@@ -7,6 +7,7 @@ import type { Schema } from "@/lib/api/core/typed";
 import { cmp, isDecimal } from "@/lib/api/setup/decimal";
 import type { Member } from "@/lib/api/members/logic";
 import type { Role } from "@/lib/api/roles/logic";
+import { tSetup } from "@/lib/api/setup/copy";
 
 export type ApprovalLimits = Schema<"ApprovalLimitsRead">;
 export type ApprovalLimitsUpdate = Schema<"ApprovalLimitsUpdate">;
@@ -34,18 +35,18 @@ export function canApproveAlone(member: Pick<Member, "role" | "approval_limit_am
   if (member.role === "owner") return { ok: true };
   const t = limits?.payment_threshold;
   if (kind === "payment" && t && t.currency === value.currency && cmp(value.amount, t.amount) >= 0) {
-    return { ok: false, reason: "owner_threshold", message: `Payments of ${t.amount} ${t.currency} or more need the owner's approval.` };
+    return { ok: false, reason: "owner_threshold", message: tSetup("logic.limits.owner_threshold", { amount: t.amount, currency: t.currency }) };
   }
   const { limit } = effectiveLimit(member, limits);
-  if (!limit) return { ok: false, reason: "no_limit", message: "No approval limit is set for this person or their role." };
-  if (limit.currency !== value.currency) return { ok: false, reason: "currency_mismatch", message: `The limit is in ${limit.currency}; this is in ${value.currency}.` };
-  return cmp(value.amount, limit.amount) <= 0 ? { ok: true } : { ok: false, reason: "over_limit", message: `Above the ${limit.amount} ${limit.currency} limit.` };
+  if (!limit) return { ok: false, reason: "no_limit", message: tSetup("logic.limits.no_limit") };
+  if (limit.currency !== value.currency) return { ok: false, reason: "currency_mismatch", message: tSetup("logic.limits.currency_mismatch", { limit: limit.currency, value: value.currency }) };
+  return cmp(value.amount, limit.amount) <= 0 ? { ok: true } : { ok: false, reason: "over_limit", message: tSetup("logic.limits.over_limit", { amount: limit.amount, currency: limit.currency }) };
 }
 
 /** Quotation margin check against the floor (QUO-07): null when fine or no floor. */
 export function marginBelowFloor(marginPct: string, floorPct: string | null | undefined): string | null {
   if (!floorPct) return null;
-  return cmp(marginPct, floorPct) < 0 ? `The margin of ${marginPct}% is below the workspace's floor of ${floorPct}%. Raise the price or ask an owner to lower the floor.` : null;
+  return cmp(marginPct, floorPct) < 0 ? tSetup("logic.limits.margin_below", { margin: String(marginPct), floor: String(floorPct) }) : null;
 }
 
 /** Form check (one limit per role, no owner, positive decimals, threshold with a currency). */
@@ -53,18 +54,18 @@ export function validateLimits(v: ApprovalLimitsUpdate): Record<string, string> 
   const e: Record<string, string> = {};
   const seen = new Set<string>();
   (v.role_limits ?? []).forEach((l, i) => {
-    if (l.role === "owner") e[`role_limits.${i}.role`] = "Owners approve without a limit.";
-    else if (seen.has(l.role)) e[`role_limits.${i}.role`] = `Set one limit per role (${l.role} appears twice).`;
+    if (l.role === "owner") e[`role_limits.${i}.role`] = tSetup("logic.limits.owner_row");
+    else if (seen.has(l.role)) e[`role_limits.${i}.role`] = tSetup("logic.limits.role_twice", { role: l.role });
     seen.add(l.role);
-    if (!isDecimal(l.amount) || String(l.amount).trim().startsWith("-")) e[`role_limits.${i}.amount`] = "Enter an amount of zero or more.";
-    if (!/^[A-Z]{3}$/.test(l.currency)) e[`role_limits.${i}.currency`] = "Choose a currency.";
+    if (!isDecimal(l.amount) || String(l.amount).trim().startsWith("-")) e[`role_limits.${i}.amount`] = tSetup("logic.limits.amount_min");
+    if (!/^[A-Z]{3}$/.test(l.currency)) e[`role_limits.${i}.currency`] = tSetup("logic.common.currency");
   });
   if (v.margin_floor_pct != null && v.margin_floor_pct !== "") {
-    if (!isDecimal(v.margin_floor_pct) || cmp(v.margin_floor_pct, 0) < 0 || cmp(v.margin_floor_pct, 100) >= 0) e.margin_floor_pct = "Enter a percentage from 0 to 99.99.";
+    if (!isDecimal(v.margin_floor_pct) || cmp(v.margin_floor_pct, 0) < 0 || cmp(v.margin_floor_pct, 100) >= 0) e.margin_floor_pct = tSetup("logic.limits.floor_range");
   }
   if (v.payment_threshold) {
-    if (!isDecimal(v.payment_threshold.amount) || cmp(v.payment_threshold.amount, 0) <= 0) e["payment_threshold.amount"] = "Enter an amount above zero.";
-    if (!/^[A-Z]{3}$/.test(v.payment_threshold.currency)) e["payment_threshold.currency"] = "Choose a currency.";
+    if (!isDecimal(v.payment_threshold.amount) || cmp(v.payment_threshold.amount, 0) <= 0) e["payment_threshold.amount"] = tSetup("logic.limits.amount_positive");
+    if (!/^[A-Z]{3}$/.test(v.payment_threshold.currency)) e["payment_threshold.currency"] = tSetup("logic.common.currency");
   }
   return e;
 }

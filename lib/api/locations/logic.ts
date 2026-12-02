@@ -1,6 +1,7 @@
 /** Branches and locations (SET-05): site kinds, India's GSTIN-per-state check, registered-office rule. */
 import { checkRegistrationNumber } from "@/lib/api/registrations/logic";
 import type { Location, LocationInput, LocationKind } from "./api";
+import { tSetup } from "@/lib/api/setup/copy";
 
 export const KIND_LABELS: Record<LocationKind, string> = { office: "Office", factory: "Factory", warehouse: "Warehouse", branch: "Branch" };
 
@@ -23,15 +24,15 @@ export function gstinStateMismatch(gstin: string | null | undefined, region: str
   if (!gstin || !region) return null;
   const state = GST_STATE_CODES[gstin.slice(0, 2)];
   if (!state) return null;
-  return state.toLowerCase() === region.trim().toLowerCase() ? null : `This GSTIN is registered in ${state}, but the site is in ${region}.`;
+  return state.toLowerCase() === region.trim().toLowerCase() ? null : tSetup("logic.locations.gstin_state", { state, region });
 }
 
 export function validateLocationForm(v: Partial<LocationInput>): Record<string, string> {
   const e: Record<string, string> = {};
-  if (!v.name?.trim()) e.name = "Give the site a name.";
-  if (!v.address?.line1?.trim()) e["address.line1"] = "Enter the street address.";
-  if (!v.address?.city?.trim()) e["address.city"] = "Enter the city.";
-  if (!/^[A-Z]{2}$/.test(v.address?.country ?? "")) e["address.country"] = "Choose the country.";
+  if (!v.name?.trim()) e.name = tSetup("logic.locations.name");
+  if (!v.address?.line1?.trim()) e["address.line1"] = tSetup("logic.common.street");
+  if (!v.address?.city?.trim()) e["address.city"] = tSetup("logic.common.city");
+  if (!/^[A-Z]{2}$/.test(v.address?.country ?? "")) e["address.country"] = tSetup("logic.common.country");
   if (v.tax_id && v.tax_id_type && v.address?.country) {
     const r = checkRegistrationNumber(v.address.country, v.tax_id_type, v.tax_id);
     if (!r.ok) e.tax_id = r.message;
@@ -40,7 +41,7 @@ export function validateLocationForm(v: Partial<LocationInput>): Record<string, 
       if (m) e.tax_id = m;
     }
   }
-  if (v.default_port && !/^[A-Z]{2}[A-Z2-9]{3}$/.test(v.default_port)) e.default_port = "Use the port's UN/LOCODE, like INNSA.";
+  if (v.default_port && !/^[A-Z]{2}[A-Z2-9]{3}$/.test(v.default_port)) e.default_port = tSetup("logic.common.unlocode");
   return e;
 }
 

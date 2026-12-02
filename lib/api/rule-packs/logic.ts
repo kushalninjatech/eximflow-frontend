@@ -5,6 +5,8 @@
 import type { Schema } from "@/lib/api/core/typed";
 import type { Defaulted } from "@/lib/api/setup/adapter";
 import { DOCUMENT_TYPE_NAMES, isValidJurisdiction, packProblems, type DependencySpec, type PackSnapshot, type RuleConditions, type RuleSpec } from "./engine";
+import { tSetup } from "@/lib/api/setup/copy";
+import { getLocaleContext } from "@/lib/locale-context";
 
 export * from "./engine";
 
@@ -40,45 +42,45 @@ export function ruleKeyFrom(name: string, taken: readonly string[] = []): string
 
 /** One-line summary of a rule's conditions: "Export · Destination in EU · HS 29 · CIF, CFR". */
 export function conditionSummary(c: RuleConditions | undefined): string {
-  if (!c) return "Every shipment";
+  if (!c) return tSetup("logic.rules.summary.every");
   const parts: string[] = [];
-  if (c.trade_directions?.length) parts.push(c.trade_directions.map((d) => (d === "export" ? "Export" : "Import")).join(" or "));
-  if (c.origin_countries?.length) parts.push(`From ${c.origin_countries.join(", ")}`);
-  if (c.origin_regions?.length) parts.push(`From ${c.origin_regions.join(", ")}`);
-  if (c.destination_countries?.length) parts.push(`To ${c.destination_countries.join(", ")}`);
-  if (c.destination_regions?.length) parts.push(`To ${c.destination_regions.join(", ")}`);
+  if (c.trade_directions?.length) parts.push(orList(c.trade_directions.map((d) => (d === "export" ? tSetup("logic.rules.summary.export") : tSetup("logic.rules.summary.import")))));
+  if (c.origin_countries?.length) parts.push(tSetup("logic.rules.summary.from", { list: c.origin_countries.join(", ") }));
+  if (c.origin_regions?.length) parts.push(tSetup("logic.rules.summary.from", { list: c.origin_regions.join(", ") }));
+  if (c.destination_countries?.length) parts.push(tSetup("logic.rules.summary.to", { list: c.destination_countries.join(", ") }));
+  if (c.destination_regions?.length) parts.push(tSetup("logic.rules.summary.to", { list: c.destination_regions.join(", ") }));
   if (c.hs_prefixes?.length) parts.push(`HS ${c.hs_prefixes.join(", ")}`);
   if (c.product_categories?.length) parts.push(c.product_categories.join(", "));
-  if (c.product_flags_any?.length) parts.push(c.product_flags_any.map((f) => f.replace(/_/g, " ")).join(" or "));
-  if (c.product_flags_none?.length) parts.push(`not ${c.product_flags_none.map((f) => f.replace(/_/g, " ")).join(", ")}`);
+  if (c.product_flags_any?.length) parts.push(orList(c.product_flags_any.map((f) => f.replace(/_/g, " "))));
+  if (c.product_flags_none?.length) parts.push(tSetup("logic.rules.summary.not", { list: c.product_flags_none.map((f) => f.replace(/_/g, " ")).join(", ") }));
   if (c.incoterms?.length) parts.push(c.incoterms.join(", "));
   if (c.payment_methods?.length) parts.push(c.payment_methods.map((p) => p.replace(/_/g, " ")).join(", "));
-  if (c.transport_modes?.length) parts.push(`by ${c.transport_modes.join(" or ")}`);
-  if (c.packing_materials?.length) parts.push(`${c.packing_materials.join(", ")} packing`);
-  if (c.lc_present != null) parts.push(c.lc_present ? "under LC" : "no LC");
-  if (c.preference_claimed != null) parts.push(c.preference_claimed ? "preference claimed" : "no preference");
-  return parts.length ? parts.join(" · ") : "Every shipment";
+  if (c.transport_modes?.length) parts.push(tSetup("logic.rules.summary.by", { list: orList(c.transport_modes) }));
+  if (c.packing_materials?.length) parts.push(tSetup("logic.rules.summary.packing", { list: c.packing_materials.join(", ") }));
+  if (c.lc_present != null) parts.push(c.lc_present ? tSetup("logic.rules.summary.lc") : tSetup("logic.rules.summary.no_lc"));
+  if (c.preference_claimed != null) parts.push(c.preference_claimed ? tSetup("logic.rules.summary.preference") : tSetup("logic.rules.summary.no_preference"));
+  return parts.length ? parts.join(" · ") : tSetup("logic.rules.summary.every");
 }
 
 /** Form check for one rule (the server repeats these in the schema). */
 export function ruleErrors(r: Partial<RuleSpec>, others: readonly RuleSpec[] = []): Record<string, string> {
   const e: Record<string, string> = {};
-  if (!r.name?.trim()) e.name = "Name the rule.";
-  if (!r.rule_key || !RULE_KEY_RE.test(r.rule_key)) e.rule_key = "Use lowercase letters, digits, . _ or - (2–100).";
-  else if (others.some((o) => o.rule_key === r.rule_key)) e.rule_key = `Two rules use the same key: ${r.rule_key}.`;
-  if (!r.document_type_code || !DOC_CODE_RE.test(r.document_type_code)) e.document_type_code = "Choose the document this rule asks for.";
-  if (!r.needed_by_stage) e.needed_by_stage = "Choose when the document is needed.";
-  if (!r.provider) e.provider = "Choose who provides it.";
-  if (r.lead_time_days != null && (r.lead_time_days < 0 || r.lead_time_days > 365)) e.lead_time_days = "Lead time is 0 to 365 days.";
-  for (const cc of [...(r.conditions?.origin_countries ?? []), ...(r.conditions?.destination_countries ?? [])]) if (!/^[A-Z]{2}$/.test(cc)) e.conditions = `${cc} isn't a country code.`;
+  if (!r.name?.trim()) e.name = tSetup("logic.rules.name");
+  if (!r.rule_key || !RULE_KEY_RE.test(r.rule_key)) e.rule_key = tSetup("logic.rules.key_format");
+  else if (others.some((o) => o.rule_key === r.rule_key)) e.rule_key = tSetup("logic.rules.key_taken", { key: r.rule_key });
+  if (!r.document_type_code || !DOC_CODE_RE.test(r.document_type_code)) e.document_type_code = tSetup("logic.rules.document");
+  if (!r.needed_by_stage) e.needed_by_stage = tSetup("logic.rules.stage");
+  if (!r.provider) e.provider = tSetup("logic.rules.provider");
+  if (r.lead_time_days != null && (r.lead_time_days < 0 || r.lead_time_days > 365)) e.lead_time_days = tSetup("logic.rules.lead_time");
+  for (const cc of [...(r.conditions?.origin_countries ?? []), ...(r.conditions?.destination_countries ?? [])]) if (!/^[A-Z]{2}$/.test(cc)) e.conditions = tSetup("logic.rules.country_code", { code: cc });
   return e;
 }
 
 export function packErrors(v: { code?: string; name?: string; jurisdiction?: string; rules?: readonly RuleSpec[]; dependencies?: readonly DependencySpec[] }): string[] {
   const out: string[] = [];
-  if (v.code !== undefined && !PACK_CODE_RE.test(v.code)) out.push("The pack code uses letters, digits, . _ or - (up to 40).");
-  if (v.name !== undefined && !v.name.trim()) out.push("Name the pack.");
-  if (v.jurisdiction !== undefined && !isValidJurisdiction(v.jurisdiction)) out.push("Choose a country, a region (EU, GCC, ASEAN, USMCA) or Global.");
+  if (v.code !== undefined && !PACK_CODE_RE.test(v.code)) out.push(tSetup("logic.rules.pack_code"));
+  if (v.name !== undefined && !v.name.trim()) out.push(tSetup("logic.rules.pack_name"));
+  if (v.jurisdiction !== undefined && !isValidJurisdiction(v.jurisdiction)) out.push(tSetup("logic.rules.jurisdiction"));
   return [...out, ...packProblems(v.rules ?? [], v.dependencies ?? [])];
 }
 
@@ -134,4 +136,13 @@ export function suggestionEffect(s: Pick<RuleSuggestion, "proposed_rule">, targe
 /** Upsert a rule by key into a rule list (accepting a suggestion, saving a rule dialog). */
 export function upsertRule(rules: readonly RuleSpec[], rule: RuleSpec): RuleSpec[] {
   return rules.some((r) => r.rule_key === rule.rule_key) ? rules.map((r) => (r.rule_key === rule.rule_key ? rule : r)) : [...rules, rule];
+}
+
+/** "a, b or c" in the person's language. */
+function orList(items: readonly string[]): string {
+  try {
+    return new Intl.ListFormat(getLocaleContext().formatLocale, { type: "disjunction" }).format(items);
+  } catch {
+    return items.join(", ");
+  }
 }

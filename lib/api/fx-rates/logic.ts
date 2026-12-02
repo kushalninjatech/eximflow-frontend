@@ -5,6 +5,7 @@
 import type { Schema } from "@/lib/api/core/typed";
 import type { Defaulted } from "@/lib/api/setup/adapter";
 import { cmp, div, isDecimal, minorUnits, mul, round, sub } from "@/lib/api/setup/decimal";
+import { tSetup } from "@/lib/api/setup/copy";
 
 export type FxRate = Schema<"FxRateRead">;
 export type FxRateCreate = Defaulted<Schema<"FxRateCreate">, "source">;
@@ -77,17 +78,17 @@ export function suspiciousJump(rates: readonly FxRate[], input: Pick<FxRate, "ba
   if (!prev || !isDecimal(input.rate)) return null;
   const pct = changePct(prev.rate, input.rate);
   const abs = pct.startsWith("-") ? pct.slice(1) : pct;
-  return cmp(abs, limitPct) > 0 ? `This is ${pct}% from the ${prev.rate_date} rate (${prev.rate}). Check the number before saving.` : null;
+  return cmp(abs, limitPct) > 0 ? tSetup("logic.fx.jump", { pct: String(pct), date: prev.rate_date, rate: prev.rate }) : null;
 }
 
 export function validateRateForm(v: Partial<FxRateCreate>): Record<string, string> {
   const e: Record<string, string> = {};
-  if (!v.base) e.base = "Choose the currency you convert from.";
-  if (!v.quote) e.quote = "Choose the currency you convert to.";
-  if (v.base && v.quote && v.base === v.quote) e.quote = "Choose two different currencies.";
-  if (v.rate === undefined || v.rate === "" || !isDecimal(v.rate)) e.rate = "Enter the rate, like 83.33.";
-  else if (cmp(v.rate, 0) <= 0) e.rate = `The ${v.base ?? ""}/${v.quote ?? ""} rate must be more than zero.`.replace("/ ", " ");
-  if (!v.rate_date) e.rate_date = "Choose the date the rate is for.";
+  if (!v.base) e.base = tSetup("logic.fx.base");
+  if (!v.quote) e.quote = tSetup("logic.fx.quote");
+  if (v.base && v.quote && v.base === v.quote) e.quote = tSetup("logic.fx.same");
+  if (v.rate === undefined || v.rate === "" || !isDecimal(v.rate)) e.rate = tSetup("logic.fx.rate");
+  else if (cmp(v.rate, 0) <= 0) e.rate = tSetup("logic.fx.rate_positive", { pair: [v.base, v.quote].filter(Boolean).join("/") });
+  if (!v.rate_date) e.rate_date = tSetup("logic.fx.date");
   return e;
 }
 
@@ -113,7 +114,7 @@ export function parseRateRows(text: string): { rows: FxRateCreate[]; errors: { l
     const [date, base, quote, rate] = t.split(/[,\t;]/).map((c) => c.trim());
     const row = { rate_date: date, base: base?.toUpperCase(), quote: quote?.toUpperCase(), rate, source: "manual" as const };
     const e = validateRateForm(row);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? "")) e.rate_date = "Write the date as YYYY-MM-DD.";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date ?? "")) e.rate_date = tSetup("logic.fx.date_format");
     const first = Object.values(e)[0];
     if (first) errors.push({ line: i + 1, message: first });
     else rows.push({ ...row, rate: normaliseRate(rate) });

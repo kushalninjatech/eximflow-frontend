@@ -5,6 +5,7 @@
  */
 import type { Schema } from "@/lib/api/core/typed";
 import type { Defaulted } from "@/lib/api/setup/adapter";
+import { tSetup } from "@/lib/api/setup/copy";
 
 export type MessageTemplate = Schema<"MessageTemplateRead">;
 export type MessageTemplateCreate = Defaulted<Schema<"MessageTemplateCreate">, "channel" | "locale" | "purpose" | "whatsapp_parameters">;
@@ -118,17 +119,17 @@ export function hasMissingMarkers(text: string): boolean {
 /** Form check mirroring the server (`MESSAGE_TEMPLATES` copy). */
 export function validateMessageTemplate(v: Partial<MessageTemplateCreate>): Record<string, string> {
   const e: Record<string, string> = {};
-  if (!v.name?.trim()) e.name = "Give the template a name.";
-  if (!v.body_template?.trim()) e.body_template = "Write the message.";
+  if (!v.name?.trim()) e.name = tSetup("logic.messages.name");
+  if (!v.body_template?.trim()) e.body_template = tSetup("logic.messages.body");
   const channel = v.channel ?? "email";
-  if (channel !== "email" && v.subject_template) e.subject_template = "Only email templates have a subject.";
+  if (channel !== "email" && v.subject_template) e.subject_template = tSetup("logic.messages.subject_email");
   const unknown = unknownFields(`${v.subject_template ?? ""}\n${v.body_template ?? ""}`);
-  if (unknown.length) e.body_template = `These merge fields don't exist: ${unknown.join(", ")}.`;
+  if (unknown.length) e.body_template = tSetup("logic.messages.unknown", { fields: unknown.join(", ") });
   if (channel === "whatsapp") {
-    if (v.whatsapp_template_name && !/^[a-z0-9_]{1,512}$/.test(v.whatsapp_template_name)) e.whatsapp_template_name = "Use the approved template's name: lowercase letters, digits and _.";
-    if (v.whatsapp_template_name && !v.whatsapp_language) e.whatsapp_language = "Give the WhatsApp template's language too.";
+    if (v.whatsapp_template_name && !/^[a-z0-9_]{1,512}$/.test(v.whatsapp_template_name)) e.whatsapp_template_name = tSetup("logic.messages.wa_name");
+    if (v.whatsapp_template_name && !v.whatsapp_language) e.whatsapp_language = tSetup("logic.messages.wa_language");
     const badParam = (v.whatsapp_parameters ?? []).find((p) => !/^[a-z_]+\.[a-z_]+$/.test(p) || unknownFields(`{{ ${p} }}`).length);
-    if (badParam) e.whatsapp_parameters = `${badParam} isn't a merge field.`;
+    if (badParam) e.whatsapp_parameters = tSetup("logic.messages.wa_param", { field: badParam });
   }
   return e;
 }

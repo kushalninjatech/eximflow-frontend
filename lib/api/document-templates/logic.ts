@@ -5,6 +5,7 @@
  */
 import type { Schema } from "@/lib/api/core/typed";
 import type { Defaulted } from "@/lib/api/setup/adapter";
+import { tSetup } from "@/lib/api/setup/copy";
 
 export type DocumentTemplate = Schema<"DocumentTemplateRead">;
 export type DocumentTemplateCreate = Defaulted<Schema<"DocumentTemplateCreate">, "is_active" | "is_default" | "letterhead_lines" | "locale" | "variant">;
@@ -48,24 +49,24 @@ export function variantFromName(name: string): string {
 
 /** Cheap structural check of a Jinja source: balanced `{{ }}`, `{% %}`, and block tags closed. */
 export function sourceProblem(source: string): string | null {
-  if (!source.trim()) return "The template is empty.";
-  if (source.length > 200_000) return "The template is too long (200,000 characters at most).";
+  if (!source.trim()) return tSetup("logic.templates.empty");
+  if (source.length > 200_000) return tSetup("logic.templates.too_long");
   const opens = (source.match(/\{\{/g) ?? []).length;
   const closes = (source.match(/\}\}/g) ?? []).length;
-  if (opens !== closes) return "A {{ placeholder }} isn't closed.";
+  if (opens !== closes) return tSetup("logic.templates.placeholder_open");
   const tagOpen = (source.match(/\{%/g) ?? []).length;
   const tagClose = (source.match(/%\}/g) ?? []).length;
-  if (tagOpen !== tagClose) return "A {% tag %} isn't closed.";
+  if (tagOpen !== tagClose) return tSetup("logic.templates.tag_open");
   const stack: string[] = [];
   for (const m of source.matchAll(/\{%-?\s*(\w+)/g)) {
     const tag = m[1];
     if (["if", "for", "block", "macro"].includes(tag)) stack.push(tag);
     else if (tag.startsWith("end")) {
       const want = tag.slice(3);
-      if (stack.pop() !== want) return `{% ${tag} %} doesn't match an open {% ${want} %}.`;
+      if (stack.pop() !== want) return tSetup("logic.templates.tag_mismatch", { tag, want });
     }
   }
-  if (stack.length) return `{% ${stack[stack.length - 1]} %} is never closed.`;
+  if (stack.length) return tSetup("logic.templates.tag_unclosed", { tag: stack[stack.length - 1] });
   return null;
 }
 
@@ -91,7 +92,7 @@ export function templateRows(templates: readonly DocumentTemplate[], builtins: r
 export function parseLetterhead(text: string): { lines: string[]; error: string | null } {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const long = lines.findIndex((l) => l.length > 300);
-  return { lines, error: long >= 0 ? `Line ${long + 1} is longer than 300 characters.` : null };
+  return { lines, error: long >= 0 ? tSetup("logic.templates.letterhead_long", { line: long + 1 }) : null };
 }
 
 /** A new template copied from a built-in (TPL-02 "Copy and edit"). */

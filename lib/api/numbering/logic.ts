@@ -4,6 +4,7 @@
  * "2026-27", `{yyyy}`, `{yy}`; resets never / every calendar year / every fiscal year.
  */
 import type { Schema } from "@/lib/api/core/typed";
+import { tSetup } from "@/lib/api/setup/copy";
 
 export type NumberingSeries = Schema<"NumberingSeriesRead">;
 export type NumberingSeriesWrite = Schema<"NumberingSeriesWrite">;
@@ -45,16 +46,16 @@ export function seriesLabel(key: string): string {
 
 /** Null when the template is valid; else the server's message. */
 export function templateError(template: string): string | null {
-  if (template.length < 6) return "A template needs at least 6 characters, like EXP-{seq:4}.";
-  if (template.length > 80) return "Keep the template under 80 characters.";
+  if (template.length < 6) return tSetup("logic.numbering.too_short");
+  if (template.length > 80) return tSetup("logic.numbering.too_long");
   const tokens = [...template.matchAll(TOKEN)].map((m) => ({ name: m[1], width: m[2] }));
   const unknown = [...new Set(tokens.map((t) => t.name).filter((n) => !KNOWN.has(n)))].sort();
-  if (unknown.length) return `Unknown placeholder(s): ${unknown.join(", ")}.`;
+  if (unknown.length) return tSetup("logic.numbering.unknown", { tokens: unknown.join(", ") });
   const seqs = tokens.filter((t) => t.name === "seq");
-  if (seqs.length !== 1) return "The template needs exactly one {seq:N} placeholder.";
+  if (seqs.length !== 1) return tSetup("logic.numbering.one_seq");
   const w = Number(seqs[0].width);
-  if (!seqs[0].width || w < 1 || w > 9) return "Give the sequence a width from 1 to 9, like {seq:4}.";
-  if (/[{}]/.test(template.replace(TOKEN, ""))) return "Braces are only allowed around placeholders.";
+  if (!seqs[0].width || w < 1 || w > 9) return tSetup("logic.numbering.width");
+  if (/[{}]/.test(template.replace(TOKEN, ""))) return tSetup("logic.numbering.braces");
   return null;
 }
 
@@ -106,7 +107,7 @@ export function previewSamples(template: string, reset: NumberingReset, nextValu
 /** A warning (not an error: the server allows it) when lowering the next number could repeat issued numbers. */
 export function lowersSequence(series: Pick<NumberingSeries, "next_value">, nextValue: number | null | undefined): string | null {
   if (nextValue == null || nextValue >= series.next_value) return null;
-  return `Numbers ${nextValue} to ${series.next_value - 1} may already be in use. Lowering the counter can create duplicate references.`;
+  return tSetup("logic.numbering.lowers", { from: String(nextValue), to: String(series.next_value - 1) });
 }
 
 /** A sequence that has outgrown its width ("{seq:3}" at 1000) still works but breaks alignment. */

@@ -4,6 +4,7 @@
  */
 import type { Schema } from "@/lib/api/core/typed";
 import type { Defaulted } from "@/lib/api/setup/adapter";
+import { tSetup } from "@/lib/api/setup/copy";
 
 export type BankAccount = Schema<"CompanyBankAccountRead">;
 /** Create body; `kind` and `is_default` default on the server. */
@@ -37,24 +38,24 @@ export type CheckResult = { ok: true; value: string } | { ok: false; message: st
 /** ISO 13616 IBAN: country, length, mod-97 = 1. */
 export function checkIban(raw: string): CheckResult {
   const v = compact(raw);
-  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(v)) return { ok: false, message: "an IBAN starts with a country code and two check digits" };
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(v)) return { ok: false, message: tSetup("logic.bank.iban_start") };
   const len = IBAN_LENGTHS[v.slice(0, 2)];
-  if (len && v.length !== len) return { ok: false, message: `an IBAN from ${v.slice(0, 2)} has ${len} characters` };
+  if (len && v.length !== len) return { ok: false, message: tSetup("logic.bank.iban_length", { country: v.slice(0, 2), length: len }) };
   const rearranged = v.slice(4) + v.slice(0, 4);
   let rem = 0;
   for (const ch of rearranged) {
     const n = ch >= "A" ? String(ch.charCodeAt(0) - 55) : ch;
     for (const d of n) rem = (rem * 10 + Number(d)) % 97;
   }
-  return rem === 1 ? { ok: true, value: v } : { ok: false, message: "the check digits don't match" };
+  return rem === 1 ? { ok: true, value: v } : { ok: false, message: tSetup("logic.bank.iban_check") };
 }
 
 /** ISO 9362 SWIFT/BIC: 4 bank letters, 2 country letters, 2 location, optional 3 branch. */
 export function checkBic(raw: string, expectedCountry?: string | null): CheckResult {
   const v = compact(raw);
-  if (!/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(v)) return { ok: false, message: "This SWIFT/BIC is not valid (8 or 11 characters: bank, country, location)." };
+  if (!/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(v)) return { ok: false, message: tSetup("logic.bank.bic_format") };
   if (expectedCountry && v.slice(4, 6) !== expectedCountry.toUpperCase()) {
-    return { ok: false, message: `This SWIFT/BIC is for ${v.slice(4, 6)}, but the account is in ${expectedCountry.toUpperCase()}.` };
+    return { ok: false, message: tSetup("logic.bank.bic_country", { bic: v.slice(4, 6), account: expectedCountry.toUpperCase() }) };
   }
   return { ok: true, value: v };
 }
@@ -62,16 +63,16 @@ export function checkBic(raw: string, expectedCountry?: string | null): CheckRes
 /** India's IFSC: 4 letters, a zero, then 6 letters or digits. */
 export function checkIfsc(raw: string): CheckResult {
   const v = compact(raw);
-  return /^[A-Z]{4}0[A-Z0-9]{6}$/.test(v) ? { ok: true, value: v } : { ok: false, message: "An IFSC has 11 characters: 4 letters, a zero, then 6 letters or digits." };
+  return /^[A-Z]{4}0[A-Z0-9]{6}$/.test(v) ? { ok: true, value: v } : { ok: false, message: tSetup("logic.bank.ifsc") };
 }
 
 /** US ABA routing number: 9 digits, weights 3-7-1. */
 export function checkAba(raw: string): CheckResult {
   const v = compact(raw);
-  if (!/^\d{9}$/.test(v)) return { ok: false, message: "An ABA routing number has 9 digits." };
+  if (!/^\d{9}$/.test(v)) return { ok: false, message: tSetup("logic.bank.aba_length") };
   const d = [...v].map(Number);
   const s = 3 * (d[0] + d[3] + d[6]) + 7 * (d[1] + d[4] + d[7]) + (d[2] + d[5] + d[8]);
-  return s % 10 === 0 ? { ok: true, value: v } : { ok: false, message: "This ABA routing number's check digit doesn't match." };
+  return s % 10 === 0 ? { ok: true, value: v } : { ok: false, message: tSetup("logic.bank.aba_check") };
 }
 
 /** Routing schemes by country, for the form's "Routing code" label and validation. */
@@ -100,13 +101,13 @@ export function normaliseBankValues<T extends Partial<BankAccountCreate>>(values
   const errors: Record<string, string> = {};
   if (typeof out.account_number === "string") {
     const n = compact(out.account_number);
-    if (!ACCOUNT_NUMBER.test(n)) errors.account_number = "An account number has 4 to 34 letters and digits.";
+    if (!ACCOUNT_NUMBER.test(n)) errors.account_number = tSetup("logic.bank.account_number");
     out.account_number = n;
   }
   if (typeof out.iban === "string") {
     const r = checkIban(out.iban);
     if (r.ok) out.iban = r.value;
-    else errors.iban = `This IBAN is not valid: ${r.message}`;
+    else errors.iban = tSetup("logic.bank.iban_invalid", { reason: r.message });
   }
   const expected = typeof out.iban === "string" && !errors.iban ? out.iban.slice(0, 2) : country;
   for (const field of ["swift_bic", "intermediary_swift"] as const) {
@@ -183,12 +184,12 @@ export function accountSummary(a: Pick<BankAccount, "bank_name" | "currency" | "
 /** Client-side form check before sending (required fields + numbers), same messages as the server. */
 export function validateBankAccountForm(v: Partial<BankAccountCreate>): Record<string, string> {
   const errors: Record<string, string> = {};
-  if (!v.label?.trim()) errors.label = "Give the account a name you'll recognise.";
-  if (!v.bank_name?.trim()) errors.bank_name = "Enter the bank's name.";
-  if (!v.account_holder?.trim()) errors.account_holder = "Enter the account holder as the bank has it.";
-  if (!v.currency) errors.currency = "Choose the account's currency.";
-  if (!v.country) errors.country = "Choose the bank's country.";
-  if (!v.account_number?.trim() && !v.iban?.trim()) errors.account_number = "Add the account number or the IBAN.";
+  if (!v.label?.trim()) errors.label = tSetup("logic.bank.label");
+  if (!v.bank_name?.trim()) errors.bank_name = tSetup("logic.bank.bank_name");
+  if (!v.account_holder?.trim()) errors.account_holder = tSetup("logic.bank.holder");
+  if (!v.currency) errors.currency = tSetup("logic.bank.currency");
+  if (!v.country) errors.country = tSetup("logic.bank.country");
+  if (!v.account_number?.trim() && !v.iban?.trim()) errors.account_number = tSetup("logic.bank.number_or_iban");
   const n = normaliseBankValues(
     { ...v, account_number: v.account_number?.trim() || null, iban: v.iban?.trim() || null, swift_bic: v.swift_bic?.trim() || null, routing_code: v.routing_code?.trim() || null },
     v.country ?? "",

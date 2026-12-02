@@ -5,6 +5,7 @@
  * The server stays the authority: an unknown country falls back to "format accepted, server decides".
  */
 import type { Schema } from "@/lib/api/core/typed";
+import { tSetup } from "@/lib/api/setup/copy";
 
 export type Registration = Schema<"RegistrationRead">;
 export type RegistrationCreate = Schema<"RegistrationCreate">;
@@ -118,13 +119,13 @@ export function packFor(country: string): string {
 export function checkRegistrationNumber(country: string, typeCode: string, raw: string): IdCheck {
   const rule = RULES[packFor(country)]?.[typeCode.toUpperCase()] ?? FREE(typeCode, "as issued");
   const value = rule.freeText ? raw.trim().replace(/\s+/g, " ") : normalizeTaxId(raw);
-  if (!value) return { ok: false, code: "required", message: `Enter the ${rule.name}.` };
-  if (!rule.pattern.test(value)) return { ok: false, code: "format", message: `This ${rule.name} doesn't look right: ${rule.hint}.` };
+  if (!value) return { ok: false, code: "required", message: tSetup("logic.registrations.required", { name: rule.name }) };
+  if (!rule.pattern.test(value)) return { ok: false, code: "format", message: tSetup("logic.registrations.format", { name: rule.name, hint: rule.hint }) };
   const prefix = rule.badPrefix?.(value);
-  if (prefix) return { ok: false, code: "prefix", message: `${prefix} is not a valid ${rule.name} prefix.` };
+  if (prefix) return { ok: false, code: "prefix", message: tSetup("logic.registrations.prefix", { prefix, name: rule.name }) };
   if (rule.checksum && !rule.checksum(value)) {
-    if (rule.checksumWarns) return { ok: true, value, warning: `The ${rule.name} check digit doesn't match; check it against the certificate.` };
-    return { ok: false, code: "checksum", message: `This ${rule.name}'s check character doesn't match. Check for a typing mistake.` };
+    if (rule.checksumWarns) return { ok: true, value, warning: tSetup("logic.registrations.checksum_warn", { name: rule.name }) };
+    return { ok: false, code: "checksum", message: tSetup("logic.registrations.checksum", { name: rule.name }) };
   }
   return { ok: true, value };
 }
@@ -159,14 +160,14 @@ export function registrationTone(status: RegistrationStatus): "block" | "warn" |
 /** Form check before sending: type known, number valid, expiry present when the type expires, dates in order. */
 export function validateRegistrationForm(v: Partial<RegistrationCreate>, type: RegistrationType | undefined, country: string): Record<string, string> {
   const errors: Record<string, string> = {};
-  if (!v.type_code) errors.type_code = "Choose what kind of registration this is.";
-  if (!v.number?.trim()) errors.number = "Enter the number as it appears on the certificate.";
+  if (!v.type_code) errors.type_code = tSetup("logic.registrations.type");
+  if (!v.number?.trim()) errors.number = tSetup("logic.registrations.number");
   else if (v.type_code) {
     const r = checkRegistrationNumber(country, v.type_code, v.number);
     if (!r.ok) errors.number = r.message;
   }
-  if (type?.expires && !v.valid_to) errors.valid_to = `${type.name} expires: add its expiry date.`;
-  if (v.valid_from && v.valid_to && v.valid_to < v.valid_from) errors.valid_to = "The expiry date can't be before the start date.";
+  if (type?.expires && !v.valid_to) errors.valid_to = tSetup("logic.registrations.expiry", { name: type.name });
+  if (v.valid_from && v.valid_to && v.valid_to < v.valid_from) errors.valid_to = tSetup("logic.registrations.dates");
   return errors;
 }
 

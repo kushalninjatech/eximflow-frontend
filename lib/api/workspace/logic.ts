@@ -3,6 +3,7 @@
  * images and the workspace data requests (full export, deletion with a grace period).
  */
 import type { Schema } from "@/lib/api/core/typed";
+import { tSetup } from "@/lib/api/setup/copy";
 
 export type Tenant = Schema<"TenantRead">;
 export type TenantUpdate = Schema<"TenantUpdate">;
@@ -61,9 +62,9 @@ export function isTimeZone(name: string): boolean {
 /** Exactly one default signatory when there are any (backend `signatory_default_one`). */
 export function signatoryErrors(list: readonly { name?: string | null; designation?: string | null; is_default?: boolean | null }[]): string | null {
   if (!list.length) return null;
-  if (list.some((s) => !s.name?.trim() || !s.designation?.trim())) return "Every signatory needs a name and a designation.";
+  if (list.some((s) => !s.name?.trim() || !s.designation?.trim())) return tSetup("logic.company.signatory_fields");
   const defaults = list.filter((s) => s.is_default).length;
-  return defaults === 1 ? null : "Mark exactly one signatory as the default.";
+  return defaults === 1 ? null : tSetup("logic.company.one_default");
 }
 
 /** Make one signatory the default (the others stop being default). */
@@ -74,18 +75,18 @@ export function withDefaultSignatory<T extends { is_default?: boolean }>(list: r
 /** Form check for the company page (SET-02) and onboarding step 1 (ONB-01). */
 export function validateCompanyForm(v: TenantUpdate): Record<string, string> {
   const e: Record<string, string> = {};
-  if (v.name !== undefined && !v.name?.trim()) e.name = "Enter the name people know the company by.";
-  if (v.legal_name !== undefined && !v.legal_name?.trim()) e.legal_name = "Enter the legal name as registered.";
-  if (v.timezone && !isTimeZone(v.timezone)) e.timezone = `${v.timezone} is not a time zone we know (use an IANA name like Asia/Kolkata).`;
-  if (v.fiscal_year_start_month != null && (v.fiscal_year_start_month < 1 || v.fiscal_year_start_month > 12)) e.fiscal_year_start_month = "Choose the month your financial year starts.";
-  if (v.base_currency && !/^[A-Z]{3}$/.test(v.base_currency)) e.base_currency = "Choose a currency.";
+  if (v.name !== undefined && !v.name?.trim()) e.name = tSetup("logic.company.name");
+  if (v.legal_name !== undefined && !v.legal_name?.trim()) e.legal_name = tSetup("logic.company.legal_name");
+  if (v.timezone && !isTimeZone(v.timezone)) e.timezone = tSetup("logic.company.timezone", { zone: v.timezone });
+  if (v.fiscal_year_start_month != null && (v.fiscal_year_start_month < 1 || v.fiscal_year_start_month > 12)) e.fiscal_year_start_month = tSetup("logic.company.fy_month");
+  if (v.base_currency && !/^[A-Z]{3}$/.test(v.base_currency)) e.base_currency = tSetup("logic.common.currency");
   const a = v.registered_address;
   if (a) {
-    if (!a.line1?.trim()) e["registered_address.line1"] = "Enter the street address.";
-    if (!a.city?.trim()) e["registered_address.city"] = "Enter the city.";
-    if (!/^[A-Z]{2}$/.test(a.country ?? "")) e["registered_address.country"] = "Choose the country.";
+    if (!a.line1?.trim()) e["registered_address.line1"] = tSetup("logic.common.street");
+    if (!a.city?.trim()) e["registered_address.city"] = tSetup("logic.common.city");
+    if (!/^[A-Z]{2}$/.test(a.country ?? "")) e["registered_address.country"] = tSetup("logic.common.country");
   }
-  if (v.trade_roles && !v.trade_roles.length) e.trade_roles = "Choose at least one: exporter, importer or merchant trader.";
+  if (v.trade_roles && !v.trade_roles.length) e.trade_roles = tSetup("logic.company.trade_roles");
   const s = v.signatories ? signatoryErrors(v.signatories) : null;
   if (s) e.signatories = s;
   return e;
@@ -109,9 +110,9 @@ export function formatAddress(a: Schema<"Address-Output"> | Address | null | und
 
 /** Client-side brand image check before upload (413 / 415 from the server otherwise). */
 export function checkBrandFile(kind: BrandKind, file: { size: number; type: string }): string | null {
-  if (!["image/png", "image/jpeg"].includes(file.type)) return "Upload a PNG or JPEG image.";
+  if (!["image/png", "image/jpeg"].includes(file.type)) return tSetup("logic.company.image_type");
   const max = BRAND_LIMITS[kind].maxBytes;
-  if (file.size > max) return `The image is larger than ${Math.round(max / 1024)} KB.`;
+  if (file.size > max) return tSetup("logic.company.image_size", { kb: Math.round(max / 1024) });
   return null;
 }
 

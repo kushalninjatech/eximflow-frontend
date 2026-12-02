@@ -5,6 +5,7 @@
  */
 import type { Schema } from "@/lib/api/core/typed";
 import { ROLE_LABELS, type Role } from "@/lib/api/roles/logic";
+import { tSetup } from "@/lib/api/setup/copy";
 
 export type Member = Schema<"MemberRead">;
 export type MemberUpdate = Schema<"MemberUpdate">;
@@ -65,25 +66,25 @@ export type Refusal = { code: string; message: string; status: 403 | 409 };
 /** Can `actor` change `target` to `patch`? Null when allowed; else the server's refusal. */
 export function roleChangeRefusal(actor: { role: Role; membership_id: string }, target: Member, patch: Pick<MemberUpdate, "role" | "status">, members: readonly Member[]): Refusal | null {
   const newRole = patch.role ?? target.role;
-  if (newRole === "owner" && target.role !== "owner" && actor.role !== "owner") return { code: "owner_only", status: 403, message: "Only an owner can make someone an owner." };
-  if (target.role === "owner" && actor.role !== "owner" && (patch.role || patch.status)) return { code: "owner_only", status: 403, message: "Only an owner can change another owner." };
+  if (newRole === "owner" && target.role !== "owner" && actor.role !== "owner") return { code: "owner_only", status: 403, message: tSetup("logic.users.make_owner") };
+  if (target.role === "owner" && actor.role !== "owner" && (patch.role || patch.status)) return { code: "owner_only", status: 403, message: tSetup("logic.users.change_owner") };
   const losingOwner = target.role === "owner" && target.status !== "disabled" && (newRole !== "owner" || patch.status === "disabled");
-  if (losingOwner && activeOwners(members).length <= 1) return { code: "last_owner", status: 409, message: "A workspace needs at least one owner." };
+  if (losingOwner && activeOwners(members).length <= 1) return { code: "last_owner", status: 409, message: tSetup("logic.users.last_owner") };
   return null;
 }
 
 export function removalRefusal(actor: { role: Role; membership_id: string }, target: Member, members: readonly Member[]): Refusal | null {
-  if (target.membership_id === actor.membership_id) return { code: "remove_self", status: 409, message: "You can't remove yourself. Ask another owner or admin." };
-  if (target.role === "owner" && actor.role !== "owner") return { code: "owner_only", status: 403, message: "Only an owner can remove another owner." };
-  if (target.role === "owner" && target.status !== "disabled" && activeOwners(members).length <= 1) return { code: "last_owner", status: 409, message: "A workspace needs at least one owner." };
+  if (target.membership_id === actor.membership_id) return { code: "remove_self", status: 409, message: tSetup("logic.users.remove_self") };
+  if (target.role === "owner" && actor.role !== "owner") return { code: "owner_only", status: 403, message: tSetup("logic.users.remove_owner") };
+  if (target.role === "owner" && target.status !== "disabled" && activeOwners(members).length <= 1) return { code: "last_owner", status: 409, message: tSetup("logic.users.last_owner") };
   return null;
 }
 
 export function inviteRefusal(actorRole: Role, input: InvitationCreate, members: readonly Member[], invitations: readonly Invitation[], now = Date.now()): Refusal | null {
   const email = normaliseEmail(input.email);
-  if (input.role === "owner" && actorRole !== "owner") return { code: "owner_only", status: 403, message: "Only an owner can invite another owner." };
-  if (members.some((m) => normaliseEmail(m.email) === email && m.status === "active")) return { code: "already_member", status: 409, message: `${email} is already a member of this workspace.` };
-  if (invitations.some((i) => normaliseEmail(i.email) === email && isOpenInvitation(i, now))) return { code: "invitation_open", status: 409, message: `${email} already has an open invitation.` };
+  if (input.role === "owner" && actorRole !== "owner") return { code: "owner_only", status: 403, message: tSetup("logic.users.invite_owner") };
+  if (members.some((m) => normaliseEmail(m.email) === email && m.status === "active")) return { code: "already_member", status: 409, message: tSetup("logic.users.already_member", { email }) };
+  if (invitations.some((i) => normaliseEmail(i.email) === email && isOpenInvitation(i, now))) return { code: "invitation_open", status: 409, message: tSetup("logic.users.invitation_open", { email }) };
   return null;
 }
 

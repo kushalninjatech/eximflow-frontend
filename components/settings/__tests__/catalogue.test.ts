@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import settings from "@/messages/en/settings.json";
 import onboarding from "@/messages/en/onboarding.json";
@@ -36,6 +38,12 @@ describe("catalogue covers every enum the screens label at run time", () => {
     expect(missing(settings, Object.keys(PROBLEM_COPY).map((c) => `lists.master.problems.${c}`))).toEqual([]);
     const perKind = ["ownTitle", "ownMeta", "add", "addConfirm", "codeHelp", "codePlaceholder", "namePlaceholder", "empty.title", "empty.body", "searchStandard"];
     expect(missing(settings, MASTER_KINDS.flatMap((k) => perKind.map((x) => `lists.master.${k}.${x}`)))).toEqual([]);
+  });
+  it("every logic-layer message key (tSetup) is in the settings catalogue", () => {
+    const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? (f === "__tests__" ? [] : walk(join(dir, f))) : f.endsWith(".ts") ? [join(dir, f)] : []));
+    const keys = walk(join(process.cwd(), "lib/api")).flatMap((f) => [...readFileSync(f, "utf8").matchAll(/tSetup\("(logic\.[\w.]+)"/g)].map((m) => m[1]));
+    expect(keys.length).toBeGreaterThan(100);
+    expect(missing(settings, [...new Set(keys)])).toEqual([]);
   });
   it("onboarding and data", () => {
     expect(missing(onboarding, [...STEPS.map((s) => `steps.${s.key}.title`), "steps.ready.title"])).toEqual([]);

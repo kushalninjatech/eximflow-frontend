@@ -1720,5 +1720,149 @@
       "offline": "Bridge offline",
       "never_connected": "Not connected"
     }
+  },
+  "logic": {
+    "common": {
+      "currency": "Choose a currency.",
+      "street": "Enter the street address.",
+      "city": "Enter the city.",
+      "country": "Choose the country.",
+      "unlocode": "Use the port's UN/LOCODE, like INNSA."
+    },
+    "company": {
+      "signatory_fields": "Every signatory needs a name and a designation.",
+      "one_default": "Mark exactly one signatory as the default.",
+      "name": "Enter the name people know the company by.",
+      "legal_name": "Enter the legal name as registered.",
+      "timezone": "{zone} is not a time zone we know (use an IANA name like Asia/Kolkata).",
+      "fy_month": "Choose the month your financial year starts.",
+      "trade_roles": "Choose at least one: exporter, importer or merchant trader.",
+      "image_type": "Upload a PNG or JPEG image.",
+      "image_size": "The image is larger than {kb} KB."
+    },
+    "limits": {
+      "owner_threshold": "Payments of {amount} {currency} or more need the owner's approval.",
+      "no_limit": "No approval limit is set for this person or their role.",
+      "currency_mismatch": "The limit is in {limit}; this is in {value}.",
+      "over_limit": "Above the {amount} {currency} limit.",
+      "margin_below": "The margin of {margin}% is below the workspace's floor of {floor}%. Raise the price or ask an owner to lower the floor.",
+      "owner_row": "Owners approve without a limit.",
+      "role_twice": "Set one limit per role ({role} appears twice).",
+      "amount_min": "Enter an amount of zero or more.",
+      "floor_range": "Enter a percentage from 0 to 99.99.",
+      "amount_positive": "Enter an amount above zero."
+    },
+    "bank": {
+      "bic_format": "This SWIFT/BIC is not valid (8 or 11 characters: bank, country, location).",
+      "bic_country": "This SWIFT/BIC is for {bic}, but the account is in {account}.",
+      "ifsc": "An IFSC has 11 characters: 4 letters, a zero, then 6 letters or digits.",
+      "aba_length": "An ABA routing number has 9 digits.",
+      "aba_check": "This ABA routing number's check digit doesn't match.",
+      "account_number": "An account number has 4 to 34 letters and digits.",
+      "iban_start": "an IBAN starts with a country code and two check digits",
+      "iban_length": "an IBAN from {country} has {length} characters",
+      "iban_check": "the check digits don't match",
+      "iban_invalid": "This IBAN is not valid: {reason}",
+      "label": "Give the account a name you'll recognise.",
+      "bank_name": "Enter the bank's name.",
+      "holder": "Enter the account holder as the bank has it.",
+      "currency": "Choose the account's currency.",
+      "country": "Choose the bank's country.",
+      "number_or_iban": "Add the account number or the IBAN."
+    },
+    "rules": {
+      "name": "Name the rule.",
+      "key_format": "Use lowercase letters, digits, . _ or - (2–100).",
+      "key_taken": "Two rules use the same key: {key}.",
+      "document": "Choose the document this rule asks for.",
+      "stage": "Choose when the document is needed.",
+      "provider": "Choose who provides it.",
+      "lead_time": "Lead time is 0 to 365 days.",
+      "country_code": "{code} isn't a country code.",
+      "pack_code": "The pack code uses letters, digits, . _ or - (up to 40).",
+      "pack_name": "Name the pack.",
+      "jurisdiction": "Choose a country, a region (EU, GCC, ASEAN, USMCA) or Global.",
+      "summary": {
+        "every": "Every shipment",
+        "export": "Export",
+        "import": "Import",
+        "from": "From {list}",
+        "to": "To {list}",
+        "not": "not {list}",
+        "by": "by {list}",
+        "packing": "{list} packing",
+        "lc": "under LC",
+        "no_lc": "no LC",
+        "preference": "preference claimed",
+        "no_preference": "no preference"
+      }
+    },
+    "messages": {
+      "name": "Give the template a name.",
+      "body": "Write the message.",
+      "unknown": "These merge fields don't exist: {fields}.",
+      "subject_email": "Only email templates have a subject.",
+      "wa_name": "Use the approved template's name: lowercase letters, digits and _.",
+      "wa_language": "Give the WhatsApp template's language too.",
+      "wa_param": "{field} isn't a merge field."
+    },
+    "fx": {
+      "jump": "This is {pct}% from the {date} rate ({rate}). Check the number before saving.",
+      "base": "Choose the currency you convert from.",
+      "quote": "Choose the currency you convert to.",
+      "same": "Choose two different currencies.",
+      "rate": "Enter the rate, like 83.33.",
+      "rate_positive": "The {pair} rate must be more than zero.",
+      "date": "Choose the date the rate is for.",
+      "date_format": "Write the date as YYYY-MM-DD."
+    },
+    "numbering": {
+      "too_short": "A template needs at least 6 characters, like EXP-'{seq:4}'.",
+      "too_long": "Keep the template under 80 characters.",
+      "unknown": "Unknown placeholder(s): {tokens}.",
+      "one_seq": "The template needs exactly one '{seq:N}' placeholder.",
+      "width": "Give the sequence a width from 1 to 9, like '{seq:4}'.",
+      "braces": "Braces are only allowed around placeholders.",
+      "lowers": "Numbers {from} to {to} may already be in use. Lowering the counter can create duplicate references."
+    },
+    "locations": {
+      "gstin_state": "This GSTIN is registered in {state}, but the site is in {region}.",
+      "name": "Give the site a name."
+    },
+    "users": {
+      "make_owner": "Only an owner can make someone an owner.",
+      "change_owner": "Only an owner can change another owner.",
+      "last_owner": "A workspace needs at least one owner.",
+      "remove_self": "You can't remove yourself. Ask another owner or admin.",
+      "remove_owner": "Only an owner can remove another owner.",
+      "invite_owner": "Only an owner can invite another owner.",
+      "already_member": "{email} is already a member of this workspace.",
+      "invitation_open": "{email} already has an open invitation."
+    },
+    "templates": {
+      "empty": "The template is empty.",
+      "too_long": "The template is too long (200,000 characters at most).",
+      "placeholder_open": "A '{{' placeholder '}}' isn't closed.",
+      "tag_open": "A '{%' tag '%}' isn't closed.",
+      "tag_mismatch": "'{%' {tag} '%}' doesn't match an open '{%' {want} '%}'.",
+      "tag_unclosed": "'{%' {tag} '%}' is never closed.",
+      "letterhead_long": "Line {line} is longer than 300 characters."
+    },
+    "onboarding": {
+      "product": "Choose what you ship.",
+      "destination": "Choose where it goes.",
+      "hs": "An HS chapter or heading is 2 to 8 digits."
+    },
+    "registrations": {
+      "required": "Enter the {name}.",
+      "format": "This {name} doesn't look right: {hint}.",
+      "prefix": "{prefix} is not a valid {name} prefix.",
+      "checksum_warn": "The {name} check digit doesn't match; check it against the certificate.",
+      "checksum": "This {name}'s check character doesn't match. Check for a typing mistake.",
+      "type": "Choose what kind of registration this is.",
+      "number": "Enter the number as it appears on the certificate.",
+      "expiry": "{name} expires: add its expiry date.",
+      "dates": "The expiry date can't be before the start date."
+    }
   }
 }
