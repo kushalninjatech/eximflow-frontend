@@ -476,7 +476,7 @@ function EndpointCard({ e }: { e: AgentEndpoint }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <PartyChip name={e.party.name} country={e.party.country} />
-          <a href={e.card_url} target="_blank" rel="noreferrer noopener" className="mono mt-1.5 inline-flex max-w-full items-center gap-1 truncate text-[12px]">
+          <a href={e.card_url} target="_blank" rel="noreferrer noopener" className="mono mt-1.5 flex w-fit max-w-full items-center gap-1 truncate text-[12px]">
             {e.card_url}
             <IconExternal size={11} />
           </a>

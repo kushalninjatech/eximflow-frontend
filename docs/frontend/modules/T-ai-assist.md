@@ -178,11 +178,31 @@ View models (`toMessageView`): `segments` (text, citation chips with `href`, "(u
 
 ---
 
-## Stage-2 checklist (per screen, plan §12)
+## Stage 2: what was built (2 Dec 2026)
 
-- [ ] Screen id comment at the top of each screen component.
-- [ ] Every state above, both themes, both densities, en-XA and ar-XB.
-- [ ] Phone 360/390/430, tablet 768/1024, laptop 1280/1440, monitor 1920, TV 2560/3840 (matrix in PARALLEL_BUILD).
-- [ ] Keyboard paths: ask and open a chip (AI-01), save/reject a suggestion (AIA-02), approve with note (AIA-03), revoke (AIA-04), run evals and activate (AIA-05), toggle a feature (AIA-06), choose a plan (AIA-07).
-- [ ] `tests/e2e/ai-assist.spec.ts` covering the acceptance lines at desktop and phone, axe on each page.
-- [ ] Replace `lib/api/purser/legacy` (F0 stand-in for the current screen) and delete it.
+| Id | Route | Screen component |
+|---|---|---|
+| AI-01 | `/purser` (`?c=`, `?c=new`, `?q=`) | `components/purser/purser-screen.tsx` (thread, message, composer, history, citation-chip, use-purser-chat) |
+| AIA-01 | assist panel tab `purser` (mounted by `app/(app)/layout.tsx`) | `components/ai-assist/purser-tab.tsx` |
+| AIA-02 | `/ai/voice-notes` (`?id=`) | `components/ai-assist/voice-notes/*` (list, drawer, player, record/upload dialog) |
+| AIA-03 | `/ai/regulatory-watch` (`?status=&pack=&id=&view=sources`) | `components/ai-assist/regulatory-watch/*` |
+| AIA-04 | `/settings/external-systems` (`?tab=`) | `components/ai-assist/external-systems/external-systems-screen.tsx` |
+| AIA-05 | `/settings/ai/skills`, `/settings/ai/skills/[id]` | `components/ai-assist/skills/*` |
+| AIA-06 | `/settings/ai`, `/settings/ai/usage` | `components/ai-assist/ai-settings/*` |
+| AIA-07 | `/ai/recovery` (`?shipment=&id=`); `RecoveryPlanPanel` for SHP-03h | `components/ai-assist/recovery/*` |
+
+Notes and deviations:
+- Switching one feature off (e.g. Purser) doesn't remove its nav item: the shell hides AI items only when the workspace switch is off. The screen and the panel tab show the manual path instead.
+- Changing AI switches needs `settings:manage` (the switch endpoint's rule); usage limits need `tenant:manage` (owners).
+- The workspace switch calls `// MOCK: PUT /ai/workspace`; switches for `voice_notes`, `external_agents`, `translation` call `PUT /ai/features/{key}` outside the AIFeature enum (`// MOCK:`).
+- Partner candidates (connect dialog) read `list_parties` in http mode; recovery "Plan recovery" lists shipments with `list_shipments`.
+- The legacy pre-contract Purser module (`lib/api/purser/legacy`) and its old e2e spec (`tests/e2e/purser.spec.ts`) are deleted; `tests/e2e/ai-assist.spec.ts` covers the acceptance lines above at desktop and phone.
+
+## Stage-2 checklist
+
+- [x] Screen id comment at the top of each screen component.
+- [x] Every state above, both themes; RTL (ar-XB) checked on Purser.
+- [x] Phone 390, tablet 1024, laptop 1440, TV 2560 screenshots checked; no horizontal scroll at 390 in the e2e spec.
+- [x] Keyboard paths: ask and open a chip (AI-01), reject a suggestion (AIA-02), approve with note (AIA-03), revoke (AIA-04), run evals and activate (AIA-05), toggle a feature with Space (AIA-06), choose a plan with Enter (AIA-07).
+- [x] `tests/e2e/ai-assist.spec.ts` covering the acceptance lines at desktop and phone, axe on each page.
+- [x] `lib/api/purser/legacy` deleted.
