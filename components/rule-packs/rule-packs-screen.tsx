@@ -143,7 +143,7 @@ function Packs({ canEdit, selected, onSelect }: { canEdit: boolean; selected: st
       </div>
       <div className={cn("min-w-0", !selected && "max-xl:hidden")}>
         {selected && (
-          <Button size="sm" variant="ghost" icon={<IconArrowLeft size={13} />} className="mb-3 xl:hidden" onClick={() => onSelect(null)}>
+          <Button size="sm" variant="ghost" icon={<IconArrowLeft size={13} className="rtl:-scale-x-100" />} className="mb-3 xl:hidden" onClick={() => onSelect(null)}>
             {t("rulePacks.allPacks")}
           </Button>
         )}

@@ -66,7 +66,7 @@ export function TallyScreen() {
         {() => (
           <>
             {state === "offline" && <Callout tone="block" title={t("tally.offlineTitle")}>{t("tally.offlineBody", { machine: s!.bridge.machine_name ?? "" })}</Callout>}
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
               <Fact label={t("tally.facts.bridge")} value={<StatusLabel tone={bridgeTone(state, s!.failed)}>{tx(`tally.bridge.${state}`)}</StatusLabel>} detail={s!.bridge.machine_name ? `${s!.bridge.machine_name}${s!.bridge.version ? ` · v${s!.bridge.version}` : ""}` : t("tally.notInstalled")} />
               <Fact label={t("tally.facts.company")} value={s!.bridge.tally_company ?? t("tally.none")} detail={s!.bridge.last_seen_at ? t("tally.seen", { when: formatRelative(s!.bridge.last_seen_at) }) : undefined} />
               <Fact label={t("tally.facts.lastSync")} value={s!.last_sync_at ? formatRelative(s!.last_sync_at) : t("tally.never")} detail={s!.next_sync_at ? t("tally.next", { when: formatRelative(s!.next_sync_at) }) : undefined} />
@@ -84,7 +84,7 @@ export function TallyScreen() {
 
 function Fact({ label, value, detail, tone }: { label: string; value: React.ReactNode; detail?: string; tone?: "block" }) {
   return (
-    <Panel className="flex flex-col gap-1 p-3.5">
+    <Panel className="flex min-w-0 flex-col gap-1 p-3.5 [overflow-wrap:anywhere]">
       <span className="text-[12px] text-ink-4">{label}</span>
       <span className="text-[15px] font-semibold text-ink">{value}</span>
       {detail && <span className={tone === "block" ? "text-[12px] text-block-ink" : "text-[12px] text-ink-4"}>{detail}</span>}

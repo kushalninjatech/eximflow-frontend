@@ -13,7 +13,7 @@ import { IconChevronDown, IconChevronRight } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast";
 import { Checkbox } from "../_adapters/display";
 import { Menu, Popover, type MenuItem } from "../_adapters/menu";
-import { isTyping, useLocalState, usePhone } from "../hooks";
+import { isTyping, useLocalState, useMediaQuery } from "../hooks";
 import { usePatternsT } from "../i18n";
 import { IconColumns, IconDrag, IconEdit, IconMore } from "@/components/ui/icons";
 import { compareValues, type Density, type ListState, type SortSpec } from "../list/url-state";
@@ -449,7 +449,8 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const list = props.list as ListState<Row> | undefined;
   const t = usePatternsT();
   const router = useRouter();
-  const phone = usePhone();
+  // Cards wherever the shell is in its phone layout (< 900 px: phones and iPad portrait); two columns from 640 px.
+  const phone = useMediaQuery("(max-width: 899.98px)");
   const selectable = props.selectable ?? bulkActions.length > 0;
   const density = props.density ?? list?.density ?? "comfortable";
   const rowH = ROW_H[density];
@@ -715,12 +716,12 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         ) : rows.length === 0 ? (
           empty
         ) : (
-          <ul aria-label={label} className="m-0 flex list-none flex-col gap-2 p-0">
+          <ul aria-label={label} className="m-0 grid list-none grid-cols-1 gap-2 p-0 min-[640px]:grid-cols-2">
             {items.map((it) =>
               it.type === "group" ? (
-                <li key={`g-${it.key}`} className="flex items-center justify-between gap-2 px-1 pt-3 text-[12px] font-medium uppercase tracking-[0.06em] text-ink-4">
+                <li key={`g-${it.key}`} className="col-span-full flex items-center justify-between gap-2 px-1 pt-3 text-[12px] font-medium uppercase tracking-[0.06em] text-ink-4">
                   <button type="button" onClick={() => setCollapsed((c) => ({ ...c, [it.key]: !c[it.key] }))} aria-expanded={!it.collapsed} className="flex min-h-11 items-center gap-1.5">
-                    {it.collapsed ? <IconChevronRight size={12} /> : <IconChevronDown size={12} />}
+                    {it.collapsed ? <IconChevronRight size={12} className="rtl:-scale-x-100" /> : <IconChevronDown size={12} />}
                     {it.label}
                     <span className="mono normal-case text-ink-4">{it.count}</span>
                   </button>
@@ -884,7 +885,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
           aria-expanded={!it.collapsed}
           className="flex h-full min-w-0 flex-1 items-center gap-2 px-3 text-start font-medium text-ink-2 hover:text-ink"
         >
-          {it.collapsed ? <IconChevronRight size={13} className="text-ink-4" /> : <IconChevronDown size={13} className="text-ink-4" />}
+          {it.collapsed ? <IconChevronRight size={13} className="text-ink-4 rtl:-scale-x-100" /> : <IconChevronDown size={13} className="text-ink-4" />}
           <span className="truncate">{it.label}</span>
           <span className="mono rounded-full bg-control/60 px-1.5 text-[11px] text-ink-4">{it.count}</span>
         </button>
