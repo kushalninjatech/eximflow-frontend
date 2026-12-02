@@ -88,20 +88,25 @@ export function TemplateTypeScreen({ type }: { type: ComposeDocType }) {
       />
       <PageBody>
         <div className="flex min-w-0 flex-col gap-4">
-          <nav aria-label={t("templates.list")} className="flex min-w-0 flex-wrap items-end gap-3">
-            <Select
-              label={t("templates.picker")}
-              value={activeId ?? (newFrom ? `std:${newFrom}` : "")}
-              onChange={(v) => go(v.startsWith("std:") ? `?new=${encodeURIComponent(v.slice(4))}` : `?template=${v}`)}
-              options={[
-                ...list.map((x) => ({ value: x.id, label: x.name, hint: x.locale.toUpperCase(), group: t("templates.yours"), description: [x.variant !== "standard" ? x.variant : null, x.is_default ? t("templates.default") : null, !x.is_active ? t("templates.off") : null].filter(Boolean).join(" · ") || undefined })),
-                ...(canManage ? typeBuiltins.map((b) => ({ value: `std:${b.ref}`, label: t("templates.copyStandard", { language: languageName(b.locale) }), hint: baseLanguage(b.locale).toUpperCase(), group: t("templates.standards") })) : []),
-              ]}
-              placeholder={templates.query.isLoading ? t("templates.loading") : t("templates.noneYet")}
-              className="w-full max-w-[420px]"
-            />
-            <p className="m-0 pb-2 text-[12.5px] text-ink-4">{list.length ? t("templates.count", { count: list.length, languages: [...new Set(list.map((x) => baseLanguage(x.locale)))].length }) : t("templates.noneYet")}</p>
-          </nav>
+          {templates.query.isLoading ? (
+            <span aria-hidden="true" className="skeleton h-[60px] w-full max-w-[420px] rounded-control" />
+          ) : list.length || newFrom ? (
+            <nav aria-label={t("templates.list")} className="flex min-w-0 flex-wrap items-end gap-3">
+              <Select
+                label={t("templates.picker")}
+                value={activeId ?? (newFrom ? `std:${newFrom}` : "")}
+                onChange={(v) => go(v.startsWith("std:") ? `?new=${encodeURIComponent(v.slice(4))}` : `?template=${v}`)}
+                options={[
+                  ...list.map((x) => ({ value: x.id, label: x.name, hint: x.locale.toUpperCase(), group: t("templates.yours"), description: [x.variant !== "standard" ? x.variant : null, x.is_default ? t("templates.default") : null, !x.is_active ? t("templates.off") : null].filter(Boolean).join(" · ") || undefined })),
+                  ...(newFrom === "blank" ? [{ value: "std:blank", label: t("templates.newTitle"), group: t("templates.yours") }] : []),
+                  ...(canManage ? typeBuiltins.map((b) => ({ value: `std:${b.ref}`, label: t("templates.copyStandard", { language: languageName(b.locale) }), hint: baseLanguage(b.locale).toUpperCase(), group: t("templates.standards") })) : []),
+                ]}
+                placeholder={templates.query.isLoading ? t("templates.loading") : t("templates.noneYet")}
+                className="w-full max-w-[420px]"
+              />
+              <p className="m-0 pb-2 text-[12.5px] text-ink-4">{list.length ? t("templates.count", { count: list.length, languages: [...new Set(list.map((x) => baseLanguage(x.locale)))].length }) : t("templates.noneYet")}</p>
+            </nav>
+          ) : null}
           <div className="flex min-w-0 flex-col gap-4">
             {activeId ? (
               <ExistingTemplate key={activeId} id={activeId} type={type} all={list} />
@@ -113,10 +118,14 @@ export function TemplateTypeScreen({ type }: { type: ComposeDocType }) {
               <Panel>
                 <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
                   <p className="m-0 max-w-md text-[13.5px] text-ink-3">{t("templates.usingStandard")}</p>
-                  {canManage && typeBuiltins[0] && (
-                    <Button variant="primary" icon={<IconCopy size={14} />} onClick={() => go(`?new=${encodeURIComponent(typeBuiltins[0].ref)}`)}>
-                      {t("templates.customise")}
-                    </Button>
+                  {canManage && typeBuiltins.length > 0 && (
+                    <div className="flex flex-wrap justify-center gap-2">
+                      {typeBuiltins.map((b, i) => (
+                        <Button key={b.ref} variant={i === 0 ? "primary" : "secondary"} icon={i === 0 ? <IconCopy size={14} /> : undefined} onClick={() => go(`?new=${encodeURIComponent(b.ref)}`)}>
+                          {typeBuiltins.length > 1 ? t("templates.copyStandard", { language: languageName(b.locale) }) : t("templates.customise")}
+                        </Button>
+                      ))}
+                    </div>
                   )}
                 </div>
               </Panel>
@@ -400,7 +409,7 @@ function LayoutWording({ source, type, standard, readOnly, designHref, onChange 
   if (read.state !== "layout") {
     return (
       <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-card border border-line-soft bg-subtle px-3.5 py-2.5 text-[12.5px] text-ink-3">
-        {read.state === "edited" ? t("templates.wording.edited") : standard ? t("templates.wording.standard") : t("templates.wording.byHand")}
+        {!source.trim() ? t("templates.wording.empty") : read.state === "edited" ? t("templates.wording.edited") : standard ? t("templates.wording.standard") : t("templates.wording.byHand")}
         <Link href={designHref} className="font-medium text-action hover:underline">
           {t("templates.openDesigner")}
         </Link>

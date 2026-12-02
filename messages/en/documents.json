@@ -1049,7 +1049,8 @@
       "stampHint": "A dashed box for the company stamp.",
       "byHand": "This template is written by hand: change its wording in the source below, or lay it out with blocks.",
       "edited": "The source was edited by hand after the designer saved it: change it below, or reopen the layout.",
-      "standard": "This template is the EximFlow standard layout: change its wording in the source below, or lay it out with blocks."
+      "standard": "This template is the EximFlow standard layout: change its wording in the source below, or lay it out with blocks.",
+      "empty": "Write the template below, or lay the page out with blocks."
     }
   },
   "variants": {
