@@ -40,6 +40,11 @@ export function pushMockNotification(n: Notification): void {
   pushNotificationMock(n);
 }
 
+/** The server writes activity lines as whole sentences with the actor's name ("Rahul completed “…”"). */
+function myName(): string {
+  return memberById(mockSession.meId)?.name.split(/\s+/)[0] ?? "Someone";
+}
+
 function event(type: string, subject_type: string, subject_id: string, line: string): void {
   state.events = [{ id: newUid("evt"), type, subject_type, subject_id, line, created_at: new Date().toISOString(), actor_type: "human", actor_id: mockSession.meId, payload: {} }, ...state.events];
 }
@@ -140,7 +145,7 @@ export const tasksMock: TasksApi = {
     state.tasks = [task, ...state.tasks];
     emitMock("task.created", "task", id, { record_type: task.subject_type, record_id: task.subject_id });
     notifyAssignee(task);
-    event("task.created", "task", id, `Added task “${task.title}”`);
+    event("task.created", "task", id, `${myName()} added “${task.title}”`);
     return mockResponse(live(task));
   },
   update: async (id, body, ifMatch) => {
@@ -157,7 +162,7 @@ export const tasksMock: TasksApi = {
     if (!changed) return mockResponse(live(t));
     const saved = putTask(bump(next));
     if (next.assignee_user_id !== t.assignee_user_id) notifyAssignee(saved);
-    if (next.status !== t.status && isClosed(next.status)) event("task.updated", "task", id, `Completed “${t.title}”`);
+    if (next.status !== t.status && isClosed(next.status)) event("task.updated", "task", id, `${myName()} completed “${t.title}”`);
     emitMock("task.updated", "task", id, { status: saved.status });
     return mockResponse(saved);
   },
