@@ -561,6 +561,7 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
   const totalItems = totals?.(shownRows.filter((r) => !isBlankRow(r, columns))) ?? [];
   const filled = shownRows.filter((r) => !isBlankRow(r, columns)).length;
   const template = `${ROW_NUM_W}px ${columns.map((c) => `minmax(${c.width ?? 120}px, ${c.width ?? 120}fr)`).join(" ")}`;
+  const minGridWidth = ROW_NUM_W + columns.reduce((sum, c) => sum + (c.width ?? 120), 0);
   const activeError = errorAt.get(`${active.r}:${active.c}`);
 
   // ---------- phone: stacked cards ----------
@@ -706,8 +707,10 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
           onCopy={onCopy}
           onCut={onCut}
           onPaste={onPaste}
-          className="min-w-max outline-none focus-visible:[&_[data-active=true]]:shadow-[inset_0_0_0_2px_var(--color-action)]"
-          style={{ display: "grid", gridTemplateColumns: template }}
+          className="w-full outline-none focus-visible:[&_[data-active=true]]:shadow-[inset_0_0_0_2px_var(--color-action)]"
+          // At least every column's own width (then the box scrolls); wider boxes share the extra by each column's width.
+          // Sizing to max-content instead let one long cell or header widen every column.
+          style={{ display: "grid", gridTemplateColumns: template, minWidth: minGridWidth }}
           onPointerUp={() => (dragging.current = false)}
         >
           <div role="row" className="contents">

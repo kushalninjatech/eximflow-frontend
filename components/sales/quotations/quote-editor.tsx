@@ -158,7 +158,7 @@ export function QuoteEditor({
         key: "product_id",
         header: t("fields.product"),
         type: "picker",
-        width: 116,
+        width: 112,
         placeholder: t("quotation.pickProduct"),
         aliases: ["sku", "item code", "product code", "code"],
         picker: {
@@ -176,11 +176,11 @@ export function QuoteEditor({
           display: (row) => directorySku(row.product_id) ?? (row.product_id ? t("quotation.linked") : ""),
         },
       },
-      { key: "description", header: t("fields.description"), type: "text", width: 176, aliases: ["desc", "description", "goods", "item description"], validate: (_v, row) => validateRow(row).description ?? null },
+      { key: "description", header: t("fields.description"), type: "text", width: 164, aliases: ["desc", "description", "goods", "item description"], validate: (_v, row) => validateRow(row).description ?? null },
       { key: "quantity", header: t("fields.quantity"), type: "decimal", scale: 3, width: 96, required: true, min: "0.001", aliases: ["qty", "quantity", "menge", "cantidad", "pcs"], total: true },
       { key: "unit", header: t("fields.unit"), type: "text", width: 58, required: true, aliases: ["uom", "unit"] },
       { key: "unit_price", header: t("quotation.unitPriceIn", { currency }), type: "decimal", scale: 4, width: 112, aliases: ["price", "rate", "unit price", "preis"], validate: (_v, row) => validateRow(row).unit_price ?? null },
-      { key: "discount_pct", header: t("fields.discountPct"), type: "decimal", scale: 2, width: 64, unit: "%", aliases: ["disc", "discount"], validate: (_v, row) => validateRow(row).discount_pct ?? null },
+      { key: "discount_pct", header: t("fields.discountPct"), type: "decimal", scale: 2, width: 84, unit: "%", aliases: ["disc", "discount"], validate: (_v, row) => validateRow(row).discount_pct ?? null },
       {
         key: "line_total",
         header: t("quotation.lineTotalIn", { currency }),
