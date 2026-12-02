@@ -13,10 +13,6 @@
   "/documents/[id]": [
     "axe:color-contrast"
   ],
-  "/orders": [
-    "axe:aria-prohibited-attr",
-    "axe:color-contrast"
-  ],
   "/parties": [
     "axe:aria-prohibited-attr"
   ],
