@@ -152,7 +152,7 @@ export function SectionTabs({ tabs, label, className }: { tabs: SectionTab[]; la
             href={t.href}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control px-2.5 text-[13px] font-medium transition-colors duration-150 max-md:h-11",
+              "relative inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control px-2.5 text-[13px] font-medium transition-colors duration-150 touch:h-11",
               on ? "bg-subtle text-ink" : "text-ink-4 hover:bg-hover hover:text-ink",
             )}
           >

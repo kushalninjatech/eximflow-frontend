@@ -139,7 +139,7 @@ export function TemplatesScreen() {
                     return (
                       <li key={x.id} className={cn("flex items-center gap-3 border-b border-line-soft px-4 py-3 last:border-b-0 hover:bg-subtle", x.archived_at && "opacity-60")}>
                         <Icon size={15} className="shrink-0 text-ink-4" />
-                        <button type="button" onClick={() => set(x.id)} className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-start max-md:min-h-11">
+                        <button type="button" onClick={() => set(x.id)} className="flex min-w-0 flex-1 flex-col items-start gap-0.5 text-start touch:min-h-11">
                           <span className="text-[13.5px] font-medium text-ink">{x.name}</span>
                           <span className="flex flex-wrap gap-x-2.5 text-[12px] text-ink-4">
                             <span className="mono">{x.locale}</span>

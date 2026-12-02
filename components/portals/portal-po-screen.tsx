@@ -224,7 +224,7 @@ export function PortalPoScreen({ id }: { id: string }) {
         const readyIssues = cargoReadyIssues(po, { ready_on: todayIso() }).filter((i) => i.code === "coa_required");
         return (
           <div data-screen="POR-06" className="flex flex-col gap-4">
-            <Link href="/portal?tab=purchase_orders" className="inline-flex w-fit items-center gap-1.5 text-[13px] text-ink-3 hover:text-ink max-md:min-h-11">
+            <Link href="/portal?tab=purchase_orders" className="inline-flex w-fit items-center gap-1.5 text-[13px] text-ink-3 hover:text-ink touch:min-h-11">
               <IconArrowLeft size={14} className="rtl:-scale-x-100" />
               {t("portal.po.back")}
             </Link>

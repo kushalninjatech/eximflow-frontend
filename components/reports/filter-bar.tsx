@@ -235,7 +235,7 @@ function ChoiceList({
         {shown.map((o) => (
           <label
             key={o.value}
-            className="flex min-h-8 cursor-pointer items-center gap-2 rounded-md px-1.5 hover:bg-subtle max-md:min-h-11"
+            className="flex min-h-8 cursor-pointer items-center gap-2 rounded-md px-1.5 hover:bg-subtle touch:min-h-11"
           >
             <Checkbox
               checked={value.includes(o.value)}
@@ -285,7 +285,7 @@ function DateFilter({
               )
             }
             className={cn(
-              "flex min-h-8 items-center rounded-md px-2 text-start text-[12.5px] max-md:min-h-11",
+              "flex min-h-8 items-center rounded-md px-2 text-start text-[12.5px] touch:min-h-11",
               active === p
                 ? "bg-ink font-medium text-on-ink"
                 : "text-ink-2 hover:bg-subtle",
@@ -480,7 +480,7 @@ function FilterChip({
         aria-pressed={set}
         onClick={() => update(set ? undefined : true)}
         className={cn(
-          "press inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium",
+          "hit-y press inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium",
           set
             ? "border-ink bg-ink text-on-ink"
             : "border-control bg-panel text-ink-2 hover:bg-subtle",
@@ -505,7 +505,7 @@ function FilterChip({
           <button
             type="button"
             className={cn(
-              "inline-flex h-full max-w-[280px] items-center gap-1.5 rounded-full ps-3 hover:text-ink",
+              "hit-y inline-flex h-full max-w-[280px] items-center gap-1.5 rounded-full ps-3 hover:text-ink",
               set ? "pe-1.5" : "pe-2.5",
             )}
           >
@@ -616,7 +616,7 @@ export function ReportFilterBar({
             group_by: e.target.value === "__none" ? null : e.target.value,
           })
         }
-        className="h-8 rounded-control border border-control bg-panel pe-7 ps-2.5 text-[12.5px] font-medium text-ink-2 hover:bg-subtle focus-visible:outline-2 focus-visible:outline-action max-md:h-11"
+        className="h-8 rounded-control border border-control bg-panel pe-7 ps-2.5 text-[12.5px] font-medium text-ink-2 hover:bg-subtle focus-visible:outline-2 focus-visible:outline-action touch:h-11"
       >
         {groupItems.map((g) => (
           <option key={g.value} value={g.value}>

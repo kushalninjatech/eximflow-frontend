@@ -143,7 +143,7 @@ export function Uploader({ upload = mockUpload, accept = ".pdf,image/*,.doc,.doc
                   {it.state === "uploading" && (
                     <>
                       <Spinner size={13} className="text-ink-4" />
-                      <button type="button" aria-label={t("upload.cancel", { name: it.file.name })} onClick={() => controllers.current.get(it.key)?.abort()} className="flex size-7 items-center justify-center rounded-md text-ink-4 hover:bg-subtle hover:text-ink max-md:size-10">
+                      <button type="button" aria-label={t("upload.cancel", { name: it.file.name })} onClick={() => controllers.current.get(it.key)?.abort()} className="flex size-7 items-center justify-center rounded-md text-ink-4 hover:bg-subtle hover:text-ink touch:size-11">
                         <IconClose size={12} />
                       </button>
                     </>
@@ -158,13 +158,13 @@ export function Uploader({ upload = mockUpload, accept = ".pdf,image/*,.doc,.doc
                         patch(it.key, fresh);
                         start(fresh);
                       }}
-                      className="flex size-7 items-center justify-center rounded-md text-ink-4 hover:bg-subtle hover:text-ink max-md:size-10"
+                      className="flex size-7 items-center justify-center rounded-md text-ink-4 hover:bg-subtle hover:text-ink touch:size-11"
                     >
                       <IconRefresh size={13} />
                     </button>
                   )}
                   {it.state !== "uploading" && (
-                    <button type="button" aria-label={t("upload.remove", { name: it.file.name })} onClick={() => setItems((l) => l.filter((x) => x.key !== it.key))} className="flex size-7 items-center justify-center rounded-md text-ink-4 hover:bg-subtle hover:text-block-ink max-md:size-10">
+                    <button type="button" aria-label={t("upload.remove", { name: it.file.name })} onClick={() => setItems((l) => l.filter((x) => x.key !== it.key))} className="flex size-7 items-center justify-center rounded-md text-ink-4 hover:bg-subtle hover:text-block-ink touch:size-11">
                       <IconTrash size={13} />
                     </button>
                   )}

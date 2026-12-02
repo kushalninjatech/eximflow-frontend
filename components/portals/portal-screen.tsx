@@ -194,7 +194,7 @@ function ShipmentDocs({ id }: { id: string }) {
   if (q.isLoading) return <Skeleton className="h-28" rounded="card" />;
   if (!s) return null;
   return (
-    <Panel title={<span className="mono">{s.ref}</span>} actions={<Link href={`/portal/shipments/${s.id}`} className="text-[13px] text-action hover:underline">{t("portal.documents.openShipment")}</Link>}>
+    <Panel title={<span className="mono">{s.ref}</span>} actions={<Link href={`/portal/shipments/${s.id}`} className="hit-y text-[13px] text-action hover:underline">{t("portal.documents.openShipment")}</Link>}>
       {s.documents.length ? <DocumentRows docs={s.documents} downloadLabel={t("share.public.download")} /> : <p className="m-0 py-1 text-[13px] text-ink-4">{t("portal.documents.none")}</p>}
     </Panel>
   );

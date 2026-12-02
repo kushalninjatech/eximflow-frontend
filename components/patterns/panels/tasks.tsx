@@ -46,7 +46,7 @@ function TaskRow({ task, readOnly }: { task: Task; readOnly?: boolean }) {
   return (
     <li className={cn("group/t flex flex-col rounded-control border border-transparent px-1.5 py-1.5 hover:border-line-soft hover:bg-subtle", task.archived_at && "opacity-60")}>
       <div className="flex items-start gap-2.5">
-        <label className="flex size-6 shrink-0 items-center justify-center max-md:size-11">
+        <label className="flex size-6 shrink-0 items-center justify-center touch:size-11">
           <Checkbox checked={done} disabled={readOnly || update.isPending} onChange={() => setStatus(done ? "open" : "done")} aria-label={done ? t("tasks.reopen", { title: task.title }) : t("tasks.complete", { title: task.title })} className="rounded-full" />
         </label>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-0.5">
@@ -87,7 +87,7 @@ function TaskRow({ task, readOnly }: { task: Task; readOnly?: boolean }) {
                 : { id: "archive", label: t("tasks.archive"), tone: "danger" as const, separator: true, onSelect: () => archive.mutate({ path: { task_id: task.id }, ifMatch: etagFor(task.version) }, { onSuccess: () => toast(t("tasks.archived")), onError: fail }) },
             ]}
             trigger={(p) => (
-              <button {...p} type="button" aria-label={t("tasks.actions", { title: task.title })} className="flex size-6 shrink-0 items-center justify-center rounded text-ink-4 opacity-0 hover:bg-hover group-hover/t:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 max-md:size-11 max-md:opacity-100">
+              <button {...p} type="button" aria-label={t("tasks.actions", { title: task.title })} className="flex size-6 shrink-0 items-center justify-center rounded text-ink-4 opacity-0 hover:bg-hover group-hover/t:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 touch:size-11 touch:opacity-100">
                 <IconMore size={14} />
               </button>
             )}
@@ -116,7 +116,7 @@ function TaskRow({ task, readOnly }: { task: Task; readOnly?: boolean }) {
                   addItem.mutate({ path: { task_id: task.id }, body: { label: newItem.trim() }, ifMatch: etagFor(task.version) }, { onSuccess: () => setNewItem(""), onError: fail });
                 }}
               >
-                <input value={newItem} onChange={(e) => setNewItem(e.target.value)} placeholder={t("tasks.addItem")} aria-label={t("tasks.addItem")} className="h-8 w-full rounded-control border border-transparent bg-transparent px-1.5 text-[13px] outline-none placeholder:text-ink-4 focus:border-control focus:bg-panel max-md:h-11" />
+                <input value={newItem} onChange={(e) => setNewItem(e.target.value)} placeholder={t("tasks.addItem")} aria-label={t("tasks.addItem")} className="h-8 w-full rounded-control border border-transparent bg-transparent px-1.5 text-[13px] outline-none placeholder:text-ink-4 focus:border-control focus:bg-panel touch:h-11" />
               </form>
             </li>
           )}
@@ -158,9 +158,9 @@ export function TasksPanel({ subject, readOnly, className }: { subject: Subject;
           }}
         >
           <IconPlus size={14} className="ml-1.5 text-ink-4" />
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("tasks.new")} aria-label={t("tasks.new")} className="h-8 min-w-[140px] flex-1 bg-transparent px-1 text-[13.5px] outline-none placeholder:text-ink-4 max-md:h-11" />
-          <input type="date" value={due} onChange={(e) => setDue(e.target.value)} aria-label={t("tasks.due")} className="h-8 rounded-[6px] border border-line-soft bg-subtle px-1.5 text-[12px] text-ink-3 outline-none max-md:h-11" />
-          <select value={assignee} onChange={(e) => setAssignee(e.target.value)} aria-label={t("tasks.owner")} className="h-8 max-w-[140px] rounded-[6px] border border-line-soft bg-subtle px-1.5 text-[12px] text-ink-3 outline-none max-md:h-11">
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("tasks.new")} aria-label={t("tasks.new")} className="h-8 min-w-[140px] flex-1 bg-transparent px-1 text-[13.5px] outline-none placeholder:text-ink-4 touch:h-11" />
+          <input type="date" value={due} onChange={(e) => setDue(e.target.value)} aria-label={t("tasks.due")} className="h-8 rounded-[6px] border border-line-soft bg-subtle px-1.5 text-[12px] text-ink-3 outline-none touch:h-11" />
+          <select value={assignee} onChange={(e) => setAssignee(e.target.value)} aria-label={t("tasks.owner")} className="h-8 max-w-[140px] rounded-[6px] border border-line-soft bg-subtle px-1.5 text-[12px] text-ink-3 outline-none touch:h-11">
             <option value="">{t("tasks.me")}</option>
             {members.data?.map((m) => (
               <option key={m.user_id} value={m.user_id}>
@@ -168,7 +168,7 @@ export function TasksPanel({ subject, readOnly, className }: { subject: Subject;
               </option>
             ))}
           </select>
-          <button type="submit" disabled={!title.trim() || create.isPending} className="h-8 rounded-[6px] bg-ink px-2.5 text-[12.5px] font-medium text-on-ink disabled:opacity-40 max-md:h-11">
+          <button type="submit" disabled={!title.trim() || create.isPending} className="h-8 rounded-[6px] bg-ink px-2.5 text-[12.5px] font-medium text-on-ink disabled:opacity-40 touch:h-11">
             {t("tasks.add")}
           </button>
         </form>
@@ -188,7 +188,7 @@ export function TasksPanel({ subject, readOnly, className }: { subject: Subject;
           </ul>
           {done.length > 0 && (
             <div className="flex flex-col gap-1">
-              <button type="button" onClick={() => setShowDone((s) => !s)} aria-expanded={showDone} className="flex h-8 items-center gap-1 self-start rounded-control px-1.5 text-[12.5px] text-ink-4 hover:text-ink max-md:h-11">
+              <button type="button" onClick={() => setShowDone((s) => !s)} aria-expanded={showDone} className="flex h-8 items-center gap-1 self-start rounded-control px-1.5 text-[12.5px] text-ink-4 hover:text-ink touch:h-11">
                 {showDone ? <IconChevronDown size={12} /> : <IconChevronRight size={12} />}
                 {t("tasks.doneCount", { count: done.length })}
               </button>

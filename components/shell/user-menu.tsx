@@ -37,7 +37,7 @@ function Seg<K extends string>({ label, value, items, onChange }: { label: strin
           aria-checked={value === it.key}
           onClick={() => onChange(it.key)}
           className={cn(
-            "flex h-7 items-center justify-center gap-1.5 rounded-[7px] px-2 text-[12px] font-medium transition-[background-color,color,box-shadow] max-md:h-10",
+            "flex h-7 items-center justify-center gap-1.5 rounded-[7px] px-2 text-[12px] font-medium transition-[background-color,color,box-shadow] touch:h-11",
             value === it.key ? "bg-panel text-ink shadow-raise" : "text-ink-4 hover:text-ink",
           )}
         >
@@ -50,7 +50,7 @@ function Seg<K extends string>({ label, value, items, onChange }: { label: strin
 }
 
 function Row({ icon, children, onClick, href, trailing }: { icon: ShellIconName; children: ReactNode; onClick?: () => void; href?: string; trailing?: ReactNode }) {
-  const cls = "flex min-h-9 w-full items-center gap-2.5 rounded-control px-2.5 text-start text-[13px] text-ink-2 hover:bg-hover hover:text-ink focus-visible:bg-hover max-md:min-h-11";
+  const cls = "flex min-h-9 w-full items-center gap-2.5 rounded-control px-2.5 text-start text-[13px] text-ink-2 hover:bg-hover hover:text-ink focus-visible:bg-hover touch:min-h-11";
   const body = (
     <>
       <ShellIcon name={icon} size={15} className="shrink-0 text-ink-4" />
@@ -139,7 +139,7 @@ export function UserMenuBody({ onDone }: { onDone: () => void }) {
             <select
               value={locale}
               onChange={(e) => setLocale(e.target.value as Locale)}
-              className="h-8 w-full appearance-none rounded-control border border-control bg-panel pe-8 ps-8 text-[13px] text-ink outline-none focus:border-action max-md:h-11"
+              className="h-8 w-full appearance-none rounded-control border border-control bg-panel pe-8 ps-8 text-[13px] text-ink outline-none focus:border-action touch:h-11"
             >
               {LOCALES.map((l) => (
                 <option key={l} value={l}>
@@ -188,7 +188,7 @@ export function UserMenu() {
         <button
           type="button"
           aria-label={t("userMenu.label", { name: session.user.name })}
-          className="flex size-9 items-center justify-center rounded-full transition-shadow hover:ring-4 hover:ring-hover max-shell:size-11"
+          className="hit flex size-9 items-center justify-center rounded-full transition-shadow hover:ring-4 hover:ring-hover max-shell:size-11"
         >
           <Avatar initials={session.user.initials} size={28} />
         </button>

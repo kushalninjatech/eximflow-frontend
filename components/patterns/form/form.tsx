@@ -229,7 +229,7 @@ export function useForm(fields: FieldSpec[], initial: FormValues = {}): FormStat
   };
 }
 
-const CONTROL = "h-9 w-full min-w-0 rounded-control border border-control bg-panel px-3 text-[14px] text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink-4 focus:border-action focus:shadow-[0_0_0_3px_var(--color-action-tint)] disabled:bg-subtle disabled:text-ink-4 aria-[invalid=true]:border-block max-md:h-11";
+const CONTROL = "h-9 w-full min-w-0 rounded-control border border-control bg-panel px-3 text-[14px] text-ink outline-none transition-[border-color,box-shadow] placeholder:text-ink-4 focus:border-action focus:shadow-[0_0_0_3px_var(--color-action-tint)] disabled:bg-subtle disabled:text-ink-4 aria-[invalid=true]:border-block touch:h-11";
 
 export function FormField({ field: f, form, disabled }: { field: FieldSpec; form: FormState; disabled?: boolean }) {
   const t = usePatternsT();
@@ -254,7 +254,7 @@ export function FormField({ field: f, form, disabled }: { field: FieldSpec; form
   if (f.render) {
     control = f.render({ id, value, onChange: (v) => form.setValue(f.name, v), onBlur: () => form.touch(f.name), invalid: !!err, describedBy, disabled: disabled || f.readOnly, values: form.values, setValue: form.setValue });
   } else if (f.type === "textarea") {
-    control = <textarea {...common} rows={3} value={value} placeholder={f.placeholder} onChange={(e) => form.setValue(f.name, e.target.value)} className={cn(CONTROL, "h-auto py-2 max-md:h-auto")} />;
+    control = <textarea {...common} rows={3} value={value} placeholder={f.placeholder} onChange={(e) => form.setValue(f.name, e.target.value)} className={cn(CONTROL, "h-auto py-2 touch:h-auto touch:in-data-[density=compact]:h-auto")} />;
   } else if (f.type === "select") {
     control = (
       <select {...common} value={value} onChange={(e) => form.setValue(f.name, e.target.value)} className={CONTROL}>
@@ -268,7 +268,7 @@ export function FormField({ field: f, form, disabled }: { field: FieldSpec; form
     );
   } else if (f.type === "checkbox") {
     control = (
-      <label htmlFor={id} className="flex min-h-9 cursor-pointer items-center gap-2.5 text-[14px] max-md:min-h-11">
+      <label htmlFor={id} className="flex min-h-9 cursor-pointer items-center gap-2.5 text-[14px] touch:min-h-11">
         <input {...common} type="checkbox" checked={form.values[f.name] === true} onChange={(e) => form.setValue(f.name, e.target.checked)} className="size-4 accent-action" />
         {f.label}
       </label>
@@ -277,8 +277,8 @@ export function FormField({ field: f, form, disabled }: { field: FieldSpec; form
     const cf = f.currencyField ?? `${f.name}_currency`;
     control = (
       <div className={cn("flex overflow-hidden rounded-control border border-control bg-panel focus-within:border-action focus-within:shadow-[0_0_0_3px_var(--color-action-tint)]", err && "border-block")}>
-        <input {...common} inputMode="decimal" autoComplete="off" value={value} placeholder="0.00" onChange={(e) => form.setValue(f.name, e.target.value)} className="mono h-9 min-w-0 flex-1 bg-transparent px-3 text-right text-[14px] outline-none max-md:h-11" />
-        <select aria-label={t("form.currencyOf", { field: f.label })} value={str(form.values[cf])} disabled={disabled || f.readOnly} onChange={(e) => form.setValue(cf, e.target.value)} className="mono h-9 border-l border-control bg-subtle px-2 text-[13px] text-ink-2 outline-none max-md:h-11">
+        <input {...common} inputMode="decimal" autoComplete="off" value={value} placeholder="0.00" onChange={(e) => form.setValue(f.name, e.target.value)} className="mono h-9 min-w-0 flex-1 bg-transparent px-3 text-right text-[14px] outline-none touch:h-11" />
+        <select aria-label={t("form.currencyOf", { field: f.label })} value={str(form.values[cf])} disabled={disabled || f.readOnly} onChange={(e) => form.setValue(cf, e.target.value)} className="mono h-9 border-l border-control bg-subtle px-2 text-[13px] text-ink-2 outline-none touch:h-11">
           {(f.currencies ?? ["USD", "EUR", "GBP", "AED", "INR", "BRL", "KES", "VND", "JPY", "CNY"]).map((c) => (
             <option key={c} value={c}>
               {c}
@@ -304,7 +304,7 @@ export function FormField({ field: f, form, disabled }: { field: FieldSpec; form
     control = f.unit ? (
       <div className="flex">
         {input}
-        <span className="flex h-9 shrink-0 items-center rounded-r-control border border-l-0 border-control bg-subtle px-2.5 text-[13px] text-ink-4 max-md:h-11">{f.unit}</span>
+        <span className="flex h-9 shrink-0 items-center rounded-r-control border border-l-0 border-control bg-subtle px-2.5 text-[13px] text-ink-4 touch:h-11">{f.unit}</span>
       </div>
     ) : (
       input

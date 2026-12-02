@@ -180,7 +180,7 @@ export function Segmented<K extends string>({
             disabled={it.disabled}
             onClick={() => onChange(it.key)}
             className={cn(
-              "press relative inline-flex items-center gap-1.5 rounded-md font-medium transition-colors max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-2 disabled:opacity-40",
+              "press relative inline-flex items-center gap-1.5 rounded-md font-medium transition-colors touch:after:absolute touch:after:inset-x-0 touch:after:top-1/2 touch:after:h-11 touch:after:-translate-y-1/2 disabled:opacity-40",
               size === "sm" ? "h-6 px-2 text-[12px]" : "h-7 px-2.5 text-[12.5px]",
               on ? "bg-panel text-ink shadow-tab" : "text-ink-3 hover:text-ink",
             )}
@@ -266,7 +266,7 @@ export function ErrorState({ error, onRetry, title }: { error: unknown; onRetry?
       <div className="text-[14px] font-medium text-ink">{title ?? tUi("error.title")}</div>
       <div className="max-w-sm text-[13px] text-ink-4">{msg}</div>
       {onRetry && (
-        <button type="button" onClick={onRetry} className="press h-8 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 shadow-raise hover:bg-subtle">
+        <button type="button" onClick={onRetry} className="press h-8 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 shadow-raise hover:bg-subtle touch:h-11">
           {tUi("error.retry")}
         </button>
       )}

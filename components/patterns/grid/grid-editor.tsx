@@ -150,10 +150,10 @@ function PasteMapping<R extends GridRow>({ data, columns, onCancel, onApply }: {
           {body.length > 4 && <p className="m-0 text-[12px] text-ink-4">{t("grid.andMore", { count: body.length - 4 })}</p>}
         </div>
         <div className="flex flex-col-reverse gap-2 border-t border-line-soft px-5 py-3 sm:flex-row sm:justify-end">
-          <button type="button" onClick={onCancel} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
+          <button type="button" onClick={onCancel} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover touch:h-11">
             {t("common.cancel")}
           </button>
-          <button type="button" disabled={!mapped || !body.length} onClick={() => onApply(body, mapping)} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11">
+          <button type="button" disabled={!mapped || !body.length} onClick={() => onApply(body, mapping)} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 touch:h-11">
             {t("grid.pasteRows", { count: body.length, columns: mapped })}
           </button>
         </div>

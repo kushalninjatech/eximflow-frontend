@@ -410,7 +410,7 @@ function LayoutWording({ source, type, standard, readOnly, designHref, onChange 
     return (
       <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-card border border-line-soft bg-subtle px-3.5 py-2.5 text-[12.5px] text-ink-3">
         {!source.trim() ? t("templates.wording.empty") : read.state === "edited" ? t("templates.wording.edited") : standard ? t("templates.wording.standard") : t("templates.wording.byHand")}
-        <Link href={designHref} className="font-medium text-action hover:underline">
+        <Link href={designHref} className="hit-y font-medium text-action hover:underline">
           {t("templates.openDesigner")}
         </Link>
       </p>

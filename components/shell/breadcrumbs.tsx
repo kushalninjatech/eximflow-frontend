@@ -38,7 +38,7 @@ export function Breadcrumbs({ className }: { className?: string }) {
               )}
               <li className={cn("min-w-0", !last && "shrink-0", i === 0 && drop)}>
                 {c.href && !last ? (
-                  <Link href={c.href} className="block truncate rounded-[5px] px-1 py-0.5 text-ink-3 transition-colors hover:bg-hover hover:text-ink">
+                  <Link href={c.href} className="block truncate rounded-[5px] px-1 py-0.5 touch:py-3 text-ink-3 transition-colors hover:bg-hover hover:text-ink">
                     {label}
                   </Link>
                 ) : (

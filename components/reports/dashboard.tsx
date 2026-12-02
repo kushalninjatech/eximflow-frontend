@@ -150,7 +150,7 @@ function WidgetFrame({
         {!editing && href && (
           <Link
             href={href}
-            className="-me-1 -mt-1 inline-flex shrink-0 items-center justify-center gap-1 rounded-md px-1 text-[12px] font-medium text-ink-4 hover:text-action max-md:size-9"
+            className="-me-1 -mt-1 inline-flex shrink-0 items-center justify-center gap-1 rounded-md px-1 text-[12px] font-medium text-ink-4 hover:text-action touch:size-11"
             aria-label={tl("dashboard.openReportFor", { name: title })}
           >
             <span className={cn(compactLink ? "sr-only" : "max-md:sr-only")}>
@@ -385,7 +385,7 @@ export function WidgetView({
         {more > 0 && !editing && (
           <Link
             href={href}
-            className="self-start rounded-md text-[12.5px] font-medium text-ink-4 hover:text-action focus-visible:outline-2 focus-visible:outline-action max-md:py-2"
+            className="self-start rounded-md text-[12.5px] font-medium text-ink-4 hover:text-action focus-visible:outline-2 focus-visible:outline-action hit-y"
           >
             {tl("dashboard.moreRows", { count: more })}
           </Link>

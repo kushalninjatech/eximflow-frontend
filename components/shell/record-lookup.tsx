@@ -124,7 +124,7 @@ export function RecordLookup() {
         placeholder={t("lookup.placeholder")}
         spellCheck={false}
         autoComplete="off"
-        className="h-8 w-full rounded-control border border-control bg-panel/80 pe-12 ps-8 text-[13px] text-ink outline-none transition-[border-color,box-shadow,background-color] placeholder:text-ink-5 hover:border-ink-6 focus:border-action focus:bg-panel focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-action)_14%,transparent)]"
+        className="h-8 touch:h-11 w-full rounded-control border border-control bg-panel/80 pe-12 ps-8 text-[13px] text-ink outline-none transition-[border-color,box-shadow,background-color] placeholder:text-ink-5 hover:border-ink-6 focus:border-action focus:bg-panel focus:shadow-[0_0_0_3px_color-mix(in_oklab,var(--color-action)_14%,transparent)]"
       />
       <button
         type="button"
@@ -132,7 +132,7 @@ export function RecordLookup() {
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => shell.openPalette(value)}
         aria-label={t("topbar.openPalette")}
-        className="absolute end-1.5 top-1/2 flex h-5 -translate-y-1/2 items-center gap-0.5 rounded-[5px] border border-line bg-subtle px-1.5 font-sans text-[10.5px] font-medium text-ink-4 hover:text-ink"
+        className="absolute end-1.5 top-1/2 flex touch:hidden h-5 -translate-y-1/2 items-center gap-0.5 rounded-[5px] border border-line bg-subtle px-1.5 font-sans text-[10.5px] font-medium text-ink-4 hover:text-ink"
       >
         {keyParts("mod+k", mac)[0].join(mac ? "" : "+")}
       </button>

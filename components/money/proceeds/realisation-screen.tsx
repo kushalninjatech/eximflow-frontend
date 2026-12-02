@@ -325,7 +325,7 @@ function FilingDrawer({ realisation: r, onClose }: { realisation: Realisation | 
               <dd className="m-0 flex min-w-0 items-center gap-1.5">
                 {v ? <span className="mono truncate text-[13px]">{v}</span> : <NotStated />}
                 {v && (
-                  <button type="button" aria-label={t("filing.copyField", { field: label(k) })} onClick={() => copy(v)} className="flex size-7 shrink-0 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink max-md:size-11">
+                  <button type="button" aria-label={t("filing.copyField", { field: label(k) })} onClick={() => copy(v)} className="flex size-7 shrink-0 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink touch:size-11">
                     <IconCopy size={13} />
                   </button>
                 )}

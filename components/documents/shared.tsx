@@ -196,13 +196,13 @@ export function HtmlSheet({
             {status ?? (state === "error" ? t("preview.failed") : state === "updating" ? t("preview.updating") : t("preview.upToDate"))}
           </span>
           <span className="ms-auto flex items-center gap-0.5">
-            <button type="button" onClick={() => setZoom(Math.max(0.3, +(zoom - 0.1).toFixed(2)))} aria-label={t("preview.zoomOut")} className="press flex size-7 items-center justify-center rounded-control text-ink-3 hover:bg-hover hover:text-ink max-md:size-11">
+            <button type="button" onClick={() => setZoom(Math.max(0.3, +(zoom - 0.1).toFixed(2)))} aria-label={t("preview.zoomOut")} className="press flex size-7 items-center justify-center rounded-control text-ink-3 hover:bg-hover hover:text-ink touch:size-11">
               <IconMinus size={14} />
             </button>
-            <button type="button" onClick={() => setZoom(null)} title={t("preview.fit")} className="mono h-7 min-w-12 rounded-control px-1 text-center text-ink-3 tabular hover:bg-hover hover:text-ink max-md:h-11">
+            <button type="button" onClick={() => setZoom(null)} title={t("preview.fit")} className="mono h-7 min-w-12 rounded-control px-1 text-center text-ink-3 tabular hover:bg-hover hover:text-ink touch:h-11">
               {Math.round(zoom * 100)}%
             </button>
-            <button type="button" onClick={() => setZoom(Math.min(1.8, +(zoom + 0.1).toFixed(2)))} aria-label={t("preview.zoomIn")} className="press flex size-7 items-center justify-center rounded-control text-ink-3 hover:bg-hover hover:text-ink max-md:size-11">
+            <button type="button" onClick={() => setZoom(Math.min(1.8, +(zoom + 0.1).toFixed(2)))} aria-label={t("preview.zoomIn")} className="press flex size-7 items-center justify-center rounded-control text-ink-3 hover:bg-hover hover:text-ink touch:size-11">
               <IconPlus size={14} />
             </button>
           </span>

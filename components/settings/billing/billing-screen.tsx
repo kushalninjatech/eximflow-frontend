@@ -112,7 +112,7 @@ function Invoices() {
                 {tx(`billing.invoiceStatus.${i.status}`)}
               </StatusLabel>
               {i.pdf_url ? (
-                <a href={i.pdf_url} download className="inline-flex h-8 items-center gap-1.5 justify-self-end rounded-control px-2 text-[12.5px] text-action hover:bg-subtle max-sm:order-5 max-md:h-11" aria-label={t("billing.downloadInvoice", { number: i.number })}>
+                <a href={i.pdf_url} download className="inline-flex h-8 items-center gap-1.5 justify-self-end rounded-control px-2 text-[12.5px] text-action hover:bg-subtle max-sm:order-5 touch:h-11" aria-label={t("billing.downloadInvoice", { number: i.number })}>
                   <IconDownload size={13} />
                   PDF
                 </a>

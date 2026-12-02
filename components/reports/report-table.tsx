@@ -498,7 +498,7 @@ export function ReportTable({
                           onSort(sorted && !desc ? `-${c.key}` : c.key)
                         }
                         className={cn(
-                          "inline-flex items-center gap-1 rounded-[4px] hover:text-ink focus-visible:outline-2 focus-visible:outline-action",
+                          "hit-y inline-flex items-center gap-1 rounded-[4px] hover:text-ink focus-visible:outline-2 focus-visible:outline-action",
                           numeric && "flex-row-reverse",
                           sorted && "text-ink",
                         )}
@@ -538,7 +538,7 @@ export function ReportTable({
                         type="button"
                         onClick={() => toggle(s.key)}
                         aria-expanded={!collapsed.has(s.key)}
-                        className="inline-flex max-w-[260px] items-center gap-1.5 rounded-[4px] text-[13px] font-semibold text-ink focus-visible:outline-2 focus-visible:outline-action"
+                        className="hit-y inline-flex max-w-[260px] items-center gap-1.5 rounded-[4px] text-[13px] font-semibold text-ink focus-visible:outline-2 focus-visible:outline-action"
                       >
                         {collapsed.has(s.key) ? (
                           <IconChevronRight

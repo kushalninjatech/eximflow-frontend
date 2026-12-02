@@ -117,7 +117,7 @@ export function NotificationsDrawer() {
           type="button"
           onClick={() => markAll.mutate({})}
           disabled={!unread || markAll.isPending}
-          className="h-8 rounded-control px-2.5 text-[12.5px] font-medium text-action hover:bg-action-tint disabled:text-ink-5 disabled:hover:bg-transparent max-md:h-11"
+          className="h-8 rounded-control px-2.5 text-[12.5px] font-medium text-action hover:bg-action-tint disabled:text-ink-5 disabled:hover:bg-transparent touch:h-11"
         >
           {t("notifications.markAll")}
         </button>
@@ -138,7 +138,7 @@ export function NotificationsDrawer() {
             role="tab"
             aria-selected={filter === f}
             onClick={() => setFilter(f)}
-            className={cn("h-7 rounded-[7px] px-2.5 text-[12.5px] font-medium transition-colors max-md:h-10", filter === f ? "bg-ink text-on-ink" : "text-ink-3 hover:bg-hover hover:text-ink")}
+            className={cn("h-7 rounded-[7px] px-2.5 text-[12.5px] font-medium transition-colors touch:h-11", filter === f ? "bg-ink text-on-ink" : "text-ink-3 hover:bg-hover hover:text-ink")}
           >
             {t(`notifications.${f}`)}
           </button>

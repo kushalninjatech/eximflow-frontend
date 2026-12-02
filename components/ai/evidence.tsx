@@ -48,7 +48,7 @@ export function EvidenceLink({ evidence, onOpen, className, compact }: { evidenc
       <IconChevronRight size={12} className="shrink-0 text-ink-5 rtl:-scale-x-100" />
     </>
   );
-  const cls = cn("flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-start text-[12.5px] transition-colors hover:bg-subtle max-md:min-h-11", className);
+  const cls = cn("flex w-full min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-start text-[12.5px] transition-colors hover:bg-subtle touch:min-h-11", className);
   if (onOpen)
     return (
       <button type="button" onClick={() => onOpen(evidence)} className={cls} aria-label={t("ai.openEvidence", { source: evidence.source_label })}>

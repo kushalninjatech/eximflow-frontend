@@ -234,7 +234,7 @@ export function ReportCell({
       return link && row?.href ? (
         <Link
           href={row.href}
-          className="mono rounded-[4px] text-[12.5px] font-medium text-ink hover:text-action hover:underline focus-visible:outline-2 focus-visible:outline-action"
+          className="hit-y mono rounded-[4px] text-[12.5px] font-medium text-ink hover:text-action hover:underline focus-visible:outline-2 focus-visible:outline-action"
           aria-label={tl("viewer.openRecord", { ref: text })}
         >
           {text}

@@ -171,7 +171,7 @@ export function ChartFrame({
           type="button"
           aria-pressed={showTable}
           onClick={() => setShowTable((v) => !v)}
-          className="ms-auto h-7 rounded-md px-2 text-[12px] font-medium text-ink-4 hover:bg-subtle hover:text-ink max-md:h-10"
+          className="ms-auto h-7 rounded-md px-2 text-[12px] font-medium text-ink-4 hover:bg-subtle hover:text-ink touch:h-11"
         >
           {showTable ? tl("chart.showChart") : tl("chart.showTable")}
         </button>

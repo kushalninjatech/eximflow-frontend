@@ -123,10 +123,10 @@ export function ExportDialog({ open, onClose, resource, noun, columns, query = {
         </div>
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-end">
-          <button type="button" onClick={onClose} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
+          <button type="button" onClick={onClose} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover touch:h-11">
             {t("common.cancel")}
           </button>
-          <button type="submit" disabled={!info || chosen.length === 0} className="inline-flex h-9 items-center justify-center gap-2 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11">
+          <button type="submit" disabled={!info || chosen.length === 0} className="inline-flex h-9 items-center justify-center gap-2 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 touch:h-11">
             <IconDownload size={14} />
             {t("export.start", { noun, format: format.toUpperCase() })}
           </button>

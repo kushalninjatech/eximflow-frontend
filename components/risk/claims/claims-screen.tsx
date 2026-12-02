@@ -251,7 +251,7 @@ export function ClaimsScreen() {
             {rows.length === 0 ? (
               <div className="rounded-card border border-hairline bg-panel px-6 py-12 text-center text-[13.5px] text-ink-3">
                 {t("claims.emptyFiltered")}{" "}
-                <button type="button" onClick={list.reset} className="text-action hover:underline max-md:min-h-11">
+                <button type="button" onClick={list.reset} className="hit-y text-action hover:underline touch:min-h-11">
                   {t("kit.clearFilters")}
                 </button>
               </div>

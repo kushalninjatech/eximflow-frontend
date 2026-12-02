@@ -109,7 +109,7 @@ export function Calendar({ value, range, onSelect, min, max, marks, month, month
   return (
     <div className={cn("select-none", className)} onKeyDown={onKey}>
       <div className="mb-2 flex items-center justify-between gap-2">
-        <button type="button" aria-label={t("date.prevMonth")} onClick={() => setView(addMonths(view, -1))} className="flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-subtle hover:text-ink max-md:size-11">
+        <button type="button" aria-label={t("date.prevMonth")} onClick={() => setView(addMonths(view, -1))} className="flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-subtle hover:text-ink touch:size-11">
           <IconChevronLeft size={15} className="rtl:-scale-x-100" />
         </button>
         <div className="flex flex-1 justify-around text-[13.5px] font-semibold text-ink" aria-live="polite">
@@ -117,7 +117,7 @@ export function Calendar({ value, range, onSelect, min, max, marks, month, month
             <span key={i}>{formatISODate(addMonths(view, i), locale, { month: "long", year: "numeric" })}</span>
           ))}
         </div>
-        <button type="button" aria-label={t("date.nextMonth")} onClick={() => setView(addMonths(view, 1))} className="flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-subtle hover:text-ink max-md:size-11">
+        <button type="button" aria-label={t("date.nextMonth")} onClick={() => setView(addMonths(view, 1))} className="flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-subtle hover:text-ink touch:size-11">
           <IconChevronRight size={15} className="rtl:-scale-x-100" />
         </button>
       </div>
@@ -143,7 +143,7 @@ export function Calendar({ value, range, onSelect, min, max, marks, month, month
                     const disabled = out(d);
                     const mark = marks?.[d];
                     return (
-                      <span role="gridcell" key={d} aria-selected={sel || undefined} className={cn("relative flex h-9 items-center justify-center max-md:h-11", within && !sel && "bg-action-tint", within && "first:rounded-s-md last:rounded-e-md")}>
+                      <span role="gridcell" key={d} aria-selected={sel || undefined} className={cn("relative flex h-9 items-center justify-center touch:h-11", within && !sel && "bg-action-tint", within && "first:rounded-s-md last:rounded-e-md")}>
                         <button
                           type="button"
                           data-date={d}
@@ -157,7 +157,7 @@ export function Calendar({ value, range, onSelect, min, max, marks, month, month
                           }}
                           onMouseEnter={() => setHover(d)}
                           className={cn(
-                            "relative flex size-8 items-center justify-center rounded-md text-[13px] tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-action max-md:size-10",
+                            "relative flex size-8 items-center justify-center rounded-md text-[13px] tabular-nums outline-none transition-colors focus-visible:ring-2 focus-visible:ring-action touch:size-11",
                             other ? "text-ink-5" : "text-ink-2",
                             sel ? "bg-action font-semibold text-on-action" : "hover:bg-subtle",
                             d === today && !sel && "font-semibold text-action",
@@ -227,7 +227,7 @@ export function DateInput(props: DateInputProps) {
             disabled={disabled}
             trailing={
               <RP.Trigger asChild>
-                <button type="button" disabled={disabled} aria-label={t("date.openCalendar")} className="-me-1.5 flex size-7 items-center justify-center rounded-md text-ink-4 hover:bg-subtle hover:text-ink max-md:size-10">
+                <button type="button" disabled={disabled} aria-label={t("date.openCalendar")} className="-me-1.5 flex size-7 items-center justify-center rounded-md text-ink-4 hover:bg-subtle hover:text-ink touch:size-11">
                   <IconCalendar size={15} />
                 </button>
               </RP.Trigger>
@@ -420,7 +420,7 @@ export function DateRange(props: DateRangeProps) {
           type="button"
           disabled={disabled}
           aria-describedby={f.describedBy}
-          className={cn("flex h-9 w-full items-center gap-2 rounded-control border border-control bg-panel px-3 text-start text-[13.5px] outline-none transition-colors hover:border-ink-6 focus-visible:border-action focus-visible:ring-3 focus-visible:ring-action/15 disabled:bg-subtle in-data-[density=compact]:h-8 max-md:h-11", !props.label && props.className)}
+          className={cn("flex h-9 w-full items-center gap-2 rounded-control border border-control bg-panel px-3 text-start text-[13.5px] outline-none transition-colors hover:border-ink-6 focus-visible:border-action focus-visible:ring-3 focus-visible:ring-action/15 disabled:bg-subtle in-data-[density=compact]:h-8 touch:h-11", !props.label && props.className)}
         >
           <IconCalendar size={14} className="shrink-0 text-ink-4" />
           <span className={cn("min-w-0 flex-1 truncate tabular-nums", !label && "text-ink-4")}>{label ?? placeholder ?? t("date.anyDate")}</span>
@@ -437,7 +437,7 @@ export function DateRange(props: DateRangeProps) {
                     onChange(p.range(todayIn(tz)));
                     setOpen(false);
                   }}
-                  className="w-full whitespace-nowrap rounded-md px-2.5 py-1.5 text-start text-[13px] text-ink-2 hover:bg-subtle max-md:min-h-11"
+                  className="w-full whitespace-nowrap rounded-md px-2.5 py-1.5 text-start text-[13px] text-ink-2 hover:bg-subtle touch:min-h-11"
                 >
                   {p.label}
                 </button>
@@ -445,7 +445,7 @@ export function DateRange(props: DateRangeProps) {
             ))}
             {(value.from || value.to) && (
               <li>
-                <button type="button" onClick={() => { onChange({ from: null, to: null }); setOpen(false); }} className="w-full rounded-md px-2.5 py-1.5 text-start text-[13px] text-ink-4 hover:bg-subtle max-md:min-h-11">
+                <button type="button" onClick={() => { onChange({ from: null, to: null }); setOpen(false); }} className="w-full rounded-md px-2.5 py-1.5 text-start text-[13px] text-ink-4 hover:bg-subtle touch:min-h-11">
                   {t("input.clear")}
                 </button>
               </li>

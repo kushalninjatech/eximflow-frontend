@@ -99,7 +99,7 @@ function Claims() {
         card: "title",
       },
       { id: "programme", header: t("incentive.programme"), width: 140, value: (r) => r.programme_name, cell: (r) => <span className="font-medium">{r.programme_name}</span>, card: "subtitle" },
-      { id: "shipment", header: t("incentive.shipment"), value: (r) => r.shipment_id, cell: (r) => <Link className="text-[12.5px] text-action hover:underline" href={`/shipments/${r.shipment_id}`}>{t("incentive.openShipment")}</Link>, hidden: true, card: "hidden" },
+      { id: "shipment", header: t("incentive.shipment"), value: (r) => r.shipment_id, cell: (r) => <Link className="hit-y text-[12.5px] text-action hover:underline" href={`/shipments/${r.shipment_id}`}>{t("incentive.openShipment")}</Link>, hidden: true, card: "hidden" },
       { id: "expected", width: 140, header: t("incentive.expected"), kind: "money", money: (r) => (r.expected_amount && r.currency && r.amounts_visible ? { amount: r.expected_amount, currency: r.currency } : null), cell: (r) => <TableMoney amount={r.expected_amount} currency={r.currency} visible={r.amounts_visible} />, sum: true, card: "meta" },
       { id: "claimed", hidden: true, header: t("incentive.claimed"), kind: "money", money: (r) => (r.claimed_amount && r.currency && r.amounts_visible ? { amount: r.claimed_amount, currency: r.currency } : null), cell: (r) => <TableMoney amount={r.claimed_amount} currency={r.currency} visible={r.amounts_visible} />, card: "hidden" },
       { id: "received", width: 140, header: t("incentive.received"), kind: "money", money: (r) => (r.received_amount && r.currency && r.amounts_visible ? { amount: r.received_amount, currency: r.currency } : null), cell: (r) => <TableMoney amount={r.received_amount} currency={r.currency} visible={r.amounts_visible} />, sum: true, card: "hidden" },
@@ -129,7 +129,7 @@ function Claims() {
             <Link
               href={subjectHref("approval", r.amendment_approval_id) ?? "/approvals"}
               title={r.blockers.map((x) => x.message).join("\n")}
-              className="flex min-w-0 items-center gap-1.5 text-[12.5px] font-medium text-warn-ink hover:underline"
+              className="hit-y flex min-w-0 items-center gap-1.5 text-[12.5px] font-medium text-warn-ink hover:underline"
               onClick={(e) => e.stopPropagation()}
             >
               {collections.enabled && <AiLabel size="xs">{t("incentive.drafted")}</AiLabel>}

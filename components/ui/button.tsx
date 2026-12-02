@@ -34,7 +34,7 @@ const sizes: Record<ButtonSize, string> = {
 };
 
 /** 44 px hit area on phones without changing the visual size. */
-const touch = "relative max-md:after:absolute max-md:after:inset-x-0 max-md:after:top-1/2 max-md:after:h-11 max-md:after:-translate-y-1/2 max-md:after:content-['']";
+const touch = "relative touch:after:absolute touch:after:inset-x-0 touch:after:top-1/2 touch:after:h-11 touch:after:-translate-y-1/2 touch:after:content-['']";
 
 export function buttonClass(variant: ButtonVariant = "secondary", size: ButtonSize = "md", className?: string) {
   return cn(

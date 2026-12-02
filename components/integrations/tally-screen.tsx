@@ -149,7 +149,7 @@ function LogRow({ e, canManage, retrying, onRetry }: { e: SyncLogEntry; canManag
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2 text-[13px]">
           <span className="font-medium text-ink">{tx(`tally.kinds.${e.kind}`)}</span>
-          {e.subject_ref && (href ? <Link href={href} className="mono text-action hover:underline">{e.subject_ref}</Link> : <span className="mono text-ink-3">{e.subject_ref}</span>)}
+          {e.subject_ref && (href ? <Link href={href} className="hit-y mono text-action hover:underline">{e.subject_ref}</Link> : <span className="mono text-ink-3">{e.subject_ref}</span>)}
           {e.tally_voucher_number && <RefChip value={e.tally_voucher_number} size="sm" />}
         </div>
         <div className="text-[12px] text-ink-4">
@@ -276,7 +276,7 @@ function Bridge({ canManage }: { canManage: boolean }) {
       <ol className="m-0 flex list-decimal flex-col gap-3 p-4 ps-9 text-[13px] text-ink-2">
         <li>
           {t("tally.bridgeSetup.step1")}{" "}
-          <a href="/downloads/eximflow-tally-bridge.msi" className="inline-flex items-center gap-1 text-action hover:underline">
+          <a href="/downloads/eximflow-tally-bridge.msi" className="hit-y inline-flex items-center gap-1 text-action hover:underline">
             <IconDownload size={12} />
             {t("tally.bridgeSetup.download")}
           </a>
