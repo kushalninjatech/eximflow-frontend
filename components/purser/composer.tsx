@@ -109,7 +109,7 @@ export const Composer = forwardRef<ComposerHandle, { onAsk: (text: string) => bo
             aria-describedby={hintId}
             aria-invalid={problem ? true : undefined}
             className={cn(
-              "max-h-[220px] min-h-10 flex-1 resize-none border-0 bg-transparent px-2.5 py-2 text-[14.5px] leading-[22px] text-ink outline-none placeholder:text-ink-4 disabled:cursor-not-allowed max-md:text-[16px]",
+              "max-h-[220px] min-h-10 flex-1 max-md:min-h-11 pointer-coarse:min-h-11 resize-none border-0 bg-transparent px-2.5 py-2 text-[14.5px] leading-[22px] text-ink outline-none placeholder:text-ink-4 disabled:cursor-not-allowed max-md:text-[16px]",
               compact && "text-[14px]",
             )}
           />

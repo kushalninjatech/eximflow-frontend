@@ -253,7 +253,7 @@ export function Sidebar() {
           type="button"
           onClick={toggle}
           aria-label={t("nav.expand")}
-          className={cn("mx-auto mt-2 size-8 items-center justify-center rounded-control pointer-coarse:size-11 text-ink-4 hover:bg-hover hover:text-ink", "hidden group-data-[c=true]/sb:flex max-[1279.98px]:group-data-[c=auto]/sb:flex")}
+          className={cn("mx-auto mt-2 size-8 shrink-0 items-center justify-center rounded-control pointer-coarse:size-11 text-ink-4 hover:bg-hover hover:text-ink", "hidden group-data-[c=true]/sb:flex max-[1279.98px]:group-data-[c=auto]/sb:flex")}
           data-tip={t("nav.expand")}
         >
           <ShellIcon name="sidebar" size={16} className="rtl:-scale-x-100" />

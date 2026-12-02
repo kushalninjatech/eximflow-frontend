@@ -95,7 +95,8 @@ export function TaskRow({ task, people, now, readOnly, active, selected, selecta
       )}
     >
       {selectable && !readOnly && (
-        <span className={cn("flex transition-opacity max-md:hidden", !selected && !selectionActive && "opacity-0 focus-within:opacity-100 group-hover/task:opacity-100")}>
+        // On touch there is no hover: the box shows, and the label around it is the 44 px target.
+        <label onClick={(e) => e.stopPropagation()} className={cn("flex cursor-pointer items-center justify-center transition-opacity max-md:hidden pointer-coarse:-mx-3 pointer-coarse:size-11 pointer-coarse:opacity-100", !selected && !selectionActive && "opacity-0 focus-within:opacity-100 group-hover/task:opacity-100")}>
           <input
             type="checkbox"
             checked={!!selected}
@@ -107,7 +108,7 @@ export function TaskRow({ task, people, now, readOnly, active, selected, selecta
             onChange={() => undefined}
             className="size-3.5 cursor-pointer accent-[var(--color-action)]"
           />
-        </span>
+        </label>
       )}
       <span className="flex">
         <CompleteBox task={task} disabled={readOnly} onToggle={onToggle} />
@@ -135,7 +136,7 @@ export function TaskRow({ task, people, now, readOnly, active, selected, selecta
         <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[12px] text-ink-4">
           {!hideRecord && task.subject && (
             href ? (
-              <Link href={href} onClick={(e) => e.stopPropagation()} className="mono inline-flex max-w-[180px] items-center truncate rounded-[5px] text-[11.5px] text-ink-3 hover:text-action max-md:min-h-6">
+              <Link href={href} onClick={(e) => e.stopPropagation()} className="mono inline-flex max-w-[180px] items-center truncate rounded-[5px] text-[11.5px] text-ink-3 hover:text-action max-md:min-h-6 pointer-coarse:min-h-6">
                 {task.subject.label}
               </Link>
             ) : (

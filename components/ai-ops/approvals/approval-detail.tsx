@@ -201,7 +201,7 @@ export function ApprovalDetail(p: ApprovalDetailProps) {
 
         {aiOn && a.ai_run_id && (
           <details className="group rounded-control border border-hairline px-3 py-2 text-[12.5px] text-ink-3">
-            <summary className="cursor-pointer select-none font-medium text-ink-3 outline-none marker:text-ink-5 focus-visible:text-ink">{t("runs.provenance")}</summary>
+            <summary className="cursor-pointer select-none font-medium text-ink-3 outline-none max-md:py-3 pointer-coarse:py-3 marker:text-ink-5 focus-visible:text-ink">{t("runs.provenance")}</summary>
             <dl className="m-0 mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
               <dt className="text-ink-4">{t("runs.model")}</dt>
               <dd className="m-0 mono">{run.data?.model ?? "—"}</dd>

@@ -304,7 +304,7 @@ function ColumnPicker<Row>({ columns, order, hidden, onChange, onReset }: { colu
       label={t("table.columns")}
       align="end"
       trigger={(p) => (
-        <button {...p} type="button" aria-label={t("table.columns")} className="flex size-7 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink">
+        <button {...p} type="button" aria-label={t("table.columns")} className="flex size-7 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink pointer-coarse:size-11">
           <IconColumns size={14} />
         </button>
       )}
@@ -863,7 +863,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                   type="button"
                   aria-label={t("table.rowActionsFor", { row: String(valueOf(columns[0], row.original) ?? "") })}
                   tabIndex={-1}
-                  className="flex size-7 items-center justify-center rounded-control text-ink-4 opacity-0 transition-opacity hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 aria-expanded:opacity-100"
+                  className="flex size-7 items-center justify-center rounded-control text-ink-4 opacity-0 transition-opacity hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 aria-expanded:opacity-100 pointer-coarse:size-11 pointer-coarse:opacity-100"
                 >
                   <IconMore size={16} />
                 </button>
@@ -976,12 +976,12 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                     overCol === c.id && dragCol !== c.id && "shadow-[inset_2px_0_0_var(--color-action)]",
                   )}
                 >
-                  {!pinned && <IconDrag size={12} className="absolute left-0.5 cursor-grab text-ink-6 opacity-0 group-hover/h:opacity-100" />}
+                  {!pinned && <IconDrag size={12} className="absolute start-0.5 cursor-grab text-ink-6 opacity-0 group-hover/h:opacity-100" />}
                   {canSort ? (
                     <button
                       type="button"
                       onClick={(e) => h.column.toggleSorting(sorted === "asc", e.shiftKey)}
-                      className={cn("flex min-h-6 min-w-8 items-center gap-1 truncate rounded-[5px] py-1 hover:text-ink", sorted && "text-ink")}
+                      className={cn("flex min-h-6 min-w-8 items-center gap-1 truncate rounded-[5px] py-1 hover:text-ink pointer-coarse:min-h-11", sorted && "text-ink")}
                     >
                       <span className="truncate">{c.header}</span>
                       {sorted && <span aria-hidden="true">{sorted === "asc" ? "↑" : "↓"}</span>}
@@ -995,7 +995,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                       items={headerItems}
                       align={alignOf(c) === "end" ? "end" : "start"}
                       trigger={(p) => (
-                        <button {...p} type="button" aria-label={t("table.columnMenu", { column: c.header })} className="flex size-6 shrink-0 items-center justify-center rounded-[5px] text-ink-4 opacity-0 hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/h:opacity-100 aria-expanded:opacity-100">
+                        <button {...p} type="button" aria-label={t("table.columnMenu", { column: c.header })} className="hit flex size-6 shrink-0 items-center justify-center rounded-[5px] text-ink-4 opacity-0 hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/h:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100">
                           <IconChevronDown size={12} />
                         </button>
                       )}
