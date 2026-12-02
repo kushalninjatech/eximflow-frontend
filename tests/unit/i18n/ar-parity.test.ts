@@ -223,3 +223,19 @@ describe("Arabic numbers in messages", () => {
     expect(t("count.items", { count: 12 })).toBe("12 عنصرًا");
   });
 });
+
+describe("dates inside right-to-left text", () => {
+  it("isolates left-to-right dates when the UI is Arabic, and leaves English untouched", async () => {
+    const { formatDateTime, formatRelative } = await import("@/lib/format");
+    const { setLocaleContext, resetLocaleContext } = await import("@/lib/locale-context");
+    const iso = "2026-12-02T18:30:00Z";
+    expect(formatDateTime(iso)).not.toMatch(/[⁦⁩]/);
+    setLocaleContext({ uiLocale: "ar" });
+    try {
+      expect(formatDateTime(iso)).toMatch(/^⁦.*⁩$/);
+      expect(formatRelative(Date.now() + 3 * 3_600_000)).toMatch(/^⁦.*⁩$/);
+    } finally {
+      resetLocaleContext();
+    }
+  });
+});

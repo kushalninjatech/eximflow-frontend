@@ -111,10 +111,10 @@
     "baseEquivalent": "{amount} بسعر {rate} في {date}",
     "overdue": "متأخر {duration}",
     "duration": {
-      "dh": "{d} ي {h} س",
-      "d": "{d} ي",
-      "hm": "{h} س {m} د",
-      "m": "{m} د"
+      "dh": "⁧{d} ي {h} س⁩",
+      "d": "⁧{d} ي⁩",
+      "hm": "⁧{h} س {m} د⁩",
+      "m": "⁧{m} د⁩"
     },
     "greeting": {
       "morning": "صباح الخير",

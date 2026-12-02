@@ -11,7 +11,7 @@ import type { Money, Quantity, Tone } from "@/lib/api/core/types";
 import { getLocaleContext } from "@/lib/locale-context";
 import { activeMessages } from "@/lib/i18n/messages";
 import { makeTranslator, type T } from "@/lib/i18n/translator";
-import { isLocale } from "@/lib/i18n/config";
+import { isLocale, localeDir } from "@/lib/i18n/config";
 
 /* ------------------------------------------------------------------ */
 /* internals                                                           */
@@ -52,6 +52,14 @@ function rtf(locale: string): Intl.RelativeTimeFormat {
 
 function fmtLocale(override?: string): string {
   return override ?? getLocaleContext().formatLocale;
+}
+
+/**
+ * Dates and times come out in the workspace's format locale. When the UI reads right to left and that locale doesn't,
+ * wrap them in a left-to-right isolate (LRI…PDI) so "3 Dec, 00:08 IST" keeps its order inside Arabic text.
+ */
+function isolate(text: string, locale: string): string {
+  return localeDir(getLocaleContext().uiLocale) === "rtl" && localeDir(locale) === "ltr" ? `\u2066${text}\u2069` : text;
 }
 
 function tz(override?: string): string {
@@ -261,17 +269,20 @@ const toDate = (d: DateInput) => (d instanceof Date ? d : new Date(d));
 
 /** "18:00" in the user's zone (or `timeZone`): 24-hour unless `hour12`. */
 export function formatTime(iso: DateInput, timeZone?: string, opts: { hour12?: boolean; locale?: string } = {}): string {
-  return dtf(fmtLocale(opts.locale), { hour: "2-digit", minute: "2-digit", hourCycle: opts.hour12 ? "h12" : "h23", timeZone: tz(timeZone) }).format(toDate(iso));
+  const locale = fmtLocale(opts.locale);
+  return isolate(dtf(locale, { hour: "2-digit", minute: "2-digit", hourCycle: opts.hour12 ? "h12" : "h23", timeZone: tz(timeZone) }).format(toDate(iso)), locale);
 }
 
 /** "1 Dec" by default; any Intl date options; in the user's zone unless `timeZone`. */
 export function formatDate(iso: DateInput, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }, timeZone?: string, locale?: string): string {
-  return dtf(fmtLocale(locale), { ...opts, timeZone: tz(timeZone) }).format(toDate(iso));
+  const loc = fmtLocale(locale);
+  return isolate(dtf(loc, { ...opts, timeZone: tz(timeZone) }).format(toDate(iso)), loc);
 }
 
 /** "1 Dec 2026, 18:00" */
 export function formatDateTime(iso: DateInput, opts: { timeZone?: string; year?: boolean; zone?: boolean; locale?: string } = {}): string {
-  return dtf(fmtLocale(opts.locale), {
+  const locale = fmtLocale(opts.locale);
+  const text = dtf(locale, {
     day: "numeric",
     month: "short",
     ...(opts.year ? { year: "numeric" } : {}),
@@ -281,6 +292,7 @@ export function formatDateTime(iso: DateInput, opts: { timeZone?: string; year?:
     ...(opts.zone ? { timeZoneName: "short" } : {}),
     timeZone: tz(opts.timeZone),
   }).format(toDate(iso));
+  return isolate(text, locale);
 }
 
 /** Short zone name for an instant in a zone: "IST", "GMT+4", "CET". */
@@ -303,7 +315,8 @@ export function formatInZones(iso: DateInput, placeTimeZone: string, viewerTimeZ
 
 /** "Tuesday, 1 December" */
 export function formatLongDate(d: DateInput = new Date(), timeZone?: string, locale?: string): string {
-  return dtf(fmtLocale(locale), { weekday: "long", day: "numeric", month: "long", timeZone: tz(timeZone) }).format(toDate(d));
+  const loc = fmtLocale(locale);
+  return isolate(dtf(loc, { weekday: "long", day: "numeric", month: "long", timeZone: tz(timeZone) }).format(toDate(d)), loc);
 }
 
 /** "Good morning" / "Good afternoon" / "Good evening" in the user's zone. */
@@ -321,13 +334,12 @@ const DAY = 24 * HOUR;
 export function formatRelative(iso: DateInput, now: number = Date.now(), locale?: string): string {
   const diff = toDate(iso).getTime() - now;
   const abs = Math.abs(diff);
-  const f = rtf(fmtLocale(locale));
+  const loc = fmtLocale(locale);
+  const f = rtf(loc);
   if (abs < MIN) return tc()("time.now");
-  if (abs < HOUR) return f.format(Math.round(diff / MIN), "minute");
-  if (abs < DAY) return f.format(Math.round(diff / HOUR), "hour");
-  if (abs < 30 * DAY) return f.format(Math.round(diff / DAY), "day");
-  if (abs < 365 * DAY) return f.format(Math.round(diff / (30 * DAY)), "month");
-  return f.format(Math.round(diff / (365 * DAY)), "year");
+  const [n, unit]: [number, Intl.RelativeTimeFormatUnit] =
+    abs < HOUR ? [diff / MIN, "minute"] : abs < DAY ? [diff / HOUR, "hour"] : abs < 30 * DAY ? [diff / DAY, "day"] : abs < 365 * DAY ? [diff / (30 * DAY), "month"] : [diff / (365 * DAY), "year"];
+  return isolate(f.format(Math.round(n), unit), loc);
 }
 
 /** "14h 10m", "1d 4h", "45m"; negative durations read "overdue 3d". */
