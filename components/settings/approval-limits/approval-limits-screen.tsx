@@ -159,8 +159,8 @@ function LimitsForm({ limits }: { limits: ApprovalLimits }) {
         </p>
       )}
       {canEdit && (
-        <div className="sticky bottom-0 z-10 -mx-1 flex items-center justify-end gap-3 border-t border-line-soft bg-canvas/90 px-1 py-3 backdrop-blur max-md:bottom-[calc(56px+env(safe-area-inset-bottom))]">
-          {limits.updated_at && <span className="me-auto text-[12px] text-ink-4">{t("limits.updated", { when: formatRelative(limits.updated_at) })}</span>}
+        <div className="sticky bottom-0 z-10 -mx-1 flex items-center justify-end gap-3 border-t border-line-soft bg-canvas/95 px-1 py-3 backdrop-blur max-shell:bottom-[calc(56px+env(safe-area-inset-bottom))]">
+          {limits.updated_at && <span className="me-auto text-[12px] text-ink-3">{t("limits.updated", { when: formatRelative(limits.updated_at) })}</span>}
           {!pristine && (
             <Button variant="secondary" onClick={() => (setDraft(toDraft(limits, base)), setErrors({}))}>
               {t("common.discard")}

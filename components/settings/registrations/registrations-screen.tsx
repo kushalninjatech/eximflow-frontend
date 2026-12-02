@@ -444,8 +444,6 @@ function TypeSelect({
     <div className="flex flex-col gap-1">
       <Select
         id={id}
-        label={t("registrations.fields.type")}
-        labelHidden
         value={value}
         onChange={onChange}
         options={options}

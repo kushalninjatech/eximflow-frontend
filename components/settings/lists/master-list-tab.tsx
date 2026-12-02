@@ -205,7 +205,7 @@ function EntryDrawer({ kind, editing, onClose }: { kind: MasterListKind; editing
         render: (p) => {
           const kindNow = str(p.values.unit_kind) as UnitKind | "";
           const opts = standardUnits.filter((u) => !kindNow || u.kind === kindNow).map((u) => ({ value: u.code, label: `${u.name} (${u.symbol || u.code})` }));
-          return <Select id={p.id} labelHidden label={t("lists.master.fields.base")} value={p.value} onChange={p.onChange} options={opts} invalid={p.invalid} describedBy={p.describedBy} disabled={!kindNow} placeholder={kindNow ? t("lists.master.chooseBase") : t("lists.master.chooseKindFirst")} />;
+          return <Select id={p.id} value={p.value} onChange={p.onChange} options={opts} invalid={p.invalid} describedBy={p.describedBy} disabled={!kindNow} placeholder={kindNow ? t("lists.master.chooseBase") : t("lists.master.chooseKindFirst")} />;
         },
       },
       { name: "factor_to_base", label: t("lists.master.fields.factor"), type: "decimal", required: true, scale: 6, min: "0", help: t("lists.master.help.factor") },

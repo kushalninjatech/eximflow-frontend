@@ -136,7 +136,7 @@ function Matrix({ custom }: { custom: CustomRole[] }) {
   return (
     <Panel as="section" aria-labelledby="matrix-h" className="overflow-hidden">
       <PanelHead title={<span id="matrix-h">{t("roles.matrixTitle")}</span>} meta={t("roles.matrixMeta")} />
-      <div className="overflow-x-auto">
+      <div role="region" aria-labelledby="matrix-h" tabIndex={0} className="overflow-x-auto outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-action)]">
         <table className="w-full min-w-[760px] border-collapse text-[13px]">
           <caption className="sr-only">{t("roles.matrixTitle")}</caption>
           <thead>
