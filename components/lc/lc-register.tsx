@@ -136,14 +136,15 @@ export function LcRegister() {
       {
         id: "utilised",
         header: t("register.columns.utilised"),
-        width: 168,
+        // Amount, currency and percentage on one line: "1,48,20,000 JPY  100%".
+        width: 212,
         value: (r) => r.utilised?.amount ?? null,
         cell: (r) =>
           r.utilised ? (
             <span className="flex w-full flex-col gap-1">
               <span className="flex items-baseline justify-between gap-2">
                 <MoneyText value={r.utilised} className="text-[12.5px]" />
-                <span className="mono text-[11.5px] text-ink-4">{r.utilisedPct}%</span>
+                <span className="mono shrink-0 text-[11.5px] text-ink-4">{r.utilisedPct}%</span>
               </span>
               <UsageBar kind="progress" pct={Number(r.utilisedPct ?? 0)} label={t("utilisation.utilised", { pct: r.utilisedPct ?? "0" })} />
             </span>

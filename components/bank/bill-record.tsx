@@ -10,7 +10,8 @@ import { versionOf } from "@/lib/api/core/etag";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { useBreadcrumb } from "@/components/shell/shell-context";
-import { Banner, Button, ButtonLink, Callout, DateInput, KeyValueList, MoneyInput, Select, Tag, TextInput, Textarea, touchTarget, useToast } from "@/components/ui";
+import { Banner, Button, ButtonLink, Callout, DateInput, KeyValueList, MoneyInput, Select, Tag, TextInput, Textarea, useToast } from "@/components/ui";
+import { touchTarget } from "@/components/ui/styles";
 import { IconPlus } from "@/components/ui/icons";
 import { DateText, FieldList, HistoryList, InlineField, MoneyText, NotStated, RecordPage, StatusText, useRecordWrite, type RecordAction } from "@/components/patterns";
 import {

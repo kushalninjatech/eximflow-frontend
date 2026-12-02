@@ -7,7 +7,6 @@ import { cn } from "@/lib/cn";
 import { getLocaleContext } from "@/lib/locale-context";
 import { useNow } from "@/lib/use-now";
 import { toneDot, toneSoft } from "@/lib/tone";
-import { touchTarget } from "./button";
 import { Sparkline } from "./chart/sparkline";
 import { HiddenForRole, NotStated } from "./field";
 import { useUiT } from "./i18n";
@@ -16,6 +15,7 @@ import { formatDecimal } from "./lib/decimal";
 import { convertQuantity, formatAmount, formatCompact, siblingUnits, unitLabel, unitWordKey } from "./lib/money";
 import { absoluteTime, countdownTone, relativeTime, shortDuration } from "./lib/time";
 import { Avatar } from "./primitives";
+import { touchTarget } from "./styles";
 import { Tooltip } from "./overlay";
 import { useToast } from "./toast";
 

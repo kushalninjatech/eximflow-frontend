@@ -2,7 +2,8 @@
 
 // Risk chip: the level as colour + word, the lead reason as text; the popover lists every reason by severity.
 import { cn } from "@/lib/cn";
-import { Popover, touchTarget } from "@/components/ui";
+import { Popover } from "@/components/ui";
+import { touchTarget } from "@/components/ui/styles";
 import { formatRelative } from "@/lib/format";
 import { toneDot } from "@/lib/tone";
 import type { RiskLevel, RiskReason } from "@/lib/api/shipments";

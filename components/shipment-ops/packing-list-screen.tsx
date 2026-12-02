@@ -178,7 +178,7 @@ export function PackingListScreen({ refId }: { refId: string }) {
   return (
     <>
       <FocusBar title={t("packingList.titleFor", { ref: refId })} doneHref={`/shipments/${refId}/containers`} />
-      <main className="mx-auto w-full max-w-[1680px] px-4 py-5 md:px-6">{facts.error ? <ErrorPanel error={facts.error} onRetry={() => facts.refetch()} /> : <GridSkeleton />}</main>
+      <main className="mx-auto w-full max-w-[1880px] px-4 py-5 md:px-6">{facts.error ? <ErrorPanel error={facts.error} onRetry={() => facts.refetch()} /> : <GridSkeleton />}</main>
     </>
   );
 }
@@ -396,7 +396,7 @@ function PackingList({ facts }: { facts: ShipmentFacts }) {
           </div>
         }
       />
-      <main data-screen="SHP-11" className="mx-auto flex w-full max-w-[1680px] flex-col gap-5 px-4 pb-32 pt-5 md:px-6 md:pb-10">
+      <main data-screen="SHP-11" className="mx-auto flex w-full max-w-[1880px] flex-col gap-5 px-4 pb-32 pt-5 md:px-6 md:pb-10">
         <ClosedNotice facts={facts} />
         {!pl.data || !draft ? (
           pl.error ? <ErrorPanel error={pl.error} onRetry={() => pl.refetch()} /> : <GridSkeleton />

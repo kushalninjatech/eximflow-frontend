@@ -31,5 +31,12 @@ export const eyebrow = "text-[11px] font-medium uppercase tracking-[0.06em] text
 /** Visually hidden but read by screen readers. */
 export const srOnly = "sr-only";
 
+/**
+ * A 44 px hit area around a small control without changing how it looks: on phones and on any touch screen
+ * (iPad portrait and landscape). The control must not clip overflow.
+ */
+export const touchTarget =
+  "relative max-md:after:absolute max-md:after:left-1/2 max-md:after:top-1/2 max-md:after:h-11 max-md:after:w-full max-md:after:min-w-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[''] pointer-coarse:after:absolute pointer-coarse:after:left-1/2 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:w-full pointer-coarse:after:min-w-11 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-['']";
+
 /** Mirrors a direction icon in right-to-left layouts. */
 export const mirror = "rtl:-scale-x-100";

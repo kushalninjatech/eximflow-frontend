@@ -5,7 +5,8 @@
 // blocked ones still need), inland transport (SHP-18), required documents progress and the next deadlines.
 import Link from "next/link";
 import { cn } from "@/lib/cn";
-import { Button, Countdown, IconArrowRight, IconCheck, IconPlus, Ring, Tooltip, touchTarget } from "@/components/ui";
+import { Button, Countdown, IconArrowRight, IconCheck, IconPlus, Ring, Tooltip } from "@/components/ui";
+import { touchTarget } from "@/components/ui/styles";
 import { AiMark } from "@/components/ai";
 import { formatInZones } from "@/lib/format";
 import { useNow } from "@/lib/use-now";

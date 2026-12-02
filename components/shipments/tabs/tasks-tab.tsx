@@ -6,7 +6,8 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { cn } from "@/lib/cn";
-import { Button, Checkbox, Countdown, DateInput, EmptyState, IconPlus, Pill, Select, TextInput, touchTarget, useToast } from "@/components/ui";
+import { Button, Checkbox, Countdown, DateInput, EmptyState, IconPlus, Pill, Select, TextInput, useToast } from "@/components/ui";
+import { touchTarget } from "@/components/ui/styles";
 import { AiMark } from "@/components/ai";
 import { isApiError } from "@/lib/api/core/errors";
 import { useErrorText } from "@/lib/i18n/errors";
