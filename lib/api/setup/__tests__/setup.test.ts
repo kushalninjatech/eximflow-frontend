@@ -4,7 +4,8 @@ import { OPERATIONS } from "@/lib/api/operations.gen";
 import { keysForEvent } from "@/lib/api/stream";
 import { registerSetupDomains } from "@/lib/api/setup";
 
-const MINE = ["ONB-", "SET-", "IMX-", "TLY-", "FX-01", "MSG-02", "TPL-01", "TPL-02", "AI-08"];
+// MSG-02 (lib/api/messages) and TPL-01/02 (lib/api/documents) are served by the domains that own them.
+const MINE = ["ONB-", "SET-", "IMX-", "TLY-", "FX-01", "AI-08"];
 
 describe("setup domains", () => {
   it("serve every operation tagged with our screens in mock mode", () => {

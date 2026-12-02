@@ -11,8 +11,6 @@ export const SETUP_STREAM_RULES: Record<string, string[][]> = {
   "invitation.": [["workspace", "list_invitations"]],
   "membership.": [["workspace", "list_members"], ["roles"]],
   "fx_rate.": [["fx-rates"]],
-  "message_template.": [["message-templates"]],
-  "document_template.": [["document-templates"]],
   "import.": [["imports"]],
   "export.": [["exports"]],
   "integration.": [["integrations"], ["onboarding"]],

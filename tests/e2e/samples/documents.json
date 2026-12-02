@@ -1,0 +1,9 @@
+{
+  "/documents/[id]": ["61413d6d-fe7d-4ce2-8dc6-2283b58e8d50", "e42fcbf5-29b9-40f2-8c14-7b4b9bf4cbc0"],
+  "/documents/[id]/edit": ["e42fcbf5-29b9-40f2-8c14-7b4b9bf4cbc0"],
+  "/documents/[id]/review": ["8f221d8d-8b96-49b4-a5b4-9887d7bd143e"],
+  "/shipments/[id]/consistency": ["EXP-0409"],
+  "/document-sets/[id]": ["5eb46ce9-7f71-4e14-8077-f7d370a06326"],
+  "/settings/templates/[type]": ["CI"],
+  "/settings/templates/[type]/design": ["CI"]
+}

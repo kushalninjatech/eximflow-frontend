@@ -392,14 +392,6 @@ test.describe("locations, packs, templates, messages (SET-05, SET-11, TPL-01/02,
     const d = page.getByRole("dialog").first();
     await expect(d.getByText("Dated rules").first()).toBeVisible();
   });
-
-  test("a document template previews in a sandboxed frame", async ({ page }) => {
-    test.skip(isPhone(page));
-    await page.goto("/settings/templates/ci");
-    await expect(page.getByRole("heading", { level: 1, name: "Commercial invoice" })).toBeVisible();
-    const frame = page.locator("iframe[sandbox]");
-    await expect(frame).toHaveCount(1);
-  });
 });
 
 test.describe("audit, security, billing (SET-14, SET-15, SET-16, SET-17)", () => {

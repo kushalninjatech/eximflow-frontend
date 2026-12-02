@@ -1,172 +1,365 @@
-import type { Tone } from "@/lib/api/core/types";
+/**
+ * Types for Group I (documents and templates). Everything the backend publishes comes from the generated contract
+ * (`lib/api/schema.d.ts`); the few shapes for endpoints that aren't in openapi.json yet (document sets, courier
+ * dispatches, per-buyer template variants, the consistency matrix) are written here and marked `MOCK`.
+ */
+import type { Schema } from "@/lib/api/core/typed";
 
-export type DocumentKind = "bl_draft" | "booking_confirmation" | "packing_list" | "certificate_of_origin" | "certificate_of_analysis";
+/**
+ * openapi-typescript marks request fields that have a server default as required; the server fills them when
+ * they're left out, so the inputs this module takes make them optional again.
+ */
+export type WithDefaults<T, K extends keyof T> = Omit<T, K> & Partial<Pick<T, K>>;
 
-/** Reading (extraction) progress of an inbound document. */
-export type ExtractionStatus = "reading" | "extracted" | "failed";
+/* ---------------- documents (DOC-01, DOC-02, DOC-05) ---------------- */
 
-/** Review state after Document check. */
-export type ReviewStatus = "reading" | "needs_review" | "correction_requested" | "checked";
+export type DocumentRead = Schema<"DocumentRead">;
+export type DocumentDetail = Schema<"DocumentDetail">;
+export type DocumentPage = Schema<"Page_DocumentRead_">;
+export type DocumentPageImage = Schema<"DocumentPageRead">;
+export type DocumentVersionRef = Schema<"DocumentVersionRef">;
+export type DocumentSource = Schema<"DocumentSource">;
+export type DocumentStatus = Schema<"DocumentStatus">;
+export type RenderStatus = Schema<"RenderStatus">;
+/** `PATCH /documents/{id}`: only the fields sent change. */
+export type DocumentUpdate = Partial<Schema<"DocumentUpdate">>;
+export type DocumentReview = Schema<"DocumentReview">;
+export type UploadDocumentBody = Schema<"Body_upload_document">;
+export type SubjectType = Schema<"SubjectType">;
+export type SignedUrl = Schema<"SignedUrlRead">;
+export type DocumentType = Schema<"DocumentTypeRead">;
+export type DocumentCategory = Schema<"DocumentCategory">;
+export type CanonicalField = Schema<"CanonicalFieldRead">;
 
-export type DocumentListFilter = "all" | "needs_review" | "correction_requested" | "checked";
-
-export type FindingSeverity = "blocking" | "warning" | "info";
-
-/** The person's call on one finding. */
-export type FindingDecision = "correct" | "accept" | "dismiss";
-
-export interface DocumentSource {
-  /** Who issued it: "Evergreen". */
-  from: string;
-  /** Who passed it on: "BlueWave". */
-  via?: string;
-  channel: "email" | "whatsapp" | "upload";
+/** `GET /documents` filters (`list_documents`). */
+export interface DocumentFilters {
+  shipment_id?: string | null;
+  sales_order_id?: string | null;
+  purchase_order_id?: string | null;
+  document_type_code?: string | null;
+  status?: DocumentStatus | null;
+  include_superseded?: boolean;
+  include_archived?: boolean;
 }
 
-export interface FindingCounts {
-  blocking: number;
-  warning: number;
-  open: number;
-  /** Blocking findings that still need a decision. */
-  open_blocking: number;
-  /** Findings the person added to the correction request. */
-  to_correct: number;
-  total: number;
+/** What the upload dialog (DOC-02) sends: the file plus its metadata (multipart). */
+export interface UploadDocumentInput extends Omit<UploadDocumentBody, "file" | "source"> {
+  file: Blob;
+  /** Defaults to "received". */
+  source?: DocumentSource;
+  /** The file's name when `file` is a Blob without one. */
+  filename?: string;
 }
 
-/** The shipment cut-off a document matters for, e.g. the SI cut-off for a BL draft. */
-export interface DocumentCutoff {
-  /** "SI cut-off" */
-  label: string;
-  at: string;
+/* ---------------- generated documents (DOC-03, DOC-04, DOC-06, DOC-07, DOC-08) ---------------- */
+
+export type ComposeDocType = Schema<"ComposeDocType">;
+export type GenerateRequest = WithDefaults<Schema<"GenerateRequest">, "ai_assist">;
+export type GeneratedDocument = Schema<"GeneratedDocumentRead">;
+export type GeneratedDocumentPage = Schema<"GeneratedDocumentPage">;
+export type GeneratedStatus = Schema<"GeneratedStatus">;
+export type FindingSummary = Schema<"FindingSummary">;
+export type Severity = Schema<"Severity">;
+export type ExportFormat = Schema<"app__core__compose_constants__ExportFormat">;
+export type ApprovalStatus = Schema<"ApprovalStatus">;
+
+export interface GeneratedFilters {
+  shipment_id?: string | null;
+  sales_order_id?: string | null;
+  quotation_id?: string | null;
+  purchase_order_id?: string | null;
+  type?: ComposeDocType | null;
 }
 
-/** Review states a person can set by hand on the Documents board (`PATCH /documents/{id}`). */
-export type ManualReviewStatus = "needs_review" | "checked";
+export type DocumentData = Schema<"DocumentDataRead">;
+export type DocumentDataUpdate = Schema<"DocumentDataUpdate">;
+export type OverrideLog = Schema<"OverrideLogRead">;
+export type Override = Schema<"OverrideRead">;
+export type DocumentVersion = Schema<"DocumentVersionRead">;
+export type DocumentDiff = Schema<"DocumentDiffRead">;
+export type DiffChange = Schema<"DiffChange">;
+export type FinalizeResult = Schema<"FinalizeResult">;
+export type ReviseRequest = Schema<"ReviseRequest">;
+export type Revision = Schema<"RevisionRead">;
 
-export interface DocumentsViewPreference {
-  view: "list" | "board" | "timeline" | "calendar";
-  group_by: "status" | "shipment";
+/** JSON as the data editor sees it (`DocumentDataRead.data` / `.base`). */
+export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+
+/* ---------------- received documents: fields, evidence, AI reading (DOC-05, DOC-13) ---------------- */
+
+export type DocumentFields = Schema<"DocumentFieldsRead">;
+export type FieldGroupRead = Schema<"FieldGroupRead">;
+export type DocumentField = Schema<"FieldRead">;
+export type FieldEvidence = Schema<"EvidenceRead">;
+export type EvidenceBoxRead = Schema<"BoxRead">;
+export type FieldDataType = Schema<"FieldDataType">;
+export type FieldGroup = Schema<"FieldGroup">;
+export type FieldSummary = Schema<"FieldSummary">;
+export type FieldRef = Schema<"FieldRef">;
+export type FieldCorrection = Schema<"FieldCorrectionIn">;
+export type FieldStatus = Schema<"app__core__document_constants__FieldStatus">;
+export type EvidenceSourceKind = Schema<"app__core__document_constants__EvidenceSource">;
+export type ExtractionRun = Schema<"ExtractionRunRead">;
+export type ExtractionStatus = Schema<"ExtractionStatus">;
+export type FieldSignals = Schema<"FieldSignalsRead">;
+export type ReviewReason = Schema<"ReviewReason">;
+export type Threshold = Schema<"ThresholdRead">;
+export type ThresholdSet = Schema<"ThresholdSet">;
+export type CalibrationRequest = WithDefaults<Schema<"CalibrationRequest">, "min_support" | "target_precision">;
+export type CalibrationResult = Schema<"CalibrationResult">;
+export type LabelledScore = Schema<"LabelledScore">;
+
+/* ---------------- document check (DOC-09, DOC-13, SHP-03f) ---------------- */
+
+export type CheckRunRequest = Schema<"CheckRunRequest">;
+export type CheckRun = Schema<"CheckRunRead">;
+export type CheckRunTrigger = Schema<"CheckRunTrigger">;
+export type CheckOperator = Schema<"CheckOperator">;
+export type Discrepancy = Schema<"app__schemas__check__DiscrepancyRead">;
+export type DiscrepancyPage = Schema<"Page_DiscrepancyRead_">;
+export type DiscrepancyStatus = Schema<"DiscrepancyStatus">;
+export type DiscrepancyDecision = Schema<"DiscrepancyDecision">;
+export type DiscrepancySource = Schema<"app__rules__checks__model__EvidenceSource">;
+export type CorrectionRequestCreate = WithDefaults<Schema<"CorrectionRequestCreate">, "channel">;
+export type ProposalOutcome = Schema<"ProposalOutcome">;
+export type ApprovalRead = Schema<"ApprovalRead">;
+export type CheckWorkflow = Schema<"CheckWorkflowRead">;
+export type DiscrepancyAiReview = Schema<"DiscrepancyAIReviewRead">;
+export type CorrectionDraft = Schema<"CorrectionDraftRead">;
+
+export interface DiscrepancyFilters {
+  shipment_id?: string | null;
+  status?: DiscrepancyStatus[] | null;
+  severity?: Severity | null;
 }
 
-export interface DocumentSummary {
+/* ---------------- required documents (DOC-12) ---------------- */
+
+export type ShipmentRequirements = Schema<"ShipmentRequirements">;
+export type RequiredDocument = Schema<"app__schemas__shipment_requirement__RequiredDocumentRead">;
+export type RequirementCreate = WithDefaults<Schema<"app__schemas__shipment_execution__RequirementCreate">, "level" | "provider">;
+export type RequirementUpdate = Schema<"app__schemas__shipment_execution__RequirementUpdate">;
+export type WaiveRequest = Schema<"WaiveRequest">;
+export type RequiredDocStatus = Schema<"RequiredDocStatus">;
+export type RequirementLevel = Schema<"RequirementLevel">;
+export type RequirementStage = Schema<"RequirementStage">;
+export type Provider = Schema<"Provider">;
+
+/* ---------------- templates and brand (TPL-01, TPL-02) ---------------- */
+
+export type DocumentTemplate = Schema<"DocumentTemplateRead">;
+export type DocumentTemplatePage = Schema<"DocumentTemplatePage">;
+export type DocumentTemplateCreate = WithDefaults<Schema<"DocumentTemplateCreate">, "is_active" | "is_default" | "letterhead_lines" | "locale" | "variant">;
+export type DocumentTemplateUpdate = Schema<"DocumentTemplateUpdate">;
+export type BuiltinTemplate = Schema<"BuiltinTemplateRead">;
+export type TemplatePreviewRequest = WithDefaults<Schema<"TemplatePreviewRequest">, "letterhead_lines">;
+export type Brand = Schema<"BrandRead">;
+export type BrandImage = Schema<"BrandImageRead">;
+
+/* ---------------- MOCK: per-buyer template variants (TPL-03) ---------------- */
+
+/** Layout options a buyer variant can switch (TPL-03). */
+export interface VariantOptions {
+  show_hs_codes: boolean;
+  show_net_weight: boolean;
+  show_origin_per_line: boolean;
+  /** Packing lists usually hide prices; some buyers want them. */
+  show_unit_prices: boolean;
+  show_buyer_po: boolean;
+  /** Print the totals in words (common on invoices for South Asia, Middle East and LatAm banks). */
+  amount_in_words: boolean;
+}
+
+/** MOCK: `/templates/{doc_type}/variants` is not in openapi.json (API_PLAN: P1, "new"). */
+export interface TemplateVariant {
   id: string;
-  kind: DocumentKind;
-  /** "BL draft", "Packing list" */
-  kind_label: string;
-  /** "BL draft v2" */
-  title: string;
+  document_type_code: ComposeDocType;
+  party_id: string;
+  party_name: string;
+  party_country: string;
+  /** The language this buyer's documents print in (BCP 47, e.g. "es", "pt-BR"). */
+  locale: string;
+  /** The workspace template the variant starts from; null = the type's default template. */
+  template_id: string | null;
+  options: VariantOptions;
+  /** Wording that replaces the template's for this buyer, by slot. */
+  wording: Partial<Record<VariantWordingSlot, string>>;
+  notes: string | null;
+  version: number;
+  created_at: string;
+  updated_at: string;
+  archived_at: string | null;
+}
+
+export type VariantWordingSlot = "declaration" | "payment_note" | "marks_note" | "footer";
+
+export interface TemplateVariantCreate {
+  party_id: string;
+  locale?: string;
+  template_id?: string | null;
+  options?: Partial<VariantOptions>;
+  wording?: TemplateVariant["wording"];
+  notes?: string | null;
+}
+
+export type TemplateVariantUpdate = Partial<Omit<TemplateVariantCreate, "party_id">>;
+
+/* ---------------- MOCK: document sets (DOC-10) ---------------- */
+
+export type DocumentSetPurpose = "bank_presentation" | "buyer" | "customs_broker" | "insurer" | "other";
+export type DocumentSetStatus = "draft" | "merged" | "awaiting_approval" | "sent";
+
+export interface DocumentSetItem {
+  document_id: string;
+  document_type_code: string;
+  doc_number: string | null;
+  /** Position in the merged PDF, 1-based. */
+  position: number;
+  originals: number;
+  copies: number;
+  page_count: number | null;
+  /** Locked (finalised) when the set was last saved. */
+  final: boolean;
+}
+
+/** MOCK: `/document-sets` is not in openapi.json (API_PLAN: P1, "new"). */
+export interface DocumentSet {
+  id: string;
+  name: string;
+  shipment_id: string;
   shipment_ref: string;
-  customer: string;
-  cargo: string;
-  source: DocumentSource;
-  received_at: string;
-  /** When reading finished; null while reading. */
-  read_at: string | null;
-  /** When the review finished (checked or correction requested); null until then. */
-  reviewed_at: string | null;
-  cutoff: DocumentCutoff | null;
-  extraction: ExtractionStatus;
-  review: ReviewStatus;
-  fields_count: number;
-  /** 0..1, null while reading. */
-  lowest_confidence: number | null;
-  finding_counts: FindingCounts;
-}
-
-export interface FieldEvidence {
-  page: number;
-  /** Normalised [x, y, w, h] on the page image (0..1). */
-  bbox?: [number, number, number, number];
-  quote: string;
-}
-
-export interface DocumentField {
-  key: string;
-  label: string;
-  value: string;
-  confidence: number;
-  status: "match" | "mismatch" | "check";
-  /** Sources it was compared with: "Invoice", "Booking". */
-  compared_with: string[];
-  evidence: FieldEvidence;
-}
-
-export interface Finding {
-  id: string;
-  /** 1-based number shown on the page and the card. */
-  n: number;
-  field: string;
-  title: string;
-  severity: FindingSeverity;
-  /** Value on this document. */
-  current: string;
-  /** Value the sources agree on. */
-  expected: string;
-  expected_source: string;
-  reasoning: string;
-  /** Line used in the correction request, e.g. "HS code: 5205.23 (not 5205.24)". */
-  correction: string;
-  decision: FindingDecision | null;
-}
-
-/** A run of text on the rendered page; `field` ties it to a finding's highlight. */
-export interface PaperSpan {
-  text: string;
-  field?: string;
-  /** Show the finding number inline before this span (when the label is not numbered). */
-  marker?: boolean;
-}
-
-export interface PaperCell {
-  label?: string;
-  /** Number this cell's label with the finding on `field`. */
-  label_field?: string;
-  lines: PaperSpan[][];
-}
-
-/** A row of the rendered page: one full-width block or cells laid out on a grid. */
-export interface PaperRow {
-  /** Grid column weights, e.g. [1, 1] or [1.2, 0.8, 2, 1]. Defaults to one column. */
-  cols?: number[];
-  /** Span both halves of the page (default) or one half. */
-  half?: boolean;
-  heading?: { title: string; reference: string };
-  cells: PaperCell[];
-}
-
-export interface DocumentDetail extends DocumentSummary {
-  page_count: number;
-  /** Issuer's reference, e.g. the B/L number. */
-  reference: string;
-  /** "v3" — what the corrected version will be called. */
-  next_version_label: string;
-  compared_with: { label: string; ok: boolean }[];
-  fields: DocumentField[];
-  findings: Finding[];
-  /** One-line summary of the matching fields: "containers, seals, packages…" */
-  matched_summary: string;
-  /** Who receives correction requests for this document. */
-  correction_recipient: { name: string; short_name: string; role: string; recipient_class: "forwarder" | "supplier" | "carrier" };
-  /** Pending or sent correction request created from this review. */
-  correction_approval_id: string | null;
-  /** Text layer of each page for the mock renderer. The http adapter serves page images instead. */
-  layout?: PaperRow[];
-}
-
-export interface SendCorrectionResult {
-  document: DocumentDetail;
+  purpose: DocumentSetPurpose;
+  lc_id: string | null;
+  recipient_party_id: string | null;
+  recipient_name: string | null;
+  items: DocumentSetItem[];
+  status: DocumentSetStatus;
+  merged_document_id: string | null;
+  merged_at: string | null;
   approval_id: string | null;
+  note: string | null;
+  version: number;
+  created_at: string;
+  updated_at: string;
+  archived_at: string | null;
 }
 
-export const SEVERITY: Record<FindingSeverity, { label: string; tone: Tone }> = {
-  blocking: { label: "Blocking", tone: "block" },
-  warning: { label: "Check", tone: "warn" },
-  info: { label: "Info", tone: "info" },
-};
+export interface DocumentSetItemInput {
+  document_id: string;
+  originals?: number;
+  copies?: number;
+}
 
-export const DECISION_LABEL: Record<FindingDecision, string> = {
-  correct: "Added to correction request",
-  accept: "Accepted as is",
-  dismiss: "Marked not an issue",
-};
+export interface DocumentSetCreate {
+  name: string;
+  shipment_id: string;
+  purpose: DocumentSetPurpose;
+  lc_id?: string | null;
+  recipient_party_id?: string | null;
+  items: DocumentSetItemInput[];
+  note?: string | null;
+}
+
+export type DocumentSetUpdate = Partial<Omit<DocumentSetCreate, "shipment_id">>;
+
+export interface DocumentSetSend {
+  recipient_party_id: string;
+  recipient_contact_ids: string[];
+  channel?: "email" | "portal";
+  note?: string | null;
+}
+
+/* ---------------- MOCK: courier dispatches (DOC-11) ---------------- */
+
+export type Courier = "dhl" | "fedex" | "ups" | "aramex" | "tnt" | "bluedart" | "other";
+export type DispatchStatus = "prepared" | "sent" | "delivered" | "returned";
+
+export interface DispatchContent {
+  document_id: string | null;
+  label: string;
+  originals: number;
+  copies: number;
+}
+
+/** MOCK: `/courier-dispatches` is not in openapi.json (API_PLAN: P1, "new"). */
+export interface CourierDispatch {
+  id: string;
+  shipment_id: string;
+  shipment_ref: string;
+  document_set_id: string | null;
+  courier: Courier;
+  courier_name: string | null;
+  awb: string;
+  recipient_party_id: string | null;
+  recipient_name: string;
+  recipient_country: string;
+  contents: DispatchContent[];
+  status: DispatchStatus;
+  sent_at: string | null;
+  delivered_at: string | null;
+  tracking_url: string | null;
+  note: string | null;
+  version: number;
+  created_at: string;
+  updated_at: string;
+  archived_at: string | null;
+}
+
+export interface CourierDispatchCreate {
+  shipment_id: string;
+  document_set_id?: string | null;
+  courier: Courier;
+  courier_name?: string | null;
+  awb: string;
+  recipient_party_id?: string | null;
+  recipient_name: string;
+  recipient_country: string;
+  contents: DispatchContent[];
+  note?: string | null;
+}
+
+export interface CourierDispatchUpdate extends Partial<Omit<CourierDispatchCreate, "shipment_id">> {
+  status?: DispatchStatus;
+  sent_at?: string | null;
+  delivered_at?: string | null;
+}
+
+/* ---------------- MOCK: consistency matrix (DOC-09) ---------------- */
+
+export type ConsistencyCellState = "match" | "mismatch" | "missing" | "not_applicable";
+
+export interface ConsistencySourceColumn {
+  /** "MASTER" (the records) or a document type code ("CI", "PL", "BL_DRAFT", "LC"…), as the check names sources. */
+  source: string;
+  document_id: string | null;
+  document_type_code: string | null;
+  doc_number: string | null;
+}
+
+export interface ConsistencyCell {
+  value: string | null;
+  document_id: string | null;
+  evidence_ref: string | null;
+  state: ConsistencyCellState;
+}
+
+export interface ConsistencyRow {
+  field_key: string;
+  label: string;
+  /** The source every other cell is compared with. */
+  reference: string;
+  cells: Record<string, ConsistencyCell>;
+  state: "match" | "mismatch" | "missing";
+  discrepancy_ids: string[];
+  severity: Severity | null;
+}
+
+/** MOCK: `GET /shipments/{id}/consistency` is not in openapi.json (API_PLAN: P1, "new"). */
+export interface ConsistencyMatrix {
+  shipment_id: string;
+  check_run_id: string | null;
+  computed_at: string;
+  columns: ConsistencySourceColumn[];
+  rows: ConsistencyRow[];
+  counts: { match: number; mismatch: number; missing: number };
+}

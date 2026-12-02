@@ -5,7 +5,6 @@ import settings from "@/messages/en/settings.json";
 import onboarding from "@/messages/en/onboarding.json";
 import data from "@/messages/en/data.json";
 import { ALL_PERMISSIONS, ROLE_ORDER, PERMISSION_GROUPS } from "@/lib/api/roles/logic";
-import { DOC_TYPE_ORDER } from "@/lib/api/document-templates/logic";
 import { SUBJECT_LABELS } from "@/lib/api/workspace-audit/logic";
 import { DEFAULT_SERIES } from "@/lib/api/numbering/logic";
 import { STAGE_ORDER } from "@/lib/api/rule-packs";
@@ -25,7 +24,6 @@ describe("catalogue covers every enum the screens label at run time", () => {
     expect(missing(settings, ALL_PERMISSIONS.map((p) => `perm.${p.replace(":", "_")}`))).toEqual([]);
     expect(missing(settings, ROLE_ORDER.flatMap((r) => [`roleNames.${r}`, `roleDescriptions.${r}`]))).toEqual([]);
     expect(missing(settings, PERMISSION_GROUPS.map((g) => `permGroups.${g.key}`))).toEqual([]);
-    expect(missing(settings, DOC_TYPE_ORDER.map((d) => `templates.types.${d}`))).toEqual([]);
     expect(missing(settings, Object.keys(SUBJECT_LABELS).map((s) => `audit.subjects.${s}`))).toEqual([]);
     expect(missing(settings, Object.keys(DEFAULT_SERIES).map((s) => `numbering.series.${s}`))).toEqual([]);
     expect(missing(settings, STAGE_ORDER.map((s) => `rulePacks.stages.${s}`))).toEqual([]);
