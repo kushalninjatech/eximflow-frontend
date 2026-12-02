@@ -64,9 +64,12 @@ export function DocumentPaper({ title, number, date, from, to, meta = [], lines,
       aria-label={`${title} ${number}`}
     >
       {draft && (
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center text-[10cqw] font-bold uppercase tracking-[0.2em] text-(--paper-watermark) [transform:rotate(-24deg)]">
-          {t("paper.draft")}
-        </span>
+        // Drawn as generated content: a faint mark, not text, so contrast checks and copy-paste skip it.
+        <span
+          aria-hidden="true"
+          data-mark={t("paper.draft")}
+          className="pointer-events-none absolute inset-0 flex items-center justify-center text-[10cqw] font-bold uppercase tracking-[0.2em] text-(--paper-watermark) [transform:rotate(-24deg)] after:content-[attr(data-mark)]"
+        />
       )}
       <header className="flex items-start justify-between gap-6 border-b border-(--paper-line) pb-[3%]">
         <div>
