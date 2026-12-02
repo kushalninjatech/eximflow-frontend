@@ -385,6 +385,17 @@ test.describe("remaining dialogs (CUS-02, LC-04, LC-06, BNK-04)", () => {
     await expect(page.getByText("Accepted").first()).toBeVisible();
   });
 
+  test("scheme flags read as words, and the broker's charges total is formatted (CUS-01, CUS-02)", async ({ page }) => {
+    test.skip(isPhone(page), "the Schemes column is a desktop column");
+    await page.setViewportSize({ width: 1920, height: 1000 });
+    await page.goto("/customs");
+    await expect(page.getByText("Customs declarations").first()).toBeVisible();
+    await expect(page.getByText(/IGST_PAID|igst_paid/)).toHaveCount(0);
+    await page.goto(`/customs/jobs/sh000000-0000-4000-8000-000000000001`);
+    await expect(page.getByText("14,200.00").first()).toBeVisible();
+    await expect(page.getByText("1,451.00").first()).toBeVisible();
+  });
+
   test("dark mode: registers and records keep readable contrast", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
     for (const path of ["/customs", "/letters-of-credit", "/bank-submissions", `/letters-of-credit/${ID.lcAlNoor}/utilisation`]) {
