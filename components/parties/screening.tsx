@@ -88,7 +88,9 @@ export function ScreeningDialog({ open, partyId, country, onClose }: { open: boo
       check={(v) => issuesToErrors(validateScreening(body(v)), (i) => t(`screening.issues.${i.code}`))}
       onSubmit={async (v) => {
         const b = body(v);
-        await record.mutateAsync({ ...b, screened_at: new Date(`${b.screened_at}T12:00:00Z`).toISOString() });
+        // Midday UTC for a past date; for today, never later than now (midday UTC is still ahead before 12:00 UTC).
+        const at = Math.min(Date.parse(`${b.screened_at}T12:00:00Z`), Date.now());
+        await record.mutateAsync({ ...b, screened_at: new Date(at).toISOString() });
         toast(t("screening.saved", { result: t(`screening.results.${b.result}`) }), { tone: b.result === "clear" ? "ok" : "warn" });
       }}
     />

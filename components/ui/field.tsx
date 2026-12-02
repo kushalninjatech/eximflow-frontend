@@ -65,7 +65,7 @@ export function Field({ id, label, labelHidden, hint, error, required, optional,
               *
             </span>
           )}
-          {optional && <span className="text-[12px] font-normal text-ink-5">{t("field.optional")}</span>}
+          {optional && <span className="text-[12px] font-normal text-ink-4">{t("field.optional")}</span>}
         </label>
       )}
       {hidden ? (
