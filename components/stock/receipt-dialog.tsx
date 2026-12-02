@@ -2,7 +2,7 @@
 
 // GRN-01 Goods receipt
 import { useMemo, useState } from "react";
-import { Button, DateInput, Dialog, NumberInput, Select, TextInput, Textarea, useToast } from "@/components/ui";
+import { Button, DateInput, Dialog, NumberInput, Select, TextInput, Textarea, useToast, unitLabel } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { checkReceiptLine, receiptDraft, receiptProgress, type GoodsReceiptLineIn } from "@/lib/api/stock";
 import { useCreateGoodsReceipt, useGoodsReceipts, useWarehouses } from "@/lib/api/stock/hooks";
@@ -149,7 +149,7 @@ function ReceiptForm({ purchaseOrderId, onClose, onDone }: { purchaseOrderId: st
                 </div>
                 {l.include && (
                   <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4 wide:grid-cols-8">
-                    <NumberInput label={t("grn.received")} value={l.received_qty} onChange={(v) => setLine(i, { received_qty: v, accepted_qty: l.rejected_qty && l.rejected_qty !== "0" ? l.accepted_qty : v })} scale={3} min="0" error={f("received_qty")} suffix={<span className="text-[11px] text-ink-4">{pl.unit}</span>} />
+                    <NumberInput label={t("grn.received")} value={l.received_qty} onChange={(v) => setLine(i, { received_qty: v, accepted_qty: l.rejected_qty && l.rejected_qty !== "0" ? l.accepted_qty : v })} scale={3} min="0" error={f("received_qty")} suffix={<span className="text-[11px] text-ink-4">{unitLabel(pl.unit)}</span>} />
                     <NumberInput label={t("grn.accepted")} value={l.accepted_qty} onChange={(v) => setLine(i, { accepted_qty: v })} scale={3} min="0" error={f("accepted_qty")} />
                     <NumberInput label={t("grn.rejected")} value={l.rejected_qty} onChange={(v) => setLine(i, { rejected_qty: v })} scale={3} min="0" error={f("rejected_qty")} />
                     <TextInput label={t("grn.rejectionReason")} value={l.rejection_reason ?? ""} onChange={(v) => setLine(i, { rejection_reason: v })} error={f("rejection_reason")} disabled={!l.rejected_qty || l.rejected_qty === "0"} />

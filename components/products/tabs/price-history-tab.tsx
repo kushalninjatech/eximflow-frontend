@@ -3,7 +3,7 @@
 // PRD-03h Price history
 import { useMemo, useState } from "react";
 import { DataTable, DateText, NotStated, StatusText, type TableColumn } from "@/components/patterns";
-import { Checkbox, DateInput, RefChip, Select, Skeleton } from "@/components/ui";
+import { Checkbox, DateInput, RefChip, Select, Skeleton, unitLabel } from "@/components/ui";
 import { formatDecimal } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import type { PriceHistoryEntry, ProductDetail } from "@/lib/api/products";
@@ -50,7 +50,7 @@ export function PriceHistoryTab({ product: p }: { product: ProductDetail }) {
       { id: "ref", header: t("prices.ref"), kind: "ref", width: 136, value: (r) => r.ref, cell: (r) => <RefChip value={r.ref} href={subjectHref(r.kind, r.document_id) ?? undefined} size="sm" />, card: "title" },
       { id: "buyer", header: t("prices.buyer"), minWidth: 180, value: (r) => r.buyer_name, cell: (r) => <span className="truncate">{r.buyer_name}</span>, card: "subtitle" },
       { id: "incoterm", header: t("prices.incoterm"), width: 150, hidden: true, value: (r) => r.incoterm, cell: (r) => (r.incoterm ? <span className="text-ink-2">{`${r.incoterm}${r.incoterm_place ? ` ${r.incoterm_place}` : ""}`}</span> : <NotStated />), card: "hidden" },
-      { id: "qty", header: t("prices.quantity"), width: 120, align: "end", value: (r) => r.quantity, cell: (r) => <span className="mono tabular">{formatDecimal(r.quantity, (r.quantity.split(".")[1] ?? "").replace(/0+$/, "").length)} <span className="text-ink-4">{r.unit}</span></span>, card: "meta" },
+      { id: "qty", header: t("prices.quantity"), width: 120, align: "end", value: (r) => r.quantity, cell: (r) => <span className="mono tabular">{formatDecimal(r.quantity, (r.quantity.split(".")[1] ?? "").replace(/0+$/, "").length)} <span className="text-ink-4">{unitLabel(r.unit)}</span></span>, card: "meta" },
       { id: "price", header: t("prices.unitPrice"), width: 140, align: "end", value: (r) => r.unit_price, cell: (r) => <span className="mono tabular font-medium text-ink">{price(r.unit_price)} <span className="font-normal text-ink-4">{r.currency}</span></span>, card: "badge" },
       { id: "discount", header: t("prices.discount"), width: 90, hidden: true, align: "end", value: (r) => r.discount_pct, cell: (r) => (Number(r.discount_pct) ? <span className="mono tabular">{r.discount_pct}%</span> : <span className="text-ink-5">—</span>), card: "hidden" },
       { id: "status", header: t("prices.status"), width: 130, hidden: true, value: (r) => r.status, cell: (r) => <StatusText tone={r.status === "draft" ? "neutral" : r.status === "accepted" || r.status === "confirmed" ? "ok" : "info"}>{r.status_label}</StatusText>, card: "hidden" },
@@ -72,7 +72,7 @@ export function PriceHistoryTab({ product: p }: { product: ProductDetail }) {
             <li key={`${b.buyer_id}-${b.currency}-${b.unit}`} className="flex flex-col gap-1.5 rounded-card border border-hairline bg-panel px-4 py-3 shadow-raise">
               <span className="truncate text-[13px] font-medium text-ink-2">{b.buyer_name}</span>
               <span className="mono tabular text-[20px] font-semibold tracking-[-0.01em] text-ink">
-                {price(b.last_price)} <span className="text-[13px] font-normal text-ink-4">{b.currency}/{b.unit}</span>
+                {price(b.last_price)} <span className="text-[13px] font-normal text-ink-4">{b.currency}/{unitLabel(b.unit)}</span>
               </span>
               <span className="text-[12px] text-ink-4">
                 {t("prices.range", { min: price(b.min_price), max: price(b.max_price) })} · {t("prices.entries", { count: b.count })}

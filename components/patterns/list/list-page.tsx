@@ -134,7 +134,7 @@ export function ListPage<Row>(p: ListPageProps<Row>) {
       <Link
         href={primaryAction.href}
         title={primaryAction.shortcut ? t("list.shortcutHint", { key: primaryAction.shortcut }) : undefined}
-        className="press relative inline-flex h-8 items-center gap-1.5 rounded-control bg-ink px-3 text-[13px] font-medium text-on-ink hover:bg-ink-2 hover:text-on-ink max-md:h-11 max-md:w-11 max-md:justify-center max-md:px-0"
+        className="press relative inline-flex h-8 items-center gap-1.5 rounded-control bg-ink px-3 text-[13px] font-medium text-on-ink hover:bg-ink-2 hover:text-on-ink max-md:h-11 pointer-coarse:h-11 max-md:w-11 max-md:justify-center max-md:px-0"
       >
         <IconPlus size={14} />
         <span className="max-md:sr-only">{primaryAction.label}</span>
@@ -145,7 +145,7 @@ export function ListPage<Row>(p: ListPageProps<Row>) {
         onClick={primaryAction.onClick}
         disabled={!!primaryAction.disabledReason}
         title={primaryAction.disabledReason ?? (primaryAction.shortcut ? t("list.shortcutHint", { key: primaryAction.shortcut }) : undefined)}
-        className="press relative inline-flex h-8 items-center gap-1.5 rounded-control bg-ink px-3 text-[13px] font-medium text-on-ink hover:bg-ink-2 disabled:opacity-50 max-md:h-11 max-md:w-11 max-md:justify-center max-md:px-0"
+        className="press relative inline-flex h-8 items-center gap-1.5 rounded-control bg-ink px-3 text-[13px] font-medium text-on-ink hover:bg-ink-2 disabled:opacity-50 max-md:h-11 pointer-coarse:h-11 max-md:w-11 max-md:justify-center max-md:px-0"
       >
         <IconPlus size={14} />
         <span className="max-md:sr-only">{primaryAction.label}</span>
@@ -201,7 +201,7 @@ export function ListPage<Row>(p: ListPageProps<Row>) {
                 label={t("list.more")}
                 items={menu}
                 trigger={(tp) => (
-                  <button {...tp} type="button" aria-label={t("list.more")} className="press flex size-8 items-center justify-center rounded-control border border-control bg-panel text-ink-3 hover:bg-subtle hover:text-ink max-md:size-11">
+                  <button {...tp} type="button" aria-label={t("list.more")} className="press flex size-8 items-center justify-center rounded-control border border-control bg-panel text-ink-3 hover:bg-subtle hover:text-ink max-md:size-11 pointer-coarse:size-11">
                     <IconMore size={16} />
                   </button>
                 )}
@@ -225,7 +225,7 @@ export function ListPage<Row>(p: ListPageProps<Row>) {
             <IconArchive size={13} />
             {t("list.includingArchived", { noun })}
           </span>
-          <button type="button" onClick={() => list.set({ archived: false })} className="h-7 rounded-control px-2 text-ink-3 hover:bg-hover hover:text-ink max-md:h-11">
+          <button type="button" onClick={() => list.set({ archived: false })} className="h-7 rounded-control px-2 text-ink-3 hover:bg-hover hover:text-ink max-md:h-11 pointer-coarse:h-11">
             {t("list.hideArchived")}
           </button>
         </div>

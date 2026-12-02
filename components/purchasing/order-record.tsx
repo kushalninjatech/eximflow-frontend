@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArchiveDialog, DateText, FieldList, FilesPanel, HistoryDrawer, HistoryList, InlineField, NotStated, RecordPage, StatusText, useRecordWrite, type RecordAction } from "@/components/patterns";
 import { DraftWithAiButton } from "@/components/ai";
-import { Banner, Button, ButtonLink, Callout, ConfirmDialog, DateInput, Dialog, IconDoc, IconHistory, IconPrint, Pill, RefChip, TextInput, Textarea, useToast } from "@/components/ui";
+import { Banner, Button, ButtonLink, Callout, ConfirmDialog, DateInput, Dialog, IconDoc, IconHistory, IconPrint, Pill, RefChip, TextInput, Textarea, useToast, unitLabel } from "@/components/ui";
 import { useBreadcrumb } from "@/components/shell/shell-context";
 import { versionOf } from "@/lib/api/core/etag";
 import { isApiError } from "@/lib/api/core/errors";
@@ -347,7 +347,7 @@ function ReceiptsTab({ po, receipts, loading, canReceive, onReceive }: { po: Pur
                     </td>
                     {(["ordered", "received", "accepted", "rejected", "outstanding"] as const).map((k) => (
                       <td key={k} data-label={t(`receipts.${k}`)} className="mono tabular px-2 py-2 text-end">
-                        {p[k]} <span className="text-ink-4">{l.unit}</span>
+                        {p[k]} <span className="text-ink-4">{unitLabel(l.unit)}</span>
                       </td>
                     ))}
                     <td data-label={t("receipts.state")} className="px-4 py-2">

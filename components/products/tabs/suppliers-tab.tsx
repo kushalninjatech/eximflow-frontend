@@ -4,7 +4,7 @@
 import { useMe } from "@/lib/api/me";
 import { useState } from "react";
 import { DateText, HiddenForRole } from "@/components/patterns";
-import { Button, Checkbox, ConfirmDialog, CurrencyPicker, DateInput, Dialog, IconEdit, IconPlus, IconTrash, NumberInput, PartyChip, PartyPicker, Pill, Skeleton, Textarea, useToast } from "@/components/ui";
+import { Button, Checkbox, ConfirmDialog, CurrencyPicker, DateInput, Dialog, IconEdit, IconPlus, IconTrash, NumberInput, PartyChip, PartyPicker, Pill, Skeleton, Textarea, useToast, unitLabel } from "@/components/ui";
 import { formatDecimal } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import type { ProductDetail, ProductSupplier, ProductSupplierWrite } from "@/lib/api/products";
@@ -64,7 +64,7 @@ export function SuppliersTab({ product: p, readOnly }: { product: ProductDetail;
                   <HiddenForRole />
                 ) : s.last_price ? (
                   <span className="mono tabular text-[13.5px] text-ink">
-                    {formatDecimal(s.last_price, Math.max(2, (s.last_price.split(".")[1] ?? "").replace(/0+$/, "").length))} <span className="text-ink-4">{s.currency}/{s.unit}</span>
+                    {formatDecimal(s.last_price, Math.max(2, (s.last_price.split(".")[1] ?? "").replace(/0+$/, "").length))} <span className="text-ink-4">{s.currency}/{unitLabel(s.unit)}</span>
                   </span>
                 ) : (
                   <span className="text-[13px] text-ink-4">—</span>
@@ -200,7 +200,7 @@ function SupplierDialog({ product: p, link, costs, onClose }: { product: Product
         <NumberInput label={t("suppliers.lastPriceUnit", { unit: p.unit })} value={f.last_price} onChange={(v) => set("last_price", v)} scale={4} min="0" error={errs.last_price} hidden={!costs} optional />
         <CurrencyPicker label={t("suppliers.currency")} value={f.currency} onChange={(v) => set("currency", v)} error={errs.currency} hidden={!costs} />
         <NumberInput label={t("suppliers.leadTime")} value={f.lead_time_days} onChange={(v) => set("lead_time_days", v)} scale={0} min="0" suffix={<span className="text-[12px] text-ink-4">{t("suppliers.days")}</span>} error={errs.lead_time_days} optional />
-        <NumberInput label={t("suppliers.moq")} value={f.moq} onChange={(v) => set("moq", v)} scale={3} min="0" suffix={<span className="text-[12px] text-ink-4">{p.unit}</span>} error={errs.moq} optional />
+        <NumberInput label={t("suppliers.moq")} value={f.moq} onChange={(v) => set("moq", v)} scale={3} min="0" suffix={<span className="text-[12px] text-ink-4">{unitLabel(p.unit)}</span>} error={errs.moq} optional />
         <DateInput label={t("suppliers.approvedOn")} value={f.approved_on} onChange={(v) => set("approved_on", v ?? "")} optional />
         <div className="flex items-end pb-1">
           <Checkbox checked={f.preferred} onChange={(v) => set("preferred", v)} label={t("suppliers.makePreferred")} description={t("suppliers.preferredHint")} />

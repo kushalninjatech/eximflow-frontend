@@ -272,7 +272,7 @@ export function SalesOrderScreen({ id }: { id: string }) {
                         <ul className="m-0 flex list-none flex-col divide-y divide-line-soft p-0">
                           {so.purchase_orders.map((po) => (
                             <li key={po.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-[13px]">
-                              <Link href={`/purchasing/orders/${po.id}`} className="mono font-medium text-ink hover:text-action">
+                              <Link href={`/purchasing/orders/${po.id}`} className="mono font-medium text-ink hover:text-action relative max-md:after:absolute max-md:after:-inset-x-1 max-md:after:top-1/2 max-md:after:h-11 max-md:after:-translate-y-1/2 max-md:after:content-[''] pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-['']">
                                 {po.ref}
                               </Link>
                               <span className="text-ink-3">{supplierName(po.supplier_id) ?? t("fields.supplier")}</span>
@@ -305,7 +305,7 @@ export function SalesOrderScreen({ id }: { id: string }) {
                         <ul className="m-0 flex list-none flex-col divide-y divide-line-soft p-0">
                           {shipments.map((s) => (
                             <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-[13px]">
-                              <Link href={`/shipments/${s.id}`} className="mono font-medium text-ink hover:text-action">
+                              <Link href={`/shipments/${s.id}`} className="mono font-medium text-ink hover:text-action relative max-md:after:absolute max-md:after:-inset-x-1 max-md:after:top-1/2 max-md:after:h-11 max-md:after:-translate-y-1/2 max-md:after:content-[''] pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-['']">
                                 {s.ref}
                               </Link>
                               <span className="text-ink-3">{s.lines.map((l) => `${t("costing.lineN", { n: l.line_no })}: ${l.quantity} ${l.unit}`).join(" · ")}</span>

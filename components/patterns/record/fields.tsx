@@ -82,7 +82,7 @@ export function InlineField({ label, display, value, field = { type: "text" }, o
   const control = "w-full min-w-0 rounded-control border bg-panel px-2.5 text-[14px] text-ink outline-none focus:shadow-[0_0_0_3px_var(--color-action-tint)]";
 
   return (
-    <div className={cn("group/field grid min-h-10 grid-cols-[minmax(96px,38%)_1fr] items-start gap-3 border-b border-line-soft py-1.5 last:border-b-0", className)}>
+    <div className={cn("group/field grid min-h-10 grid-cols-[minmax(96px,min(38%,15rem))_1fr] items-start gap-3 border-b border-line-soft py-1.5 last:border-b-0", className)}>
       <dt className="pt-1.5 text-[13px] text-ink-4 max-md:pt-3">{label}</dt>
       <dd className="m-0 min-w-0">
         {hidden ? (
@@ -92,7 +92,7 @@ export function InlineField({ label, display, value, field = { type: "text" }, o
         ) : editing ? (
           <div className="flex flex-col gap-1.5">
             {field.type === "select" ? (
-              <select ref={ref} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={keys} aria-label={label} className={cn(control, "h-9 max-md:h-11", error ? "border-block" : "border-action")}>
+              <select ref={ref} value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={keys} aria-label={label} className={cn(control, "h-9 max-md:h-11 pointer-coarse:h-11", error ? "border-block" : "border-action")}>
                 <option value="">{t("form.choose")}</option>
                 {field.options?.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -115,7 +115,7 @@ export function InlineField({ label, display, value, field = { type: "text" }, o
                 onKeyDown={keys}
                 aria-label={label}
                 aria-invalid={!!error}
-                className={cn(control, "h-9 max-md:h-11", error ? "border-block" : "border-action", (field.type === "decimal" || field.type === "money") && "mono")}
+                className={cn(control, "h-9 max-md:h-11 pointer-coarse:h-11", error ? "border-block" : "border-action", (field.type === "decimal" || field.type === "money") && "mono")}
               />
             )}
             {error && (
@@ -124,7 +124,7 @@ export function InlineField({ label, display, value, field = { type: "text" }, o
               </p>
             )}
             <div className="flex gap-1.5">
-              <button type="button" onClick={() => void commit()} className="h-8 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink max-md:h-11">
+              <button type="button" onClick={() => void commit()} className="h-8 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink max-md:h-11 pointer-coarse:h-11">
                 {t("record.save")}
               </button>
               <button
@@ -133,7 +133,7 @@ export function InlineField({ label, display, value, field = { type: "text" }, o
                   setEditing(false);
                   setError(null);
                 }}
-                className="h-8 rounded-control px-2.5 text-[12.5px] text-ink-3 hover:bg-hover max-md:h-11"
+                className="h-8 rounded-control px-2.5 text-[12.5px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11"
               >
                 {t("common.cancel")}
               </button>
@@ -147,7 +147,7 @@ export function InlineField({ label, display, value, field = { type: "text" }, o
               setEditing(true);
             }}
             aria-label={t("record.editField", { field: label })}
-            className="-mx-2 flex min-h-8 w-[calc(100%+16px)] items-center justify-between gap-2 rounded-control px-2 text-left text-[14px] text-ink hover:bg-subtle max-md:min-h-11"
+            className="-mx-2 flex min-h-8 w-[calc(100%+16px)] items-center justify-between gap-2 rounded-control px-2 text-left text-[14px] text-ink hover:bg-subtle max-md:min-h-11 pointer-coarse:min-h-11"
           >
             <span className={cn("min-w-0 break-words", pending !== null && "opacity-60")}>{pending !== null ? pending || <NotStated /> : display}</span>
             <IconEdit size={13} className="shrink-0 text-ink-4 opacity-0 transition-opacity group-hover/field:opacity-100" />
@@ -239,10 +239,10 @@ export function SectionDrawer({ open, onClose, title, fields, initial, onSave, s
             <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-control bg-warn-tint px-3 py-2 text-[13px] text-warn-ink">
               {t("record.unsaved")}
               <span className="flex gap-1.5">
-                <button type="button" onClick={() => setConfirmClose(false)} className="h-8 rounded-control px-2.5 text-ink-2 hover:bg-panel max-md:h-11">
+                <button type="button" onClick={() => setConfirmClose(false)} className="h-8 rounded-control px-2.5 text-ink-2 hover:bg-panel max-md:h-11 pointer-coarse:h-11">
                   {t("record.keepEditing")}
                 </button>
-                <button type="button" onClick={close} className="h-8 rounded-control px-2.5 font-medium text-block-ink hover:bg-panel max-md:h-11">
+                <button type="button" onClick={close} className="h-8 rounded-control px-2.5 font-medium text-block-ink hover:bg-panel max-md:h-11 pointer-coarse:h-11">
                   {t("record.discard")}
                 </button>
               </span>
@@ -250,10 +250,10 @@ export function SectionDrawer({ open, onClose, title, fields, initial, onSave, s
           )}
           <div className="flex items-center justify-end gap-2">
             <span className="mr-auto text-[12px] text-ink-4 max-md:hidden">{t("record.saveHint")}</span>
-            <button type="button" onClick={close} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
+            <button type="button" onClick={close} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
               {t("common.cancel")}
             </button>
-            <button type="submit" disabled={busy} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11 max-md:flex-1">
+            <button type="submit" disabled={busy} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11 pointer-coarse:h-11 max-md:flex-1">
               {busy ? t("common.saving") : (saveLabel ?? t("record.saveSection", { section: title }))}
             </button>
           </div>

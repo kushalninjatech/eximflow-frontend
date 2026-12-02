@@ -190,7 +190,7 @@ export function ProformaScreen({ id }: { id: string }) {
       />
       <PageBody width="full" className="max-w-[1600px]">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-3">
-          <Link href={SALES_ROUTES.order(id)} className="mono font-medium text-ink hover:text-action">
+          <Link href={SALES_ROUTES.order(id)} className="mono font-medium text-ink hover:text-action relative max-md:after:absolute max-md:after:-inset-x-1 max-md:after:top-1/2 max-md:after:h-11 max-md:after:-translate-y-1/2 max-md:after:content-[''] pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-['']">
             {so.ref}
           </Link>
           <span>{so.customer_name}</span>

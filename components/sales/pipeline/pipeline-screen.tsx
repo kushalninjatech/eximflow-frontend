@@ -191,7 +191,7 @@ export function PipelineScreen() {
             {view && <PipelineSummary view={view} closed={closed} />}
             {v === "board" ? (
               <Board
-                label={t("titles.pipeline")}
+                label={t("pipeline.boardLabel")}
                 columns={columns}
                 getId={(i) => i.key}
                 getLabel={(i) => `${i.ref} · ${i.customer_name ?? t("common.prospect")}`}

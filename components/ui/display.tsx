@@ -12,7 +12,7 @@ import { HiddenForRole, NotStated } from "./field";
 import { useUiT } from "./i18n";
 import { IconAlert, IconArrowDown, IconArrowRight, IconArrowUp, IconCheck, IconCheckCircle, IconClose, IconCopy, IconInfo, IconOutside, IconXCircle } from "./icons";
 import { formatDecimal } from "./lib/decimal";
-import { convertQuantity, formatAmount, formatCompact, siblingUnits, unitLabel, unitWordKey } from "./lib/money";
+import { convertQuantity, formatAmount, formatCompact, moneyLocale, siblingUnits, unitLabel, unitWordKey } from "./lib/money";
 import { absoluteTime, countdownTone, relativeTime, shortDuration } from "./lib/time";
 import { Avatar } from "./primitives";
 import { touchTarget } from "./styles";
@@ -79,7 +79,7 @@ export function PartyChip({ name, country, role, outside, href, size = "md", cla
   );
   const cls = cn("inline-flex max-w-full min-w-0 items-center gap-1.5 align-middle", size === "sm" ? "text-[12.5px]" : "text-[13px]", className);
   return href ? (
-    <Link href={href} className={cn(cls, "rounded-sm hover:[&>span:nth-child(2)]:underline")}>
+    <Link href={href} className={cn(cls, touchTarget, "rounded-sm hover:[&>span:nth-child(2)]:underline")}>
       {body}
     </Link>
   ) : (
@@ -153,7 +153,7 @@ export function MoneyText({ amount, currency, base, baseInline, accounting, sign
   if (hidden) return <HiddenForRole className={className} />;
   if (amount === null || amount === undefined || amount === "") return <NotStated className={className} />;
   const exact = formatAmount(amount, currency, { locale, accounting, signed });
-  const body = compact ? formatCompact(amount, locale) : exact;
+  const body = compact ? formatCompact(amount, moneyLocale(locale, currency)) : exact;
   const sizes = { sm: "text-[12.5px]", md: "text-[13.5px]", lg: "text-[16px] font-semibold", xl: "text-[24px] font-semibold tracking-[-0.01em]" };
   const baseText = base ? t("money.baseEquivalent", { amount: formatAmount(base.amount, base.currency, { locale }), currency: base.currency, rate: base.rate ?? "", date: base.date ?? "" }) : null;
   const main = (

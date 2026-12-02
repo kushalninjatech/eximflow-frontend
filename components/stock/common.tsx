@@ -1,7 +1,7 @@
 "use client";
 
 /** Stock display bits: QC pill, expiry text, quantities. */
-import { Pill, StatusLabel } from "@/components/ui";
+import { Pill, StatusLabel, unitLabel } from "@/components/ui";
 import { formatDate, formatDecimal } from "@/lib/format";
 import { useLooseT } from "@/components/products/shared";
 import { expiryState, type QcStatus } from "@/lib/api/stock";
@@ -24,7 +24,7 @@ export function Qty({ value, unit, strong, muted }: { value: string; unit?: stri
   return (
     <span className={`mono tabular whitespace-nowrap ${muted ? "text-ink-4" : strong ? "font-medium text-ink" : "text-ink-2"}`}>
       {formatDecimal(value, places)}
-      {unit && <span className="ms-1 text-[0.88em] text-ink-4">{unit}</span>}
+      {unit && <span className="ms-1 text-[0.88em] text-ink-4">{unitLabel(unit)}</span>}
     </span>
   );
 }

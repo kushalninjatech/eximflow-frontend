@@ -30,11 +30,21 @@ export interface MoneyFormatOptions {
   digits?: number;
 }
 
+/**
+ * The locale to group a money amount in. South Asian locales group in lakhs and crores only for rupees; any other
+ * currency uses the language's international grouping ($176,250 not $1,76,250), the same rule as lib/format.
+ */
+export function moneyLocale(locale: string, currency: string): string {
+  const m = /^([a-z]{2,3})-IN$/i.exec(locale);
+  if (!m || currency.toUpperCase() === "INR") return locale;
+  return m[1].toLowerCase() === "en" ? "en-US" : m[1];
+}
+
 /** "12,450.00" for amount "12450" in USD; never rounds silently (extra digits are kept). */
 export function formatAmount(amount: string, currency: string, opts: MoneyFormatOptions = {}): string {
   const digits = opts.digits ?? minorUnits(currency);
   const neg = isNegative(amount);
-  const body = formatDecimal(neg ? negate(amount) : amount, opts.locale ?? "en", { minDigits: digits, maxDigits: digits });
+  const body = formatDecimal(neg ? negate(amount) : amount, moneyLocale(opts.locale ?? "en", currency), { minDigits: digits, maxDigits: digits });
   if (neg) return opts.accounting ? `(${body})` : `−${body}`;
   return opts.signed && normalize(amount) !== "0" ? `+${body}` : body;
 }

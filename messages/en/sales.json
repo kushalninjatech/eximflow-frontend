@@ -203,7 +203,8 @@
     "unconverted": "Not in the total: {currencies} (no exchange rate).",
     "useConvert": "Convert the quotation to a sales order to accept it.",
     "useRevise": "Revise the quotation to supersede it.",
-    "wonByConvert": "An enquiry is won when its quotation is converted to a sales order."
+    "wonByConvert": "An enquiry is won when its quotation is converted to a sales order.",
+    "boardLabel": "Pipeline by stage"
   },
   "validity": {
     "none": "No validity set",

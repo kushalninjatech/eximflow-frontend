@@ -26,7 +26,9 @@ export function CoaScreen({ id }: { id: string }) {
   return (
     <div data-screen="QC-02" className="flex min-h-dvh flex-col bg-canvas">
       <FocusBar title={l ? t("coaScreen.title", { lot: l.lot_no }) : t("coaScreen.titleLoading")} subtitle={l ? `${l.sku} · ${l.product_name}` : undefined} doneHref={`/stock/lots/${id}`} />
-      {lot.error ? <ErrorPanel error={lot.error} onRetry={() => void lot.refetch()} /> : !l ? <div className="p-6"><FormSkeleton /></div> : <CoaBody lot={l} />}
+      <main className="flex min-w-0 flex-1 flex-col">
+        {lot.error ? <ErrorPanel error={lot.error} onRetry={() => void lot.refetch()} /> : !l ? <div className="p-6"><FormSkeleton /></div> : <CoaBody lot={l} />}
+      </main>
     </div>
   );
 }

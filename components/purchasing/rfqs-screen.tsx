@@ -5,7 +5,7 @@ import { formatDate } from "@/lib/format";
 import { qtyText } from "@/components/stock/common";
 import { useMemo, useState } from "react";
 import { DataTable, DateText, ListPage, StatusText, useListState, type TableColumn } from "@/components/patterns";
-import { Button, ButtonLink, CurrencyPicker, DateInput, Dialog, Drawer, Flag, MultiSelect, NumberInput, Pill, Select, TextInput, useToast } from "@/components/ui";
+import { Button, ButtonLink, CurrencyPicker, DateInput, Dialog, Drawer, Flag, MultiSelect, NumberInput, Pill, Select, TextInput, useToast, unitLabel } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { SUPPLIERS } from "@/lib/api/products/parties";
 import { useProducts } from "@/lib/api/products/hooks";
@@ -32,7 +32,7 @@ export function RfqsScreen() {
     () => [
       { id: "ref", header: t("rfq.ref"), width: 140, hideable: false, value: (r) => r.ref, cell: (r) => <span className="mono text-[13px] font-medium text-ink">{r.ref}</span>, card: "title" },
       { id: "product", header: t("rfq.product"), minWidth: 240, value: (r) => r.product_name, cell: (r) => (<span className="flex min-w-0 flex-col"><span className="truncate">{r.product_name}</span><span className="mono text-[11.5px] text-ink-4">{r.sku}</span></span>), card: "subtitle" },
-      { id: "qty", header: t("rfq.quantity"), width: 130, align: "end", value: (r) => r.quantity, cell: (r) => <span className="mono tabular">{qtyText(r.quantity)} <span className="text-ink-4">{r.unit}</span></span>, card: "meta" },
+      { id: "qty", header: t("rfq.quantity"), width: 130, align: "end", value: (r) => r.quantity, cell: (r) => <span className="mono tabular">{qtyText(r.quantity)} <span className="text-ink-4">{unitLabel(r.unit)}</span></span>, card: "meta" },
       { id: "needed", header: t("rfq.neededBy"), width: 130, value: (r) => r.needed_by, cell: (r) => <DateText value={r.needed_by} />, card: "hidden" },
       { id: "quotes", header: t("rfq.quotes"), width: 110, align: "end", value: (r) => r.quotes.length, cell: (r) => <span className="mono tabular text-ink-2">{t("rfq.quotesOf", { got: r.quotes.length, asked: r.supplier_ids.length })}</span>, card: "meta" },
       { id: "status", header: t("rfq.status"), width: 120, value: (r) => r.status, cell: (r) => <StatusText tone={TONE[r.status]}>{lt(`rfq.statuses.${r.status}`)}</StatusText>, card: "badge" },
@@ -108,7 +108,7 @@ function RfqDrawer({ rfq, canWrite, onClose }: { rfq: Rfq; canWrite: boolean; on
                   <div className="flex flex-wrap items-end justify-between gap-2">
                     <span className="text-[18px] font-semibold">
                       <Amount amount={q.unit_price} currency={q.currency} />
-                      <span className="ms-1 text-[12px] font-normal text-ink-4">/ {rfq.unit}</span>
+                      <span className="ms-1 text-[12px] font-normal text-ink-4">/ {unitLabel(rfq.unit)}</span>
                     </span>
                     <span className="text-[12.5px] text-ink-3">{[q.lead_time_days != null ? t("rfq.lead", { days: q.lead_time_days }) : null, q.incoterm, q.valid_until ? t("rfq.validUntil", { date: formatDate(`${q.valid_until}T00:00:00Z`, { day: "numeric", month: "short", year: "numeric" }, "UTC") }) : null].filter(Boolean).join(" · ")}</span>
                   </div>

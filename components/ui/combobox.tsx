@@ -6,7 +6,7 @@ import { useFieldControl, withField, type FieldProps } from "./field";
 import { useUiT } from "./i18n";
 import { IconCheck, IconChevronsUpDown, IconClose } from "./icons";
 import { Spinner } from "./button";
-import { controlBorder, controlBox, controlFocusWithin, controlInvalid } from "./styles";
+import { controlBorder, controlBox, controlFocusWithin, controlInvalid, touchTarget } from "./styles";
 
 export interface Option {
   value: string;
@@ -322,7 +322,7 @@ export function Combobox(props: ComboboxProps) {
             onChange("");
             inputRef.current?.focus();
           }}
-          className="flex size-6 shrink-0 items-center justify-center rounded-md text-ink-4 hover:bg-subtle hover:text-ink"
+          className={cn("flex size-6 shrink-0 items-center justify-center rounded-md text-ink-4 hover:bg-subtle hover:text-ink", touchTarget)}
         >
           <IconClose size={12} />
         </button>

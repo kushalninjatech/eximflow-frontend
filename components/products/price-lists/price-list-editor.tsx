@@ -4,7 +4,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { FieldList, HistoryDrawer, HistoryList, InlineField, NotStated, RecordPage, StatusText, useRecordWrite } from "@/components/patterns";
-import { Flag, IconCopy, IconHistory, IconSpreadsheet, NumberInput, PartyPicker, RefChip, Select, DateInput, Tag, useToast } from "@/components/ui";
+import { Flag, IconCopy, IconHistory, IconSpreadsheet, NumberInput, PartyPicker, RefChip, Select, DateInput, Tag, useToast, unitLabel } from "@/components/ui";
 import { useBreadcrumb } from "@/components/shell/shell-context";
 import { versionOf } from "@/lib/api/core/etag";
 import { formatDate, formatDecimal } from "@/lib/format";
@@ -258,7 +258,7 @@ function LookupPanel({ detail: d }: { detail: PriceListDetail }) {
         <div className="grid gap-3 sm:grid-cols-2 wide:grid-cols-1">
           <Select label={t("lookup.product")} value={product} onChange={setProduct} options={productOptions} />
           <PartyPicker label={t("lookup.buyer")} role="customer" value={buyer} onChange={setBuyer} allowCreate={false} />
-          <NumberInput label={t("lookup.quantity", { unit: line?.unit ?? "" })} value={qty} onChange={setQty} scale={6} min="0" suffix={<span className="text-[12px] text-ink-4">{line?.unit}</span>} />
+          <NumberInput label={t("lookup.quantity", { unit: line?.unit ? unitLabel(line.unit) : "" })} value={qty} onChange={setQty} scale={6} min="0" suffix={<span className="text-[12px] text-ink-4">{line?.unit ? unitLabel(line.unit) : ""}</span>} />
           <DateInput label={t("lookup.date")} value={date} onChange={(v) => setDate(v ?? today)} />
         </div>
         <div aria-live="polite" className="min-w-0">
@@ -270,7 +270,7 @@ function LookupPanel({ detail: d }: { detail: PriceListDetail }) {
                 {r.match ? (
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <span className="mono tabular text-[22px] font-semibold text-ink">
-                      {formatDecimal(r.match.unit_price, Math.min(4, Math.max(2, (r.match.unit_price.split(".")[1] ?? "").replace(/0+$/, "").length)))} <span className="text-[13px] font-normal text-ink-3">{r.match.currency}/{r.match.unit}</span>
+                      {formatDecimal(r.match.unit_price, Math.min(4, Math.max(2, (r.match.unit_price.split(".")[1] ?? "").replace(/0+$/, "").length)))} <span className="text-[13px] font-normal text-ink-3">{r.match.currency}/{unitLabel(r.match.unit)}</span>
                     </span>
                     <span className="flex items-center gap-2 text-[12.5px] text-ink-3">
                       <RefChip value={r.match.price_list_ref} href={`/price-lists/${r.match.price_list_id}`} size="sm" />
@@ -294,7 +294,7 @@ function LookupPanel({ detail: d }: { detail: PriceListDetail }) {
                       <span className="flex items-center gap-3">
                         {c.unit_price && (
                           <span className="mono tabular text-ink-2">
-                            {formatDecimal(c.unit_price)} {c.unit}
+                            {formatDecimal(c.unit_price)} {unitLabel(c.unit)}
                           </span>
                         )}
                         <StatusText tone={c.outcome === "matched" ? "ok" : c.outcome === "outranked" ? "info" : "neutral"}>{lt.has(`candidate.${c.outcome}`) ? lt(`candidate.${c.outcome}`) : c.outcome_label}</StatusText>

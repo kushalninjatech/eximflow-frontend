@@ -227,7 +227,7 @@ export function DateInput(props: DateInputProps) {
             disabled={disabled}
             trailing={
               <RP.Trigger asChild>
-                <button type="button" disabled={disabled} aria-label={t("date.openCalendar")} className="-me-1.5 flex size-7 items-center justify-center rounded-md text-ink-4 hover:bg-subtle hover:text-ink max-md:size-10">
+                <button type="button" disabled={disabled} aria-label={t("date.openCalendar")} className="-me-1.5 flex size-7 items-center justify-center rounded-md text-ink-4 hover:bg-subtle hover:text-ink max-md:size-11">
                   <IconCalendar size={15} />
                 </button>
               </RP.Trigger>

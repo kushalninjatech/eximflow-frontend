@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { FieldList, InlineField, NotStated } from "@/components/patterns";
 import { DraftWithAiButton } from "@/components/ai";
-import { Button, IconPlus, IconTrash, TextInput, useToast } from "@/components/ui";
+import { Button, IconPlus, IconTrash, TextInput, useToast, unitLabel } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { formatHs, normalizeCas, validateCas, type ProductDetail } from "@/lib/api/products";
 import { useLooseT, useIssueText, Section } from "../shared";
@@ -74,7 +74,7 @@ export function DetailsTab({ product: p, write, readOnly }: { product: ProductDe
             <InlineField label={t("fields.grade")} value={p.grade ?? ""} display={p.grade || <NotStated />} field={{ type: "text", maxLength: 120 }} readOnly={readOnly} onSave={(v) => save({ grade: v || null })} />
             <InlineField label={t("fields.category")} value={p.category} display={lt(`category.${p.category}`)} />
             <InlineField label={t("fields.hs")} value={p.hs_code ?? ""} display={p.hs_code ? <span className="mono">{formatHs(p.hs_code)}</span> : <NotStated />} />
-            <InlineField label={t("fields.unit")} value={p.unit} display={<span className="mono">{p.unit}</span>} />
+            <InlineField label={t("fields.unit")} value={p.unit} display={<span>{unitLabel(p.unit)}{unitLabel(p.unit) !== p.unit && <span className="mono ms-1.5 text-[12px] text-ink-4">{p.unit}</span>}</span>} />
           </FieldList>
         </div>
       </Section>

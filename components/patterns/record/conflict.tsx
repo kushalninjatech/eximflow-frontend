@@ -95,10 +95,10 @@ export function ConflictDialog<R extends object>({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="m-0 text-[13px] font-semibold">{t("conflict.clashes", { count: state.clashes.length })}</h3>
                 <span className="flex gap-1">
-                  <button type="button" onClick={() => setAll("mine")} className="h-7 rounded-control px-2 text-[12px] text-ink-3 hover:bg-hover max-md:h-11">
+                  <button type="button" onClick={() => setAll("mine")} className="h-7 rounded-control px-2 text-[12px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
                     {t("conflict.allMine")}
                   </button>
-                  <button type="button" onClick={() => setAll("theirs")} className="h-7 rounded-control px-2 text-[12px] text-ink-3 hover:bg-hover max-md:h-11">
+                  <button type="button" onClick={() => setAll("theirs")} className="h-7 rounded-control px-2 text-[12px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
                     {t("conflict.allTheirs")}
                   </button>
                 </span>
@@ -168,10 +168,10 @@ export function ConflictDialog<R extends object>({
           )}
         </div>
         <div className="flex flex-col-reverse gap-2 border-t border-line-soft px-5 py-3 sm:flex-row sm:items-center sm:justify-end">
-          <button type="button" onClick={onCancel} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
+          <button type="button" onClick={onCancel} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
             {t("conflict.discardMine")}
           </button>
-          <button type="button" disabled={busy} onClick={() => onResolve(resolvePatch(state, choices))} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11">
+          <button type="button" disabled={busy} onClick={() => onResolve(resolvePatch(state, choices))} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11 pointer-coarse:h-11">
             {busy ? t("common.saving") : mineCount === 0 && state.clashes.length > 0 ? t("conflict.useTheirs") : t("conflict.saveMerged")}
           </button>
         </div>

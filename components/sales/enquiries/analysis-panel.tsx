@@ -190,7 +190,7 @@ export function AnalysisPanel({ enquiry, actions, onDraftQuotation, drafting, on
           <h3 className="m-0 text-[12.5px] font-semibold">{t("analysis.question")}</h3>
           <p className="m-0 text-[12.5px] text-ink-2">{a.clarifying_question}</p>
           {a.clarifying_approval_id ? (
-            <Link href={`/approvals?item=${a.clarifying_approval_id}`} className="text-[12.5px] font-medium text-action hover:underline">
+            <Link href={`/approvals?item=${a.clarifying_approval_id}`} className="text-[12.5px] font-medium text-action hover:underline relative max-md:after:absolute max-md:after:-inset-x-1 max-md:after:top-1/2 max-md:after:h-11 max-md:after:-translate-y-1/2 max-md:after:content-[''] pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-['']">
               {t("analysis.questionWaiting")}
             </Link>
           ) : (
