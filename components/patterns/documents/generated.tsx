@@ -132,7 +132,7 @@ export function GeneratedDocumentSurface({ screen = "DOC-04", title, documentId,
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <h2 className="m-0 text-[18px] font-semibold">{title}</h2>
           {docNumber && <RefChip value={docNumber} size="sm" />}
-          <span className="mono rounded-full bg-canvas px-2 py-0.5 text-[11.5px] text-ink-4">v{version}</span>
+          <span className="mono rounded-full bg-canvas px-2 py-0.5 text-[11.5px] text-ink-3">v{version}</span>
           <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[12px] font-medium", locked ? "bg-ok-tint text-ok-ink" : "bg-warn-tint text-warn-ink")}>
             {locked && <IconLock size={11} />}
             {locked ? t("doc.final") : t("doc.draft")}

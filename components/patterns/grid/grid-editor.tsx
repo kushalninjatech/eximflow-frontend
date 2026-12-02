@@ -355,7 +355,10 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
     while (next.length <= r) next.push(newRow());
     const row = next[r];
     if (isReadOnly(col, row)) return list;
-    next[r] = { ...row, [col.key]: normalize(col, raw), [`${col.key}__unresolved`]: col.type === "picker" && raw ? raw : undefined } as R;
+    // Typed text in a picker cell resolves the way pasted text does ("CHM-IPA-99" → that product).
+    const hit = col.type === "picker" && col.picker && raw.trim() ? col.picker.resolve?.(raw) : null;
+    if (hit) next[r] = { ...row, ...col.picker!.onPick(row, hit), [`${col.key}__unresolved`]: undefined } as R;
+    else next[r] = { ...row, [col.key]: normalize(col, raw), [`${col.key}__unresolved`]: col.type === "picker" && raw ? raw : undefined } as R;
     return next;
   };
 
@@ -710,8 +713,8 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
           onCopy={onCopy}
           onCut={onCut}
           onPaste={onPaste}
-          className="min-w-max outline-none focus-visible:[&_[data-active=true]]:shadow-[inset_0_0_0_2px_var(--color-action)]"
-          style={{ display: "grid", gridTemplateColumns: template }}
+          className="outline-none focus-visible:[&_[data-active=true]]:shadow-[inset_0_0_0_2px_var(--color-action)]"
+          style={{ display: "grid", gridTemplateColumns: template, minWidth: ROW_NUM_W + columns.reduce((s, c) => s + (c.width ?? 120), 0) }}
           onPointerUp={() => (dragging.current = false)}
         >
           <div role="row" className="contents">
