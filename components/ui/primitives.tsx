@@ -180,8 +180,9 @@ export function Segmented<K extends string>({
             disabled={it.disabled}
             onClick={() => onChange(it.key)}
             className={cn(
-              "press relative inline-flex items-center gap-1.5 rounded-md font-medium transition-colors max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-2 disabled:opacity-40",
-              size === "sm" ? "h-6 px-2 text-[12px]" : "h-7 px-2.5 text-[12.5px]",
+              "press relative inline-flex items-center gap-1.5 rounded-md font-medium transition-colors max-md:after:absolute max-md:after:inset-x-0 pointer-coarse:after:absolute pointer-coarse:after:inset-x-0 disabled:opacity-40",
+              // 44 px hit area on touch: 24 + 2 × 10 (sm), 28 + 2 × 8 (md).
+              size === "sm" ? "h-6 px-2 text-[12px] max-md:after:-inset-y-2.5 pointer-coarse:after:-inset-y-2.5" : "h-7 px-2.5 text-[12.5px] max-md:after:-inset-y-2 pointer-coarse:after:-inset-y-2",
               on ? "bg-panel text-ink shadow-tab" : "text-ink-3 hover:text-ink",
             )}
           >

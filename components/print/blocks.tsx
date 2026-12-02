@@ -211,10 +211,10 @@ export function BankBlock({ bank, ctx, label }: { bank: BankDetails; ctx: DocCon
           <KV>{bank.bankName}</KV>
           <div className="pr-small pr-muted">{bank.bankAddress}</div>
         </Cell>
-        <Cell label={bank.iban ? "IBAN" : ctx.t("doc.bank.account")}>
+        <Cell label={bank.iban ? ctx.t("doc.bank.iban") : ctx.t("doc.bank.account")}>
           <KV mono>{bank.iban ?? bank.account}</KV>
         </Cell>
-        <Cell label="SWIFT / BIC">
+        <Cell label={ctx.t("doc.bank.swift")}>
           <KV mono>{bank.swift}</KV>
         </Cell>
         <Cell label={bank.routing?.scheme ?? ctx.t("doc.bank.routing")}>

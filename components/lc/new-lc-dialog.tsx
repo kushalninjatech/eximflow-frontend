@@ -156,7 +156,7 @@ export function NewLcDialog({ open, onClose, onCreated, shipment: initialShipmen
                 onChange={(e) => setText(e.target.value)}
                 spellCheck={false}
                 dir="ltr"
-                placeholder={":20:LC-NUMBER\n:31D:261231PLACE\n:32B:USD100000,00\n:46A:+SIGNED COMMERCIAL INVOICE…"}
+                placeholder={t("create.pastePlaceholder")}
                 aria-describedby="mt700-hint"
                 className="mono min-h-[300px] w-full resize-y rounded-control border border-control bg-panel px-3 py-2.5 text-[12.5px] leading-[1.55] text-ink outline-none focus:border-action focus:shadow-[0_0_0_3px_var(--color-action-tint)] lg:min-h-[420px]"
               />

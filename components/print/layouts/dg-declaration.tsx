@@ -38,7 +38,7 @@ export const DgDeclaration = makeLayout<"dg-declaration">((d, ctx) => ({
       { key: "w", label: ctx.t("doc.dg.weights"), width: 12, align: "end" },
     ],
     rows: d.goods.map((g) => ({
-      un: <span className="pr-mono pr-strong">UN {g.un}</span>,
+      un: <span className="pr-mono pr-strong">{ctx.t("doc.dg.unNumber", { number: g.un })}</span>,
       name: (
         <>
           <div className="pr-desc">{g.properName}</div>

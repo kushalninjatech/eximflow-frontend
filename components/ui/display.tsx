@@ -7,6 +7,7 @@ import { cn } from "@/lib/cn";
 import { getLocaleContext } from "@/lib/locale-context";
 import { useNow } from "@/lib/use-now";
 import { toneDot, toneSoft } from "@/lib/tone";
+import { touchTarget } from "./button";
 import { Sparkline } from "./chart/sparkline";
 import { HiddenForRole, NotStated } from "./field";
 import { useUiT } from "./i18n";
@@ -107,7 +108,7 @@ export function RefChip({ value, href, label, className, size = "md" }: { value:
   if (!href)
     return (
       <Tooltip content={t("ref.copy")}>
-        <button type="button" onClick={copy} aria-label={t("ref.copyLabel", { value: label ?? value })} className={cn(chip, "hover:border-ink-6 hover:bg-line/60", className)}>
+        <button type="button" onClick={copy} aria-label={t("ref.copyLabel", { value: label ?? value })} className={cn(chip, touchTarget, "hover:border-ink-6 hover:bg-line/60", className)}>
           {value}
           {copied ? <IconCheck size={11} className="text-ok" /> : <IconCopy size={11} className="text-ink-5" />}
         </button>
@@ -115,11 +116,11 @@ export function RefChip({ value, href, label, className, size = "md" }: { value:
     );
   return (
     <span className={cn("group/ref inline-flex items-center", className)}>
-      <Link href={href} className={cn(chip, "rounded-e-none text-action hover:border-ink-6 hover:text-action-hover")} aria-label={t("ref.openLabel", { value: label ?? value })}>
+      <Link href={href} className={cn(chip, touchTarget, "rounded-e-none text-action hover:border-ink-6 hover:text-action-hover")} aria-label={t("ref.openLabel", { value: label ?? value })}>
         {value}
       </Link>
       <Tooltip content={t("ref.copy")}>
-        <button type="button" onClick={copy} aria-label={t("ref.copyLabel", { value: label ?? value })} className={cn(chip, "-ms-px min-w-6 justify-center rounded-s-none px-1 text-ink-5 hover:text-ink")}>
+        <button type="button" onClick={copy} aria-label={t("ref.copyLabel", { value: label ?? value })} className={cn(chip, touchTarget, "-ms-px min-w-6 justify-center rounded-s-none px-1 text-ink-5 hover:text-ink")}>
           {copied ? <IconCheck size={11} className="text-ok" /> : <IconCopy size={11} />}
         </button>
       </Tooltip>

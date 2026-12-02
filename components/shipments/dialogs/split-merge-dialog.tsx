@@ -169,8 +169,8 @@ export function SplitMergeDialog({ ctx, open, onClose, mode: initialMode }: { ct
             {moved.length > 0 && (
               <div className="flex flex-wrap gap-x-6 gap-y-1 rounded-control bg-subtle px-3 py-2 text-[12.5px] text-ink-3">
                 <span className="font-medium text-ink-2">{t("planning.moves")}</span>
-                {movedTotals.gross_kg && <span>{t("cargo.totals.gross")} <span className="tabular-nums text-ink">{movedTotals.gross_kg} kg</span></span>}
-                {movedTotals.cbm && <span>{t("cargo.totals.volume")} <span className="tabular-nums text-ink">{movedTotals.cbm} m³</span></span>}
+                {movedTotals.gross_kg && <span>{t("cargo.totals.gross")} <QuantityText value={movedTotals.gross_kg} unit="KGM" conversions={false} className="tabular-nums text-ink" /></span>}
+                {movedTotals.cbm && <span>{t("cargo.totals.volume")} <QuantityText value={movedTotals.cbm} unit="MTQ" conversions={false} className="tabular-nums text-ink" /></span>}
                 {ctx.canFinance && movedTotals.value.map((v) => <span key={v.currency}>{t("cargo.totals.value")} <span className="tabular-nums text-ink">{v.amount} {v.currency}</span></span>)}
               </div>
             )}
