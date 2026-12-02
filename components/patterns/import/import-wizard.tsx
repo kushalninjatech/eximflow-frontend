@@ -40,11 +40,26 @@ export interface ImportWizardProps {
   /** Where to see the created records, per kind. */
   resultHref?: (kind: ImportKind) => string;
   onDone?: (job: ImportJob) => void;
+  /** Reopen an existing import where it stopped (match columns, fix rows, confirm, or its result). */
+  resume?: ImportJob | null;
   className?: string;
 }
 
 type Step = "template" | "upload" | "map" | "fix" | "confirm" | "done";
 const STEPS: Exclude<Step, "done">[] = ["template", "upload", "map", "fix", "confirm"];
+
+/** The step an existing import reopens on. */
+function resumeStep(job: Pick<ImportJob, "status" | "summary">): Step {
+  if (job.status === "mapping_proposed") return "map";
+  if (job.status === "validated") return (job.summary.invalid ?? 0) > 0 ? "fix" : "confirm";
+  if (job.status === "completed") return "done";
+  return "upload";
+}
+
+function resumeMapping(job: ImportJob): Record<number, ImportField> {
+  if (job.mapping) return Object.fromEntries(Object.entries(job.mapping).map(([c, f]) => [Number(c), f]));
+  return Object.fromEntries(job.proposal.filter((p) => p.field).map((p) => [p.column, p.field!]));
+}
 
 interface FixRow extends GridRow {
   __row: number;
@@ -66,13 +81,13 @@ Ege Kimya A.Ş.,TR,1234567890,satin@egekimya.example,+90 232 555 0100,Izmir,EUR,
   return new File([text], "buyers-from-crm.csv", { type: "text/csv" });
 }
 
-export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", "contacts"], closeHref, resultHref, onDone, className }: ImportWizardProps) {
+export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", "contacts"], closeHref, resultHref, onDone, resume, className }: ImportWizardProps) {
   const t = usePatternsT();
   const toast = useToast();
-  const [kind, setKind] = useState<ImportKind>(fixedKind ?? kinds[0]);
-  const [step, setStep] = useState<Step>("template");
-  const [job, setJob] = useState<ImportJob | null>(null);
-  const [mapping, setMapping] = useState<Record<number, ImportField>>({});
+  const [kind, setKind] = useState<ImportKind>(resume?.kind ?? fixedKind ?? kinds[0]);
+  const [step, setStep] = useState<Step>(() => (resume ? resumeStep(resume) : "template"));
+  const [job, setJob] = useState<ImportJob | null>(resume ?? null);
+  const [mapping, setMapping] = useState<Record<number, ImportField>>(() => (resume ? resumeMapping(resume) : {}));
   const [over, setOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -182,13 +197,13 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
         <h1 className="m-0 min-w-0 flex-1 truncate text-[15px] font-semibold">{t("import.title", { noun })}</h1>
         <ol aria-label={t("import.steps")} className="m-0 hidden list-none items-center gap-1 p-0 md:flex">
           {STEPS.map((s, i) => (
-            <li key={s} aria-current={i === current ? "step" : undefined} className={cn("flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px]", i === current ? "bg-ink font-medium text-on-ink" : i < current ? "text-ok-ink" : "text-ink-4")}>
+            <li key={s} aria-current={i === current ? "step" : undefined} className={cn("flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px]", i === current ? "bg-ink font-medium text-on-ink" : i < current ? "text-ok-ink" : "text-ink-3")}>
               <span className={cn("flex size-4 items-center justify-center rounded-full text-[10px]", i < current ? "bg-ok-tint" : i === current ? "bg-on-ink/15" : "bg-hover")}>{i < current ? <IconCheck size={10} /> : i + 1}</span>
               {t(`import.step.${s}`)}
             </li>
           ))}
         </ol>
-        <span className="text-[12px] text-ink-4 md:hidden">{t("import.stepOf", { n: Math.min(current + 1, STEPS.length), count: STEPS.length })}</span>
+        <span className="text-[12px] text-ink-3 md:hidden">{t("import.stepOf", { n: Math.min(current + 1, STEPS.length), count: STEPS.length })}</span>
         <Link href={closeHref} className="flex h-8 items-center rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover hover:text-ink max-md:h-11">
           {step === "done" ? t("import.done") : t("common.close")}
         </Link>

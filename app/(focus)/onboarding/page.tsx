@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { getT } from "@/lib/i18n/server";
 import { OnboardingFallback, OnboardingScreen } from "@/components/onboarding/onboarding-screen";
 
-export const metadata: Metadata = { title: "Set up your workspace" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT("onboarding");
+  return { title: t("steps.company.short") };
+}
 
 export default function Page() {
   return (

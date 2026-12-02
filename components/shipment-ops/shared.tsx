@@ -5,7 +5,7 @@
  * If-Match, the 412 flow for sub-resource writes, error copy by code, times in the port's zone, section cards,
  * load bars and the tab page frame.
  */
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useContext, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { useT, type T } from "@/lib/i18n";
@@ -22,6 +22,7 @@ import { useShipmentFacts, type ShipmentFacts } from "@/lib/api/shipment-ops/fac
 import type { CutoffKind } from "@/lib/api/bookings";
 import { PageBody, PageHeader } from "@/components/shell/panel";
 import { useBreadcrumb } from "@/components/shell/shell-context";
+import { ShipmentRecordContext } from "@/components/shipments/record/context";
 import { ErrorPanel } from "@/components/patterns";
 import { Button, Callout, Dialog, Skeleton, type MenuEntry } from "@/components/ui";
 import { IconArrowLeft } from "@/components/ui/icons";
@@ -353,11 +354,25 @@ export function FactGrid({ items, className }: { items: { key: string; label: Re
 
 export type OpsTab = "booking" | "containers";
 
+/**
+ * Bottom offset for a tab's phone action bar. Inside ship-core's record frame the frame's own bar (Change status,
+ * next step: 57 px) already sits above the bottom tabs, so the tab's bar stacks on top of it instead of under it.
+ */
+export function useOpsBarBottom(): string {
+  return useContext(ShipmentRecordContext) !== null
+    ? "bottom-[calc(121px+env(safe-area-inset-bottom))]"
+    : "bottom-[calc(64px+env(safe-area-inset-bottom))]";
+}
+
 /** The header of a ship-ops tab page (ship-core's record page owns the full header and tab bar). */
 export function OpsTabHeader({ refId, tab, facts, actions }: { refId: string; tab: OpsTab; facts: ShipmentFacts | undefined; actions?: ReactNode }) {
   const t = useOpsT();
   const title = tab === "booking" ? t("booking.title") : t("containers.title");
-  useBreadcrumb(facts ? `${facts.ref} · ${title}` : null);
+  // Inside ship-core's record frame (app/(app)/shipments/[id]/layout.tsx) the frame already gives the h1, the
+  // breadcrumb and the tab bar, so this header only stands in when the tab renders on its own.
+  const inRecord = useContext(ShipmentRecordContext) !== null;
+  useBreadcrumb(!inRecord && facts ? `${facts.ref} · ${title}` : null);
+  if (inRecord) return actions ? <div className="flex flex-wrap items-center justify-end gap-2">{actions}</div> : null;
   return (
     <PageHeader
       title={`${title} · ${refId}`}

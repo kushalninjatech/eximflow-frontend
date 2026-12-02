@@ -1,73 +1,121 @@
-/** A link from an answer to the record it came from. */
-export interface Citation {
-  kind: "shipment" | "document" | "payment" | "approval" | "order" | "party";
-  label: string;
-  href: string;
-}
+/**
+ * Purser (AI-01) types. Records come from the contract (`lib/api/schema.d.ts`); the view models below are what
+ * the screens render, built by the pure mappers in `logic.ts`.
+ */
+import type { Schema } from "@/lib/api/core/typed";
 
-export interface RiskItem {
-  ref: string;
-  who: string;
-  why: string;
-  /** The cut-off; the UI renders the live countdown. */
-  due_at: string;
-  what: string;
-  href: string;
-}
+export type ConversationRead = Schema<"ConversationRead">;
+export type ConversationDetail = Schema<"ConversationDetail">;
+export type ConversationPage = Schema<"ConversationPage">;
+export type ConversationCreate = Schema<"ConversationCreate">;
+export type ConversationStatus = Schema<"ConversationStatus">;
+export type PurserMessageRead = Schema<"PurserMessageRead">;
+export type PurserMessagePage = Schema<"PurserMessagePage">;
+export type PurserMessageStatus = Schema<"PurserMessageStatus">;
+export type PurserRole = Schema<"PurserRole">;
+export type StopReason = Schema<"StopReason">;
+export type CitationRead = Schema<"CitationRead">;
+export type AskRequest = Schema<"AskRequest">;
 
-export type DraftedActionStatus = "needs_approval" | "sent" | "scheduled";
+/** Status of one tool call (backend `ToolStatus`). `running` only appears live, never in stored answers. */
+export type ToolStatus = "running" | "ok" | "not_available" | "denied" | "error" | "blocked_untrusted";
 
-export interface DraftedAction {
-  title: string;
-  detail: string;
-  status: DraftedActionStatus;
-  approval_id?: string;
-}
-
-/** Structured parts of an answer. Text streams token by token; the others arrive whole. */
-export type AnswerBlock =
-  | { type: "text"; text: string }
-  | { type: "risks"; items: RiskItem[] }
-  | {
-    type: "actions";
-    id: string;
-    items: DraftedAction[];
-    /** Offer "Approve … & send" right here (the user is the approver). */
-    approve_label?: string;
-    /** Shown once the drafts were approved and sent. */
-    sent_note?: string;
-  }
-  | { type: "table"; columns: string[]; numeric?: boolean[]; rows: { cells: string[]; href?: string }[] }
-  | { type: "sources"; items: Citation[] }
-  | { type: "note"; text: string; /** Appended as " · HH:MM" in the tenant time zone. */ at?: string };
-
-export interface PurserMessage {
+/** One stored tool call (`PurserMessageRead.tool_calls[]`, backend `ToolRun.as_json`). */
+export interface ToolCall {
   id: string;
-  role: "user" | "assistant";
-  /** User messages: the question. */
-  text?: string;
-  /** Assistant messages: the answer. */
-  blocks?: AnswerBlock[];
-  status?: "done" | "stopped";
-  created_at: string;
+  name: string;
+  arguments: Record<string, unknown>;
+  status: ToolStatus;
+  records: CitationRead[];
+  message: string | null;
 }
 
-export interface ConversationSummary {
+/** The tools that draft into Approvals instead of reading. */
+export type DraftTool = "draft_message" | "draft_document" | "draft_quotation" | "propose_rule" | "propose_memory";
+
+/** A piece of an answer: plain text, or a citation rendered as a record chip. */
+export type ContentSegment =
+  | { kind: "text"; text: string }
+  | { kind: "citation"; type: string; id: string; label: string; href: string | null }
+  | { kind: "unverified"; text: string };
+
+/** A draft Purser made in an answer. It never sends: it waits in Approvals, or opens as a form. */
+export interface DraftView {
+  /** The approval waiting for a person, when the draft went to Approvals. */
+  approvalId: string | null;
+  tool: DraftTool;
+  /** "message" | "document" | "quotation" | "rule" | "memory" (catalogue key `purser.drafts.kind.<kind>`). */
+  kind: "message" | "document" | "quotation" | "rule" | "memory";
+  /** What the draft is about, from the tool's arguments or result ("Buyer update to Rheinfeld Chemie"). */
+  summary: string;
+  /** Where it opens: Approvals for anything that leaves the company; the form for quotations and documents. */
+  opens: "approval" | "form";
+  href: string;
+  /** The tool refused or failed: shown as a note, never as a waiting draft. */
+  failed: boolean;
+}
+
+/** One message as the thread renders it. */
+export interface MessageView {
   id: string;
-  title: string;
-  updated_at: string;
-  /** With a search: the bit of the conversation that matched, when it wasn't the title. */
-  snippet?: string;
+  role: PurserRole;
+  seq: number;
+  createdAt: string;
+  /** User text, or the answer split into text and record chips. */
+  segments: ContentSegment[];
+  citations: (CitationRead & { href: string | null })[];
+  drafts: DraftView[];
+  tools: ToolCall[];
+  status: PurserMessageStatus;
+  /** Catalogue key for the stop note (`purser.stopped.<reason>`), or null when the answer completed. */
+  stopKey: string | null;
+  /** The answer read messages or documents from outside the company (ADR 0059): shown as a quiet note. */
+  readUntrusted: boolean;
+  memoryIds: string[];
 }
 
-export interface Conversation extends ConversationSummary {
-  messages: PurserMessage[];
+/** An answer while it streams over `/stream` (`purser.delta`, `purser.tool`), before the stored message arrives. */
+export interface LiveAnswer {
+  conversationId: string;
+  messageId: string | null;
+  /** Text chunks by sequence number, so late or repeated frames fold in order. */
+  chunks: Record<number, string>;
+  text: string;
+  tools: { callId: string; name: string; status: ToolStatus; label: string | null }[];
+  done: boolean;
 }
 
-/** Events of one streamed answer (mock: async generator · http: SSE `/stream` filtered to the conversation). */
-export type PurserEvent =
-  | { type: "step"; text: string }
-  | { type: "token"; text: string }
-  | { type: "block"; block: AnswerBlock }
-  | { type: "done"; user: PurserMessage; message: PurserMessage }
-  | { type: "error"; message: string };
+/** Live stream frames Purser sends (payload of `StreamEvent`). */
+export interface PurserDeltaPayload {
+  message_id: string;
+  seq: number;
+  text: string;
+}
+export interface PurserToolPayload {
+  message_id: string;
+  call_id: string;
+  name: string;
+  status: ToolStatus;
+  label?: string;
+}
+export interface PurserCompletedPayload {
+  message_id: string;
+  status: PurserMessageStatus;
+  approval_ids: string[];
+  cost_usd?: string;
+}
+
+/** Where a page's suggested prompts come from: the current route plus what the person may see. */
+export interface PromptContext {
+  pathname: string;
+  /** Permissions of the person (from /me). */
+  permissions: readonly string[];
+  /** The record the page shows, when there is one ("EXP-0418"). */
+  recordRef?: string | null;
+}
+
+/** A suggested prompt: a catalogue key plus values (`purser.prompts.<key>`). */
+export interface SuggestedPrompt {
+  key: string;
+  values?: Record<string, string>;
+}

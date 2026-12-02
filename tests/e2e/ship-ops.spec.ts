@@ -177,12 +177,12 @@ test.describe("SHP-07 / SHP-14 more", () => {
 });
 
 test.describe("Closed shipment", () => {
-  test("EXP-0379 is closed: everything read-only", async ({ page }) => {
-    await ready(page, "/shipments/EXP-0379/booking", "ONE Harmony · 0218E");
+  test("EXP-0377 is closed: everything read-only", async ({ page }) => {
+    await ready(page, "/shipments/EXP-0377/booking", "ONE Harmony · 0218E");
     await expect(page.getByText("This shipment is closed")).toBeVisible();
     await expect(page.getByRole("button", { name: "Edit cut-offs" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "More booking actions" })).toHaveCount(0);
-    await page.goto("/shipments/EXP-0379/containers");
+    await page.goto("/shipments/EXP-0377/containers");
     await expect(page.getByText("This shipment is closed")).toBeVisible({ timeout: 20_000 });
     await expect(page.getByRole("button", { name: "Add container" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: /Allocate cargo/ })).toHaveCount(0);

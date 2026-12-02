@@ -1,21 +1,14 @@
-import { PageBody } from "@/components/shell/panel";
 import { Skeleton } from "@/components/ui/primitives";
 
-/** Shown at once on navigation while the shipment file renders on the server. */
+/** A tab's content while it loads (the record header stays in place above it). */
 export default function Loading() {
   return (
-    <div role="status" aria-label="Loading shipment">
-      <div className="flex min-h-[52px] items-center gap-3 border-b border-line-soft px-4 py-2.5 md:px-6">
-        <Skeleton className="h-5 w-24" />
-        <Skeleton className="h-4 w-56 max-md:hidden" />
+    <div role="status" aria-label="Loading" className="flex flex-col gap-4">
+      <Skeleton className="h-[120px] w-full" rounded="card" />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Skeleton className="h-[260px] w-full" rounded="card" />
+        <Skeleton className="h-[260px] w-full" rounded="card" />
       </div>
-      <PageBody>
-        <Skeleton className="h-24 w-full rounded-card" />
-        <div className="grid gap-4 shell:grid-cols-[1fr_340px]">
-          <Skeleton className="h-[420px] rounded-card" />
-          <Skeleton className="h-[420px] rounded-card max-shell:hidden" />
-        </div>
-      </PageBody>
     </div>
   );
 }

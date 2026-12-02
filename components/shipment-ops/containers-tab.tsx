@@ -17,7 +17,7 @@ import { IconAlert, IconBox, IconContainer, IconEdit, IconMore, IconPlus, IconRe
 import { AllocateDialog } from "./allocate-dialog";
 import { ContainerDrawer } from "./container-drawer";
 import { VgmDialog } from "./vgm-dialog";
-import { FactsGate, LoadBar, OpsCard, OpsTabHeader, TabSkeleton, useOpsErrorText, useOpsT, useOpsWrite, qty, useOpsCanWrite, ClosedNotice } from "./shared";
+import { FactsGate, LoadBar, OpsCard, OpsTabHeader, TabSkeleton, useOpsErrorText, useOpsT, useOpsWrite, qty, useOpsCanWrite, useOpsBarBottom, ClosedNotice } from "./shared";
 import { useCutoffs } from "./use-cutoffs";
 
 export function ContainersPage({ refId }: { refId: string }) {
@@ -39,6 +39,7 @@ const kg = (v: string | null) => (v ? qty({ value: v, unit: "KGM" }) : null);
 
 export function ContainersTab({ facts }: { facts: ShipmentFacts }) {
   const t = useOpsT();
+  const barBottom = useOpsBarBottom();
   const toast = useToast();
   const canWrite = useOpsCanWrite(facts);
   const containers = useContainers(facts.id);
@@ -181,7 +182,7 @@ export function ContainersTab({ facts }: { facts: ShipmentFacts }) {
       </div>
 
       {canWrite && fcl && (
-        <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 flex gap-2 border-t border-line bg-panel/90 px-4 py-3 backdrop-blur-xl md:hidden">
+        <div className={cn("fixed inset-x-0 z-30 flex gap-2 border-t border-line bg-panel/90 px-4 py-3 backdrop-blur-xl md:hidden", barBottom)}>
           {list.length > 0 && (
             <Button variant="secondary" className="h-11 flex-1" onClick={() => setOpen({ kind: "allocate" })}>
               {t("containers.allocate")}
@@ -349,7 +350,8 @@ function AllocationTable({ facts, rows, canWrite, onAllocate }: { facts: Shipmen
   const t = useOpsT();
   return (
     <OpsCard id="allocation" title={t("allocation.title")} meta={allocationComplete(rows) ? t("allocation.complete") : undefined} actions={canWrite && <Button size="sm" variant="secondary" onClick={onAllocate} className="max-md:hidden">{t("containers.allocate")}</Button>} bodyClassName="p-0">
-      <div className="overflow-x-auto">
+      {/* Narrow frames scroll the table sideways: keyboard users can reach it. */}
+      <div className="overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action/40" tabIndex={0} role="region" aria-label={t("allocation.title")}>
         <table className="w-full min-w-[560px] border-collapse text-[13px] max-md:min-w-0">
           <caption className="sr-only">{t("allocation.title")}</caption>
           <thead className="max-md:sr-only">

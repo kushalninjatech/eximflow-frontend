@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { RISK_META, STAGE_META, type ShipmentRisk, type ShipmentStage, type ShipmentSummary } from "@/lib/api/shipments";
+import { RISK_META, STAGE_META, type ShipmentRisk, type ShipmentStage, type ShipmentSummary } from "@/lib/api/shipments/legacy";
 import type { Tone } from "@/lib/api/core/types";
 import { cn } from "@/lib/cn";
 import { toneDot } from "@/lib/tone";

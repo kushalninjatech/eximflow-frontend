@@ -1,0 +1,233 @@
+/**
+ * Synthetic pack-change proposals and watched sources. Every value, notice and quote here is invented for the
+ * demo (URLs use example domains); none of it states a real regulation.
+ */
+import { DAY, HOUR, fromNow } from "@/lib/api/core/mock";
+import { fixtureUuid } from "@/lib/api/ai-admin/ids";
+import { PEOPLE, SHIPMENTS } from "@/lib/api/ai-admin/world";
+import type { Citation, PackChangeProposal, RegSource } from "./types";
+
+const day = (offset: number) => new Date(Date.now() + offset * DAY).toISOString().slice(0, 10);
+const sha = (n: number) => `${n.toString(16).padStart(4, "0")}`.repeat(16);
+const ship = (ref: string) => {
+  const s = SHIPMENTS.find((x) => x.ref === ref)!;
+  return { type: "shipment", id: s.id, label: s.ref };
+};
+
+function cite(n: number, o: Partial<Citation> & Pick<Citation, "regulator" | "title" | "quote" | "locator">): Citation {
+  return { url: `https://regulator.example/notices/${n}`, retrieved_at: fromNow(-(n % 5 + 1) * HOUR), sha256: sha(n), quote_verified: true, ...o };
+}
+
+function proposal(n: number, p: Omit<PackChangeProposal, "id" | "version" | "updated_at" | "decided_by" | "decided_at" | "decision_note" | "superseded_by" | "status"> & Partial<PackChangeProposal>): PackChangeProposal {
+  return { id: fixtureUuid("9e", n), version: 1, updated_at: p.detected_at, status: "proposed", decided_by: null, decided_at: null, decision_note: null, superseded_by: null, ...p };
+}
+
+export function proposalsFixture(): PackChangeProposal[] {
+  return [
+    proposal(1, {
+      pack: "IN",
+      pack_name: "India",
+      kind: "incentive",
+      target_key: "duty_remission.rate.hs0904",
+      target_label: "Duty remission rate · HS 0904 (pepper)",
+      value_type: "percent",
+      unit: "%",
+      current_value: "1.20",
+      proposed_value: "1.50",
+      effective_from: day(20),
+      effective_to: null,
+      summary: "The remission rate for HS 0904 rises from 1.20% to 1.50% of FOB value for shipments from the effective date.",
+      citations: [cite(101, { regulator: "Foreign trade directorate (demo)", title: "Notice 41/2026 (demo)", quote: "the rate for tariff item 0904 shall be 1.50 per cent of FOB value", locator: "Annexure, row 212" })],
+      second_opinion: { agrees: true, proposed_value: "1.50", note: null },
+      detected_at: fromNow(-6 * HOUR),
+      impact: { records: [ship("EXP-0418"), ship("EXP-0430")], open_count: 2, rule_suggestions: 1 },
+    }),
+    proposal(2, {
+      pack: "IN",
+      pack_name: "India",
+      kind: "parameter",
+      target_key: "realisation.period_months",
+      target_label: "Export proceeds realisation period",
+      value_type: "months",
+      unit: "months",
+      current_value: "9",
+      proposed_value: "15",
+      effective_from: day(-2),
+      effective_to: null,
+      summary: "The period to realise export proceeds is extended for all exporters.",
+      citations: [cite(102, { regulator: "Central bank (demo)", title: "Circular 7 (demo)", quote: "realised and repatriated within fifteen months from the date of export", locator: "Para 3(b)" })],
+      second_opinion: { agrees: false, proposed_value: "12", note: "Reads para 3(b) as applying only to units in special zones (12 months for others)." },
+      detected_at: fromNow(-1 * DAY),
+      impact: { records: [ship("EXP-0397"), ship("EXP-0409")], open_count: 7, rule_suggestions: 0 },
+    }),
+    proposal(3, {
+      pack: "EU",
+      pack_name: "European Union",
+      kind: "declaration",
+      target_key: "export_declaration.exit_office_note",
+      target_label: "Export declaration · exit office guidance",
+      value_type: "text",
+      unit: null,
+      current_value: "Declare the office of exit where the goods leave the customs territory.",
+      proposed_value: "Declare the office of exit where the goods leave the customs territory, and its reference number in box 29.",
+      effective_from: day(45),
+      effective_to: null,
+      summary: "Guidance now asks for the exit office reference number in box 29.",
+      citations: [cite(103, { regulator: "Customs union guidance (demo)", title: "Guidance update 2026-11 (demo)", quote: "including its reference number in data element 5/12", locator: "Section 4.2", quote_verified: false })],
+      second_opinion: { agrees: true, proposed_value: null, note: null },
+      detected_at: fromNow(-2 * DAY),
+      impact: { records: [ship("EXP-0418")], open_count: 1, rule_suggestions: 0 },
+    }),
+    proposal(4, {
+      pack: "US",
+      pack_name: "United States",
+      kind: "threshold",
+      target_key: "eei.filing_threshold",
+      target_label: "Electronic export filing threshold per commodity line",
+      value_type: "money",
+      unit: "USD",
+      current_value: "2500",
+      proposed_value: "3000",
+      effective_from: day(30),
+      effective_to: null,
+      summary: "Filing is required above USD 3,000 per commodity line instead of USD 2,500.",
+      citations: [cite(104, { regulator: "Census export office (demo)", title: "Rule 2026-19 (demo)", quote: "valued at more than $3,000 per Schedule B number", locator: "§ 30.37(a)" })],
+      second_opinion: { agrees: true, proposed_value: "3000", note: null },
+      detected_at: fromNow(-5 * DAY),
+      status: "approved",
+      version: 2,
+      decided_by: PEOPLE[0],
+      decided_at: fromNow(-4 * DAY),
+      impact: { records: [ship("EXP-0430")], open_count: 1, rule_suggestions: 0 },
+    }),
+    proposal(5, {
+      pack: "AE",
+      pack_name: "United Arab Emirates",
+      kind: "tax_id",
+      target_key: "vat.registration_threshold",
+      target_label: "VAT registration threshold",
+      value_type: "money",
+      unit: "AED",
+      current_value: "375000",
+      proposed_value: "400000",
+      effective_from: day(-10),
+      effective_to: null,
+      summary: "Mandatory registration threshold raised.",
+      citations: [cite(105, { regulator: "Federal tax authority (demo)", title: "Decision 12 (demo)", quote: "exceeds AED 400,000", locator: "Article 2" })],
+      second_opinion: { agrees: true, proposed_value: "400000", note: null },
+      detected_at: fromNow(-14 * DAY),
+      status: "applied",
+      version: 2,
+      decided_by: PEOPLE[1],
+      decided_at: fromNow(-12 * DAY),
+      impact: { records: [], open_count: 0, rule_suggestions: 0 },
+    }),
+    proposal(6, {
+      pack: "BR",
+      pack_name: "Brazil",
+      kind: "document",
+      target_key: "import.required_documents",
+      target_label: "Documents the buyer needs for import",
+      value_type: "list",
+      unit: null,
+      current_value: "Commercial invoice\nPacking list\nBill of lading\nCertificate of origin",
+      proposed_value: "Commercial invoice\nPacking list\nBill of lading\nCertificate of origin\nPhytosanitary certificate (plant products)",
+      effective_from: day(14),
+      effective_to: null,
+      summary: "Plant products need a phytosanitary certificate at import.",
+      citations: [
+        cite(106, { regulator: "Agriculture ministry (demo)", title: "Normative instruction 88 (demo)", quote: "accompanied by the phytosanitary certificate issued by the exporting country", locator: "Art. 5" }),
+        cite(107, { regulator: "Foreign trade portal (demo)", title: "Import requirements page (demo)", quote: "phytosanitary certificate required for HS chapters 07 to 14", locator: "Table 1" }),
+      ],
+      second_opinion: { agrees: true, proposed_value: null, note: null },
+      detected_at: fromNow(-3 * HOUR),
+      impact: { records: [ship("EXP-0425")], open_count: 1, rule_suggestions: 1 },
+    }),
+    proposal(7, {
+      pack: "VN",
+      pack_name: "Vietnam",
+      kind: "parameter",
+      target_key: "import.preferential_rate.ch09",
+      target_label: "Preferential import rate · chapter 09",
+      value_type: "percent",
+      unit: "%",
+      current_value: "5",
+      proposed_value: "0",
+      effective_from: day(-30),
+      effective_to: null,
+      summary: "Spices enter duty free under the trade agreement.",
+      citations: [cite(108, { regulator: "Finance ministry (demo)", title: "Decree draft (demo)", quote: "rate of 0 per cent", locator: "Schedule II" })],
+      second_opinion: { agrees: true, proposed_value: "0", note: null },
+      detected_at: fromNow(-35 * DAY),
+      status: "rejected",
+      version: 2,
+      decided_by: PEOPLE[3],
+      decided_at: fromNow(-33 * DAY),
+      decision_note: "The source is a draft decree, not in force.",
+      impact: { records: [], open_count: 0, rule_suggestions: 0 },
+    }),
+    proposal(8, {
+      pack: "KE",
+      pack_name: "Kenya",
+      kind: "parameter",
+      target_key: "import.declaration_fee_pct",
+      target_label: "Import declaration fee",
+      value_type: "percent",
+      unit: "%",
+      current_value: "3.5",
+      proposed_value: "2.5",
+      effective_from: day(5),
+      effective_to: day(365),
+      summary: "Declaration fee lowered for one year.",
+      citations: [cite(109, { regulator: "Revenue authority (demo)", title: "Public notice 3 (demo)", quote: "at the rate of 2.5 per cent", locator: "Para 1" })],
+      second_opinion: { agrees: true, proposed_value: "2.5", note: null },
+      detected_at: fromNow(-8 * DAY),
+      status: "superseded",
+      version: 2,
+      superseded_by: fixtureUuid("9e", 9),
+      impact: { records: [], open_count: 0, rule_suggestions: 0 },
+    }),
+    proposal(9, {
+      pack: "KE",
+      pack_name: "Kenya",
+      kind: "parameter",
+      target_key: "import.declaration_fee_pct",
+      target_label: "Import declaration fee",
+      value_type: "percent",
+      unit: "%",
+      current_value: "3.5",
+      proposed_value: "2.0",
+      effective_from: day(5),
+      effective_to: day(365),
+      summary: "Corrected notice: declaration fee lowered to 2.0% for one year.",
+      citations: [cite(110, { regulator: "Revenue authority (demo)", title: "Public notice 3, corrigendum (demo)", quote: "read 2.0 per cent in place of 2.5 per cent", locator: "Corrigendum" })],
+      second_opinion: { agrees: true, proposed_value: "2.0", note: null },
+      detected_at: fromNow(-7 * DAY),
+      impact: { records: [], open_count: 0, rule_suggestions: 0 },
+    }),
+  ];
+}
+
+export function sourcesFixture(): RegSource[] {
+  const src = (n: number, pack: string, regulator: string, kind: RegSource["kind"], status: RegSource["status"] = "ok", lastChangeDays: number | null = 6): RegSource => ({
+    id: fixtureUuid("5e", n),
+    pack,
+    regulator,
+    url: `https://regulator.example/${pack.toLowerCase()}/feed-${n}`,
+    kind,
+    schedule: kind === "rss" ? "Every 6 hours" : "Daily 06:00 UTC",
+    last_checked_at: status === "blocked_by_terms" ? null : fromNow(-(n % 6 + 1) * HOUR),
+    last_change_at: lastChangeDays === null ? null : fromNow(-lastChangeDays * DAY),
+    status,
+  });
+  return [
+    src(1, "IN", "Foreign trade directorate (demo)", "html", "ok", 1),
+    src(2, "IN", "Central bank (demo)", "pdf", "ok", 2),
+    src(3, "EU", "Customs union guidance (demo)", "rss", "ok", 2),
+    src(4, "US", "Census export office (demo)", "api", "ok", 5),
+    src(5, "AE", "Federal tax authority (demo)", "html", "failing", 14),
+    src(6, "BR", "Agriculture ministry (demo)", "pdf", "ok", 0),
+    src(7, "VN", "Finance ministry (demo)", "html", "blocked_by_terms", null),
+    src(8, "KE", "Revenue authority (demo)", "rss", "ok", 7),
+  ];
+}

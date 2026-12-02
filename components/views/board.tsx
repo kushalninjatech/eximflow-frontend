@@ -293,7 +293,8 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
       <p id={helpId} className="sr-only">
         {move ? t("viewsUi.board.help") : ""}
       </p>
-      <div ref={scrollRef} className="-mx-4 overflow-x-auto px-4 pb-2.5 md:mx-0 md:px-0">
+      {/* Focusable so a keyboard can scroll the lanes even when none holds a card. */}
+      <div ref={scrollRef} tabIndex={0} className="-mx-4 overflow-x-auto px-4 pb-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:mx-0 md:px-0">
         <div className="flex items-start gap-3 max-md:w-max">
           {shown.map((c) => {
             const isTarget = target === c.key;
@@ -373,7 +374,7 @@ export function Board<T>({ label, columns, getId, getLabel, renderCard, href, on
                   );
                 })}
                 {c.items.length === 0 && (
-                  <div className={cn("rounded-[10px] border border-dashed py-4 text-center text-[12px] text-ink-4", isTarget && !targetReason ? "border-action text-action" : "border-control")}>
+                  <div className={cn("rounded-[10px] border border-dashed py-4 text-center text-[12px] text-ink-3", isTarget && !targetReason ? "border-action text-action" : "border-control")}>
                     {isTarget && !targetReason ? t("viewsUi.board.dropHere") : (emptyText ?? t("viewsUi.board.empty"))}
                   </div>
                 )}

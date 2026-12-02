@@ -1,232 +1,163 @@
-// Synthetic demo data only (CLAUDE.md rule 5). Dates are relative to now.
 import { DAY, fromNow } from "@/lib/api/core/mock";
-import type { IfMissing, PackCountry, RuleInput, RulePackKind, RuleSuggestion, SampleShipment } from "./types";
+import { fixtureId, memberUserId } from "@/lib/api/setup/mock-kit";
+import type { CheckRule, RulePackVersion, RuleSuggestion, StoredDependency as DependencySpec, StoredRule as RuleSpec } from "./logic";
 
-type RawRule = [condition: string, document: string, issuer: string, lead: number, anchor: string, ifMissing: IfMissing];
+const rule = (rule_key: string, name: string, document_type_code: string, needed_by_stage: RuleSpec["needed_by_stage"], provider: RuleSpec["provider"], o: Partial<RuleSpec> = {}): RuleSpec => ({ rule_key, name, document_type_code, needed_by_stage, provider, conditions: {}, is_active: true, level: "mandatory", priority: 100, side: "any", lead_time_days: null, note: null, source_citation: null, ...o });
+const dep = (document_type_code: string, depends_on_type_code: string, kind: DependencySpec["kind"] = "needs_data"): DependencySpec => ({ document_type_code, depends_on_type_code, kind });
 
 export interface PackSeed {
   id: string;
+  code: string;
   name: string;
-  kind: RulePackKind;
-  kind_label: string;
-  version: string;
-  updated_days_ago: number;
-  country: PackCountry;
   description: string;
-  scope: string[];
-  shipments_using: number;
-  rules: RawRule[];
+  jurisdiction: string;
+  origin: "starter" | "custom";
+  versions: Omit<RulePackVersion, "id" | "created_at" | "published_by">[];
+  archived?: boolean;
 }
 
-export const COUNTRIES: PackCountry[] = [
-  { code: "_global", name: "Global default" },
-  { code: "IN", name: "India" },
-  { code: "EU", name: "EU" },
-  { code: "AE", name: "UAE + GCC" },
-  { code: "KR", name: "Korea" },
-  { code: "US", name: "USA" },
-  { code: "GB", name: "UK" },
+const v = (version_no: number, status: "draft" | "published", rules: RuleSpec[], dependencies: DependencySpec[] = [], notes: string | null = null) => ({ version_no, status, rules, dependencies, notes, published_at: status === "published" ? fromNow(-(40 - version_no * 5) * DAY) : null });
+
+const GLOBAL_RULES = [
+  rule("ci_always", "Commercial invoice", "CI", "docs", "seller"),
+  rule("pl_always", "Packing list", "PL", "docs", "seller"),
+  rule("si_sea", "Shipping instructions to the carrier", "SI", "booking", "seller", { conditions: { transport_modes: ["sea"] }, lead_time_days: 2 }),
+  rule("bl_sea", "Bill of lading", "BL", "at_sea", "carrier", { conditions: { transport_modes: ["sea"] } }),
+  rule("vgm_container", "VGM before gate-in", "VGM", "booking", "seller", { conditions: { transport_modes: ["sea"] }, source_citation: "SOLAS VI/2" }),
+  rule("dgd_dangerous", "Dangerous goods declaration", "DGD", "booking", "seller", { conditions: { product_flags_any: ["dangerous_goods"] }, lead_time_days: 3 }),
+  rule("msds_dangerous", "Safety data sheet", "MSDS", "booking", "seller", { conditions: { product_flags_any: ["dangerous_goods"] } }),
+  rule("ins_cif", "Insurance certificate for CIF/CIP", "INS", "docs", "seller", { conditions: { incoterms: ["CIF", "CIP"] } }),
+  rule("lc_docs", "LC presentation", "LC_DOCS", "payment", "seller", { conditions: { lc_present: true } }),
+  rule("boe_collection", "Bill of exchange for collections", "BOE", "payment", "seller", { conditions: { payment_methods: ["dp", "da", "lc_usance"] } }),
+  rule("ispm15_wood", "ISPM 15 mark on wood packaging", "ISPM15", "booking", "seller", { conditions: { packing_materials: ["wood", "mixed"] } }),
 ];
+const GLOBAL_DEPS = [dep("BL", "SI"), dep("CI", "PI", "needs_data"), dep("LC_DOCS", "BL", "needs_copy_attached"), dep("LC_DOCS", "CI", "needs_issued")];
 
-export const country = (code: string): PackCountry => COUNTRIES.find((c) => c.code === code) ?? { code, name: code };
-
-export const PACK_SEEDS: PackSeed[] = [
-  {
-    id: "rp-dg-eu", name: "DG chemicals → EU", kind: "built_in_edited", kind_label: "Built-in · edited", version: "v3.2", updated_days_ago: 19, country: country("EU"),
-    description: "Flammable and corrosive liquids to Hamburg, Rotterdam, Antwerp",
-    scope: ["HS 29xx, 38xx", "UN class 3, 8", "Destination EU + UK", "Sea, FCL / ISO tank"], shipments_using: 14,
-    rules: [
-      ["always", "Commercial invoice with UN no. per line", "You", 0, "BL draft", "blocks"],
-      ["always", "Packing list, drum-wise", "You", 0, "BL draft", "blocks"],
-      ["UN class = 3", "DG declaration (IMDG)", "Forwarder", 3, "Vessel DG cut-off", "blocks"],
-      ["UN class in (3, 8)", "MSDS, 16 sections, EU format", "Supplier", 5, "Booking request", "blocks"],
-      ["packing group in (II, III)", "UN packaging certificate", "Supplier", 5, "Stuffing date", "blocks"],
-      ["destination in EU", "REACH only-representative letter", "Buyer’s OR", 10, "Shipment date", "warns"],
-      ["container = ISO tank", "Tank cleaning certificate", "Surveyor", 2, "Stuffing date", "blocks"],
-      ["payment = LC", "Certificate of origin", "Chamber of commerce", 2, "BL date + 21 d", "warns"],
-    ],
-  },
-  {
-    id: "rp-spices-gcc", name: "Spices → GCC", kind: "built_in", kind_label: "Built-in", version: "v2.0", updated_days_ago: 59, country: country("AE"),
-    description: "Cumin, turmeric, chilli, coriander to Jebel Ali and Jeddah",
-    scope: ["HS 0904–0910", "Destination AE, SA, OM, QA", "Sea, FCL"], shipments_using: 9,
-    rules: [
-      ["always", "Phytosanitary certificate", "Plant quarantine", 3, "Shipment date", "blocks"],
-      ["always", "Certificate of origin", "EIC / chamber", 2, "BL date", "blocks"],
-      ["always", "Health certificate", "Spices Board", 5, "Shipment date", "blocks"],
-      ["always", "Pesticide residue report", "NABL lab", 7, "Shipment date", "blocks"],
-      ["destination = SA", "Embassy legalisation", "Saudi embassy", 4, "Docs dispatch", "warns"],
-    ],
-  },
-  {
-    id: "rp-pharma-eu", name: "Pharma API → EU", kind: "built_in", kind_label: "Built-in", version: "v1.4", updated_days_ago: 41, country: country("EU"),
-    description: "Active ingredients to EU buyers, with batch traceability",
-    scope: ["HS 2924, 2933, 2941", "Destination EU", "GMP site required"], shipments_using: 6,
-    rules: [
-      ["always", "Written Confirmation", "CDSCO", 30, "Shipment date", "blocks"],
-      ["always", "GMP certificate of the site", "Manufacturer", 0, "Quotation", "blocks"],
-      ["always", "CoA per batch, QA signed", "Manufacturer QA", 1, "Shipment date", "blocks"],
-      ["buyer asks DMF", "DMF letter of access", "You", 0, "PO date", "warns"],
-      ["temperature-controlled", "Data logger report", "Forwarder", 0, "Arrival", "warns"],
-    ],
-  },
-  {
-    id: "rp-textiles-kr", name: "Textiles → Korea CEPA", kind: "custom", kind_label: "Custom", version: "v1.1", updated_days_ago: 90, country: country("KR"),
-    description: "Cotton yarn to Busan with preferential duty",
-    scope: ["HS 5205, 5206", "Destination KR", "CEPA preference"], shipments_using: 7,
-    rules: [
-      ["always", "CEPA certificate of origin", "EIC", 2, "BL date", "blocks"],
-      ["always", "Packing list, lot-wise cone count", "You", 0, "BL draft", "blocks"],
-      ["buyer = Busan Textile", "Customs broker as notify party", "You", 0, "BL draft", "warns"],
-      ["dyed yarn", "Azo-free test report", "Accredited lab", 5, "Shipment date", "warns"],
-    ],
-  },
-  {
-    id: "rp-eng-us", name: "Engineering → USA", kind: "built_in", kind_label: "Built-in", version: "v2.3", updated_days_ago: 13, country: country("US"),
-    description: "Forged and machined parts to Savannah and other US ports",
-    scope: ["HS 7307, 8481, 8708", "Destination US", "Sea, FCL / LCL"], shipments_using: 5,
-    rules: [
-      ["always", "Commercial invoice with HTS 10-digit", "You", 0, "BL draft", "blocks"],
-      ["always", "ISF 10+2 data to buyer’s broker", "You", 3, "Vessel loading", "blocks"],
-      ["steel product", "Mill test certificate EN 10204 3.1", "Supplier", 2, "Stuffing date", "blocks"],
-      ["wooden packing", "ISPM-15 treatment certificate", "Fumigator", 2, "Stuffing date", "blocks"],
-    ],
-  },
-  {
-    id: "rp-in-origin", name: "India export (origin side)", kind: "country", kind_label: "Country pack · IN", version: "v1.6", updated_days_ago: 26, country: country("IN"),
-    description: "What Indian customs and banks need on every export, whatever the destination",
-    scope: ["Origin IN", "Any product", "Sea and air"], shipments_using: 38,
-    rules: [
-      ["always", "Shipping bill", "CHA", 1, "Gate-in", "blocks"],
-      ["always", "Export invoice with IEC and GSTIN", "You", 0, "Shipping bill", "blocks"],
-      ["always", "RoDTEP declaration on the shipping bill", "CHA", 1, "Gate-in", "warns"],
-      ["payment in (DA, DP, CAD)", "Bank submission set for collection", "You", 0, "BL date + 7 d", "blocks"],
-      ["payment = Advance", "FIRA against the advance", "Bank", 0, "Shipping bill", "warns"],
-    ],
-  },
-  {
-    id: "rp-global", name: "Global default", kind: "global_default", kind_label: "Default · every lane", version: "v4.0", updated_days_ago: 33, country: country("_global"),
-    description: "The baseline for any lane until a more specific pack applies",
-    scope: ["Any product", "Any destination", "Sea, air, road"], shipments_using: 38,
-    rules: [
-      ["always", "Commercial invoice", "You", 0, "BL draft", "blocks"],
-      ["always", "Packing list", "You", 0, "BL draft", "blocks"],
-      ["always", "Bill of lading or air waybill", "Carrier", 0, "Shipment date", "blocks"],
-      ["incoterm in (CIF, CIP)", "Insurance certificate", "Insurer", 1, "Shipment date", "blocks"],
-      ["payment = LC", "Certificate of origin, non-preferential", "Chamber of commerce", 2, "BL date", "warns"],
-      ["payment = LC", "Bill of exchange", "You", 0, "Docs to bank", "blocks"],
-    ],
-  },
-];
-
-export const LIBRARY_SEEDS: (Omit<PackSeed, "kind" | "kind_label" | "version" | "updated_days_ago" | "shipments_using">)[] = [
-  {
-    id: "lib-seafood-eu", name: "Frozen seafood → EU", country: country("EU"),
-    description: "Shrimp and fish to EU ports with health and catch certificates",
-    scope: ["HS 0303, 0306", "Destination EU", "Reefer"],
-    rules: [
-      ["always", "EU health certificate", "EIC", 3, "Shipment date", "blocks"],
-      ["always", "Catch certificate", "MPEDA", 3, "Shipment date", "blocks"],
-      ["always", "Reefer temperature log", "Carrier", 0, "Arrival", "warns"],
-    ],
-  },
-  {
-    id: "lib-rice-gcc", name: "Basmati rice → GCC", country: country("AE"),
-    description: "Rice to Jebel Ali, Dammam and Sohar",
-    scope: ["HS 1006", "Destination AE, SA, OM", "Sea, FCL"],
-    rules: [
-      ["always", "Phytosanitary certificate", "Plant quarantine", 3, "Shipment date", "blocks"],
-      ["always", "Certificate of origin", "EIC / chamber", 2, "BL date", "blocks"],
-      ["destination = SA", "SFDA product registration", "Buyer", 10, "Shipment date", "warns"],
-    ],
-  },
-  {
-    id: "lib-garments-uk", name: "Garments → UK", country: country("GB"),
-    description: "Knitted and woven apparel to UK retailers",
-    scope: ["HS 61, 62", "Destination GB", "Sea and air"],
-    rules: [
-      ["always", "Commercial invoice with UK commodity code", "You", 0, "BL draft", "blocks"],
-      ["always", "Statement on origin (UK GSP)", "You", 0, "BL date", "warns"],
-      ["always", "Packing list by size and colour", "You", 0, "BL draft", "blocks"],
-    ],
-  },
-];
-
-export function toRuleInputs(rules: RawRule[]): RuleInput[] {
-  return rules.map(([condition, document, issuer, lead_days, anchor, if_missing]) => ({ condition, document, issuer, lead_days, anchor, if_missing }));
+export function packSeeds(): PackSeed[] {
+  return [
+    { id: fixtureId(47, 1), code: "global.core", name: "Core trade documents", description: "Documents almost every international shipment needs.", jurisdiction: "_global", origin: "starter", versions: [v(1, "published", GLOBAL_RULES, GLOBAL_DEPS, "Starter pack: verify against your lanes")] },
+    {
+      id: fixtureId(47, 2),
+      code: "in.export",
+      name: "India exports",
+      description: "Shipping bill, LUT and origin documents for exports from India.",
+      jurisdiction: "IN",
+      origin: "starter",
+      versions: [
+        v(1, "published", [
+          rule("in_sb", "Shipping bill (ICEGATE)", "SB", "customs", "broker", { side: "origin", conditions: { trade_directions: ["export"] }, source_citation: "Customs Act 1962, s.50" }),
+          rule("in_lut", "LUT for export without IGST", "ARE1", "customs", "seller", { side: "origin", level: "conditional", conditions: { trade_directions: ["export"] }, note: "Only when exporting under LUT." }),
+          rule("in_coo_pref", "Certificate of origin when preference is claimed", "COO", "docs", "seller", { side: "origin", conditions: { preference_claimed: true }, lead_time_days: 3 }),
+        ], [dep("SB", "CI"), dep("SB", "PL")]),
+      ],
+    },
+    {
+      id: fixtureId(47, 3),
+      code: "eu.import",
+      name: "EU import requirements",
+      description: "ICS2 entry summary, REACH evidence for chemicals, EUR.1/REX for preference.",
+      jurisdiction: "EU",
+      origin: "starter",
+      versions: [
+        v(1, "published", [
+          rule("eu_ens", "ENS filed before loading (ICS2)", "ENS", "booking", "carrier", { side: "destination", conditions: { transport_modes: ["sea"] }, lead_time_days: 1, source_citation: "ICS2 release 3" }),
+          rule("eu_reach", "REACH registration evidence for chemicals", "REACH", "docs", "seller", { side: "destination", conditions: { product_categories: ["chemicals"] }, source_citation: "Regulation (EC) No 1907/2006" }),
+          rule("eu_rex", "REX statement on origin", "REX", "docs", "seller", { side: "destination", conditions: { preference_claimed: true } }),
+        ]),
+      ],
+    },
+    {
+      id: fixtureId(47, 4),
+      code: "us.import",
+      name: "US import requirements",
+      description: "ISF 10+2, TSCA certification for chemicals.",
+      jurisdiction: "US",
+      origin: "starter",
+      versions: [
+        v(1, "published", [
+          rule("us_isf", "ISF 10+2 filed 24 h before loading", "ISF", "booking", "buyer", { side: "destination", conditions: { transport_modes: ["sea"] }, lead_time_days: 2, source_citation: "19 CFR 149" }),
+          rule("us_tsca", "TSCA certification", "TSCA", "docs", "seller", { side: "destination", conditions: { product_categories: ["chemicals"] }, source_citation: "40 CFR 707.20" }),
+        ]),
+      ],
+    },
+    {
+      id: fixtureId(47, 5),
+      code: "meridian.chem-eu",
+      name: "Meridian: chemicals to Europe",
+      description: "Our buyers in Germany and the Netherlands ask for a CoA with every lot.",
+      jurisdiction: "EU",
+      origin: "custom",
+      versions: [
+        v(1, "published", [rule("coa_eu", "Certificate of analysis per lot", "COA", "docs", "seller", { side: "destination", conditions: { product_categories: ["chemicals"] }, note: "Batch numbers must match the packing list." })], [dep("COA", "PL")]),
+        v(2, "draft", [
+          rule("coa_eu", "Certificate of analysis per lot", "COA", "docs", "seller", { side: "destination", conditions: { product_categories: ["chemicals"] }, lead_time_days: 2, note: "Batch numbers must match the packing list." }),
+          rule("health_food_grade", "Health certificate for food-grade lots", "HEALTH", "docs", "authority", { side: "destination", level: "conditional", conditions: { product_flags_any: ["food"] } }),
+        ], [dep("COA", "PL")], "Add food-grade health certificate"),
+      ],
+    },
+    { id: fixtureId(47, 6), code: "meridian.gcc-old", name: "GCC (old)", description: "Replaced by the starter GCC rules.", jurisdiction: "GCC", origin: "custom", archived: true, versions: [v(1, "published", [rule("gcc_coo", "Legalised certificate of origin", "COO", "docs", "seller", { side: "destination" })])] },
+  ];
 }
 
-export function suggestionsFixture(): RuleSuggestion[] {
+/** The starter packs `install-starter` copies (the global, India, EU and US ones above). */
+export const STARTER_CODES = ["global.core", "in.export", "eu.import", "us.import"];
+
+export function suggestionFixtures(): RuleSuggestion[] {
+  const base = { accepted_version_id: null, decided_at: null, decided_by: null, decision_note: null, version: 1 };
   return [
     {
-      id: "sug-dg-hamburg",
-      pack_id: "rp-dg-eu",
-      status: "pending",
-      source_label: "from tracking and follow-up history",
-      reason: "On EXP-0352 and EXP-0384 the forwarder asked for this notice less than a day before arrival. Adding it now would have flagged both a week earlier.",
-      confidence: 0.88,
+      ...base,
+      id: fixtureId(48, 1),
+      title: "Phytosanitary certificate for wooden pallets to Vietnam",
+      source: "ai",
+      status: "proposed",
+      confidence: "0.87",
+      rule_pack_id: fixtureId(47, 1),
+      proposed_rule: rule("vn_phyto_wood", "Phytosanitary certificate for wood packaging to Vietnam", "PHYTO", "customs", "authority", { side: "destination", conditions: { destination_countries: ["VN"], packing_materials: ["wood", "mixed"] }, lead_time_days: 4 }),
       evidence: [
-        { shipment_ref: "EXP-0352", source_label: "Forwarder email · EXP-0352", quote: "Please share the Hamburg DG port notification today, vessel berths tomorrow morning." },
-        { shipment_ref: "EXP-0384", source_label: "Forwarder email · EXP-0384", quote: "Port of Hamburg needs the DG notification before arrival. Can you send it in the next few hours?" },
+        { kind: "shipment", ref: "EXP-0391", summary: "Ho Chi Minh customs held the container 3 days for a missing phytosanitary certificate." },
+        { kind: "message", ref: "INB-2281", summary: "Forwarder (Saigon Logistics) asked for the certificate after arrival." },
       ],
-      rule: { condition: "port = DEHAM and UN class = 3", document: "Hamburg DG port notification", issuer: "Forwarder", lead_days: 2, anchor: "ETA Hamburg", if_missing: "blocks" },
       created_at: fromNow(-2 * DAY),
     },
     {
-      id: "sug-spices-sortex",
-      pack_id: "rp-spices-gcc",
-      status: "pending",
-      source_label: "from buyer messages",
-      reason: "Al Noor asked for a sortex report on 3 of the last 4 cumin orders.",
-      confidence: 0.81,
-      evidence: [
-        { shipment_ref: "EXP-0402", source_label: "WhatsApp · Al Noor Foodstuff", quote: "Please send sortex cleaning report with the docs, same as last time." },
-        { source_label: "Email · Al Noor Foodstuff, 14 Oct", quote: "Our QC needs the sortex report for every cumin lot." },
-      ],
-      rule: { condition: "product = cumin and destination = AE", document: "Sortex cleaning report", issuer: "Supplier", lead_days: 3, anchor: "Stuffing date", if_missing: "blocks" },
-      created_at: fromNow(-4 * DAY),
+      ...base,
+      id: fixtureId(48, 2),
+      title: "Brazilian buyers need a legalised commercial invoice",
+      source: "feedback",
+      status: "proposed",
+      confidence: "0.72",
+      rule_pack_id: null,
+      proposed_rule: rule("br_ci_legalised", "Legalised commercial invoice for Brazil", "CI", "docs", "seller", { side: "any", conditions: { destination_countries: ["BR"] }, note: "Consulate legalisation; allow 5 working days.", lead_time_days: 7 }),
+      evidence: [{ kind: "feedback", ref: "Sofia Almeida", summary: "Two Santos shipments needed legalisation at the last minute." }],
+      created_at: fromNow(-5 * DAY),
+    },
+    {
+      ...base,
+      id: fixtureId(48, 3),
+      title: "Kenya: KEBS certificate of conformity",
+      source: "ai",
+      status: "rejected",
+      confidence: "0.41",
+      rule_pack_id: null,
+      proposed_rule: rule("ke_pvoc", "PVoC certificate of conformity", "COC", "customs", "inspection_agency", { conditions: { destination_countries: ["KE"] } }),
+      evidence: [{ kind: "document", ref: "DOC-7781", summary: "Mentioned in a Mombasa buyer's PO terms." }],
+      decided_at: fromNow(-10 * DAY),
+      decided_by: memberUserId(1),
+      decision_note: "Our products are exempt; the buyer confirmed.",
+      version: 2,
+      created_at: fromNow(-12 * DAY),
     },
   ];
 }
 
-export const SAMPLE_SHIPMENTS: SampleShipment[] = [
-  {
-    ref: "EXP-0418", label: "EXP-0418 · Ethyl acetate, 80 drums → Hamburg",
-    attributes: { "UN class": ["3"], "packing group": ["II"], destination: ["DE", "EU"], port: ["DEHAM"], container: ["FCL"], payment: ["DA 60"], incoterm: ["CIF"], product: ["ethyl acetate"], buyer: ["Rhein Chemie Handels GmbH"], HS: ["2915"] },
-    flags: [],
-  },
-  {
-    ref: "EXP-0391", label: "EXP-0391 · PVC resin, 4 × 40′ → Antwerp",
-    attributes: { destination: ["BE", "EU"], port: ["BEANR"], container: ["FCL"], payment: ["LC 60"], incoterm: ["CFR"], product: ["PVC resin"], buyer: ["Antwerp Polymers NV"], HS: ["3904"] },
-    flags: [],
-  },
-  {
-    ref: "EXP-0415", label: "EXP-0415 · Paracetamol API, 12 MT → Rotterdam",
-    attributes: { destination: ["NL", "EU"], port: ["NLRTM"], container: ["FCL"], payment: ["DA 60"], incoterm: ["FOB"], product: ["paracetamol API"], buyer: ["Hanseatic Pharma Trading"], HS: ["2924"] },
-    flags: ["buyer asks DMF"],
-  },
-  {
-    ref: "EXP-0402", label: "EXP-0402 · Whole cumin, 18 MT → Jebel Ali",
-    attributes: { destination: ["AE", "GCC"], port: ["AEJEA"], container: ["FCL"], payment: ["CAD"], incoterm: ["CFR"], product: ["cumin"], buyer: ["Al Noor Foodstuff LLC"], HS: ["0909"] },
-    flags: [],
-  },
-  {
-    ref: "EXP-0409", label: "EXP-0409 · Combed cotton yarn → Busan",
-    attributes: { destination: ["KR"], port: ["KRPUS"], container: ["FCL"], payment: ["DA 30"], incoterm: ["CIF"], product: ["cotton yarn"], buyer: ["Busan Textile Co."], HS: ["5205"] },
-    flags: [],
-  },
-  {
-    ref: "EXP-0421", label: "EXP-0421 · Forged crankshafts → Savannah",
-    attributes: { destination: ["US"], port: ["USSAV"], container: ["FCL"], payment: ["DA 30"], incoterm: ["FOB"], product: ["crankshafts"], buyer: ["Savannah Auto Parts Inc."], HS: ["8483"] },
-    flags: ["steel product", "wooden packing"],
-  },
-];
-
-/** The sample the preview opens with for a pack. */
-export const DEFAULT_SAMPLE: Record<string, string> = {
-  "rp-dg-eu": "EXP-0418",
-  "rp-spices-gcc": "EXP-0402",
-  "rp-pharma-eu": "EXP-0415",
-  "rp-textiles-kr": "EXP-0409",
-  "rp-eng-us": "EXP-0421",
-};
+export function checkRuleFixtures(): CheckRule[] {
+  const c = (n: number, rule_key: string, name: string, field_key: string, operator: CheckRule["operator"], severity: CheckRule["severity"], o: Partial<CheckRule> = {}): CheckRule => ({ id: fixtureId(49, n), rule_key, name, field_key, operator, severity, is_active: true, only_when_lc: false, origin: "starter", params: {}, reference: null, sources: [], version: 1, ...o });
+  return [
+    c(1, "consignee_match", "Consignee matches across BL, invoice and packing list", "consignee_name", "normalized_text", "blocking"),
+    c(2, "gross_weight_tolerance", "Gross weight agrees within 0.5%", "gross_weight", "numeric_tolerance", "warning", { params: { tolerance_pct: "0.5" } }),
+    c(3, "lc_description", "Goods description matches the LC", "goods_description", "lc_term", "blocking", { only_when_lc: true, reference: "UCP 600 art. 14(e)" }),
+    c(4, "bl_date_order", "BL date is on or before the LC's latest shipment date", "bl_date", "date_order", "blocking", { only_when_lc: true, reference: "UCP 600 art. 14(c)" }),
+    c(5, "hs_presence", "HS code is stated on the invoice", "hs_code", "presence", "info", { is_active: false }),
+  ];
+}

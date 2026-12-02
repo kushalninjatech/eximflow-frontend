@@ -82,15 +82,12 @@ test.describe("auth", () => {
     expect(c.find((x) => x.name === "ef_demo_subject")?.value).toBe("demo_owner");
   });
 
+  // ACC-01 is the shell's sign-in screen (components/shell/access): one "Continue as <name>, <role>" button per demo person.
   test("demo sign-in by keyboard returns to the page asked for", async ({ page }) => {
     await page.goto("/sign-in?next=%2Fshipments");
-    const owner = page.getByRole("radio", { name: /Asha Mehta/ });
-    await expect(owner).toHaveAttribute("aria-checked", "true");
-    await owner.focus();
-    for (let i = 0; i < 6; i++) await page.keyboard.press("ArrowDown");
-    const finance = page.getByRole("radio", { name: /Meera Iyer/ });
-    await expect(finance).toHaveAttribute("aria-checked", "true");
-    await expect(page.getByRole("button", { name: "Continue as Meera Iyer" })).toBeVisible();
+    const finance = page.getByRole("button", { name: /^Continue as Meera Iyer/ });
+    await finance.focus();
+    await expect(finance).toBeFocused();
     await page.keyboard.press("Enter");
     await page.waitForURL("**/shipments");
     const c = await page.context().cookies();
@@ -99,7 +96,7 @@ test.describe("auth", () => {
 
   test("ignores off-site return paths", async ({ page }) => {
     await page.goto("/sign-in?next=%2F%2Fevil.example");
-    await page.getByRole("button", { name: /Continue as/ }).click();
+    await page.getByRole("button", { name: /^Continue as Asha Mehta/ }).click();
     await page.waitForURL((u) => u.pathname === "/");
   });
 
@@ -108,8 +105,9 @@ test.describe("auth", () => {
     await page.goto("/sign-in");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
-    const h = await page.getByRole("button", { name: /Continue as/ }).evaluate((el) => el.getBoundingClientRect().height);
-    expect(h).toBeGreaterThanOrEqual(44);
+    const buttons = page.getByRole("button", { name: /^Continue as/ });
+    await expect(buttons.first()).toBeVisible();
+    for (const h of await buttons.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height))) expect(h).toBeGreaterThanOrEqual(44);
   });
 });
 

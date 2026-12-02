@@ -130,7 +130,7 @@ export function Textarea({ value, onChange, invalid, maxRows = 12, rows = 3, max
         {...rest}
       />
       {maxLength && (
-        <span aria-hidden="true" className={cn("pointer-events-none absolute bottom-1.5 end-2.5 text-[11px] tabular-nums", value.length > maxLength * 0.9 ? "text-warn-ink" : "text-ink-5")}>
+        <span aria-hidden="true" className={cn("pointer-events-none absolute bottom-1.5 end-2.5 text-[11px] tabular-nums", value.length > maxLength * 0.9 ? "text-warn-ink" : "text-ink-4")}>
           {value.length} / {maxLength}
         </span>
       )}
