@@ -299,7 +299,7 @@ Keys to add in stage 2 (English in `messages/en/shipments.json`): `list.*` (titl
 
 | Screen | Where |
 |---|---|
-| SHP-01 Shipments | `app/(app)/shipments/page.tsx` → `components/shipments/list/shipments-screen.tsx` (ListPage + DataTable), `list/views.tsx` (Board, Timeline, Calendar, Map, card), `list/groups.ts` |
+| SHP-01 Shipments | `app/(app)/shipments/page.tsx` → `components/shipments/list/shipments-screen.tsx` (ListPage + DataTable), `list/views.tsx` (Board, Timeline, Calendar, Map, card), `list/groups.ts`, `list/preview-rail.tsx` (≥ 1860 px: preview of the hovered or focused row, else the most urgent; driven by DataTable `onRowActive`) |
 | SHP-02 New shipment | `components/shipments/new-shipment-dialog.tsx` (`/shipments?new=1`, `N`) |
 | SHP-03 Shipment file / SHP-23 Import shipment | `app/(app)/shipments/[id]/layout.tsx` → `components/shipments/record/shipment-record.tsx` (header, phase + TrackLanes, risk, facts, routed tab bar, rail, banners), `record/context.tsx` (`useShipmentRecord()` for every tab, ship-ops' too) |
 | SHP-03a Plan | `[id]/page.tsx` → `tabs/plan-tab.tsx` (status digest, route card, cut-off clocks, next steps, inland trips, documents progress, deadlines) |
@@ -330,4 +330,6 @@ Shared parts: `parts/track-lanes.tsx` (TrackLanes row/header/phone, PhasePill), 
 
 **Data additions in stage 2.** `resolveRef` (lookup_record), `runCheck` (create_shipment_check_run, mock defers to documents), `useShipmentWriter` (W-05), `useTransitionAnyShipment` and `useUpdateAnyShipment` (board drag, bulk owner), `useShipmentPeople`, `logic/zones.ts` (port time zones; PortRead has none), `logic/terms.ts` (Incoterm defaults, inland paperwork by country), MOCK costs `value_fx_rate`.
 
-**Not done / follow-ups.** SHP-01's right-rail preview of the selected row and the live row pulse; `components/operations/operations-screen.tsx` (home module) still uses `lib/api/shipments/legacy` with `components/shipments/{list-view,time-views,bits}.tsx`, which stay until that screen moves.
+**Completion audit (2 Dec).** Added the SHP-01 preview rail (shown from 1860 px, where the full table still fits beside it) and the live pulse beside a row's reference on `shipment.*` events; list columns fit 1440 with Value visible. Fixed: every dialog and drawer body was unpadded (forms now `px-5 py-4`); party names on a shipment opened first (the shipments client imports the parties adapter so `get_party` resolves); freight and option-card phone overflow; cut-offs count as met once the cargo is on board; the Tasks badge follows the task list; Change status tucks refused earlier steps behind "Show earlier steps"; the shipment message log survives the parties stand-in for `list_communication_log`.
+
+**Not done / follow-ups.** `components/operations/operations-screen.tsx` (home module) still uses `lib/api/shipments/legacy` with `components/shipments/{list-view,time-views,bits}.tsx`, which stay until that screen moves.
