@@ -351,7 +351,7 @@ export function updateBlock(layout: Layout, id: string, patch: Partial<Omit<Layo
   return { ...layout, blocks: layout.blocks.map((b) => (b.id === id ? { ...b, ...patch } : b)) };
 }
 
-export function moveItem(list: readonly LayoutItem[], from: number, to: number): LayoutItem[] {
+export function moveLayoutItem(list: readonly LayoutItem[], from: number, to: number): LayoutItem[] {
   if (from === to || from < 0 || from >= list.length) return [...list];
   const out = [...list];
   const [x] = out.splice(from, 1);

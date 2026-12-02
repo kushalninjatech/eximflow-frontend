@@ -9,7 +9,7 @@ import {
   layoutSource,
   layoutWords,
   moveBlock,
-  moveItem,
+  moveLayoutItem,
   newBlock,
   nextBlockId,
   normalizeLayout,
@@ -99,7 +99,7 @@ describe("layoutSource and readLayout", () => {
   it("orders table columns as laid out", () => {
     let l = defaultLayout("CI", "en");
     const lines = l.blocks.find((b) => b.kind === "lines")!;
-    l = updateBlock(l, lines.id, { items: moveItem(lines.items!, 4, 0) });
+    l = updateBlock(l, lines.id, { items: moveLayoutItem(lines.items!, 4, 0) });
     const src = layoutSource(l);
     expect(src.indexOf(">Amount</th>")).toBeLessThan(src.indexOf(">Description</th>"));
   });

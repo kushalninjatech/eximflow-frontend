@@ -1093,6 +1093,209 @@
   "designer": {
     "title": "{type} · designer",
     "titlePlain": "Template designer",
-    "note": "Drag-and-drop layout is coming. Until then, edit the template here with the whole page in view; saving works as in template settings."
+    "standardSubtitle": "From the EximFlow standard ({language})",
+    "createdDescription": "Laid out in the designer",
+    "save": "Save layout",
+    "saveNew": "Save as your template",
+    "saveShortcut": "Save the layout",
+    "undo": "Undo",
+    "redo": "Redo",
+    "added": "Added {block}",
+    "removed": "Removed {block}",
+    "readOnlyNote": "You can look at this layout. Changing templates needs the settings permission.",
+    "archivedNote": "This template is archived. Restore it in document templates to change it.",
+    "previewStatus": "Sample shipment · the picked block is outlined",
+    "validUnsaved": "Renders on the sample shipment · not saved yet",
+    "panes": "Designer panes",
+    "pane": {
+      "page": "Page",
+      "block": "Block",
+      "preview": "Preview",
+      "pageSettings": "Page"
+    },
+    "addBlock": "Add a block",
+    "addNamed": "Add {block}",
+    "onPage": "{block} (already on the page)",
+    "palette": "Blocks",
+    "paletteHint": "Drag a block onto the page, or click to add it after the one you picked.",
+    "paletteReadOnly": "The blocks a page can have.",
+    "page": "Page",
+    "blocksOnPage": "Blocks on the page, top to bottom",
+    "blockCount": "{count, plural, one {# block} other {# blocks}}",
+    "blockLabel": "{block}, {position} of {count}",
+    "emptyPage": "Drag blocks here to lay out the page.",
+    "canvasKeys": "Drag to reorder · ⌥↑ ⌥↓ move the focused block · Delete removes it · ⌘Z undoes",
+    "moveUp": "Move {block} up",
+    "moveDown": "Move {block} down",
+    "remove": "Remove {block}",
+    "removeBlock": "Remove from the page",
+    "required": "Stays on the page: every document of this type must print the {item}",
+    "deselect": "Close",
+    "showItem": "Print {item}",
+    "itemLabel": "Label for {item}",
+    "letterheadNote": "The letterhead lines and images come from the template's settings.",
+    "letterheadLink": "Edit them in template settings",
+    "goodsNote": "Prints only when the letter of credit gives a description of goods (field 45A), word for word as the bank expects.",
+    "restart": "Start again from the standard layout",
+    "restartTitle": "Start again from the standard layout?",
+    "restartBody": "The page goes back to the EximFlow standard blocks and wording for this language. Nothing is saved until you save; Undo brings your layout back.",
+    "restartConfirm": "Start again",
+    "groups": {
+      "header": "Header",
+      "parties": "Parties and route",
+      "goods": "Goods and amounts",
+      "closing": "Terms and signature"
+    },
+    "align": {
+      "start": "Start",
+      "center": "Centre",
+      "end": "End"
+    },
+    "columns": {
+      "two": "Two",
+      "four": "Four"
+    },
+    "fields": {
+      "title": "Title on the page",
+      "titleHint": "Leave it empty to print the document type's name.",
+      "heading": "Heading",
+      "signedFor": "Words before your company's name",
+      "text": "Text",
+      "footer": "Footer text",
+      "textHint": "Printed as typed. A blank line starts a new paragraph.",
+      "align": "Alignment",
+      "columns": "Parties side by side",
+      "stamp": "Space for a stamp",
+      "stampHint": "A dashed box above the signatory's name for the company stamp.",
+      "items": "What it prints",
+      "columnsList": "Columns",
+      "itemsHint": "Tick to print · drag to reorder · rename the label"
+    },
+    "blocks": {
+      "letterhead": {
+        "name": "Letterhead",
+        "hint": "Your company's lines from template settings"
+      },
+      "title": {
+        "name": "Title",
+        "hint": "The document's name, or your own"
+      },
+      "meta": {
+        "name": "Number and date",
+        "hint": "The document's number and date"
+      },
+      "parties": {
+        "name": "Parties",
+        "hint": "Seller, buyer, consignee, notify party"
+      },
+      "references": {
+        "name": "References",
+        "hint": "Shipment, order, buyer's order, letter of credit"
+      },
+      "route": {
+        "name": "Route",
+        "hint": "Ports of loading and discharge, vessel"
+      },
+      "goods": {
+        "name": "Description of goods",
+        "hint": "The letter of credit's wording, when there is one"
+      },
+      "lines": {
+        "name": "Line items",
+        "hint": "The goods table, with the columns you pick"
+      },
+      "totals": {
+        "name": "Totals",
+        "hint": "Goods, freight, insurance and the total"
+      },
+      "packing": {
+        "name": "Packing summary",
+        "hint": "Packages, weights and containers"
+      },
+      "terms": {
+        "name": "Terms",
+        "hint": "Delivery and payment terms"
+      },
+      "declaration": {
+        "name": "Declaration",
+        "hint": "A boxed statement in your words"
+      },
+      "note": {
+        "name": "Note",
+        "hint": "Any other text; add as many as you need"
+      },
+      "signature": {
+        "name": "Signature",
+        "hint": "Signatory, with room for a stamp"
+      },
+      "footer": {
+        "name": "Footer",
+        "hint": "A line at the foot of the page"
+      }
+    },
+    "items": {
+      "number": "document number",
+      "date": "document date",
+      "seller": "seller",
+      "buyer": "buyer",
+      "consignee": "consignee",
+      "notify": "notify party",
+      "shipment": "shipment reference",
+      "order": "order reference",
+      "pi": "proforma invoice number",
+      "buyer_po": "buyer's order number",
+      "lc": "letter of credit number",
+      "pol": "port of loading",
+      "pod": "port of discharge",
+      "vessel": "vessel and voyage",
+      "description": "description",
+      "hs_code": "HS code",
+      "marks": "marks",
+      "sku": "item code",
+      "origin_country": "origin",
+      "quantity": "quantity",
+      "packages_count": "packages per line",
+      "net_weight": "net weight per line",
+      "gross_weight": "gross weight per line",
+      "volume": "volume per line",
+      "unit_price": "unit price",
+      "amount": "amount",
+      "goods": "goods value",
+      "freight": "freight",
+      "insurance": "insurance",
+      "total": "total and currency",
+      "packages": "number of packages",
+      "net": "net weight",
+      "gross": "gross weight",
+      "containers": "container numbers",
+      "incoterm": "delivery terms",
+      "payment": "payment terms"
+    },
+    "sketch": {
+      "nothing": "Nothing ticked",
+      "goodsWhen": "Only when the letter of credit sets it",
+      "noText": "No text yet"
+    },
+    "summary": {
+      "title": "The page",
+      "hint": "Pick a block on the page to change what it prints and how it's worded.",
+      "hintReadOnly": "Pick a block on the page to see what it prints.",
+      "type": "Document",
+      "language": "Wording",
+      "blocks": "Blocks",
+      "required": "Must stay",
+      "noneRequired": "None: every block can go",
+      "languageNote": "Labels start in the template's language. Documents for buyers in other languages use that language's template, or a buyer variant."
+    },
+    "start": {
+      "handTitle": "This template was written by hand",
+      "handBody": "Its {lines} lines of template source don't come from the designer, so the designer can't show them as blocks. You can start a layout from the EximFlow standard blocks; saving it replaces the hand-written source.",
+      "editedTitle": "The source was edited after the designer saved it",
+      "editedBody": "Someone changed the template source by hand since the layout was last saved here. Opening the layout brings back the blocks, and saving drops those hand edits.",
+      "openLayout": "Open the designer's layout",
+      "standard": "Start from the standard layout",
+      "keepSource": "Keep the source and go back",
+      "footnote": "Nothing changes until you save. Template settings keep the source editor for wording the designer can't express."
+    }
   }
 }

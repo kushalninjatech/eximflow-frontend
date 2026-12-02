@@ -5,6 +5,7 @@
  */
 import { etagFor } from "@/lib/api/core/etag";
 import { dhlValid } from "../logic/courier";
+import { addBlock, defaultLayout, layoutSource, updateBlock, type Layout } from "../logic/layout";
 import { apply as applyOverrides } from "../logic/overrides";
 import type {
   ComposeDocType,
@@ -214,10 +215,22 @@ interface TplSpec {
   archived_days?: number;
   version?: number;
   description?: string;
+  /** Laid out in the designer (TPL-04): the source is what this layout writes. */
+  layout?: () => Layout;
+}
+
+/** Meridian's English invoice, made in the designer: the standard blocks plus the route and a registered-office footer. */
+function meridianInvoiceLayout(): Layout {
+  let l = defaultLayout("CI", "en");
+  const refs = l.blocks.findIndex((b) => b.kind === "references");
+  l = addBlock(l, "route", refs + 1, "CI").layout;
+  const r = addBlock(l, "footer", l.blocks.length, "CI");
+  l = updateBlock(r.layout, r.id, { text: "Meridian Exports Private Limited · Registered office: Lotus Corporate Park, Goregaon (E), Mumbai 400063\nThis invoice is issued electronically and is valid without a signature when sent through EximFlow." });
+  return l;
 }
 
 const TEMPLATES: TplSpec[] = [
-  { key: "ci-en", type: "CI", name: "Meridian invoice", locale: "en", is_default: true, version: 3, description: "Letterhead, LC block when the shipment has one, totals in words." },
+  { key: "ci-en", type: "CI", name: "Meridian invoice", locale: "en", is_default: true, version: 3, description: "Laid out in the designer: letterhead, route, LC wording when the shipment has one, declaration.", layout: meridianInvoiceLayout },
   { key: "ci-bank", type: "CI", name: "Invoice with bank details", locale: "en", variant: "bank", version: 1, description: "Adds our bank block for open-account buyers." },
   { key: "ci-pt", type: "CI", name: "Fatura comercial (Português)", locale: "pt", is_default: true, version: 2 },
   { key: "ci-es", type: "CI", name: "Factura comercial (Español)", locale: "es", is_default: true, version: 1 },
@@ -409,7 +422,7 @@ export function buildSeed(now = Date.now()): Seed {
     is_active: t.is_active ?? true,
     letterhead_lines: LETTERHEAD,
     logo_document_id: null,
-    source: builtinSource(t.type, t.locale.slice(0, 2)),
+    source: t.layout ? layoutSource(t.layout()) : builtinSource(t.type, t.locale.slice(0, 2)),
     version: t.version ?? 1,
     created_at: iso(now, -200),
     updated_at: iso(now, -20 - (t.version ?? 1)),
