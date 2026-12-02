@@ -231,7 +231,7 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
                 ))}
               </div>
             )}
-            <div className="overflow-x-auto rounded-card border border-line">
+            <div role="region" tabIndex={0} aria-label={t("import.templateTitle", { noun })} className="overflow-x-auto rounded-card border border-line focus-visible:outline-2 focus-visible:outline-action">
               <table className="w-full border-collapse text-[13px]">
                 <thead>
                   <tr className="bg-subtle text-start text-[12px] text-ink-4">

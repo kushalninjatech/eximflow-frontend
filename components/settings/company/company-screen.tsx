@@ -2,6 +2,7 @@
 
 // SET-02 Company: identity, registered address, money and time, signatories, brand, data region.
 import { useState } from "react";
+import { cn } from "@/lib/cn";
 import {
   companyGaps,
   fiscalYearLabel,
@@ -456,7 +457,8 @@ export function BrandPanel({ canEdit }: { canEdit: boolean }) {
           return (
             <div key={kind} className="flex min-w-0 flex-col gap-2">
               <div className="text-[12.5px] font-medium text-ink-3">{kind === "logo" ? t("company.brand.logo") : t("company.brand.letterhead")}</div>
-              <div className="flex h-[120px] items-center justify-center overflow-hidden rounded-control border border-hairline bg-paper p-3">
+              {/* Paper stays white for an uploaded image (it prints on white); the empty state follows the theme. */}
+              <div className={cn("flex h-[120px] items-center justify-center overflow-hidden rounded-control border border-hairline p-3", img ? "bg-paper" : "bg-subtle")}>
                 {brand.isPending ? (
                   <span className="skeleton h-full w-full rounded-control" />
                 ) : img ? (

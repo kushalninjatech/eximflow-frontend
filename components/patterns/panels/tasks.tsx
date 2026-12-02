@@ -59,7 +59,7 @@ function TaskRow({ task, readOnly }: { task: Task; readOnly?: boolean }) {
             {task.status !== "open" && task.status !== "done" && <span className="text-ink-3">{task.status_label}</span>}
             {task.checklist_total > 0 && (
               <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="inline-flex items-center gap-0.5 text-ink-4 hover:text-ink">
-                {open ? <IconChevronDown size={11} /> : <IconChevronRight size={11} />}
+                {open ? <IconChevronDown size={11} /> : <IconChevronRight size={11} className="rtl:-scale-x-100" />}
                 {t("tasks.checklist", { done: task.checklist_done, total: task.checklist_total })}
               </button>
             )}
@@ -189,7 +189,7 @@ export function TasksPanel({ subject, readOnly, className }: { subject: Subject;
           {done.length > 0 && (
             <div className="flex flex-col gap-1">
               <button type="button" onClick={() => setShowDone((s) => !s)} aria-expanded={showDone} className="flex h-8 items-center gap-1 self-start rounded-control px-1.5 text-[12.5px] text-ink-4 hover:text-ink touch:h-11">
-                {showDone ? <IconChevronDown size={12} /> : <IconChevronRight size={12} />}
+                {showDone ? <IconChevronDown size={12} /> : <IconChevronRight size={12} className="rtl:-scale-x-100" />}
                 {t("tasks.doneCount", { count: done.length })}
               </button>
               {showDone && (

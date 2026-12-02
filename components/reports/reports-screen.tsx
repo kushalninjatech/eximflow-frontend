@@ -290,7 +290,7 @@ function ScheduledSummary() {
       {pending > 0 && (
         <Link
           href="/reports/schedules?status=pending_approval"
-          className="flex min-h-10 items-center justify-between gap-2 rounded-control border border-warn-line bg-warn-tint px-3 text-[13px] text-warn-ink hover:underline"
+          className="flex min-h-10 items-center justify-between gap-2 rounded-control border border-warn-line bg-warn-tint px-3 text-[13px] text-warn-ink hover:underline touch:min-h-11"
         >
           {tl("catalogue.waitingApproval", { count: pending })}
           <IconArrowRight size={13} className="rtl:-scale-x-100" />

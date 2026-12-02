@@ -150,7 +150,7 @@ function WidgetFrame({
         {!editing && href && (
           <Link
             href={href}
-            className="-me-1 -mt-1 inline-flex shrink-0 items-center justify-center gap-1 rounded-md px-1 text-[12px] font-medium text-ink-4 hover:text-action touch:size-11"
+            className="hit -me-1 -mt-1 inline-flex min-h-6 shrink-0 items-center justify-center gap-1 rounded-md px-1 text-[12px] font-medium text-ink-4 hover:text-action"
             aria-label={tl("dashboard.openReportFor", { name: title })}
           >
             <span className={cn(compactLink ? "sr-only" : "max-md:sr-only")}>

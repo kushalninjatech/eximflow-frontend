@@ -171,7 +171,8 @@ test.describe("CLM-02 claim record", () => {
   });
 
   test("agree 1,800 and settle with the insurer: net 500.00 USD", async ({ page }) => {
-    test.skip(isPhone(page), "desktop flow");
+    // Narrower record headers move the secondary actions into "More"; this flow clicks them in the header.
+    test.skip((page.viewportSize()?.width ?? 1440) < 1280, "desktop flow");
     await page.goto(`/claims/${CLAIM.c29}`);
     await page.getByRole("button", { name: "Record agreement" }).first().click();
     const agree = page.getByRole("dialog", { name: "Record the agreement" });
@@ -439,19 +440,23 @@ test.describe("Layout across widths", () => {
   test("tablet: the screening result and claim status sit in view without scrolling the table", async ({ page }) => {
     test.skip(isPhone(page), "tablet width set here");
     await page.setViewportSize({ width: 768, height: 1024 });
+    // Below 900 px both registers are two columns of cards (phone shell): each card carries its result or status.
     await page.goto("/compliance/screening");
-    const result = page.getByRole("columnheader", { name: "Result" });
-    await expect(result).toBeVisible();
-    expect(((await result.boundingBox())!.x + 40)).toBeLessThan(768);
+    const checks = page.getByRole("list", { name: "Screening log" }).getByRole("listitem");
+    await expect(checks.first()).toBeVisible();
+    const check = (await checks.first().boundingBox())!;
+    expect(check.x + check.width).toBeLessThan(768);
     await page.goto("/claims");
-    const status = page.getByRole("columnheader", { name: "Status" });
-    await expect(status).toBeVisible();
-    expect(((await status.boundingBox())!.x + 40)).toBeLessThan(768);
+    const cards = page.getByRole("list", { name: "Claims" }).getByRole("listitem");
+    await expect(cards.first()).toBeVisible();
+    const first = (await cards.first().boundingBox())!;
+    expect(first.x + first.width).toBeLessThan(768);
+    await expect(cards.first().getByText(/Draft|Negotiating|Survey|Agreed|Lodged|Settled|Withdrawn|Rejected/).first()).toBeVisible();
     await noHorizontalScroll(page);
   });
 
   test("laptop: the claims register fits 1440 with the time bar column in view", async ({ page }) => {
-    test.skip(isPhone(page), "desktop width");
+    test.skip((page.viewportSize()?.width ?? 1440) < 1280, "laptop and wider");
     await page.goto("/claims");
     const bar = page.getByRole("columnheader", { name: "Time bar" });
     await expect(bar).toBeVisible();

@@ -64,7 +64,7 @@ export function ViewTabs({
             onClick={() => onChange(v)}
             onKeyDown={(e) => onKey(e, i)}
             className={cn(
-              "press hit-y inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-full border border-control px-3 text-[13px] transition-colors max-shell:h-11 max-shell:px-4 pointer-coarse:h-11",
+              "press hit-y inline-flex h-[30px] shrink-0 items-center gap-1.5 rounded-full border border-control px-3 text-[13px] transition-colors max-shell:h-11 touch:h-11 max-shell:px-4",
               on ? "bg-line-soft font-semibold text-ink" : "bg-panel text-ink-3 hover:bg-subtle max-md:w-11 max-md:justify-center max-md:px-0",
             )}
           >

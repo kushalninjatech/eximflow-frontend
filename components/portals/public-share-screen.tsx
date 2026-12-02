@@ -141,7 +141,7 @@ export function PublicShareScreen({ token }: { token: string }) {
           />
         </section>
 
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
           <Panel title={t("share.public.timeline")}>
             <JourneyTimeline steps={steps} label={t("share.public.timeline")} />
           </Panel>
