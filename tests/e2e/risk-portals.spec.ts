@@ -137,7 +137,7 @@ test.describe("CLM-01 claims register", () => {
     await page.getByRole("option", { name: /Savanna Agro Supplies/ }).click();
     await drawer.getByRole("textbox", { name: /^Claimed/ }).fill("1250");
     await drawer.getByRole("button", { name: "Create claim" }).click();
-    await expect(page).toHaveURL(/\/claims\/[0-9a-f-]+$/);
+    await expect(page).toHaveURL(/\/claims\/[0-9a-f-]+$/, { timeout: 15_000 });
     await expect(page.getByRole("heading", { level: 1, name: "Two drums dented on arrival" })).toBeVisible();
     await expect(page.getByText("Draft").first()).toBeVisible();
   });

@@ -153,7 +153,7 @@ export function ClaimCreateDrawer({ open, onClose, onCreated }: { open: boolean;
     try {
       const c = await create.mutateAsync(b);
       toast(t("claims.created", { ref: c.ref }), { tone: "ok" });
-      onClose();
+      // One navigation: the record replaces the list (closing first would race it with a second URL change).
       onCreated(c.id);
     } catch (err) {
       const fe = fieldErrorsOf(err);
