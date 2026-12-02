@@ -3,7 +3,7 @@
 // AI activity — every AI run: what it was for, what came of it, cost and timing. Filters by desk, job, outcome (plan §6.6).
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useAiEnabled } from "@/lib/api/me";
 import { jobOptions, needsAttention, outcomeTone, RUN_OUTCOMES, runTotals, useAiRuns, type AiRun, type RunFilters, type RunJob, type RunOutcome } from "@/lib/api/ai-runs";
 import { DESK_KEYS, type DeskKey } from "@/lib/api/autonomy/catalogue";
@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 import { PageBody, PageHeader } from "@/components/shell/panel";
 import { ErrorPanel, useMediaQuery } from "@/components/patterns";
 import { Button, Select } from "@/components/ui";
-import { IconClose } from "@/components/ui/icons";
+import { IconClose, IconFilter } from "@/components/ui/icons";
 import { AiOffState } from "../ai-off";
 import { Chip, Kpi, isOwnerOrAdmin, useActor, useAiT, useMs, usd } from "../shared";
 
@@ -61,6 +61,8 @@ export function RunsScreen() {
     router.replace(`/ai/activity${url.toString() ? `?${url}` : ""}`, { scroll: false });
   };
   const filtered = Object.values(filters).some(Boolean) || attention;
+  const activeSelects = [filters.desk, filters.job, filters.outcome, filters.status, filters.mode].filter(Boolean).length;
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   if (!ai.loading && !ai.enabled)
     return (
@@ -76,16 +78,21 @@ export function RunsScreen() {
       <PageHeader title={t("runs.title")} meta={t("runs.subtitle")} />
       <PageBody>
         <div className="flex flex-wrap items-end gap-2" role="group" aria-label={t("runs.filters.label")}>
-          <Select label={t("runs.filters.desk")} size="sm" className="w-[180px] max-md:w-[calc(50%-4px)]" value={desk ?? ""} onChange={(v) => set("desk", v || null)} options={[any, ...DESK_KEYS.map((d) => ({ value: d, label: tx(`deskNames.${d}`) }))]} />
-          <Select label={t("runs.filters.job")} size="sm" className="w-[200px] max-md:w-[calc(50%-4px)]" value={filters.job ?? ""} onChange={(v) => set("job", v || null)} options={[any, ...jobOptions(desk).map((j) => ({ value: j, label: jobLabel(tx, j) }))]} />
-          <Select label={t("runs.filters.outcome")} size="sm" className="w-[180px] max-md:w-[calc(50%-4px)]" value={filters.outcome ?? ""} onChange={(v) => set("outcome", v || null)} options={[any, ...RUN_OUTCOMES.map((o) => ({ value: o, label: tx(`runs.outcomes.${o}`) }))]} />
-          <Select label={t("runs.filters.status")} size="sm" className="w-[160px] max-md:w-[calc(50%-4px)]" value={filters.status ?? ""} onChange={(v) => set("status", v || null)} options={[any, ...STATUSES.map((s) => ({ value: s, label: tx(`runs.statuses.${s}`) }))]} />
-          <Select label={t("runs.filters.mode")} size="sm" className="w-[150px] max-md:w-[calc(50%-4px)]" value={filters.mode ?? ""} onChange={(v) => set("mode", v || null)} options={[any, { value: "on", label: tx("modes.on") }, { value: "shadow", label: tx("modes.shadow") }]} />
-          <Button size="sm" variant={attention ? "primary" : "secondary"} aria-pressed={attention} onClick={() => set("attention", attention ? null : "1")} className="max-md:h-11">
+          <Button variant="secondary" icon={<IconFilter size={13} />} aria-expanded={filtersOpen} aria-controls="run-filters" onClick={() => setFiltersOpen((o) => !o)} className="h-11 md:hidden">
+            {t("runs.filters.toggle", { count: activeSelects })}
+          </Button>
+          <div id="run-filters" className={cn("contents", !filtersOpen && "max-md:hidden")}>
+            <Select label={t("runs.filters.desk")} size="sm" className="w-[180px] max-md:w-[calc(50%-4px)]" value={desk ?? ""} onChange={(v) => set("desk", v || null)} options={[any, ...DESK_KEYS.map((d) => ({ value: d, label: tx(`deskNames.${d}`) }))]} />
+            <Select label={t("runs.filters.job")} size="sm" className="w-[200px] max-md:w-[calc(50%-4px)]" value={filters.job ?? ""} onChange={(v) => set("job", v || null)} options={[any, ...jobOptions(desk).map((j) => ({ value: j, label: jobLabel(tx, j) }))]} />
+            <Select label={t("runs.filters.outcome")} size="sm" className="w-[180px] max-md:w-[calc(50%-4px)]" value={filters.outcome ?? ""} onChange={(v) => set("outcome", v || null)} options={[any, ...RUN_OUTCOMES.map((o) => ({ value: o, label: tx(`runs.outcomes.${o}`) }))]} />
+            <Select label={t("runs.filters.status")} size="sm" className="w-[160px] max-md:w-[calc(50%-4px)]" value={filters.status ?? ""} onChange={(v) => set("status", v || null)} options={[any, ...STATUSES.map((s) => ({ value: s, label: tx(`runs.statuses.${s}`) }))]} />
+            <Select label={t("runs.filters.mode")} size="sm" className="w-[150px] max-md:w-[calc(50%-4px)]" value={filters.mode ?? ""} onChange={(v) => set("mode", v || null)} options={[any, { value: "on", label: tx("modes.on") }, { value: "shadow", label: tx("modes.shadow") }]} />
+          </div>
+          <Button variant={attention ? "primary" : "secondary"} aria-pressed={attention} onClick={() => set("attention", attention ? null : "1")} className="max-md:h-11 md:h-9">
             {t("runs.filters.attention")}
           </Button>
           {filtered && (
-            <Button size="sm" variant="ghost" onClick={() => router.replace("/ai/activity", { scroll: false })} className="max-md:h-11">
+            <Button variant="ghost" onClick={() => router.replace("/ai/activity", { scroll: false })} className="max-md:h-11 md:h-9">
               {t("runs.filters.clear")}
             </Button>
           )}

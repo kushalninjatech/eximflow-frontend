@@ -48,7 +48,7 @@ function DeskCard({ d, canSetMode }: { d: DeskRead; canSetMode: boolean }) {
           </div>
         ))}
       </dl>
-      <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-2.5 px-4 py-3 text-[12.5px]">
+      <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-2.5 px-4 py-3 text-[12.5px] sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,1fr)]">
         <div>
           <dt className="text-[11.5px] text-ink-4">{t("desks.accuracy")}</dt>
           <dd className="m-0 mt-0.5">
@@ -62,7 +62,7 @@ function DeskCard({ d, canSetMode }: { d: DeskRead; canSetMode: boolean }) {
             {d.cases_over_budget > 0 && <span className="ms-1.5 text-[12px] text-block-ink">{t("desks.overBudget", { count: d.cases_over_budget })}</span>}
           </dd>
         </div>
-        <div className="col-span-2">
+        <div className="col-span-2 sm:col-span-1">
           <dt className="text-[11.5px] text-ink-4">{t("desks.lastTurn")}</dt>
           <dd className="m-0 mt-0.5 text-ink-2">{d.last_turn_at ? formatRelative(d.last_turn_at, now) : t("desks.never")}</dd>
         </div>

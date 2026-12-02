@@ -13,7 +13,7 @@ import { toPolicyWrite } from "@/lib/api/autonomy/logic/writes";
 import { gateFor, NEVER_AUTOMATIC, SENSITIVE_RECIPIENT_CLASSES, type AutonomyLevel } from "@/lib/api/autonomy/catalogue";
 import { ratioToPercent } from "@/lib/api/autonomy/logic/decimal";
 import { useErrorText } from "@/lib/i18n/errors";
-import { formatMoney, formatRelative } from "@/lib/format";
+import { formatMoney, formatNumber, formatRelative } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/cn";
 import { PageBody, PageHeader } from "@/components/shell/panel";
@@ -271,12 +271,12 @@ export function AutomationsScreen() {
         }
       />
       <PageBody>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 wide:grid-cols-5">
-          <Kpi label={t("automations.kpi.today")} value={views.isLoading ? "–" : summary.today} />
-          <Kpi label={t("automations.kpi.waiting")} value={views.isLoading ? "–" : summary.pending} tone={summary.pending ? "warn" : undefined} href="/approvals" />
-          <Kpi label={t("automations.kpi.automatic")} value={views.isLoading ? "–" : summary.automatic} sub={t("automations.kpi.automaticSub")} />
-          <Kpi label={t("automations.kpi.accuracy")} value={summary.accuracy ? `${ratioToPercent(summary.accuracy, 1)}%` : "—"} sub={t("automations.kpi.accuracySub", { count: summary.decided })} href="/ai/accuracy" />
-          <Kpi label={t("automations.kpi.paused")} value={views.isLoading ? "–" : summary.paused} tone={summary.paused ? "warn" : undefined} />
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-6 wide:grid-cols-5">
+          <Kpi className="sm:col-span-2 wide:col-span-1" label={t("automations.kpi.today")} value={views.isLoading ? "–" : formatNumber(summary.today)} sub={t("automations.kpi.todaySub")} />
+          <Kpi className="sm:col-span-2 wide:col-span-1" label={t("automations.kpi.waiting")} value={views.isLoading ? "–" : formatNumber(summary.pending)} tone={summary.pending ? "warn" : undefined} sub={t("automations.kpi.waitingSub")} href="/approvals" />
+          <Kpi className="sm:col-span-2 wide:col-span-1" label={t("automations.kpi.automatic")} value={views.isLoading ? "–" : formatNumber(summary.automatic)} sub={t("automations.kpi.automaticSub")} />
+          <Kpi className="sm:col-span-3 wide:col-span-1" label={t("automations.kpi.accuracy")} value={summary.accuracy ? `${ratioToPercent(summary.accuracy, 1)}%` : "—"} sub={t("automations.kpi.accuracySub", { count: summary.decided })} href="/ai/accuracy" />
+          <Kpi className="max-sm:col-span-2 sm:col-span-3 wide:col-span-1" label={t("automations.kpi.paused")} value={views.isLoading ? "–" : formatNumber(summary.paused)} tone={summary.paused ? "warn" : undefined} sub={t("automations.kpi.pausedSub", { total: views.data?.length ?? 0 })} />
         </div>
         <div className="grid items-start gap-5 wide:grid-cols-[minmax(0,1fr)_360px]">
           <div className="flex min-w-0 flex-col gap-6">

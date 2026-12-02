@@ -216,8 +216,8 @@ export function AutonomyScreen() {
     <div data-screen="AI-AUT">
       <PageHeader title={t("autonomy.title")} meta={t("autonomy.subtitle", { count: matrix.automaticCount })} />
       <PageBody>
-        <div className="grid items-start gap-4 lg:grid-cols-2">
-          <NeverList />
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <NeverList className="lg:self-stretch" stacked />
           <Panel title={t("autonomy.proposals")} count={suggestions.data ? proposals.length : null} description={!canManage ? t("autonomy.ownerOnly") : undefined}>
             {suggestions.isLoading ? (
               <div className="flex flex-col gap-2 p-4" aria-hidden="true">

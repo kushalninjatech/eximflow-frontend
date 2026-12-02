@@ -171,7 +171,7 @@ export function Panel({ title, count, actions, children, className, bodyClassNam
 }
 
 /** KPI tile row item. */
-export function Kpi({ label, value, sub, tone, href }: { label: string; value: ReactNode; sub?: ReactNode; tone?: "warn" | "block" | "ok"; href?: string }) {
+export function Kpi({ label, value, sub, tone, href, className }: { label: string; value: ReactNode; sub?: ReactNode; tone?: "warn" | "block" | "ok"; href?: string; className?: string }) {
   const body = (
     <>
       <div className="text-[12px] font-medium text-ink-4">{label}</div>
@@ -179,7 +179,7 @@ export function Kpi({ label, value, sub, tone, href }: { label: string; value: R
       {sub && <div className="mt-0.5 text-[12px] text-ink-4">{sub}</div>}
     </>
   );
-  const cls = "block min-w-0 rounded-card border border-hairline bg-panel px-4 py-3 shadow-raise max-md:px-3 max-md:py-2.5";
+  const cls = cn("block min-w-0 rounded-card border border-hairline bg-panel px-4 py-3 shadow-raise max-md:px-3 max-md:py-2.5", className);
   return href ? (
     <Link href={href} className={cn(cls, "text-inherit transition-colors hover:border-line hover:text-inherit")}>
       {body}

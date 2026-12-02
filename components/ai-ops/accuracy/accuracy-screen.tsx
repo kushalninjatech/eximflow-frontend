@@ -31,7 +31,7 @@ const VERDICT_BAR: Record<ShadowVerdict, string> = { match: "bg-ok", partial: "b
 function VerdictBar({ verdicts }: { verdicts: JobAccuracy["verdicts"] }) {
   const { t, tx } = useAiT();
   const total = VERDICTS.reduce((s, v) => s + (verdicts[v] ?? 0), 0);
-  if (!total) return <span className="text-[12px] text-ink-4">{t("common.noData")}</span>;
+  if (!total) return <span className="text-[12px] text-ink-4">{t("accuracy.noComparisons")}</span>;
   return (
     <div>
       <div className="flex h-2 w-full overflow-hidden rounded-full bg-subtle" role="img" aria-label={VERDICTS.filter((v) => verdicts[v]).map((v) => `${tx(`accuracy.verdicts.${v}`)} ${verdicts[v]}`).join(", ")}>

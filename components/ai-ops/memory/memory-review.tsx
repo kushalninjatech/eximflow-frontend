@@ -68,7 +68,7 @@ function FactRow({ m, all, permissions, compact }: { m: Memory; all: Memory[]; p
               {prov.map((p, i) => (
                 <li key={i}>
                   {p.summary}
-                  {p.ref && <span className="mono ms-1 text-ink-4">{p.ref}</span>}
+                  {p.ref && <span className="mono ms-1 whitespace-nowrap text-ink-4">{p.ref}</span>}
                 </li>
               ))}
             </ul>
@@ -185,8 +185,8 @@ export function MemoryReview({ status, scope, onStatus, onScope }: { status: Mem
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Segmented label={t("memory.statusFilter")} value={status} onChange={onStatus} size="sm" items={STATUSES.map((s) => ({ key: s, label: s === "all" ? t("memory.all") : tx(`memory.statuses.${s}`) }))} className="max-md:flex-nowrap max-md:overflow-x-auto" />
-        <Segmented label={t("memory.scopeFilter")} value={scope} onChange={onScope} size="sm" items={SCOPES.map((s) => ({ key: s, label: s === "all" ? t("memory.allScopes") : tx(`memory.scopes.${s}`) }))} className="max-md:flex-nowrap max-md:overflow-x-auto" />
+        <Segmented label={t("memory.statusFilter")} value={status} onChange={onStatus} size="sm" items={STATUSES.map((s) => ({ key: s, label: s === "all" ? t("memory.all") : tx(`memory.statuses.${s}`) }))} className="max-md:flex-nowrap max-md:overflow-x-auto max-md:[&>button]:shrink-0 max-md:[&>button]:whitespace-nowrap" />
+        <Segmented label={t("memory.scopeFilter")} value={scope} onChange={onScope} size="sm" items={SCOPES.map((s) => ({ key: s, label: s === "all" ? t("memory.allScopes") : tx(`memory.scopes.${s}`) }))} className="max-md:flex-nowrap max-md:overflow-x-auto max-md:[&>button]:shrink-0 max-md:[&>button]:whitespace-nowrap" />
       </div>
       {!actor.permissions.includes("master:write") && actor.ready && <p className="m-0 text-[12.5px] text-ink-4">{t("memory.readOnly")}</p>}
       {list.query.isLoading ? (

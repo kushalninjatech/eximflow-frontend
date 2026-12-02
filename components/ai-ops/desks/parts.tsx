@@ -57,7 +57,7 @@ export function PlanMeter({ items }: { items: OpenItem[] }) {
   const { t } = useAiT();
   const p = planProgress(items);
   return (
-    <div className="flex min-w-0 items-center gap-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
       <Meter value={p.percent} tone={p.blocked ? "warn" : "ok"} label={t("desks.progress", { done: p.done, total: p.total })} className="w-24 shrink-0" />
       <span className="whitespace-nowrap text-[12px] tabular-nums text-ink-4">{t("desks.progress", { done: p.done, total: p.total })}</span>
       {p.waiting > 0 && <span className="whitespace-nowrap text-[12px] font-medium text-warn-ink">{t("desks.waitingCount", { count: p.waiting })}</span>}
@@ -83,7 +83,7 @@ export function CaseRow({ c, showDesk }: { c: DeskCase; showDesk?: boolean }) {
   const now = useNow(60_000);
   return (
     <li>
-      <Link href={`/ai/desks/cases/${c.id}`} className="grid gap-x-4 gap-y-1.5 px-4 py-3 text-inherit transition-colors hover:bg-subtle hover:text-inherit md:grid-cols-[minmax(0,1fr)_auto]" data-case={c.id}>
+      <Link href={`/ai/desks/cases/${c.id}`} className="grid gap-x-5 gap-y-1.5 px-4 py-3 text-inherit transition-colors hover:bg-subtle hover:text-inherit md:grid-cols-[minmax(0,1fr)_18rem_8.5rem] md:items-center" data-case={c.id}>
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-2">
             <span className="mono text-[12.5px] font-medium text-ink">{c.subject_ref}</span>
@@ -92,12 +92,12 @@ export function CaseRow({ c, showDesk }: { c: DeskCase; showDesk?: boolean }) {
           </span>
           <span className="mt-0.5 block truncate text-[13px] text-ink-2">{c.subject_label}</span>
         </span>
-        <span className="flex flex-wrap items-center gap-x-4 gap-y-1 md:justify-end">
-          <PlanMeter items={c.open_items} />
+        <PlanMeter items={c.open_items} />
+        <span className="flex min-w-0 items-center md:justify-end">
           {c.status === "paused" && c.paused_by_name ? (
-            <span className="text-[12px] text-ink-4">{t("desks.paused", { name: c.paused_by_name })}</span>
+            <span className="truncate text-[12px] text-ink-4">{t("desks.paused", { name: c.paused_by_name })}</span>
           ) : c.next_wake_at ? (
-            <span className="inline-flex items-center gap-1 text-[12px] text-ink-4">
+            <span className="inline-flex items-center gap-1 whitespace-nowrap text-[12px] text-ink-4">
               <IconClock size={11} />
               {t("desks.nextWake", { when: formatRelative(c.next_wake_at, now) })}
             </span>

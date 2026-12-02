@@ -6,7 +6,8 @@ import { cn } from "@/lib/cn";
 import { IconLock } from "@/components/ui/icons";
 import { useAiT } from "../shared";
 
-export function NeverList({ compact, className }: { compact?: boolean; className?: string }) {
+/** `stacked`: one column from lg up (beside the proposals), two columns below where the card is full width. */
+export function NeverList({ compact, stacked, className }: { compact?: boolean; stacked?: boolean; className?: string }) {
   const { t, tx } = useAiT();
   const list = neverAutomaticList();
   return (
@@ -22,15 +23,15 @@ export function NeverList({ compact, className }: { compact?: boolean; className
           <p className="m-0 text-[12px] text-ink-4">{t("autonomy.neverHint")}</p>
         </div>
       </header>
-      <ul className={cn("m-0 list-none p-0", compact ? "flex flex-col gap-0.5 px-4 py-2.5" : "grid gap-x-6 gap-y-1 px-4 py-3 sm:grid-cols-2")}>
+      <ul className={cn("m-0 list-none p-0", compact ? "flex flex-col gap-0.5 px-4 py-2.5" : "grid gap-x-6 gap-y-1 px-4 py-3 sm:grid-cols-2", stacked && "lg:grid-cols-1")}>
         {list.map((a) => (
-          <li key={a} className="flex items-center gap-2 py-1 text-[13px] text-ink-2">
-            <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-ink-5" />
+          <li key={a} className="flex items-start gap-2.5 py-1 text-[13px] text-ink-2">
+            <IconLock size={11} aria-hidden="true" className="mt-[3px] shrink-0 text-ink-5" />
             {tx(`actions.${a}`)}
           </li>
         ))}
-        <li className="flex items-center gap-2 py-1 text-[13px] text-ink-2">
-          <span aria-hidden="true" className="size-1 shrink-0 rounded-full bg-ink-5" />
+        <li className="flex items-start gap-2.5 py-1 text-[13px] text-ink-2">
+          <IconLock size={11} aria-hidden="true" className="mt-[3px] shrink-0 text-ink-5" />
           {t("autonomy.neverFirstContact")}
         </li>
       </ul>

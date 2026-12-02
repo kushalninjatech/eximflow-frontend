@@ -19,7 +19,7 @@ import { Button, ButtonLink, RefChip, useToast } from "@/components/ui";
 import { IconBolt, IconChevronRight, IconPause, IconPlay } from "@/components/ui/icons";
 import { AiOffState } from "../ai-off";
 import { Chip, Panel, useActor, useAiT, useDeskName } from "../shared";
-import { BudgetMeter, ModeChip, PlanItemRow, RefusalTip, TurnRow } from "./parts";
+import { BudgetMeter, ModeChip, PlanItemRow, PlanMeter, RefusalTip, TurnRow } from "./parts";
 
 /** The step's approval, inline (AI-03 mini card). */
 function StepApproval({ id }: { id: string }) {
@@ -31,7 +31,7 @@ function StepApproval({ id }: { id: string }) {
     <Link href={`/approvals?id=${a.id}`} className="mt-2 flex items-center gap-2.5 rounded-control border border-hairline bg-subtle px-3 py-2 text-inherit transition-colors hover:border-line hover:text-inherit" data-step-approval={a.id}>
       <AiMark size={13} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[12.5px] font-medium text-ink">{a.summary}</span>
+        <span className="line-clamp-2 block text-[12.5px] font-medium text-ink">{a.summary}</span>
         <span className="block text-[11.5px] text-ink-4">{tx(`statuses.${a.status}`)}</span>
       </span>
       <span className="shrink-0 text-[12px] font-medium text-action">{a.status === "pending" ? t("approvals.openToDecide") : t("common.open")}</span>
@@ -124,7 +124,7 @@ export function CaseScreen({ id }: { id: string }) {
         <section aria-label={t("desks.caseSummary")} className="flex flex-col gap-3 rounded-card border border-hairline bg-panel px-4 py-3.5 shadow-raise">
           <div className="flex flex-wrap items-center gap-2">
             {href ? <RefChip value={k.subject_ref} href={href} /> : <RefChip value={k.subject_ref} />}
-            <span className="min-w-0 text-[14px] font-medium text-ink">{k.subject_label}</span>
+            <span className="min-w-0 text-[14px] font-medium text-ink max-md:order-last max-md:basis-full">{k.subject_label}</span>
             <span className="ms-auto flex items-center gap-2">
               <ModeChip mode={mode} />
               <Chip tone={k.status === "active" ? "ok" : k.status === "paused" ? "warn" : "neutral"}>{tx(`desks.caseStatuses.${k.status}`)}</Chip>
@@ -142,7 +142,9 @@ export function CaseScreen({ id }: { id: string }) {
           <dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-2 text-[12.5px] md:grid-cols-4">
             <div>
               <dt className="text-[11.5px] text-ink-4">{t("desks.planDone")}</dt>
-              <dd className="m-0 mt-0.5 tabular-nums text-ink">{t("desks.progress", { done: p.done, total: p.total })}</dd>
+              <dd className="m-0 mt-1">
+                <PlanMeter items={k.open_items} />
+              </dd>
             </div>
             <div>
               <dt className="text-[11.5px] text-ink-4">{t("desks.nextWakeLabel")}</dt>

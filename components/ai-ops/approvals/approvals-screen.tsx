@@ -277,7 +277,7 @@ export function ApprovalsScreen() {
       }}
       items={APPROVAL_TABS.map((k) => ({ key: k, label: tx(`tabs.${k}`), count: counts ? counts[k] : undefined }))}
       size="sm"
-      className="max-md:flex-nowrap max-md:overflow-x-auto"
+      className="max-md:flex-nowrap max-md:overflow-x-auto max-md:[&>button]:shrink-0 max-md:[&>button]:whitespace-nowrap"
     />
   );
 
