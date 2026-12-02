@@ -228,8 +228,8 @@ test.describe("keyboard", () => {
     await page.keyboard.press("Tab");
     const skip = page.getByRole("link", { name: "Skip to content" });
     await expect(skip).toBeFocused();
-    const box = await skip.boundingBox();
-    expect(box!.y).toBeGreaterThanOrEqual(0);
+    // It slides into view when focused.
+    await expect.poll(async () => (await skip.boundingBox())?.y ?? -1).toBeGreaterThanOrEqual(0);
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/#main$/);
   });

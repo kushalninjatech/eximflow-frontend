@@ -32,7 +32,7 @@ function SkipLink() {
   return (
     <a
       href="#main"
-      className="fixed start-3 top-3 z-[200] -translate-y-20 rounded-control bg-ink px-3 py-2 text-[13px] font-medium text-on-ink shadow-lift transition-transform focus:translate-y-0 focus:text-on-ink"
+      className="fixed start-3 top-3 z-[200] -translate-y-20 rounded-control bg-ink px-3 py-2 text-[13px] font-medium text-on-ink shadow-lift motion-safe:transition-transform focus:translate-y-0 focus:text-on-ink"
     >
       {t("a11y.skip")}
     </a>
