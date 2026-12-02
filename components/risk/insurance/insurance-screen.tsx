@@ -40,11 +40,11 @@ function PolicyCard({ p, canManage, onEdit, onArchive, onDeclare }: { p: Insuran
   const remaining = remainingCapacity(p);
   const muted = p.status === "expired" || !!p.archived_at;
   return (
-    <article aria-label={`${t(`insurance.kind.${p.kind}`)} ${p.policy_no}`} className={cn("flex min-w-0 flex-col rounded-card border border-hairline bg-panel shadow-raise", muted && "opacity-75")}>
+    <article aria-label={`${t(`insurance.kind.${p.kind}`)} ${p.policy_no}`} className={cn("flex min-w-0 flex-col rounded-card border border-hairline shadow-raise", muted ? "bg-subtle" : "bg-panel")}>
       <header className="flex items-start gap-3 border-b border-hairline px-4 py-3.5">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-1.5">
-            <Pill tone={p.kind === "credit" ? "info" : "neutral"}>{t(`insurance.kind.${p.kind}`)}</Pill>
+            <Pill>{t(`insurance.kind.${p.kind}`)}</Pill>
             <StatusText tone={STATUS_TONE[p.status]}>{t(`insurance.status.${p.status}`)}</StatusText>
             {p.archived_at && <Pill>{t("insurance.archived")}</Pill>}
           </div>

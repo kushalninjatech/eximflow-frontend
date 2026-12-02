@@ -29,7 +29,8 @@ export function StatusRail({ claim }: { claim: ClaimDetail }) {
   const idx = MAIN.indexOf(claim.status);
   const steps = off ? [...MAIN.filter((s) => s === "draft" || reached.has(s)), claim.status] : MAIN;
   return (
-    <nav aria-label={t("claims.railLabel")} className="-mx-1 overflow-x-auto px-1 pb-1 [scrollbar-width:thin]">
+    // Focusable so keyboard people can scroll it on phones (axe scrollable-region-focusable).
+    <nav aria-label={t("claims.railLabel")} tabIndex={0} className="-mx-1 overflow-x-auto rounded-control px-1 pb-1 outline-none [scrollbar-width:thin] focus-visible:ring-2 focus-visible:ring-action/40">
       <ol className="m-0 flex min-w-max list-none items-center gap-0 p-0">
         {steps.map((s, i) => {
           const current = s === claim.status;
@@ -158,7 +159,7 @@ export function DetailsPanel({ claim: c, onEdit }: { claim: ClaimDetail; onEdit?
           ...(c.kind === "credit_insurance" ? [{ key: "due", label: t("claims.col.dueDate"), value: c.due_date ? dateLong(c.due_date) : null }] : []),
           { key: "so", label: t("claims.col.salesOrder"), value: c.sales_order_ref, mono: true },
           { key: "policy", label: t("claims.col.policy"), value: c.policy_no, mono: true },
-        ]}
+        ].filter((i) => i.value !== null && i.value !== undefined && i.value !== "")}
       />
     </SectionCard>
   );

@@ -197,7 +197,6 @@ function PeopleTab({ canManage }: { canManage: boolean }) {
           selectable={false}
           fill={false}
           persistKey="outside-people"
-          rowMuted={(r) => r.status === "suspended"}
           rowActions={
             canManage
               ? (r) => [

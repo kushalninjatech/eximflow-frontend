@@ -82,7 +82,6 @@ export function ShareLinksScreen() {
           selectable={false}
           fill={false}
           persistKey="share-links"
-          rowMuted={(r) => linkStatus(r) !== "active"}
           onRowOpen={(r) => setParams({ new: "1", shipment_id: r.shipment_id, shipment_ref: r.shipment_ref })}
           rowActions={(r) =>
             linkStatus(r) === "active" && canWrite
