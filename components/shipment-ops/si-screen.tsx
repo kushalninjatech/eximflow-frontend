@@ -149,7 +149,7 @@ function Si({ facts }: { facts: ShipmentFacts }) {
     <>
       <FocusBar
         title={t("si.titleFor", { ref: facts.ref })}
-        subtitle={facts.forwarder ? t("si.toForwarder", { name: facts.forwarder.name }) : facts.customer_name}
+        subtitle={<span className="max-lg:hidden">{facts.forwarder ? t("si.toForwarder", { name: facts.forwarder.name }) : facts.customer_name}</span>}
         save={canWrite ? saveState : undefined}
         doneHref={`/shipments/${facts.ref}/booking`}
         actions={

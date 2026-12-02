@@ -322,3 +322,10 @@ Shared: `components/shipment-ops/shared.tsx` (If-Match + 412 re-apply flow `useO
 **For ship-core.** The tab pages render their own `PageHeader` (one `<h1>`) with a Booking/Containers switch until the record page's layout owns the header and tab bar. When it does, render `<BookingTab facts={…} />` / `<ContainersTab facts={…} />` inside it and drop `OpsTabHeader`.
 
 Tests: `components/shipment-ops/__tests__`, `lib/api/shipment-ops/__tests__/facts.test.tsx`, `lib/api/shipping-instructions/__tests__/undo.test.ts`, e2e `tests/e2e/ship-ops.spec.ts` (samples `tests/e2e/samples/ship-ops.json`).
+
+## Completion audit (2 Dec 2026)
+
+- Closed or cancelled shipments (`ShipmentDetail.status`, mapped into `OpsShipment.status`) are read-only on every ops screen: `useOpsCanWrite(facts)` replaces the bare `trade:write` check and `ClosedNotice` says why. Stand-in fixture EXP-0379 (closed, released BL).
+- SHP-14 "Read BL draft" / "Read AWB draft" (document_reading, fixture `bl_draft`) fills type, number, BL form, freight and originals in the create form.
+- SHP-07 rows: countdown beside the label (the `Countdown` primitive), Clear inline with the inputs. SHP-08: From → To sailing strip, changed cut-offs emphasised in the preview. SHP-10 on phone: one card per cargo line with a row per container (the matrix is for md+). BL/AWB rail card uses a vertical stepper.
+- Air/LCL summary shows the cargo's package count instead of "packed into containers".

@@ -31,6 +31,10 @@ const ROW_COPY: Record<RowIssue, string> = {
   line_required: "Field required",
 };
 
+/** Product-packing names as the products domain writes them (synthetic). */
+const PACKAGE_NAMES: Record<string, string> = { DR: "Drum", CT: "Carton", BG: "Bag", CR: "Crate", BL: "Bale", PK: "Package", PL: "Pallet", BX: "Box" };
+const UNIT_SHORT: Record<string, string> = { KGM: "kg", LTR: "L", PCE: "pcs", MTR: "m", MTQ: "m³", TNE: "t" };
+
 /** Synthetic "default product packing" suggestions per cargo line (the products domain's plan_packing). */
 export function suggestionsFor(s: OpsShipment): PackingSuggestion[] {
   return s.lines.flatMap((l, i): PackingSuggestion[] => {
@@ -41,7 +45,7 @@ export function suggestionsFor(s: OpsShipment): PackingSuggestion[] {
         shipment_line_id: l.id,
         line_no: l.line_no,
         product_packing_id: uid("9ac0", Number(l.line_no) + i * 10 + Number(s.ref.replace(/\D/g, "")) * 100),
-        packing_name: `${l.package_type ?? "Package"} of ${per} ${l.quantity_unit}`,
+        packing_name: `${PACKAGE_NAMES[l.package_type ?? ""] ?? "Package"} of ${per} ${UNIT_SHORT[l.quantity_unit ?? ""] ?? l.quantity_unit}`,
         package_type: l.package_type ?? "PK",
         packages: l.packages_count,
         full_packages: l.packages_count,
