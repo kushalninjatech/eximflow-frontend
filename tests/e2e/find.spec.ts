@@ -30,22 +30,29 @@ async function findBar(page: Page, query: string, name: string) {
 }
 
 test("⌘F opens the find bar on Settings · Company", async ({ page }) => {
-  await page.goto("/settings?tab=company");
-  await expect(page.getByRole("tabpanel", { name: "Company" })).toBeVisible({ timeout: 60_000 });
+  await page.goto("/settings/company");
+  await expect(page.getByRole("heading", { level: 1, name: "Company" })).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText("Base currency").first()).toBeVisible();
   await findBar(page, "currency", "find-settings-company");
 });
 
+// EXP-0409's bill of lading draft (synthetic fixture id, as in documents.spec.ts).
+const BL_DRAFT_0409 = "61413d6d-fe7d-4ce2-8dc6-2283b58e8d50";
+
 test("⌘F opens the find bar on a document", async ({ page }) => {
-  await page.goto("/documents/doc-bl-0409");
-  await expect(page.getByText("EXP-0409").first()).toBeVisible({ timeout: 60_000 });
-  await findBar(page, "EXP-0409", "find-document");
+  await page.goto(`/documents/${BL_DRAFT_0409}`);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 60_000 });
+  if (test.info().project.name === "phone") await page.getByRole("tab", { name: "Details" }).click();
+  await expect(page.locator("main").getByText(/Hamburg/).first()).toBeVisible();
+  // The find bar searches the page body (<main>); the extracted fields name the discharge port more than once.
+  await findBar(page, "Hamburg", "find-document");
 });
 
-test("⌘F focuses the page's own search field on Integrations", async ({ page }) => {
-  await page.goto("/integrations");
-  await expect(page.getByRole("heading", { name: "Gmail" })).toBeVisible({ timeout: 60_000 });
+test("⌘F focuses a list page's own search field", async ({ page }) => {
+  await page.goto("/parties");
+  const search = page.getByRole("searchbox").first();
+  await expect(search).toBeVisible({ timeout: 60_000 });
   await page.keyboard.press("ControlOrMeta+f");
-  await expect(page.getByRole("searchbox", { name: "Search integrations" })).toBeFocused();
+  await expect(search).toBeFocused();
   await expect(page.getByRole("search", { name: "Find on this page" })).toHaveCount(0);
 });

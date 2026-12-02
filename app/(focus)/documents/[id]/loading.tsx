@@ -1,11 +1,15 @@
-/** Shown at once on navigation while the document review renders on the server. */
+/** Shown at once while a document screen renders: the focus bar, the header band and the two panes. */
 export default function Loading() {
   return (
-    <div role="status" aria-label="Loading document" className="flex min-h-screen flex-col gap-2 bg-[#111113] p-2 min-[1100px]:h-screen">
-      <div className="h-14" />
-      <div className="flex min-h-0 flex-1 flex-wrap gap-2 min-[1100px]:flex-nowrap">
-        <div className="min-h-[420px] flex-[1_1_560px] animate-pulse rounded-panel bg-[#1a1a1d]" />
-        <div className="min-h-[420px] flex-[1_1_480px] animate-pulse rounded-panel bg-[#1f1f23] min-[1100px]:max-w-[620px]" />
+    <div role="status" aria-busy="true" className="flex h-dvh flex-col bg-canvas">
+      <div className="h-12 border-b border-line bg-panel max-md:h-14" />
+      <div className="flex h-14 items-center gap-3 border-b border-line-soft bg-panel px-4">
+        <span className="skeleton h-5 w-40 rounded" />
+        <span className="skeleton h-5 w-20 rounded" />
+      </div>
+      <div className="grid min-h-0 flex-1 gap-3 p-3 lg:grid-cols-[minmax(0,1fr)_440px]">
+        <span className="skeleton rounded-card" />
+        <span className="skeleton rounded-card max-lg:hidden" />
       </div>
     </div>
   );

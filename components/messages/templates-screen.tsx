@@ -10,10 +10,10 @@ import { usePermission } from "@/lib/permissions";
 import { useErrorText } from "@/lib/i18n/errors";
 import type { ApiError, SubjectType } from "@/lib/api/core";
 import { PageBody, PageHeader } from "@/components/shell/panel";
-import { Button, ConfirmDialog, Drawer, DropdownMenu, EmptyState, ErrorState, IconButton, MultiSelect, Segmented, Select, Switch, TextInput, Textarea, useToast, type MenuEntry } from "@/components/ui";
+import { Button, ConfirmDialog, Drawer, DropdownMenu, EmptyState, ErrorState, IconButton, MultiSelect, RecordPicker, Segmented, Select, Switch, TextInput, Textarea, useToast, type MenuEntry } from "@/components/ui";
 import { IconArchive, IconChat, IconMail, IconMore, IconPlus } from "@/components/ui/icons";
 import { MERGE_CATALOGUE, SUBJECT_GROUPS, renderTemplate, templateIssues, type MergeValues, type MessageChannel, type MessagePurpose, type MessageTemplate, type TemplateIssue } from "@/lib/api/messages";
-import { useArchiveMessageTemplate, useCreateMessageTemplate, useMergeFields, useMessageTemplates, useUpdateMessageTemplate } from "@/lib/api/messages/hooks";
+import { useArchiveMessageTemplate, useCreateMessageTemplate, useMergeFields, useMessageTemplates, useRenderedTemplate, useUpdateMessageTemplate } from "@/lib/api/messages/hooks";
 
 const PURPOSES: MessagePurpose[] = ["quote_cover", "si_to_forwarder", "shipment_advice", "payment_reminder", "document_cover", "general"];
 const RECORD_KINDS: SubjectType[] = ["shipment", "sales_order", "quotation", "invoice", "party", "letter_of_credit", "document", "message_thread"];
@@ -85,6 +85,7 @@ export function TemplatesScreen() {
     <div data-screen="MSG-02" className="flex min-w-0 flex-col">
       <PageHeader
         title={t("templates.title")}
+        crumbs={[{ label: t("templates.settings"), href: "/settings" }, { label: t("templates.title") }]}
         meta={t("templates.meta")}
         actions={
           canManage ? (
@@ -199,6 +200,10 @@ function TemplateEditor({ template, readOnly, takenNames, onClose }: { template:
   const [tried, setTried] = useState(false);
   const [server, setServer] = useState<{ field?: string; text: string } | null>(null);
   const [sample, setSample] = useState<"full" | "gaps">("full");
+  // Saved templates can also be filled from a real record of their kind (server render, nothing is sent).
+  const [record, setRecord] = useState("");
+  const [recordType, recordId] = record.split(":");
+  const real = useRenderedTemplate(template && recordId ? template.id : null, recordId ? { subject_type: recordType as SubjectType, subject_id: recordId } : null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const upd = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
 
@@ -419,6 +424,24 @@ function TemplateEditor({ template, readOnly, takenNames, onClose }: { template:
             <p className="m-0 text-[12px] text-warn-ink">{t("templates.previewMissing", { fields: previewBody.missing.join(", ") })}</p>
           )}
           <p className="m-0 text-[11.5px] text-ink-4">{t("templates.previewNote")}</p>
+          {template && (
+            <div className="flex flex-col gap-2 rounded-card border border-hairline bg-panel p-3">
+              <RecordPicker label={t("templates.realRecord")} value={record} onChange={setRecord} types={template.subject_type ? [template.subject_type] : undefined} hint={t("templates.realRecordHint")} />
+              {real.data && (
+                <div className="rounded-control bg-subtle p-3" dir="auto">
+                  {real.data.subject && (
+                    <p className="m-0 mb-1 text-[13px] font-semibold text-ink">
+                      <Marked text={real.data.subject} />
+                    </p>
+                  )}
+                  <p className="m-0 whitespace-pre-wrap text-[13px] leading-5 text-ink-2">
+                    <Marked text={real.data.body} />
+                  </p>
+                </div>
+              )}
+              {real.error ? <p className="m-0 text-[12.5px] text-block-ink">{errorText(real.error)}</p> : null}
+            </div>
+          )}
         </aside>
       </div>
     </Drawer>

@@ -1,0 +1,281 @@
+"use client";
+
+// SCR-01 Screening log
+import { useMemo, useState } from "react";
+import { DataTable, ListPage, StatusText, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
+import { Button, Callout, PartyChip, Pill, RefChip, Tooltip } from "@/components/ui";
+import { IconShield } from "@/components/ui/icons";
+import { usePaletteAction } from "@/components/shell/palette-actions";
+import { useShortcut } from "@/components/shell/shortcuts";
+import { useBreadcrumb } from "@/components/shell/shell-context";
+import { useT } from "@/lib/i18n";
+import { usePermission } from "@/lib/permissions";
+import { formatDateTime, formatRelative } from "@/lib/format";
+import { useNow } from "@/lib/use-now";
+import { useScreeningLists, useScreenings, type Screening, type ScreeningListCode, type ScreeningTrigger } from "@/lib/api/risk";
+import { LIST_CODES, isOutdated, screeningSummary, screeningTone } from "@/lib/api/risk/logic";
+import { SummaryTile, useRiskCan, useUrlParam } from "../kit";
+import { contextHref, ScreenPartyDialog } from "./screen-party-dialog";
+import { ScreeningDrawer } from "./screening-drawer";
+
+const TRIGGERS: ScreeningTrigger[] = ["party_created", "party_changed", "party_restored", "list_update", "manual", "order_confirmation", "document_finalization"];
+
+export function ScreeningScreen() {
+  const t = useT("risk");
+  const now = useNow(60_000);
+  const canScreen = usePermission("master:write");
+  const canDecide = useRiskCan("screening:decide");
+  const [open, setOpen] = useUrlParam("screening");
+  const [screening, setScreening] = useState(false);
+  useBreadcrumb(t("screening.title"));
+
+  const fields = useMemo<FilterField<Screening>[]>(
+    () => [
+      { id: "status", label: t("screening.col.result"), type: "enum", options: (["clear", "potential_match"] as const).map((s) => ({ value: s, label: t(`screening.status.${s}`) })), value: (r) => r.status },
+      { id: "pending", label: t("screening.col.pending"), type: "boolean", value: (r) => r.pending_count > 0 },
+      { id: "trigger", label: t("screening.col.trigger"), type: "enum", options: TRIGGERS.map((s) => ({ value: s, label: t(`screening.trigger.${s}`) })), value: (r) => r.trigger },
+      { id: "list", label: t("screening.col.lists"), type: "enum", options: LIST_CODES.map((c) => ({ value: c, label: t(`screening.listShort.${c}`) })), value: (r) => r.lists.map((l) => l.code) },
+      { id: "party", label: t("screening.col.party"), type: "text", value: (r) => r.party_name },
+      { id: "country", label: t("screening.col.country"), type: "text", value: (r) => r.party_country },
+      { id: "screened_at", label: t("screening.col.when"), type: "date", value: (r) => r.screened_at },
+    ],
+    [t],
+  );
+  const quick = useMemo<QuickFilter[]>(
+    () => [
+      { id: "needs", label: t("screening.filters.needsDecision"), clauses: [{ field: "pending", op: "is_true", values: [] }] },
+      { id: "potential", label: t("screening.status.potential_match"), clauses: [{ field: "status", op: "in", values: ["potential_match"] }] },
+      { id: "clear", label: t("screening.status.clear"), clauses: [{ field: "status", op: "in", values: ["clear"] }] },
+    ],
+    [t],
+  );
+  const list = useListState<Screening>({ page: "screening", fields, quickFilters: quick, defaults: { quick: ["needs"], sort: [{ id: "screened_at", desc: true }] }, sortToQuery: () => ({}) });
+
+  const all = useScreenings({}, { limit: 200 });
+  const lists = useScreeningLists();
+  const summary = useMemo(() => screeningSummary(all.items), [all.items]);
+  const rows = useMemo(
+    () => list.apply(all.items, { search: (r) => [r.party_name, r.context?.ref, ...r.names_screened].filter(Boolean).join(" ") }),
+    [list, all.items],
+  );
+  const current = lists.data ?? [];
+  const latestByParty = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const s of all.items) if (!m.has(s.party_id) || (m.get(s.party_id) ?? "") < s.screened_at) m.set(s.party_id, s.screened_at);
+    return m;
+  }, [all.items]);
+
+  const listsLabel = (r: Screening) => r.lists.map((l) => t("screening.listVersion", { list: t(`screening.listShort.${l.code as ScreeningListCode}`), version: l.version_label })).join("\n");
+
+  const columns = useMemo<TableColumn<Screening>[]>(
+    () => [
+      {
+        id: "screened_at",
+        header: t("screening.col.when"),
+        kind: "date",
+        width: 132,
+        value: (r) => r.screened_at,
+        cell: (r) => (
+          <span className="mono text-[12.5px] text-ink-3" title={formatDateTime(r.screened_at, { year: true })}>
+            {formatRelative(r.screened_at, now)}
+          </span>
+        ),
+        card: "meta",
+      },
+      {
+        id: "party",
+        header: t("screening.col.party"),
+        kind: "party",
+        minWidth: 280,
+        value: (r) => r.party_name,
+        cell: (r) => (
+          <span className="flex min-w-0 items-center gap-2" dir="auto">
+            <PartyChip name={r.party_name} country={r.party_country} />
+            {current.length > 0 && latestByParty.get(r.party_id) === r.screened_at && isOutdated(r, current) && <Pill>{t("screening.partyState.outdated")}</Pill>}
+          </span>
+        ),
+        card: "title",
+        hideable: false,
+      },
+      {
+        id: "status",
+        header: t("screening.col.result"),
+        kind: "status",
+        width: 150,
+        value: (r) => r.status,
+        cell: (r) => <StatusText tone={screeningTone(r)}>{t(`screening.status.${r.status}`)}</StatusText>,
+        card: "badge",
+      },
+      {
+        id: "matches",
+        header: t("screening.col.matches"),
+        width: 170,
+        value: (r) => r.pending_count,
+        cell: (r) =>
+          r.match_count === 0 ? (
+            <span className="text-ink-4">{t("screening.noMatches")}</span>
+          ) : r.pending_count > 0 ? (
+            <span className="font-medium text-warn-ink">{t("screening.pendingOf", { pending: r.pending_count, count: r.match_count })}</span>
+          ) : (
+            <span className="text-ink-3">{t("screening.allDecided", { count: r.match_count })}</span>
+          ),
+        card: "meta",
+      },
+      {
+        id: "trigger",
+        header: t("screening.col.trigger"),
+        width: 280,
+        value: (r) => r.trigger,
+        cell: (r) => (
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-ink-2">{t(`screening.trigger.${r.trigger}`)}</span>
+            {r.context && <RefChip value={r.context.ref} href={contextHref(r.context)} size="sm" />}
+          </span>
+        ),
+        card: "subtitle",
+      },
+      {
+        id: "lists",
+        header: t("screening.col.lists"),
+        width: 92,
+        value: (r) => r.lists.length,
+        cell: (r) => (
+          <Tooltip content={<span className="whitespace-pre-line">{listsLabel(r)}</span>}>
+            <span tabIndex={0} className="tabular cursor-default rounded-chip text-ink-3 underline decoration-dotted underline-offset-4 focus-visible:outline-2 focus-visible:outline-action">
+              {t("screening.listsCount", { count: r.lists.length })}
+            </span>
+          </Tooltip>
+        ),
+        card: "hidden",
+      },
+      {
+        id: "screened_by",
+        header: t("screening.col.by"),
+        width: 130,
+        value: (r) => r.screened_by_name ?? "",
+        cell: (r) => <span className="truncate text-ink-3">{r.screened_by_name ?? t("screening.system")}</span>,
+        card: "hidden",
+      },
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- listsLabel reads t
+    [t, now, current, latestByParty],
+  );
+
+  usePaletteAction(canScreen ? { id: "risk-screen-party", label: t("screening.actions.screenParty"), keywords: t("screening.paletteKeywords"), icon: "compliance", run: () => setScreening(true) } : null);
+  useShortcut({ id: "screening-open", keys: "enter", group: "lists", label: t("screening.shortcuts.open") });
+
+  const needsActive = list.quick.includes("needs") && list.quick.length === 1 && list.filters.length === 0 && !list.q;
+
+  return (
+    <>
+      <ListPage
+        list={list}
+        screen="SCR-01"
+        title={t("screening.title")}
+        meta={t("screening.subtitle")}
+        noun={t("screening.noun")}
+        count={rows.length}
+        archivable={false}
+        savedViews={false}
+        primaryAction={canScreen ? { label: t("screening.actions.screenParty"), onClick: () => setScreening(true), shortcut: "S" } : null}
+        sortOptions={[
+          { id: "screened_at", label: t("screening.col.when") },
+          { id: "party", label: t("screening.col.party") },
+        ]}
+        loading={all.query.isLoading}
+        error={all.query.error}
+        onRetry={() => all.query.refetch()}
+        isEmpty={all.query.isLoading ? undefined : false}
+      >
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
+            <SummaryTile
+              label={t("screening.summary.pendingLabel")}
+              tone={summary.pending_matches > 0 ? "warn" : "neutral"}
+              onClick={() => list.set({ quick: ["needs"], filters: [], q: "" })}
+              active={needsActive}
+              hint={summary.pending_matches > 0 ? t("screening.summary.pendingHint") : t("screening.summary.noneHint")}
+            >
+              {summary.pending_matches}
+            </SummaryTile>
+            <SummaryTile label={t("screening.summary.heldLabel")} tone={summary.held_parties > 0 ? "warn" : "neutral"} hint={t("screening.summary.heldHint")}>
+              {summary.held_parties}
+            </SummaryTile>
+            <SummaryTile label={t("screening.summary.monthLabel")} hint={t("screening.summary.monthHint", { clear: summary.clear })}>
+              {all.items.filter((s) => now - Date.parse(s.screened_at) < 30 * 86_400_000).length}
+            </SummaryTile>
+          </div>
+          {!canDecide && summary.pending_matches > 0 && <Callout tone="info">{t("screening.noPermission")}</Callout>}
+          {rows.length === 0 ? (
+            needsActive && all.items.length > 0 ? (
+              <Callout
+                tone="ok"
+                title={t("screening.allClearTitle")}
+                action={
+                  <Button size="sm" onClick={() => list.set({ quick: [] })}>
+                    {t("screening.filters.all")}
+                  </Button>
+                }
+              >
+                {t("screening.allClearBody")}
+              </Callout>
+            ) : (
+              <div className="flex flex-col items-center gap-2 rounded-card border border-hairline bg-panel px-6 py-12 text-center">
+                <IconShield size={22} className="text-ink-4" />
+                <p className="m-0 max-w-md text-[13.5px] text-ink-3">{list.isFiltered ? t("screening.emptyFiltered") : t("screening.empty")}</p>
+                {list.isFiltered && (
+                  <Button size="sm" variant="ghost" onClick={list.reset}>
+                    {t("kit.clearFilters")}
+                  </Button>
+                )}
+              </div>
+            )
+          ) : (
+            <DataTable
+              label={t("screening.title")}
+              list={list}
+              rows={rows}
+              columns={columns}
+              getRowId={(r) => r.id}
+              sorting="client"
+              onRowOpen={(r) => setOpen(r.id)}
+              renderCard={(r) => (
+                <span className="flex min-w-0 flex-1 flex-col gap-1" dir="auto">
+                  <span className="flex items-center justify-between gap-2">
+                    <PartyChip name={r.party_name} country={r.party_country} />
+                    <span className="mono shrink-0 text-[12px] text-ink-4">{formatRelative(r.screened_at, now)}</span>
+                  </span>
+                  <span className="text-[12.5px] text-ink-3">{t(`screening.trigger.${r.trigger}`)}{r.context ? ` · ${r.context.ref}` : ""}</span>
+                  <span className="flex items-center justify-between gap-2 text-[12.5px]">
+                    <StatusText tone={screeningTone(r)}>{t(`screening.status.${r.status}`)}</StatusText>
+                    {r.pending_count > 0 && <span className="font-medium text-warn-ink">{t("screening.pendingOf", { pending: r.pending_count, count: r.match_count })}</span>}
+                  </span>
+                </span>
+              )}
+              selectable={false}
+              fill={false}
+              persistKey="risk-screening"
+              hasMore={all.hasMore}
+              loadingMore={all.isLoadingMore}
+              onLoadMore={all.loadMore}
+            />
+          )}
+          {current.length > 0 && (
+            <footer className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12px] text-ink-4">
+              <span className="font-medium text-ink-3">{t("screening.listsUpdated")}</span>
+              {current
+                .filter((l) => l.code !== "fake" && l.current_version)
+                .map((l) => (
+                  <span key={l.code} title={`${t(`screening.lists.${l.code}`)} · ${l.current_version!.label}`}>
+                    {t(`screening.listShort.${l.code}`)} <span className="mono">{formatRelative(l.current_version!.fetched_at, now)}</span>
+                  </span>
+                ))}
+            </footer>
+          )}
+        </div>
+      </ListPage>
+      <ScreeningDrawer id={open} onClose={() => setOpen(null)} onOpen={setOpen} />
+      <ScreenPartyDialog open={screening} onClose={() => setScreening(false)} onScreened={(id) => setOpen(id)} />
+    </>
+  );
+}

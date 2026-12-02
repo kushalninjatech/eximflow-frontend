@@ -1,0 +1,175 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
+import { ApiError, setApiMode } from "@/lib/api/core";
+import { callOp } from "@/lib/api/core/ops";
+import { setCurrentDemo } from "@/lib/auth/demo";
+import ai from "@/messages/en/ai.json";
+import { ACTION_TYPES, APPROVAL_STATUSES, AUTOMATION_KEYS, DESK_KEYS, LEVEL_LADDER, RECIPIENT_CLASSES, REJECT_REASON_CODES, ROUTE_REASONS } from "../catalogue";
+import { ACTION_LABELS, RECIPIENT_CLASS_LABELS, RISK_FLAG_LABELS, ROUTE_REASON_LABELS } from "../labels";
+import { autonomyApi, autonomyKeys, resetAutonomyMock, setMockEvidence, useAcceptSuggestion, useAccuracy, useAiSettings, useReviewSample, useSaveAiSettings, useShadowSamples } from "../index";
+import { POLICY_IDS } from "../mock/fixtures";
+import { listPolicyRows, recordPolicyDecision } from "../mock/state";
+import { useAutomations } from "@/lib/api/automations";
+
+function setup() {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } } });
+  const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  return { client, wrapper };
+}
+
+async function refusal(p: Promise<unknown>): Promise<ApiError> {
+  try {
+    await p;
+  } catch (e) {
+    if (e instanceof ApiError) return e;
+    throw e;
+  }
+  throw new Error("expected a refusal");
+}
+
+beforeEach(() => {
+  resetAutonomyMock();
+  setApiMode("mock");
+  setCurrentDemo(null);
+});
+afterEach(() => {
+  setApiMode(null);
+  setCurrentDemo(null);
+});
+
+describe("ai message catalogue", () => {
+  it("has a label for every enum the AI layer shows", () => {
+    for (const a of ACTION_TYPES) expect(ai.actions[a]).toBe(ACTION_LABELS[a]);
+    for (const r of RECIPIENT_CLASSES) expect(ai.recipientClasses[r]).toBe(RECIPIENT_CLASS_LABELS[r]);
+    for (const r of ROUTE_REASONS) expect(ai.routeReasons[r]).toBe(ROUTE_REASON_LABELS[r]);
+    for (const l of LEVEL_LADDER) expect(ai.levels[l]).toBeTruthy();
+    for (const s of APPROVAL_STATUSES) expect(ai.statuses[s]).toBeTruthy();
+    for (const k of AUTOMATION_KEYS) expect(ai.automationNames[k]).toBeTruthy();
+    for (const d of DESK_KEYS) expect(ai.deskNames[d]).toBeTruthy();
+    for (const c of REJECT_REASON_CODES) expect(ai.approvals.reasonCodes[c]).toBeTruthy();
+    for (const k of Object.keys(RISK_FLAG_LABELS)) expect((ai.risks as Record<string, string>)[k]).toBe(RISK_FLAG_LABELS[k]);
+  });
+  it("never says agent", () => {
+    expect(JSON.stringify(ai).toLowerCase()).not.toContain("agent");
+  });
+});
+
+describe("autonomy mock: policy writes", () => {
+  it("lowers a level and keeps the rest", async () => {
+    const p = await autonomyApi.setPolicy("follow_ups", { action_type: "send_reminder", recipient_class: "regular_forwarder", level: "always_ask", conditions: { channels: ["email"] } });
+    expect(p.level).toBe("always_ask");
+    expect(p.version).toBe(5);
+    expect(p.updated_by_name).toBe("Asha Mehta");
+  });
+
+  it("raises only when the gate passes (409 autonomy_gate_not_met otherwise)", async () => {
+    const e = await refusal(autonomyApi.setPolicy("follow_ups", { action_type: "send_reminder", recipient_class: "supplier", level: "act_then_tell" }));
+    expect(e.status).toBe(409);
+    expect(e.code).toBe("autonomy_gate_not_met");
+    expect(e.problem.details?.reason).toBe("gate_not_met");
+    const ok = await autonomyApi.setPolicy("follow_ups", { action_type: "send_reminder", recipient_class: "other", level: "ask_if_unsure" });
+    expect(ok.level).toBe("ask_if_unsure");
+    setMockEvidence("send_reminder", "supplier", { samples: 60, lower_bound: "0.9700", critical_errors: 0, last_critical_at: null, golden_pass5: "0.9950" });
+    expect((await autonomyApi.setPolicy("follow_ups", { action_type: "send_reminder", recipient_class: "supplier", level: "act_then_tell" })).level).toBe("act_then_tell");
+  });
+
+  it("refuses never-automatic, actions outside the automation, no gate, and other roles", async () => {
+    expect((await refusal(autonomyApi.setPolicy("collections", { action_type: "government_filing", recipient_class: "government", level: "ask_if_unsure" }))).code).toBe("policy_not_allowed");
+    expect((await refusal(autonomyApi.setPolicy("follow_ups", { action_type: "move_money", recipient_class: "bank", level: "always_ask" }))).code).toBe("action_not_in_automation");
+    expect((await refusal(autonomyApi.setPolicy("document_drafting", { action_type: "send_document", recipient_class: "customer", level: "ask_if_unsure" }))).problem.details?.reason).toBe("no_gate");
+    setCurrentDemo("demo_ops");
+    expect((await refusal(autonomyApi.setPolicy("follow_ups", { action_type: "send_reminder", recipient_class: "other", level: "always_ask" }))).kind).toBe("forbidden");
+  });
+
+  it("creates the exact policy on a first decision and counts streaks", () => {
+    const before = listPolicyRows().length;
+    recordPolicyDecision("freight_quotes", "send_message", "supplier", "approve_as_is");
+    expect(listPolicyRows()).toHaveLength(before + 1);
+    expect(recordPolicyDecision("purser", "send_message", "customer", "approve_as_is")).toBeNull();
+  });
+
+  it("serves suggestions raises first, with the backend's wording", async () => {
+    const s = await autonomyApi.suggestions();
+    expect(s.map((x) => x.direction)).toEqual([...s.map((x) => x.direction)].sort((a, b) => Number(a !== "raise") - Number(b !== "raise")));
+    const supplier = s.find((x) => x.policy_id === POLICY_IDS.remindersSuppliers)!;
+    expect(supplier).toMatchObject({ direction: "raise", to_level: "act_then_tell", consecutive_approved_as_is: 23 });
+    expect(supplier.message).toBe('You approved the last 23 without changes. Let it run as "Act, then tell me"?');
+    expect(s.find((x) => x.policy_id === POLICY_IDS.paymentReminders)?.direction).toBe("lower");
+    expect(await callOp("list_autonomy_suggestions")).toHaveLength(s.length);
+  });
+
+  it("reports readiness rows with gates and evidence", async () => {
+    const r = await autonomyApi.readiness("follow_ups");
+    const fwd = r.rows.find((x) => x.action_type === "send_reminder" && x.recipient_class === "regular_forwarder")!;
+    expect(fwd.gate?.minSamples).toBe(30);
+    expect(fwd.evidence.samples).toBe(221);
+    expect(r.rows.every((x) => x.action_type === "send_reminder" || x.action_type === "send_message")).toBe(true);
+    expect((await autonomyApi.readiness("purser")).rows).toEqual([]);
+  });
+
+  it("serves accuracy for every automation and desk, with intervals", async () => {
+    const a = await autonomyApi.accuracy();
+    expect(a.jobs).toHaveLength(AUTOMATION_KEYS.length + DESK_KEYS.length);
+    const fu = a.jobs.find((j) => j.job === "follow_ups")!;
+    expect(fu.metrics.approve_as_is?.n).toBe(357);
+    expect(Number(fu.metrics.approve_as_is?.lower)).toBeLessThan(Number(fu.metrics.approve_as_is?.value));
+    expect(a.jobs.find((j) => j.job === "sales_desk")?.mode).toBe("shadow");
+  });
+
+  it("filters disagreement samples and records reviews", async () => {
+    const all = await autonomyApi.samples("logistics_desk");
+    const dis = await autonomyApi.samples("logistics_desk", { verdict: "disagreements" });
+    expect(dis.items.length).toBeLessThan(all.items.length);
+    expect(dis.items.every((s) => s.verdict !== "match")).toBe(true);
+    const r = await autonomyApi.reviewSample(dis.items[0].id, "  Fine: terminal call was faster  ");
+    expect(r).toMatchObject({ reviewed: true, review_note: "Fine: terminal call was faster" });
+  });
+
+  it("saves AI settings with If-Match (412 when stale) and validates them", async () => {
+    const s = await autonomyApi.settings();
+    const saved = await autonomyApi.saveSettings({ daily_auto_cap: 50, anomaly_hold: true, digest: "weekly", desk_case_budget_usd: "0.75" }, { ifMatch: `W/"${s.version}"` });
+    expect(saved.version).toBe(s.version + 1);
+    expect((await refusal(autonomyApi.saveSettings({ daily_auto_cap: 50, anomaly_hold: true, digest: "weekly", desk_case_budget_usd: "0.75" }, { ifMatch: `W/"${s.version}"` }))).kind).toBe("precondition_failed");
+    const bad = await refusal(autonomyApi.saveSettings({ daily_auto_cap: -1, anomaly_hold: true, digest: "daily", desk_case_budget_usd: "abc" }, {}));
+    expect(Object.keys(bad.fieldErrors).sort()).toEqual(["daily_auto_cap", "desk_case_budget_usd"]);
+  });
+});
+
+describe("autonomy hooks", () => {
+  it("accepting a proposal applies it optimistically and keeps conditions", async () => {
+    const { client, wrapper } = setup();
+    const { result } = renderHook(() => ({ automations: useAutomations(), accept: useAcceptSuggestion() }), { wrapper });
+    await waitFor(() => expect(result.current.automations.data).toBeDefined());
+    const suggestion = (await autonomyApi.suggestions()).find((s) => s.policy_id === POLICY_IDS.remindersOther)!;
+    await act(() => result.current.accept.mutateAsync({ suggestion }));
+    const fu = client.getQueryData<{ key: string; policies: { id: string; level: string }[] }[]>(autonomyKeys.automationList())!;
+    await waitFor(() => expect(fu.find((a) => a.key === "follow_ups")!.policies.find((p) => p.id === POLICY_IDS.remindersOther)!.level).toBe("ask_if_unsure"));
+  });
+
+  it("a refused proposal rolls back and comes back to the list", async () => {
+    const { client, wrapper } = setup();
+    const { result } = renderHook(() => ({ automations: useAutomations(), accept: useAcceptSuggestion() }), { wrapper });
+    await waitFor(() => expect(result.current.automations.data).toBeDefined());
+    const all = await autonomyApi.suggestions();
+    client.setQueryData(autonomyKeys.suggestions(), all);
+    const supplier = all.find((s) => s.policy_id === POLICY_IDS.remindersSuppliers)!;
+    await act(async () => {
+      await expect(result.current.accept.mutateAsync({ suggestion: supplier })).rejects.toBeInstanceOf(ApiError);
+    });
+    expect(client.getQueryData<unknown[]>(autonomyKeys.suggestions())).toHaveLength(all.length);
+  });
+
+  it("loads accuracy, samples, settings and saves with the loaded version", async () => {
+    const { wrapper } = setup();
+    const { result } = renderHook(() => ({ acc: useAccuracy(), samples: useShadowSamples("documentation_desk"), settings: useAiSettings(), save: useSaveAiSettings(), review: useReviewSample() }), { wrapper });
+    await waitFor(() => expect(result.current.acc.data && result.current.settings.data && result.current.samples.items.length).toBeTruthy());
+    const v = result.current.settings.data!.version;
+    await act(() => result.current.save.mutateAsync({ body: { daily_auto_cap: 80, anomaly_hold: false, digest: "daily", desk_case_budget_usd: "0.50" }, version: v }));
+    await waitFor(() => expect(result.current.settings.data?.daily_auto_cap).toBe(80));
+    const id = result.current.samples.items[0].id;
+    await act(() => result.current.review.mutateAsync({ id, note: null }));
+    await waitFor(() => expect(result.current.samples.items.find((s) => s.id === id)?.reviewed).toBe(true));
+  });
+});

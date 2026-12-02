@@ -1,13 +1,18 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
-import { SettingsFallback, SettingsScreen } from "@/components/settings/settings-screen";
+import { redirect } from "next/navigation";
+import { getT } from "@/lib/i18n/server";
+import { LEGACY_REDIRECTS } from "@/components/settings/sections";
+import { SettingsHome } from "@/components/settings/home/settings-home";
 
-export const metadata: Metadata = { title: "Settings" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT("settings");
+  return { title: t("home.title") };
+}
 
-export default function Page() {
-  return (
-    <Suspense fallback={<SettingsFallback />}>
-      <SettingsScreen />
-    </Suspense>
-  );
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  // The pre-rework screen used tabs on /settings: send those links to the new pages.
+  const tab = (await searchParams).tab;
+  const to = typeof tab === "string" ? LEGACY_REDIRECTS[`/settings?tab=${tab}`] : undefined;
+  if (to) redirect(to);
+  return <SettingsHome />;
 }

@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
-import { DocumentReviewScreen } from "@/components/documents/document-review-screen";
+import { redirect } from "next/navigation";
+import { getT } from "@/lib/i18n/server";
+import { getApiMode } from "@/lib/api/core/config";
+import { resolveLegacyDocumentId } from "@/lib/api/documents/legacy-aliases";
+import { DocumentViewerScreen } from "@/components/documents/document-viewer";
 
-export const metadata: Metadata = { title: "Document review" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT("documents");
+  return { title: t("viewer.title") };
+}
 
 export default async function Page(props: PageProps<"/documents/[id]">) {
   const { id } = await props.params;
-  return <DocumentReviewScreen id={id} />;
+  const legacy = getApiMode() === "mock" ? resolveLegacyDocumentId(id) : null;
+  if (legacy) redirect(`/documents/${legacy}`);
+  return <DocumentViewerScreen id={id} />;
 }

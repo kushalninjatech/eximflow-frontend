@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { formatDay } from "@/lib/dates";
 import { IconChevronDown, IconClose, IconFilter, IconPlus, IconSearch } from "@/components/ui/icons";
+import { usePageSearch } from "@/components/search/find";
 import { Checkbox } from "../_adapters/display";
 import { Menu, Popover } from "../_adapters/menu";
 import { usePatternsT, type PatternsT } from "../i18n";
@@ -310,6 +311,8 @@ function ActiveChip<Row>({ clause, fields, onChange, onRemove, known }: { clause
 
 export function ListSearch({ value, onChange, placeholder, className }: { value: string; onChange: (v: string) => void; placeholder: string; className?: string }) {
   const ref = useRef<HTMLInputElement>(null);
+  // ⌘F / Ctrl+F focuses the list's own search instead of opening the page find bar.
+  usePageSearch(ref);
   const [draft, setDraft] = useState(value);
   const [prev, setPrev] = useState(value);
   if (prev !== value) {

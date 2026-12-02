@@ -29,7 +29,8 @@ export const toneSoft: Record<Tone, string> = {
   block: "bg-block-tint text-block-ink",
   warn: "bg-warn-tint text-warn-ink",
   ok: "bg-ok-tint text-ok-ink",
-  info: "bg-action-tint text-action",
+  // action-hover: plain action on its tint is 4.3:1 at small sizes (light theme); the deeper blue clears 4.5:1.
+  info: "bg-action-tint text-action-hover",
   neutral: "bg-canvas text-ink-3",
 };
 

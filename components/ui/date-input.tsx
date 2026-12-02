@@ -423,7 +423,7 @@ export function DateRange(props: DateRangeProps) {
           className={cn("flex h-9 w-full items-center gap-2 rounded-control border border-control bg-panel px-3 text-start text-[13.5px] outline-none transition-colors hover:border-ink-6 focus-visible:border-action focus-visible:ring-3 focus-visible:ring-action/15 disabled:bg-subtle in-data-[density=compact]:h-8 max-md:h-11", !props.label && props.className)}
         >
           <IconCalendar size={14} className="shrink-0 text-ink-4" />
-          <span className={cn("min-w-0 flex-1 truncate tabular-nums", !label && "text-ink-5")}>{label ?? placeholder ?? t("date.anyDate")}</span>
+          <span className={cn("min-w-0 flex-1 truncate tabular-nums", !label && "text-ink-4")}>{label ?? placeholder ?? t("date.anyDate")}</span>
         </button>
       </RP.Trigger>
       <RP.Portal>

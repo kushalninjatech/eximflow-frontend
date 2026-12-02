@@ -1,0 +1,163 @@
+/**
+ * Desks (plan §6.5, ADR 0210 §4): role-shaped AI workers that plan over a record and its linked records for weeks.
+ * None of these endpoints is in openapi.json yet (backend waves AG1.1 runtime and AG2 desks); the shapes follow
+ * `docs/plans/AI-agentic.md` N1–N5 and ADR 0210 §4.2. Every type here is MOCK until `pnpm api:types` has them.
+ *
+ *   GET  /desks                                  desk list with counts and switches         (MOCK)
+ *   GET  /desks/{desk}/turns                     what a desk did recently                    (MOCK)
+ *   PUT  /ai/features/{desk}_desk  {mode}        off | shadow | on                           (MOCK: AIFeature lacks desk keys)
+ *   GET  /desk-cases  ?desk&status&subject_type&subject_id                                    (planned N1)
+ *   GET  /desk-cases/{case_id} · GET …/turns · POST …/pause · …/resume · …/wake              (planned N1)
+ *   GET  /shipments/{id}/next-steps · /invoices/{id}/next-steps · /orders/requirements/{id}/next-steps (planned N2–N5)
+ */
+import type { ActionType, AutomationKey, DeskKey, FeatureMode } from "@/lib/api/autonomy/catalogue";
+import type { MeasuredRate } from "@/lib/api/autonomy/types";
+
+export type { DeskKey, FeatureMode };
+
+/** A plan step's state, as the desk page shows it: done · waiting for you · scheduled · in progress · blocked · open. */
+export type OpenItemState = "done" | "waiting_for_you" | "scheduled" | "in_progress" | "blocked" | "open";
+
+/** What the desk can do about an item (ADR 0210 §4.2 candidates). */
+export type CandidateKind = "start_job" | "submit_command" | "propose_approval" | "ask_person" | "wait";
+
+export interface OpenItem {
+  id: string;
+  /** Stable rule code: "bl_draft_missing", "invoice_overdue". */
+  code: string;
+  /** "BL draft not received; docs cut-off in 30 h". */
+  title: string;
+  state: OpenItemState;
+  due_at: string | null;
+  /** Item ids that must be done first. */
+  depends_on: string[];
+  /** Set while the item waits on a person's approval. */
+  approval_id: string | null;
+  task_id: string | null;
+  /** When the desk will act next on it (scheduled items). */
+  scheduled_for: string | null;
+  done_at: string | null;
+  /** The next thing the desk would do. */
+  next_action: { kind: CandidateKind; label: string } | null;
+  /** Attribution once done: "Proposed by Logistics desk · approved by Priya". */
+  proposed_by_desk: boolean;
+  decided_by_name: string | null;
+}
+
+export type DeskCaseStatus = "active" | "paused" | "closed";
+
+export interface CaseLink {
+  subject_type: string;
+  subject_id: string;
+  ref: string;
+  /** "sales_order", "letter_of_credit", "booking". */
+  role: string;
+}
+
+export interface DeskCase {
+  id: string;
+  desk: DeskKey;
+  subject_type: string;
+  subject_id: string;
+  /** "EXP-0418" */
+  subject_ref: string;
+  /** "Cumin seeds to Al Noor Foodstuff Trading, Jebel Ali" */
+  subject_label: string;
+  status: DeskCaseStatus;
+  open_items: OpenItem[];
+  links: CaseLink[];
+  next_wake_at: string | null;
+  /** Per case per month, USD, decimal strings. */
+  budget_usd_month: string;
+  spent_usd_month: string;
+  /** At most 12 per case per day. */
+  turns_today: number;
+  last_turn_at: string | null;
+  paused_at: string | null;
+  paused_by_name: string | null;
+  created_at: string;
+  updated_at: string;
+  version: number;
+}
+
+export interface DeskCasePage {
+  items: DeskCase[];
+  next_cursor: string | null;
+}
+
+export type TurnStatus = "completed" | "stale" | "deferred" | "failed" | "skipped";
+export type TurnResult = "proposed" | "submitted" | "started" | "asked" | "waited" | "refused" | "dry_run";
+
+export interface TurnSelection {
+  candidate_id: string;
+  kind: CandidateKind;
+  label: string;
+  reason_code: string;
+  defer_until: string | null;
+  result: TurnResult;
+  approval_id: string | null;
+}
+
+export interface DeskTurn {
+  id: string;
+  case_id: string;
+  desk: DeskKey;
+  subject_ref: string;
+  trigger: { kind: "event" | "timer" | "person"; label: string };
+  status: TurnStatus;
+  mode: Exclude<FeatureMode, "off">;
+  started_at: string;
+  finished_at: string | null;
+  items_count: number;
+  selections: TurnSelection[];
+  /** The selector's note (≤ 500 chars), when a model chose. */
+  note: string | null;
+  /** False when each item had one candidate (no model call) or the case was over budget. */
+  used_model: boolean;
+  ai_run_id: string | null;
+  cost_usd: string;
+}
+
+export interface DeskTurnPage {
+  items: DeskTurn[];
+  next_cursor: string | null;
+}
+
+export interface DeskRead {
+  key: DeskKey;
+  name: string;
+  feature_key: `${DeskKey}_desk`;
+  mode: FeatureMode;
+  /** Why it's in this mode ("Off for this workspace"). */
+  mode_label: string;
+  open_cases: number;
+  paused_cases: number;
+  waiting_for_you: number;
+  scheduled: number;
+  in_progress: number;
+  done_7d: number;
+  cases_over_budget: number;
+  spent_usd_month: string;
+  last_turn_at: string | null;
+  /** From shadow mode and approvals. */
+  accuracy: MeasuredRate | null;
+  jobs: AutomationKey[];
+  action_types: ActionType[];
+}
+
+export interface DeskCaseFilters {
+  desk?: DeskKey | null;
+  status?: DeskCaseStatus | null;
+  subject_type?: string | null;
+  subject_id?: string | null;
+}
+
+/** The deterministic "Next steps" on a record (AI-10): also the manual twin with the desk off. */
+export interface NextSteps {
+  subject_type: string;
+  subject_id: string;
+  items: (OpenItem & { desk: DeskKey })[];
+  /** Whether a desk is planning over it (false: the list is the manual checklist). */
+  ai_planning: boolean;
+  generated_at: string;
+}

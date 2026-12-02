@@ -1,0 +1,64 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import { useAsk, useCreateConversation, useThread } from "@/lib/api/purser";
+
+/**
+ * One Purser conversation as a screen drives it: the thread, asking (in this conversation or a new one, created on
+ * the first question), the streamed answer, stopping, and the last failure with what was asked (to try again).
+ */
+export function usePurserChat(conversationId: string | null, opts: { onCreated?: (id: string) => void; skill?: string | null } = {}) {
+  const thread = useThread(conversationId);
+  const ask = useAsk(conversationId);
+  const create = useCreateConversation();
+  const [failed, setFailed] = useState<{ question: string; error: unknown } | null>(null);
+  const { onCreated, skill } = opts;
+
+  const askQuestion = useCallback(
+    async (text: string): Promise<boolean> => {
+      setFailed(null);
+      ask.reset();
+      let id = conversationId;
+      if (!id) {
+        try {
+          const c = await create.mutateAsync({ skill: skill ?? null });
+          id = c.id;
+          onCreated?.(id);
+        } catch (error) {
+          setFailed({ question: text, error });
+          return false;
+        }
+      }
+      return ask.sendTo(id, text);
+    },
+    [ask, conversationId, create, onCreated, skill],
+  );
+
+  const error = failed?.error ?? ask.error ?? null;
+  const failedQuestion = failed?.question ?? (ask.error ? ask.lastAsked : null);
+  const streaming = ask.pending && ask.asking?.id === conversationId;
+  const retry = useCallback(() => (failedQuestion ? askQuestion(failedQuestion) : Promise.resolve(false)), [askQuestion, failedQuestion]);
+  const dismissError = useCallback(() => {
+    setFailed(null);
+    ask.reset();
+  }, [ask]);
+
+  return {
+    thread,
+    conversation: thread.conversation,
+    messages: thread.messages,
+    live: streaming ? ask.live : null,
+    streaming,
+    stopped: ask.stopped && !ask.pending,
+    stopping: ask.stopped && ask.pending,
+    stop: ask.stop,
+    ask: askQuestion,
+    creating: create.isPending,
+    error,
+    failedQuestion,
+    retry,
+    dismissError,
+  };
+}
+
+export type PurserChat = ReturnType<typeof usePurserChat>;

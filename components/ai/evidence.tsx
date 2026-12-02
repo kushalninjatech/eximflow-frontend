@@ -44,7 +44,7 @@ export function EvidenceLink({ evidence, onOpen, className, compact }: { evidenc
         <span className="block truncate font-medium text-ink-2">{evidence.source_label}</span>
         {!compact && evidence.quote && <q className="block truncate text-[12px] italic text-ink-4 before:content-['“'] after:content-['”']">{evidence.quote}</q>}
       </span>
-      {evidence.page && <span className="shrink-0 text-[11.5px] tabular-nums text-ink-5">{t("ai.page", { page: evidence.page })}</span>}
+      {evidence.page && <span className="shrink-0 text-[11.5px] tabular-nums text-ink-4">{t("ai.page", { page: evidence.page })}</span>}
       <IconChevronRight size={12} className="shrink-0 text-ink-5 rtl:-scale-x-100" />
     </>
   );

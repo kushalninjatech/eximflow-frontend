@@ -99,7 +99,19 @@
     "tabTasks": "Tasks",
     "tabShipments": "Shipments",
     "tabInbox": "Inbox",
-    "tabMore": "More"
+    "tabMore": "More",
+    "aiAccuracy": "Accuracy",
+    "aiAutonomy": "Autonomy",
+    "aiMemory": "Learned facts",
+    "voiceNotes": "Voice notes",
+    "regulatoryWatch": "Regulatory watch",
+    "recovery": "Recovery plans",
+    "aiFeatures": "AI features",
+    "aiSkills": "Skills",
+    "externalSystems": "External systems",
+    "screening": "Screening",
+    "shareLinks": "Share links",
+    "outsidePeople": "Outside people"
   },
   "mobile": {
     "tabs": "Primary mobile",

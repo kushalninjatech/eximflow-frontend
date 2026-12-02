@@ -1,1 +1,209 @@
-{}
+{
+  "title": "Set up {name}",
+  "subtitle": "About 15 minutes",
+  "finishLater": "Finish later",
+  "stepsLabel": "Setup steps",
+  "stepOf": "Step {n} of {total}",
+  "percent": "{pct}% done",
+  "optional": "Optional",
+  "required": "Needed for documents",
+  "lastStep": "All set",
+  "help": "Everything here can be changed later in Settings.",
+  "loading": "Loading",
+  "back": "Back",
+  "skip": "Skip for now",
+  "continue": "Continue",
+  "cancel": "Cancel",
+  "stepDone": "Done",
+  "status": {
+    "done": "Done",
+    "skipped": "Skipped",
+    "todo": "To do"
+  },
+  "finishStep": "Finish this",
+  "checklistTitle": "Once you're in",
+  "requiredLeft": "Company details and a bank account are needed before you can issue documents.",
+  "open": "Open my workspace",
+  "steps": {
+    "company": {
+      "short": "Company details",
+      "title": "Your company",
+      "body": "The facts every document prints: legal name, address, the ids your country asks for, and how money and time are counted.",
+      "needed": "Save your company details first."
+    },
+    "bank": {
+      "short": "Bank account",
+      "title": "Where buyers pay you",
+      "body": "The account printed on proformas and invoices. Add one per currency you're paid in.",
+      "needed": "Add a bank account first."
+    },
+    "team": {
+      "short": "Team",
+      "title": "Invite your team",
+      "body": "Each person gets a role that decides what they can see and approve. You can do this later.",
+      "needed": ""
+    },
+    "import": {
+      "short": "Import data",
+      "title": "Bring your parties and products",
+      "body": "Upload the sheets you already keep. Columns are matched for you; nothing is created until you confirm.",
+      "needed": ""
+    },
+    "connect": {
+      "short": "Email and WhatsApp",
+      "title": "Connect where shipments live",
+      "body": "Connect your mailbox and WhatsApp so messages land on the right trade. Nothing is sent without your approval.",
+      "needed": ""
+    },
+    "lanes": {
+      "short": "Trade lanes",
+      "title": "What you ship, and where",
+      "body": "Your main products and destinations decide which documents each shipment needs and which country packs switch on.",
+      "needed": ""
+    },
+    "ready": {
+      "short": "Ready",
+      "title": "You're ready",
+      "body": "Here's what's set up. Anything skipped can be finished from Settings.",
+      "needed": ""
+    }
+  },
+  "company": {
+    "title": "Company details",
+    "legalName": "Legal name",
+    "legalNameHelp": "Exactly as registered; printed on documents.",
+    "name": "Name people know you by",
+    "tradeName": "Trade name",
+    "howYouTrade": "How you trade",
+    "roles": {
+      "exporter": "Exporter",
+      "importer": "Importer",
+      "trader": "Merchant trader"
+    },
+    "address": "Registered address",
+    "country": "Country",
+    "line1": "Street address",
+    "city": "City",
+    "postalCode": "Postal code",
+    "moneyTime": "Money and time",
+    "baseCurrency": "Base currency",
+    "fyStart": "Financial year starts in",
+    "timezone": "Time zone",
+    "badZone": "Pick a time zone from the list.",
+    "save": "Save company details",
+    "saved": "Company details saved",
+    "noPermission": "Owners and admins fill in company details. You can look, and continue when they're done.",
+    "preview": "How it prints",
+    "previewDoc": "Proforma invoice",
+    "previewFy": "Financial year {fy} · amounts in {currency}",
+    "registrations": "Registrations",
+    "registrationsMeta": "What the {country} pack asks for. Numbers are checked as you type.",
+    "saveRegistrations": "Save registrations"
+  },
+  "bank": {
+    "added": "{count, plural, one {# account added} other {# accounts added}}",
+    "default": "Default",
+    "another": "Add another currency",
+    "formTitle": "Bank account",
+    "formMeta": "The first account in a currency becomes its default automatically.",
+    "save": "Add bank account",
+    "saved": "Bank account added",
+    "noPermission": "Finance or the owner adds bank accounts. Share this step with them: they can open Set up workspace from their menu."
+  },
+  "team": {
+    "invite": "Invite people",
+    "inviteMeta": "Paste addresses; pick a role for them.",
+    "already": "{count, plural, one {# person} other {# people}} so far",
+    "invited": "Invited",
+    "noPermission": "Owners and admins invite people."
+  },
+  "import": {
+    "kinds": {
+      "parties": "Parties",
+      "products": "Products",
+      "contacts": "Contacts"
+    },
+    "kindHelp": {
+      "parties": "Buyers, suppliers, forwarders and banks.",
+      "products": "SKUs with HS codes, units and origin.",
+      "contacts": "People at your parties, with email and phone."
+    },
+    "start": "Start import",
+    "planned": "Coming soon: {list}.",
+    "help": "Need help? Our team can import your data for you.",
+    "done": "Imported so far",
+    "plannedKinds": {
+      "price_lists": "price lists",
+      "open_orders": "open orders",
+      "open_shipments": "open shipments",
+      "open_invoices": "open invoices",
+      "open_realisation_entries": "open realisation entries",
+      "open_lcs": "open letters of credit"
+    }
+  },
+  "connect": {
+    "note": "Each person can connect their own mailbox later from Settings. Using Tally?",
+    "tally": "Set up the Tally bridge",
+    "noPermission": "Owners and admins connect services."
+  },
+  "lanes": {
+    "suggested": "Suggested by AI",
+    "suggestedBody": "From the shipments you imported. Change anything that's wrong.",
+    "product": "Product",
+    "hs": "HS chapter",
+    "destination": "Destination",
+    "incoterm": "Incoterm",
+    "mode": "Transport",
+    "remove": "Remove lane {n}",
+    "add": "Add lane",
+    "save": "Save lanes",
+    "saveWithPacks": "{count, plural, one {Save lanes and switch on # country pack} other {Save lanes and switch on # country packs}}",
+    "saved": "{count, plural, =0 {Lanes saved} one {Lanes saved; # country pack on} other {Lanes saved; # country packs on}}",
+    "packs": "Country packs these lanes need:",
+    "categories": {
+      "chemicals": "Chemicals",
+      "pharma": "Pharma",
+      "textiles": "Textiles",
+      "agri": "Agri",
+      "food": "Food",
+      "engineering": "Engineering",
+      "ceramics": "Ceramics",
+      "electronics": "Electronics",
+      "other": "Other"
+    },
+    "modes": {
+      "sea": "Sea",
+      "air": "Air",
+      "road": "Road",
+      "rail": "Rail"
+    },
+    "stages": {
+      "planning": "Planning",
+      "booking": "Booking",
+      "docs": "Documents",
+      "customs": "Customs",
+      "at_sea": "At sea",
+      "arrived": "Arrived",
+      "payment": "Payment"
+    },
+    "errors": {
+      "hs": "2 to 8 digits.",
+      "destination": "Choose where it goes."
+    },
+    "previewTitle": "Documents this lane needs",
+    "previewMeta": "{from} to {to}",
+    "previewEmpty": "Pick a destination",
+    "pickDestination": "Choose a destination to see the documents.",
+    "previewFoot": "{count, plural, one {# document} other {# documents}} from {packs}"
+  },
+  "checklist": {
+    "title": "Getting started",
+    "progress": "{done} of {total} done",
+    "dismiss": "Hide the checklist",
+    "resume": "Finish setting up",
+    "first_quote": "Send your first quotation",
+    "first_shipment": "Open your first shipment",
+    "first_document": "Generate your first document",
+    "invite_team": "Invite your team"
+  }
+}
