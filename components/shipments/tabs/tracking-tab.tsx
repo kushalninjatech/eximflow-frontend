@@ -121,7 +121,7 @@ function OptionCard({ ex, o, chosen, onChoose, busy, disabled }: { ex: ShipmentE
   const ctx = useShipmentRecord();
   const impactTone = o.buyer_impact === "major" ? "block" : o.buyer_impact === "minor" ? "warn" : "ok";
   return (
-    <li className={cn("flex flex-col gap-2.5 rounded-card border bg-panel p-3.5", chosen ? "border-ok-line shadow-raise" : "border-line")}>
+    <li className={cn("flex min-w-0 flex-col gap-2.5 rounded-card border bg-panel p-3.5", chosen ? "border-ok-line shadow-raise" : "border-line")}>
       <div className="flex flex-col items-start gap-1.5">
         <h4 className="m-0 text-[13.5px] font-semibold leading-5 text-ink">{o.title}</h4>
         <Pill tone={impactTone}>{o.buyer_impact_label}</Pill>
@@ -236,7 +236,7 @@ function Planner() {
               </div>
               <p className="m-0 mt-1 text-[13px] leading-5 text-ink-2">{ex.wording || ex.summary}</p>
             </div>
-            <ul className="m-0 grid list-none gap-2.5 p-0">
+            <ul className="m-0 grid list-none grid-cols-1 gap-2.5 p-0">
               {ex.options.map((o) => (
                 <OptionCard
                   key={o.key}

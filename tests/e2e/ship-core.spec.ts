@@ -75,6 +75,20 @@ test.describe("SHP-01 Shipments list", () => {
     await noHorizontalScroll(page);
   });
 
+  test("wide screens preview the row being looked at beside the table", async ({ page }) => {
+    test.skip(isPhone(page), "monitor layout");
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto("/shipments");
+    const preview = page.getByTestId("shipment-preview");
+    await expect(preview).toBeVisible({ timeout: 30_000 });
+    await expect(preview.getByRole("heading", { name: "Next deadlines" })).toBeVisible();
+    const row = page.getByRole("row").filter({ hasText: "EXP-0418" });
+    await row.hover();
+    await expect(page.getByRole("complementary", { name: "Preview of EXP-0418" })).toBeVisible();
+    await expect(preview.getByRole("link", { name: "Open EXP-0418" })).toHaveAttribute("href", "/shipments/EXP-0418");
+    await noHorizontalScroll(page);
+  });
+
   test("list is accessible", async ({ page }) => {
     await page.goto("/shipments");
     await expect(page.locator('[data-screen="SHP-01"]')).toBeVisible({ timeout: 30_000 });
@@ -103,8 +117,17 @@ test.describe("SHP-03 Shipment file", () => {
     ] as const) {
       await page.goto(`/shipments/EXP-0418/${tab}`);
       await expect(page.locator(`[data-screen="${screen}"]`).first()).toBeAttached({ timeout: 30_000 });
+      await noHorizontalScroll(page);
     }
-    await noHorizontalScroll(page);
+  });
+
+  test("parties show names on a cold load, and the message log is there (SHP-03b, 03l)", async ({ page }) => {
+    await openRecord(page, "EXP-0418", "parties");
+    const parties = page.locator('[data-screen="SHP-03b"]');
+    await expect(parties.getByText("Kutch Customs Clearing Agency", { exact: false }).first()).toBeVisible({ timeout: 15_000 });
+    await expect(parties.getByText("Oceanic Meridian Container Line", { exact: false }).first()).toBeVisible();
+    await page.goto("/shipments/EXP-0418/messages");
+    await expect(page.getByText("EXP-0418 — please confirm ETD", { exact: true })).toBeVisible({ timeout: 30_000 });
   });
 
   test("an unknown reference says so", async ({ page }) => {
