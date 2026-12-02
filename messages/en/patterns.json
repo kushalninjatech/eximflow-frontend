@@ -559,7 +559,8 @@
       "undo": "Undo, redo",
       "insert": "Insert a row below",
       "delete": "Delete selected rows",
-      "clear": "Clear selected cells"
+      "clear": "Clear selected cells",
+      "leave": "Leave the grid (from the first cell)"
     },
     "pasteHint": "or paste rows from Excel",
     "count": "{count, plural, one {# {noun}} other {# {noun}s}}",

@@ -101,7 +101,7 @@ function Row({ doc, onWaive }: { doc: RequiredDocument; onWaive: (d: RequiredDoc
           {owner && <span>· {owner}</span>}
           {doc.sources.length > 0 && (
             <Tooltip content={<span className="whitespace-pre-line">{doc.sources.join("\n")}</span>}>
-              <button type="button" className="rounded-sm underline decoration-dotted underline-offset-2 hover:text-ink">
+              <button type="button" className="hit-y rounded-sm underline decoration-dotted underline-offset-2 hover:text-ink">
                 · {t("documents.why", { count: doc.sources.length })}
               </button>
             </Tooltip>

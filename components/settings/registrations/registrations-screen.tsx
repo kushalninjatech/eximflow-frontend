@@ -160,7 +160,7 @@ export function RegistrationsScreen() {
                 <span className="mono text-[12px]">{r.number}</span>
                 <span>· {statusText(r)}</span>
                 {canEdit && (
-                  <button type="button" onClick={() => setEditing(r)} className="font-medium text-ink underline underline-offset-2 hover:no-underline max-md:min-h-11">
+                  <button type="button" onClick={() => setEditing(r)} className="font-medium text-ink underline underline-offset-2 hover:no-underline touch:min-h-11">
                     {t("registrations.renew")}
                   </button>
                 )}

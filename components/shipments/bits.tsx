@@ -170,9 +170,12 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={cn("relative h-5 w-[34px] shrink-0 rounded-[10px] transition-colors", checked ? "bg-action" : "bg-ink-6")}
+      className={cn(
+        "hit relative h-5 w-[34px] shrink-0 rounded-[10px] transition-colors focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-action/30",
+        checked ? "bg-action" : "bg-ink-6",
+      )}
     >
-      <span className={cn("absolute left-0.5 top-0.5 size-4 rounded-full bg-white transition-transform", checked && "translate-x-3.5")} />
+      <span className={cn("absolute start-0.5 top-0.5 size-4 rounded-full bg-paper shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-transform", checked && "translate-x-3.5 rtl:-translate-x-3.5")} />
     </button>
   );
 }

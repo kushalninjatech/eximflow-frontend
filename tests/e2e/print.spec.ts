@@ -247,8 +247,11 @@ test.describe("gallery", () => {
   test("lists every layout, filters and opens one", async ({ page }) => {
     await page.goto("/print/gallery");
     await expect(page.getByTestId("kind-card")).toHaveCount(20);
-    await page.keyboard.press("/");
-    await expect(page.getByRole("searchbox")).toBeFocused();
+    // The cards are server-rendered; "/" only works once the page has hydrated.
+    await expect(async () => {
+      await page.keyboard.press("/");
+      await expect(page.getByRole("searchbox")).toBeFocused({ timeout: 1_000 });
+    }).toPass();
     await page.keyboard.type("PRN-07");
     await expect(page.getByTestId("kind-card")).toHaveCount(1);
     await page.keyboard.press("Escape");

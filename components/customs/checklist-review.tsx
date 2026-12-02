@@ -182,7 +182,7 @@ export function ChecklistReview({ open, onClose, checklist, job, shipment }: { o
                             value={typed[r.field] ?? read?.value ?? ""}
                             onChange={(e) => setTyped((x) => ({ ...x, [r.field]: e.target.value }))}
                             disabled={!!refusal}
-                            className="mono h-8 w-full min-w-0 rounded-control border border-control bg-panel px-2 text-[13px] outline-none focus:border-action max-md:h-11"
+                            className="mono h-8 w-full min-w-0 rounded-control border border-control bg-panel px-2 text-[13px] outline-none focus:border-action touch:h-11"
                           />
                         ) : (
                           <span className="flex flex-col gap-1">
@@ -190,7 +190,7 @@ export function ChecklistReview({ open, onClose, checklist, job, shipment }: { o
                             {read?.confidence !== null && read?.confidence !== undefined && <Confidence value={read.confidence} />}
                             {read?.quote && <span className="text-[11.5px] italic text-ink-4">“{read.quote}”</span>}
                             {!refusal && (
-                              <button type="button" className="self-start text-[12px] text-action hover:underline max-md:min-h-11" onClick={() => setTyped((x) => ({ ...x, [r.field]: read?.value ?? "" }))}>
+                              <button type="button" className="self-start text-[12px] text-action hover:underline touch:min-h-11" onClick={() => setTyped((x) => ({ ...x, [r.field]: read?.value ?? "" }))}>
                                 {t("checklist.typeInstead")}
                               </button>
                             )}
@@ -203,7 +203,7 @@ export function ChecklistReview({ open, onClose, checklist, job, shipment }: { o
                             placeholder={t("checklist.notePlaceholder")}
                             value={notes[r.field] ?? ""}
                             onChange={(e) => setNotes((x) => ({ ...x, [r.field]: e.target.value }))}
-                            className="mt-1.5 h-8 w-full min-w-0 rounded-control border border-control bg-panel px-2 text-[12.5px] outline-none focus:border-action max-md:h-11"
+                            className="mt-1.5 h-8 w-full min-w-0 rounded-control border border-control bg-panel px-2 text-[12.5px] outline-none focus:border-action touch:h-11"
                           />
                         )}
                       </td>

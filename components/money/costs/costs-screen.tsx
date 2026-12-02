@@ -227,7 +227,7 @@ function BillDrawer({ id, onClose, canWrite, onEdit }: { id: string | null; onCl
                 <ul className="m-0 flex list-none flex-col divide-y divide-line-soft rounded-card border border-line-soft p-0">
                   {b.allocations.map((a) => (
                     <li key={a.id} className="flex items-center justify-between gap-3 px-3 py-2.5 text-[13px]">
-                      <Link href={`/payments/margin?shipment=${a.shipment_id}`} className="mono font-medium text-action hover:underline">
+                      <Link href={`/payments/margin?shipment=${a.shipment_id}`} className="hit-y mono font-medium text-action hover:underline">
                         {a.shipment_ref}
                       </Link>
                       <Amount amount={a.amount} currency={b.currency} visible={b.amounts_visible} />

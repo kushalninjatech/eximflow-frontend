@@ -81,7 +81,7 @@ export function PartiesTab() {
                 key: "lc",
                 label: t("parties.lc"),
                 value: d.lc_id ? (
-                  <Link href={relatedHref.letterOfCredit(d.lc_id)} className="text-action hover:underline">
+                  <Link href={relatedHref.letterOfCredit(d.lc_id)} className="hit-y text-action hover:underline">
                     {t("parties.openLc")}
                   </Link>
                 ) : null,

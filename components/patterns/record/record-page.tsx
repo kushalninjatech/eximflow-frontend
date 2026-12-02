@@ -109,7 +109,7 @@ export interface RecordPageProps {
 
 function ActionButton({ action, variant }: { action: RecordAction; variant: "primary" | "secondary" }) {
   const cls = cn(
-    "press inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-control px-3.5 text-[13px] disabled:opacity-50 max-md:h-11 pointer-coarse:h-11",
+    "press inline-flex h-9 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-control px-3.5 text-[13px] disabled:opacity-50 touch:h-11",
     variant === "primary"
       ? action.tone === "ai"
         ? "bg-gradient-to-r from-ai-cyan to-ai-blue font-medium text-white hover:text-white"
@@ -281,7 +281,7 @@ export function RecordPage(p: RecordPageProps) {
         <ErrorPanel error={p.error} onRetry={p.onRetry} />
         {p.back && (
           <div className="-mt-10 flex justify-center">
-            <Link href={p.back.href} className="inline-flex h-8 items-center gap-1.5 rounded-control border border-line bg-panel px-3 text-[13px] font-medium text-ink-2 hover:bg-hover hover:text-ink max-md:h-11 pointer-coarse:h-11">
+            <Link href={p.back.href} className="inline-flex h-8 items-center gap-1.5 rounded-control border border-line bg-panel px-3 text-[13px] font-medium text-ink-2 hover:bg-hover hover:text-ink touch:h-11">
               <IconArrowLeft size={14} className="rtl:-scale-x-100" />
               {p.back.label}
             </Link>
@@ -340,7 +340,7 @@ export function RecordPage(p: RecordPageProps) {
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             {p.back && (
-              <Link href={p.back.href} className="-ms-1.5 inline-flex h-7 items-center gap-1 rounded-control px-1.5 text-[12.5px] text-ink-4 hover:bg-hover hover:text-ink max-md:h-11 pointer-coarse:h-11">
+              <Link href={p.back.href} className="-ms-1.5 inline-flex h-7 items-center gap-1 rounded-control px-1.5 text-[12.5px] text-ink-4 hover:bg-hover hover:text-ink touch:h-11">
                 <IconArrowLeft size={13} />
                 {p.back.label}
               </Link>
@@ -366,7 +366,7 @@ export function RecordPage(p: RecordPageProps) {
               label={t("record.more")}
               items={more}
               trigger={(tp) => (
-                <button {...tp} type="button" aria-label={t("record.more")} className="press flex size-8 items-center justify-center rounded-control border border-control bg-panel text-ink-3 hover:bg-subtle hover:text-ink max-md:size-11 pointer-coarse:size-11">
+                <button {...tp} type="button" aria-label={t("record.more")} className="press flex size-8 items-center justify-center rounded-control border border-control bg-panel text-ink-3 hover:bg-subtle hover:text-ink touch:size-11">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <circle cx="5" cy="12" r="1.6" />
                     <circle cx="12" cy="12" r="1.6" />
@@ -424,7 +424,7 @@ export function RecordPage(p: RecordPageProps) {
                 onClick={() => setTab(x.id)}
                 onKeyDown={(e) => onTabKey(e, i)}
                 className={cn(
-                  "relative flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 text-[13.5px] transition-colors max-md:h-11 pointer-coarse:h-11",
+                  "relative flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 text-[13.5px] transition-colors touch:h-11",
                   on ? "font-medium text-ink after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-ink" : "text-ink-4 hover:text-ink",
                 )}
               >

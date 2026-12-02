@@ -443,7 +443,7 @@ function EarlierBookings({ facts, bookings }: { facts: ShipmentFacts; bookings: 
   const t = useOpsT();
   return (
     <details className="group rounded-card border border-hairline bg-panel shadow-raise" data-testid="earlier-bookings">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden md:px-5 max-md:min-h-11">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 marker:hidden md:px-5 touch:min-h-11">
         <span className="text-heading font-semibold">{t("booking.earlier")}</span>
         <span className="text-[13px] text-ink-4">{t("booking.earlierCount", { count: bookings.length })}</span>
       </summary>

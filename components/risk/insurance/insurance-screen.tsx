@@ -59,7 +59,7 @@ function PolicyCard({ p, canManage, onEdit, onArchive, onDeclare }: { p: Insuran
         {canManage && !p.archived_at && (
           <DropdownMenu
             label={t("insurance.policyActions", { no: p.policy_no })}
-            trigger={<IconButton label={t("insurance.policyActions", { no: p.policy_no })} icon={<IconMore size={16} />} className="max-md:size-11" />}
+            trigger={<IconButton label={t("insurance.policyActions", { no: p.policy_no })} icon={<IconMore size={16} />} className="touch:size-11" />}
             items={[
               { key: "edit", label: t("insurance.editPolicy"), icon: <IconEdit size={14} />, onSelect: onEdit },
               { key: "sep", kind: "separator" },

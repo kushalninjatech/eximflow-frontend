@@ -113,7 +113,7 @@ function Matrix({ shipmentId, m }: { shipmentId: string; m: ConsistencyMatrix })
               <dt className={cn("shrink-0 text-[12.5px]", cell.state !== "mismatch" && "text-ink-4")}>{colLabel(c)}</dt>
               <dd className={cn("m-0 min-w-0 text-end text-[12.5px] [overflow-wrap:anywhere]", looksCoded(cell.value) && "mono")}>
                 {cell.document_id ? (
-                  <Link href={`/documents/${cell.document_id}`} className="text-inherit hover:underline">
+                  <Link href={`/documents/${cell.document_id}`} className="hit-y text-inherit hover:underline">
                     {cell.value ?? t("findings.notStated")}
                   </Link>
                 ) : (
@@ -208,7 +208,7 @@ function Matrix({ shipmentId, m }: { shipmentId: string; m: ConsistencyMatrix })
                         <span className="block text-[12px] text-ink-2">{colLabel(c)}</span>
                         {c.doc_number &&
                           (c.document_id ? (
-                            <Link href={`/documents/${c.document_id}`} className="mono block truncate text-[11.5px] font-normal text-action hover:underline">
+                            <Link href={`/documents/${c.document_id}`} className="hit-y mono block truncate text-[11.5px] font-normal text-action hover:underline">
                               {c.doc_number}
                             </Link>
                           ) : (
@@ -224,7 +224,7 @@ function Matrix({ shipmentId, m }: { shipmentId: string; m: ConsistencyMatrix })
                     return (
                       <tr key={r.field_key} aria-selected={on} className={cn("group", on && "[&>*]:bg-action-tint/50")}>
                         <th scope="row" className="sticky start-0 z-[5] border-b border-e border-line-soft bg-panel p-0 text-start font-normal group-hover:bg-subtle">
-                          <button type="button" onClick={() => setSelected(on ? null : r.field_key)} className="flex w-full items-center justify-between gap-2 px-3 py-2 text-start">
+                          <button type="button" onClick={() => setSelected(on ? null : r.field_key)} className="flex w-full items-center justify-between gap-2 px-3 py-2 text-start touch:min-h-11">
                             <span className="text-[13px] font-medium text-ink">{r.label}</span>
                             <RowState row={r} compact />
                           </button>
@@ -241,7 +241,7 @@ function Matrix({ shipmentId, m }: { shipmentId: string; m: ConsistencyMatrix })
                           return (
                             <td key={c.source} className={cn("max-w-[260px] border-b border-line-soft px-3 py-2 align-top", cellClass(r, cell.state))}>
                               {cell.document_id ? (
-                                <Link href={`/documents/${cell.document_id}`} title={text} className={cn("line-clamp-3 text-inherit [overflow-wrap:anywhere] hover:underline", looksCoded(cell.value) && "mono")}>
+                                <Link href={`/documents/${cell.document_id}`} title={text} className={cn("hit-y line-clamp-3 text-inherit [overflow-wrap:anywhere] hover:underline", looksCoded(cell.value) && "mono")}>
                                   {text}
                                 </Link>
                               ) : (

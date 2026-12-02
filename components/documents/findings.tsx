@@ -35,13 +35,13 @@ export function FindingsList({ findings, loading, editHref, onFix, className }: 
           <p className="m-0 text-[13px] leading-5 text-ink-2">{f.explanation}</p>
           {f.suggested_fix && <p className="m-0 text-[12.5px] leading-[18px] text-ink-3">{t("findings.fix", { fix: f.suggested_fix })}</p>}
           {onFix ? (
-            <button type="button" onClick={() => onFix(f)} className="inline-flex items-center gap-1 self-start text-[12.5px] font-medium text-action hover:underline max-md:min-h-11">
+            <button type="button" onClick={() => onFix(f)} className="inline-flex items-center gap-1 self-start text-[12.5px] font-medium text-action hover:underline touch:min-h-11">
               {t("findings.goToField")}
               <IconArrowRight size={12} className="rtl:-scale-x-100" />
             </button>
           ) : (
             editHref && (
-              <Link href={editHref} className="inline-flex items-center gap-1 self-start text-[12.5px] font-medium text-action hover:underline max-md:min-h-11">
+              <Link href={editHref} className="inline-flex items-center gap-1 self-start text-[12.5px] font-medium text-action hover:underline touch:min-h-11">
                 {t("findings.openEditor")}
                 <IconArrowRight size={12} className="rtl:-scale-x-100" />
               </Link>

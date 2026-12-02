@@ -86,7 +86,7 @@ function TallyHero({ canManage }: { canManage: boolean }) {
             {t("integrations.tally.syncNow")}
           </Button>
         )}
-        <Link href="/integrations/tally" className="inline-flex h-8 items-center gap-1 rounded-control bg-ink px-3 text-[13px] font-medium text-on-ink hover:bg-ink-2 max-md:h-11">
+        <Link href="/integrations/tally" className="inline-flex h-8 items-center gap-1 rounded-control bg-ink px-3 text-[13px] font-medium text-on-ink hover:bg-ink-2 touch:h-11">
           {t("integrations.tally.open")}
           <IconChevronRight size={13} className="rtl:-scale-x-100" />
         </Link>

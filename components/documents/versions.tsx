@@ -85,7 +85,7 @@ export function VersionHistory({ documentId, onOpenVersion }: { documentId: stri
                         {t("versions.open")}
                       </Button>
                     ) : (
-                      <Link href={`/documents/${v.id}`} className="inline-flex h-7 items-center rounded-[7px] px-2.5 text-[12.5px] text-ink-3 hover:bg-subtle hover:text-ink max-md:h-11">
+                      <Link href={`/documents/${v.id}`} className="inline-flex h-7 items-center rounded-[7px] px-2.5 text-[12.5px] text-ink-3 hover:bg-subtle hover:text-ink touch:h-11">
                         {t("versions.open")}
                       </Link>
                     ))}

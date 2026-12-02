@@ -177,7 +177,7 @@ function Existing({ facts, doc }: { facts: ShipmentFacts; doc: TransportDocument
         <div className="flex items-center justify-between gap-2">
           <StatusText tone={statusTone(doc.status)}>{doc.status_label || t(`transportDocument.status.${doc.status}`)}</StatusText>
           {doc.draft_document_id && (
-            <Link href={`/documents/${doc.draft_document_id}`} className="inline-flex items-center gap-1 text-[13px] font-medium text-action max-md:min-h-11">
+            <Link href={`/documents/${doc.draft_document_id}`} className="inline-flex items-center gap-1 text-[13px] font-medium text-action touch:min-h-11">
               {t("td.openDraft")}
               <IconExternal size={12} />
             </Link>

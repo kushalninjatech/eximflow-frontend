@@ -91,7 +91,7 @@ function ToastView({ t, onDismiss }: { t: ToastItem; onDismiss: (id: number) => 
             t.undo?.();
             onDismiss(t.id);
           }}
-          className="shrink-0 rounded-md px-2 py-0.5 text-[13px] font-semibold text-on-ink underline decoration-on-ink/40 underline-offset-2 hover:bg-on-ink/10 max-md:min-h-11 pointer-coarse:min-h-11"
+          className="shrink-0 rounded-md px-2 py-0.5 text-[13px] font-semibold text-on-ink underline decoration-on-ink/40 underline-offset-2 hover:bg-on-ink/10 touch:min-h-11"
         >
           {tr("toast.undo")}
         </button>
@@ -103,12 +103,12 @@ function ToastView({ t, onDismiss }: { t: ToastItem; onDismiss: (id: number) => 
             t.action?.onClick();
             onDismiss(t.id);
           }}
-          className="shrink-0 rounded-md px-2 py-0.5 text-[13px] font-semibold text-on-ink underline decoration-on-ink/40 underline-offset-2 hover:bg-on-ink/10 max-md:min-h-11 pointer-coarse:min-h-11"
+          className="shrink-0 rounded-md px-2 py-0.5 text-[13px] font-semibold text-on-ink underline decoration-on-ink/40 underline-offset-2 hover:bg-on-ink/10 touch:min-h-11"
         >
           {t.action.label}
         </button>
       )}
-      <button type="button" aria-label={tr("toast.dismiss")} onClick={() => onDismiss(t.id)} className="-me-1.5 -mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md text-on-ink/55 hover:bg-on-ink/10 hover:text-on-ink max-md:size-9">
+      <button type="button" aria-label={tr("toast.dismiss")} onClick={() => onDismiss(t.id)} className="-me-1.5 -mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md text-on-ink/55 hover:bg-on-ink/10 hover:text-on-ink touch:size-11">
         <IconClose size={12} />
       </button>
       {t.undo && <span aria-hidden="true" className={cn(m.toastBar, "absolute inset-x-0 bottom-0 h-0.5 bg-on-ink/35")} style={{ animationDuration: `${t.duration}ms`, animationPlayState: paused ? "paused" : "running" }} />}

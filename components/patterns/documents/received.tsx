@@ -178,13 +178,13 @@ export function ReceivedDocumentReview({ screen = "DOC-05", documentId, title, r
                           doCorrect(f);
                         }}
                       >
-                        <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), setEditing(null))} aria-label={f.label} className="h-9 rounded-control border border-action bg-panel px-2.5 text-[14px] outline-none max-md:h-11 pointer-coarse:h-11" />
-                        <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("review.reasonPlaceholder")} aria-label={t("review.reason")} className="h-8 rounded-control border border-control bg-panel px-2.5 text-[12.5px] outline-none focus:border-action max-md:h-11 pointer-coarse:h-11" />
+                        <input autoFocus value={draft} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), setEditing(null))} aria-label={f.label} className="h-9 rounded-control border border-action bg-panel px-2.5 text-[14px] outline-none touch:h-11" />
+                        <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("review.reasonPlaceholder")} aria-label={t("review.reason")} className="h-8 rounded-control border border-control bg-panel px-2.5 text-[12.5px] outline-none focus:border-action touch:h-11" />
                         <span className="flex gap-1.5">
-                          <button type="submit" disabled={correct.isPending} className="h-8 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-50 max-md:h-11 pointer-coarse:h-11">
+                          <button type="submit" disabled={correct.isPending} className="h-8 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-50 touch:h-11">
                             {t("review.saveCorrection")}
                           </button>
-                          <button type="button" onClick={() => setEditing(null)} className="h-8 rounded-control px-2.5 text-[12.5px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
+                          <button type="button" onClick={() => setEditing(null)} className="h-8 rounded-control px-2.5 text-[12.5px] text-ink-3 hover:bg-hover touch:h-11">
                             {t("common.cancel")}
                           </button>
                         </span>
@@ -207,12 +207,12 @@ export function ReceivedDocumentReview({ screen = "DOC-05", documentId, title, r
                       {!readOnly && editing !== f.key && (
                         <span className="flex gap-1">
                           {f.status === "needs_review" && (
-                            <button type="button" onClick={(e) => (e.stopPropagation(), doConfirm(f))} className="inline-flex h-7 items-center gap-1 rounded-control px-2 text-[12px] font-medium text-ok-ink hover:bg-ok-tint max-md:h-11 pointer-coarse:h-11">
+                            <button type="button" onClick={(e) => (e.stopPropagation(), doConfirm(f))} className="inline-flex h-7 items-center gap-1 rounded-control px-2 text-[12px] font-medium text-ok-ink hover:bg-ok-tint touch:h-11">
                               <IconCheck size={12} />
                               {t("review.confirm")}
                             </button>
                           )}
-                          <button type="button" onClick={(e) => (e.stopPropagation(), setDraft(f.value ?? ""), setReason(""), setEditing(f.key))} className="inline-flex h-7 items-center gap-1 rounded-control px-2 text-[12px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
+                          <button type="button" onClick={(e) => (e.stopPropagation(), setDraft(f.value ?? ""), setReason(""), setEditing(f.key))} className="inline-flex h-7 items-center gap-1 rounded-control px-2 text-[12px] text-ink-3 hover:bg-hover touch:h-11">
                             <IconEdit size={12} />
                             {t("review.correct")}
                           </button>

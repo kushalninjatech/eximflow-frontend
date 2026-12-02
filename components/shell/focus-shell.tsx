@@ -99,7 +99,7 @@ export function FocusBar({
       )}
     >
       {doneHref ? (
-        <Link href={doneHref} aria-label={t("focus.back")} className="flex size-8 shrink-0 items-center justify-center rounded-control text-ink-3 hover:bg-hover hover:text-ink max-md:size-11 pointer-coarse:size-11">
+        <Link href={doneHref} aria-label={t("focus.back")} className="flex size-8 shrink-0 items-center justify-center rounded-control text-ink-3 hover:bg-hover hover:text-ink touch:size-11">
           <ShellIcon name="arrowLeft" size={16} />
         </Link>
       ) : (
@@ -113,7 +113,7 @@ export function FocusBar({
       </div>
       {save && <SaveIndicator save={save} />}
       {actions}
-      <button type="button" onClick={done} className="press inline-flex h-8 shrink-0 items-center gap-2 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink hover:bg-navy max-md:h-11 pointer-coarse:h-11">
+      <button type="button" onClick={done} className="press hit-y inline-flex h-8 shrink-0 items-center gap-2 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink hover:bg-navy max-md:h-9 max-md:px-4">
         {doneLabel ?? t("focus.done")}
         <Keys keys="mod+shift+enter" className="opacity-70 max-md:hidden [&_kbd]:border-white/25 [&_kbd]:bg-white/10 [&_kbd]:text-white [&_kbd]:shadow-none" />
       </button>

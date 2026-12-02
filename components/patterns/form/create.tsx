@@ -98,10 +98,10 @@ export function DraftBanner({ draft }: { draft: ReturnType<typeof useDraft> }) {
         {t("create.draftFound")} <DateText value={draft.found.savedAt} mode="relative" className="text-ink-4" />
       </span>
       <span className="flex gap-1.5">
-        <button type="button" onClick={draft.discard} className="h-8 rounded-control px-2.5 text-ink-3 hover:bg-panel max-md:h-11 pointer-coarse:h-11">
+        <button type="button" onClick={draft.discard} className="h-8 rounded-control px-2.5 text-ink-3 hover:bg-panel touch:h-11">
           {t("create.discardDraft")}
         </button>
-        <button type="button" onClick={draft.restore} className="h-8 rounded-control bg-ink px-3 font-medium text-on-ink max-md:h-11 pointer-coarse:h-11">
+        <button type="button" onClick={draft.restore} className="h-8 rounded-control bg-ink px-3 font-medium text-on-ink touch:h-11">
           {t("create.restoreDraft")}
         </button>
       </span>
@@ -237,10 +237,10 @@ export function CreateDrawer({ open, onClose, noun, title, addAnother = true, on
             <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-control bg-warn-tint px-3 py-2 text-[13px] text-warn-ink">
               {t("create.discardQuestion", { noun })}
               <span className="flex gap-1.5">
-                <button type="button" onClick={() => setConfirmClose(false)} className="h-8 rounded-control px-2.5 text-ink-2 hover:bg-panel max-md:h-11 pointer-coarse:h-11">
+                <button type="button" onClick={() => setConfirmClose(false)} className="h-8 rounded-control px-2.5 text-ink-2 hover:bg-panel touch:h-11">
                   {t("record.keepEditing")}
                 </button>
-                <button type="button" onClick={close} className="h-8 rounded-control px-2.5 font-medium text-block-ink hover:bg-panel max-md:h-11 pointer-coarse:h-11">
+                <button type="button" onClick={close} className="h-8 rounded-control px-2.5 font-medium text-block-ink hover:bg-panel touch:h-11">
                   {t("record.discard")}
                 </button>
               </span>
@@ -249,11 +249,11 @@ export function CreateDrawer({ open, onClose, noun, title, addAnother = true, on
           <div className="flex flex-wrap items-center justify-end gap-2">
             <span className="me-auto text-[12px] text-ink-4 max-md:hidden">{addAnother ? t("create.keysAnother") : t("record.saveHint")}</span>
             {addAnother && (
-              <button type="button" disabled={busy} onClick={() => void run(true)} className="h-9 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 hover:bg-subtle disabled:opacity-50 max-md:h-11 pointer-coarse:h-11">
+              <button type="button" disabled={busy} onClick={() => void run(true)} className="h-9 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 hover:bg-subtle disabled:opacity-50 touch:h-11">
                 {t("create.andAnother")}
               </button>
             )}
-            <button type="submit" disabled={busy} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11 pointer-coarse:h-11 max-md:flex-1">
+            <button type="submit" disabled={busy} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 touch:h-11 max-md:flex-1">
               {busy ? t("create.creating") : t("create.create", { noun })}
             </button>
           </div>
@@ -336,11 +336,11 @@ export function CreatePage({
         )}
         {!summary && <span className="me-auto text-[12px] text-ink-4 max-md:hidden">{t("record.saveHint")}</span>}
         {back && (
-          <Link href={back.href} className="flex h-9 items-center rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover hover:text-ink max-md:h-11 pointer-coarse:h-11">
+          <Link href={back.href} className="flex h-9 items-center rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover hover:text-ink touch:h-11">
             {t("common.cancel")}
           </Link>
         )}
-        <button type="submit" disabled={busy} className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11 pointer-coarse:h-11 max-md:flex-1">
+        <button type="submit" disabled={busy} className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink disabled:opacity-50 touch:h-11 max-md:flex-1">
           {busy ? t("create.creating") : (submitLabel ?? t("create.create", { noun }))}
         </button>
       </div>

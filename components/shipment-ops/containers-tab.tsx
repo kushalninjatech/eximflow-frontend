@@ -219,8 +219,8 @@ function SummaryTile({ label, value, tone, extra }: { label: string; value: stri
   return (
     <div className="flex min-w-0 flex-col gap-1 rounded-card border border-hairline bg-panel px-4 py-3 shadow-raise">
       <span className="text-[12px] text-ink-4">{label}</span>
-      <span className={cn("flex items-center gap-1.5 truncate text-[15px] font-semibold tabular-nums", tone === "ok" ? "text-ok-ink" : tone === "block" ? "text-block-ink" : tone === "warn" ? "text-warn-ink" : "text-ink")}>
-        {tone && <span className={cn("size-1.5 shrink-0 rounded-full", tone === "ok" ? "bg-ok" : tone === "block" ? "bg-block" : "bg-warn")} aria-hidden="true" />}
+      <span className={cn("flex items-baseline gap-1.5 text-[15px] font-semibold leading-snug tabular-nums [overflow-wrap:anywhere]", tone === "ok" ? "text-ok-ink" : tone === "block" ? "text-block-ink" : tone === "warn" ? "text-warn-ink" : "text-ink")}>
+        {tone && <span className={cn("size-1.5 shrink-0 self-center rounded-full", tone === "ok" ? "bg-ok" : tone === "block" ? "bg-block" : "bg-warn")} aria-hidden="true" />}
         {value}
       </span>
       {extra}
@@ -454,17 +454,17 @@ function PackingCard({ refId, data, loading, canWrite, finalizing, onFinalize }:
           )}
           {data?.exists && !data.checks.length && <p className="m-0 flex items-center gap-1.5 text-[12.5px] text-ok-ink">{t("packingList.allGood")}</p>}
           <div className="flex flex-wrap gap-2">
-            <ButtonLink href={`/shipments/${refId}/packing-list`} variant={s.state === "none" ? "primary" : "secondary"} className="max-md:h-11 max-md:flex-1">
+            <ButtonLink href={`/shipments/${refId}/packing-list`} variant={s.state === "none" ? "primary" : "secondary"} className="touch:h-11 max-md:flex-1">
               {s.state === "none" ? t("packingList.build") : t("packingList.open")}
             </ButtonLink>
             {canWrite && data?.exists && data.status === "draft" && (
-              <Button variant="primary" onClick={onFinalize} loading={finalizing} disabled={!data.can_finalize} className="max-md:h-11 max-md:flex-1">
+              <Button variant="primary" onClick={onFinalize} loading={finalizing} disabled={!data.can_finalize} className="touch:h-11 max-md:flex-1">
                 {t("packingList.finalize")}
               </Button>
             )}
           </div>
           {data?.exists && data.status === "draft" && !data.can_finalize && <span className="text-[12px] text-ink-4">{t("packingList.cantFinalize")}</span>}
-          <Link href={`/shipments/${refId}/si`} className="text-[12.5px] font-medium text-action max-md:py-2">
+          <Link href={`/shipments/${refId}/si`} className="hit-y text-[12.5px] font-medium text-action max-md:py-2">
             {t("containers.toSi")}
           </Link>
         </div>

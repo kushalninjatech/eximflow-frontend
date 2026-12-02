@@ -139,7 +139,7 @@ export function ShareLinkDialog({ open, onClose, shipment: fixed }: { open: bool
           <div className="flex flex-col gap-3">
             <div className="flex items-stretch gap-2">
               <TextInput label={t("share.linkLabel")} labelHidden value={created.url} onChange={() => undefined} readOnly mono onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1" />
-              <Button variant="primary" icon={copied ? <IconCheck size={14} /> : <IconCopy size={14} />} onClick={copy} className="max-md:h-11">
+              <Button variant="primary" icon={copied ? <IconCheck size={14} /> : <IconCopy size={14} />} onClick={copy} className="touch:h-11">
                 {copied ? t("share.copiedShort") : t("share.actions.copy")}
               </Button>
             </div>

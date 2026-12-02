@@ -321,7 +321,7 @@ function CellInput({ label, value, invalid, onCommit, draggable, onDragStart, on
       onDragEnd={onDragEnd}
       aria-invalid={invalid || undefined}
       className={cn(
-        "h-8 w-20 rounded-control border bg-panel px-2 text-end text-[13px] tabular-nums text-ink outline-none placeholder:text-ink-5 focus-visible:border-action focus-visible:ring-2 focus-visible:ring-action/25 max-md:h-11",
+        "h-8 w-20 rounded-control border bg-panel px-2 text-end text-[13px] tabular-nums text-ink outline-none placeholder:text-ink-5 focus-visible:border-action focus-visible:ring-2 focus-visible:ring-action/25 touch:h-11",
         invalid ? "border-block" : "border-control",
         draggable && "cursor-grab",
       )}

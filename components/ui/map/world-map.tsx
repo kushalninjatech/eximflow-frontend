@@ -245,13 +245,13 @@ export function WorldMap({ title, ports, vessels = [], lanes = [], onSelectPort,
       {size && <MarkerButtons ports={ports} vessels={vessels} byCode={byCode} view={view} size={size} onSelectPort={onSelectPort} onSelectVessel={onSelectVessel} />}
 
       <div className="absolute end-2 top-2 flex flex-col overflow-hidden rounded-control border border-line bg-panel shadow-raise">
-        <button type="button" aria-label={t("map.zoomIn")} onClick={() => zoom(0.8)} className="flex size-8 items-center justify-center text-ink-3 hover:bg-subtle max-md:size-11 pointer-coarse:size-11">
+        <button type="button" aria-label={t("map.zoomIn")} onClick={() => zoom(0.8)} className="flex size-8 items-center justify-center text-ink-3 hover:bg-subtle touch:size-11">
           <IconPlus size={14} />
         </button>
-        <button type="button" aria-label={t("map.zoomOut")} onClick={() => zoom(1.25)} className="flex size-8 items-center justify-center border-t border-hairline text-ink-3 hover:bg-subtle max-md:size-11 pointer-coarse:size-11">
+        <button type="button" aria-label={t("map.zoomOut")} onClick={() => zoom(1.25)} className="flex size-8 items-center justify-center border-t border-hairline text-ink-3 hover:bg-subtle touch:size-11">
           <IconMinus size={14} />
         </button>
-        <button type="button" aria-label={t("map.reset")} onClick={() => setView(fit)} className="flex size-8 items-center justify-center border-t border-hairline text-ink-3 hover:bg-subtle max-md:size-11 pointer-coarse:size-11">
+        <button type="button" aria-label={t("map.reset")} onClick={() => setView(fit)} className="flex size-8 items-center justify-center border-t border-hairline text-ink-3 hover:bg-subtle touch:size-11">
           <IconRefresh size={13} />
         </button>
       </div>
@@ -286,7 +286,7 @@ function MarkerButtons({ ports, vessels, byCode, view, size, onSelectPort, onSel
     <>
       {items.map((i) => (
         <Tooltip key={i.key} content={i.label}>
-          <button type="button" data-marker aria-label={i.label} onClick={i.onClick} className="absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-action max-md:size-11 pointer-coarse:size-11" style={{ left: i.pos[0], top: i.pos[1] }} />
+          <button type="button" data-marker aria-label={i.label} onClick={i.onClick} className="absolute size-6 -translate-x-1/2 -translate-y-1/2 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-action touch:size-11" style={{ left: i.pos[0], top: i.pos[1] }} />
         </Tooltip>
       ))}
     </>

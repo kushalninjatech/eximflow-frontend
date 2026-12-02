@@ -107,7 +107,7 @@ function SeriesForm({ series, fyMonth, onDone }: { series: NumberingSeries; fyMo
         <TextInput ref={input} label={t("numbering.fields.template")} value={template} onChange={setTemplate} mono error={problem} hint={problem ? undefined : t("numbering.help.template")} />
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("numbering.insertToken")}>
           {TOKENS.map((tok) => (
-            <button key={tok} type="button" onClick={() => insert(tok)} className="mono inline-flex h-7 items-center rounded-chip border border-line bg-panel px-2 text-[12px] text-ink-2 hover:bg-subtle max-md:h-11" title={tx(`numbering.tokens.${tok.replace(/[{}]|:4/g, "")}`)}>
+            <button key={tok} type="button" onClick={() => insert(tok)} className="mono inline-flex h-7 items-center rounded-chip border border-line bg-panel px-2 text-[12px] text-ink-2 hover:bg-subtle touch:h-11" title={tx(`numbering.tokens.${tok.replace(/[{}]|:4/g, "")}`)}>
               {tok}
             </button>
           ))}

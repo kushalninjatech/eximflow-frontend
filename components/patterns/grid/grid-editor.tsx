@@ -150,10 +150,10 @@ function PasteMapping<R extends GridRow>({ data, columns, onCancel, onApply }: {
           {body.length > 4 && <p className="m-0 text-[12px] text-ink-4">{t("grid.andMore", { count: body.length - 4 })}</p>}
         </div>
         <div className="flex flex-col-reverse gap-2 border-t border-line-soft px-5 py-3 sm:flex-row sm:justify-end">
-          <button type="button" onClick={onCancel} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
+          <button type="button" onClick={onCancel} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover touch:h-11">
             {t("common.cancel")}
           </button>
-          <button type="button" disabled={!mapped || !body.length} onClick={() => onApply(body, mapping)} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11 pointer-coarse:h-11">
+          <button type="button" disabled={!mapped || !body.length} onClick={() => onApply(body, mapping)} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 touch:h-11">
             {t("grid.pasteRows", { count: body.length, columns: mapped })}
           </button>
         </div>
@@ -458,6 +458,9 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
       const to = jump ? { r: dr ? (dr > 0 ? nRows - 1 : 0) : active.r, c: dc ? (dc > 0 ? nCols - 1 : 0) : active.c } : { r: active.r + dr, c: active.c + dc };
       move(to, e.shiftKey);
     } else if (k === "Tab") {
+      // Shift+Tab on the first cell (and Tab past the last one of a read-only grid) leaves the grid, so the
+      // keyboard is never trapped in it (WCAG 2.1.2).
+      if ((e.shiftKey && active.r === 0 && active.c === 0) || (!e.shiftKey && readOnly && active.c === nCols - 1 && active.r === nRows - 1)) return;
       e.preventDefault();
       if (e.shiftKey) move(active.c === 0 ? { r: active.r - 1, c: nCols - 1 } : { r: active.r, c: active.c - 1 });
       else if (active.c === nCols - 1 && active.r === nRows - 1 && !readOnly) {
@@ -657,10 +660,10 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
   return (
     <section aria-label={label} className={cn("flex min-w-0 flex-col rounded-card border border-hairline bg-panel", className)}>
       <div className="flex items-center gap-1 border-b border-line-soft px-2 py-1.5">
-        <button type="button" onClick={undo} disabled={!hist.past || readOnly} aria-label={t("grid.undo")} title={`${t("grid.undo")} (⌘Z)`} className="flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-hover disabled:opacity-30">
+        <button type="button" onClick={undo} disabled={!hist.past || readOnly} aria-label={t("grid.undo")} title={`${t("grid.undo")} (⌘Z)`} className="hit flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-hover disabled:opacity-30">
           <IconUndo size={15} />
         </button>
-        <button type="button" onClick={redo} disabled={!hist.future || readOnly} aria-label={t("grid.redo")} title={`${t("grid.redo")} (⇧⌘Z)`} className="flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-hover disabled:opacity-30">
+        <button type="button" onClick={redo} disabled={!hist.future || readOnly} aria-label={t("grid.redo")} title={`${t("grid.redo")} (⇧⌘Z)`} className="hit flex size-8 items-center justify-center rounded-control text-ink-3 hover:bg-hover disabled:opacity-30">
           <IconRedo size={15} />
         </button>
         <span className="mx-1 h-4 w-px bg-line" />
@@ -671,7 +674,7 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
           label={t("grid.shortcuts")}
           align="end"
           trigger={(p) => (
-            <button {...p} type="button" className="h-8 rounded-control px-2 text-[12px] text-ink-3 hover:bg-hover">
+            <button {...p} type="button" className="hit-y h-8 rounded-control px-2 text-[12px] text-ink-3 hover:bg-hover">
               {t("grid.shortcuts")}
             </button>
           )}
@@ -683,6 +686,7 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
                 ["⇧ + ←→", t("grid.keys.select")],
                 ["Enter / F2", t("grid.keys.edit")],
                 ["Tab", t("grid.keys.next")],
+                ["⌘Home ⇧Tab", t("grid.keys.leave")],
                 ["⌘C ⌘X ⌘V", t("grid.keys.clipboard")],
                 ["⌘D", t("grid.keys.fill")],
                 ["⌘Z ⇧⌘Z", t("grid.keys.undo")],
@@ -748,7 +752,7 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
                       { id: "del", label: t("grid.deleteRow"), hint: "⇧⌘⌫", tone: "danger", separator: true, onSelect: () => deleteRows(ri, ri) },
                     ]}
                     trigger={(p) => (
-                      <button {...p} type="button" tabIndex={-1} aria-label={t("grid.rowActions", { n: ri + 1 })} className="flex size-6 items-center justify-center rounded text-ink-4 opacity-0 hover:bg-hover hover:text-ink group-hover/row:opacity-100 aria-expanded:opacity-100">
+                      <button {...p} type="button" tabIndex={-1} aria-label={t("grid.rowActions", { n: ri + 1 })} className="hit-y flex size-6 items-center justify-center rounded text-ink-4 opacity-0 hover:bg-hover hover:text-ink group-hover/row:opacity-100 aria-expanded:opacity-100 touch:opacity-100">
                         <IconMore size={13} />
                       </button>
                     )}
@@ -839,7 +843,7 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
               setAnchor({ r: nRows, c: 0 });
               focusGrid();
             }}
-            className="flex h-8 items-center gap-1.5 rounded-control px-2 text-[12.5px] text-ink-3 hover:bg-hover hover:text-ink"
+            className="hit-y flex h-8 items-center gap-1.5 rounded-control px-2 text-[12.5px] text-ink-3 hover:bg-hover hover:text-ink"
           >
             <IconPlus size={13} />
             {t("grid.addRow", { noun: rowNoun ?? t("grid.line") })}

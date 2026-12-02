@@ -268,7 +268,7 @@ export function ErrorState({ error, onRetry, title }: { error: unknown; onRetry?
       <div className="text-[14px] font-medium text-ink">{title ?? tUi("error.title")}</div>
       <div className="max-w-sm text-[13px] text-ink-4">{msg}</div>
       {onRetry && (
-        <button type="button" onClick={onRetry} className="press h-8 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 shadow-raise hover:bg-subtle">
+        <button type="button" onClick={onRetry} className="press h-8 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 shadow-raise hover:bg-subtle touch:h-11">
           {tUi("error.retry")}
         </button>
       )}

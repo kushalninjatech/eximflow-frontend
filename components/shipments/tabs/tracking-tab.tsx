@@ -74,7 +74,7 @@ function MilestoneRow({ m, last }: { m: Milestone; last: boolean }) {
           <span className="flex items-center gap-2">
             {m.source !== "manual" && <span className="rounded-full bg-subtle px-1.5 text-[11px] text-ink-4">{l(`tracking.source.${m.source}`, m.source)}</span>}
             {ctx.canWrite && (
-              <button type="button" onClick={() => ctx.open({ kind: "milestone", milestone: m })} className="rounded-sm text-[12px] text-action hover:underline max-md:min-h-11">
+              <button type="button" onClick={() => ctx.open({ kind: "milestone", milestone: m })} className="-mx-1.5 rounded-sm px-1.5 text-[12px] text-action hover:underline touch:min-h-11">
                 {t("plan.edit")}
               </button>
             )}
@@ -95,7 +95,7 @@ function MilestoneRow({ m, last }: { m: Milestone; last: boolean }) {
         {m.location && <div className="mt-0.5 text-[12px] text-ink-4">{m.location}</div>}
         {revisions.length > 0 && (
           <div className="mt-1">
-            <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="rounded-sm text-[12px] text-ink-4 underline decoration-dotted underline-offset-2 hover:text-ink">
+            <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="hit-y rounded-sm text-[12px] text-ink-4 underline decoration-dotted underline-offset-2 hover:text-ink">
               {t("tracking.revisions", { count: revisions.length })}
             </button>
             {open && (

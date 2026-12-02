@@ -158,7 +158,7 @@ function LimitRow({ value, onChange, onRemove, currency, index }: { value: Limit
       />
       <MoneyInput label={t("insurance.form.limit")} value={{ amount: value.amount, currency }} onChange={(m) => onChange({ ...value, amount: m.amount })} currencyLocked />
       <Select label={t("insurance.form.limitStatus")} value={value.status} onChange={(s) => onChange({ ...value, status: s as BuyerLimitStatus })} options={LIMIT_STATUSES.map((s) => ({ value: s, label: t(`insurance.limitStatus.${s}`) }))} />
-      <Button variant="ghost" icon={<IconTrash size={14} />} onClick={onRemove} aria-label={t("insurance.form.removeLimit", { n: index + 1 })} className="max-md:h-11" />
+      <Button variant="ghost" icon={<IconTrash size={14} />} onClick={onRemove} aria-label={t("insurance.form.removeLimit", { n: index + 1 })} className="touch:h-11" />
     </div>
   );
 }

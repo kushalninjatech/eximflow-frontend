@@ -95,7 +95,7 @@ export function Timeline({
 
   const visible = rows.filter((r) => r.bars.some((b) => ms(b.start) <= to && ms(b.end) >= from) || (r.marks ?? []).some((m) => ms(m.at) >= from && ms(m.at) <= to));
 
-  const navBtn = "press flex h-[30px] min-w-[30px] items-center justify-center rounded-control border border-control bg-panel px-2 text-[13px] text-ink-2 hover:bg-subtle max-md:h-11 max-md:min-w-11";
+  const navBtn = "press flex h-[30px] min-w-[30px] items-center justify-center rounded-control border border-control bg-panel px-2 text-[13px] text-ink-2 hover:bg-subtle touch:h-11 touch:min-w-11";
 
   return (
     <section aria-label={label} className="overflow-hidden rounded-card border border-hairline bg-panel">
@@ -118,7 +118,7 @@ export function Timeline({
               type="button"
               aria-pressed={zoom === o.key}
               onClick={() => setZoom(o.key)}
-              className={cn("relative h-6 rounded-md px-2 text-[12px] max-md:after:absolute max-md:after:-inset-y-2.5 max-md:after:inset-x-0", zoom === o.key ? "bg-panel font-medium text-ink shadow-tab" : "text-ink-3 hover:text-ink")}
+              className={cn("relative h-6 rounded-md px-2 text-[12px] touch:after:absolute touch:after:-inset-y-2.5 touch:after:inset-x-0", zoom === o.key ? "bg-panel font-medium text-ink shadow-tab" : "text-ink-3 hover:text-ink")}
             >
               {t(`viewsUi.timeline.zooms.${o.key}`)}
             </button>

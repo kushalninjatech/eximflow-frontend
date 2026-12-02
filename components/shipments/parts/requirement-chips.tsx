@@ -20,7 +20,7 @@ export function RequirementChips({ missing, labels, actions, className }: { miss
   const t = useShipT();
   const L = useShipLabels();
   if (missing.length === 0) return null;
-  const chip = "inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-[7px] border border-block-line/70 bg-block-tint/50 px-2 py-0.5 text-start text-[12.5px] leading-[18px] text-ink-2 transition-colors hover:border-block-line hover:bg-block-tint max-md:min-h-11";
+  const chip = "inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-[7px] border border-block-line/70 bg-block-tint/50 px-2 py-0.5 text-start text-[12.5px] leading-[18px] text-ink-2 transition-colors hover:border-block-line hover:bg-block-tint touch:min-h-11";
 
   return (
     <ul className={cn("m-0 flex list-none flex-wrap gap-1.5 p-0", className)} aria-label={t("requirement.needs")}>

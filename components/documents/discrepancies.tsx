@@ -85,7 +85,7 @@ export function DiscrepancyCard({ d, compact, onShow, issuerPartyId, className }
             {t("findings.requestCorrection")}
           </Button>
           {onShow && d.subject_document_id && (
-            <button type="button" onClick={() => onShow(d)} className="ms-auto text-[12.5px] font-medium text-action hover:underline max-md:min-h-11">
+            <button type="button" onClick={() => onShow(d)} className="ms-auto text-[12.5px] font-medium text-action hover:underline touch:min-h-11">
               {t("findings.show")}
             </button>
           )}

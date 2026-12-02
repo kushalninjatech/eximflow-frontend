@@ -129,7 +129,7 @@ function ChartFrame({ title, legend, table, children, className, refetching, act
         <div className="min-w-0">{legend}</div>
         <div className="ms-auto flex items-center gap-1">
           {actions}
-          <button type="button" aria-pressed={showTable} onClick={() => setShowTable((v) => !v)} className="h-7 rounded-md px-2 text-[12px] font-medium text-ink-4 hover:bg-subtle hover:text-ink max-md:h-10">
+          <button type="button" aria-pressed={showTable} onClick={() => setShowTable((v) => !v)} className="h-7 rounded-md px-2 text-[12px] font-medium text-ink-4 hover:bg-subtle hover:text-ink touch:h-11">
             {showTable ? t("chart.showChart") : t("chart.showTable")}
           </button>
         </div>

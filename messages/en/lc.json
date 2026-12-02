@@ -98,7 +98,8 @@
     "dropPdfHint": "The text goes into the box for you to check.",
     "reading": "Reading…",
     "readDone": "Read with {pct}% confidence. Check the highlighted fields before saving.",
-    "savedHint": "Saved."
+    "savedHint": "Saved.",
+    "pastePlaceholder": ":20:LC-NUMBER\n:31D:261231PLACE\n:32B:USD100000,00\n:46A:+SIGNED COMMERCIAL INVOICE…"
   },
   "tabs": {
     "terms": "Terms",

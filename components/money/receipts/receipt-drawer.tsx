@@ -149,7 +149,7 @@ function ReceiptBody({ p, canWrite, onUndo }: { p: PaymentDetail; canWrite: bool
           </ul>
         )}
         <p className="m-0 mt-3 text-[12.5px] text-ink-4">
-          <Link href={`/payments/realisation/irm?payment=${p.id}`} className="text-action hover:underline">
+          <Link href={`/payments/realisation/irm?payment=${p.id}`} className="hit-y text-action hover:underline">
             {t("receipt.seeRemittances")}
           </Link>
         </p>

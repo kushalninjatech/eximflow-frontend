@@ -5,7 +5,8 @@ import { Checkbox as RC, RadioGroup as RR, Slider as RS, Switch as RW } from "ra
 import { cn } from "@/lib/cn";
 import { useUiT } from "./i18n";
 
-const box = "peer relative flex shrink-0 items-center max-md:after:absolute max-md:after:left-1/2 max-md:after:top-1/2 max-md:after:size-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[''] pointer-coarse:after:absolute pointer-coarse:after:left-1/2 pointer-coarse:after:top-1/2 pointer-coarse:after:size-11 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-[''] justify-center border bg-panel outline-none transition-[background-color,border-color,box-shadow] duration-150 focus-visible:ring-3 focus-visible:ring-action/25 focus-visible:border-action disabled:cursor-not-allowed disabled:opacity-50";
+/** Checkbox and radio box; each adds `hit` for its 44 px touch area. */
+const box = "peer relative flex shrink-0 items-center justify-center border bg-panel outline-none transition-[background-color,border-color,box-shadow] duration-150 focus-visible:ring-3 focus-visible:ring-action/25 focus-visible:border-action disabled:cursor-not-allowed disabled:opacity-50";
 
 function ChoiceLabel({ htmlFor, label, description, disabled }: { htmlFor: string; label?: ReactNode; description?: ReactNode; disabled?: boolean }) {
   if (!label) return null;
@@ -35,7 +36,7 @@ export function Checkbox({ checked, onChange, label, ariaLabel, description, dis
   const auto = useId();
   const cid = id ?? auto;
   return (
-    <span className={cn("inline-flex items-start gap-2.5 max-md:min-h-11 pointer-coarse:min-h-11 max-md:items-center", className)}>
+    <span className={cn("inline-flex items-start gap-2.5 touch:min-h-11 max-md:items-center", className)}>
       <span className="flex h-5 items-center">
         <RC.Root
           id={cid}
@@ -120,7 +121,7 @@ export function RadioGroup<V extends string>({
             </label>
           );
         return (
-          <span key={o.value} className="inline-flex items-start gap-2.5 max-md:min-h-11 pointer-coarse:min-h-11 max-md:items-center">
+          <span key={o.value} className="inline-flex items-start gap-2.5 touch:min-h-11 max-md:items-center">
             <span className="flex h-5 items-center">{radio}</span>
             <ChoiceLabel htmlFor={rid} label={o.label} description={o.description} disabled={o.disabled || disabled} />
           </span>
@@ -135,8 +136,8 @@ export function Switch({ checked, onChange, label, ariaLabel, description, disab
   const auto = useId();
   const sid = id ?? auto;
   return (
-    <span className={cn("inline-flex items-start gap-2.5 max-md:min-h-11 pointer-coarse:min-h-11 max-md:items-center", className)}>
-      <span className="flex h-5 items-center">
+    <span className={cn("inline-flex items-start gap-2.5 touch:min-h-11 max-md:items-center", className)}>
+      <span className="flex h-5 items-center touch:h-6">
         <RW.Root
           id={sid}
           checked={checked}
@@ -145,14 +146,15 @@ export function Switch({ checked, onChange, label, ariaLabel, description, disab
           aria-label={label ? undefined : ariaLabel}
           className={cn(
             "hit inline-flex shrink-0 items-center rounded-full bg-ink-6 outline-none transition-colors duration-200 focus-visible:ring-3 focus-visible:ring-action/30 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-action",
-            // Small switches take the regular size on touch layouts (target size).
-            size === "sm" ? "h-4 w-7 max-md:h-5 max-md:w-9" : "h-5 w-9",
+            // Touch layouts get a 44 × 24 track (target size, WCAG 2.5.8) whatever the desktop size.
+            size === "sm" ? "h-4 w-7 touch:h-6 touch:w-11" : "h-5 w-9 touch:h-6 touch:w-11",
           )}
         >
           <RW.Thumb
             className={cn(
               "block rounded-full bg-paper shadow-[0_1px_2px_rgb(0_0_0/0.25)] transition-transform duration-200 [transition-timing-function:var(--ease-out-expo)]",
-              size === "sm" ? "size-3 translate-x-0.5 data-[state=checked]:translate-x-3.5 rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-3.5 max-md:size-4 max-md:data-[state=checked]:translate-x-[18px] max-md:rtl:data-[state=checked]:-translate-x-[18px]" : "size-4 translate-x-0.5 data-[state=checked]:translate-x-[18px] rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-[18px]",
+              size === "sm" ? "size-3 translate-x-0.5 data-[state=checked]:translate-x-3.5 rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-3.5" : "size-4 translate-x-0.5 data-[state=checked]:translate-x-[18px] rtl:-translate-x-0.5 rtl:data-[state=checked]:-translate-x-[18px]",
+              "touch:size-5 touch:data-[state=checked]:translate-x-[22px] touch:rtl:data-[state=checked]:-translate-x-[22px]",
             )}
           />
         </RW.Root>
@@ -191,7 +193,7 @@ export function Slider({
         <span className="font-medium text-ink-2">{label}</span>
         <span className="tabular-nums text-ink-3">{value.map(format).join(" – ")}</span>
       </div>
-      <RS.Root value={value} onValueChange={onChange} min={min} max={max} step={step} disabled={disabled} className="relative flex h-5 w-full touch-none select-none items-center data-disabled:opacity-50 max-md:h-11 pointer-coarse:h-11">
+      <RS.Root value={value} onValueChange={onChange} min={min} max={max} step={step} disabled={disabled} className="relative flex h-5 w-full touch-none select-none items-center data-disabled:opacity-50 touch:h-11">
         <RS.Track className="relative h-1 grow overflow-hidden rounded-full bg-line">
           <RS.Range className="absolute h-full rounded-full bg-action" />
         </RS.Track>

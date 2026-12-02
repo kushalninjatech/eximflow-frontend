@@ -161,7 +161,7 @@ export function SearchScreen() {
               })}
             </ul>
             {list.hasMore && (
-              <button type="button" onClick={() => list.loadMore()} disabled={list.isLoadingMore} className="press mx-auto h-9 rounded-control border border-control bg-panel px-4 text-[13px] font-medium text-ink-2 hover:bg-subtle max-md:h-11 pointer-coarse:h-11">
+              <button type="button" onClick={() => list.loadMore()} disabled={list.isLoadingMore} className="press mx-auto h-9 rounded-control border border-control bg-panel px-4 text-[13px] font-medium text-ink-2 hover:bg-subtle touch:h-11">
                 {list.isLoadingMore ? t("search.loadingMore") : t("search.loadMore")}
               </button>
             )}
@@ -179,7 +179,7 @@ function Chip({ active, onClick, label, count, more }: { active: boolean; onClic
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-colors max-md:h-11 pointer-coarse:h-11",
+        "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] font-medium transition-colors touch:h-11",
         active ? "border-ink bg-ink text-on-ink" : "border-control bg-panel text-ink-2 hover:border-ink-6 hover:text-ink",
       )}
     >

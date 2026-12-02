@@ -161,7 +161,7 @@ function Exports() {
               </StatusLabel>
               <span className="justify-self-end">
                 {isDownloadable(e) ? (
-                  <a href={e.download_url!} download={e.file_name ?? undefined} className="inline-flex h-8 items-center gap-1.5 rounded-control px-2.5 text-[12.5px] font-medium text-action hover:bg-subtle max-md:h-11">
+                  <a href={e.download_url!} download={e.file_name ?? undefined} className="inline-flex h-8 items-center gap-1.5 rounded-control px-2.5 text-[12.5px] font-medium text-action hover:bg-subtle touch:h-11">
                     <IconDownload size={13} />
                     {t("exports.download")}
                   </a>
@@ -207,7 +207,7 @@ function WorkspaceExports() {
               {r.error && <div className="mt-0.5 text-[12px] text-block-ink">{r.error}</div>}
             </div>
             {exportDownloadable(r) && (
-              <a href={r.download_url!} className="inline-flex h-8 items-center gap-1.5 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink hover:bg-ink-2 max-md:h-11">
+              <a href={r.download_url!} className="inline-flex h-8 items-center gap-1.5 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink hover:bg-ink-2 touch:h-11">
                 <IconDownload size={13} />
                 {t("workspace.download", { size: fmtBytes(r.size_bytes) })}
               </a>
@@ -266,7 +266,7 @@ function WorkspaceExportDialog({ open, onClose }: { open: boolean; onClose: () =
         </p>
       )}
       <p className="m-0 mt-3 text-[12px] text-ink-4">
-        {t("workspace.listsNote")} <Link href="/parties" className="text-action hover:underline">{t("workspace.listsLink")}</Link>
+        {t("workspace.listsNote")} <Link href="/parties" className="hit-y text-action hover:underline">{t("workspace.listsLink")}</Link>
       </p>
     </Dialog>
   );

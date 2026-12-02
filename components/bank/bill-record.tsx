@@ -207,7 +207,7 @@ function Overview({ b, ro, write }: { b: BankSubmission; ro: boolean; write: Ret
             { key: "bank", label: t("bank.create.bank"), value: b.bank_name },
             { key: "drawee", label: t("bank.create.drawee"), value: b.drawee_name },
             { key: "account", label: t("bank.create.account"), value: b.credit_account_label },
-            { key: "lc", label: t("bank.register.columns.lc"), value: b.lc_id && b.lc_number ? <Link className="mono text-action hover:underline" href={`/letters-of-credit/${b.lc_id}`}>{b.lc_number}</Link> : null },
+            { key: "lc", label: t("bank.register.columns.lc"), value: b.lc_id && b.lc_number ? <Link className="hit-y mono text-action hover:underline" href={`/letters-of-credit/${b.lc_id}`}>{b.lc_number}</Link> : null },
             { key: "shipments", label: t("bank.register.columns.shipments"), value: (b.shipments ?? []).length ? <span className="mono">{(b.shipments ?? []).map((s) => s.ref).join(", ")}</span> : null },
             { key: "accepted", label: t("bank.acceptance.date"), value: b.acceptance_date ? <DateText value={b.acceptance_date} /> : null },
             { key: "acceptanceRef", label: t("bank.acceptance.ref"), value: b.acceptance_ref, mono: !!b.acceptance_ref },
@@ -271,7 +271,7 @@ function Documents({ b }: { b: BankSubmission }) {
           {docs.map((d) => (
             <tr key={d.document_id} className="border-b border-hairline last:border-0">
               <td className="px-4 py-2.5">
-                <Link href={`/documents/${d.document_id}`} className="text-action hover:underline">
+                <Link href={`/documents/${d.document_id}`} className="hit-y text-action hover:underline">
                   {d.file_name}
                 </Link>
               </td>

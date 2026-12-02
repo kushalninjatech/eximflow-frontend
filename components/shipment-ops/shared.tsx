@@ -390,7 +390,7 @@ export function OpsTabHeader({ refId, tab, facts, actions }: { refId: string; ta
                 key={k}
                 href={`/shipments/${refId}/${k}`}
                 aria-current={k === tab ? "page" : undefined}
-                className={cn("inline-flex h-7 items-center rounded-md px-2.5 text-[12.5px] font-medium max-md:h-10", k === tab ? "bg-panel text-ink shadow-tab" : "text-ink-3 hover:text-ink")}
+                className={cn("hit-y inline-flex h-7 items-center rounded-md px-2.5 text-[12.5px] font-medium max-md:h-10", k === tab ? "bg-panel text-ink shadow-tab" : "text-ink-3 hover:text-ink")}
               >
                 {k === "booking" ? t("booking.title") : t("containers.title")}
               </Link>

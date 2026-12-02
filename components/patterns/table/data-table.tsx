@@ -304,7 +304,7 @@ function ColumnPicker<Row>({ columns, order, hidden, onChange, onReset }: { colu
       label={t("table.columns")}
       align="end"
       trigger={(p) => (
-        <button {...p} type="button" aria-label={t("table.columns")} className="flex size-7 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink pointer-coarse:size-11">
+        <button {...p} type="button" aria-label={t("table.columns")} className="hit flex size-7 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink pointer-coarse:size-11">
           <IconColumns size={14} />
         </button>
       )}
@@ -317,7 +317,7 @@ function ColumnPicker<Row>({ columns, order, hidden, onChange, onReset }: { colu
           const locked = i === 0 || c.hideable === false;
           const shown = !hidden.includes(id);
           return (
-            <div key={id} className="flex min-h-8 items-center gap-2 rounded-control px-2 hover:bg-hover max-md:min-h-11 pointer-coarse:min-h-11">
+            <div key={id} className="flex min-h-8 items-center gap-2 rounded-control px-2 hover:bg-hover touch:min-h-11">
               <Checkbox id={`col-${id}`} checked={shown} disabled={locked} onChange={() => onChange(order, shown ? [...hidden, id] : hidden.filter((h) => h !== id))} />
               <label htmlFor={`col-${id}`} className="min-w-0 flex-1 truncate text-[13px] text-ink-2">
                 {c.header}
@@ -371,7 +371,7 @@ export function BulkBar<Row>({ rows, actions, onClear }: { rows: Row[]; actions:
               title={reason ?? undefined}
               onClick={() => a.run(rows, onClear)}
               className={cn(
-                "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 hover:bg-on-ink/10 disabled:opacity-40 max-md:h-11 pointer-coarse:h-11",
+                "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 hover:bg-on-ink/10 disabled:opacity-40 touch:h-11",
                 a.tone === "danger" ? "text-block-line" : "text-on-ink",
               )}
             >
@@ -380,7 +380,7 @@ export function BulkBar<Row>({ rows, actions, onClear }: { rows: Row[]; actions:
             </button>
           );
         })}
-        <button type="button" onClick={onClear} className="ms-1 h-8 shrink-0 whitespace-nowrap rounded-control px-2.5 text-on-ink/70 hover:bg-on-ink/10 hover:text-on-ink max-md:h-11 pointer-coarse:h-11">
+        <button type="button" onClick={onClear} className="ms-1 h-8 shrink-0 whitespace-nowrap rounded-control px-2.5 text-on-ink/70 hover:bg-on-ink/10 hover:text-on-ink touch:h-11">
           {t("table.clearSelection")}
         </button>
       </div>
@@ -588,16 +588,6 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     return () => window.removeEventListener("resize", measure);
   }, [fill, phone]);
 
-  // ---- width: on wide screens, spare width goes to the text and party columns (up to +240 px each) ----
-  const [boxW, setBoxW] = useState(0);
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (phone || !el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver((entries) => setBoxW(Math.floor(entries[0]?.contentRect.width ?? 0)));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [phone]);
-
   const virtual = items.length > VIRTUAL_FROM && !phone;
   const virtualizer = useVirtualizer({
     count: items.length,
@@ -707,11 +697,30 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   // ---- layout ----
   const firstId = visibleCols[0]?.id;
   const pinOffset = selectable ? SELECT_W : 0;
-  const baseWidth = (selectable ? SELECT_W : 0) + visibleCols.reduce((s, c) => s + c.getSize(), 0) + ACTIONS_W;
+  const colsWidth = visibleCols.reduce((s, c) => s + c.getSize(), 0);
+  const baseWidth = (selectable ? SELECT_W : 0) + colsWidth + ACTIONS_W;
+  // Fluid on wide screens (monitor, TV): spare width goes to the columns in proportion to their size, instead of an
+  // empty gap before the row actions while names and descriptions truncate.
+  const [boxWidth, setBoxWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (phone || !el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => setBoxWidth(el.clientWidth));
+    ro.observe(el);
+    setBoxWidth(el.clientWidth);
+    return () => ro.disconnect();
+  }, [phone]);
+  // First the text and party columns grow (up to +240 px each), so names stop truncating; whatever is left is
+  // shared by every column in proportion to its size.
   const growIds = visibleCols.filter((c) => c.id !== firstId && !(c.id in sizing) && ["text", "party", undefined].includes(colById.get(c.id)?.kind)).map((c) => c.id);
-  const growBy = growIds.length && boxW > baseWidth ? Math.min(240, Math.floor((boxW - baseWidth) / growIds.length)) : 0;
-  const sizeOf = (c: { id: string; getSize: () => number }) => c.getSize() + (growBy && growIds.includes(c.id) ? growBy : 0);
-  const width = baseWidth + growBy * growIds.length;
+  const growBy = growIds.length && boxWidth > baseWidth ? Math.min(240, Math.floor((boxWidth - baseWidth) / growIds.length)) : 0;
+  const grownCols = colsWidth + growBy * growIds.length;
+  const spare = boxWidth > baseWidth + growBy * growIds.length ? boxWidth - baseWidth - growBy * growIds.length : 0;
+  const sizeOf = (c: { id: string; getSize: () => number }) => {
+    const grown = c.getSize() + (growBy && growIds.includes(c.id) ? growBy : 0);
+    return spare > 0 && grownCols > 0 ? Math.floor(grown + (spare * grown) / grownCols) : grown;
+  };
+  const width = growBy || spare ? (selectable ? SELECT_W : 0) + visibleCols.reduce((s, c) => s + sizeOf(c), 0) + ACTIONS_W : baseWidth;
   const cellBase = "flex min-w-0 shrink-0 items-center px-3";
   const pinnedCls = "sticky z-[5] bg-inherit";
   const allChecked = rowItems.length > 0 && rowItems.every((i) => selection[i.row.id]);
@@ -877,7 +886,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                   type="button"
                   aria-label={t("table.rowActionsFor", { row: String(valueOf(columns[0], row.original) ?? "") })}
                   tabIndex={-1}
-                  className="flex size-7 items-center justify-center rounded-control text-ink-4 opacity-0 transition-opacity hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 aria-expanded:opacity-100 pointer-coarse:size-11 pointer-coarse:opacity-100"
+                  className="hit flex size-7 items-center justify-center rounded-control text-ink-4 opacity-0 transition-opacity touch:opacity-100 hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 aria-expanded:opacity-100 pointer-coarse:size-11"
                 >
                   <IconMore size={16} />
                 </button>
@@ -891,7 +900,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
 
   const renderGroup = (it: Extract<Item<Row>, { type: "group" }>, style?: CSSProperties) => (
     <div key={`g-${it.key}`} role="row" style={{ height: GROUP_H, width, ...style }} className="flex min-w-full border-b border-line bg-subtle text-[12.5px]">
-      <div role="rowheader" className="sticky start-0 z-[5] flex shrink-0 items-center bg-subtle" style={{ width: pinOffset + (visibleCols[0]?.getSize() ?? 0) }}>
+      <div role="rowheader" className="sticky start-0 z-[5] flex shrink-0 items-center bg-subtle" style={{ width: pinOffset + (visibleCols[0] ? sizeOf(visibleCols[0]) : 0) }}>
         <button
           type="button"
           onClick={() => setCollapsed((c) => ({ ...c, [it.key]: !c[it.key] }))}
@@ -995,7 +1004,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                     <button
                       type="button"
                       onClick={(e) => h.column.toggleSorting(sorted === "asc", e.shiftKey)}
-                      className={cn("flex min-h-6 min-w-8 items-center gap-1 truncate rounded-[5px] py-1 hover:text-ink pointer-coarse:min-h-11", sorted && "text-ink")}
+                      className={cn("flex min-h-6 min-w-8 items-center gap-1 truncate touch:min-h-11 rounded-[5px] py-1 hover:text-ink", sorted && "text-ink")}
                     >
                       <span className="truncate">{c.header}</span>
                       {sorted && <span aria-hidden="true">{sorted === "asc" ? "↑" : "↓"}</span>}
@@ -1009,7 +1018,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                       items={headerItems}
                       align={alignOf(c) === "end" ? "end" : "start"}
                       trigger={(p) => (
-                        <button {...p} type="button" aria-label={t("table.columnMenu", { column: c.header })} className="hit flex size-6 shrink-0 items-center justify-center rounded-[5px] text-ink-4 opacity-0 hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/h:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100">
+                        <button {...p} type="button" aria-label={t("table.columnMenu", { column: c.header })} className="hit flex size-6 shrink-0 items-center justify-center rounded-[5px] text-ink-4 opacity-0 hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/h:opacity-100 aria-expanded:opacity-100 touch:opacity-100">
                           <IconChevronDown size={12} />
                         </button>
                       )}
@@ -1078,7 +1087,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                 {t("table.loadingMore")}
               </span>
             ) : (
-              <button type="button" onClick={onLoadMore} className="h-8 rounded-control px-3 text-[12.5px] text-ink-3 hover:bg-hover">
+              <button type="button" onClick={onLoadMore} className="h-8 rounded-control px-3 text-[12.5px] text-ink-3 hover:bg-hover touch:h-11">
                 {t("table.loadMore")}
               </button>
             )}

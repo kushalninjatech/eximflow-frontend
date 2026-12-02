@@ -17,6 +17,13 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 @custom-variant compact (&:where([data-density="compact"], [data-density="compact"] *));
 @custom-variant rtl (&:where([dir="rtl"], [dir="rtl"] *));
+/* Touch layouts: phones (< 768 px) and any coarse pointer (iPad portrait and landscape, touch laptops).
+   Use for 44 px targets (`touch:h-11`, `touch:min-h-11`, `touch:size-11`), not for layout (that stays `max-md:`). */
+@custom-variant touch {
+  @media (width < 48rem), (pointer: coarse) {
+    @slot;
+  }
+}
 
 @theme {
   /* ---------- surfaces ---------- */
@@ -460,6 +467,22 @@
   table.table-stack :is(td, th)[data-stack="hide"] { display: none; }
   /* A mono cell is LTR-isolated in RTL; keep its label on the reading side of the card. */
   [dir="rtl"] table.table-stack > * > tr > :is(td, th).mono { direction: rtl; }
+}
+
+/* `hit-y` only grows the height to 44 px on touch layouts, for chips that sit next to each other in a row
+   (RefChip + its copy button). `hit` (above) grows both ways. */
+@utility hit-y {
+  position: relative;
+  @media (width < 48rem), (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      top: 50%;
+      height: max(100%, 2.75rem);
+      translate: 0 -50%;
+    }
+  }
 }
 
 /* ⌘F find bar matches (components/search/find.tsx) */

@@ -108,7 +108,7 @@ export function ArchiveDialog({ open, onClose, mode = "archive", label, noun, re
           <p className="m-0 text-[13.5px] leading-5 text-ink-2">{t("archive.dependentsBody", { noun })}</p>
           <DependentsList dependents={dependents} hrefOf={dependentHref} />
           <div className="flex justify-end">
-            <button type="button" onClick={onClose} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink max-md:h-11 pointer-coarse:h-11">
+            <button type="button" onClick={onClose} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink touch:h-11">
               {t("archive.gotIt")}
             </button>
           </div>
@@ -130,7 +130,7 @@ export function ArchiveDialog({ open, onClose, mode = "archive", label, noun, re
                   type="button"
                   aria-pressed={reason === r}
                   onClick={() => setReason(r)}
-                  className={cn("h-8 rounded-full border px-3 text-[12.5px] max-md:h-11 pointer-coarse:h-11", reason === r ? "border-ink bg-ink text-on-ink" : "border-control bg-panel text-ink-3 hover:bg-subtle")}
+                  className={cn("h-8 rounded-full border px-3 text-[12.5px] touch:h-11", reason === r ? "border-ink bg-ink text-on-ink" : "border-control bg-panel text-ink-3 hover:bg-subtle")}
                 >
                   {r}
                 </button>
@@ -177,10 +177,10 @@ export function ArchiveDialog({ open, onClose, mode = "archive", label, noun, re
             </p>
           )}
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <button type="button" onClick={onClose} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
+            <button type="button" onClick={onClose} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover touch:h-11">
               {t("archive.keep", { noun })}
             </button>
-            <button type="submit" disabled={busy} className="inline-flex h-9 items-center justify-center gap-2 rounded-control border border-block-line bg-panel px-3.5 text-[13px] font-medium text-block-ink hover:bg-block-tint disabled:opacity-50 max-md:h-11 pointer-coarse:h-11">
+            <button type="submit" disabled={busy} className="inline-flex h-9 items-center justify-center gap-2 rounded-control border border-block-line bg-panel px-3.5 text-[13px] font-medium text-block-ink hover:bg-block-tint disabled:opacity-50 touch:h-11">
               <IconArchive size={14} />
               {busy ? t("common.saving") : cancel ? t("archive.cancelConfirm", { label }) : t("archive.confirm", { label })}
             </button>
@@ -216,7 +216,7 @@ export function ArchivedBanner({ archivedAt, by, reason, canRestore, onRestore, 
                 setBusy(false);
               }
             }}
-            className="inline-flex h-8 items-center gap-1.5 rounded-control border border-warn-line bg-panel px-3 text-[12.5px] font-medium text-ink hover:bg-subtle max-md:h-11 pointer-coarse:h-11"
+            className="inline-flex h-8 items-center gap-1.5 rounded-control border border-warn-line bg-panel px-3 text-[12.5px] font-medium text-ink hover:bg-subtle touch:h-11"
           >
             <IconRestore size={13} />
             {busy ? t("common.saving") : t("archive.restore")}

@@ -56,7 +56,7 @@ export function PortalShipmentScreen({ id }: { id: string }) {
         const canMilestone = caps.milestone_codes.length > 0 && s.phase !== "closed";
         return (
           <div data-screen="POR-02" className="flex flex-col gap-4">
-            <Link href="/portal?tab=shipments" className="inline-flex w-fit items-center gap-1.5 text-[13px] text-ink-3 hover:text-ink max-md:min-h-11">
+            <Link href="/portal?tab=shipments" className="inline-flex w-fit items-center gap-1.5 text-[13px] text-ink-3 hover:text-ink touch:min-h-11">
               <IconArrowLeft size={14} className="rtl:-scale-x-100" />
               {t("portal.shipment.back")}
             </Link>

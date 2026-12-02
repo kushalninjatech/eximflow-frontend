@@ -116,7 +116,7 @@ export function DocumentsDemo() {
         </div>
         <div role="tablist" aria-label={t("docDemo.title")} className="flex rounded-control bg-canvas p-[3px]">
           {(["generated", "received"] as const).map((k) => (
-            <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("h-8 rounded-md px-3 text-[13px] max-md:h-11 pointer-coarse:h-11", tab === k ? "bg-panel font-medium text-ink shadow-tab" : "text-ink-3")}>
+            <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("h-8 rounded-md px-3 text-[13px] touch:h-11", tab === k ? "bg-panel font-medium text-ink shadow-tab" : "text-ink-3")}>
               {t(`docDemo.${k}`)}
             </button>
           ))}

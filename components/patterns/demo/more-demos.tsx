@@ -76,11 +76,11 @@ export function CreateDemo() {
     <div className="flex flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-line-soft px-4 py-3 md:px-6">
         <span className="text-[13px] text-ink-3">{t("createDemo.intro")}</span>
-        <button type="button" onClick={() => setDrawer(true)} className="ml-auto h-9 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 hover:bg-subtle max-md:h-11 pointer-coarse:h-11">
+        <button type="button" onClick={() => setDrawer(true)} className="ml-auto h-9 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 hover:bg-subtle touch:h-11">
           {t("createDemo.newContact")}
         </button>
         {!fromOrder && (
-          <button type="button" onClick={() => router.push("/ui/patterns/create?from=SO-26-0142")} className="h-9 rounded-control px-3 text-[13px] text-action hover:bg-action-tint max-md:h-11 pointer-coarse:h-11">
+          <button type="button" onClick={() => router.push("/ui/patterns/create?from=SO-26-0142")} className="h-9 rounded-control px-3 text-[13px] text-action hover:bg-action-tint touch:h-11">
             {t("createDemo.prefill")}
           </button>
         )}
@@ -133,7 +133,7 @@ export function PanelsDemo() {
       <Section title={t("panelsDemo.history")}>
         <div className="flex flex-col items-start gap-2 rounded-card border border-hairline bg-panel p-4">
           <p className="m-0 text-[13px] text-ink-3">{t("panelsDemo.historyIntro")}</p>
-          <button type="button" onClick={() => setHistory(true)} className="h-9 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 hover:bg-subtle max-md:h-11 pointer-coarse:h-11">
+          <button type="button" onClick={() => setHistory(true)} className="h-9 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 hover:bg-subtle touch:h-11">
             {t("panelsDemo.openHistory")}
           </button>
         </div>
@@ -168,7 +168,7 @@ export function FormsDemo() {
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex items-center gap-2 text-[13px] text-ink-3">
           {t("formsDemo.country")}
-          <select value={country} onChange={(e) => setCountry(e.target.value)} className="h-9 rounded-control border border-control bg-panel px-2 text-[13px] text-ink max-md:h-11 pointer-coarse:h-11">
+          <select value={country} onChange={(e) => setCountry(e.target.value)} className="h-9 rounded-control border border-control bg-panel px-2 text-[13px] text-ink touch:h-11">
             {COUNTRIES.map((c) => (
               <option key={c.code} value={c.code}>
                 {c.label}
@@ -209,7 +209,7 @@ function OptimisticDemo() {
   });
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-card border border-hairline bg-panel p-4 text-[13px]">
-      <button type="button" aria-pressed={q.data?.starred} onClick={() => m.mutate(!q.data?.starred)} className={cn("h-9 rounded-control border px-3 max-md:h-11 pointer-coarse:h-11", q.data?.starred ? "border-action bg-action-tint text-action" : "border-control bg-panel text-ink-2")}>
+      <button type="button" aria-pressed={q.data?.starred} onClick={() => m.mutate(!q.data?.starred)} className={cn("h-9 rounded-control border px-3 touch:h-11", q.data?.starred ? "border-action bg-action-tint text-action" : "border-control bg-panel text-ink-2")}>
         {q.data?.starred ? t("statesDemo.following") : t("statesDemo.follow")}
       </button>
       <label className="flex items-center gap-2 text-ink-3">
@@ -228,7 +228,7 @@ export function StatesDemo() {
   if (page)
     return (
       <div className="flex flex-col">
-        <button type="button" onClick={() => setPage(null)} className="m-4 h-9 self-start rounded-control border border-control bg-panel px-3 text-[13px] max-md:h-11 pointer-coarse:h-11">
+        <button type="button" onClick={() => setPage(null)} className="m-4 h-9 self-start rounded-control border border-control bg-panel px-3 text-[13px] touch:h-11">
           ← {t("statesDemo.back")}
         </button>
         {page === "rate" ? <RateLimitPage retryAfter={12} onRetry={() => setPage(null)} /> : <MaintenancePage until={until} />}
@@ -266,10 +266,10 @@ export function StatesDemo() {
       </Section>
       <Section title={t("statesDemo.pages")}>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => setPage("rate")} className="h-9 rounded-control border border-control bg-panel px-3 text-[13px] max-md:h-11 pointer-coarse:h-11">
+          <button type="button" onClick={() => setPage("rate")} className="h-9 rounded-control border border-control bg-panel px-3 text-[13px] touch:h-11">
             {t("statesDemo.rateLimitPage")}
           </button>
-          <button type="button" onClick={() => setPage("maintenance")} className="h-9 rounded-control border border-control bg-panel px-3 text-[13px] max-md:h-11 pointer-coarse:h-11">
+          <button type="button" onClick={() => setPage("maintenance")} className="h-9 rounded-control border border-control bg-panel px-3 text-[13px] touch:h-11">
             {t("statesDemo.maintenancePage")}
           </button>
         </div>

@@ -106,7 +106,7 @@ function NotFound() {
   const t = useShipT();
   return (
     <div className="px-4 py-10 md:px-6">
-      <EmptyState drawing="ship" title={t("record.notFound.title")} action={<Link href="/shipments" className="press inline-flex h-9 items-center rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink hover:bg-ink-2 hover:text-on-ink max-md:h-11">{t("record.notFound.action")}</Link>}>
+      <EmptyState drawing="ship" title={t("record.notFound.title")} action={<Link href="/shipments" className="press inline-flex h-9 items-center rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink hover:bg-ink-2 hover:text-on-ink touch:h-11">{t("record.notFound.action")}</Link>}>
         {t("record.notFound.body")}
       </EmptyState>
       <h1 className="sr-only">{t("record.notFound.title")}</h1>
@@ -157,7 +157,7 @@ function TabBar({ routeKey, detail, summary, active }: { routeKey: string; detai
             onKeyDown={(e) => onKey(e, i)}
             data-tab={tab}
             className={cn(
-              "relative flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-control px-2.5 text-[13.5px] transition-colors max-md:h-11",
+              "relative flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-control px-2.5 text-[13.5px] transition-colors touch:h-11",
               on ? "font-medium text-ink after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-ink" : "text-ink-4 hover:text-ink",
             )}
           >
@@ -425,12 +425,12 @@ function Rail({ ctx }: { ctx: ShipmentRecordCtx }) {
       {(d.sales_order_id || d.lc_id) && (
         <div className="-mt-px flex flex-wrap gap-x-4 gap-y-1 border-t border-line-soft px-4 py-3 text-[12.5px]">
           {d.sales_order_id && (
-            <Link href={relatedHref.salesOrder(d.sales_order_id)} className="text-action hover:underline">
+            <Link href={relatedHref.salesOrder(d.sales_order_id)} className="hit-y text-action hover:underline">
               {t("record.rail.openSalesOrder")}
             </Link>
           )}
           {d.lc_id && (
-            <Link href={relatedHref.letterOfCredit(d.lc_id)} className="text-action hover:underline">
+            <Link href={relatedHref.letterOfCredit(d.lc_id)} className="hit-y text-action hover:underline">
               {t("record.rail.openLc")}
             </Link>
           )}

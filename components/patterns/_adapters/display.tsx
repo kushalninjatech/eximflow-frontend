@@ -24,7 +24,7 @@ export function Checkbox({ indeterminate, className, ...rest }: Omit<ComponentPr
   useEffect(() => {
     if (ref.current) ref.current.indeterminate = !!indeterminate;
   }, [indeterminate]);
-  return <input ref={ref} type="checkbox" className={cn("size-4 shrink-0 cursor-pointer rounded-[4px] accent-action", className)} {...rest} />;
+  return <input ref={ref} type="checkbox" className={cn("hit size-4 shrink-0 cursor-pointer rounded-[4px] accent-action", className)} {...rest} />;
 }
 
 export interface DiffItem {

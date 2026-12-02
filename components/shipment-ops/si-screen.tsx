@@ -31,6 +31,7 @@ import { FocusBar, type SaveState } from "@/components/shell/focus-shell";
 import { useShortcut } from "@/components/shell/shortcuts";
 import { ErrorPanel, FormSkeleton } from "@/components/patterns";
 import { Button, Callout, Checkbox, DateTimeInput, Drawer, NumberInput, Segmented, Select, TextInput, Textarea, Tooltip, useToast } from "@/components/ui";
+import paper from "@/components/ui/documents/paper.module.css";
 import { IconLock, IconSend } from "@/components/ui/icons";
 import { ZonedTime, errorCode, errorDetails, useOpsErrorText, useOpsT, type OpsT, qty, trimZeros, useOpsCanWrite, isShipmentClosed, ClosedNotice } from "./shared";
 import { useCutoffs } from "./use-cutoffs";
@@ -180,7 +181,7 @@ function Si({ facts }: { facts: ShipmentFacts }) {
             {si.status === "sent" && si.sent_at && <SentBanner si={si} facts={facts} />}
             {changedSinceSent && <Callout tone="warn">{t("si.changedSinceSent")}</Callout>}
             {!facts.forwarder && (
-              <Callout tone="block" title={t("si.issue.no_forwarder")} action={<Link href={`/shipments/${facts.ref}/parties`} className="text-[13px] font-medium text-action">{t("si.setForwarder")}</Link>} />
+              <Callout tone="block" title={t("si.issue.no_forwarder")} action={<Link href={`/shipments/${facts.ref}/parties`} className="hit-y text-[13px] font-medium text-action">{t("si.setForwarder")}</Link>} />
             )}
             {saveError && <Callout tone="block">{saveError}</Callout>}
 
@@ -237,7 +238,7 @@ function Si({ facts }: { facts: ShipmentFacts }) {
                   </div>
                 </Section>
 
-                <Section title={t("si.cargo")} aside={<Link href={`/shipments/${facts.ref}/containers`} className="text-[12.5px] font-medium text-action">{t("si.editCargo")}</Link>}>
+                <Section title={t("si.cargo")} aside={<Link href={`/shipments/${facts.ref}/containers`} className="hit-y text-[12.5px] font-medium text-action">{t("si.editCargo")}</Link>}>
                   <CargoTable si={si} />
                 </Section>
 
@@ -287,7 +288,7 @@ function Si({ facts }: { facts: ShipmentFacts }) {
                     {si.document_id ? (stale || dirty ? t("si.docStale", { number: si.doc_number ?? "" }) : t("si.docCurrent", { number: si.doc_number ?? "" })) : t("si.noDoc")}
                   </span>
                   {si.document_id && (
-                    <Link href={`/documents/${si.document_id}`} className="font-medium text-action">
+                    <Link href={`/documents/${si.document_id}`} className="hit-y font-medium text-action">
                       {t("si.openDoc")}
                     </Link>
                   )}
@@ -354,7 +355,7 @@ function EditedField({ field, si, set, readOnly, children }: { field: SiEditable
           <span className="size-1.5 rounded-full bg-action" aria-hidden="true" />
           {t("si.edited")}
           {!readOnly && master !== undefined && (
-            <button type="button" onClick={() => set(field, master as Values[typeof field])} className="font-medium text-action hover:underline max-md:min-h-11">
+            <button type="button" onClick={() => set(field, master as Values[typeof field])} className="font-medium text-action hover:underline touch:min-h-11">
               {t("si.reset")}
             </button>
           )}
@@ -445,7 +446,7 @@ function SentBanner({ si, facts }: { si: ShippingInstructions; facts: ShipmentFa
   const t = useOpsT();
   const now = useNow(30_000);
   return (
-    <Callout tone="ok" title={t("si.sentTo", { name: facts.forwarder?.name ?? "", when: formatRelative(si.sent_at!, now) })} action={si.sent_message_id ? <Link href={`/inbox?message=${si.sent_message_id}`} className="text-[13px] font-medium text-action">{t("si.openMessage")}</Link> : undefined}>
+    <Callout tone="ok" title={t("si.sentTo", { name: facts.forwarder?.name ?? "", when: formatRelative(si.sent_at!, now) })} action={si.sent_message_id ? <Link href={`/inbox?message=${si.sent_message_id}`} className="hit-y text-[13px] font-medium text-action">{t("si.openMessage")}</Link> : undefined}>
       {formatDate(si.sent_at!, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
     </Callout>
   );
@@ -461,7 +462,7 @@ function SiPaper({ si, facts }: { si: ShippingInstructions; facts: ShipmentFacts
     </div>
   );
   return (
-    <article aria-label={t("si.previewLabel")} className="mx-auto w-full overflow-hidden rounded-[4px] bg-paper p-[5%] text-(--paper-ink) shadow-lift ring-1 ring-black/5 [container-type:inline-size]" data-testid="si-paper">
+    <article aria-label={t("si.previewLabel")} className={cn(paper.paper, "mx-auto w-full overflow-hidden rounded-[4px] bg-paper p-[5%] text-(--paper-ink) shadow-lift ring-1 ring-black/5 [container-type:inline-size]")} data-testid="si-paper">
       <div className="text-[clamp(8.5px,2.05cqw,12px)]">
         <header className="mb-[1.2em] flex items-start justify-between gap-4 border-b border-(--paper-line) pb-[0.8em]">
           <div>

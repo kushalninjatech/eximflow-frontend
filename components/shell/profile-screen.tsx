@@ -44,7 +44,7 @@ function Switch({ checked, onChange, label, disabled }: { checked: boolean; onCh
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "relative inline-flex h-[22px] w-[38px] shrink-0 items-center rounded-full transition-colors duration-200 disabled:opacity-40 max-md:scale-110",
+        "relative inline-flex h-[22px] w-[38px] shrink-0 items-center rounded-full transition-colors duration-200 disabled:opacity-40 max-md:scale-110 touch:after:absolute touch:after:-inset-y-3 touch:after:-inset-x-1.5 touch:after:content-['']",
         checked ? "bg-action" : "bg-control",
       )}
     >
@@ -53,8 +53,8 @@ function Switch({ checked, onChange, label, disabled }: { checked: boolean; onCh
   );
 }
 
-const saveBtn = "press inline-flex h-9 items-center gap-2 rounded-[9px] bg-ink px-4 text-[13px] font-medium text-on-ink hover:bg-navy disabled:opacity-40 max-md:h-11 pointer-coarse:h-11";
-const ghostBtn = "press inline-flex h-9 items-center gap-2 rounded-[9px] border border-control bg-panel px-3.5 text-[13px] font-medium text-ink-2 hover:bg-subtle disabled:opacity-40 max-md:h-11 pointer-coarse:h-11";
+const saveBtn = "press inline-flex h-9 items-center gap-2 rounded-[9px] bg-ink px-4 text-[13px] font-medium text-on-ink hover:bg-navy disabled:opacity-40 touch:h-11";
+const ghostBtn = "press inline-flex h-9 items-center gap-2 rounded-[9px] border border-control bg-panel px-3.5 text-[13px] font-medium text-ink-2 hover:bg-subtle disabled:opacity-40 touch:h-11";
 
 function PersonalSection() {
   const t = useT("shell");
@@ -199,7 +199,7 @@ function RegionSection() {
         <select
           value={locale}
           onChange={(e) => setLocale(e.target.value as Locale)}
-          className="h-10 rounded-control border border-control bg-panel px-3 text-[14px] text-ink outline-none focus:border-action max-md:h-11 pointer-coarse:h-11"
+          className="h-10 rounded-control border border-control bg-panel px-3 text-[14px] text-ink outline-none focus:border-action touch:h-11"
         >
           {LOCALES.map((l) => (
             <option key={l} value={l}>
@@ -213,7 +213,7 @@ function RegionSection() {
         <label htmlFor="tz" className="text-[13px] font-medium text-ink-2">
           {t("userMenu.timeZone")}
         </label>
-        <select id="tz" value={zone} onChange={(e) => changeZone(e.target.value)} className="h-10 rounded-control border border-control bg-panel px-3 text-[14px] text-ink outline-none focus:border-action max-md:h-11 pointer-coarse:h-11">
+        <select id="tz" value={zone} onChange={(e) => changeZone(e.target.value)} className="h-10 rounded-control border border-control bg-panel px-3 text-[14px] text-ink outline-none focus:border-action touch:h-11">
           {(zones.includes(zone) ? zones : [zone, ...zones]).map((z) => (
             <option key={z} value={z}>
               {z.replace(/_/g, " ")}
@@ -225,7 +225,7 @@ function RegionSection() {
             {t("profile.localTime", { time: formatTime(new Date(now).toISOString(), zone), zone: formatZoneName(zone) })}
           </span>
           {zone !== device && (
-            <button type="button" onClick={() => changeZone(device)} className="font-medium text-action hover:underline">
+            <button type="button" onClick={() => changeZone(device)} className="hit-y font-medium text-action hover:underline">
               {t("profile.useDevice", { zone: device.replace(/_/g, " ") })}
             </button>
           )}
@@ -343,7 +343,7 @@ function NotificationsSection() {
             value={prefs.digest_hour}
             disabled={!prefs.daily_digest}
             onChange={(e) => setDraft({ ...prefs, digest_hour: Number(e.target.value) })}
-            className="h-8 rounded-control border border-control bg-panel px-2 text-[13px] text-ink disabled:opacity-40 max-md:h-11 pointer-coarse:h-11"
+            className="h-8 rounded-control border border-control bg-panel px-2 text-[13px] text-ink disabled:opacity-40 touch:h-11"
           >
             {Array.from({ length: 24 }, (_, h) => (
               <option key={h} value={h}>

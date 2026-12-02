@@ -182,7 +182,7 @@ export function DocumentRows({ docs, onDownload, busyId, downloadLabel }: { docs
               onClick={() => onDownload(d.id)}
               disabled={busyId === d.id}
               aria-label={`${downloadLabel}: ${d.type_label}${d.number ? ` ${d.number}` : ""}`}
-              className="press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 hover:bg-subtle hover:text-ink disabled:opacity-50 max-md:h-11 max-md:w-11 max-md:justify-center max-md:px-0"
+              className="press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 hover:bg-subtle hover:text-ink disabled:opacity-50 touch:h-11 max-md:w-11 max-md:justify-center max-md:px-0"
             >
               <IconDownload size={14} />
               <span className="max-md:sr-only">{downloadLabel}</span>

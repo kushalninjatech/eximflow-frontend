@@ -46,7 +46,7 @@ export function CodePicker({ value, onChange, options, label, display, disabled,
           type="button"
           disabled={disabled}
           aria-label={`${label}: ${options.find((o) => o.value === value)?.label ?? value}`}
-          className={cn("flex h-7 shrink-0 items-center gap-1 rounded-md px-1.5 text-[12.5px] font-medium text-ink-3 outline-none hover:bg-subtle hover:text-ink focus-visible:ring-2 focus-visible:ring-action disabled:pointer-events-none max-md:h-10", className)}
+          className={cn("flex h-7 shrink-0 items-center gap-1 rounded-md px-1.5 text-[12.5px] font-medium text-ink-3 outline-none hover:bg-subtle hover:text-ink focus-visible:ring-2 focus-visible:ring-action disabled:pointer-events-none touch:h-11", className)}
         >
           {display ?? <span className="mono">{value || "—"}</span>}
           <IconChevronDown size={11} className="text-ink-5" />
@@ -66,7 +66,7 @@ export function CodePicker({ value, onChange, options, label, display, disabled,
                 setActive(0);
               }}
               placeholder={t("combobox.search")}
-              className="h-7 min-w-0 flex-1 border-0 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-5 max-md:h-10"
+              className="h-7 min-w-0 flex-1 border-0 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-5 touch:h-11"
             />
           </div>
           <ul ref={listRef} id={listId} role="listbox" aria-label={label} className="m-0 max-h-[280px] list-none overflow-y-auto p-0 pt-1">
@@ -79,7 +79,7 @@ export function CodePicker({ value, onChange, options, label, display, disabled,
                 aria-selected={o.value === value}
                 onClick={() => pick(o.value)}
                 onMouseMove={() => setActive(i)}
-                className={cn("flex min-h-8 cursor-pointer items-center gap-2 rounded-md px-2.5 py-1 text-[13px] max-md:min-h-11 pointer-coarse:min-h-11", i === active && "bg-subtle")}
+                className={cn("flex min-h-8 cursor-pointer items-center gap-2 rounded-md px-2.5 py-1 text-[13px] touch:min-h-11", i === active && "bg-subtle")}
               >
                 {o.leading}
                 <span className="min-w-0 flex-1 truncate">{o.label}</span>
