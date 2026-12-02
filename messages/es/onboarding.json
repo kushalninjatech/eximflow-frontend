@@ -1,0 +1,209 @@
+{
+  "title": "Configura {name}",
+  "subtitle": "Unos 15 minutos",
+  "finishLater": "Terminar más tarde",
+  "stepsLabel": "Pasos de configuración",
+  "stepOf": "Paso {n} de {total}",
+  "percent": "{pct} % completado",
+  "optional": "Opcional",
+  "required": "Necesario para los documentos",
+  "lastStep": "Todo listo",
+  "help": "Todo lo de aquí se puede cambiar más tarde en Configuración.",
+  "loading": "Cargando",
+  "back": "Volver",
+  "skip": "Omitir por ahora",
+  "continue": "Continuar",
+  "cancel": "Cancelar",
+  "stepDone": "Hecho",
+  "status": {
+    "done": "Hecho",
+    "skipped": "Omitido",
+    "todo": "Pendiente"
+  },
+  "finishStep": "Completar esto",
+  "checklistTitle": "Una vez dentro",
+  "requiredLeft": "Necesitas los datos de la empresa y una cuenta bancaria para poder emitir documentos.",
+  "open": "Abrir mi espacio de trabajo",
+  "steps": {
+    "company": {
+      "short": "Datos de la empresa",
+      "title": "Tu empresa",
+      "body": "Los datos que imprime cada documento: razón social, dirección, los identificadores que pide tu país y cómo se cuentan el dinero y el tiempo.",
+      "needed": "Guarda primero los datos de tu empresa."
+    },
+    "bank": {
+      "short": "Cuenta bancaria",
+      "title": "Dónde te pagan los compradores",
+      "body": "La cuenta que se imprime en proformas y facturas. Añade una por cada moneda en la que cobras.",
+      "needed": "Añade primero una cuenta bancaria."
+    },
+    "team": {
+      "short": "Equipo",
+      "title": "Invita a tu equipo",
+      "body": "Cada persona recibe un rol que decide qué puede ver y aprobar. Puedes hacerlo más tarde.",
+      "needed": ""
+    },
+    "import": {
+      "short": "Importar datos",
+      "title": "Trae tus contrapartes y productos",
+      "body": "Sube las hojas que ya usas. Las columnas se asignan por ti; no se crea nada hasta que confirmes.",
+      "needed": ""
+    },
+    "connect": {
+      "short": "Correo y WhatsApp",
+      "title": "Conecta donde viven tus embarques",
+      "body": "Conecta tu buzón y WhatsApp para que los mensajes lleguen a la operación correcta. No se envía nada sin tu aprobación.",
+      "needed": ""
+    },
+    "lanes": {
+      "short": "Rutas comerciales",
+      "title": "Qué envías y adónde",
+      "body": "Tus productos y destinos principales deciden qué documentos necesita cada embarque y qué paquetes de país se activan.",
+      "needed": ""
+    },
+    "ready": {
+      "short": "Listo",
+      "title": "Ya está todo listo",
+      "body": "Esto es lo que quedó configurado. Lo que omitiste se puede terminar desde Configuración.",
+      "needed": ""
+    }
+  },
+  "company": {
+    "title": "Datos de la empresa",
+    "legalName": "Razón social",
+    "legalNameHelp": "Exactamente como está registrada; se imprime en los documentos.",
+    "name": "Nombre por el que te conocen",
+    "tradeName": "Nombre comercial",
+    "howYouTrade": "Cómo comercias",
+    "roles": {
+      "exporter": "Exportador",
+      "importer": "Importador",
+      "trader": "Comercializador"
+    },
+    "address": "Domicilio social",
+    "country": "País",
+    "line1": "Dirección",
+    "city": "Ciudad",
+    "postalCode": "Código postal",
+    "moneyTime": "Dinero y tiempo",
+    "baseCurrency": "Moneda base",
+    "fyStart": "El ejercicio fiscal empieza en",
+    "timezone": "Zona horaria",
+    "badZone": "Elige una zona horaria de la lista.",
+    "save": "Guardar datos de la empresa",
+    "saved": "Datos de la empresa guardados",
+    "noPermission": "Los propietarios y administradores completan los datos de la empresa. Puedes consultarlos y continuar cuando terminen.",
+    "preview": "Cómo se imprime",
+    "previewDoc": "Factura proforma",
+    "previewFy": "Ejercicio {fy} · importes en {currency}",
+    "registrations": "Registros",
+    "registrationsMeta": "Lo que pide el paquete de {country}. Los números se comprueban mientras escribes.",
+    "saveRegistrations": "Guardar registros"
+  },
+  "bank": {
+    "added": "{count, plural, one {# cuenta añadida} other {# cuentas añadidas}}",
+    "default": "Predeterminada",
+    "another": "Añadir otra moneda",
+    "formTitle": "Cuenta bancaria",
+    "formMeta": "La primera cuenta en una moneda pasa a ser su predeterminada automáticamente.",
+    "save": "Añadir cuenta bancaria",
+    "saved": "Cuenta bancaria añadida",
+    "noPermission": "Finanzas o el propietario añaden las cuentas bancarias. Comparte este paso con ellos: pueden abrir Configurar espacio de trabajo desde su menú."
+  },
+  "team": {
+    "invite": "Invitar personas",
+    "inviteMeta": "Pega direcciones y elige un rol para ellas.",
+    "already": "{count, plural, one {# persona} other {# personas}} hasta ahora",
+    "invited": "Invitada",
+    "noPermission": "Los propietarios y administradores invitan a las personas."
+  },
+  "import": {
+    "kinds": {
+      "parties": "Contrapartes",
+      "products": "Productos",
+      "contacts": "Contactos"
+    },
+    "kindHelp": {
+      "parties": "Compradores, proveedores, transitarios y bancos.",
+      "products": "SKU con códigos HS, unidades y origen.",
+      "contacts": "Personas de tus contrapartes, con correo y teléfono."
+    },
+    "start": "Empezar importación",
+    "planned": "Próximamente: {list}.",
+    "help": "¿Necesitas ayuda? Nuestro equipo puede importar tus datos por ti.",
+    "done": "Importado hasta ahora",
+    "plannedKinds": {
+      "price_lists": "listas de precios",
+      "open_orders": "pedidos abiertos",
+      "open_shipments": "embarques abiertos",
+      "open_invoices": "facturas abiertas",
+      "open_realisation_entries": "entradas de realización de divisas abiertas",
+      "open_lcs": "cartas de crédito abiertas"
+    }
+  },
+  "connect": {
+    "note": "Cada persona puede conectar su propio buzón más tarde desde Configuración. ¿Usas Tally?",
+    "tally": "Configurar el puente de Tally",
+    "noPermission": "Los propietarios y administradores conectan los servicios."
+  },
+  "lanes": {
+    "suggested": "Sugerido por IA",
+    "suggestedBody": "A partir de los embarques que importaste. Cambia lo que no sea correcto.",
+    "product": "Producto",
+    "hs": "Capítulo HS",
+    "destination": "Destino",
+    "incoterm": "Incoterm",
+    "mode": "Transporte",
+    "remove": "Quitar la ruta {n}",
+    "add": "Añadir ruta",
+    "save": "Guardar rutas",
+    "saveWithPacks": "{count, plural, one {Guardar rutas y activar # paquete de país} other {Guardar rutas y activar # paquetes de país}}",
+    "saved": "{count, plural, =0 {Rutas guardadas} one {Rutas guardadas; # paquete de país activado} other {Rutas guardadas; # paquetes de país activados}}",
+    "packs": "Paquetes de país que necesitan estas rutas:",
+    "categories": {
+      "chemicals": "Químicos",
+      "pharma": "Farmacéuticos",
+      "textiles": "Textiles",
+      "agri": "Agrícolas",
+      "food": "Alimentos",
+      "engineering": "Ingeniería",
+      "ceramics": "Cerámica",
+      "electronics": "Electrónica",
+      "other": "Otros"
+    },
+    "modes": {
+      "sea": "Marítimo",
+      "air": "Aéreo",
+      "road": "Carretera",
+      "rail": "Ferrocarril"
+    },
+    "stages": {
+      "planning": "Planificación",
+      "booking": "Reserva",
+      "docs": "Documentos",
+      "customs": "Aduanas",
+      "at_sea": "En el mar",
+      "arrived": "Llegado",
+      "payment": "Pago"
+    },
+    "errors": {
+      "hs": "De 2 a 8 dígitos.",
+      "destination": "Elige el destino."
+    },
+    "previewTitle": "Documentos que necesita esta ruta",
+    "previewMeta": "De {from} a {to}",
+    "previewEmpty": "Elige un destino",
+    "pickDestination": "Elige un destino para ver los documentos.",
+    "previewFoot": "{count, plural, one {# documento} other {# documentos}} de {packs}"
+  },
+  "checklist": {
+    "title": "Primeros pasos",
+    "progress": "{done} de {total} hechos",
+    "dismiss": "Ocultar la lista",
+    "resume": "Terminar la configuración",
+    "first_quote": "Envía tu primera cotización",
+    "first_shipment": "Abre tu primer embarque",
+    "first_document": "Genera tu primer documento",
+    "invite_team": "Invita a tu equipo"
+  }
+}

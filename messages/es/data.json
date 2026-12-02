@@ -1,0 +1,186 @@
+{
+  "tally": {
+    "title": "Tally",
+    "intro": "Las facturas, notas de crédito y cobros se contabilizan en Tally a través de un pequeño puente en el equipo que ejecuta Tally. No se contabiliza nada hasta que el registro es final.",
+    "readOnly": "Los propietarios y administradores cambian la configuración de Tally; finanzas puede consultarla.",
+    "syncNow": "Sincronizar ahora",
+    "syncQueued": "Sincronización en cola. Los comprobantes pendientes se contabilizan en el próximo minuto.",
+    "bridgeOffline": "El puente está desconectado. Inicia EximFlow Bridge en el equipo de Tally y vuelve a sincronizar.",
+    "offlineTitle": "El puente no responde",
+    "offlineBody": "Los comprobantes esperan hasta que vuelva. Comprueba que {machine} esté encendido y que EximFlow Bridge se esté ejecutando.",
+    "bridge": {
+      "online": "Conectado",
+      "offline": "Desconectado",
+      "never_connected": "Sin conectar"
+    },
+    "facts": {
+      "bridge": "Puente",
+      "company": "Empresa en Tally",
+      "lastSync": "Última sincronización",
+      "today": "Hoy"
+    },
+    "notInstalled": "Aún sin instalar",
+    "none": "Sin definir",
+    "never": "Nunca",
+    "seen": "visto {when}",
+    "next": "siguiente {when}",
+    "synced": "{count} sincronizados",
+    "pendingFailed": "{pending} pendientes · {failed} fallidos",
+    "kinds": {
+      "sales_invoice": "Factura comercial",
+      "credit_note": "Nota de crédito",
+      "debit_note": "Nota de débito",
+      "receipt": "Cobro",
+      "bank_charges": "Gastos bancarios",
+      "forex_gain_loss": "Diferencia de cambio",
+      "ledger": "Cuenta contable",
+      "party": "Cuenta de contraparte"
+    },
+    "ledgers": {
+      "sales_export": "Ventas de exportación",
+      "sales_domestic": "Ventas nacionales",
+      "freight": "Flete recuperado",
+      "insurance": "Seguro recuperado",
+      "bank_charges": "Gastos bancarios",
+      "forex_gain_loss": "Diferencia de cambio",
+      "round_off": "Redondeo"
+    },
+    "log": {
+      "title": "Registro de sincronización",
+      "meta": "Primero los fallos, para que una corrección resuelva muchos",
+      "filter": "Mostrar",
+      "filters": {
+        "all": "Todos",
+        "failed": "Fallidos",
+        "pending": "Pendientes",
+        "synced": "Sincronizados"
+      },
+      "group": "{message} · {count, plural, one {# comprobante} other {# comprobantes}}",
+      "empty": "No hay nada que mostrar.",
+      "more": "Cargar entradas anteriores",
+      "retry": "Reintentar",
+      "retrying": "Reintentando {ref}",
+      "attempts": "{count} intentos",
+      "status": {
+        "synced": "Sincronizado",
+        "pending": "Pendiente",
+        "failed": "Fallido",
+        "retrying": "Reintentando"
+      }
+    },
+    "map": {
+      "title": "Asignación de comprobantes y cuentas",
+      "meta": "Nombres exactamente como están en Tally",
+      "vouchers": "Tipos de comprobante",
+      "ledgers": "Cuentas contables",
+      "parties": "Cuentas de contrapartes",
+      "perParty": "Una cuenta por contraparte",
+      "perPartyHelp": "Se crea en Tally en Sundry Debtors si no existe.",
+      "single": "Una cuenta para todos",
+      "singleHelp": "Todos los compradores se contabilizan en la misma cuenta.",
+      "singleLedger": "Nombre de la cuenta",
+      "costCentre": "Centro de costo",
+      "costCentreHelp": "Opcional. Se aplica a cada comprobante.",
+      "auto": "Contabilizar automáticamente",
+      "autoHelp": "Las facturas y los cobros finales se contabilizan solos. Desactivado: esperan a Sincronizar ahora.",
+      "nameError": "Introduce el nombre exactamente como en Tally (no se permiten comillas, barras invertidas ni corchetes angulares).",
+      "save": "Guardar asignación",
+      "saved": "Asignación guardada",
+      "discard": "Descartar cambios",
+      "conflict": "Otra persona cambió la asignación. Recarga para verla y vuelve a hacer tu cambio."
+    },
+    "bridgeSetup": {
+      "title": "Configurar el puente",
+      "meta": "Una vez por equipo con Tally",
+      "step1": "Instala EximFlow Bridge en el equipo que ejecuta Tally.",
+      "download": "Descargar para Windows",
+      "step2": "Abre el puente y pega una clave de vinculación. Cada clave funciona una vez y caduca en una hora.",
+      "createKey": "Crear clave de vinculación",
+      "copy": "Copiar clave",
+      "copied": "Copiada",
+      "expires": "caduca {when}",
+      "step3": "Elige la empresa de Tally. El puente aparecerá aquí como Conectado en un minuto."
+    }
+  },
+  "title": "Importar y exportar",
+  "intro": "Trae datos de las hojas que ya usas y sácalos cuando quieras. Cada lista tiene además su propia opción Exportar.",
+  "importButton": "Importar desde Excel",
+  "show": "Mostrar",
+  "more": "Mostrar anteriores",
+  "cancel": "Cancelar",
+  "imports": {
+    "title": "Importaciones",
+    "meta": "No se crea nada hasta que confirmes las filas revisadas",
+    "rows": "{count, plural, one {# fila} other {# filas}}",
+    "kinds": {
+      "parties": "Contrapartes",
+      "products": "Productos",
+      "contacts": "Contactos"
+    },
+    "status": {
+      "mapping_proposed": "Columnas por asignar",
+      "validated": "Filas revisadas",
+      "completed": "Importado",
+      "failed": "Fallido"
+    },
+    "summaryDone": "{created} importados, {invalid} por corregir, {duplicate} ya existen",
+    "summaryOpen": "{valid} listos, {invalid} por corregir, {duplicate} ya existen",
+    "continue": "Continuar",
+    "empty": {
+      "title": "Aún no hay importaciones",
+      "body": "Trae contrapartes y productos de las hojas que ya usas. Descarga una plantilla o sube tu propio archivo."
+    },
+    "importFailedAgain": "{count, plural, one {Volver a importar la fila fallida} other {Volver a importar las # filas fallidas}}"
+  },
+  "exports": {
+    "title": "Exportaciones",
+    "meta": "Listas que exportaste; los enlaces funcionan durante un día",
+    "formats": {
+      "csv": "CSV",
+      "xlsx": "Excel"
+    },
+    "status": {
+      "queued": "En cola",
+      "running": "Preparando",
+      "ready": "Lista",
+      "failed": "Fallida",
+      "expired": "Caducada"
+    },
+    "size": "{rows} filas · {size}",
+    "preparing": "Preparando el archivo…",
+    "download": "Descargar",
+    "linkExpired": "El enlace caducó; vuelve a exportar",
+    "empty": {
+      "title": "Aún no hay exportaciones",
+      "body": "Usa Exportar en cualquier lista (contrapartes, embarques, facturas) para descargarla. Las exportaciones aparecen aquí."
+    }
+  },
+  "workspace": {
+    "button": "Exportar todo",
+    "title": "Exportaciones completas del espacio de trabajo",
+    "meta": "Cada registro, archivo y el registro de auditoría",
+    "requested": "Solicitada {when}",
+    "status": {
+      "queued": "En cola",
+      "scheduled": "Programada",
+      "running": "Preparando",
+      "ready": "Lista",
+      "retaining": "Conservada como registro",
+      "completed": "Hecha",
+      "cancelled": "Cancelada",
+      "failed": "Fallida",
+      "expired": "Caducada"
+    },
+    "download": "Descargar ({size})",
+    "dialogTitle": "Exportar todo el espacio de trabajo",
+    "dialogBody": "Un zip con todo, que te enviamos por correo cuando esté listo.",
+    "point1": "Registros en CSV y JSON, archivos en su formato original y el registro de auditoría completo.",
+    "point2": "El enlace de descarga se envía por correo a los propietarios y funciona durante 7 días.",
+    "point3": "Los espacios de trabajo grandes pueden tardar hasta una hora.",
+    "confirm": "Iniciar exportación completa",
+    "started": "Exportación iniciada. Te enviaremos el enlace por correo cuando esté lista.",
+    "running": "Ya se está preparando una exportación. Espera a que termine.",
+    "listsNote": "¿Solo necesitas una lista?",
+    "listsLink": "Usa Exportar en esa lista."
+  }
+}
