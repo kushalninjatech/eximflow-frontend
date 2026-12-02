@@ -1,0 +1,13 @@
+{
+  "contacts": {
+    "fields": {
+      "primary": "جهة الاتصال الرئيسية لهذه الجهة"
+    }
+  },
+  "values": {
+    "days": "{count, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}"
+  },
+  "bulk": {
+    "alreadyArchived": "بعض هذه العناصر مؤرشفة بالفعل"
+  }
+}

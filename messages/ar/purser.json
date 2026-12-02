@@ -1,0 +1,17 @@
+{
+  "answer": {
+    "records": "{count, plural, one {سجل واحد} two {سجلان} few {# سجلات} many {# سجلًا} other {# سجل}}"
+  },
+  "prompts": {
+    "missVessel": "ما الذي قد يفوته موعد السفينة هذا الأسبوع؟"
+  },
+  "regwatch": {
+    "days": "{count, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}"
+  },
+  "usage": {
+    "unit": {
+      "page": "{count, plural, one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}",
+      "record_month": "{count, plural, one {سجل واحد} two {سجلان} few {# سجلات} many {# سجلًا} other {# سجل}}"
+    }
+  }
+}

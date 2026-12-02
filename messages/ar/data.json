@@ -1,0 +1,5 @@
+{
+  "imports": {
+    "rows": "{count, plural, one {صف واحد} two {صفّان} few {# صفوف} many {# صفًا} other {# صف}}"
+  }
+}

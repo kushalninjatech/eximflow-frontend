@@ -1,0 +1,11 @@
+{
+  "share": {
+    "docCount": "{count, plural, one {مستند واحد} two {مستندان} few {# مستندات} many {# مستندًا} other {# مستند}}"
+  },
+  "freight": {
+    "days": "{count, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}"
+  },
+  "list": {
+    "askPurser": "ما الذي قد يفوته موعد السفينة هذا الأسبوع؟"
+  }
+}

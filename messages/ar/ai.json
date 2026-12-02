@@ -1,0 +1,8 @@
+{
+  "approvals": {
+    "count": "{count, plural, one {# بالانتظار} other {# بالانتظار}}",
+    "quotes": {
+      "days": "{count, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}"
+    }
+  }
+}

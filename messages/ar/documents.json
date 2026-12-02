@@ -1,0 +1,13 @@
+{
+  "editor": {
+    "aiSuggestion": "اقتراح من الذكاء الاصطناعي: {value}"
+  },
+  "sets": {
+    "screen": {
+      "mergedPages": "{count, plural, one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}"
+    }
+  },
+  "viewer": {
+    "pages": "{count, plural, one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}"
+  }
+}

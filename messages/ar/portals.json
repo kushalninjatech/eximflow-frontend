@@ -1,0 +1,8 @@
+{
+  "share": {
+    "docCount": "{count, plural, one {مستند واحد} two {مستندان} few {# مستندات} many {# مستندًا} other {# مستند}}"
+  },
+  "people": {
+    "selectedCount": "{count, plural, one {سجل واحد} two {سجلان} few {# سجلات} many {# سجلًا} other {# سجل}}"
+  }
+}

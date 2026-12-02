@@ -1,0 +1,10 @@
+{
+  "insurance": {
+    "days": "{count, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}"
+  },
+  "claims": {
+    "evidence": {
+      "drop": "أفلت الملفات هنا أو اختر ملفات"
+    }
+  }
+}

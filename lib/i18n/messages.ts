@@ -12,7 +12,9 @@ export const enMessages: Messages = en;
  * Catalogues per locale beyond English. Each entry loads `messages/<locale>/index.ts` lazily once that
  * locale ships (wave F8). Missing keys fall back to English, key by key.
  */
-const catalogues: Partial<Record<Locale, () => Promise<{ default: Partial<Record<keyof Messages, MessageTree>> }>>> = {};
+const catalogues: Partial<Record<Locale, () => Promise<{ default: Partial<Record<keyof Messages, MessageTree>> }>>> = {
+  ar: () => import("@/messages/ar"),
+};
 
 /** Deep-merges `over` onto `base` (strings in `over` win; missing keys keep English). */
 export function mergeMessages<T extends MessageTree>(base: T, over: MessageTree | undefined): T {
