@@ -53,6 +53,7 @@ import {
   useWidgetData,
 } from "@/lib/api/reports/hooks";
 import {
+  PHONE_SEGMENTED,
   useDialogFocus,
   useReportLabels,
   useReportsT,
@@ -737,6 +738,7 @@ export function AddWidgetDialog({
             {tl("dashboard.kind")}
           </span>
           <Segmented
+            className={PHONE_SEGMENTED}
             label={tl("dashboard.kind")}
             value={kind}
             onChange={(k) => {
@@ -816,6 +818,7 @@ export function AddWidgetDialog({
             {tl("dashboard.size")}
           </span>
           <Segmented
+            className={PHONE_SEGMENTED}
             label={tl("dashboard.size")}
             value={size}
             onChange={setSize}

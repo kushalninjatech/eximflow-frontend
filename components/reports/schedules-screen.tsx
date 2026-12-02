@@ -678,6 +678,7 @@ function ScheduleDrawer({
         ) : undefined
       }
     >
+      <div className="px-5 py-4">
       {q.isPending ? (
         <div className="flex flex-col gap-3">
           <Skeleton className="h-5 w-1/2" />
@@ -829,6 +830,7 @@ function ScheduleDrawer({
           </section>
         </div>
       )}
+      </div>
     </Drawer>
   );
 }

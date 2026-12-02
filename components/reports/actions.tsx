@@ -80,7 +80,11 @@ export function ExportMenu({
       { report: def.key, format, query, columns, saved_view_id: viewId },
       {
         onQueued: () =>
-          toast(tl("export.preparing", { name: title }), { tone: "info" }),
+          // Short-lived: the "ready" toast with the download follows.
+          toast(tl("export.preparing", { name: title }), {
+            tone: "info",
+            duration: 2500,
+          }),
         onReady: (job) => {
           setBusy(false);
           const file = {

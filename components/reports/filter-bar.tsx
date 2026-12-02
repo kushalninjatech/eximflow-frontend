@@ -425,6 +425,8 @@ export function FilterEditor({
 /* ------------------------------------------------------------------ the bar */
 
 export interface ReportFilterBarProps {
+  /** False when the chart's figure is hidden for this role: no Table / Chart switch. */
+  chartable?: boolean;
   def: ReportDefinition;
   state: ReportViewState;
   onChange: (patch: Partial<ReportViewState>) => void;
@@ -553,6 +555,7 @@ export function ReportFilterBar({
   sheetOpen,
   onSheetOpen,
   groupRef,
+  chartable = true,
 }: ReportFilterBarProps) {
   const { tl } = useReportsT();
   const summary = useFilterSummary(def, labels, options, ctx);
@@ -624,7 +627,7 @@ export function ReportFilterBar({
     </label>
   );
 
-  const showToggle = def.chart && (
+  const showToggle = def.chart && chartable && (
     <Segmented
       size="sm"
       label={tl("viewer.showLabel")}
@@ -782,7 +785,7 @@ export function ReportFilterBar({
           </div>
         }
       >
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-5 px-5 py-4">
           {def.filters.map((f) => (
             <section key={f.key} className="flex flex-col gap-2">
               {(f.type === "date_range" ||

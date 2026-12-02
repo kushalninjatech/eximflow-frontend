@@ -206,7 +206,7 @@ test.describe("RPT-02 viewer", () => {
     ).toBeVisible();
 
     // reopen it from the catalogue: same state
-    await page.locator('a[href="/reports"]').first().click();
+    await page.locator('a[href="/reports"]:visible').first().click();
     await page
       .getByRole("link", { name: /Late lines by buyer \(team\)/ })
       .click();

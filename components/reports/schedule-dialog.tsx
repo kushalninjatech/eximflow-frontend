@@ -45,6 +45,7 @@ import {
   useUpdateSchedule,
 } from "@/lib/api/reports/hooks";
 import {
+  PHONE_SEGMENTED,
   useDialogFocus,
   useReportLabels,
   useReportsT,
@@ -448,6 +449,7 @@ export function ScheduleDialog({
             {tl("schedule.what")}
           </legend>
           <Segmented
+            className={PHONE_SEGMENTED}
             size="sm"
             label={tl("schedule.what")}
             value={draft.target?.kind ?? "report"}
@@ -536,6 +538,7 @@ export function ScheduleDialog({
             {tl("schedule.when")}
           </legend>
           <Segmented
+            className={PHONE_SEGMENTED}
             size="sm"
             label={tl("schedule.when")}
             value={draft.cadence.frequency}
@@ -655,6 +658,7 @@ export function ScheduleDialog({
 
         <Field label={tl("schedule.format")} error={errors.format}>
           <Segmented
+            className={PHONE_SEGMENTED}
             size="sm"
             label={tl("schedule.format")}
             value={formats.includes(draft.format) ? draft.format : formats[0]}

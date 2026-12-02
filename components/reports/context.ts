@@ -271,3 +271,7 @@ export function useDialogFocus<T extends HTMLElement>(enabled = true) {
   }, [enabled]);
   return ref;
 }
+
+/** Segmented controls in dialogs fill the row with 36 px segments on phones (the hit area grows to 44 px). */
+export const PHONE_SEGMENTED =
+  "max-md:flex max-md:w-full max-md:[&>button]:h-9 max-md:[&>button]:flex-1 max-md:[&>button]:justify-center";

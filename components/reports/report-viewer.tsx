@@ -192,6 +192,10 @@ function ReportFacts({
                 <span className="text-[13px] text-ink-4">
                   {tl("viewer.hiddenForRole")}
                 </span>
+              ) : result.total_count === 0 ? (
+                <span className="text-[22px] font-semibold leading-7 text-ink-4">
+                  —
+                </span>
               ) : (
                 <FactValue total={result.totals[f.column]} col={col} />
               )}
@@ -501,9 +505,11 @@ function ReportScreen({
   const chartSpec: ReportChartSpec | null = useMemo(() => {
     if (!def.chart) return null;
     const base = state.chart ? { ...def.chart, ...state.chart } : def.chart;
+    // A chart of a figure this role can't see has nothing to draw: the table carries the page.
+    if (hidden.includes(base.measure)) return null;
     // Sales: the chart follows the chosen dimension.
     return def.key === "sales" ? { ...base, dimension: "dimension" } : base;
-  }, [def.chart, def.key, state.chart]);
+  }, [def.chart, def.key, state.chart, hidden]);
   const showChart = !!chartSpec && state.show !== "table";
   const showTable = state.show !== "chart" || !chartSpec;
   const sideBySide =
@@ -669,6 +675,7 @@ function ReportScreen({
           groupRef={groupRef}
           sheetOpen={sheet}
           onSheetOpen={setSheet}
+          chartable={!!chartSpec}
           extra={
             def.key === "ageing" ||
             def.columns.some((c) => c.type === "money_base") ? (

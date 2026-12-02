@@ -461,7 +461,10 @@ export const reportsMockApi: ReportsApi = {
     if (!session().ai) throw mockError(409, "Purser is off for this workspace.", { code: "ai_feature_disabled", feature: "purser" }, "AI is off");
     assertRunnable(key);
     const result = runReport(data(), key, { ...query, cursor: null, limit: 500 }, engineCtx());
-    return mockResponse({ key, highlights: reportHighlights(result), confidence: 0.88, generated_at: new Date().toISOString() });
+    const highlights = reportHighlights(result);
+    // Findings read off exact totals are near-certain; the mock keeps a little doubt when it names a cause.
+    const confidence = highlights.some((h) => h.row_ids.length) ? 0.92 : 0.97;
+    return mockResponse({ key, highlights, confidence, generated_at: new Date().toISOString() });
   },
 
   async startExport(req: ReportExportRequest) {

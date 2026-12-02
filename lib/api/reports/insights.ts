@@ -43,6 +43,9 @@ export function reportHighlights(result: ReportResult): ReportHighlight[] {
   const blocking = result.rows.filter((r) => r.tone === "block");
   if (blocking.length) out.push({ text: `${blocking.length} ${blocking.length === 1 ? "row needs" : "rows need"} attention now (overdue or at risk).`, tone: "block", row_ids: blocking.map((r) => r.id), figure: { column: "rows", value: String(blocking.length) } });
 
+  const watch = result.rows.filter((r) => r.tone === "warn");
+  if (watch.length) out.push({ text: `${watch.length} ${watch.length === 1 ? "row is" : "rows are"} slipping (past due or close to a deadline): worth a look before they need attention.`, tone: "warn", row_ids: watch.map((r) => r.id), figure: { column: "rows", value: String(watch.length) } });
+
   const measure = headlineMeasure(result);
   if (measure) {
     const total = singleMoney(result.totals[measure]);
