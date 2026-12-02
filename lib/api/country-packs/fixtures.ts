@@ -18,10 +18,22 @@ export const PACK_PARAMETERS: Record<string, PackParameter[]> = {
     p("ens_lead_time_hours", "ENS lead time, deep-sea containers", "24", "hours", "2021-03-15", null, { sources: ["ICS2 release 3"] }),
     p("export_declaration_threshold_eur", "Oral/simplified export declaration limit", "1000", "EUR", "2016-05-01", null, { sources: ["UCC Delegated Regulation art. 137"] }),
   ],
+  GB: [
+    p("vat_rate_pct", "VAT standard rate", "20", "%", "2011-01-04", null, { sources: ["VAT Act 1994, s. 2"] }),
+  ],
+  BR: [
+    p("reintegra_rate_pct", "Reintegra credit on exported manufactured goods", "0.1", "%", "2018-06-01", null, { sources: ["Decreto 9.393/2018"], verify: "The rate changes by decree; confirm before claiming." }),
+  ],
+  TR: [
+    p("vat_rate_pct", "VAT standard rate", "20", "%", "2023-07-10", null, { sources: ["KDV Kanunu"] }),
+  ],
+  KE: [
+    p("idf_fee_pct", "Import declaration fee", "2.5", "%", "2023-07-01", null, { sources: ["Miscellaneous Fees and Levies Act"] }),
+  ],
   AE: [
     p("vat_rate_pct", "VAT standard rate", "5", "%", "2018-01-01", null, { sources: ["Federal Decree-Law No. 8 of 2017"] }),
   ],
 };
 
 /** Packs that exist (codes with a deep pack); anything else is 422 pack_not_found. */
-export const KNOWN_PACKS = ["IN", "US", "EU", "AE", "CN", "VN", "BD", "KE", "NG", "ZA", "MX", "CA", "JP", "KR", "TH", "ID", "EG", "MA"];
+export const KNOWN_PACKS = ["IN", "US", "EU", "GB", "AE", "BR", "CN", "VN", "TR", "BD", "KE", "NG", "ZA", "MX", "CA", "JP", "KR", "TH", "ID", "EG", "MA"];

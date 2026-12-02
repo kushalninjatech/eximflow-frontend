@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 import { Popover as RP } from "radix-ui";
 import { cn } from "@/lib/cn";
 import { getLocaleContext } from "@/lib/locale-context";
+import { getFirstDayOfWeek } from "@/lib/format";
 import { useFieldControl, withField, type FieldProps } from "./field";
 import { useUiT } from "./i18n";
 import { IconCalendar, IconChevronLeft, IconChevronRight, IconClock, IconGlobe } from "./icons";
@@ -15,7 +16,6 @@ import {
   addDays,
   addMonths,
   compareDates,
-  firstDayOfWeek,
   formatISODate,
   monthGrid,
   parseDateInput,
@@ -30,7 +30,7 @@ import {
 
 function useLocale() {
   const ctx = getLocaleContext();
-  return { locale: ctx.formatLocale, tz: ctx.timeZone };
+  return { locale: ctx.formatLocale, tz: ctx.timeZone, firstDay: getFirstDayOfWeek() };
 }
 
 /* ---------------------------------------------------------------- Calendar */
@@ -54,14 +54,14 @@ export interface CalendarProps {
 /** Month grid with full keyboard support: arrows (±1 day / ±1 week), PageUp/PageDown (month), Home/End (week). */
 export function Calendar({ value, range, onSelect, min, max, marks, month, months = 1, autoFocus, className }: CalendarProps) {
   const t = useUiT();
-  const { locale, tz } = useLocale();
+  const { locale, tz, firstDay } = useLocale();
   const today = todayIn(tz);
   const initial = value ?? range?.from ?? month ?? today;
   const [focus, setFocus] = useState<ISODate>(initial);
   const [view, setView] = useState<ISODate>(startOfMonth(initial));
   const [hover, setHover] = useState<ISODate | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  const first = firstDayOfWeek(locale);
+  const first = firstDay;
   const weekdays = useMemo(() => monthGrid(view, first).slice(0, 7).map((d) => formatISODate(d, locale, { weekday: "short" })), [view, first, locale]);
   const out = (d: ISODate) => (min && compareDates(d, min) < 0) || (max && compareDates(d, max) > 0);
 

@@ -12,6 +12,7 @@ import { toneDot, toneInk } from "@/lib/tone";
 import { getLocaleContext } from "@/lib/locale-context";
 import { useNow } from "@/lib/use-now";
 import { formatDecimal, minorUnits } from "../decimal";
+import { moneyFormatLocale } from "@/lib/format";
 import { IconLock } from "@/components/ui/icons";
 import { usePatternsT, type PatternsT } from "../i18n";
 import type { TotalValue } from "./totals";
@@ -21,7 +22,7 @@ export function MoneyText({ value, className, muted }: { value: Money | null | u
   if (!value) return <NotStated />;
   return (
     <span className={cn("mono whitespace-nowrap", className)}>
-      <span className={muted ? "text-ink-3" : "text-ink"}>{formatDecimal(value.amount, { scale: minorUnits(value.currency), locale: getLocaleContext().formatLocale })}</span>{" "}
+      <span className={muted ? "text-ink-3" : "text-ink"}>{formatDecimal(value.amount, { scale: minorUnits(value.currency), locale: moneyFormatLocale(value.currency) })}</span>{" "}
       <span className="text-[0.9em] text-ink-4" aria-label={t("common.currency", { code: value.currency })}>
         {value.currency}
       </span>

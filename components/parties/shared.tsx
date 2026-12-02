@@ -2,6 +2,7 @@
 
 // Shared pieces for the Parties screens (Group D): labels, status, role chips, section cards and the form drawer
 // every PTY dialog uses (PTY-02, 04, 05, 06, 08, 10, 11).
+import { uiLanguage } from "@/lib/format";
 import { useCallback, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
@@ -9,7 +10,6 @@ import { Drawer, Button } from "@/components/ui";
 import { RecordForm, StatusText, useForm, type FieldSpec, type FormState, type FormValues } from "@/components/patterns";
 import type { Tone } from "@/lib/api/core/types";
 import { ApiError } from "@/lib/api/core/errors";
-import { getLocaleContext } from "@/lib/locale-context";
 import type { PartyRole } from "@/lib/api/parties";
 import type { PartyStatus } from "@/lib/api/parties/logic";
 
@@ -252,7 +252,7 @@ export const LANGUAGES = ["en", "de", "fr", "es", "it", "nl", "pt", "pl", "tr", 
 export function languageName(code: string | null | undefined): string {
   if (!code) return "";
   try {
-    return new Intl.DisplayNames([getLocaleContext().uiLocale], { type: "language" }).of(code) ?? code;
+    return new Intl.DisplayNames([uiLanguage()], { type: "language" }).of(code) ?? code;
   } catch {
     return code;
   }

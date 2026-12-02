@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { resetLocaleContext, setLocaleContext } from "@/lib/locale-context";
 import { ApiError } from "@/lib/api/core";
 import { HOUR, DAY } from "@/lib/api/core/mock";
 import { approvalLimitsFixture } from "@/lib/api/settings/fixtures";
@@ -76,7 +77,10 @@ describe("assign mock", () => {
 });
 
 describe("deadline buckets", () => {
+  afterEach(() => resetLocaleContext());
+
   it("groups by expiry in tenant time", () => {
+    setLocaleContext({ firstDayOfWeek: 1 }); // weeks start on Monday
     // Wednesday 2 Dec 2026, 10:00 IST
     const now = Date.parse("2026-12-02T04:30:00Z");
     expect(deadlineBucket(new Date(now - HOUR).toISOString(), now)).toBe("overdue");
@@ -84,6 +88,13 @@ describe("deadline buckets", () => {
     expect(deadlineBucket(new Date(now + 2 * DAY).toISOString(), now)).toBe("week");
     expect(deadlineBucket("2026-12-06T17:00:00Z", now)).toBe("week"); // Sun 6 Dec, 22:30 IST
     expect(deadlineBucket("2026-12-06T19:00:00Z", now)).toBe("later"); // Mon 7 Dec, 00:30 IST
+  });
+
+  it("ends the week where the viewer's week ends", () => {
+    setLocaleContext({ firstDayOfWeek: 7 }); // weeks start on Sunday (en-US, en-IN)
+    const now = Date.parse("2026-12-02T04:30:00Z");
+    expect(deadlineBucket("2026-12-05T17:00:00Z", now)).toBe("week"); // Sat 5 Dec, 22:30 IST
+    expect(deadlineBucket("2026-12-06T04:30:00Z", now)).toBe("later"); // Sun 6 Dec starts the next week
   });
 });
 

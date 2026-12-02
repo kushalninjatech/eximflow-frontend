@@ -14,10 +14,17 @@ export interface LocaleContext {
   workspaceTimeZone?: string;
   /** ISO 4217 base currency of the workspace (for base-currency equivalents). */
   baseCurrency?: string;
+  /**
+   * First day of the week, ISO numbering (1 = Monday … 6 = Saturday, 7 = Sunday). The person's own choice, else
+   * the workspace locale's convention (en-US and en-IN Sunday, de-DE Monday, ar-EG Saturday). Unset → from formatLocale.
+   */
+  firstDayOfWeek?: number;
+  /** Month the workspace's fiscal year starts in (1 = January, 4 = April for India, 7 = July for Kenya). */
+  fiscalYearStartMonth?: number;
 }
 
 /** Before sign-in (and in unit tests): the demo workspace's defaults, so legacy mock screens read the same. */
-export const DEFAULT_LOCALE_CONTEXT: LocaleContext = { uiLocale: "en", formatLocale: "en-IN", timeZone: "Asia/Kolkata", workspaceTimeZone: "Asia/Kolkata", baseCurrency: "INR" };
+export const DEFAULT_LOCALE_CONTEXT: LocaleContext = { uiLocale: "en", formatLocale: "en-IN", timeZone: "Asia/Kolkata", workspaceTimeZone: "Asia/Kolkata", baseCurrency: "INR", fiscalYearStartMonth: 4 };
 
 let current: LocaleContext = DEFAULT_LOCALE_CONTEXT;
 

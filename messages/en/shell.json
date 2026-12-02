@@ -636,6 +636,13 @@
       "payment_overdue": "Overdue payments",
       "shipment_alert": "Shipment alerts",
       "export_ready": "Exports ready to download"
-    }
+    },
+    "weekStart": "First day of the week",
+    "weekStartWorkspace": "Workspace default ({day})",
+    "weekStartHint": "Calendars and date pickers start their weeks on this day. Saved on this device.",
+    "weekStartSaved": "Weeks now start on {day}",
+    "formats": "How numbers and dates look",
+    "formatsHint": "Set by your workspace ({locale}). Fiscal year starts in {month}.",
+    "formatsSample": "Sample"
   }
 }

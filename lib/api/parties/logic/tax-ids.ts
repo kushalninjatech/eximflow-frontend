@@ -260,6 +260,59 @@ export function validateEori(raw: string, memberState?: string): TaxIdResult {
   });
 }
 
+/* ---------------- United Kingdom, Brazil, Türkiye ---------------- */
+
+/** UK VAT: 9 digits, weights 8…2 plus the last two digits ≡ 0 or −55 (mod 97); 12-digit branch numbers check the first 9. */
+function gbVatCheck(n: string): boolean {
+  const d = n.slice(0, 9);
+  const total = [...d.slice(0, 7)].reduce((s, x, i) => s + Number(x) * (8 - i), 0) + Number(d.slice(7, 9));
+  return total % 97 === 0 || (total + 55) % 97 === 0;
+}
+export const validateGbVat = (raw: string) => {
+  const r = checkTaxId(normalizeTaxId(raw).replace(/^GB/, ""), { name: "UK VAT number", hint: "GB + 9 digits", pattern: /\d{9}(?:\d{3})?|GD[0-4]\d{2}|HA[5-9]\d{2}/, checksum: (v) => !/^\d/.test(v) || gbVatCheck(v), checksumStatus: "verified" });
+  return r.value === null ? r : { ...r, value: `GB${r.value}` };
+};
+export const validateGbEori = (raw: string) =>
+  checkTaxId(raw, { name: "EORI number", hint: "GB or XI + 12 digits", pattern: /(?:GB|XI)\d{12}(?:\d{3})?/, badPrefix: (v) => (["GB", "XI"].includes(v.slice(0, 2)) ? null : v.slice(0, 2)) });
+
+/** Brazilian CNPJ/CPF check digits: Σ digit × weight mod 11; < 2 → 0, else 11 − r. */
+function brCheck(body: string, weights: readonly number[]): number {
+  const r = weightedSum(body, weights) % 11;
+  return r < 2 ? 0 : 11 - r;
+}
+const CNPJ_W1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+const CNPJ_W2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+export const validateCnpj = (raw: string) =>
+  checkTaxId(raw, {
+    name: "CNPJ",
+    hint: "14 digits, e.g. 11.222.333/0001-81",
+    pattern: /\d{14}/,
+    checksum: (v) => !/^(\d)\1+$/.test(v) && brCheck(v.slice(0, 12), CNPJ_W1) === Number(v[12]) && brCheck(v.slice(0, 13), CNPJ_W2) === Number(v[13]),
+    checksumStatus: "verified",
+  });
+export const validateCpf = (raw: string) =>
+  checkTaxId(raw, {
+    name: "CPF",
+    hint: "11 digits, e.g. 123.456.789-09",
+    pattern: /\d{11}/,
+    checksum: (v) => !/^(\d)\1+$/.test(v) && brCheck(v.slice(0, 9), [10, 9, 8, 7, 6, 5, 4, 3, 2]) === Number(v[9]) && brCheck(v.slice(0, 10), [11, 10, 9, 8, 7, 6, 5, 4, 3, 2]) === Number(v[10]),
+    checksumStatus: "verified",
+  });
+
+/** Turkish VKN (vergi kimlik numarası): community check digit, so a mismatch is a warning. */
+export function vknCheckDigit(first9: string): number {
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    const tmp = (Number(first9[i]) + 9 - i) % 10;
+    if (tmp === 0) continue;
+    const v = (tmp * 2 ** (9 - i)) % 9;
+    sum += v === 0 ? 9 : v;
+  }
+  return (10 - (sum % 10)) % 10;
+}
+export const validateVkn = (raw: string) =>
+  checkTaxId(raw, { name: "VKN", hint: "10 digits", pattern: /\d{10}/, checksum: (v) => vknCheckDigit(v.slice(0, 9)) === Number(v[9]), checksumStatus: "unofficial" });
+
 /* ---------------- the table ---------------- */
 
 const TAX_ID_TYPES: Record<string, TaxIdType[]> = {
@@ -269,6 +322,15 @@ const TAX_ID_TYPES: Record<string, TaxIdType[]> = {
     type("PAN", "Permanent Account Number", "5 letters, 4 digits, 1 letter", validatePan, { holder: "any" }),
   ],
   US: [type("EIN", "Employer Identification Number", "9 digits", validateEin)],
+  GB: [
+    type("VAT", "VAT registration number", "GB + 9 digits", validateGbVat, { checksum: "verified" }),
+    type("EORI", "EORI number", "GB + 12 digits", validateGbEori),
+  ],
+  BR: [
+    type("CNPJ", "CNPJ (company tax number)", "14 digits, e.g. 11.222.333/0001-81", validateCnpj, { checksum: "verified" }),
+    type("CPF", "CPF (individual tax number)", "11 digits", validateCpf, { holder: "individual", checksum: "verified" }),
+  ],
+  TR: [type("VKN", "Tax identification number (VKN)", "10 digits", validateVkn, { checksum: "unofficial" })],
   AE: [type("TRN", "Tax Registration Number", "15 digits", shape("TRN", "15 digits", /\d{15}/))],
   VN: [type("MST", "Tax code (Mã số thuế)", "10 or 13 digits; 12 for individuals", validateMst, { holder: "any", checksum: "unofficial" })],
   KE: [type("PIN", "KRA Personal Identification Number", "A or P + 9 digits + 1 letter", shape("KRA PIN", "A or P, 9 digits, 1 letter", /[AP]\d{9}[A-Z]/), { holder: "any" })],

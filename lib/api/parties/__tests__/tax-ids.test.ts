@@ -105,14 +105,16 @@ describe("validateTaxIds (PackForm)", () => {
   it("resolves the pack from the party's country", () => {
     expect(packFor("DE")).toBe("EU");
     expect(packFor("in")).toBe("IN");
-    expect(packFor("BR")).toBe("_global");
+    expect(packFor("BR")).toBe("BR");
+    expect(packFor("AR")).toBe("_global");
     expect(taxIdTypesFor("FR").map((t) => t.code)).toEqual(["VAT", "EORI"]);
-    expect(taxIdTypesFor("BR")).toEqual([]);
+    expect(taxIdTypesFor("GB").map((t) => t.code)).toEqual(["VAT", "EORI"]);
+    expect(taxIdTypesFor("AR")).toEqual([]);
   });
 
   it("keeps untyped ids and every id in a country without a deep pack", () => {
     expect(validateTaxId("DE", { type: "other", value: "hrb 1234 " })).toMatchObject({ ok: true, type: "OTHER", value: "HRB1234" });
-    expect(validateTaxId("BR", { type: "CNPJ", value: "12.345.678/0001-95" })).toMatchObject({ ok: true, type: "CNPJ", value: "12345678000195" });
+    expect(validateTaxId("AR", { type: "CUIT", value: "30-71234567-1" })).toMatchObject({ ok: true, type: "CUIT", value: "30712345671" });
   });
 
   it("refuses a type the pack doesn't know, listing the allowed ones", () => {
@@ -151,5 +153,28 @@ describe("validateTaxIds (PackForm)", () => {
       expect(r.issues, `${p.legal_name}: ${JSON.stringify(r.issues)}`).toEqual([]);
       expect(r.taxIds).toEqual(p.tax_ids);
     }
+  });
+});
+
+describe("United Kingdom, Brazil and Türkiye", () => {
+  it("checks UK VAT and EORI numbers", () => {
+    expect(validateTaxId("GB", { type: "VAT", value: "GB 980 7806 84" })).toMatchObject({ ok: true, value: "GB980780684" });
+    expect(validateTaxId("GB", { type: "VAT", value: "980780685" })).toMatchObject({ ok: false, code: "tax_id_checksum" });
+    expect(validateTaxId("GB", { type: "EORI", value: "GB980780684000" })).toMatchObject({ ok: true, value: "GB980780684000" });
+    expect(validateTaxId("GB", { type: "EORI", value: "DE980780684000" })).toMatchObject({ ok: false, code: "tax_id_format" });
+  });
+
+  it("checks CNPJ and CPF check digits", () => {
+    expect(validateTaxId("BR", { type: "CNPJ", value: "11.222.333/0001-81" })).toMatchObject({ ok: true, value: "11222333000181" });
+    expect(validateTaxId("BR", { type: "CNPJ", value: "11.222.333/0001-82" })).toMatchObject({ ok: false, code: "tax_id_checksum" });
+    expect(validateTaxId("BR", { type: "CNPJ", value: "11111111111111" })).toMatchObject({ ok: false, code: "tax_id_checksum" });
+    expect(validateTaxId("BR", { type: "CPF", value: "123.456.789-09" })).toMatchObject({ ok: true, value: "12345678909" });
+    expect(validateTaxId("BR", { type: "CPF", value: "123.456.789-00" })).toMatchObject({ ok: false, code: "tax_id_checksum" });
+  });
+
+  it("warns, but keeps, a VKN whose community check digit fails", () => {
+    expect(validateTaxId("TR", { type: "VKN", value: "1234567890" })).toMatchObject({ ok: true, value: "1234567890" });
+    expect(validateTaxId("TR", { type: "VKN", value: "1234567891" })).toMatchObject({ ok: true, warning: "tax_id_checksum" });
+    expect(validateTaxId("TR", { type: "VKN", value: "12345" })).toMatchObject({ ok: false, code: "tax_id_format" });
   });
 });

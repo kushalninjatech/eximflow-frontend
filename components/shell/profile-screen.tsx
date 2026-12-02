@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { TextInput } from "@/components/ui/text-input";
 import { errorMessage } from "@/lib/api/core";
-import { formatTime, formatZoneName } from "@/lib/format";
+import { formatDate, formatMoney, formatNumber, formatTime, formatZoneName, monthName, weekdayNames } from "@/lib/format";
 import { LOCALES, LOCALE_NAMES, type Locale } from "@/lib/i18n";
 import { useTheme, type Density, type ThemePreference } from "@/lib/theme";
 import { useNow } from "@/lib/use-now";
@@ -176,7 +176,7 @@ function SignatureSection() {
 function RegionSection() {
   const t = useT("shell");
   const toast = useToast();
-  const { prefs, setLocale, setTimeZone } = usePreferences();
+  const { prefs, setLocale, setTimeZone, setWeekStart } = usePreferences();
   const locale = prefs.locale;
   const zones = useMemo(() => timeZones(), []);
   const now = useNow(30_000);
@@ -231,6 +231,61 @@ function RegionSection() {
           )}
         </span>
       </div>
+      <WeekStartField value={prefs.weekStart} workspaceDay={prefs.workspaceFirstDayOfWeek} onChange={setWeekStart} />
+      <FormatsSample locale={prefs.formatLocale} fiscalMonth={prefs.fiscalYearStartMonth} currency={prefs.baseCurrency} />
+    </div>
+  );
+}
+
+/** ISO weekday (1 Monday … 7 Sunday) → its long name in the UI language. */
+function dayName(iso: number): string {
+  return weekdayNames("long", 1)[iso - 1];
+}
+
+function WeekStartField({ value, workspaceDay, onChange }: { value: number | null; workspaceDay: number; onChange: (day: number | null) => void }) {
+  const t = useT("shell");
+  const toast = useToast();
+  return (
+    <label className="flex flex-col gap-1.5">
+      <span className="text-[13px] font-medium text-ink-2">{t("profile.weekStart")}</span>
+      <select
+        value={value ?? ""}
+        onChange={(e) => {
+          const day = e.target.value ? Number(e.target.value) : null;
+          onChange(day);
+          toast(t("profile.weekStartSaved", { day: dayName(day ?? workspaceDay) }));
+        }}
+        className="h-10 rounded-control border border-control bg-panel px-3 text-[14px] text-ink outline-none focus:border-action max-md:h-11"
+      >
+        <option value="">{t("profile.weekStartWorkspace", { day: dayName(workspaceDay) })}</option>
+        {[1, 6, 7].map((d) => (
+          <option key={d} value={d}>
+            {dayName(d)}
+          </option>
+        ))}
+      </select>
+      <span className="text-[12.5px] text-ink-4">{t("profile.weekStartHint")}</span>
+    </label>
+  );
+}
+
+/** What the workspace's formats look like (numbers, money, dates, fiscal year): set per workspace, shown here. */
+function FormatsSample({ locale, fiscalMonth, currency }: { locale: string; fiscalMonth: number; currency: string }) {
+  const t = useT("shell");
+  const sample = "2026-12-04T09:30:00Z";
+  const month = monthName(fiscalMonth);
+  return (
+    <div data-testid="formats-sample" className="flex flex-col gap-1.5 rounded-card border border-hairline bg-subtle px-3.5 py-3">
+      <span className="text-[13px] font-medium text-ink-2">{t("profile.formats")}</span>
+      <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[13px]">
+        <dt className="text-ink-4">{t("profile.formatsSample")}</dt>
+        <dd className="m-0 flex flex-wrap gap-x-3 gap-y-0.5 text-ink">
+          <span className="mono tabular" dir="ltr">{formatNumber("1234567.89", 2, locale)}</span>
+          <span className="mono tabular" dir="ltr">{formatMoney({ amount: "1234567.89", currency: currency || "USD" }, { locale })}</span>
+          <span className="tabular">{formatDate(sample, { day: "numeric", month: "short", year: "numeric" }, undefined, locale)}</span>
+        </dd>
+      </dl>
+      <span className="text-[12.5px] text-ink-4">{t("profile.formatsHint", { locale, month })}</span>
     </div>
   );
 }

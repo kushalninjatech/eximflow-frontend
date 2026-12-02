@@ -4,9 +4,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Tone } from "@/lib/api/core/types";
 import { addDays, addMonths, dayKey, daysOf, formatDay, monthGrid, monthStart, weekStart } from "@/lib/dates";
-import { formatTime } from "@/lib/format";
+import { formatTime, weekdayNames } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import { getLocaleContext } from "@/lib/locale-context";
 import { usePatternsT, type PatternsT } from "@/components/patterns/i18n";
 
 export interface CalendarEvent {
@@ -30,12 +29,6 @@ const EVENT: Record<Tone, string> = {
 };
 const EVENT_TEXT: Record<Tone, string> = { block: "text-block-ink", warn: "text-warn-ink", info: "text-action", ok: "text-ok-ink", neutral: "text-ink-3" };
 const DOT: Record<Tone, string> = { block: "bg-block", warn: "bg-warn", info: "bg-action", ok: "bg-ok", neutral: "bg-ink-4" };
-/** Monday-first short weekday names in the viewer's language. */
-function weekdays(): string[] {
-  const f = new Intl.DateTimeFormat(getLocaleContext().uiLocale.replace(/-X[AB]$/, ""), { weekday: "short", timeZone: "UTC" });
-  // 2026-11-30 is a Monday.
-  return Array.from({ length: 7 }, (_, i) => f.format(new Date(Date.UTC(2026, 10, 30 + i))));
-}
 
 const isDay = (at: string) => /^\d{4}-\d{2}-\d{2}$/.test(at);
 const dayOf = (e: CalendarEvent) => (isDay(e.at) ? e.at : dayKey(e.at));
@@ -65,7 +58,7 @@ function EventChip({ e, compact }: { e: CalendarEvent; compact?: boolean }) {
 /** Week / month calendar shared by every list page. Days are in the tenant's time zone. */
 export function Calendar({ label, events, now, caption, defaultMode = "week" }: { label: string; events: CalendarEvent[]; now: number; caption?: string; defaultMode?: "week" | "month" }) {
   const t = usePatternsT();
-  const DOW = weekdays();
+  const DOW = weekdayNames("short");
   const today = dayKey(now);
   const [mode, setMode] = useState<"week" | "month">(defaultMode);
   const [anchor, setAnchor] = useState(today);
@@ -96,13 +89,13 @@ export function Calendar({ label, events, now, caption, defaultMode = "week" }: 
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex items-center gap-2">
           <button type="button" aria-label={mode === "week" ? t("viewsUi.calendar.prevWeek") : t("viewsUi.calendar.prevMonth")} onClick={() => go(-1)} className={btn}>
-            ‹
+            <span aria-hidden="true" className="inline-block rtl:-scale-x-100">‹</span>
           </button>
           <h2 className="m-0 min-w-[150px] text-center text-[14px] font-semibold" aria-live="polite">
             {title}
           </h2>
           <button type="button" aria-label={mode === "week" ? t("viewsUi.calendar.nextWeek") : t("viewsUi.calendar.nextMonth")} onClick={() => go(1)} className={btn}>
-            ›
+            <span aria-hidden="true" className="inline-block rtl:-scale-x-100">›</span>
           </button>
           {!inView && (
             <button type="button" onClick={() => setAnchor(today)} className="ms-1 text-[12.5px] font-medium text-action hover:underline touch:min-h-11">

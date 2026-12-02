@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import type { Tone } from "@/lib/api/core/types";
 import { cn } from "@/lib/cn";
 import { getLocaleContext } from "@/lib/locale-context";
+import { moneyFormatLocale } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { toneDot, toneSoft } from "@/lib/tone";
 import { Sparkline } from "./chart/sparkline";
@@ -43,7 +44,8 @@ export function Flag({ country, size = 16, className, title }: { country: string
 /** Localised country name ("DE" → "Germany"). */
 export function countryName(code: string, locale = getLocaleContext().uiLocale): string {
   try {
-    return new Intl.DisplayNames([locale.split("-")[0]], { type: "region" }).of(code.toUpperCase()) ?? code;
+    // Pseudo-locales (en-XA, ar-XB) are English underneath.
+    return new Intl.DisplayNames([/-X[AB]$/.test(locale) ? "en" : locale.split("-")[0]], { type: "region" }).of(code.toUpperCase()) ?? code;
   } catch {
     return code;
   }
@@ -150,13 +152,14 @@ export interface MoneyTextProps {
 /** "12,450.00 USD": exact amount in tabular figures, ISO code muted after. Never rounded silently. */
 export function MoneyText({ amount, currency, base, baseInline, accounting, signed, compact, hidden, className, size = "md" }: MoneyTextProps) {
   const t = useUiT();
-  const locale = getLocaleContext().formatLocale;
+  // Lakhs and crores for rupees only; other currencies group in thousands even in an Indian workspace.
+  const locale = moneyFormatLocale(currency);
   if (hidden) return <HiddenForRole className={className} />;
   if (amount === null || amount === undefined || amount === "") return <NotStated className={className} />;
   const exact = formatAmount(amount, currency, { locale, accounting, signed });
   const body = compact ? formatCompact(amount, moneyLocale(locale, currency)) : exact;
   const sizes = { sm: "text-[12.5px]", md: "text-[13.5px]", lg: "text-[16px] font-semibold", xl: "text-[24px] font-semibold tracking-[-0.01em]" };
-  const baseText = base ? t("money.baseEquivalent", { amount: formatAmount(base.amount, base.currency, { locale }), currency: base.currency, rate: base.rate ?? "", date: base.date ?? "" }) : null;
+  const baseText = base ? t("money.baseEquivalent", { amount: formatAmount(base.amount, base.currency, { locale: moneyFormatLocale(base.currency) }), currency: base.currency, rate: base.rate ?? "", date: base.date ?? "" }) : null;
   const main = (
     <span dir="ltr" className={cn("inline-flex items-baseline gap-1 tabular-nums text-ink", sizes[size], className)}>
       <span>{body}</span>
