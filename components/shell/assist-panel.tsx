@@ -115,7 +115,7 @@ function PurserDefault() {
         <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
           {prompts.map((k) => (
             <li key={k}>
-              <button type="button" onClick={() => ask(t(k))} className="w-full rounded-control border border-line bg-panel px-3 py-2.5 text-start text-[13px] text-ink-2 transition-colors hover:border-ink-6 hover:bg-subtle max-md:min-h-11">
+              <button type="button" onClick={() => ask(t(k))} className="w-full rounded-control border border-line bg-panel px-3 py-2.5 text-start text-[13px] text-ink-2 transition-colors hover:border-ink-6 hover:bg-subtle max-md:min-h-11 pointer-coarse:min-h-11">
                 {t(k)}
               </button>
             </li>
@@ -148,7 +148,7 @@ function PurserDefault() {
             placeholder={t("assist.askPlaceholder")}
             className="min-h-10 flex-1 resize-none border-0 bg-transparent px-1.5 py-1 text-[13.5px] text-ink outline-none placeholder:text-ink-5"
           />
-          <button type="submit" disabled={!q.trim()} className="press h-8 shrink-0 rounded-[8px] bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-40 max-md:h-11">
+          <button type="submit" disabled={!q.trim()} className="press h-8 shrink-0 rounded-[8px] bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-40 max-md:h-11 pointer-coarse:h-11">
             {t("assist.ask")}
           </button>
         </div>
@@ -211,6 +211,24 @@ export function AssistPanel() {
     .sort((a, b) => a.order - b.order);
   const current = merged.find((x) => x.id === assistTab) ?? merged[0];
 
+  // Below 1280 px the panel covers the page: it is a moment, not a layout. It closes when the page changes and
+  // never comes back on its own when the app opens (the remembered state is for the side-by-side panel).
+  const pathname = usePathname();
+  const shownOn = useRef<string | null>(null);
+  useEffect(() => {
+    if (!assistOpen || wide) {
+      shownOn.current = null;
+      return;
+    }
+    if (shownOn.current === null) shownOn.current = pathname;
+    else if (shownOn.current !== pathname) shell.closeAssist();
+  }, [assistOpen, wide, pathname, shell]);
+  useEffect(() => {
+    if (!window.matchMedia("(min-width: 1280px)").matches) shell.closeAssist();
+    // Mount only: a remembered open panel stays closed on smaller screens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     if (!assistOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -232,7 +250,7 @@ export function AssistPanel() {
           "flex w-[400px] shrink-0 flex-col border-line bg-panel",
           overlay
             ? "fixed inset-y-0 end-0 z-[80] border-s shadow-[0_24px_64px_-16px_rgb(15_21_32/0.4)] motion-safe:animate-[sheet-in-right_240ms_var(--ease-out-expo)] max-shell:inset-0 max-shell:w-full max-shell:border-0"
-            : "sticky top-14 h-[calc(100dvh-64px)] rounded-panel border motion-safe:animate-[sheet-in-right_240ms_var(--ease-out-expo)]",
+            : "sticky top-14 h-[calc(var(--dvh)-64px)] rounded-panel border motion-safe:animate-[sheet-in-right_240ms_var(--ease-out-expo)]",
         )}
       >
         <div className="flex h-12 shrink-0 items-center gap-1 border-b border-line ps-2 pe-1.5 max-shell:h-14 max-shell:pt-[env(safe-area-inset-top)]">
@@ -247,7 +265,7 @@ export function AssistPanel() {
                 aria-controls="assist-tabpanel"
                 onClick={() => shell.openAssist(x.id)}
                 className={cn(
-                  "flex h-8 shrink-0 items-center gap-1.5 rounded-[7px] px-2 text-[12.5px] font-medium transition-colors max-shell:h-11 [&[aria-selected=false]>svg]:hidden",
+                  "flex h-8 shrink-0 items-center gap-1.5 rounded-[7px] px-2 text-[12.5px] font-medium transition-colors max-shell:h-11 pointer-coarse:h-11 [&[aria-selected=false]>svg]:hidden",
                   x.id === current.id ? "bg-hover text-ink" : "text-ink-4 hover:text-ink",
                 )}
               >
@@ -257,7 +275,7 @@ export function AssistPanel() {
               </button>
             ))}
           </div>
-          <button type="button" onClick={shell.closeAssist} aria-label={t("assist.close")} className="flex size-8 shrink-0 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink max-shell:size-11">
+          <button type="button" onClick={shell.closeAssist} aria-label={t("assist.close")} className="flex size-8 shrink-0 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink max-shell:size-11 pointer-coarse:size-11">
             <ShellIcon name="close" size={15} />
           </button>
         </div>

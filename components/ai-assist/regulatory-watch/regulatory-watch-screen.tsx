@@ -178,7 +178,7 @@ export function RegulatoryWatchScreen() {
               type="button"
               aria-pressed={!pack}
               onClick={() => setPack(null)}
-              className={cn("h-8 shrink-0 rounded-full border px-3 text-[12.5px] transition-colors max-md:h-11", !pack ? "border-ink bg-ink text-on-ink" : "border-line text-ink-3 hover:border-ink-6 hover:text-ink")}
+              className={cn("h-8 shrink-0 rounded-full border px-3 text-[12.5px] transition-colors max-md:h-11 pointer-coarse:h-11", !pack ? "border-ink bg-ink text-on-ink" : "border-line text-ink-3 hover:border-ink-6 hover:text-ink")}
             >
               {t("regwatch.allPacks")}
             </button>
@@ -190,7 +190,7 @@ export function RegulatoryWatchScreen() {
                 title={name}
                 onClick={() => setPack(pack === code ? null : code)}
                 className={cn(
-                  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12.5px] transition-colors max-md:h-11",
+                  "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[12.5px] transition-colors max-md:h-11 pointer-coarse:h-11",
                   pack === code ? "border-ink bg-ink text-on-ink" : "border-line text-ink-3 hover:border-ink-6 hover:text-ink",
                 )}
               >

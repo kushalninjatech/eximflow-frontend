@@ -191,7 +191,7 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
   const summary: Partial<ImportJob["summary"]> = job?.summary ?? {};
 
   return (
-    <div data-screen="IMX-02" className={cn("flex min-h-[100dvh] flex-col bg-canvas", className)}>
+    <div data-screen="IMX-02" className={cn("flex min-h-[var(--dvh)] flex-col bg-canvas", className)}>
       <header className="glass sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-line px-4 md:px-6">
         <IconSpreadsheet size={18} className="text-ink-4" />
         <h1 className="m-0 min-w-0 flex-1 truncate text-[15px] font-semibold">{t("import.title", { noun })}</h1>
@@ -204,7 +204,7 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
           ))}
         </ol>
         <span className="text-[12px] text-ink-3 md:hidden">{t("import.stepOf", { n: Math.min(current + 1, STEPS.length), count: STEPS.length })}</span>
-        <Link href={closeHref} className="flex h-8 items-center rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover hover:text-ink max-md:h-11">
+        <Link href={closeHref} className="flex h-8 items-center rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover hover:text-ink max-md:h-11 pointer-coarse:h-11">
           {step === "done" ? t("import.done") : t("common.close")}
         </Link>
       </header>
@@ -225,7 +225,7 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
             {!fixedKind && (
               <div role="radiogroup" aria-label={t("import.what")} className="flex flex-wrap gap-2">
                 {kinds.map((k) => (
-                  <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={cn("h-9 rounded-full border px-3.5 text-[13px] max-md:h-11", kind === k ? "border-ink bg-ink text-on-ink" : "border-control bg-panel text-ink-2 hover:bg-subtle")}>
+                  <button key={k} type="button" role="radio" aria-checked={kind === k} onClick={() => setKind(k)} className={cn("h-9 rounded-full border px-3.5 text-[13px] max-md:h-11 pointer-coarse:h-11", kind === k ? "border-ink bg-ink text-on-ink" : "border-control bg-panel text-ink-2 hover:bg-subtle")}>
                     {t(`import.kindLabels.${k}`)}
                   </button>
                 ))}
@@ -234,7 +234,7 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
             <div className="overflow-x-auto rounded-card border border-line">
               <table className="w-full border-collapse text-[13px]">
                 <thead>
-                  <tr className="bg-subtle text-left text-[12px] text-ink-4">
+                  <tr className="bg-subtle text-start text-[12px] text-ink-4">
                     <th className="px-3 py-2 font-medium">{t("import.column")}</th>
                     <th className="px-3 py-2 font-medium">{t("import.example")}</th>
                     <th className="px-3 py-2 font-medium max-md:hidden">{t("import.note")}</th>
@@ -245,7 +245,7 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
                     <tr key={x.field} className="border-t border-line-soft">
                       <td className="px-3 py-2 font-medium">
                         {x.header}
-                        {x.required && <span className="ml-1 text-[11px] font-normal text-block-ink">{t("common.required")}</span>}
+                        {x.required && <span className="ms-1 text-[11px] font-normal text-block-ink">{t("common.required")}</span>}
                       </td>
                       <td className="mono px-3 py-2 text-[12.5px] text-ink-3">{x.example}</td>
                       <td className="px-3 py-2 text-[12.5px] text-ink-4 max-md:hidden">{x.note}</td>
@@ -255,14 +255,14 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
               </table>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" onClick={() => void downloadImportTemplate(kind, "xlsx")} className="inline-flex h-9 items-center gap-2 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 hover:bg-subtle max-md:h-11">
+              <button type="button" onClick={() => void downloadImportTemplate(kind, "xlsx")} className="inline-flex h-9 items-center gap-2 rounded-control border border-control bg-panel px-3 text-[13px] text-ink-2 hover:bg-subtle max-md:h-11 pointer-coarse:h-11">
                 <IconDownload size={14} />
                 {t("import.downloadXlsx")}
               </button>
-              <button type="button" onClick={() => void downloadImportTemplate(kind, "csv")} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
+              <button type="button" onClick={() => void downloadImportTemplate(kind, "csv")} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
                 {t("import.downloadCsv")}
               </button>
-              <button type="button" onClick={() => setStep("upload")} className="ml-auto h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink max-md:h-11 max-md:w-full">
+              <button type="button" onClick={() => setStep("upload")} className="ms-auto h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink max-md:h-11 pointer-coarse:h-11 max-md:w-full">
                 {t("import.haveFile")}
               </button>
             </div>
@@ -292,10 +292,10 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
               <input ref={fileRef} type="file" hidden accept=".xlsx,.xls,.csv,.tsv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(e) => e.target.files?.[0] && void send(e.target.files[0])} />
             </button>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <button type="button" onClick={() => setStep("template")} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
+              <button type="button" onClick={() => setStep("template")} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
                 {t("import.back")}
               </button>
-              <button type="button" onClick={async () => void send(await sampleFile())} className="h-9 rounded-control px-3 text-[13px] text-action hover:bg-action-tint max-md:h-11">
+              <button type="button" onClick={async () => void send(await sampleFile())} className="h-9 rounded-control px-3 text-[13px] text-action hover:bg-action-tint max-md:h-11 pointer-coarse:h-11">
                 {t("import.trySample")}
               </button>
             </div>
@@ -329,7 +329,7 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
                         value={chosen ?? "ignore"}
                         onChange={(e) => setMapping((m) => ({ ...Object.fromEntries(Object.entries(m).filter(([, v]) => v !== e.target.value)), [column]: e.target.value as ImportField }))}
                         aria-label={t("import.fieldFor", { column: h })}
-                        className={cn("h-9 w-full rounded-control border bg-panel px-2.5 text-[13.5px] outline-none focus:border-action max-md:h-11", chosen && chosen !== "ignore" ? "border-control text-ink" : "border-dashed border-ink-6 text-ink-4")}
+                        className={cn("h-9 w-full rounded-control border bg-panel px-2.5 text-[13.5px] outline-none focus:border-action max-md:h-11 pointer-coarse:h-11", chosen && chosen !== "ignore" ? "border-control text-ink" : "border-dashed border-ink-6 text-ink-4")}
                       >
                         <option value="ignore">{t("import.dontImport")}</option>
                         {tpl.fields.map((x) => (
@@ -363,11 +363,11 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
                   {t("import.oneOf", { fields: g.map(fieldLabel).join(" / ") })}
                 </span>
               ))}
-              <span className="ml-auto flex gap-2 max-md:w-full">
-                <button type="button" onClick={() => setStep("upload")} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
+              <span className="ms-auto flex gap-2 max-md:w-full">
+                <button type="button" onClick={() => setStep("upload")} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
                   {t("import.back")}
                 </button>
-                <button type="button" disabled={missing.length > 0 || missingOneOf.length > 0 || confirmMapping.isPending} onClick={() => void check()} className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink disabled:opacity-40 max-md:h-11 max-md:flex-1">
+                <button type="button" disabled={missing.length > 0 || missingOneOf.length > 0 || confirmMapping.isPending} onClick={() => void check()} className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink disabled:opacity-40 max-md:h-11 pointer-coarse:h-11 max-md:flex-1">
                   {confirmMapping.isPending ? t("import.checking") : t("import.checkRows", { count: job.row_count })}
                 </button>
               </span>
@@ -411,17 +411,17 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
             <div className="flex flex-wrap items-center justify-end gap-2">
               {step === "fix" ? (
                 <>
-                  <span className="mr-auto text-[12.5px] text-ink-4">{stillInvalid ? t("import.stillInvalid", { count: stillInvalid }) : t("import.allFixed")}</span>
-                  <button type="button" onClick={() => setStep("confirm")} className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink max-md:h-11 max-md:w-full">
+                  <span className="me-auto text-[12.5px] text-ink-4">{stillInvalid ? t("import.stillInvalid", { count: stillInvalid }) : t("import.allFixed")}</span>
+                  <button type="button" onClick={() => setStep("confirm")} className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink max-md:h-11 pointer-coarse:h-11 max-md:w-full">
                     {stillInvalid ? t("import.skipRest") : t("import.continue")}
                   </button>
                 </>
               ) : (
                 <>
-                  <button type="button" onClick={() => setStep((summary.invalid ?? 0) > 0 ? "fix" : "map")} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
+                  <button type="button" onClick={() => setStep((summary.invalid ?? 0) > 0 ? "fix" : "map")} className="h-9 rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
                     {t("import.back")}
                   </button>
-                  <button type="button" disabled={confirm.isPending || (summary.valid ?? 0) === 0} onClick={() => void finish()} className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink disabled:opacity-40 max-md:h-11 max-md:flex-1">
+                  <button type="button" disabled={confirm.isPending || (summary.valid ?? 0) === 0} onClick={() => void finish()} className="h-9 rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink disabled:opacity-40 max-md:h-11 pointer-coarse:h-11 max-md:flex-1">
                     {confirm.isPending ? t("create.creating") : t("import.create", { count: summary.valid ?? 0, noun })}
                   </button>
                 </>
@@ -439,7 +439,7 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
             <p className="m-0 max-w-md text-[13.5px] text-ink-3">{t("import.createdBody", { skipped: job.summary.skipped ?? 0 })}</p>
             <div className="mt-2 flex flex-wrap justify-center gap-2">
               {resultHref && (
-                <Link href={resultHref(kind)} className="flex h-9 items-center rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink hover:text-on-ink max-md:h-11">
+                <Link href={resultHref(kind)} className="flex h-9 items-center rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink hover:text-on-ink max-md:h-11 pointer-coarse:h-11">
                   {t("import.open", { noun })}
                 </Link>
               )}
@@ -451,7 +451,7 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
                   setFixRows(null);
                   setStep("upload");
                 }}
-                className="h-9 rounded-control border border-control bg-panel px-3.5 text-[13px] text-ink-2 hover:bg-subtle max-md:h-11"
+                className="h-9 rounded-control border border-control bg-panel px-3.5 text-[13px] text-ink-2 hover:bg-subtle max-md:h-11 pointer-coarse:h-11"
               >
                 {t("import.another")}
               </button>

@@ -137,7 +137,7 @@ function ListBox({
               aria-disabled={o.disabled || undefined}
               onClick={() => !o.disabled && onPick(o)}
               onMouseMove={() => onHover(i)}
-              className={cn("flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13.5px] max-md:min-h-11", i === active && "bg-subtle", o.disabled && "cursor-not-allowed opacity-50")}
+              className={cn("flex min-h-9 cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13.5px] max-md:min-h-11 pointer-coarse:min-h-11", i === active && "bg-subtle", o.disabled && "cursor-not-allowed opacity-50")}
             >
               {multi && (
                 <span aria-hidden="true" className={cn("flex size-4 shrink-0 items-center justify-center rounded-[5px] border", sel ? "border-action bg-action text-on-action" : "border-ink-6 bg-panel")}>
@@ -349,7 +349,7 @@ export function Combobox(props: ComboboxProps) {
                   aria-selected={false}
                   onClick={add}
                   onMouseMove={() => setActive(filtered.length)}
-                  className={cn("mt-1 flex min-h-9 cursor-pointer items-center gap-2 rounded-md border-t border-hairline px-2.5 py-1.5 text-[13.5px] font-medium text-action max-md:min-h-11", active === filtered.length && "bg-subtle")}
+                  className={cn("mt-1 flex min-h-9 cursor-pointer items-center gap-2 rounded-md border-t border-hairline px-2.5 py-1.5 text-[13.5px] font-medium text-action max-md:min-h-11 pointer-coarse:min-h-11", active === filtered.length && "bg-subtle")}
                 >
                   <span>+ {create!.label(q)}</span>
                 </div>
@@ -522,7 +522,7 @@ export function MultiSelect(props: MultiSelectProps) {
         }
       }}
       aria-disabled={disabled || undefined}
-      className={cn(controlBox, "h-auto min-h-9 flex-wrap gap-1 py-1 in-data-[density=compact]:h-auto in-data-[density=compact]:min-h-8 max-md:h-auto max-md:min-h-11", controlFocusWithin, f.invalid ? controlInvalid : controlBorder, disabled && "bg-subtle", !props.label && className)}
+      className={cn(controlBox, "h-auto min-h-9 flex-wrap gap-1 py-1 in-data-[density=compact]:h-auto in-data-[density=compact]:min-h-8 max-md:h-auto max-md:min-h-11 pointer-coarse:min-h-11", controlFocusWithin, f.invalid ? controlInvalid : controlBorder, disabled && "bg-subtle", !props.label && className)}
     >
       {shown.map((v) => {
         const o = known.get(v);

@@ -109,7 +109,7 @@ export const Composer = forwardRef<ComposerHandle, { onAsk: (text: string) => bo
             aria-describedby={hintId}
             aria-invalid={problem ? true : undefined}
             className={cn(
-              "max-h-[220px] min-h-10 flex-1 resize-none border-0 bg-transparent px-2.5 py-2 text-[14.5px] leading-[22px] text-ink outline-none placeholder:text-ink-4 disabled:cursor-not-allowed max-md:text-[16px]",
+              "max-h-[220px] min-h-10 flex-1 max-md:min-h-11 pointer-coarse:min-h-11 resize-none border-0 bg-transparent px-2.5 py-2 text-[14.5px] leading-[22px] text-ink outline-none placeholder:text-ink-4 disabled:cursor-not-allowed max-md:text-[16px]",
               compact && "text-[14px]",
             )}
           />
@@ -118,7 +118,7 @@ export const Composer = forwardRef<ComposerHandle, { onAsk: (text: string) => bo
               type="button"
               onClick={onStop}
               aria-label={t("composer.stop")}
-              className="press flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-line bg-panel text-ink hover:bg-subtle max-md:size-11"
+              className="press flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-line bg-panel text-ink hover:bg-subtle max-md:size-11 pointer-coarse:size-11"
             >
               <span aria-hidden="true" className="size-3 rounded-[3px] bg-ink" />
             </button>
@@ -127,7 +127,7 @@ export const Composer = forwardRef<ComposerHandle, { onAsk: (text: string) => bo
               type="submit"
               disabled={!text.trim() || !!blocked}
               aria-label={t("composer.send")}
-              className="press flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-ink text-on-ink transition-opacity hover:bg-ink-2 disabled:opacity-30 max-md:size-11"
+              className="press flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-ink text-on-ink transition-opacity hover:bg-ink-2 disabled:opacity-30 max-md:size-11 pointer-coarse:size-11"
             >
               <IconArrowUp size={16} />
             </button>

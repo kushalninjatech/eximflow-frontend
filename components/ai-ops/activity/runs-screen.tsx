@@ -89,11 +89,11 @@ export function RunsScreen() {
             <Select label={t("runs.filters.status")} size="sm" className="w-[160px] max-md:w-full" value={filters.status ?? ""} onChange={(v) => set("status", v || null)} options={[any, ...STATUSES.map((s) => ({ value: s, label: tx(`runs.statuses.${s}`) }))]} />
             <Select label={t("runs.filters.mode")} size="sm" className="w-[150px] max-md:col-span-2 max-md:w-full" value={filters.mode ?? ""} onChange={(v) => set("mode", v || null)} options={[any, { value: "on", label: tx("modes.on") }, { value: "shadow", label: tx("modes.shadow") }]} />
           </div>
-          <Button variant={attention ? "primary" : "secondary"} aria-pressed={attention} onClick={() => set("attention", attention ? null : "1")} className="max-md:h-11 md:h-9">
+          <Button variant={attention ? "primary" : "secondary"} aria-pressed={attention} onClick={() => set("attention", attention ? null : "1")} className="max-md:h-11 pointer-coarse:h-11 md:h-9">
             {t("runs.filters.attention")}
           </Button>
           {filtered && (
-            <Button variant="ghost" onClick={() => router.replace("/ai/activity", { scroll: false })} className="max-md:h-11 md:h-9">
+            <Button variant="ghost" onClick={() => router.replace("/ai/activity", { scroll: false })} className="max-md:h-11 pointer-coarse:h-11 md:h-9">
               {t("runs.filters.clear")}
             </Button>
           )}
@@ -201,10 +201,13 @@ function RunRow({ r, now, showCost, ms }: { r: AiRun; now: number; showCost: boo
         {r.mode === "shadow" && <span className="text-[11.5px] text-ink-4">{tx("modes.shadow")}</span>}
       </td>
       <td className="px-3 py-2.5 align-top">
-        <Link href={href} className="text-ink hover:text-action" onClick={(e) => e.stopPropagation()}>
-          {r.summary}
-        </Link>
-        {r.subject && <span className="mono ms-2 whitespace-nowrap text-[11.5px] text-ink-4">{r.subject.ref}</span>}
+        {/* Flex, not inline: the summary and its reference stay apart in either direction, whatever the text's script. */}
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <Link href={href} className="hit text-ink hover:text-action" onClick={(e) => e.stopPropagation()}>
+            {r.summary}
+          </Link>
+          {r.subject && <span className="mono whitespace-nowrap text-[11.5px] text-ink-4">{r.subject.ref}</span>}
+        </div>
       </td>
       <td className="px-3 py-2.5 align-top">
         <OutcomeChip outcome={r.outcome} />

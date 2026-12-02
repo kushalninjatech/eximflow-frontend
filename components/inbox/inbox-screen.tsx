@@ -136,7 +136,7 @@ export function InboxScreen() {
   const noInbox = empty && filter === "all" && !channel && !q;
 
   return (
-    <div data-screen="INB-01" className="flex min-w-0 flex-col lg:h-[calc(100dvh-66px)] lg:overflow-hidden">
+    <div data-screen="INB-01" className="flex min-w-0 flex-col lg:h-[calc(var(--dvh)-66px)] lg:overflow-hidden">
       <div className="flex min-h-0 flex-1">
         {/* list pane */}
         <section aria-labelledby="inbox-title" className={cn("flex min-h-0 w-full flex-col border-line-soft lg:w-[380px] lg:shrink-0 xl:w-[400px] 2xl:w-[420px] lg:border-e", threadId && "max-lg:hidden")}>
@@ -149,7 +149,7 @@ export function InboxScreen() {
                 <p className="m-0 mt-0.5 text-[12.5px] text-ink-4">{t("subline", { unread: unreadCount, filed: linkedCount })}</p>
               </div>
               <Tooltip content={t("templatesLink")}>
-                <Link href="/settings/message-templates" className="inline-flex size-8 shrink-0 items-center justify-center rounded-control text-ink-3 hover:bg-subtle hover:text-ink max-md:size-11" aria-label={t("templatesLink")}>
+                <Link href="/settings/message-templates" className="inline-flex size-8 shrink-0 items-center justify-center rounded-control text-ink-3 hover:bg-subtle hover:text-ink max-md:size-11 pointer-coarse:size-11" aria-label={t("templatesLink")}>
                   <IconSettings size={15} />
                 </Link>
               </Tooltip>
@@ -339,7 +339,7 @@ function FilterTabs({ value, counts, onChange }: { value: InboxFilter; counts: P
             tabIndex={on ? 0 : -1}
             onClick={() => onChange(f)}
             className={cn(
-              "relative flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap text-[13px] transition-colors max-md:h-11",
+              "relative flex h-9 min-w-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap text-[13px] transition-colors max-md:h-11 pointer-coarse:h-11",
               on ? "font-medium text-ink after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:bg-ink" : "text-ink-4 hover:text-ink",
             )}
           >

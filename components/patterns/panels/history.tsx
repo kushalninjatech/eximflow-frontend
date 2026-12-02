@@ -52,7 +52,7 @@ export function HistoryList({ subject, runHref = (id) => `/ai/runs/${id}`, class
   }, [entries]);
 
   const who = (e: AuditEntry) => (e.actor_type === "ai" ? t("history.ai") : e.actor_type === "system" ? t("history.system") : (memberName(members.data, e.actor_id) ?? t("history.someone")));
-  const select = "h-8 rounded-control border border-control bg-panel px-2 text-[12.5px] text-ink-2 outline-none focus:border-action max-md:h-11";
+  const select = "h-8 rounded-control border border-control bg-panel px-2 text-[12.5px] text-ink-2 outline-none focus:border-action max-md:h-11 pointer-coarse:h-11";
 
   return (
     <div data-screen="W-06" className={cn("flex flex-col gap-4", className)}>
@@ -113,7 +113,7 @@ export function HistoryList({ subject, runHref = (id) => `/ai/runs/${id}`, class
           {groups.map((g) => (
             <li key={g.day} className="flex flex-col gap-3">
               <h3 className="m-0 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-4">{g.day}</h3>
-              <ol className="relative m-0 flex list-none flex-col gap-4 p-0 before:absolute before:bottom-2 before:left-[13px] before:top-2 before:w-px before:bg-line-soft">
+              <ol className="relative m-0 flex list-none flex-col gap-4 p-0 before:absolute before:bottom-2 before:start-[13px] before:top-2 before:w-px before:bg-line-soft">
                 {g.items.map((e) => (
                   <li key={e.id} className="relative flex gap-3">
                     <span className="relative z-[1] flex size-7 shrink-0 items-center justify-center rounded-full bg-panel ring-4 ring-panel">
@@ -145,7 +145,7 @@ export function HistoryList({ subject, runHref = (id) => `/ai/runs/${id}`, class
         </ol>
       )}
       {audit.hasMore && (
-        <button type="button" onClick={() => void audit.loadMore()} disabled={audit.isLoadingMore} className="h-9 self-center rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11">
+        <button type="button" onClick={() => void audit.loadMore()} disabled={audit.isLoadingMore} className="h-9 self-center rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
           {audit.isLoadingMore ? t("common.loading") : t("history.older")}
         </button>
       )}

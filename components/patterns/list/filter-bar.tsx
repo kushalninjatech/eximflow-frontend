@@ -97,7 +97,7 @@ function OptionList({ field, selected, onChange }: { field: FilterField<unknown>
           onChange={(e) => setQ(e.target.value)}
           placeholder={t("filter.searchOptions")}
           aria-label={t("filter.searchOptions")}
-          className="h-8 rounded-control border border-control bg-panel px-2.5 text-[13px] outline-none focus:border-action max-md:h-11"
+          className="h-8 rounded-control border border-control bg-panel px-2.5 text-[13px] outline-none focus:border-action max-md:h-11 pointer-coarse:h-11"
         />
       )}
       <div role="group" aria-label={field.label} className="flex max-h-[240px] flex-col overflow-auto py-0.5">
@@ -106,7 +106,7 @@ function OptionList({ field, selected, onChange }: { field: FilterField<unknown>
         {shown.map((o) => {
           const on = selected.includes(o.value);
           return (
-            <label key={o.value} className="flex min-h-8 cursor-pointer items-center gap-2.5 rounded-control px-2 text-[13px] text-ink-2 hover:bg-hover max-md:min-h-11">
+            <label key={o.value} className="flex min-h-8 cursor-pointer items-center gap-2.5 rounded-control px-2 text-[13px] text-ink-2 hover:bg-hover max-md:min-h-11 pointer-coarse:min-h-11">
               <Checkbox checked={on} onChange={() => onChange(on ? selected.filter((x) => x !== o.value) : [...selected, o.value], withMe)} />
               <span className="min-w-0 flex-1 truncate">{o.label}</span>
               {o.hint && <span className="mono text-[11px] text-ink-4">{o.hint}</span>}
@@ -118,7 +118,7 @@ function OptionList({ field, selected, onChange }: { field: FilterField<unknown>
   );
 }
 
-const INPUT = "h-8 w-full min-w-0 rounded-control border border-control bg-panel px-2.5 text-[13px] text-ink outline-none focus:border-action max-md:h-11";
+const INPUT = "h-8 w-full min-w-0 rounded-control border border-control bg-panel px-2.5 text-[13px] text-ink outline-none focus:border-action max-md:h-11 pointer-coarse:h-11";
 
 function ValueEditor({ field, clause, onChange }: { field: FilterField<unknown>; clause: FilterClause; onChange: (values: string[], known?: FilterOption[]) => void }) {
   const t = usePatternsT();
@@ -147,7 +147,7 @@ function ValueEditor({ field, clause, onChange }: { field: FilterField<unknown>;
       }}
       aria-label={label}
       placeholder={numeric ? "0.00" : undefined}
-      className={cn(INPUT, numeric && "mono text-right")}
+      className={cn(INPUT, numeric && "mono text-end")}
     />
   );
   if (arity === 2)
@@ -186,7 +186,7 @@ function ClauseEditor<Row>({ fields, initial, onApply, onRemove, onCancel }: { f
                     key={f.id}
                     type="button"
                     onClick={() => setClause({ field: f.id, op: defaultOperator(f as FilterField<unknown>), values: [] })}
-                    className="flex min-h-8 items-center justify-between gap-2 rounded-control px-2 text-left text-[13px] text-ink-2 hover:bg-hover focus-visible:bg-hover max-md:min-h-11"
+                    className="flex min-h-8 items-center justify-between gap-2 rounded-control px-2 text-start text-[13px] text-ink-2 hover:bg-hover focus-visible:bg-hover max-md:min-h-11 pointer-coarse:min-h-11"
                   >
                     <span className="truncate">{fieldLabel(f, packs)}</span>
                     <span className="text-[11px] text-ink-4">{t(`filter.type.${f.type}`)}</span>
@@ -246,15 +246,15 @@ function ClauseEditor<Row>({ fields, initial, onApply, onRemove, onCancel }: { f
       />
       <div className="flex items-center justify-between gap-2 pt-1">
         {onRemove ? (
-          <button type="button" onClick={onRemove} className="h-8 rounded-control px-2 text-[12.5px] text-block-ink hover:bg-block-tint max-md:h-11">
+          <button type="button" onClick={onRemove} className="h-8 rounded-control px-2 text-[12.5px] text-block-ink hover:bg-block-tint max-md:h-11 pointer-coarse:h-11">
             {t("filter.remove")}
           </button>
         ) : (
-          <button type="button" onClick={onCancel} className="h-8 rounded-control px-2 text-[12.5px] text-ink-3 hover:bg-hover max-md:h-11">
+          <button type="button" onClick={onCancel} className="h-8 rounded-control px-2 text-[12.5px] text-ink-3 hover:bg-hover max-md:h-11 pointer-coarse:h-11">
             {t("common.cancel")}
           </button>
         )}
-        <button type="submit" disabled={!ready} className="h-8 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-40 max-md:h-11">
+        <button type="submit" disabled={!ready} className="h-8 rounded-control bg-ink px-3 text-[12.5px] font-medium text-on-ink disabled:opacity-40 max-md:h-11 pointer-coarse:h-11">
           {t("filter.apply")}
         </button>
       </div>
@@ -264,7 +264,7 @@ function ClauseEditor<Row>({ fields, initial, onApply, onRemove, onCancel }: { f
 
 // ---------- chips ----------
 
-const CHIP = "press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] transition-colors max-md:h-11 max-md:px-3.5";
+const CHIP = "press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12.5px] transition-colors max-md:h-11 pointer-coarse:h-11 max-md:px-3.5";
 
 function ActiveChip<Row>({ clause, fields, onChange, onRemove, known }: { clause: FilterClause; fields: FilterField<Row>[]; onChange: (c: FilterClause, k: FilterOption[]) => void; onRemove: () => void; known: FilterOption[] }) {
   const t = usePatternsT();
@@ -277,7 +277,7 @@ function ActiveChip<Row>({ clause, fields, onChange, onRemove, known }: { clause
       <Popover
         label={t("filter.editFilter", { field: txt.field })}
         trigger={(p) => (
-          <button {...p} ref={p.ref as (el: HTMLButtonElement | null) => void} type="button" className="flex h-8 items-center gap-1 pl-3 pr-1.5 hover:bg-action/10 max-md:h-11">
+          <button {...p} ref={p.ref as (el: HTMLButtonElement | null) => void} type="button" className="flex h-8 items-center gap-1 ps-3 pe-1.5 hover:bg-action/10 max-md:h-11 pointer-coarse:h-11">
             <span className="text-ink-3">{txt.field}</span>
             <span className="text-ink-4">{txt.op}</span>
             {txt.value && <span className="max-w-[220px] truncate font-medium">{txt.value}</span>}
@@ -300,7 +300,7 @@ function ActiveChip<Row>({ clause, fields, onChange, onRemove, known }: { clause
           />
         )}
       </Popover>
-      <button type="button" onClick={onRemove} aria-label={t("filter.removeNamed", { field: txt.field })} className="flex h-8 w-7 items-center justify-center text-ink-4 hover:bg-action/10 hover:text-ink max-md:h-11 max-md:w-10">
+      <button type="button" onClick={onRemove} aria-label={t("filter.removeNamed", { field: txt.field })} className="flex h-8 w-7 items-center justify-center text-ink-4 hover:bg-action/10 hover:text-ink max-md:h-11 pointer-coarse:h-11 max-md:w-10">
         <IconClose size={12} />
       </button>
     </span>
@@ -336,7 +336,7 @@ export function ListSearch({ value, onChange, placeholder, className }: { value:
   }, []);
   return (
     <label className={cn("relative flex min-w-0 items-center", className)}>
-      <IconSearch size={14} className="pointer-events-none absolute left-2.5 text-ink-4" />
+      <IconSearch size={14} className="pointer-events-none absolute start-2.5 text-ink-4" />
       <input
         ref={ref}
         type="search"
@@ -351,9 +351,9 @@ export function ListSearch({ value, onChange, placeholder, className }: { value:
         }}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-8 w-full rounded-control border border-control bg-panel pl-8 pr-7 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-4 focus:border-action max-md:h-11 [&::-webkit-search-cancel-button]:hidden"
+        className="h-8 w-full rounded-control border border-control bg-panel ps-8 pe-7 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-4 focus:border-action max-md:h-11 pointer-coarse:h-11 [&::-webkit-search-cancel-button]:hidden"
       />
-      {!draft && <kbd className="mono pointer-events-none absolute right-2 rounded border border-control px-1 text-[10.5px] text-ink-4 max-md:hidden">/</kbd>}
+      {!draft && <kbd className="mono pointer-events-none absolute end-2 rounded border border-control px-1 text-[10.5px] text-ink-4 max-md:hidden">/</kbd>}
       {draft && (
         <button
           type="button"
@@ -362,7 +362,7 @@ export function ListSearch({ value, onChange, placeholder, className }: { value:
             onChange("");
           }}
           aria-label={placeholder}
-          className="absolute right-1 flex size-6 items-center justify-center rounded text-ink-4 hover:text-ink max-md:size-10"
+          className="absolute end-1 flex size-6 items-center justify-center rounded text-ink-4 hover:text-ink max-md:size-10 pointer-coarse:size-10"
         >
           <IconClose size={12} />
         </button>
@@ -387,7 +387,7 @@ export interface FilterBarProps<Row> {
 
 function ToolButton({ icon, label, value, ...rest }: { icon: ReactNode; label: string; value?: string } & React.ComponentProps<"button">) {
   return (
-    <button type="button" {...rest} className={cn("press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control border border-control bg-panel px-2.5 text-[12.5px] text-ink-3 hover:bg-subtle hover:text-ink max-md:h-11", rest.className)}>
+    <button type="button" {...rest} className={cn("press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control border border-control bg-panel px-2.5 text-[12.5px] text-ink-3 hover:bg-subtle hover:text-ink max-md:h-11 pointer-coarse:h-11", rest.className)}>
       <span className="text-ink-4">{icon}</span>
       <span className="max-lg:sr-only">{label}</span>
       {value && <span className="font-medium text-ink max-lg:hidden">{value}</span>}
@@ -417,7 +417,7 @@ export function FilterBar<Row>({ list, searchPlaceholder, groupOptions = [], sor
     <div className={cn("flex flex-col gap-2", className)} role="search" aria-label={t("filter.barLabel")}>
       <div className="flex flex-wrap items-center gap-2">
         <ListSearch value={list.q} onChange={(q) => list.set({ q }, { history: "replace" })} placeholder={searchPlaceholder ?? t("filter.search")} className="w-[260px] max-md:order-1 max-md:w-auto max-md:min-w-0 max-md:flex-1" />
-        <div className="-mx-4 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] max-md:order-3 max-md:basis-full md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+        <div className="-mx-4 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-4 [scrollbar-width:none] max-wide:order-3 max-wide:basis-full md:mx-0 md:px-0 wide:flex-wrap wide:overflow-visible">
           {list.quickFilters.map((qf) => {
             const on = list.quick.includes(qf.id);
             return (
@@ -470,12 +470,12 @@ export function FilterBar<Row>({ list, searchPlaceholder, groupOptions = [], sor
             </Popover>
           )}
           {list.isFiltered && (
-            <button type="button" onClick={list.reset} className="h-8 shrink-0 rounded-control px-2 text-[12.5px] text-ink-4 hover:text-ink max-md:h-11">
+            <button type="button" onClick={list.reset} className="h-8 shrink-0 rounded-control px-2 text-[12.5px] text-ink-4 hover:text-ink max-md:h-11 pointer-coarse:h-11">
               {t("filter.clearAll")}
             </button>
           )}
         </div>
-        <div className="flex items-center gap-1.5 max-md:order-2">
+        <div className="flex items-center gap-1.5 max-md:order-2 max-wide:ms-auto">
           {groupOptions.length > 0 && (
             <Menu
               label={t("filter.groupBy")}
@@ -515,7 +515,7 @@ export function FilterBar<Row>({ list, searchPlaceholder, groupOptions = [], sor
             <Menu
               label={t("filter.density")}
               trigger={(p) => (
-                <button {...p} ref={p.ref as (el: HTMLButtonElement | null) => void} type="button" aria-label={t("filter.density")} className="press flex size-8 items-center justify-center rounded-control border border-control bg-panel text-ink-4 hover:bg-subtle hover:text-ink max-md:size-11">
+                <button {...p} ref={p.ref as (el: HTMLButtonElement | null) => void} type="button" aria-label={t("filter.density")} className="press flex size-8 items-center justify-center rounded-control border border-control bg-panel text-ink-4 hover:bg-subtle hover:text-ink max-md:size-11 pointer-coarse:size-11">
                   <IconDensity size={14} />
                 </button>
               )}

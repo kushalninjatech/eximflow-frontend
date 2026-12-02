@@ -98,7 +98,7 @@ export function PlaybooksScreen() {
               ];
               return (
                 <li key={p.id} className={cn("stagger flex items-center gap-4 border-b border-line-soft px-4 py-3.5 last:border-b-0 hover:bg-subtle", p.archived_at && "opacity-60")} style={{ ["--i" as string]: i }}>
-                  <button type="button" onClick={() => set("playbook", p.id)} className="flex min-w-0 flex-1 flex-col items-start gap-1 text-start max-md:min-h-11">
+                  <button type="button" onClick={() => set("playbook", p.id)} className="flex min-w-0 flex-1 flex-col items-start gap-1 text-start max-md:min-h-11 pointer-coarse:min-h-11">
                     <span className="flex items-center gap-2 text-[14px] font-medium text-ink">
                       {p.name}
                       {p.archived_at && <span className="rounded-full bg-canvas px-2 py-0.5 text-[11px] font-medium text-ink-4">{t("playbooks.archived")}</span>}

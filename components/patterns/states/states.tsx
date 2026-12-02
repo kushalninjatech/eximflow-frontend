@@ -16,8 +16,8 @@ export interface ActionLink {
   icon?: ReactNode;
 }
 
-const BTN_PRIMARY = "press inline-flex h-9 items-center justify-center gap-2 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink hover:bg-ink-2 hover:text-on-ink max-md:h-11";
-const BTN_SECONDARY = "press inline-flex h-9 items-center justify-center gap-2 rounded-control border border-control bg-panel px-3.5 text-[13px] text-ink-2 hover:bg-subtle hover:text-ink max-md:h-11";
+const BTN_PRIMARY = "press inline-flex h-9 items-center justify-center gap-2 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink hover:bg-ink-2 hover:text-on-ink max-md:h-11 pointer-coarse:h-11";
+const BTN_SECONDARY = "press inline-flex h-9 items-center justify-center gap-2 rounded-control border border-control bg-panel px-3.5 text-[13px] text-ink-2 hover:bg-subtle hover:text-ink max-md:h-11 pointer-coarse:h-11";
 
 export function ActionButton({ action, variant = "secondary", className }: { action: ActionLink; variant?: "primary" | "secondary"; className?: string }) {
   const cls = cn(variant === "primary" ? BTN_PRIMARY : BTN_SECONDARY, className);
@@ -189,7 +189,7 @@ export function RateLimitPage({ retryAfter = 30, onRetry }: { retryAfter?: numbe
   const t = usePatternsT();
   const [ready, setReady] = useState(false);
   return (
-    <main className="flex min-h-[70vh] flex-col items-center justify-center gap-4 px-6 text-center">
+    <main className="flex min-h-[calc(var(--dvh)*0.7)] flex-col items-center justify-center gap-4 px-6 text-center">
       <EmptyGlyph kind="clock" />
       <h1 className="m-0 text-[20px] font-semibold">{t("states.rateLimitTitle")}</h1>
       <p className="m-0 max-w-md text-[14px] leading-6 text-ink-3">
@@ -206,7 +206,7 @@ export function MaintenancePage({ until, statusHref }: { until?: string | null; 
   const t = usePatternsT();
   const when = until ? new Intl.DateTimeFormat(undefined, { hour: "2-digit", minute: "2-digit", day: "numeric", month: "short" }).format(new Date(until)) : null;
   return (
-    <main className="flex min-h-[70vh] flex-col items-center justify-center gap-4 px-6 text-center">
+    <main className="flex min-h-[calc(var(--dvh)*0.7)] flex-col items-center justify-center gap-4 px-6 text-center">
       <EmptyGlyph kind="wrench" />
       <h1 className="m-0 text-[20px] font-semibold">{t("states.maintenanceTitle")}</h1>
       <p className="m-0 max-w-md text-[14px] leading-6 text-ink-3">{when ? t("states.maintenanceUntil", { when }) : t("states.maintenanceBody")}</p>
@@ -330,7 +330,7 @@ export function GridSkeleton({ rows = 6, columns = 6 }: { rows?: number; columns
       {Array.from({ length: rows + 1 }, (_, r) => (
         <div key={r} className={cn("grid border-b border-line-soft", r === 0 && "bg-subtle")} style={{ gridTemplateColumns: `40px repeat(${columns}, minmax(0,1fr))` }}>
           {Array.from({ length: columns + 1 }, (_, i) => (
-            <span key={i} className="flex h-9 items-center border-r border-line-soft px-2">
+            <span key={i} className="flex h-9 items-center border-e border-line-soft px-2">
               <Bar className="h-2.5 w-3/4" />
             </span>
           ))}

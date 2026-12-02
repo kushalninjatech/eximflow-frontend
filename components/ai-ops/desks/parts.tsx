@@ -172,7 +172,7 @@ export function TurnRow({ turn, showCase }: { turn: DeskTurn; showCase?: boolean
         </p>
         {turn.note && <p className="m-0 mt-1 rounded-md bg-subtle px-2.5 py-1.5 text-[12.5px] text-ink-3">{turn.note}</p>}
         {turn.ai_run_id && (
-          <Link href={`/ai/activity/${turn.ai_run_id}`} className="mt-1 inline-block text-[12px]">
+          <Link href={`/ai/activity/${turn.ai_run_id}`} className="hit mt-1 inline-block text-[12px]">
             {t("desks.openRun")}
           </Link>
         )}

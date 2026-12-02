@@ -117,7 +117,7 @@ export function NotificationsDrawer() {
           type="button"
           onClick={() => markAll.mutate({})}
           disabled={!unread || markAll.isPending}
-          className="h-8 rounded-control px-2.5 text-[12.5px] font-medium text-action hover:bg-action-tint disabled:text-ink-5 disabled:hover:bg-transparent max-md:h-11"
+          className="h-8 rounded-control px-2.5 text-[12.5px] font-medium text-action hover:bg-action-tint disabled:text-ink-5 disabled:hover:bg-transparent max-md:h-11 pointer-coarse:h-11"
         >
           {t("notifications.markAll")}
         </button>
@@ -138,7 +138,7 @@ export function NotificationsDrawer() {
             role="tab"
             aria-selected={filter === f}
             onClick={() => setFilter(f)}
-            className={cn("h-7 rounded-[7px] px-2.5 text-[12.5px] font-medium transition-colors max-md:h-10", filter === f ? "bg-ink text-on-ink" : "text-ink-3 hover:bg-hover hover:text-ink")}
+            className={cn("hit h-7 rounded-[7px] px-2.5 text-[12.5px] font-medium transition-colors max-md:h-9 max-md:px-3.5 pointer-coarse:h-9 pointer-coarse:px-3.5", filter === f ? "bg-ink text-on-ink" : "text-ink-3 hover:bg-hover hover:text-ink")}
           >
             {t(`notifications.${f}`)}
           </button>
@@ -161,7 +161,7 @@ export function NotificationsDrawer() {
         <div role="alert" className="flex flex-col items-center gap-3 px-6 py-14 text-center">
           <p className="m-0 text-[13.5px] text-ink-2">{t("notifications.error")}</p>
           <p className="m-0 text-[12.5px] text-ink-4">{errorMessage(q.error)}</p>
-          <button type="button" onClick={() => q.refetch()} className="press h-8 rounded-control border border-control bg-panel px-3 text-[13px] font-medium text-ink-2 hover:bg-subtle">
+          <button type="button" onClick={() => q.refetch()} className="press hit h-8 rounded-control border border-control bg-panel px-3 text-[13px] font-medium text-ink-2 hover:bg-subtle">
             {t("common.retry")}
           </button>
         </div>

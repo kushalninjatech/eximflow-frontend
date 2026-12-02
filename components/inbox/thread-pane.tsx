@@ -135,7 +135,7 @@ function ThreadBody({ d, linkLabel, onBack, onArchive, onToggleRead, onAssign, o
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {linked ? (
-              <Link href={linked.href} className="mono inline-flex h-7 items-center gap-1.5 rounded-[6px] border border-line bg-subtle px-2 text-[12px] text-action hover:text-action-hover max-md:h-11">
+              <Link href={linked.href} className="mono inline-flex h-7 items-center gap-1.5 rounded-[6px] border border-line bg-subtle px-2 text-[12px] text-action hover:text-action-hover max-md:h-11 pointer-coarse:h-11">
                 <IconLink size={12} />
                 {linked.label}
               </Link>
@@ -201,7 +201,7 @@ function ThreadBody({ d, linkLabel, onBack, onArchive, onToggleRead, onAssign, o
                     {t("held.verify")}
                   </Button>
                   {d.party_id && (
-                    <Link href={`/parties/${d.party_id}`} className="inline-flex h-7 items-center rounded-[7px] px-2.5 text-[12.5px] font-medium text-action hover:bg-panel max-md:h-11">
+                    <Link href={`/parties/${d.party_id}`} className="inline-flex h-7 items-center rounded-[7px] px-2.5 text-[12.5px] font-medium text-action hover:bg-panel max-md:h-11 pointer-coarse:h-11">
                       {t("held.openParty")}
                     </Link>
                   )}
@@ -396,7 +396,7 @@ function MessageItem({ m, d, highlight, locale, attachmentsRef }: { m: InboxMess
       <p className="m-0 mt-2.5 whitespace-pre-wrap break-words text-[13.5px] leading-[21px] text-ink-2" dir="auto">
         <Highlighted text={text} quote={highlight} />
       </p>
-      <button type="button" onClick={() => setFull((f) => !f)} className="mt-1.5 text-[12.5px] font-medium text-action hover:text-action-hover max-md:min-h-11">
+      <button type="button" onClick={() => setFull((f) => !f)} className="mt-1.5 text-[12.5px] font-medium text-action hover:text-action-hover max-md:min-h-11 pointer-coarse:min-h-11">
         {full ? (body.isLoading ? t("message.loading") : t("message.showLess")) : t("message.showFull")}
       </button>
       {m.attachments.length > 0 && (

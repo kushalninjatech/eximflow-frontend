@@ -137,7 +137,7 @@ function PackFormInner({ fields, initial, onSave, saveLabel, readOnly }: { field
               {t("common.saved")}
             </span>
           )}
-          <button type="submit" disabled={busy || !form.dirty} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11">
+          <button type="submit" disabled={busy || !form.dirty} className="h-9 rounded-control bg-ink px-3.5 text-[13px] font-medium text-on-ink disabled:opacity-50 max-md:h-11 pointer-coarse:h-11">
             {busy ? t("common.saving") : (saveLabel ?? t("pack.save"))}
           </button>
         </div>

@@ -32,7 +32,7 @@ function DeskCard({ d, canSetMode }: { d: DeskRead; canSetMode: boolean }) {
         </span>
         <div className="min-w-0 flex-1">
           <h2 id={`desk-${d.key}`} className="m-0 text-[15px] font-semibold">
-            <Link href={`/ai/desks/${d.key}`} className="text-ink hover:text-action">
+            <Link href={`/ai/desks/${d.key}`} className="hit text-ink hover:text-action">
               {tx(`deskNames.${d.key}`)}
             </Link>
           </h2>
@@ -69,7 +69,7 @@ function DeskCard({ d, canSetMode }: { d: DeskRead; canSetMode: boolean }) {
       </dl>
       <footer className="mt-auto flex flex-wrap items-center gap-3 border-t border-hairline px-4 py-2.5">
         {canSetMode ? <ModeControl desk={d.key} mode={d.mode} /> : <span className="text-[12px] text-ink-4">{tx(`modeHints.${d.mode}`)}</span>}
-        <Link href={`/ai/desks/${d.key}`} className="ms-auto inline-flex items-center gap-1 text-[13px] font-medium max-md:min-h-11">
+        <Link href={`/ai/desks/${d.key}`} className="ms-auto inline-flex items-center gap-1 text-[13px] font-medium max-md:min-h-11 pointer-coarse:min-h-11">
           {t("desks.open")}
           <IconChevronRight size={11} className="rtl:-scale-x-100" />
         </Link>
@@ -110,7 +110,7 @@ export function DesksScreen() {
         ) : desks.error ? (
           <ErrorPanel error={desks.error} onRetry={() => desks.refetch()} />
         ) : (
-          <div className="grid gap-4 lg:grid-cols-2 ultra:grid-cols-4">
+          <div className="grid gap-4 lg:grid-cols-2">
             {desks.data!.map((d) => (
               <DeskCard key={d.key} d={d} canSetMode={actor.permissions.includes("settings:manage")} />
             ))}

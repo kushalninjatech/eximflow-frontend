@@ -88,7 +88,7 @@ function SmartCardBody({ a, thread, draftBlocked, actions, locale }: { a: Thread
           ))}
         </h3>
         {card.confidence !== null && <Confidence value={card.confidence} threshold={0.75} />}
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={open ? t("card.collapse") : t("card.expand")} className="flex size-7 items-center justify-center rounded-control text-ink-4 hover:bg-subtle hover:text-ink max-md:size-11">
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={open ? t("card.collapse") : t("card.expand")} className="flex size-7 items-center justify-center rounded-control text-ink-4 hover:bg-subtle hover:text-ink max-md:size-11 pointer-coarse:size-11">
           <IconChevronDown size={14} className={cn("transition-transform", !open && "-rotate-90")} />
         </button>
       </header>
@@ -262,7 +262,7 @@ function Block({ title, children, tone }: { title: string; children: React.React
 
 function SuggestedButton({ s, thread, actions, draftBlocked }: { s: SuggestedAction; thread: ThreadDetail; actions: SmartCardActions; draftBlocked: DraftBlocker | null }) {
   const t = useT("inbox");
-  const cls = "inline-flex h-7 items-center gap-1.5 rounded-full border border-line bg-panel px-3 text-[12.5px] text-ink-2 hover:border-ink-6 hover:text-ink max-md:h-11";
+  const cls = "inline-flex h-7 items-center gap-1.5 rounded-full border border-line bg-panel px-3 text-[12.5px] text-ink-2 hover:border-ink-6 hover:text-ink max-md:h-11 pointer-coarse:h-11";
   if (s.approval_id)
     return (
       <Link href={`/approvals?id=${encodeURIComponent(s.approval_id)}`} className={cls}>

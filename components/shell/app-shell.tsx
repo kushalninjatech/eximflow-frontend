@@ -32,7 +32,7 @@ function SkipLink() {
   return (
     <a
       href="#main"
-      className="fixed start-3 top-3 z-[200] -translate-y-20 rounded-control bg-ink px-3 py-2 text-[13px] font-medium text-on-ink shadow-lift transition-transform focus:translate-y-0 focus:text-on-ink"
+      className="fixed start-3 top-3 z-[200] -translate-y-20 rounded-control bg-ink px-3 py-2 text-[13px] font-medium text-on-ink shadow-lift motion-safe:transition-transform focus:translate-y-0 focus:text-on-ink"
     >
       {t("a11y.skip")}
     </a>
@@ -78,7 +78,7 @@ function Chrome({ children }: { children: ReactNode }) {
             <main
               id="main"
               tabIndex={-1}
-              className="flex min-h-[calc(100dvh-56px)] min-w-0 flex-1 flex-col self-stretch bg-panel pb-[calc(64px+env(safe-area-inset-bottom))] outline-none shell:min-h-[calc(100dvh-64px)] shell:rounded-panel shell:border shell:border-line shell:pb-0 shell:shadow-raise"
+              className="flex min-h-[calc(var(--dvh)-56px)] min-w-0 flex-1 flex-col self-stretch bg-panel pb-[calc(64px+env(safe-area-inset-bottom))] outline-none shell:min-h-[calc(var(--dvh)-64px)] shell:rounded-panel shell:border shell:border-line shell:pb-0 shell:shadow-raise"
             >
               <Guard>{children}</Guard>
             </main>

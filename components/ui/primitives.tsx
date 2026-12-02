@@ -180,8 +180,8 @@ export function Segmented<K extends string>({
             disabled={it.disabled}
             onClick={() => onChange(it.key)}
             className={cn(
-              "press relative inline-flex items-center gap-1.5 rounded-md font-medium transition-colors max-md:after:absolute max-md:after:inset-x-0 max-md:after:-inset-y-2 disabled:opacity-40",
-              size === "sm" ? "h-6 px-2 text-[12px]" : "h-7 px-2.5 text-[12.5px]",
+              "press hit inline-flex items-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-40",
+              size === "sm" ? "h-6 px-2 text-[12px] pointer-coarse:h-8" : "h-7 px-2.5 text-[12.5px] pointer-coarse:h-8",
               on ? "bg-panel text-ink shadow-tab" : "text-ink-3 hover:text-ink",
             )}
           >

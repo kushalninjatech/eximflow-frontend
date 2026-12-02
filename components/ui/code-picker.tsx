@@ -79,7 +79,7 @@ export function CodePicker({ value, onChange, options, label, display, disabled,
                 aria-selected={o.value === value}
                 onClick={() => pick(o.value)}
                 onMouseMove={() => setActive(i)}
-                className={cn("flex min-h-8 cursor-pointer items-center gap-2 rounded-md px-2.5 py-1 text-[13px] max-md:min-h-11", i === active && "bg-subtle")}
+                className={cn("flex min-h-8 cursor-pointer items-center gap-2 rounded-md px-2.5 py-1 text-[13px] max-md:min-h-11 pointer-coarse:min-h-11", i === active && "bg-subtle")}
               >
                 {o.leading}
                 <span className="min-w-0 flex-1 truncate">{o.label}</span>

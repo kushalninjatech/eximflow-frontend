@@ -27,7 +27,7 @@ export function PromptList({ prompts, onPick, variant = "cards" }: { prompts: Su
               type="button"
               onClick={() => onPick(text(p))}
               className={cn(
-                "group/prompt press flex w-full items-center gap-2 rounded-card border border-line bg-panel text-start text-ink-2 transition-colors hover:border-ink-6 hover:bg-subtle hover:text-ink max-md:min-h-11",
+                "group/prompt press flex w-full items-center gap-2 rounded-card border border-line bg-panel text-start text-ink-2 transition-colors hover:border-ink-6 hover:bg-subtle hover:text-ink max-md:min-h-11 pointer-coarse:min-h-11",
                 variant === "cards" ? "min-h-[52px] px-3.5 py-3 text-[13.5px]" : "px-3 py-2.5 text-[13px]",
               )}
             >
@@ -149,7 +149,7 @@ export function Thread({ chat, compact, empty, onRestore, showSources = true }: 
 export function PurserIntro({ prompts, onPick, compact }: { prompts: SuggestedPrompt[]; onPick: (text: string) => void; compact?: boolean }) {
   const t = useT("purser");
   return (
-    <div className={cn("flex flex-col gap-6", compact ? "pt-2" : "items-center pt-[8vh] text-center max-md:pt-6")}>
+    <div className={cn("flex flex-col gap-6", compact ? "pt-2" : "items-center pt-[calc(var(--dvh)*0.08)] text-center max-md:pt-6")}>
       <div className={cn("flex flex-col gap-3", !compact && "items-center")}>
         <span className={cn("flex items-center justify-center rounded-[14px] ring-ai", compact ? "size-10" : "size-14")}>
           <AiMark size={compact ? 20 : 26} />

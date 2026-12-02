@@ -108,7 +108,7 @@ export function PurserTab() {
         {conversationId && !missing && (
           <Link
             href={`/purser?c=${encodeURIComponent(conversationId)}`}
-            className="inline-flex h-8 items-center gap-1 rounded-control px-2 text-[12px] font-medium text-ink-3 hover:bg-hover hover:text-ink max-shell:h-11"
+            className="inline-flex h-8 items-center gap-1 rounded-control px-2 text-[12px] font-medium text-ink-3 hover:bg-hover hover:text-ink max-shell:h-11 pointer-coarse:h-11"
           >
             {t("panel.openInPurser")}
             <IconExternal size={12} />

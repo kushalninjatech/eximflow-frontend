@@ -496,5 +496,15 @@
       "draft": "POST /ai/drafts · nothing saves",
       "approval": "focus a card: A · E · R"
     }
+  },
+  "find": {
+    "search": "Search",
+    "clear": "Clear search",
+    "bar": "Find on this page",
+    "previous": "Previous match",
+    "next": "Next match",
+    "close": "Close find",
+    "position": "{current} of {total}",
+    "none": "No matches"
   }
 }

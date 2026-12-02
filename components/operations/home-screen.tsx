@@ -194,7 +194,7 @@ function CutoffTile({ s }: { s: OperationsSummary }) {
           <p className="m-0 mt-1 flex flex-wrap items-center gap-x-1.5 text-[13px] text-ink-3">
             <span>{next.label}</span>
             <span aria-hidden="true">·</span>
-            <Link href={`/shipments/${encodeURIComponent(next.shipment_id)}`} className="mono text-[12.5px]">
+            <Link href={`/shipments/${encodeURIComponent(next.shipment_id)}`} className="mono hit text-[12.5px]">
               {next.ref}
             </Link>
             <span aria-hidden="true">·</span>
@@ -206,7 +206,7 @@ function CutoffTile({ s }: { s: OperationsSummary }) {
             <ul className="m-0 mt-3 flex list-none flex-col gap-1.5 border-t border-line-soft p-0 pt-3">
               {rest.map((c) => (
                 <li key={`${c.kind}-${c.ref}-${c.at}`} className="flex items-center justify-between gap-3 text-[12.5px]">
-                  <Link href={`/shipments/${encodeURIComponent(c.shipment_id)}`} className="inline-flex min-h-6 min-w-0 items-center gap-1.5 truncate text-ink-2 hover:text-action max-md:min-h-10">
+                  <Link href={`/shipments/${encodeURIComponent(c.shipment_id)}`} className="inline-flex min-h-6 min-w-0 items-center gap-1.5 truncate text-ink-2 hover:text-action max-md:min-h-11 pointer-coarse:min-h-11">
                     {c.label} <span className="mono text-ink-4">{c.ref}</span>
                   </Link>
                   <Tooltip content={formatDateTime(c.at, { zone: true })}>
@@ -218,7 +218,7 @@ function CutoffTile({ s }: { s: OperationsSummary }) {
               ))}
             </ul>
           )}
-          <Link href="/calendar?kind=cutoff" className="mt-auto inline-flex items-center gap-1 pt-3 text-[12.5px] font-medium max-md:min-h-11">
+          <Link href="/calendar?kind=cutoff" className="mt-auto inline-flex items-center gap-1 pt-3 text-[12.5px] font-medium max-md:min-h-11 pointer-coarse:min-h-11">
             {t("cutoff.calendar")}
             <IconArrowRight size={12} className="rtl:-scale-x-100" />
           </Link>
@@ -250,7 +250,7 @@ function DocumentsTile({ s, className }: { s: OperationsSummary; className?: str
         <ul className="m-0 flex min-w-0 flex-1 list-none flex-col gap-1 p-0">
           {rows.map((r) => (
             <li key={r.key}>
-              <Link href={r.href} className="flex min-h-7 items-center gap-2.5 rounded-chip text-[13px] text-ink-2 hover:text-action max-md:min-h-10">
+              <Link href={r.href} className="flex min-h-7 items-center gap-2.5 rounded-chip text-[13px] text-ink-2 hover:text-action max-md:min-h-11 pointer-coarse:min-h-11">
                 <span className={cn("size-2 shrink-0 rounded-full", dot[r.tone])} aria-hidden="true" />
                 <span className="tabular w-9 shrink-0 font-medium text-ink">{r.count}</span>
                 <span className="truncate">{t(`documents.${r.key}`)}</span>
@@ -260,7 +260,7 @@ function DocumentsTile({ s, className }: { s: OperationsSummary; className?: str
         </ul>
       </div>
       {d.mismatches > 0 && (
-        <Link href="/documents?filter=mismatch" className="mt-auto inline-flex items-center gap-1 pt-3 text-[12.5px] font-medium max-md:min-h-11">
+        <Link href="/documents?filter=mismatch" className="mt-auto inline-flex items-center gap-1 pt-3 text-[12.5px] font-medium max-md:min-h-11 pointer-coarse:min-h-11">
           {t("documents.reviewMismatches", { count: d.mismatches })}
           <IconArrowRight size={12} className="rtl:-scale-x-100" />
         </Link>
@@ -305,18 +305,18 @@ function MoneyTile({ s, className }: { s: OperationsSummary; className?: string 
             </ul>
           )}
           <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line-soft pt-3 text-[12.5px]">
-            <Link href="/payments/invoices?filter=overdue" className="flex flex-col gap-0.5 rounded-control text-ink-3 hover:text-action max-md:min-h-11">
+            <Link href="/payments/invoices?filter=overdue" className="flex flex-col gap-0.5 rounded-control text-ink-3 hover:text-action max-md:min-h-11 pointer-coarse:min-h-11">
               <span className={cn("font-medium", r.overdue_invoices > 0 ? "text-block-ink" : "text-ink-2")}>{t("money.overdue", { count: r.overdue_invoices })}</span>
               <span className="mono text-[12px] text-ink-4">
                 {state === "amounts" ? overdue.map((m) => (m.amount !== null ? <MoneyText key={m.currency} amount={m.amount} currency={m.currency} compact className="me-2 text-[12px]" /> : null)) : t("money.hidden")}
               </span>
             </Link>
-            <Link href="/approvals?kind=payment_reminder" className="flex flex-col gap-0.5 rounded-control text-ink-3 hover:text-action max-md:min-h-11">
+            <Link href="/approvals?kind=payment_reminder" className="flex flex-col gap-0.5 rounded-control text-ink-3 hover:text-action max-md:min-h-11 pointer-coarse:min-h-11">
               <span className="font-medium text-ink-2">{t("money.reminders", { count: r.reminders_waiting })}</span>
               <span className="text-[12px] text-ink-4">{t("money.remindersHint")}</span>
             </Link>
             {r.realisation_open > 0 && (
-              <Link href="/payments/realisation" className="col-span-2 flex items-center justify-between gap-2 rounded-control text-ink-3 hover:text-action max-md:min-h-11">
+              <Link href="/payments/realisation" className="col-span-2 flex items-center justify-between gap-2 rounded-control text-ink-3 hover:text-action max-md:min-h-11 pointer-coarse:min-h-11">
                 <span>{t("money.realisation", { count: r.realisation_open })}</span>
                 <IconArrowRight size={12} className="rtl:-scale-x-100" />
               </Link>
@@ -458,14 +458,14 @@ function TasksDueTile({ className }: { className?: string }) {
       {(total > shown.length || canWrite) && (
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-line-soft pt-3 max-md:mt-3">
           {total > shown.length ? (
-            <Link href="/tasks" className="text-[12.5px] text-ink-4 hover:text-action max-md:inline-flex max-md:min-h-11 max-md:items-center">
+            <Link href="/tasks" className="text-[12.5px] text-ink-4 hover:text-action max-md:inline-flex max-md:min-h-11 pointer-coarse:min-h-11 max-md:items-center">
               {t("tasks.more", { count: total - shown.length })}
             </Link>
           ) : (
             <span />
           )}
           {canWrite && (
-            <Link href="/tasks?new=1" className="inline-flex items-center gap-1.5 rounded-control px-2 py-1 text-[12.5px] font-medium text-ink-3 hover:bg-subtle hover:text-ink max-md:min-h-11">
+            <Link href="/tasks?new=1" className="inline-flex items-center gap-1.5 rounded-control px-2 py-1 text-[12.5px] font-medium text-ink-3 hover:bg-subtle hover:text-ink max-md:min-h-11 pointer-coarse:min-h-11">
               <IconPlus size={13} />
               {t("tasks.new")}
             </Link>
@@ -487,7 +487,7 @@ function PhasesTile({ s }: { s: OperationsSummary }) {
       <ul className="m-0 flex list-none flex-col gap-1 p-0">
         {s.phases.map((p) => (
           <li key={p.phase}>
-            <Link href={`/shipments?phase=${p.phase}`} className="group/ph grid min-h-7 grid-cols-[110px_1fr_32px] items-center gap-3 rounded-chip text-[12.5px] text-ink-2 hover:text-action max-md:min-h-10">
+            <Link href={`/shipments?phase=${p.phase}`} className="group/ph grid min-h-7 grid-cols-[110px_1fr_32px] items-center gap-3 rounded-chip text-[12.5px] text-ink-2 hover:text-action max-md:min-h-11 pointer-coarse:min-h-11">
               <span className="truncate">{p.label}</span>
               <span className="h-1.5 overflow-hidden rounded-full bg-line-soft" aria-hidden="true">
                 <span className={cn("block h-full rounded-full transition-[width] duration-500", p.phase === "on_hold" ? "bg-warn" : "bg-action/70 group-hover/ph:bg-action")} style={{ width: `${(p.count / max) * 100}%` }} />

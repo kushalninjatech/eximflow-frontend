@@ -186,13 +186,13 @@ export function ApprovalDetail(p: ApprovalDetailProps) {
 
         <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px]">
           {aiOn && a.ai_run_id && (
-            <Link href={`/ai/activity/${a.ai_run_id}`} className="inline-flex items-center gap-1">
+            <Link href={`/ai/activity/${a.ai_run_id}`} className="hit inline-flex items-center gap-1">
               {t("approvals.openRun")}
               <IconChevronRight size={11} className="rtl:-scale-x-100" />
             </Link>
           )}
           {aiOn && a.desk_case_id && (
-            <Link href={`/ai/desks/cases/${a.desk_case_id}`} className="inline-flex items-center gap-1">
+            <Link href={`/ai/desks/cases/${a.desk_case_id}`} className="hit inline-flex items-center gap-1">
               {t("approvals.openPlan")}
               <IconChevronRight size={11} className="rtl:-scale-x-100" />
             </Link>
@@ -201,7 +201,7 @@ export function ApprovalDetail(p: ApprovalDetailProps) {
 
         {aiOn && a.ai_run_id && (
           <details className="group rounded-control border border-hairline px-3 py-2 text-[12.5px] text-ink-3">
-            <summary className="cursor-pointer select-none font-medium text-ink-3 outline-none marker:text-ink-5 focus-visible:text-ink">{t("runs.provenance")}</summary>
+            <summary className="cursor-pointer select-none font-medium text-ink-3 outline-none max-md:py-3 pointer-coarse:py-3 marker:text-ink-5 focus-visible:text-ink">{t("runs.provenance")}</summary>
             <dl className="m-0 mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
               <dt className="text-ink-4">{t("runs.model")}</dt>
               <dd className="m-0 mono">{run.data?.model ?? "—"}</dd>
@@ -228,13 +228,13 @@ export function ApprovalDetail(p: ApprovalDetailProps) {
                 {tx(`approvals.blocks.${block}`)}
               </span>
             ) : (
-              <Button variant="primary" size={p.sheet ? "lg" : "md"} onClick={p.onApprove} loading={p.approving} icon={<IconCheck size={13} />} className="max-shell:h-11 max-shell:flex-1" data-testid="approve">
+              <Button variant="primary" size={p.sheet ? "lg" : "md"} onClick={p.onApprove} loading={p.approving} icon={<IconCheck size={13} />} className="max-shell:h-11 pointer-coarse:h-11 max-shell:flex-1" data-testid="approve">
                 {tx(p.editing ? "approvals.approve.editedSend" : approveLabelKey(a))}
                 <Kbd keys="mod+enter" tone="inverse" className="ms-1 max-md:hidden" />
               </Button>
             )}
             {msg && (
-              <Button variant="secondary" onClick={p.onToggleEdit} icon={<IconEdit size={13} />} className="max-shell:h-11" aria-pressed={p.editing}>
+              <Button variant="secondary" onClick={p.onToggleEdit} icon={<IconEdit size={13} />} className="max-shell:h-11 pointer-coarse:h-11" aria-pressed={p.editing}>
                 {p.editing ? t("approvals.doneEditing") : t("approvals.edit")}
                 <Kbd className="ms-1 max-md:hidden">E</Kbd>
               </Button>
@@ -245,7 +245,7 @@ export function ApprovalDetail(p: ApprovalDetailProps) {
                 <Kbd className="ms-1">J</Kbd>
               </Button>
             )}
-            <Button variant="ghost" onClick={p.onReject} icon={<IconClose size={12} />} className="ms-auto max-shell:h-11">
+            <Button variant="ghost" onClick={p.onReject} icon={<IconClose size={12} />} className="ms-auto max-shell:h-11 pointer-coarse:h-11">
               {t("approvals.reject")}
               <Kbd className="ms-1 max-md:hidden">R</Kbd>
             </Button>

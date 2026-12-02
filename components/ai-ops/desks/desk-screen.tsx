@@ -106,7 +106,7 @@ export function DeskScreen({ desk }: { desk: DeskKey }) {
                     const cd = a.expires_at ? formatCountdown(a.expires_at, now) : null;
                     return (
                       <li key={a.id}>
-                        <Link href={`/approvals?id=${a.id}`} className="flex items-start gap-2 px-4 py-2.5 text-inherit hover:bg-subtle hover:text-inherit">
+                        <Link href={`/approvals?id=${a.id}`} className="flex items-start gap-2 px-4 py-2.5 text-inherit hover:bg-subtle hover:text-inherit pointer-coarse:min-h-11">
                           <span className="min-w-0 flex-1 text-[13px] leading-5 text-ink">{a.summary}</span>
                           {cd && <span className={cn("shrink-0 text-[12px] tabular-nums", urgencyOf(a, now) === "now" ? "font-medium text-block-ink" : "text-ink-4")}>{cd.text}</span>}
                         </Link>
@@ -120,7 +120,7 @@ export function DeskScreen({ desk }: { desk: DeskKey }) {
               title={t("desks.autonomy")}
               id="autonomy"
               actions={
-                <Link href="/ai/autonomy" className="inline-flex items-center gap-1 text-[12.5px]">
+                <Link href="/ai/autonomy" className="hit inline-flex items-center gap-1 text-[12.5px]">
                   {t("desks.changeAutonomy")}
                   <IconChevronRight size={10} className="rtl:-scale-x-100" />
                 </Link>
@@ -158,7 +158,7 @@ export function DeskScreen({ desk }: { desk: DeskKey }) {
               title={t("desks.accuracy")}
               id="accuracy"
               actions={
-                <Link href="/ai/accuracy" className="inline-flex items-center gap-1 text-[12.5px]">
+                <Link href="/ai/accuracy" className="hit inline-flex items-center gap-1 text-[12.5px]">
                   {t("accuracy.open")}
                   <IconChevronRight size={10} className="rtl:-scale-x-100" />
                 </Link>

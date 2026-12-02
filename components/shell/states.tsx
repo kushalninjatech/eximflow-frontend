@@ -40,7 +40,7 @@ export function StateScreen({
     action: "text-action bg-action-tint ring-action-line",
   }[tone];
   return (
-    <div className={cn("mx-auto flex min-h-[min(70vh,640px)] w-full max-w-[560px] flex-col items-center justify-center gap-4 px-6 py-16 text-center", className)}>
+    <div className={cn("mx-auto flex min-h-[min(calc(var(--dvh)*0.7),640px)] w-full max-w-[560px] flex-col items-center justify-center gap-4 px-6 py-16 text-center", className)}>
       <span className={cn("flex size-12 items-center justify-center rounded-[14px] ring-1 ring-inset", ring)}>
         <ShellIcon name={icon} size={22} />
       </span>
@@ -54,8 +54,8 @@ export function StateScreen({
   );
 }
 
-export const primaryBtn = "press inline-flex h-9 items-center justify-center gap-2 rounded-[9px] bg-ink px-4 text-[13.5px] font-medium text-on-ink hover:bg-navy hover:text-on-ink max-md:h-11";
-export const secondaryBtn = "press inline-flex h-9 items-center justify-center gap-2 rounded-[9px] border border-control bg-panel px-4 text-[13.5px] font-medium text-ink-2 hover:bg-subtle hover:text-ink max-md:h-11";
+export const primaryBtn = "press inline-flex h-9 items-center justify-center gap-2 rounded-[9px] bg-ink px-4 text-[13.5px] font-medium text-on-ink hover:bg-navy hover:text-on-ink max-md:h-11 pointer-coarse:h-11";
+export const secondaryBtn = "press inline-flex h-9 items-center justify-center gap-2 rounded-[9px] border border-control bg-panel px-4 text-[13.5px] font-medium text-ink-2 hover:bg-subtle hover:text-ink max-md:h-11 pointer-coarse:h-11";
 
 /** ST-01 inside the shell; for nav routes whose screen isn't built yet it says so instead. */
 export function NotFoundState() {

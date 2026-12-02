@@ -52,7 +52,7 @@ function Row({ c, active, onOpen, archived }: { c: ConversationRead; active: boo
         <DropdownMenu
           label={t("history.actions")}
           trigger={
-            <button type="button" aria-label={t("history.actionsFor", { title: c.title || t("history.untitled") })} className="flex size-7 items-center justify-center rounded-control text-ink-4 hover:bg-panel hover:text-ink max-md:size-11">
+            <button type="button" aria-label={t("history.actionsFor", { title: c.title || t("history.untitled") })} className="flex size-7 items-center justify-center rounded-control text-ink-4 hover:bg-panel hover:text-ink max-md:size-11 pointer-coarse:size-11">
               <IconMore size={15} />
             </button>
           }
@@ -95,7 +95,7 @@ export function HistoryPanel({ activeId, onNew, onOpen, className }: { activeId:
         <button
           type="button"
           onClick={onNew}
-          className="press flex h-9 w-full items-center justify-center gap-2 rounded-control border border-line bg-panel text-[13px] font-medium text-ink shadow-raise hover:border-ink-6 hover:bg-subtle max-md:h-11"
+          className="press flex h-9 w-full items-center justify-center gap-2 rounded-control border border-line bg-panel text-[13px] font-medium text-ink shadow-raise hover:border-ink-6 hover:bg-subtle max-md:h-11 pointer-coarse:h-11"
         >
           <IconPlus size={14} />
           {t("page.newConversation")}
@@ -119,7 +119,7 @@ export function HistoryPanel({ activeId, onNew, onOpen, className }: { activeId:
               }
             }}
             placeholder={t("page.searchHistory")}
-            className="h-8 w-full rounded-control border border-line bg-panel pe-2 ps-8 text-[13px] text-ink outline-none placeholder:text-ink-4 focus:border-action max-md:h-11 max-md:text-[16px]"
+            className="h-8 w-full rounded-control border border-line bg-panel pe-2 ps-8 text-[13px] text-ink outline-none placeholder:text-ink-4 focus:border-action max-md:h-11 pointer-coarse:h-11 max-md:text-[16px]"
           />
         </div>
       </div>
@@ -157,7 +157,7 @@ export function HistoryPanel({ activeId, onNew, onOpen, className }: { activeId:
               type="button"
               aria-expanded={showArchived}
               onClick={() => setShowArchived((s) => !s)}
-              className="flex h-8 w-full items-center gap-1.5 rounded-control px-3 text-[12px] font-medium text-ink-4 hover:text-ink max-md:h-11"
+              className="flex h-8 w-full items-center gap-1.5 rounded-control px-3 text-[12px] font-medium text-ink-4 hover:text-ink max-md:h-11 pointer-coarse:h-11"
             >
               <IconChevronDown size={12} className={cn("transition-transform", !showArchived && "-rotate-90 rtl:rotate-90")} />
               {t("page.archived")}

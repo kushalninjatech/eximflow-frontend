@@ -216,7 +216,7 @@ function EditableCell<Row>({ row, col, children }: { row: Row; col: TableColumn<
     const cls = cn(
       "h-[calc(100%-8px)] w-full min-w-0 rounded-[6px] border bg-panel px-2 text-[13px] text-ink outline-none",
       error ? "border-block" : "border-action shadow-[0_0_0_3px_var(--color-action-tint)]",
-      alignOf(col) === "end" && "mono text-right",
+      alignOf(col) === "end" && "mono text-end",
     );
     const keys = (e: KeyboardEvent) => {
       if (e.key === "Enter") {
@@ -257,7 +257,7 @@ function EditableCell<Row>({ row, col, children }: { row: Row; col: TableColumn<
           />
         )}
         {error && (
-          <span role="alert" className="absolute left-0 top-full z-30 mt-1 whitespace-nowrap rounded-[6px] bg-block px-2 py-1 text-[11.5px] text-white shadow-lift">
+          <span role="alert" className="absolute start-0 top-full z-30 mt-1 whitespace-nowrap rounded-[6px] bg-block px-2 py-1 text-[11.5px] text-white shadow-lift">
             {error}
           </span>
         )}
@@ -273,7 +273,7 @@ function EditableCell<Row>({ row, col, children }: { row: Row; col: TableColumn<
         setEditing(true);
       }}
       aria-label={t("table.editFieldValue", { field: col.header, value: initial || t("common.notStated") })}
-      className={cn("group/edit flex h-full w-full min-w-0 items-center gap-1 rounded-[6px] text-left hover:bg-hover/70", alignOf(col) === "end" && "justify-end")}
+      className={cn("group/edit flex h-full w-full min-w-0 items-center gap-1 rounded-[6px] text-start hover:bg-hover/70", alignOf(col) === "end" && "justify-end")}
     >
       {pending !== null ? (
         <span className={cn("truncate opacity-60", alignOf(col) === "end" && "mono")} aria-busy="true">
@@ -304,7 +304,7 @@ function ColumnPicker<Row>({ columns, order, hidden, onChange, onReset }: { colu
       label={t("table.columns")}
       align="end"
       trigger={(p) => (
-        <button {...p} type="button" aria-label={t("table.columns")} className="flex size-7 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink">
+        <button {...p} type="button" aria-label={t("table.columns")} className="flex size-7 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink pointer-coarse:size-11">
           <IconColumns size={14} />
         </button>
       )}
@@ -317,7 +317,7 @@ function ColumnPicker<Row>({ columns, order, hidden, onChange, onReset }: { colu
           const locked = i === 0 || c.hideable === false;
           const shown = !hidden.includes(id);
           return (
-            <div key={id} className="flex min-h-8 items-center gap-2 rounded-control px-2 hover:bg-hover max-md:min-h-11">
+            <div key={id} className="flex min-h-8 items-center gap-2 rounded-control px-2 hover:bg-hover max-md:min-h-11 pointer-coarse:min-h-11">
               <Checkbox id={`col-${id}`} checked={shown} disabled={locked} onChange={() => onChange(order, shown ? [...hidden, id] : hidden.filter((h) => h !== id))} />
               <label htmlFor={`col-${id}`} className="min-w-0 flex-1 truncate text-[13px] text-ink-2">
                 {c.header}
@@ -336,7 +336,7 @@ function ColumnPicker<Row>({ columns, order, hidden, onChange, onReset }: { colu
           );
         })}
         <div className="my-1 h-px bg-line-soft" />
-        <button type="button" onClick={onReset} className="h-8 rounded-control px-2 text-left text-[13px] text-ink-3 hover:bg-hover">
+        <button type="button" onClick={onReset} className="h-8 rounded-control px-2 text-start text-[13px] text-ink-3 hover:bg-hover">
           {t("table.resetColumns")}
         </button>
       </div>
@@ -356,8 +356,8 @@ export function BulkBar<Row>({ rows, actions, onClear }: { rows: Row[]; actions:
   if (rows.length === 0) return null;
   return (
     <div role="region" aria-label={t("table.bulkBar")} className="pointer-events-none fixed inset-x-0 bottom-[calc(80px+env(safe-area-inset-bottom))] z-[90] flex justify-center px-3 shell:bottom-6">
-      <div className="pointer-events-auto flex max-w-full animate-up items-center gap-1 overflow-x-auto rounded-[12px] border border-navy bg-ink py-1.5 pl-3.5 pr-1.5 text-[13px] text-on-ink shadow-lift [scrollbar-width:none]">
-        <span className="whitespace-nowrap pr-2 font-medium" aria-live="polite">
+      <div className="pointer-events-auto flex max-w-full animate-up items-center gap-1 overflow-x-auto rounded-[12px] border border-navy bg-ink py-1.5 ps-3.5 pe-1.5 text-[13px] text-on-ink shadow-lift [scrollbar-width:none]">
+        <span className="whitespace-nowrap pe-2 font-medium" aria-live="polite">
           {t("table.selected", { count: rows.length })}
         </span>
         <span className="mx-1 h-5 w-px shrink-0 bg-on-ink/20" />
@@ -371,7 +371,7 @@ export function BulkBar<Row>({ rows, actions, onClear }: { rows: Row[]; actions:
               title={reason ?? undefined}
               onClick={() => a.run(rows, onClear)}
               className={cn(
-                "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 hover:bg-on-ink/10 disabled:opacity-40 max-md:h-11",
+                "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-control px-2.5 hover:bg-on-ink/10 disabled:opacity-40 max-md:h-11 pointer-coarse:h-11",
                 a.tone === "danger" ? "text-block-line" : "text-on-ink",
               )}
             >
@@ -380,7 +380,7 @@ export function BulkBar<Row>({ rows, actions, onClear }: { rows: Row[]; actions:
             </button>
           );
         })}
-        <button type="button" onClick={onClear} className="ml-1 h-8 shrink-0 whitespace-nowrap rounded-control px-2.5 text-on-ink/70 hover:bg-on-ink/10 hover:text-on-ink max-md:h-11">
+        <button type="button" onClick={onClear} className="ms-1 h-8 shrink-0 whitespace-nowrap rounded-control px-2.5 text-on-ink/70 hover:bg-on-ink/10 hover:text-on-ink max-md:h-11 pointer-coarse:h-11">
           {t("table.clearSelection")}
         </button>
       </div>
@@ -401,7 +401,7 @@ function DefaultCard<Row>({ row, columns }: { row: Row; columns: TableColumn<Row
     <span className="flex min-w-0 flex-1 flex-col gap-1">
       <span className="flex items-center justify-between gap-3">
         <span className="min-w-0 text-[14px] font-medium text-ink">{defaultCell(title, row)}</span>
-        {meta && <span className="shrink-0 text-right text-[13px]">{defaultCell(meta, row)}</span>}
+        {meta && <span className="shrink-0 text-end text-[13px]">{defaultCell(meta, row)}</span>}
       </span>
       {lead && <span className="min-w-0 truncate text-[13px] text-ink-2">{defaultCell(lead, row)}</span>}
       {(badge || rest.length > 0) && (
@@ -705,7 +705,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   const footerTotals = useMemo(() => (showFooter ? totalsFor(rows, sumCols) : {}), [showFooter, rows, sumCols]);
   const footerIsBase = Object.values(footerTotals).some((v) => v.kind === "money" && v.base);
 
-  const cellStyle = (id: string, size: number): CSSProperties => ({ width: size, ...(id === firstId ? { left: pinOffset } : {}) });
+  const cellStyle = (id: string, size: number): CSSProperties => ({ width: size, ...(id === firstId ? { insetInlineStart: pinOffset } : {}) });
 
   if (phone) {
     return (
@@ -743,7 +743,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && e.target === e.currentTarget) open(it.row.original, e);
                     }}
-                    className={cn("flex min-h-14 min-w-0 flex-1 cursor-pointer items-start gap-2 rounded-card py-3 pr-1 text-left outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-action)]", !selectable && "pl-3.5")}
+                    className={cn("flex min-h-14 min-w-0 flex-1 cursor-pointer items-start gap-2 rounded-card py-3 pe-1 text-start outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--color-action)]", !selectable && "ps-3.5")}
                   >
                     {renderCard ? renderCard(it.row.original) : <DefaultCard row={it.row.original} columns={columns.filter((c) => !hidden.includes(c.id))} />}
                   </div>
@@ -819,7 +819,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         )}
       >
         {selectable && (
-          <div role="cell" className={cn(cellBase, pinnedCls, "left-0 justify-center px-0")} style={{ width: SELECT_W }}>
+          <div role="cell" className={cn(cellBase, pinnedCls, "start-0 justify-center px-0")} style={{ width: SELECT_W }}>
             <Checkbox
               checked={selected}
               onChange={() => undefined}
@@ -840,7 +840,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               key={cell.id}
               role="cell"
               style={cellStyle(c.id, cell.column.getSize())}
-              className={cn(cellBase, alignOf(c) === "end" && "justify-end text-right", c.id === firstId && cn(pinnedCls, "border-r border-transparent font-medium group-hover/row:border-line-soft"), c.edit && "px-1.5")}
+              className={cn(cellBase, alignOf(c) === "end" && "justify-end text-end", c.id === firstId && cn(pinnedCls, "border-e border-transparent font-medium group-hover/row:border-line-soft"), c.edit && "px-1.5")}
             >
               {c.edit ? (
                 <EditableCell row={row.original} col={c}>
@@ -852,7 +852,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
             </div>
           );
         })}
-        <div role="cell" className="sticky right-0 z-[4] ml-auto flex shrink-0 items-center justify-end bg-inherit pr-2" style={{ width: ACTIONS_W }}>
+        <div role="cell" className="sticky end-0 z-[4] ms-auto flex shrink-0 items-center justify-end bg-inherit pe-2" style={{ width: ACTIONS_W }}>
           {rowActions && (
             <Menu
               label={t("table.rowActions")}
@@ -863,7 +863,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                   type="button"
                   aria-label={t("table.rowActionsFor", { row: String(valueOf(columns[0], row.original) ?? "") })}
                   tabIndex={-1}
-                  className="flex size-7 items-center justify-center rounded-control text-ink-4 opacity-0 transition-opacity hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 aria-expanded:opacity-100"
+                  className="flex size-7 items-center justify-center rounded-control text-ink-4 opacity-0 transition-opacity hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/row:opacity-100 group-focus-within/row:opacity-100 aria-expanded:opacity-100 pointer-coarse:size-11 pointer-coarse:opacity-100"
                 >
                   <IconMore size={16} />
                 </button>
@@ -877,12 +877,12 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
 
   const renderGroup = (it: Extract<Item<Row>, { type: "group" }>, style?: CSSProperties) => (
     <div key={`g-${it.key}`} role="row" style={{ height: GROUP_H, width, ...style }} className="flex min-w-full border-b border-line bg-subtle text-[12.5px]">
-      <div role="rowheader" className="sticky left-0 z-[5] flex shrink-0 items-center bg-subtle" style={{ width: pinOffset + (visibleCols[0]?.getSize() ?? 0) }}>
+      <div role="rowheader" className="sticky start-0 z-[5] flex shrink-0 items-center bg-subtle" style={{ width: pinOffset + (visibleCols[0]?.getSize() ?? 0) }}>
         <button
           type="button"
           onClick={() => setCollapsed((c) => ({ ...c, [it.key]: !c[it.key] }))}
           aria-expanded={!it.collapsed}
-          className="flex h-full min-w-0 flex-1 items-center gap-2 px-3 text-left font-medium text-ink-2 hover:text-ink"
+          className="flex h-full min-w-0 flex-1 items-center gap-2 px-3 text-start font-medium text-ink-2 hover:text-ink"
         >
           {it.collapsed ? <IconChevronRight size={13} className="text-ink-4" /> : <IconChevronDown size={13} className="text-ink-4" />}
           <span className="truncate">{it.label}</span>
@@ -918,7 +918,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         <div role="rowgroup" className="sticky top-0 z-20">
           <div role="row" className="flex min-w-full border-b border-line bg-subtle text-[12px] font-medium text-ink-4" style={{ width, height: 38 }}>
             {selectable && (
-              <div role="columnheader" className={cn(cellBase, "sticky left-0 z-[6] justify-center bg-subtle px-0")} style={{ width: SELECT_W }}>
+              <div role="columnheader" className={cn(cellBase, "sticky start-0 z-[6] justify-center bg-subtle px-0")} style={{ width: SELECT_W }}>
                 <Checkbox
                   checked={allChecked}
                   indeterminate={!allChecked && someChecked}
@@ -969,19 +969,19 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                   }}
                   style={cellStyle(c.id, h.getSize())}
                   className={cn(
-                    "group/h relative flex min-w-0 shrink-0 items-center gap-1 pl-3 pr-1",
+                    "group/h relative flex min-w-0 shrink-0 items-center gap-1 ps-3 pe-1",
                     alignOf(c) === "end" && "justify-end",
                     pinned && "sticky z-[6] bg-subtle",
                     dragCol === c.id && "opacity-40",
                     overCol === c.id && dragCol !== c.id && "shadow-[inset_2px_0_0_var(--color-action)]",
                   )}
                 >
-                  {!pinned && <IconDrag size={12} className="absolute left-0.5 cursor-grab text-ink-6 opacity-0 group-hover/h:opacity-100" />}
+                  {!pinned && <IconDrag size={12} aria-hidden="true" className="pointer-events-none absolute start-0.5 text-ink-6 opacity-0 group-hover/h:opacity-100" />}
                   {canSort ? (
                     <button
                       type="button"
                       onClick={(e) => h.column.toggleSorting(sorted === "asc", e.shiftKey)}
-                      className={cn("flex min-h-6 min-w-8 items-center gap-1 truncate rounded-[5px] py-1 hover:text-ink", sorted && "text-ink")}
+                      className={cn("flex min-h-6 min-w-8 items-center gap-1 truncate rounded-[5px] py-1 hover:text-ink pointer-coarse:min-h-11", sorted && "text-ink")}
                     >
                       <span className="truncate">{c.header}</span>
                       {sorted && <span aria-hidden="true">{sorted === "asc" ? "↑" : "↓"}</span>}
@@ -995,7 +995,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                       items={headerItems}
                       align={alignOf(c) === "end" ? "end" : "start"}
                       trigger={(p) => (
-                        <button {...p} type="button" aria-label={t("table.columnMenu", { column: c.header })} className="flex size-6 shrink-0 items-center justify-center rounded-[5px] text-ink-4 opacity-0 hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/h:opacity-100 aria-expanded:opacity-100">
+                        <button {...p} type="button" aria-label={t("table.columnMenu", { column: c.header })} className="hit flex size-6 shrink-0 items-center justify-center rounded-[5px] text-ink-4 opacity-0 hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/h:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100">
                           <IconChevronDown size={12} />
                         </button>
                       )}
@@ -1018,13 +1018,13 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                         setSizing((s) => ({ ...s, [c.id]: next }));
                         setPrefs((p) => ({ ...p, order, hidden, widths: { ...p.widths, [c.id]: next } }));
                       }}
-                      className={cn("absolute -right-1 top-0 z-10 h-full w-2 cursor-col-resize touch-none select-none after:absolute after:inset-y-2 after:left-[3px] after:w-0.5 after:rounded-full hover:after:bg-action focus-visible:after:bg-action", resizing === c.id && "after:bg-action")}
+                      className={cn("absolute -end-1 top-0 z-10 h-full w-2 cursor-col-resize touch-none select-none after:absolute after:inset-y-2 after:start-[3px] after:w-0.5 after:rounded-full hover:after:bg-action focus-visible:after:bg-action", resizing === c.id && "after:bg-action")}
                     />
                   )}
                 </div>
               );
             })}
-            <div role="columnheader" className="sticky right-0 z-[6] ml-auto flex shrink-0 items-center justify-end bg-subtle pr-2" style={{ width: ACTIONS_W }}>
+            <div role="columnheader" className="sticky end-0 z-[6] ms-auto flex shrink-0 items-center justify-end bg-subtle pe-2" style={{ width: ACTIONS_W }}>
               <ColumnPicker
                 columns={columns}
                 order={order}
@@ -1041,13 +1041,13 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
           {loading && rows.length === 0 ? (
             <TableSkeletonRows count={10} widths={visibleCols.map((c) => c.getSize())} rowH={rowH} selectable={selectable} />
           ) : rows.length === 0 ? (
-            <div role="row" className="sticky left-0 w-full max-w-[100vw]">
+            <div role="row" className="sticky start-0 w-full max-w-[100vw]">
               <div role="cell">{empty}</div>
             </div>
           ) : vItems ? (
             vItems.map((v) => {
               const it = items[v.index];
-              const style: CSSProperties = { position: "absolute", top: 0, left: 0, transform: `translateY(${v.start}px)` };
+              const style: CSSProperties = { position: "absolute", top: 0, insetInlineStart: 0, transform: `translateY(${v.start}px)` };
               return it.type === "group" ? renderGroup(it, style) : renderRow(it, style);
             })
           ) : (
@@ -1056,7 +1056,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         </div>
 
         {(hasMore || loadingMore) && rows.length > 0 && (
-          <div role="rowgroup" className="sticky left-0">
+          <div role="rowgroup" className="sticky start-0">
           <div role="row" className="flex h-12 items-center justify-center" style={{ width: "100%" }}>
           <div role="cell">
             {loadingMore ? (
@@ -1077,7 +1077,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         {showFooter && (
           <div role="rowgroup" className="sticky bottom-0 z-20">
             <div role="row" className="flex min-w-full border-t border-line bg-subtle text-[12.5px]" style={{ width, minHeight: 40 }}>
-              {selectable && <div role="cell" className="sticky left-0 z-[6] shrink-0 bg-subtle" style={{ width: SELECT_W }} />}
+              {selectable && <div role="cell" className="sticky start-0 z-[6] shrink-0 bg-subtle" style={{ width: SELECT_W }} />}
               {visibleCols.map((col, i) => {
                 const c = colById.get(col.id)!;
                 return (
@@ -1093,7 +1093,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                   </div>
                 );
               })}
-              <div className="ml-auto shrink-0" style={{ width: ACTIONS_W }} />
+              <div className="ms-auto shrink-0" style={{ width: ACTIONS_W }} />
             </div>
           </div>
         )}

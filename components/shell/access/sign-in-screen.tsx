@@ -135,7 +135,7 @@ export function SignInScreen() {
             {t("access.signIn.create")}
           </Link>
         </span>
-        <Link href="/reset" className="font-medium">
+        <Link href="/reset" className="hit font-medium">
           {t("access.signIn.forgot")}
         </Link>
       </div>

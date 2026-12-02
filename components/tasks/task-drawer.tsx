@@ -314,7 +314,7 @@ function TaskBody({ task, focus, onClose }: { task: Task; focus: TaskDrawerFocus
             {[...task.checklist]
               .sort((a, b) => a.position - b.position)
               .map((item) => (
-                <li key={item.id} className="group/ci flex min-h-9 items-center gap-2 rounded-control px-1 hover:bg-subtle max-md:min-h-11">
+                <li key={item.id} className="group/ci flex min-h-9 items-center gap-2 rounded-control px-1 hover:bg-subtle max-md:min-h-11 pointer-coarse:min-h-11">
                   <Checkbox
                     checked={item.done}
                     disabled={readOnly}

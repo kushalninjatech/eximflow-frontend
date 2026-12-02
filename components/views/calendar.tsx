@@ -43,7 +43,7 @@ const timeOf = (e: CalendarEvent, t: PatternsT) => (isDay(e.at) ? t("viewsUi.cal
 
 function EventChip({ e, compact }: { e: CalendarEvent; compact?: boolean }) {
   const t = usePatternsT();
-  const cls = cn("lift flex w-full flex-col gap-[3px] rounded-control border-l-[3px] px-[9px] py-[7px] text-left text-ink hover:text-ink", EVENT[e.tone], compact && "gap-0 py-1");
+  const cls = cn("lift flex w-full flex-col gap-[3px] rounded-control border-s-[3px] px-[9px] py-[7px] text-start text-ink hover:text-ink", EVENT[e.tone], compact && "gap-0 py-1");
   const body = (
     <>
       {!compact && <span className={cn("mono text-[11px] font-semibold", EVENT_TEXT[e.tone])}>{timeOf(e, t)}</span>}
@@ -105,7 +105,7 @@ export function Calendar({ label, events, now, caption, defaultMode = "week" }: 
             ›
           </button>
           {!inView && (
-            <button type="button" onClick={() => setAnchor(today)} className="ml-1 text-[12.5px] font-medium text-action hover:underline max-md:min-h-11">
+            <button type="button" onClick={() => setAnchor(today)} className="ms-1 text-[12.5px] font-medium text-action hover:underline max-md:min-h-11">
               {t("viewsUi.today")}
             </button>
           )}
@@ -163,7 +163,7 @@ export function Calendar({ label, events, now, caption, defaultMode = "week" }: 
                 const out = d.slice(0, 7) !== month;
                 const isToday = d === today;
                 return (
-                  <div key={d} className={cn("flex min-h-[64px] flex-col gap-1 border-b border-r border-line-soft p-1.5 md:min-h-[112px] [&:nth-child(7n)]:border-r-0", out && "bg-sunken", pickedDay === d && "bg-action-tint")}>
+                  <div key={d} className={cn("flex min-h-[64px] flex-col gap-1 border-b border-e border-line-soft p-1.5 md:min-h-[112px] [&:nth-child(7n)]:border-e-0", out && "bg-sunken", pickedDay === d && "bg-action-tint")}>
                     <button
                       type="button"
                       onClick={() => setPicked(d)}
@@ -177,7 +177,7 @@ export function Calendar({ label, events, now, caption, defaultMode = "week" }: 
                         <EventChip key={e.id} e={e} compact />
                       ))}
                       {list.length > 3 && (
-                        <button type="button" onClick={() => setPicked(d)} className="text-left text-[11.5px] font-medium text-action hover:underline">
+                        <button type="button" onClick={() => setPicked(d)} className="text-start text-[11.5px] font-medium text-action hover:underline">
                           {t("viewsUi.calendar.more", { count: list.length - 3 })}
                         </button>
                       )}

@@ -85,7 +85,7 @@ export function RejectDialog({ approval, open, onClose, onReject, busy, error }:
                   type="button"
                   aria-pressed={on}
                   onClick={() => setCode(on ? null : c)}
-                  className={cn("press inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[12.5px] transition-colors max-md:h-11", on ? "border-ink bg-ink text-on-ink" : "border-line bg-panel text-ink-2 hover:border-ink-6")}
+                  className={cn("press inline-flex h-7 items-center gap-1 rounded-full border px-2.5 text-[12.5px] transition-colors max-md:h-11 pointer-coarse:h-11", on ? "border-ink bg-ink text-on-ink" : "border-line bg-panel text-ink-2 hover:border-ink-6")}
                 >
                   {on && <IconCheck size={11} />}
                   {tx(`approvals.reasonCodes.${c}`)}
@@ -128,7 +128,7 @@ export function BatchDialog({ open, onClose, eligible, excluded, onConfirm, busy
       }
     >
       <DialogBody>
-      <ul className="m-0 flex max-h-[44vh] list-none flex-col divide-y divide-hairline overflow-y-auto rounded-control border border-hairline p-0">
+      <ul className="m-0 flex max-h-[calc(var(--dvh)*0.44)] list-none flex-col divide-y divide-hairline overflow-y-auto rounded-control border border-hairline p-0">
         {eligible.map((a) => (
           <li key={a.id} className="flex items-start gap-2.5 px-3 py-2.5 text-[13px]">
             <IconCheck size={13} className="mt-0.5 shrink-0 text-ok-ink" />

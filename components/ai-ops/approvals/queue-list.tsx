@@ -163,7 +163,7 @@ export function UndoTray({ items, onUndo, onDismiss, onOpen, inline }: { items: 
                 {t("approvals.undo.undo")}
               </Button>
             )}
-            <button type="button" aria-label={t("approvals.tray.dismiss")} onClick={() => onDismiss(a.id)} className="flex size-7 shrink-0 items-center justify-center rounded-md text-on-ink/70 hover:bg-on-ink/10 hover:text-on-ink max-md:size-11">
+            <button type="button" aria-label={t("approvals.tray.dismiss")} onClick={() => onDismiss(a.id)} className="flex size-7 shrink-0 items-center justify-center rounded-md text-on-ink/70 hover:bg-on-ink/10 hover:text-on-ink max-md:size-11 pointer-coarse:size-11">
               <IconClose size={12} />
             </button>
           </div>

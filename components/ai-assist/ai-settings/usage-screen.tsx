@@ -27,6 +27,8 @@ function trimZeros(v: string): string {
   return v.includes(".") ? v.replace(/\.?0+$/, "") : v;
 }
 
+/** AI budgets are set and billed in US dollars. */
+const BUDGET_CURRENCY = "USD";
 const NOT_BILLED = ["shadow_runs", "evals", "regulatory_watch"] as const;
 const TONE_BAR = { neutral: "bg-action", warn: "bg-warn", block: "bg-block" } as const;
 const TONE_FILL = { neutral: "fill-action/70", warn: "fill-warn/80", block: "fill-block/80" } as const;
@@ -129,7 +131,7 @@ function SettingsForm({ u, canManage }: { u: UsageRead; canManage: boolean }) {
             onChange={(val) => setBudget(val)}
             inputMode="decimal"
             disabled={!canManage}
-            leading={<span className="text-[12px] text-ink-4">USD</span>}
+            leading={<span className="text-[12px] text-ink-4">{BUDGET_CURRENCY}</span>}
             error={problem ? t(`usage.budget.${problem}`) : undefined}
           />
         </div>
@@ -169,7 +171,7 @@ export function UsageScreen() {
               <div className="w-48">
                 <Select size="sm" label={t("usage.month")} labelHidden value={u.month} onChange={(v) => setMonth(v)} options={months} />
               </div>
-              <a href={exportUrl} download={`ai-usage-${u.month}.csv`} className="press inline-flex h-8 items-center gap-1.5 rounded-control border border-line bg-panel px-3 text-[13px] font-medium text-ink hover:border-ink-6 hover:text-ink max-md:h-11">
+              <a href={exportUrl} download={`ai-usage-${u.month}.csv`} className="press inline-flex h-8 items-center gap-1.5 rounded-control border border-line bg-panel px-3 text-[13px] font-medium text-ink hover:border-ink-6 hover:text-ink max-md:h-11 pointer-coarse:h-11">
                 <IconDownload size={14} />
                 {t("usage.export")}
               </a>
