@@ -74,7 +74,8 @@ describe("inbox rules (pure)", () => {
   });
 
   it("applies PATCH like the server: only changes bump the version", () => {
-    const now = "2026-12-02T12:00:00.000Z";
+    // After the fixture's last message (fixtures are relative to the real clock), so reading clears unread.
+    const now = new Date(Date.now() + 60_000).toISOString();
     const base = t({ read_at: null, version: 3, assigned_to: null });
     const { next, changed } = applyThreadUpdate(base, { read: true, assigned_to: me.id }, now);
     expect(changed).toEqual(["assigned_to", "read_at"]);
