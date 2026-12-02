@@ -69,14 +69,16 @@ Mock-only ids for states: `demo-forbidden` (403 → "Hidden for your role"), `de
 - Paper: A4 / Letter segmented control (`?paper=`); pages re-paginate.
 - Zoom: fit to width by default (≤ 100%), `+`/`−` steps, `0` fits; sheets are scaled with transforms so on-screen pagination is exactly the printed one.
 - Print: button, `P`, or ⌘P; the toolbar and phone print bar hide on paper.
-- States: loading (sheet-shaped skeleton), forbidden, not found, error with retry, unknown kind; gallery empty search.
+- States: loading (sheet-shaped skeleton), forbidden, not found, error with retry, unknown kind; gallery empty search. A document that can't be shown keeps only the way back in the toolbar (no language, paper, zoom or print), and `P` does nothing until the document is here. The sample switcher is a demo aid: shown only for sample ids, from 1024 px.
+- Labels (PRN-19) follow the label stock in `perSheet`: 2-up prints one wide label per row, 4-up and 6-up two per row, each as tall as its share of the sheet.
+- The off-screen measuring copy is `position: fixed` at the viewport origin so a right-to-left document never widens the page.
 - Responsive: phone (sticky print bar, scaled paper, no horizontal scroll), tablet (two-row toolbar), laptop, monitor, TV (body zoom).
 
 ## Tests
 
 - Unit: `lib/print/__tests__` — decimals, words (7 languages), pagination, totals, packs, samples, catalogue completeness and placeholders.
 - Component: `components/print/__tests__` — every sample through its layout, multi-page carry rows, language switching, states, gallery filters.
-- e2e: `tests/e2e/print.spec.ts` — preview for every kind (no page-body overflow, no horizontal scroll), seven languages, paper switch, print media, keyboard, states, gallery; `E2E_SHOTS=<dir>` captures 390/1024/1440 in light and dark.
+- e2e: `tests/e2e/print.spec.ts` — preview for every kind, then every sample of every kind (numbered sheets, no page-body overflow, no horizontal scroll), seven languages (RTL included), paper switch, print media, keyboard (zoom/print, pickers), states (toolbar without document controls), gallery, axe (WCAG 2.2 AA, serious/critical, paper excluded); runs on desktop, phone, tablet, monitor and TV projects; `E2E_SHOTS=<dir>` captures 390/1024/1440 in light and dark.
 
 ## Open
 

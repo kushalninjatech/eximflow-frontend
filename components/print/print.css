@@ -181,6 +181,8 @@
 
 /* --- signature and seal ------------------------------------------------- */
 .pr-sign { display: grid; grid-template-columns: 1fr 74mm; gap: 6mm; align-items: end; }
+/* A second signatory on the left lines up with the main one (label, signing rule, name); notes stay at the foot. */
+.pr-sign > div:first-child:has(> .pr-sign-box) { align-self: start; }
 .pr-sign-box { text-align: start; }
 .pr-sign-for { font-size: 7.6pt; color: var(--pp-ink-2); font-weight: 600; }
 .pr-sign-area { position: relative; height: 18mm; border-bottom: 0.7pt solid var(--pp-ink-2); margin-top: 1.5mm; }
@@ -232,10 +234,23 @@
 .pr-label { border: 1.2pt solid var(--pp-ink); border-radius: 1.5mm; padding: 3mm 3.4mm; display: grid; gap: 1.6mm; break-inside: avoid; }
 .pr-label-big { font-size: 15pt; font-weight: 750; letter-spacing: -0.01em; line-height: 1.1; }
 .pr-label-row { display: flex; justify-content: space-between; gap: 2mm; border-top: 0.6pt solid var(--pp-rule); padding-top: 1.4mm; }
+/* Label stock: each label fills its share of a sheet so a run lines up with pre-cut 2-, 4- or 6-up stock
+   (two rows per page for 2-up and 4-up, three for 6-up; heights leave room for the first page's heading on Letter). */
+.pr-labels-2 { grid-template-columns: minmax(0, 1fr); }
+.pr-labels-2 .pr-label,
+.pr-labels-4 .pr-label { min-height: 94mm; align-content: space-between; }
+.pr-labels-6 .pr-label { min-height: 61mm; align-content: space-between; }
+.pr-labels-2 .pr-label { padding: 5mm 6mm; gap: 3mm; }
+.pr-labels-2 .pr-label-big { font-size: 24pt; }
+.pr-labels-2 .pr-bars { height: 16mm; }
+.pr-labels-4 .pr-label-big { font-size: 19pt; }
+.pr-labels-4 .pr-bars { height: 13mm; }
 .pr-bars { height: 9mm; display: flex; align-items: stretch; gap: 0; }
 .pr-bars i { display: block; background: var(--pp-ink); }
-.pr-handling { display: flex; gap: 1.6mm; flex-wrap: wrap; }
-.pr-handling span { border: 0.7pt solid var(--pp-ink); border-radius: 0.8mm; padding: 0.4mm 1.4mm; font-size: 6.4pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.pr-handling { display: flex; gap: 1.2mm; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+.pr-handling span { border: 0.7pt solid var(--pp-ink); border-radius: 0.8mm; padding: 0.3mm 1.1mm; font-size: 6pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+/* The package code is one scannable token: it never breaks; the handling marks wrap beside it instead. */
+.pr-label-code { white-space: nowrap; flex: none; align-self: center; }
 
 /* --- results ------------------------------------------------------------ */
 .pr-pass { font-weight: 650; }
@@ -243,7 +258,9 @@
 .pr-stamp { display: inline-block; border: 0.9pt solid var(--pp-navy); color: var(--pp-navy); border-radius: 1mm; padding: 0.6mm 2mm; font-size: 7pt; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 
 /* --- measuring container: same width as a sheet's content, off screen ---- */
-.pr-measure { position: absolute; inset-inline-start: -10000px; top: 0; visibility: hidden; pointer-events: none; contain: layout style; }
+/* Fixed at the viewport origin, invisible: a fixed box never widens the page, whatever the document's or the UI's
+   direction (an inline-start offset flips to the right in RTL and adds a horizontal scrollbar). */
+.pr-measure { position: fixed; left: 0; top: 0; z-index: -1; visibility: hidden; pointer-events: none; contain: layout style; }
 
 /* --- print ------------------------------------------------------------- */
 @media print {
