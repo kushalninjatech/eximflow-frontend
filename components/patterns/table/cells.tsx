@@ -77,7 +77,7 @@ export function DateText({ value, mode = "absolute", now, className }: { value: 
   const abs = formatAbsolute(value);
   const at = /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(`${value}T00:00:00Z`) : Date.parse(value);
   return (
-    <time dateTime={value} title={abs} className={cn("whitespace-nowrap tabular-nums", className)}>
+    <time dir="auto" dateTime={value} title={abs} className={cn("whitespace-nowrap tabular-nums", className)}>
       {mode === "relative" ? relative(t, at, current) : formatAbsolute(value, false)}
     </time>
   );

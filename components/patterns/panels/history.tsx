@@ -113,7 +113,7 @@ export function HistoryList({ subject, runHref = (id) => `/ai/runs/${id}`, class
           {groups.map((g) => (
             <li key={g.day} className="flex flex-col gap-3">
               <h3 className="m-0 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-4">{g.day}</h3>
-              <ol className="relative m-0 flex list-none flex-col gap-4 p-0 before:absolute before:bottom-2 before:left-[13px] before:top-2 before:w-px before:bg-line-soft">
+              <ol className="relative m-0 flex list-none flex-col gap-4 p-0 before:absolute before:bottom-2 before:start-[13px] before:top-2 before:w-px before:bg-line-soft">
                 {g.items.map((e) => (
                   <li key={e.id} className="relative flex gap-3">
                     <span className="relative z-[1] flex size-7 shrink-0 items-center justify-center rounded-full bg-panel ring-4 ring-panel">

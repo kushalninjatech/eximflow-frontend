@@ -68,7 +68,7 @@ export function PartyChip({ name, country, role, outside, href, size = "md", cla
   const body = (
     <>
       {country && <Flag country={country} size={size === "sm" ? 14 : 16} title={countryName(country)} />}
-      <span className="truncate font-medium text-ink">{name}</span>
+      <span dir="auto" className="truncate font-medium text-ink">{name}</span>
       {outside && (
         <span title={t("party.outside")} className="text-ink-4">
           <IconOutside size={11} aria-label={t("party.outside")} />
@@ -392,7 +392,7 @@ export function Timeline({ events, className, ascending }: { events: TimelineEve
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
               <div className="text-[13.5px] font-medium text-ink">{e.title}</div>
               <Tooltip content={absoluteTime(e.at, timeZone, locale, true)}>
-                <time suppressHydrationWarning dateTime={e.at} tabIndex={0} className="shrink-0 rounded-sm text-[12px] tabular-nums text-ink-4">
+                <time dir="auto" suppressHydrationWarning dateTime={e.at} tabIndex={0} className="shrink-0 rounded-sm text-[12px] tabular-nums text-ink-4">
                   {relativeTime(e.at, now, locale)}
                 </time>
               </Tooltip>
