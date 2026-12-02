@@ -86,9 +86,9 @@ export function PriceHistoryTab({ product: p }: { product: ProductDetail }) {
       ) : null}
 
       <Section id="prd-prices" title={t("prices.title")}>
-        <div className="flex flex-col gap-3 border-b border-line-soft px-4 py-3 md:px-5">
-          <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]">
-            <Select label={t("prices.buyer")} value={buyer} onChange={setBuyer} options={buyerOptions} className="col-span-2 sm:col-span-1" size="sm" />
+        <div className="border-b border-line-soft px-4 py-3 md:px-5">
+          <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-4">
+            <Select label={t("prices.buyer")} value={buyer} onChange={setBuyer} options={buyerOptions} className="col-span-2" size="sm" />
             <Select label={t("prices.currency")} value={currency} onChange={setCurrency} options={currencyOptions} size="sm" />
             <Select
               label={t("prices.kind")}
@@ -99,8 +99,8 @@ export function PriceHistoryTab({ product: p }: { product: ProductDetail }) {
             />
             <DateInput label={t("prices.from")} value={range.from ?? ""} onChange={(v) => setRange((r) => ({ ...r, from: v || null }))} />
             <DateInput label={t("prices.to")} value={range.to ?? ""} onChange={(v) => setRange((r) => ({ ...r, to: v || null }))} />
+            <Checkbox checked={drafts} onChange={setDrafts} label={t("prices.includeDrafts")} className="col-span-2 sm:pb-2" />
           </div>
-          <Checkbox checked={drafts} onChange={setDrafts} label={t("prices.includeDrafts")} />
         </div>
         <div className="p-2 md:p-3">
           <DataTable

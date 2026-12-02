@@ -6,6 +6,7 @@ import { DateText } from "@/components/patterns";
 import { Button, DateInput, Dialog, FileDrop, IconFile, IconPlus, Pill, Select, Skeleton, useToast } from "@/components/ui";
 import { ACCEPTED_TYPES, MAX_FILE_BYTES, uploadForm, useFiles, useUploadFile, type FileItem } from "@/lib/api/files";
 import { useT } from "@/lib/i18n";
+import { formatDate } from "@/lib/format";
 import type { ProductDetail } from "@/lib/api/products";
 import { Section, useApiErrorText, useLooseT, useToday } from "../shared";
 import type { Tone } from "@/lib/api/core/types";
@@ -17,13 +18,17 @@ export type CertKind = (typeof CERT_KINDS)[number];
  * FileLinkRead has no expiry yet (API_PLAN: /files + an expiry field). Until it does, the label carries the kind and
  * the expiry: "Halal · expires 2027-03-31". This reads it back.
  */
-export function parseCertLabel(label: string | null | undefined): { kind: CertKind | null; expires: string | null } {
+export function parseCertLabel(label: string | null | undefined, names: Partial<Record<CertKind, string>> = {}): { kind: CertKind | null; expires: string | null } {
   if (!label) return { kind: null, expires: null };
   const [head] = label.split("·").map((s) => s.trim());
-  const kind = (CERT_KINDS as readonly string[]).find((k) => head.toLowerCase().replace(/[^a-z]/g, "") === k) as CertKind | undefined;
+  const key = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+  // The label carries the kind as written when uploaded: its code ("SDS") or its name in the viewer's language.
+  const kind = CERT_KINDS.find((k) => key(head) === k || (names[k] && key(head) === key(names[k]!)));
   const m = /expires (\d{4}-\d{2}-\d{2})/i.exec(label);
   return { kind: kind ?? null, expires: m ? m[1] : null };
 }
+
+const dayText = (d: string) => formatDate(`${d}T00:00:00Z`, { day: "numeric", month: "short", year: "numeric" }, "UTC");
 
 export function certLabel(kindLabel: string, expires: string | null): string {
   return expires ? `${kindLabel} · expires ${expires}` : kindLabel;
@@ -42,13 +47,14 @@ export function CertificatesTab({ product: p, readOnly }: { product: ProductDeta
   const today = useToday();
   const files = useFiles({ type: "product", id: p.id });
   const [adding, setAdding] = useState(false);
+  const kindNames = useMemo(() => Object.fromEntries(CERT_KINDS.map((k) => [k, lt(`certs.kinds.${k}`)])) as Record<CertKind, string>, [lt]);
   const certs = useMemo(
     () =>
       (files.items as FileItem[])
-        .map((f) => ({ f, ...parseCertLabel(f.label) }))
+        .map((f) => ({ f, ...parseCertLabel(f.label, kindNames) }))
         .filter((x) => x.kind)
         .sort((a, b) => (a.expires ?? "9999").localeCompare(b.expires ?? "9999")),
-    [files.items],
+    [files.items, kindNames],
   );
 
   return (
@@ -94,7 +100,7 @@ export function CertificatesTab({ product: p, readOnly }: { product: ProductDeta
                   </span>
                 </span>
                 {expires ? (
-                  <Pill tone={s.tone}>{s.days! < 0 ? t("certs.expired", { date: expires }) : t("certs.expires", { date: expires, days: s.days! })}</Pill>
+                  <Pill tone={s.tone}>{s.days! < 0 ? t("certs.expired", { date: dayText(expires) }) : t("certs.expires", { date: dayText(expires), days: s.days! })}</Pill>
                 ) : (
                   <Pill>{t("certs.noExpiry")}</Pill>
                 )}
