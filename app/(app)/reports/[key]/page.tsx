@@ -19,7 +19,7 @@ export default async function Page(props: PageProps<"/reports/[key]">) {
   const k = reportKeyFromRoute(key);
   if (!k) notFound();
   return (
-    <Suspense fallback={<ViewerSkeleton />}>
+    <Suspense fallback={<ViewerSkeleton reportKey={k} />}>
       <ReportViewer reportKey={k} />
     </Suspense>
   );

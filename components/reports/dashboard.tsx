@@ -131,11 +131,18 @@ function WidgetFrame({
         className,
       )}
     >
-      <header className="flex min-w-0 items-start justify-between gap-2">
+      <header
+        className={cn(
+          "flex min-w-0 items-start justify-between gap-2",
+          // While arranging, the toolbar drops under the title when a small tile has no room for both.
+          editing && "flex-wrap items-center gap-y-1",
+        )}
+      >
         <h3
           className={cn(
             "m-0 line-clamp-2 min-w-0 text-[13px] font-semibold leading-[18px] text-ink",
             chartLine && "pe-[88px]",
+            editing && "min-w-[150px] flex-1",
           )}
         >
           {title}
@@ -445,7 +452,7 @@ export function DashboardBoard({ dashboard, editing, onChange }: BoardProps) {
         const move = (to: number) => onChange?.(moveWidget(widgets, i, to));
         const toolbar = (
           <div
-            className="flex shrink-0 items-center gap-0.5"
+            className="ms-auto flex shrink-0 items-center gap-0.5"
             role="group"
             aria-label={tl("dashboard.widgetActions", { name })}
           >

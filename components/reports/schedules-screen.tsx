@@ -61,6 +61,20 @@ import { ScheduleDialog } from "./schedule-dialog";
 
 type Quick = "all" | "mine" | "pending_approval" | "paused" | "archived";
 
+/** The schedule's state; an archived schedule reads "Archived" whatever it was before. */
+function ScheduleState({ s }: { s: ReportSchedule }) {
+  const { tl } = useReportsT();
+  if (s.archived_at)
+    return (
+      <StatusText tone="neutral">{tl("schedule.status.archived")}</StatusText>
+    );
+  return (
+    <StatusText tone={statusTone(s.status)}>
+      {tl(`schedule.status.${s.status}`)}
+    </StatusText>
+  );
+}
+
 function statusTone(s: ScheduleStatus) {
   return s === "pending_approval"
     ? "warn"
@@ -411,15 +425,26 @@ export function SchedulesScreen() {
                 : tl("schedule.noneMatch")}
             </h2>
             <p className="m-0 max-w-[380px] text-[13.5px] text-ink-3">
-              {tl("schedule.noneBody")}
+              {quick === "all" && !search
+                ? tl("schedule.noneBody")
+                : tl("schedule.noneMatchBody")}
             </p>
-            {quick === "all" && !search && (
+            {quick === "all" && !search ? (
               <Button
                 variant="primary"
                 icon={<IconPlus size={14} />}
                 onClick={() => setCreating(true)}
               >
                 {tl("schedule.title")}
+              </Button>
+            ) : (
+              <Button
+                onClick={() => {
+                  setSearch("");
+                  setQuick("all");
+                }}
+              >
+                {tl("schedule.showAll")}
               </Button>
             )}
           </div>
@@ -446,9 +471,7 @@ export function SchedulesScreen() {
                   {menuButton(s)}
                 </div>
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                  <StatusText tone={statusTone(s.status)}>
-                    {tl(`schedule.status.${s.status}`)}
-                  </StatusText>
+                  <ScheduleState s={s} />
                   <Recipients s={s} />
                 </div>
                 {s.next_run_at && (
@@ -513,9 +536,7 @@ export function SchedulesScreen() {
                       <Recipients s={s} />
                     </td>
                     <td className="border-b border-hairline px-3">
-                      <StatusText tone={statusTone(s.status)}>
-                        {tl(`schedule.status.${s.status}`)}
-                      </StatusText>
+                      <ScheduleState s={s} />
                     </td>
                     <td className="border-b border-hairline px-3 tabular-nums text-ink-3">
                       {s.next_run_at ? (
@@ -710,9 +731,7 @@ function ScheduleDrawer({
           <dl className="m-0 grid grid-cols-[120px_1fr] gap-x-4 gap-y-2.5 text-[13px]">
             <dt className="text-ink-4">{tl("schedule.cols.status")}</dt>
             <dd className="m-0">
-              <StatusText tone={statusTone(s.status)}>
-                {tl(`schedule.status.${s.status}`)}
-              </StatusText>
+              <ScheduleState s={s} />
             </dd>
             <dt className="text-ink-4">{tl("schedule.cols.next")}</dt>
             <dd className="m-0 text-ink-2">

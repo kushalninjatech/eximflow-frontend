@@ -673,7 +673,8 @@
       "pending_approval": "Waiting for approval",
       "active": "Active",
       "paused": "Paused",
-      "rejected": "Rejected"
+      "rejected": "Rejected",
+      "archived": "Archived"
     },
     "runStatus": {
       "sent": "Sent",
@@ -780,7 +781,9 @@
     "what": "What it sends",
     "when": "When",
     "whenEmpty": "When empty",
-    "yourTime": "{when} your time"
+    "yourTime": "{when} your time",
+    "noneMatchBody": "Try another filter, or clear the search.",
+    "showAll": "Show all schedules"
   },
   "dashboard": {
     "title": "Dashboards",

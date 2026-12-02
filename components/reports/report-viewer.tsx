@@ -209,7 +209,10 @@ function ReportFacts({
 
 /* ------------------------------------------------------------------ loading / unavailable */
 
-export function ViewerSkeleton() {
+export function ViewerSkeleton({ reportKey }: { reportKey?: ReportKey }) {
+  const { tl } = useReportsT();
+  // Name the page in the breadcrumb while it loads (not the URL slug).
+  useBreadcrumb(reportKey ? tl(`reports.${reportKey}.title`) : null);
   return (
     <>
       <div className="flex min-h-[52px] items-center justify-between gap-3 border-b border-line-soft px-4 py-2.5 md:px-6">
@@ -271,7 +274,7 @@ export function ReportViewer({ reportKey }: { reportKey: ReportKey }) {
   );
   useBreadcrumb(labels.title(reportKey));
 
-  if (definition.isPending) return <ViewerSkeleton />;
+  if (definition.isPending) return <ViewerSkeleton reportKey={reportKey} />;
   if (definition.isError)
     return (
       <>
