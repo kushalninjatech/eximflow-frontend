@@ -16,6 +16,9 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
  * - keyboard: each page's main action works without a mouse.
  */
 
+// A dev server compiles each route on first visit; give each check room.
+test.describe.configure({ timeout: 90_000 });
+
 const base = () => process.env.E2E_BASE_URL ?? `http://localhost:${process.env.E2E_PORT ?? 3100}`;
 
 const ACCESS = ["/sign-in", "/sign-up", "/invite/demo", "/reset", "/reset?token=demo"];
@@ -108,7 +111,7 @@ async function smallTargets(page: Page) {
       if (box && box.getBoundingClientRect().height >= 43.5) continue;
       if (h >= 43.5 && w >= 24) continue;
       // Dense rows (tasks, activity): the row opens the item; secondary links in it keep the 24 px minimum.
-      const row = el.closest("[data-task], li, [role=row], [role=listitem]");
+      const row = el.closest("[data-task-id], li, [role=row], [role=listitem]");
       if (row && row.getBoundingClientRect().height >= 44 && h >= 19.5 && w >= 24) continue;
       out.push(`${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") ?? el.textContent ?? "").trim().slice(0, 40)}" ${Math.round(w)}×${Math.round(h)}`);
     }
