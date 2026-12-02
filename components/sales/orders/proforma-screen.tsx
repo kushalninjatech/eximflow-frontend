@@ -33,6 +33,7 @@ import {
   type ProformaForm,
 } from "@/lib/api/sales-orders";
 import { ProformaSendDialog } from "./proforma-send-dialog";
+import { BankDetailsPicker } from "./bank-details";
 import { proformaPaper } from "./proforma-paper";
 import { ReasonDialog } from "../reason-dialog";
 import { SalesDraftReview } from "../ai-draft";
@@ -252,6 +253,7 @@ export function ProformaScreen({ id }: { id: string }) {
               error={errors.notes}
               disabled={locked}
             />
+            <BankDetailsPicker currency={so.currency} notes={form.notes} onNotes={(v) => set("notes", v)} disabled={locked} />
             {!locked && (
               <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line-soft pt-3">
                 {dirty && <span className="me-auto text-[12px] text-ink-4">{t("save.dirty")}</span>}

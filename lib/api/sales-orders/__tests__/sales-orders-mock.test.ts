@@ -28,7 +28,7 @@ afterEach(() => setApiMode(null));
 
 describe("sales orders mock: reads", () => {
   it("lists and boards with per-currency totals", async () => {
-    expect((await salesOrdersApi.list({})).items).toHaveLength(8);
+    expect((await salesOrdersApi.list({})).items).toHaveLength(9);
     expect((await salesOrdersApi.list({ q: "ANT/PO" })).items.map((s) => s.ref)).toEqual(["SO-26-0042", "SO-26-0029"]);
     const b = await salesOrdersApi.board({ group_by: "stage" });
     expect(b.groups.map((g) => g.key)).toEqual(["draft", "pi_issued", "confirmed", "partially_shipped", "shipped", "closed", "cancelled"]);
@@ -162,6 +162,35 @@ describe("sales orders mock: purchase orders and shipments", () => {
     expect(shipment).toMatchObject({ sales_order_id: SO(8), destination_country: "AU", incoterm: "CIF", value_currency: "AUD", phase: "planning" });
     expect(shipment.ref).toMatch(/^EXP-0432$/);
     expect((await salesOrdersApi.fulfilment(SO(8))).lines[0].allocated).toBe("4000");
+  });
+});
+
+describe("SO-06 combined shipment and SO-02f payments", () => {
+  it("ships lines of two open orders of the same buyer on one shipment, and refuses another buyer's", async () => {
+    const [a, b] = [await get(2), await get(9)];
+    const picks = [
+      { sales_order_id: SO(2), line_id: a.lines[0].id, quantity: "5000" },
+      { sales_order_id: SO(9), line_id: b.lines[0].id, quantity: "12000" },
+    ];
+    const shipment = await salesOrdersApi.createShipment(SO(2), { mode: "sea", copy_lines: false }, picks);
+    expect(shipment.customer_id).toBe(a.customer_id);
+    expect((await salesOrdersApi.fulfilment(SO(2))).lines[0].allocated).toBe("65000");
+    expect((await salesOrdersApi.fulfilment(SO(9))).lines[0].unallocated).toBe("0");
+    const other = await get(8);
+    const mixed = await fails(salesOrdersApi.createShipment(SO(2), { mode: "sea", copy_lines: false }, [picks[0], { sales_order_id: SO(8), line_id: other.lines[0].id, quantity: "10" }]));
+    expect(mixed.code).toBe("buyer_mismatch");
+  });
+
+  it("lists the order's invoices: one per shipped shipment, the advance PI, and the LC for an LC order", async () => {
+    const open = await salesOrdersApi.payments(SO(2));
+    expect(open.invoices.map((i) => [i.kind, i.status, i.total_amount])).toEqual([["commercial", "open", expect.any(String)]]);
+    expect(open.letters_of_credit).toEqual([]);
+    const lc = await salesOrdersApi.payments(SO(1));
+    expect(lc.letters_of_credit).toHaveLength(1);
+    expect(lc.letters_of_credit[0]).toMatchObject({ status: "accepted", currency: "USD" });
+    const advance = await salesOrdersApi.payments(SO(4));
+    expect(advance.invoices.map((i) => [i.kind, i.ref, i.status])).toEqual([["proforma", "PI-26-0078", "open"]]);
+    expect((await salesOrdersApi.payments(SO(6))).invoices.every((i) => i.status === "paid")).toBe(true);
   });
 });
 

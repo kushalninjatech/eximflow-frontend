@@ -9,6 +9,7 @@ import { useIdempotencyKey } from "@/lib/api/core/mutations";
 import { requestAiDraft } from "@/lib/api/sales/ai-drafts";
 import { invalidateSales, moveInBoard, patchEverywhere, rollback, snapshot, SALES_DOMAIN } from "@/lib/api/sales/query";
 import type {
+  Fulfilment,
   LineCancelRequest,
   ProformaIssue,
   PurchaseOrderSplitRequest,
@@ -62,6 +63,22 @@ export function useFulfilment(id: string | null | undefined) {
 /** SO-01 "shipped vs balance" for the visible rows: one fulfilment read per order (cached per order). */
 export function useFulfilments(ids: readonly string[]) {
   return useQueries({ queries: ids.map((id) => ({ queryKey: salesOrderKeys.fulfilment(id), queryFn: () => salesOrdersApi.fulfilment(id), staleTime: 60_000 })) });
+}
+
+/**
+ * SO-06 "combine with other orders for the same buyer": the buyer's other confirmed or partly shipped orders,
+ * each with its lines and what's still unallocated. Only orders with something left to ship are returned.
+ */
+export function useCombinableOrders(so: Pick<SalesOrder, "id" | "customer_id"> | null, enabled = true) {
+  const list = useSalesOrders({ customer_id: so?.customer_id, status: ["confirmed", "partially_shipped"], limit: 50 }, { enabled: enabled && !!so });
+  const ids = list.items.filter((r) => r.id !== so?.id).map((r) => r.id);
+  const details = useQueries({ queries: ids.map((id) => ({ queryKey: salesOrderKeys.detail(id), queryFn: () => salesOrdersApi.get(id), enabled })) });
+  const fulfilments = useQueries({ queries: ids.map((id) => ({ queryKey: salesOrderKeys.fulfilment(id), queryFn: () => salesOrdersApi.fulfilment(id), enabled })) });
+  const orders = ids
+    .map((id, i) => ({ id, so: details[i]?.data, fulfilment: fulfilments[i]?.data }))
+    .filter((o): o is { id: string; so: SalesOrder; fulfilment: Fulfilment } => !!o.so && !!o.fulfilment && o.fulfilment.lines.some((l) => Number(l.unallocated) > 0));
+  const loading = list.query.isLoading || details.some((d) => d.isLoading) || fulfilments.some((f) => f.isLoading);
+  return { orders, loading };
 }
 
 /** SO-02f the order's invoices and letters of credit. */
@@ -244,5 +261,36 @@ export function useSendProforma() {
       }),
     onSuccess: () => idem.reset(),
     onSettled: () => invalidateSales(qc, [["interactions"], ["messages"], ["outbox"]]),
+  });
+}
+
+/* ------------------------------------------------------------------ PI-01 bank details */
+
+export type CompanyBankAccount = OpResult<"list_bank_accounts">["items"][number];
+
+/**
+ * Synthetic company accounts for the demo (Meridian Exports). Registered here only if the settings domain
+ * (SET-04, which owns bank accounts) hasn't registered its own.
+ */
+if (!hasMockOp("list_bank_accounts"))
+  defineMockOp("list_bank_accounts", ({ query }) => {
+    const at = new Date(Date.now() - 200 * 86_400_000).toISOString();
+    const base = { country: "IN", archived_at: null, created_at: at, updated_at: at, version: 1, masked: false, iban: null, routing_type: "IFSC", ad_code: "6390005", account_holder: "Meridian Exports Pvt Ltd", bank_name: "Konkan Commercial Bank Ltd", bank_address: "Fort branch, Mumbai 400001, India", swift_bic: "KNKBINBBXXX" };
+    const all = [
+      { ...base, id: "ba-usd", label: "USD export receipts", currency: "USD", kind: "eefc", account_number: "001205009876", account_last4: "9876", routing_code: "KNKB0000012", intermediary_bank: "Atlantic Clearing Bank, New York", intermediary_swift: "ATCBUS33XXX", is_default: true },
+      { ...base, id: "ba-eur", label: "EUR export receipts", currency: "EUR", kind: "eefc", account_number: "001205011342", account_last4: "1342", routing_code: "KNKB0000012", intermediary_bank: "Rhein Clearing Bank AG, Frankfurt", intermediary_swift: "RHCBDEFFXXX", is_default: false },
+      { ...base, id: "ba-inr", label: "Operating account", currency: "INR", kind: "current", account_number: "001201004417", account_last4: "4417", routing_code: "KNKB0000012", intermediary_bank: null, intermediary_swift: null, is_default: false },
+    ];
+    const items = query?.currency ? all.filter((a) => a.currency === query.currency) : all;
+    return mockResponse({ items, next_cursor: null } as never);
+  });
+
+/** PI-01 the company's receiving accounts: the order's currency first, the default one first within it. */
+export function useCompanyBankAccounts(currency: string | null | undefined) {
+  return useQuery({
+    queryKey: opKey("list_bank_accounts", { query: { limit: 50 } }),
+    queryFn: async () => (await callOp("list_bank_accounts", { query: { limit: 50 } })).items,
+    select: (items: CompanyBankAccount[]) => [...items].filter((a) => !a.archived_at).sort((a, b) => Number(b.currency === currency) - Number(a.currency === currency) || Number(b.is_default) - Number(a.is_default)),
+    staleTime: 5 * 60_000,
   });
 }

@@ -1,4 +1,5 @@
 /** The proforma invoice on paper (PI-01 live preview, PI-02 mock rendering) from the order and the editor's values. */
+import { createElement } from "react";
 import type { DocumentPaperProps } from "@/components/ui/documents";
 import { formatDate } from "@/lib/format";
 import { advanceAmount } from "@/lib/api/sales/pricing";
@@ -44,7 +45,8 @@ export function proformaPaper(so: SalesOrder, form: ProformaForm, ctx: { t: Sale
       { label: t("quotation.totalTerm", { incoterm: so.incoterm ?? "" }), amount: so.total_amount ?? "—", strong: true },
       ...(advance ? [{ label: form.advance_mode === "pct" ? t("proforma.advancePct", { pct: form.advance_pct }) : t("fields.advance"), amount: advance }] : []),
     ],
-    notes: form.notes || undefined,
+    // Notes keep their line breaks (the bank block is one field per line).
+    notes: form.notes ? createElement("span", { className: "whitespace-pre-line" }, form.notes) : undefined,
     draft: !so.pi_number || so.proforma_document?.status !== "issued",
   };
 }

@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { isApiError } from "@/lib/api/core/errors";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Button, Checkbox, DateInput, Dialog, DialogBody, NumberInput, Segmented, Select, TextInput, useToast } from "@/components/ui";
+import { Button, Checkbox, DateInput, Dialog, DialogBody, FileDrop, NumberInput, Segmented, Select, TextInput, useToast } from "@/components/ui";
+import { uploadForm, useUploadFile } from "@/lib/api/files";
 import { SALES_ROUTES, type Quotation } from "@/lib/api/sales";
 import { acceptBody, acceptReadiness, convertDefaults, validateConvert, type ConvertForm } from "@/lib/api/quotations/logic";
 import { useAcceptQuotation } from "@/lib/api/quotations";
@@ -22,6 +23,9 @@ export function ConvertDialog({ open, onClose, q }: { open: boolean; onClose: ()
   const errorText = useErrorText();
   const today = useToday();
   const accept = useAcceptQuotation();
+  const upload = useUploadFile();
+  const [poFile, setPoFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
   const [f, setF] = useState<ConvertForm>(() => convertDefaults(q));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -33,14 +37,25 @@ export function ConvertDialog({ open, onClose, q }: { open: boolean; onClose: ()
     setErrors(e);
     if (Object.keys(e).length) return;
     setError(null);
+    setBusy(true);
     try {
       const r = await accept.mutateAsync({ id: q.id, body: acceptBody(f), version: q.version });
+      if (poFile) {
+        // The order exists now: a failed upload must not undo it, so say so and carry on to the order.
+        try {
+          await upload.mutateAsync({ form: uploadForm({ type: "sales_order", id: r.sales_order.id }, poFile, t("order.buyerPoFile")) } as never);
+        } catch (err) {
+          toast(t("convert.poUploadFailed", { error: errorText(err) }), { tone: "warn" });
+        }
+      }
       toast(r.sales_order.pi_number ? t("convert.doneWithPi", { ref: r.sales_order.ref, pi: r.sales_order.pi_number }) : t("convert.done", { ref: r.sales_order.ref }), { tone: "ok" });
       onClose();
       router.push(SALES_ROUTES.order(r.sales_order.id));
     } catch (err) {
       if (isApiError(err, "validation") && err.fieldErrors) setErrors(err.fieldErrors as Record<string, string>);
       setError(errorText(err));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -56,7 +71,7 @@ export function ConvertDialog({ open, onClose, q }: { open: boolean; onClose: ()
           <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
-          <Button variant="primary" onClick={() => void submit()} loading={accept.isPending} disabled={!readiness.ready}>
+          <Button variant="primary" onClick={() => void submit()} loading={busy} disabled={!readiness.ready}>
             {f.issue_pi ? t("convert.createWithPi") : t("convert.create")}
           </Button>
         </>
@@ -99,6 +114,7 @@ export function ConvertDialog({ open, onClose, q }: { open: boolean; onClose: ()
             </tbody>
           </table>
         </ScrollX>
+        <FileDrop accept=".pdf,.png,.jpg,.jpeg" multiple={false} compact onFiles={(fs) => setPoFile(fs[0] ?? null)} title={poFile ? poFile.name : t("order.dropPo")} hint={t("order.dropPoHint")} />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextInput label={t("fields.buyerPo")} optional value={f.customer_po_number} onChange={(v) => set("customer_po_number", v)} placeholder={t("convert.poPlaceholder")} />
           <DateInput label={t("fields.buyerPoDate")} optional value={f.customer_po_date || null} onChange={(v) => set("customer_po_date", v ?? "")} max={today} error={errors.customer_po_date} />

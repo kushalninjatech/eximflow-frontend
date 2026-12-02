@@ -536,3 +536,44 @@ export function orderPaymentsSummary(so: Pick<SalesOrder, "total_amount" | "curr
     advance: so.advance_amount && dec(so.advance_amount).gt(0) ? { amount: dec(so.advance_amount).toFixed(d), received: pi?.status === "paid" } : null,
   };
 }
+
+/* ------------------------------------------------------------------ bank details on the PI (PI-01) */
+
+export interface BankDetailsLabels {
+  heading: string;
+  bank: string;
+  holder: string;
+  account: string;
+  iban: string;
+  swift: string;
+  routing: (type: string) => string;
+  intermediary: string;
+}
+
+/**
+ * The remittance block printed on a proforma, as lines of text: what the buyer's bank needs to pay. A masked
+ * account (the reader can't see the number) prints only its last four digits.
+ */
+export function bankDetailsText(
+  a: { bank_name: string; bank_address?: string | null; account_holder: string; account_number?: string | null; account_last4?: string | null; masked?: boolean; iban?: string | null; swift_bic?: string | null; routing_type?: string | null; routing_code?: string | null; intermediary_bank?: string | null; intermediary_swift?: string | null; currency: string },
+  l: BankDetailsLabels,
+): string {
+  const account = a.masked || !a.account_number ? (a.account_last4 ? `•••• ${a.account_last4}` : null) : a.account_number;
+  return [
+    `${l.heading} (${a.currency})`,
+    `${l.bank}: ${[a.bank_name, a.bank_address].filter(Boolean).join(", ")}`,
+    `${l.holder}: ${a.account_holder}`,
+    a.iban ? `${l.iban}: ${a.iban}` : account ? `${l.account}: ${account}` : null,
+    a.swift_bic ? `${l.swift}: ${a.swift_bic}` : null,
+    a.routing_code ? `${l.routing(a.routing_type || "")}: ${a.routing_code}` : null,
+    a.intermediary_bank ? `${l.intermediary}: ${a.intermediary_bank}${a.intermediary_swift ? ` (${a.intermediary_swift})` : ""}` : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
+/** Put the bank block into the PI notes, replacing an earlier block so inserting twice doesn't repeat it. */
+export function withBankDetails(notes: string, block: string, heading: string): string {
+  const parts = notes.split(/\n{2,}/).filter((p) => p.trim() && !p.startsWith(`${heading} (`));
+  return [...parts, block].join("\n\n");
+}

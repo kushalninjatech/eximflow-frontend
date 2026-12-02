@@ -10,7 +10,8 @@ import { uploadForm, useUploadFile } from "@/lib/api/files";
 import type { SalesOrder, Fulfilment } from "@/lib/api/sales";
 import { attachPoBody, openToCancel, poSplitPreview, useCancelSalesOrderLine, useCreatePurchaseOrders, useUpdateSalesOrder, validateCancel } from "@/lib/api/sales-orders";
 import { supplierName } from "@/lib/api/sales/directory";
-import { Amount, useSalesT, useSalesTx, useToday } from "../shared";
+import { Amount, qty, useSalesT, useSalesTx, useToday } from "../shared";
+import { formatMoney } from "@/lib/format";
 
 /* ------------------------------------------------------------------ SO-03 */
 
@@ -237,8 +238,8 @@ export function PurchaseOrdersDialog({ open, onClose, so }: { open: boolean; onC
                         <span>
                           {l.line_no}. {l.description}
                         </span>
-                        <span className="mono">
-                          {l.quantity} {l.unit} × {l.unit_cost ?? "—"}
+                        <span className="mono shrink-0 tabular-nums">
+                          {qty(l.quantity)} {l.unit} × {l.unit_cost ? formatMoney({ amount: l.unit_cost, currency: so.currency }, { display: "code" }) : "—"}
                         </span>
                       </li>
                     ))}

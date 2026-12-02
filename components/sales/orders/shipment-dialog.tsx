@@ -4,10 +4,10 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Button, CountryPicker, DateInput, Dialog, DialogBody, NumberInput, PortPicker, Segmented, useToast } from "@/components/ui";
+import { Button, Checkbox, CountryPicker, DateInput, Dialog, DialogBody, NumberInput, PortPicker, Segmented, Skeleton, useToast } from "@/components/ui";
 import type { Fulfilment, SalesOrder, TransportMode } from "@/lib/api/sales";
-import { defaultPicks, shipmentReadiness, useCreateShipmentFromOrder, validatePicks, type ShipmentPick } from "@/lib/api/sales-orders";
-import { ProblemList, useSalesT, useSalesTx } from "../shared";
+import { defaultPicks, shipmentReadiness, useCombinableOrders, useCreateShipmentFromOrder, validatePicks, type ShipmentPick } from "@/lib/api/sales-orders";
+import { ProblemList, qty, useSalesT, useSalesTx } from "../shared";
 
 const MODES: TransportMode[] = ["sea", "air", "road", "rail"];
 
@@ -30,19 +30,38 @@ export function ShipmentDialog({ open, onClose, so, fulfilment }: { open: boolea
   const readiness = shipmentReadiness(so);
   const lines = fulfilment?.lines.filter((l) => Number(l.unallocated) > 0) ?? [];
 
-  const setQty = (lineId: string, quantity: string) =>
+  const other = useCombinableOrders(so, open && readiness.ready);
+  const [combined, setCombined] = useState<string[]>([]);
+
+  const setQty = (orderId: string, lineId: string, quantity: string) =>
     setPicks((ps) => {
-      const rest = ps.filter((p) => p.line_id !== lineId);
-      return quantity ? [...rest, { sales_order_id: so.id, line_id: lineId, quantity }] : rest;
+      const rest = ps.filter((p) => !(p.sales_order_id === orderId && p.line_id === lineId));
+      return quantity ? [...rest, { sales_order_id: orderId, line_id: lineId, quantity }] : rest;
     });
 
+  const toggleOrder = (orderId: string, on: boolean) => {
+    const o = other.orders.find((x) => x.id === orderId);
+    setCombined((c) => (on ? [...c, orderId] : c.filter((x) => x !== orderId)));
+    setPicks((ps) => {
+      const rest = ps.filter((p) => p.sales_order_id !== orderId);
+      return on && o ? [...rest, ...defaultPicks(o.so, o.fulfilment)] : rest;
+    });
+  };
+
+  const pickFor = (orderId: string, lineId: string) => {
+    const i = picks.findIndex((p) => p.sales_order_id === orderId && p.line_id === lineId);
+    return { i, quantity: picks[i]?.quantity ?? "" };
+  };
+
   const submit = async () => {
-    const fm = new Map(fulfilment ? [[so.id, fulfilment]] : []);
-    const e = validatePicks(picks, [so], fm);
+    const extra = other.orders.filter((o) => combined.includes(o.id));
+    const fm = new Map([...(fulfilment ? [[so.id, fulfilment] as const] : []), ...extra.map((o) => [o.id, o.fulfilment] as const)]);
+    const e = validatePicks(picks, [so, ...extra.map((o) => o.so)], fm);
     setErrors(e);
     if (Object.keys(e).length) return;
     setError(null);
-    const everything = fulfilment ? fulfilment.lines.every((l) => Number(l.unallocated) <= 0 || picks.find((p) => p.line_id === l.line_id && Number(p.quantity) === Number(l.unallocated))) : false;
+    // Copying every line is one call; anything else (a partial pick, or lines of other orders) goes line by line.
+    const everything = fulfilment && !picks.some((p) => p.sales_order_id !== so.id) ? fulfilment.lines.every((l) => Number(l.unallocated) <= 0 || picks.find((p) => p.line_id === l.line_id && Number(p.quantity) === Number(l.unallocated))) : false;
     try {
       const shipment = await create.mutateAsync({
         body: { mode, pol: pol || null, pod: pod || null, destination_country: dest || null, etd: etd ? `${etd}T00:00:00Z` : null, eta: eta ? `${eta}T00:00:00Z` : null, copy_lines: everything },
@@ -78,22 +97,27 @@ export function ShipmentDialog({ open, onClose, so, fulfilment }: { open: boolea
         {lines.length === 0 ? (
           <p className="m-0 text-[13px] text-ink-3">{t("order.nothingToShip")}</p>
         ) : (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {lines.map((l) => {
-              const i = picks.findIndex((p) => p.line_id === l.line_id);
-              return (
-                <li key={l.line_id} className="grid grid-cols-1 items-end gap-2 rounded-control border border-hairline p-3 sm:grid-cols-[minmax(0,1fr)_180px]">
-                  <span className="text-[13px]">
-                    <span className="font-medium">
-                      {l.line_no}. {l.description}
-                    </span>
-                    <span className="block text-[12px] text-ink-4">{t("order.leftToShip", { qty: l.unallocated, unit: l.unit })}</span>
-                  </span>
-                  <NumberInput label={t("order.shipQty", { n: l.line_no })} labelHidden value={picks[i]?.quantity ?? ""} onChange={(v) => setQty(l.line_id, v)} scale={3} min="0" max={l.unallocated} suffix={l.unit} error={i >= 0 ? errors[`${i}.quantity`] : undefined} />
-                </li>
-              );
-            })}
-          </ul>
+          <PickList orderId={so.id} lines={lines} pickFor={pickFor} setQty={setQty} errors={errors} />
+        )}
+        {readiness.ready && (other.loading || other.orders.length > 0) && (
+          <fieldset className="m-0 flex min-w-0 flex-col gap-3 rounded-control border border-hairline p-3">
+            <legend className="px-1 text-[12.5px] font-medium text-ink-2">{t("order.combineTitle", { buyer: so.customer_name ?? "" })}</legend>
+            <p className="m-0 text-[12.5px] text-ink-4">{t("order.combineHint")}</p>
+            {other.loading ? (
+              <Skeleton className="h-11 w-full" />
+            ) : (
+              other.orders.map((o) => {
+                const on = combined.includes(o.id);
+                const open = o.fulfilment.lines.filter((l) => Number(l.unallocated) > 0);
+                return (
+                  <div key={o.id} className="flex flex-col gap-2">
+                    <Checkbox checked={on} onChange={(v) => toggleOrder(o.id, v)} label={t("order.combineOrder", { ref: o.so.ref })} description={t("order.combineLines", { count: open.length })} />
+                    {on && <PickList orderId={o.id} lines={open} pickFor={pickFor} setQty={setQty} errors={errors} />}
+                  </div>
+                );
+              })
+            )}
+          </fieldset>
         )}
         <div className="flex flex-col gap-1.5">
           <span className="text-[12.5px] font-medium text-ink-2">{t("order.mode")}</span>
@@ -115,5 +139,39 @@ export function ShipmentDialog({ open, onClose, so, fulfilment }: { open: boolea
         )}
       </DialogBody>
     </Dialog>
+  );
+}
+
+function PickList({
+  orderId,
+  lines,
+  pickFor,
+  setQty,
+  errors,
+}: {
+  orderId: string;
+  lines: Fulfilment["lines"];
+  pickFor: (orderId: string, lineId: string) => { i: number; quantity: string };
+  setQty: (orderId: string, lineId: string, quantity: string) => void;
+  errors: Record<string, string>;
+}) {
+  const t = useSalesT();
+  return (
+    <ul className="m-0 flex list-none flex-col gap-2 p-0">
+      {lines.map((l) => {
+        const { i, quantity } = pickFor(orderId, l.line_id);
+        return (
+          <li key={l.line_id} className="grid grid-cols-1 items-end gap-2 rounded-control border border-hairline p-3 sm:grid-cols-[minmax(0,1fr)_180px]">
+            <span className="min-w-0 text-[13px]">
+              <span className="font-medium">
+                {l.line_no}. {l.description}
+              </span>
+              <span className="block text-[12px] text-ink-4">{t("order.leftToShip", { qty: qty(l.unallocated), unit: l.unit })}</span>
+            </span>
+            <NumberInput label={t("order.shipQty", { n: l.line_no })} labelHidden value={quantity} onChange={(v) => setQty(orderId, l.line_id, v)} scale={3} min="0" max={l.unallocated} suffix={l.unit} error={i >= 0 ? errors[`${i}.quantity`] : undefined} />
+          </li>
+        );
+      })}
+    </ul>
   );
 }

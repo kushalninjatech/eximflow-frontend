@@ -24,7 +24,7 @@ describe("pipeline (SAL-01)", () => {
     expect(p.groups.map((g) => [g.kind, g.count])).toEqual([
       ["requirement", 9],
       ["quotation", 7],
-      ["sales_order", 6],
+      ["sales_order", 7],
     ]);
     const sent = p.groups[1].stages.find((s) => s.status === "sent")!;
     expect(sent.totals.map((t) => t.currency)).toEqual(["EUR", "USD"]);

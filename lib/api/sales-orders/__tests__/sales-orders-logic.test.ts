@@ -10,7 +10,10 @@ import {
   attachPoBody,
   creditCheck,
   defaultPicks,
+  bankDetailsText,
+  withBankDetails,
   fulfilmentSummary,
+  orderPaymentsSummary,
   pickValue,
   poSplitPreview,
   proformaChanges,
@@ -153,5 +156,47 @@ describe("proforma, buyer PO and credit", () => {
     const counted = creditCheck(x, so(1));
     expect(counted.after).toEqual(counted.exposure);
     expect(counted.tone).toBe("ok");
+  });
+});
+
+describe("orderPaymentsSummary (SO-02f)", () => {
+  const inv = (kind: string, status: string, total: string, settled: string, outstanding: string, days = 0) => ({ kind, status, total_amount: total, settled_amount: settled, outstanding_amount: outstanding, days_overdue: days });
+  it("adds invoiced, received, outstanding and overdue in the order's minor unit; drafts and cancelled don't count", () => {
+    const s = orderPaymentsSummary(
+      { total_amount: "100000.00", currency: "USD", advance_amount: "30000.00" },
+      { invoices: [inv("proforma", "paid", "30000.00", "30000.00", "0.00"), inv("commercial", "open", "40000.00", "0.00", "40000.00", 12), inv("commercial", "partially_paid", "20000.00", "5000.00", "15000.00"), inv("commercial", "cancelled", "9999.00", "0", "9999.00"), inv("commercial", "draft", "1.00", "0", "1.00")] },
+    );
+    expect(s).toEqual({ invoiced: "60000.00", toInvoice: "40000.00", received: "35000.00", outstanding: "55000.00", overdue: "40000.00", advance: { amount: "30000.00", received: true } });
+  });
+  it("never shows a negative balance to invoice, and keeps JPY whole", () => {
+    const s = orderPaymentsSummary({ total_amount: "1000", currency: "JPY", advance_amount: null }, { invoices: [inv("commercial", "open", "1200", "0", "1200")] });
+    expect(s.toInvoice).toBe("0");
+    expect(s.advance).toBeNull();
+  });
+});
+
+describe("bank details on the proforma (PI-01)", () => {
+  const labels = { heading: "Bank details", bank: "Bank", holder: "Account holder", account: "Account", iban: "IBAN", swift: "SWIFT/BIC", routing: (t: string) => `${t} code`, intermediary: "Intermediary bank" };
+  const acct = { bank_name: "Konkan Commercial Bank Ltd", bank_address: "Mumbai, India", account_holder: "Meridian Exports Pvt Ltd", account_number: "001205009876", account_last4: "9876", masked: false, iban: null, swift_bic: "KNKBINBBXXX", routing_type: "IFSC", routing_code: "KNKB0000012", intermediary_bank: "Atlantic Clearing Bank, New York", intermediary_swift: "ATCBUS33XXX", currency: "USD" };
+  it("prints one field per line, the IBAN in place of the account number when there is one", () => {
+    expect(bankDetailsText(acct, labels).split("\n")).toEqual([
+      "Bank details (USD)",
+      "Bank: Konkan Commercial Bank Ltd, Mumbai, India",
+      "Account holder: Meridian Exports Pvt Ltd",
+      "Account: 001205009876",
+      "SWIFT/BIC: KNKBINBBXXX",
+      "IFSC code: KNKB0000012",
+      "Intermediary bank: Atlantic Clearing Bank, New York (ATCBUS33XXX)",
+    ]);
+    expect(bankDetailsText({ ...acct, iban: "DE89370400440532013000", currency: "EUR" }, labels)).toContain("IBAN: DE89370400440532013000");
+  });
+  it("shows only the last four digits of a masked account", () => {
+    expect(bankDetailsText({ ...acct, masked: true, account_number: null }, labels)).toContain("Account: •••• 9876");
+  });
+  it("replaces an earlier bank block instead of repeating it", () => {
+    const once = withBankDetails("Beneficiary: Meridian Exports", bankDetailsText(acct, labels), "Bank details");
+    const twice = withBankDetails(once, bankDetailsText({ ...acct, currency: "EUR" }, labels), "Bank details");
+    expect(twice.startsWith("Beneficiary: Meridian Exports\n\nBank details (EUR)")).toBe(true);
+    expect(twice.match(/Bank details \(/g)).toHaveLength(1);
   });
 });

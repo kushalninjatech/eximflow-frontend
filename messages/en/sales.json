@@ -484,7 +484,7 @@
     "attachPoTitle": "Attach the buyer's PO to {ref}",
     "buyerPoFile": "Buyer PO",
     "dropPo": "Drop the PO file here",
-    "dropPoHint": "PDF or image; AI reads the number and date when it can.",
+    "dropPoHint": "PDF or image. It's kept with the order's files.",
     "poAttached": "Buyer PO {po} attached",
     "cancelTitle": "Cancel or short-close lines on {ref}",
     "cancelDescription": "Cancel part of a line, or close what's left open. Shipped and allocated quantities stay.",
@@ -565,7 +565,11 @@
       "at_sea": "sailing",
       "arrived": "arrival",
       "payment": "payment"
-    }
+    },
+    "combineTitle": "Add other orders for {buyer}",
+    "combineHint": "One shipment can carry lines from several open orders of the same buyer.",
+    "combineOrder": "Add {ref}",
+    "combineLines": "{count, plural, one {# line} other {# lines}} left to ship"
   },
   "palette": {
     "newEnquiryKw": "rfq requirement enquiry inquiry new",
@@ -675,7 +679,8 @@
     "issuePiHint": "Numbers the PI and drafts the document for the buyer.",
     "noAdvance": "None",
     "noProduct": "No product — match it first",
-    "poPlaceholder": "e.g. PO-5521"
+    "poPlaceholder": "e.g. PO-5521",
+    "poUploadFailed": "The order is created, but the PO file didn't upload: {error} Attach it from the order."
   },
   "costing": {
     "loadFailed": "The cost sheet couldn't load. Try again.",
@@ -860,7 +865,27 @@
     "sendTitle": "Send proforma {pi}",
     "defaultSubject": "Proforma invoice {pi} for order {ref}",
     "defaultBody": "Dear buyer,\n\nPlease find proforma invoice {pi} attached.\n\nKind regards",
-    "undone": "Message called back."
+    "undone": "Message called back.",
+    "bank": {
+      "title": "Bank details",
+      "hint": "Where the buyer pays. Added to the notes, so it prints on the proforma.",
+      "account": "Receiving account",
+      "insert": "Add to notes",
+      "inserted": "Bank details added to the notes",
+      "none": "No company bank accounts yet. Add one in Settings to print it on proformas.",
+      "settings": "Bank accounts in Settings",
+      "otherCurrency": "No {currency} account: the buyer's bank converts the payment.",
+      "option": "{label} · {currency} · {bank}",
+      "heading": "Bank details",
+      "bankName": "Bank",
+      "holder": "Account holder",
+      "accountNo": "Account",
+      "iban": "IBAN",
+      "swift": "SWIFT/BIC",
+      "routing": "{type} code",
+      "routingPlain": "Routing code",
+      "intermediary": "Intermediary bank"
+    }
   },
   "payments": {
     "invoiced": "Invoiced",
