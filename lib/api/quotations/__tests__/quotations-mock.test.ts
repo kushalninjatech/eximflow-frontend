@@ -6,6 +6,7 @@ import { MOCK_WORKSPACE, sid } from "@/lib/api/sales/fixtures/directory";
 import { resetSalesMock, salesDb } from "@/lib/api/sales/mock/db";
 import { applyDraft, requestAiDraft } from "@/lib/api/sales/ai-drafts";
 import { quotationsApi } from "../mock";
+import { takeSalesOutboxItem } from "@/lib/api/sales/outbox";
 
 const Q = (n: number) => sid("q", n);
 
@@ -102,6 +103,10 @@ describe("quotations mock: editing and sending", () => {
     expect(Date.parse(res.message!.undo_until!)).toBeGreaterThan(Date.now());
     expect(res.message!.contacts[0].name).toBe("Nguyen Thi Lan");
     expect(salesDb().requirements.get(sid("r", 5)).status).toBe("quoted");
+    // Undo of this message is answered by sales itself, once, whichever module registered the shared undo mock.
+    expect(takeSalesOutboxItem(res.message!.outbox_item_id!)).toBe(true);
+    expect(takeSalesOutboxItem(res.message!.outbox_item_id!)).toBe(false);
+    expect(takeSalesOutboxItem("someone-elses-item")).toBe(false);
   });
 
   it("refuses to send incomplete pricing, a margin below the floor, or a past validity", async () => {

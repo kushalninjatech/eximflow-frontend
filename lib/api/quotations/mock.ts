@@ -4,6 +4,7 @@
  * future validity date and a cleared margin; revising supersedes; accepting creates the sales order
  * (and optionally the PI); archiving a draft revision brings back the one it superseded.
  */
+import { rememberSalesOutboxItem } from "@/lib/api/sales/outbox";
 import { defineMockOp, hasMockOp } from "@/lib/api/core/ops";
 import { ROLE_PERMISSIONS } from "@/lib/permissions-map";
 import { dec } from "@/lib/api/sales/decimal";
@@ -212,7 +213,7 @@ function send(id: string, version: number, message: SendMessageInput | null): { 
   const out: OutboundMessage = {
     id: newId(),
     approval_id: newId(),
-    outbox_item_id: newId(),
+    outbox_item_id: rememberSalesOutboxItem(newId()),
     status: "scheduled",
     status_label: "Sending",
     channel: message.channel,

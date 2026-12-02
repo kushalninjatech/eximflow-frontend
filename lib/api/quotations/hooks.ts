@@ -2,7 +2,9 @@
 
 /** TanStack Query hooks for quotations (QUO-01…QUO-09). Keys from `opKey`; `["orders"]` refreshes all sales. */
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { callOp, defineMockOp, hasMockOp, opKey } from "@/lib/api/core/ops";
+import { callOp, opKey, type OpResult } from "@/lib/api/core/ops";
+import { getApiMode } from "@/lib/api/core/config";
+import { takeSalesOutboxItem } from "@/lib/api/sales/outbox";
 import { mockResponse } from "@/lib/api/core/mock";
 import { useCursorList } from "@/lib/api/core/pagination";
 import { useIdempotencyKey } from "@/lib/api/core/mutations";
@@ -229,15 +231,17 @@ export function useDraftQuotationWithAi() {
 
 /**
  * "Undo" on a just-sent quotation message (the outbox holds it until `undo_until`): `POST /outbox/{id}/undo`.
- * The quotation stays marked sent; only the message is called back. Mock: registered here only if the
- * outbox domain hasn't registered its own.
+ * The quotation stays marked sent; only the message is called back. Mock: items sales' own send mocks created are
+ * answered here; anything else goes to whichever domain registered the `undo` mock.
  */
-if (!hasMockOp("undo")) defineMockOp("undo", ({ path }) => mockResponse({ id: path?.outbox_item_id, status: "cancelled" } as never));
-
 export function useUndoSend() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (outboxItemId: string) => callOp("undo", { path: { outbox_item_id: outboxItemId } }),
+    mutationFn: async (outboxItemId: string) => {
+      // Mock: sales answers undo for the items its own send mocks created (see lib/api/sales/outbox.ts).
+      if (getApiMode() === "mock" && takeSalesOutboxItem(outboxItemId)) return mockResponse({ approval_status: "cancelled", outbox_item: { id: outboxItemId, status: "cancelled" } } as unknown as OpResult<"undo">);
+      return callOp("undo", { path: { outbox_item_id: outboxItemId } });
+    },
     onSettled: () => invalidateSales(qc, [["interactions"], ["outbox"], ["messages"]]),
   });
 }

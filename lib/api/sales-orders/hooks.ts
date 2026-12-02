@@ -7,6 +7,7 @@ import { mockResponse } from "@/lib/api/core/mock";
 import { useCursorList } from "@/lib/api/core/pagination";
 import { useIdempotencyKey } from "@/lib/api/core/mutations";
 import { requestAiDraft } from "@/lib/api/sales/ai-drafts";
+import { rememberSalesOutboxItem } from "@/lib/api/sales/outbox";
 import { invalidateSales, moveInBoard, patchEverywhere, rollback, snapshot, SALES_DOMAIN } from "@/lib/api/sales/query";
 import type {
   Fulfilment,
@@ -226,7 +227,7 @@ if (!hasMockOp("send_message"))
     return mockResponse({
       id: crypto.randomUUID(),
       approval_id: crypto.randomUUID(),
-      outbox_item_id: crypto.randomUUID(),
+      outbox_item_id: rememberSalesOutboxItem(crypto.randomUUID()),
       status: "scheduled",
       status_label: "Sending",
       channel: body!.channel,
