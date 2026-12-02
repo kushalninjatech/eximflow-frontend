@@ -10,7 +10,7 @@ import { usePaletteAction } from "@/components/shell/palette-actions";
 import { useT } from "@/lib/i18n";
 import { useNow } from "@/lib/use-now";
 import { usePermission } from "@/lib/permissions";
-import { formatMoney } from "@/lib/format";
+import { formatDate, formatMoney } from "@/lib/format";
 import { useClaims, type Claim, type ClaimGroupBy, type ClaimStatus } from "@/lib/api/claims";
 import { CLAIM_KINDS, CLAIM_STATUSES, GROUP_ORDER, groupClaims, isOpen, netOf, registerSummary, statusTone } from "@/lib/api/claims/logic";
 import { downloadCsv, MoneyLines, SummaryTile, useUrlParam } from "../kit";
@@ -72,6 +72,7 @@ export function ClaimsScreen() {
   const yearStart = `${new Date().getUTCFullYear()}-01-01`;
   const recoveredThisYear = useMemo(() => registerSummary(claims.items.filter((c) => c.updated_at >= yearStart)).recovered, [claims.items, yearStart]);
 
+  const now = useNow(60_000);
   const columns = useMemo<TableColumn<Claim>[]>(
     () => [
       { id: "ref", header: t("claims.col.ref"), kind: "ref", width: 146, value: (r) => r.ref, cell: (r) => <RefChip value={r.ref} href={`/claims/${r.id}`} size="sm" />, card: "title", hideable: false },
@@ -140,13 +141,22 @@ export function ClaimsScreen() {
         header: t("claims.fields.timeBar"),
         width: 124,
         value: (r) => r.time_bar,
-        cell: (r) => (r.time_bar && isOpen(r) ? <Countdown to={`${r.time_bar}T23:59:59Z`} /> : <span className="text-ink-4">—</span>),
+        cell: (r) =>
+          r.time_bar && isOpen(r) ? (
+            Date.parse(`${r.time_bar}T23:59:59Z`) - now > 30 * DAY ? (
+              <span className="tabular text-ink-3">{formatDate(r.time_bar, { day: "numeric", month: "short", year: "numeric" })}</span>
+            ) : (
+              <Countdown to={`${r.time_bar}T23:59:59Z`} />
+            )
+          ) : (
+            <span className="text-ink-4">—</span>
+          ),
         card: "meta",
       },
       { id: "owner", header: t("claims.col.owner"), width: 140, value: (r) => r.owner_name, cell: (r) => <span className="truncate text-ink-3">{r.owner_name ?? "—"}</span>, card: "hidden", hidden: true },
       { id: "created_at", header: t("claims.col.created"), kind: "date", width: 120, value: (r) => r.created_at, hidden: true, card: "hidden" },
     ],
-    [t],
+    [t, now],
   );
 
   const boardBy = (["status", "kind", "direction"].includes(list.group ?? "") ? list.group : "status") as ClaimGroupBy;
@@ -164,7 +174,6 @@ export function ClaimsScreen() {
 
   usePaletteAction(canCreate ? { id: "claims-new", label: t("claims.actions.newClaim"), keywords: t("claims.paletteKeywords"), icon: "claims", run: () => setCreating("1") } : null);
 
-  const now = useNow(60_000);
   const soon = claims.items.filter((c) => isOpen(c) && c.time_bar && Date.parse(`${c.time_bar}T23:59:59Z`) - now < 30 * DAY).length;
 
   return (

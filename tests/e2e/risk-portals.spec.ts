@@ -411,3 +411,58 @@ test.describe("Outside people and upload review", () => {
     await axe(page);
   });
 });
+
+/* ------------------------------------------------------------------ layout checks from the completion audit */
+
+test.describe("Layout across widths", () => {
+  test("dialogs have a padded body and one footer bar", async ({ page }) => {
+    await page.goto(`/share-links?new=1&shipment_id=${SHIP_0418}&shipment_ref=EXP-2026-0418`);
+    const dialog = page.getByRole("dialog", { name: "Share link" });
+    await expect(dialog).toBeVisible();
+    const box = (await dialog.boundingBox())!;
+    const field = (await dialog.getByRole("textbox", { name: /Who it’s for|Who it's for/ }).boundingBox())!;
+    expect(field.x - box.x).toBeGreaterThanOrEqual(16);
+    expect(box.x + box.width - (field.x + field.width)).toBeGreaterThanOrEqual(16);
+    // The primitive draws the footer bar; the dialog must not add a second one inside it.
+    const create = dialog.getByRole("button", { name: "Create link" });
+    const bars = await create.evaluate((el) => {
+      let n = 0;
+      for (let p = el.parentElement; p && p.tagName !== "DIALOG"; p = p.parentElement) if (p.className.includes("border-t")) n++;
+      return n;
+    });
+    expect(bars).toBe(1);
+    await noHorizontalScroll(page);
+  });
+
+  test("tablet: the screening result and claim status sit in view without scrolling the table", async ({ page }) => {
+    test.skip(isPhone(page), "tablet width set here");
+    await page.setViewportSize({ width: 768, height: 1024 });
+    await page.goto("/compliance/screening");
+    const result = page.getByRole("columnheader", { name: "Result" });
+    await expect(result).toBeVisible();
+    expect(((await result.boundingBox())!.x + 40)).toBeLessThan(768);
+    await page.goto("/claims");
+    const status = page.getByRole("columnheader", { name: "Status" });
+    await expect(status).toBeVisible();
+    expect(((await status.boundingBox())!.x + 40)).toBeLessThan(768);
+    await noHorizontalScroll(page);
+  });
+
+  test("laptop: the claims register fits 1440 with the time bar column in view", async ({ page }) => {
+    test.skip(isPhone(page), "desktop width");
+    await page.goto("/claims");
+    const bar = page.getByRole("columnheader", { name: "Time bar" });
+    await expect(bar).toBeVisible();
+    const b = (await bar.boundingBox())!;
+    const table = (await page.getByRole("grid").or(page.getByRole("table")).first().boundingBox())!;
+    expect(b.x + b.width).toBeLessThanOrEqual(table.x + table.width + 1);
+  });
+
+  test("outside pages read in one language: a supplier on the English page sees English dates", async ({ page }) => {
+    await as(page, { ef_portal_viewer: "supplier" });
+    await page.goto("/portal?tab=purchase_orders");
+    await expect(page.getByText("PO-2026-0171").first()).toBeVisible();
+    await expect(page.getByText(/年|月/)).toHaveCount(0);
+    await noHorizontalScroll(page);
+  });
+});
