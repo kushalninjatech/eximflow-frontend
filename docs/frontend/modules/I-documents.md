@@ -297,12 +297,27 @@ phone layouts from 360 px; RTL via logical properties; dark mode by tokens.
 **Document language per buyer.** The variant's `locale` wins over the party's `language` (PTY-03 edits that one, `update_party`); `documentLocale` resolves document → variant → buyer → workspace; `availableLanguages` limits the picker to languages with a template.
 **Acceptance.** One variant per buyer and type; the Paulista invoice previews in Portuguese.
 
-### TPL-04 Template designer — Focus `/settings/templates/[type]/design` (P2, new)
+### TPL-04 Template designer — Focus `/settings/templates/[type]/design` (P2, built)
 
-**Purpose.** Drag-and-drop layout editor over the same template source.
-**Stage 2 scope.** Not built in core (P2). Route reserved; the page shows TPL-02's source editor with a "Designer coming later" note. The designer will produce `source` for `update_template`; the renderer/validator (`logic/templates.ts`) already gives line-level errors for it.
-
----
+**Purpose.** Lay a document out from blocks instead of writing template source.
+**Layout.** Palette of blocks (letterhead, title, number and date, parties, references, route, description of
+goods, line items, totals, packing summary, terms, declaration, notes, signature, footer) · the page as a column of
+block sketches with their real labels · the picked block's inspector (what it prints, ticked and ordered, labels in
+the template's language, alignment, parties side by side, heading and text, stamp box) · live preview on sample data
+with the picked block outlined. 1680 px and up: four columns; 1024–1679: palette, page, and Block/Preview tabs;
+below 1024: Page/Block/Preview tabs and an "Add a block" sheet.
+**Interactions.** Drag from the palette onto the page (drop line), drag blocks to reorder, ⌥↑/⌥↓ on a focused block,
+arrow buttons (44 px on phones), Delete removes, ⌘Z/⌘⇧Z undo and redo (typing in one field is one step), ⌘S saves.
+Blocks that print what the type must print (`AGREEMENT_KEYS`: number, date, buyer, total and currency; packages on
+a packing list) show a lock and can't be removed or switched off.
+**Source.** `layoutSource(layout)` writes an ordinary template (`{{ }}`, `{% for %}`, `{% if %}`; typed text is
+escaped, braces included) with the layout in line 1 as `<!-- eximflow-layout:v1 base64 -->`. `readLayout(source)`
+opens it again, and reports `edited` when the source was changed by hand after (the designer then asks before
+replacing it) or `none` for a hand-written template. A template still on the EximFlow standard opens straight on
+the standard blocks. Save = `update_template({source})` with If-Match, or `create_template` when the type only had
+the standard. TPL-02 shows the declaration, footer and stamp box of a designer layout as fields.
+**States.** Loading skeleton · error with retry · hand-written / edited choice · read-only (viewer, archived) ·
+"must print" warning from `validateTemplate` · save errors with the server's line.
 
 ## 2. AI twins and evidence (plan §6.2, §6.3, §6.10)
 
@@ -341,7 +356,7 @@ the AI mark; "Why?" lists the reasons and the run.
 | TPL-01 Templates | `/settings/templates` | `templates-screen.tsx` |
 | TPL-02 Template settings | `/settings/templates/[type]` (`?template=<id>`, `?new=<builtin ref>`) | `template-screen.tsx` |
 | TPL-03 Buyer variant | dialog on TPL-02 | `variant-dialog.tsx` |
-| TPL-04 Designer (P2) | `/settings/templates/[type]/design` — the source editor full screen until the drag-and-drop designer exists | `template-designer.tsx` |
+| TPL-04 Designer (P2) | `/settings/templates/[type]/design` (`?template=<id>`, `?lang=<locale>` for a standard) — drag-and-drop layout from blocks, live preview | `template-designer.tsx`, `lib/api/documents/logic/layout.ts` |
 
 Other modules link by URL: a shipment's documents tab links `/documents?shipment=<id>` and the dialogs above;
 documents link back to `/shipments/<id>`, `/sales/orders/<id>`, `/purchasing/orders/<id>` and `/approvals`.

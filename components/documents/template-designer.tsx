@@ -789,7 +789,7 @@ function Canvas({
                           <IconButton size="sm" label={t("designer.remove", { block: name })} icon={<IconTrash size={13} />} onClick={() => onRemove(b)} className="max-md:hidden" />
                         ) : (
                           <Tooltip content={t("designer.required", { item: itemName(t, removable.item) })}>
-                            <span tabIndex={0} aria-label={t("designer.required", { item: itemName(t, removable.item) })} className="flex size-7 items-center justify-center rounded-[7px] text-ink-5 outline-none focus-visible:ring-2 focus-visible:ring-action/50 max-md:hidden">
+                            <span role="img" tabIndex={0} aria-label={t("designer.required", { item: itemName(t, removable.item) })} className="flex size-7 items-center justify-center rounded-[7px] text-ink-5 outline-none focus-visible:ring-2 focus-visible:ring-action/50 max-md:hidden">
                               <IconLock size={12} />
                             </span>
                           </Tooltip>
@@ -1008,9 +1008,9 @@ function Inspector({
           <Textarea
             label={b.kind === "footer" ? t("designer.fields.footer") : t("designer.fields.text")}
             value={b.text ?? ""}
-            onChange={(v) => onChange({ text: v }, `${b.id}.text`)}
+            onChange={(v) => onChange({ text: v.slice(0, 1200) }, `${b.id}.text`)}
             rows={b.kind === "footer" ? 2 : 4}
-            maxLength={1200}
+           
             hint={t("designer.fields.textHint")}
             disabled={readOnly}
           />
@@ -1104,7 +1104,7 @@ function ItemsEditor({ block: b, type, readOnly, onChange }: { block: LayoutBloc
               {!readOnly && <IconDrag size={13} className="shrink-0 cursor-grab text-ink-5 max-md:hidden" aria-hidden="true" />}
               {locked ? (
                 <Tooltip content={t("designer.required", { item: name })}>
-                  <span tabIndex={0} aria-label={t("designer.required", { item: name })} className="flex size-5 shrink-0 items-center justify-center text-ink-4 outline-none focus-visible:ring-2 focus-visible:ring-action/50 max-md:size-11">
+                  <span role="img" tabIndex={0} aria-label={t("designer.required", { item: name })} className="flex size-5 shrink-0 items-center justify-center text-ink-4 outline-none focus-visible:ring-2 focus-visible:ring-action/50 max-md:size-11">
                     <IconLock size={12} />
                   </span>
                 </Tooltip>

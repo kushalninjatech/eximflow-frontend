@@ -427,7 +427,7 @@ function LayoutWording({ source, type, standard, readOnly, designHref, onChange 
         </Link>
       </p>
       {declaration ? (
-        <Textarea label={declaration.heading?.trim() || t("templates.wording.declaration")} value={declaration.text ?? ""} onChange={(v) => set(updateBlock(layout, declaration.id, { text: v }))} rows={3} maxLength={1200} disabled={readOnly} />
+        <Textarea label={declaration.heading?.trim() || t("templates.wording.declaration")} value={declaration.text ?? ""} onChange={(v) => set(updateBlock(layout, declaration.id, { text: v.slice(0, 1200) }))} rows={3} disabled={readOnly} />
       ) : (
         !readOnly && (
           <Button size="sm" variant="dashed" icon={<IconPlus size={13} />} onClick={() => add("declaration")} className="self-start">
@@ -436,7 +436,7 @@ function LayoutWording({ source, type, standard, readOnly, designHref, onChange 
         )
       )}
       {footer ? (
-        <Textarea label={t("templates.wording.footer")} value={footer.text ?? ""} onChange={(v) => set(updateBlock(layout, footer.id, { text: v }))} rows={2} maxLength={1200} disabled={readOnly} />
+        <Textarea label={t("templates.wording.footer")} value={footer.text ?? ""} onChange={(v) => set(updateBlock(layout, footer.id, { text: v.slice(0, 1200) }))} rows={2} disabled={readOnly} />
       ) : (
         !readOnly && (
           <Button size="sm" variant="dashed" icon={<IconPlus size={13} />} onClick={() => add("footer")} className="self-start">
