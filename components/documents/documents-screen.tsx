@@ -12,10 +12,10 @@ import { usePermission } from "@/lib/permissions";
 import { useAiFeature } from "@/lib/api/me";
 import { usePaletteAction } from "@/components/shell/palette-actions";
 import { Board, type BoardColumn } from "@/components/views";
-import { DataTable, DateText, ListPage, NotStated, useListState, type FilterField, type GroupDef, type QuickFilter, type TableColumn } from "@/components/patterns";
+import { DataTable, DateText, ListPage, NotStated, useListState, useMediaQuery, type FilterField, type GroupDef, type QuickFilter, type TableColumn } from "@/components/patterns";
 import { AiMark } from "@/components/ai";
 import { ConfirmDialog, PartyChip, Switch } from "@/components/ui";
-import { IconArchive, IconDoc, IconDownload, IconEdit, IconEye, IconSpark } from "@/components/ui/icons";
+import { IconArchive, IconDoc, IconDownload, IconEdit, IconEye, IconHistory, IconSpark } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast";
 import {
   useDocuments,
@@ -96,9 +96,15 @@ export function DocumentsScreen() {
     router.replace(`/documents?${next.toString()}`, { scroll: false });
   }, [shipmentParam, dialogOpen, briefs.data, shipmentById, shipmentByRef, params, router]);
 
+  // Dialog links may name the shipment by reference (`?generate=1&shipment=EXP-0409`): pass its id on.
+  const shipmentForDialogs = shipmentParam ? (shipmentByRef.get(shipmentParam)?.id ?? shipmentParam) : null;
+  const requiredParam = params.get("required");
+  const requiredShipment = requiredParam ? (shipmentByRef.get(requiredParam)?.id ?? requiredParam) : null;
+
   const shipmentClause = list.clauses.find((c) => c.field === "shipment" && c.op === "in" && c.values.length === 1);
   const shipmentFilter = shipmentClause?.values[0] ?? null;
   const showOlder = params.get("older") === "1";
+  const compactToolbar = !useMediaQuery("(min-width: 64rem)");
 
   const docs = useDocuments({ shipment_id: shipmentFilter, include_archived: list.archived, include_superseded: showOlder }, { limit: 200 });
 
@@ -212,7 +218,11 @@ export function DocumentsScreen() {
         meta={rows.length ? t("list.meta", { review: counts.review, blocked: counts.blocked }) : undefined}
         views={["list", "board"]}
         primaryAction={canWrite ? { label: t("list.upload"), onClick: () => write({ upload: "1" }), shortcut: "U" } : null}
-        moreActions={canWrite ? [{ id: "generate", label: t("list.generate"), icon: <IconDoc size={14} />, onSelect: () => write({ generate: "1" }) }] : []}
+        moreActions={[
+          ...(canWrite ? [{ id: "generate", label: t("list.generate"), icon: <IconDoc size={14} />, onSelect: () => write({ generate: "1" }) }] : []),
+          // Below 1024 px the switch leaves the toolbar (the filter chips need the room) and lives here.
+          ...(compactToolbar ? [{ id: "older", label: showOlder ? t("list.hideOlder") : t("list.showOlder"), icon: <IconHistory size={14} />, onSelect: () => write({ older: showOlder ? null : "1" }) }] : []),
+        ]}
         groupOptions={groups.map((g) => ({ id: g.id, label: g.label }))}
         sortOptions={[
           { id: "received", label: t("list.cols.received") },
@@ -221,9 +231,11 @@ export function DocumentsScreen() {
           { id: "status", label: t("list.cols.status") },
         ]}
         toolbarExtra={
-          <span className="flex items-center gap-3">
-            <Switch size="sm" checked={showOlder} onChange={(v) => write({ older: v ? "1" : null })} label={t("list.showOlder")} />
-          </span>
+          compactToolbar ? null : (
+            <span className="flex items-center gap-3">
+              <Switch size="sm" checked={showOlder} onChange={(v) => write({ older: v ? "1" : null })} label={t("list.showOlder")} />
+            </span>
+          )
         }
         loading={docs.query.isLoading}
         error={docs.query.error}
@@ -264,22 +276,24 @@ export function DocumentsScreen() {
 
       {params.get("upload") && (
         <UploadDialog
+          key={shipmentForDialogs ?? "none"}
           open
           onClose={() => write({ upload: null, replaces: null })}
-          shipmentId={params.get("shipment") ?? shipmentFilter}
+          shipmentId={shipmentForDialogs ?? shipmentFilter}
           replacesId={params.get("replaces")}
         />
       )}
       {params.get("generate") && (
         <GenerateDialog
+          key={shipmentForDialogs ?? "none"}
           open
           onClose={() => write({ generate: null, type: null, kind: null, record: null })}
-          initial={{ type: params.get("type"), kind: params.get("kind"), recordId: params.get("record") ?? params.get("shipment") ?? shipmentFilter }}
+          initial={{ type: params.get("type"), kind: params.get("kind"), recordId: params.get("record") ?? shipmentForDialogs ?? shipmentFilter }}
         />
       )}
-      {params.get("required") && <RequirementsDrawer open shipmentId={params.get("required")!} onClose={() => write({ required: null })} />}
+      {requiredShipment && <RequirementsDrawer key={requiredShipment} open shipmentId={requiredShipment} onClose={() => write({ required: null })} />}
       {params.get("dispatch") && (
-        <DispatchDialog open dispatchId={params.get("dispatch") === "new" ? null : params.get("dispatch")} shipmentId={params.get("shipment") ?? shipmentFilter} onClose={() => write({ dispatch: null })} />
+        <DispatchDialog key={shipmentForDialogs ?? "none"} open dispatchId={params.get("dispatch") === "new" ? null : params.get("dispatch")} shipmentId={shipmentForDialogs ?? shipmentFilter} onClose={() => write({ dispatch: null })} />
       )}
       {archiving && <ArchiveDocumentDialog doc={archiving} title={docTitle(archiving.type_name, archiving)} onClose={() => setArchiving(null)} />}
     </>

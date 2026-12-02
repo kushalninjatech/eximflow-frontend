@@ -52,8 +52,8 @@ export function TemplatesScreen() {
 
   const columns = useMemo<TableColumn<Row>[]>(
     () => [
-      { id: "type", header: t("templates.cols.type"), hideable: false, minWidth: 200, value: (r) => r.name, cell: (r) => <span className="font-medium text-ink">{r.name}</span>, card: "title" },
-      { id: "languages", header: t("templates.cols.languages"), minWidth: 260, value: (r) => r.templates.length, cell: (r) => <LanguageChips row={r} />, card: "subtitle" },
+      { id: "type", header: t("templates.cols.type"), hideable: false, width: 320, minWidth: 200, value: (r) => r.name, cell: (r) => <span className="font-medium text-ink">{r.name}</span>, card: "title" },
+      { id: "languages", header: t("templates.cols.languages"), width: 300, minWidth: 260, value: (r) => r.templates.length, cell: (r) => <LanguageChips row={r} />, card: "subtitle" },
       { id: "variants", header: t("templates.cols.variants"), width: 130, value: () => null, cell: (r) => <VariantCount type={r.type} />, card: "meta" },
       { id: "updated", header: t("templates.cols.updated"), width: 140, kind: "date", value: (r) => r.updated, cell: (r) => (r.updated ? <span className="text-ink-3">{formatRelative(r.updated)}</span> : <span className="text-ink-4">{t("templates.standardOnly")}</span>), card: "hidden" },
     ],

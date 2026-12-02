@@ -4,6 +4,7 @@
 // Record originals sent by courier: the courier and waybill (checked against the courier's check digit as it is
 // typed), who receives them, what's inside (a document set or chosen documents, originals and copies), and the
 // journey: prepared → on the way → delivered or returned. The tracking number is fixed once it is on its way.
+import { dayKey } from "@/lib/dates";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
@@ -33,7 +34,8 @@ import { docTitle, useDocT, useErrorCopy, useTypeNames } from "./shared";
 const COURIERS: Courier[] = ["dhl", "fedex", "ups", "aramex", "tnt", "bluedart", "other"];
 export const DISPATCH_TONE: Record<DispatchStatus, "neutral" | "info" | "ok" | "warn"> = { prepared: "neutral", sent: "info", delivered: "ok", returned: "warn" };
 
-const today = () => new Date().toISOString().slice(0, 10);
+/** Today in the workspace's time zone (dates on a waybill are calendar days there). */
+const today = () => dayKey(Date.now());
 const noonIso = (d: string) => `${d}T12:00:00Z`;
 
 export function DispatchDialog({ open, onClose, shipmentId, dispatchId }: { open: boolean; onClose: () => void; shipmentId?: string | null; dispatchId?: string | null }) {

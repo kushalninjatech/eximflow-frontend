@@ -469,7 +469,8 @@
     "empty": {
       "title": "No documents yet",
       "body": "Documents you upload or generate appear here, with what needs a person first."
-    }
+    },
+    "hideOlder": "Hide older versions"
   },
   "archive": {
     "noun": "document",
