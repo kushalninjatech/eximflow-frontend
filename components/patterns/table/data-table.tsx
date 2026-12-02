@@ -155,6 +155,8 @@ function defaultCell<Row>(c: TableColumn<Row>, row: Row): ReactNode {
 type Item<Row> = { type: "group"; key: string; label: string; count: number; totals: Record<string, TotalValue>; collapsed: boolean } | { type: "row"; row: TRow<Row>; index: number };
 
 function isInteractive(target: EventTarget | null, until: HTMLElement): boolean {
+  // React bubbles clicks from portals (row-action menus, dialogs) through the row; only clicks inside the row's DOM open it.
+  if (target instanceof Node && !until.contains(target)) return true;
   for (let el = target as HTMLElement | null; el && el !== until; el = el.parentElement) {
     if (el.matches("a, button, input, select, textarea, label, [data-no-row-click]")) return true;
   }

@@ -313,8 +313,121 @@ test.describe("onboarding (ONB-01…07)", () => {
   });
 });
 
+test.describe("master lists (SET-10)", () => {
+  test("adds a unit, refusing a standard code, and narrows the standard list", async ({ page }) => {
+    await page.goto("/settings/lists");
+    await page.getByRole("tab", { name: "Units" }).click();
+    await expect(page).toHaveURL(/list=units/);
+    await expect(page.getByText("Bag of 25 kg").first()).toBeVisible();
+    await page.getByRole("button", { name: "Add unit" }).click();
+    const d = page.getByRole("dialog", { name: "Add unit" });
+    await d.getByRole("textbox", { name: "Code" }).fill("kgm");
+    await d.getByRole("textbox", { name: "Name" }).fill("Bag of 50 kg");
+    await d.getByLabel("How many of the base unit").fill("50");
+    await d.getByRole("button", { name: "Add unit" }).click();
+    await expect(d.getByText("That code is in the standard list already").first()).toBeVisible();
+    await d.getByRole("textbox", { name: "Code" }).fill("BG50");
+    await d.getByRole("button", { name: "Add unit" }).click();
+    await expect(d).toBeHidden();
+    await expect(page.getByText("Bag of 50 kg").first()).toBeVisible();
+    const std = page.getByRole("region", { name: "Standard list" });
+    await std.getByRole("textbox", { name: "Search units" }).fill("pound");
+    await expect(std.getByText("LBR").first()).toBeVisible();
+    await expect(std.getByText("1 match")).toBeVisible();
+    await noHorizontalScroll(page);
+  });
+
+  test("a place in use can't be archived; the UN/LOCODE list searches", async ({ page }) => {
+    test.skip(isPhone(page));
+    await page.goto("/settings/lists?list=ports");
+    const row = page.getByRole("row", { name: /Ankleshwar private siding/ });
+    await row.getByRole("button", { name: /actions/i }).click();
+    await page.getByRole("menuitem", { name: "Archive" }).click();
+    const dlg = page.getByRole("alertdialog").or(page.getByRole("dialog", { name: /Archive INZAK/ }));
+    await dlg.getByRole("button", { name: "Archive entry" }).click();
+    await expect(dlg.getByText("Records still use this entry")).toBeVisible();
+    // Choosing from the row menu must not also open the row's edit drawer.
+    await expect(page.getByRole("dialog", { name: "Edit INZAK" })).toHaveCount(0);
+    await expect(dlg.getByText("EXP-0412")).toBeVisible();
+    await page.keyboard.press("Escape");
+    const std = page.getByRole("region", { name: "UN/LOCODE" });
+    await std.getByRole("textbox", { name: /Search ports/ }).fill("Mundra");
+    await expect(std.getByText("INMUN")).toBeVisible();
+  });
+
+  test("package types show size, volume and empty weight", async ({ page }) => {
+    await page.goto("/settings/lists?list=packages");
+    await expect(page.getByText("Euro pallet, heat-treated (ISPM 15)").first()).toBeVisible();
+    if (!isPhone(page)) await expect(page.getByText("0.138 m³")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Show \d+ more/ })).toBeVisible();
+  });
+});
+
+test.describe("locations, packs, templates, messages (SET-05, SET-11, TPL-01/02, MSG-02)", () => {
+  test("the registered office can't be archived", async ({ page }) => {
+    await page.goto("/settings/locations");
+    await page.getByRole("button", { name: "Actions for Head office, Mumbai" }).click();
+    await page.getByRole("menuitem", { name: "Archive" }).click();
+    await page.getByRole("button", { name: "Archive site" }).click();
+    await expect(page.getByText(/registered office can't be archived/)).toBeVisible();
+  });
+
+  test("a country pack opens with its dated rules", async ({ page }) => {
+    await page.goto("/settings/country-packs");
+    await page.getByRole("button", { name: /India/ }).first().click();
+    const d = page.getByRole("dialog").first();
+    await expect(d.getByText("Dated rules").first()).toBeVisible();
+  });
+
+  test("a document template previews in a sandboxed frame", async ({ page }) => {
+    test.skip(isPhone(page));
+    await page.goto("/settings/templates/ci");
+    await expect(page.getByRole("heading", { level: 1, name: "Commercial invoice" })).toBeVisible();
+    const frame = page.locator("iframe[sandbox]");
+    await expect(frame).toHaveCount(1);
+  });
+
+  test("a message template warns about merge fields that don't exist", async ({ page }) => {
+    test.skip(isPhone(page));
+    await page.goto("/settings/message-templates");
+    await page.getByRole("button", { name: "New message template" }).click();
+    const d = page.getByRole("dialog", { name: "New message template" });
+    await d.getByRole("textbox", { name: "Message" }).fill("Dear {{ party.nickname }}, your goods ship soon.");
+    await expect(d.getByText("These merge fields don't exist: party.nickname.").first()).toBeVisible();
+  });
+});
+
+test.describe("audit, security, billing (SET-14, SET-15, SET-16, SET-17)", () => {
+  test("audit log filters to AI changes", async ({ page }) => {
+    await page.goto("/settings/audit");
+    await expect(page.getByRole("heading", { level: 1, name: "Audit log" })).toBeVisible();
+    await page.getByRole("tablist", { name: "Who" }).getByRole("tab", { name: "AI" }).click();
+    await expect(page.getByRole("button", { name: "Clear filters" })).toBeVisible();
+    await page.getByRole("button", { name: "Clear filters" }).click();
+    await expect(page.getByRole("tablist", { name: "Who" }).getByRole("tab", { name: "All" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  test("deleting the workspace needs its exact name", async ({ page }) => {
+    await page.goto("/settings/security");
+    await page.getByRole("button", { name: "Delete this workspace" }).click();
+    const d = page.getByRole("dialog", { name: "Delete this workspace" }).or(page.getByRole("alertdialog", { name: "Delete this workspace" }));
+    const go = d.getByRole("button", { name: "Schedule deletion" });
+    await d.getByRole("textbox", { name: /Type the workspace name/ }).fill("meridian exports");
+    await expect(go).toBeDisabled();
+    await d.getByRole("textbox", { name: /Type the workspace name/ }).fill("Meridian Exports");
+    await expect(go).toBeEnabled();
+    await page.keyboard.press("Escape");
+  });
+
+  test("billing shows usage against the plan", async ({ page }) => {
+    await page.goto("/settings/billing");
+    await expect(page.getByRole("meter", { name: /Seats/ })).toBeVisible();
+    await expect(page.getByText("1 seat above your plan")).toBeVisible();
+  });
+});
+
 test.describe("accessibility and layout across settings", () => {
-  for (const path of ["/settings/company", "/settings/users", "/settings/registrations", "/settings/audit", "/settings/security", "/settings/billing", "/rule-packs", "/integrations", "/integrations/tally", "/settings/templates", "/settings/templates/pi", "/settings/message-templates", "/settings/country-packs", "/settings/locations"]) {
+  for (const path of ["/settings/company", "/settings/users", "/settings/registrations", "/settings/audit", "/settings/security", "/settings/billing", "/rule-packs", "/integrations", "/integrations/tally", "/settings/templates", "/settings/templates/pi", "/settings/message-templates", "/settings/country-packs", "/settings/locations", "/settings/lists?list=units", "/settings/lists?list=ports", "/settings/fx-rates", "/settings/numbering", "/settings/approval-limits", "/settings/roles", "/settings/bank-accounts", "/settings/data"]) {
     test(`${path} has one h1, no overflow and no serious axe issues`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator("h1")).toHaveCount(1);

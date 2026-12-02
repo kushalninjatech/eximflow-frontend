@@ -42,7 +42,7 @@ export function ListsScreen() {
         label={t("lists.tabs.label")}
         value={tab}
         onChange={setTab}
-        className="self-start max-sm:w-full max-sm:overflow-x-auto"
+        className="self-start max-sm:grid max-sm:w-full max-sm:grid-cols-2 max-sm:[&>button]:justify-center"
         items={[
           { key: "terms", label: t("lists.tabs.terms") },
           { key: "units", label: t("lists.tabs.units") },

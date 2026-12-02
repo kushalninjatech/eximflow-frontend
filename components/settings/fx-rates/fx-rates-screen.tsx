@@ -10,7 +10,7 @@ import { useErrorText } from "@/lib/i18n/errors";
 import { DataTable, type TableColumn } from "@/components/patterns";
 import { Button, Callout, ConfirmDialog, CurrencyPicker, DateInput, Dialog, DialogFooter, Drawer, NumberInput, Select, Textarea } from "@/components/ui";
 import { IconPlus, IconUpload, IconArrowRight } from "@/components/ui/icons";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatDecimal } from "@/lib/format";
 import { DATE_Y, DrawerBody, Panel, ReadOnlyNote, SettingsPage, useHas, useRun, useSettingsT } from "../kit";
 
 const SOURCES: FxRateSource[] = ["manual", "bank", "reference"];
@@ -37,8 +37,8 @@ export function FxRatesScreen() {
   const columns: TableColumn<FxRate>[] = [
     { id: "date", header: t("fx.col.date"), value: (r) => r.rate_date, width: 150, card: "meta", cell: (r) => <span className="tabular text-ink-2">{formatDate(r.rate_date, DATE_Y)}</span> },
     { id: "pair", header: t("fx.col.pair"), value: (r) => `${r.base}/${r.quote}`, width: 150, card: "title", cell: (r) => <span className="mono font-medium text-ink">{r.base}/{r.quote}</span> },
-    { id: "rate", header: t("fx.col.rate"), value: (r) => r.rate, width: 180, align: "end", card: "subtitle", cell: (r) => <span className="mono tabular text-ink">{trim(r.rate)}</span> },
-    { id: "inverse", header: t("fx.col.inverse"), value: (r) => inverse(r.rate), width: 170, align: "end", cell: (r) => <span className="mono tabular text-ink-4">{trim(inverse(r.rate))}</span> },
+    { id: "rate", header: t("fx.col.rate"), value: (r) => r.rate, width: 180, align: "end", card: "subtitle", cell: (r) => <span className="mono tabular text-ink">{formatDecimal(trim(r.rate))}</span> },
+    { id: "inverse", header: t("fx.col.inverse"), value: (r) => inverse(r.rate), width: 170, align: "end", cell: (r) => <span className="mono tabular text-ink-4">{formatDecimal(trim(inverse(r.rate)))}</span> },
     { id: "source", header: t("fx.col.source"), value: (r) => r.source, width: 170, card: "badge", cell: (r) => <span className="text-ink-3">{tx(`fx.sources.${r.source}`)}</span> },
   ];
 
@@ -69,7 +69,7 @@ export function FxRatesScreen() {
                 <span className="mono flex items-center gap-1 text-[12px] font-semibold text-ink-3">
                   {r.base} <IconArrowRight size={10} className="rtl:-scale-x-100" /> {r.quote}
                 </span>
-                <span className="mono tabular text-[18px] font-semibold leading-6 text-ink">{trim(r.rate)}</span>
+                <span className="mono tabular text-[18px] font-semibold leading-6 text-ink">{formatDecimal(trim(r.rate))}</span>
                 <span className="text-[11.5px] text-ink-4">{t("fx.asOf", { date: formatDate(r.rate_date) })}</span>
               </button>
             </li>
@@ -177,7 +177,7 @@ function RateForm({ rate, recent, defaults, onDone }: { rate: FxRate | null; rec
         <CurrencyPicker label={t("fx.fields.base")} value={v.base} onChange={(x) => set({ base: x })} disabled={!!rate} error={errors.base} />
         <CurrencyPicker label={t("fx.fields.quote")} value={v.quote} onChange={(x) => set({ quote: x })} disabled={!!rate} error={errors.quote ? (v.base === v.quote ? t("fx.errors.same") : t("fx.errors.quote")) : undefined} />
       </div>
-      <NumberInput label={t("fx.fields.rate", { base: v.base || "…", quote: v.quote || "…" })} value={v.rate} onChange={(x) => set({ rate: x })} min="0" error={errors.rate ? t("fx.errors.rate") : undefined} hint={ok ? t("fx.inverseHint", { quote: v.quote, base: v.base, rate: trim(inverse(v.rate)) }) : t("fx.rateHint")} />
+      <NumberInput label={t("fx.fields.rate", { base: v.base || "…", quote: v.quote || "…" })} value={v.rate} onChange={(x) => set({ rate: x })} min="0" error={errors.rate ? t("fx.errors.rate") : undefined} hint={ok ? t("fx.inverseHint", { quote: v.quote, base: v.base, rate: formatDecimal(trim(inverse(v.rate))) }) : t("fx.rateHint")} />
       <div className="grid grid-cols-2 gap-3">
         <DateInput label={t("fx.fields.date")} value={v.rate_date} onChange={(x) => set({ rate_date: x ?? "" })} error={errors.rate_date ? t("fx.errors.date") : undefined} />
         <Select label={t("fx.fields.source")} value={v.source} onChange={(x) => set({ source: x as FxRateSource })} options={SOURCES.map((s) => ({ value: s, label: tx(`fx.sources.${s}`) }))} />

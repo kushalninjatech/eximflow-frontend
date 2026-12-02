@@ -427,7 +427,7 @@ export function LanesStep({ state }: { state: OnboardingState }) {
               <CountryPicker label={t("lanes.destination")} value={l.destination_country} onChange={(v) => set(i, { destination_country: v })} error={e.destination_country ? t("lanes.errors.destination") : undefined} disabled={!canEdit} className="col-span-2 sm:col-span-1" />
               <Select label={t("lanes.incoterm")} value={l.incoterm ?? ""} onChange={(v) => set(i, { incoterm: (v || null) as TradeLane["incoterm"] })} options={INCOTERMS.map((x) => ({ value: x, label: x }))} disabled={!canEdit} />
               <Select label={t("lanes.mode")} value={l.transport_mode} onChange={(v) => set(i, { transport_mode: v as TradeLane["transport_mode"] })} options={MODES.map((m) => ({ value: m, label: tx(`lanes.modes.${m}`) }))} disabled={!canEdit} />
-              <div className="flex items-end justify-end">
+              <div className="col-span-2 flex items-end justify-end sm:col-span-1">
                 <Button size="sm" variant="ghost" icon={<IconTrash size={13} />} disabled={lanes.length === 1 || !canEdit} onClick={() => (setLanes((ls) => ls.filter((_, j) => j !== i)), setActive(0))} aria-label={t("lanes.remove", { n: i + 1 })} />
               </div>
             </div>
