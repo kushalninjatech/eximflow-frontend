@@ -226,7 +226,7 @@ test.describe("DOC-09 consistency", () => {
     await open(page, "/shipments/EXP-0409/consistency");
     await expect(page.getByRole("heading", { level: 1, name: "Compare documents · EXP-0409" })).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText("differ").first()).toBeVisible();
-    if (isPhone()) await page.getByRole("button", { name: /Consignee/ }).first().click();
+    // The first mismatch (the consignee) is selected on arrival.
     await expect(page.getByRole("region", { name: /Consignee across the documents/ })).toBeVisible();
     const card = page.getByRole("article").filter({ hasText: "Consignee as the LC requires" }).first();
     await card.getByRole("button", { name: "Request correction" }).click();

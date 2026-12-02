@@ -322,11 +322,37 @@ the AI mark; "Why?" lists the reasons and the run.
 - Amounts are decimal strings in the document's currency (JPY without decimals on the Kansai invoice); weights in kg with three decimals; dates via `lib/format.ts` in the workspace zone.
 - Party ids, tax ids and addresses print as the party's country formats them; nothing defaults to India.
 
-## 4. Stage-2 checklist
+## 4. Stage 2: screens (built)
 
-- [ ] Replace `components/documents/*` and `app/(focus)/documents/[id]` (legacy layer) with DOC-01/05/13 on `@/lib/api/documents`; delete `lib/api/documents/legacy`.
-- [ ] Routes: `/documents`, `/documents/[id]`, `/documents/[id]/edit`, `/documents/[id]/review`, `/shipments/[id]/consistency`, `/settings/templates`, `/settings/templates/[type]`, `/settings/templates/[type]/design` (P2 placeholder).
-- [ ] Dialogs/drawers: DOC-02, DOC-03, DOC-06, DOC-07, DOC-08, DOC-11, DOC-12, TPL-03; focus DOC-10.
-- [ ] Use `GeneratedDocumentSurface` / `ReceivedDocumentReview` (patterns) with this module's hooks; the patterns' own document mocks step aside (this module registers the real handlers).
-- [ ] Every state of plan §12; screen ids in comments; `messages/en/documents.json` for every string.
-- [ ] `tests/e2e/documents.spec.ts`: upload → AI reading → review fields → approve; generate CI → change consignee → blocked → back to master data → finalise → revise → diff; run check → accept → request correction appears in Approvals; template edit with a broken source; desktop and 390 px; keyboard path for field review; axe.
+| Screen | Where | File |
+|---|---|---|
+| DOC-01 Documents | `/documents` (table · board; `?shipment=<id|ref>` filters to one shipment and shows its paperwork strip) | `components/documents/documents-screen.tsx`, `shipment-strip.tsx` |
+| DOC-02 Upload | `/documents?upload=1[&shipment=<id>]`; new version from DOC-05 (`?upload=1` on the viewer) | `upload-dialog.tsx` |
+| DOC-03 Generate | `/documents?generate=1[&type=CI][&shipment=<id>]` | `generate-dialog.tsx` |
+| DOC-04 Editor | `/documents/[id]/edit` | `document-editor.tsx` |
+| DOC-05 Viewer | `/documents/[id]` (`?versions=1`, `?revise=1`, `?upload=1`, `?box=`) | `document-viewer.tsx`, `page-viewer.tsx`, `field-review.tsx` |
+| DOC-06 Finalise · DOC-07 Revise | dialogs from DOC-04/05 | `lifecycle-dialogs.tsx` |
+| DOC-08 Versions | drawer (`?versions=1`) and the Versions/Compare tabs | `versions.tsx` |
+| DOC-09 Consistency | `/shipments/[id]/consistency` (id or ref) | `consistency-screen.tsx`, `discrepancies.tsx` |
+| DOC-10 Document set | `/document-sets/[id]`, `/document-sets/new?shipment=<id>` | `set-screen.tsx` |
+| DOC-11 Courier | `/documents?dispatch=new|<id>&shipment=<id>` | `dispatch-dialog.tsx` |
+| DOC-12 Required documents | `/documents?required=<shipment id>` | `requirements-drawer.tsx` |
+| DOC-13 Review with AI evidence | `/documents/[id]/review` | `review-screen.tsx` (+ thresholds drawer for admins) |
+| TPL-01 Templates | `/settings/templates` | `templates-screen.tsx` |
+| TPL-02 Template settings | `/settings/templates/[type]` (`?template=<id>`, `?new=<builtin ref>`) | `template-screen.tsx` |
+| TPL-03 Buyer variant | dialog on TPL-02 | `variant-dialog.tsx` |
+| TPL-04 Designer (P2) | `/settings/templates/[type]/design` — the source editor full screen until the drag-and-drop designer exists | `template-designer.tsx` |
+
+Other modules link by URL: a shipment's documents tab links `/documents?shipment=<id>` and the dialogs above;
+documents link back to `/shipments/<id>`, `/sales/orders/<id>`, `/purchasing/orders/<id>` and `/approvals`.
+
+Notes:
+- The screens use this module's hooks directly. The patterns' `GeneratedDocumentSurface` / `ReceivedDocumentReview`
+  stay for other modules' simple cases; DOC-04/05/13 need the findings, overrides, lock reasons, change log, review
+  queue, signals and the check beside the pages, so they compose the same primitives (Dialog, Drawer, DiffView,
+  ExplainPopover, Confidence, ErrorPanel, HistoryList, ListPage, DataTable, Board) themselves.
+- Record labels (shipment refs, parties, contacts) come from `lib/api/documents/records.ts`: the owning modules'
+  endpoints in http mode, the documents demo world in mock mode (so ids line up).
+- Old demo ids (`doc-bl-0409`…) still used by other modules' fixtures redirect to the contract documents in mock mode
+  (`lib/api/documents/legacy-aliases.ts`). The pre-contract `legacy` layer is deleted.
+- `tests/e2e/documents.spec.ts` covers the acceptance flows (desktop + phone); samples in `tests/e2e/samples/documents.json`.

@@ -51,7 +51,7 @@ export function DiscrepancyCard({ d, compact, onShow, issuerPartyId, className }
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <h4 className="m-0 text-[13.5px] font-medium leading-5 text-ink">{d.rule_name}</h4>
-          <p className="m-0 text-[12px] text-ink-4">{[d.subject_source ? humanSource(d.subject_source) : null, formatRelative(d.updated_at)].filter(Boolean).join(" · ")}</p>
+          <p className="m-0 text-[12px] text-ink-4">{[d.subject_source ? sourceName(d.subject_source) : null, formatRelative(d.updated_at)].filter(Boolean).join(" · ")}</p>
         </div>
         <span className="flex shrink-0 items-center gap-2">
           <StatusText tone={SEVERITY_TONE[d.severity]}>{t(`severity.${d.severity}`)}</StatusText>
@@ -63,7 +63,7 @@ export function DiscrepancyCard({ d, compact, onShow, issuerPartyId, className }
         <dl className="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 rounded-control bg-subtle px-2.5 py-2 text-[12.5px]">
           {sources.map((s, i) => (
             <div key={i} className="contents">
-              <dt className="text-ink-4">{s.source ? humanSource(s.source) : t("findings.source")}</dt>
+              <dt className="text-ink-4">{s.source ? sourceName(s.source) : t("findings.source")}</dt>
               <dd className="mono m-0 truncate text-ink-2" title={showValue(s.value)}>
                 {s.value === null || s.value === undefined || s.value === "" ? t("findings.notStated") : showValue(s.value)}
               </dd>
@@ -222,4 +222,10 @@ export function CorrectionDialog({ d, defaultPartyId, onClose }: { d: Discrepanc
       </form>
     </Dialog>
   );
+}
+
+/** "invoice" → "Invoice" (the check names sources in lower case). */
+function sourceName(source: string): string {
+  const s = humanSource(source);
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }

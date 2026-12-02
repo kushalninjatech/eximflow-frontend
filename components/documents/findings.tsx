@@ -28,7 +28,7 @@ export function FindingsList({ findings, loading, editHref, onFix, className }: 
           <div className="flex items-start justify-between gap-2">
             <span className="min-w-0">
               <span className="block text-[13.5px] font-medium leading-5 text-ink">{f.rule_name}</span>
-              {f.subject_source && <span className="block text-[12px] text-ink-4">{humanSource(f.subject_source)}</span>}
+              {f.subject_source && <span className="block text-[12px] text-ink-4">{sourceName(f.subject_source)}</span>}
             </span>
             <StatusText tone={SEVERITY_TONE[f.severity]}>{t(`severity.${f.severity}`)}</StatusText>
           </div>
@@ -51,4 +51,10 @@ export function FindingsList({ findings, loading, editHref, onFix, className }: 
       ))}
     </ul>
   );
+}
+
+/** "invoice" → "Invoice" (the check names sources in lower case). */
+function sourceName(source: string): string {
+  const s = humanSource(source);
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
