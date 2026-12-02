@@ -269,7 +269,7 @@ test.describe("keyboard", () => {
 
   test("find on this page: ⌘F, type, step, Esc", async ({ page }) => {
     await open(page, "/ai/accuracy");
-    await page.locator("main").click({ position: { x: 4, y: 4 } });
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await page.keyboard.press("ControlOrMeta+f");
     const bar = page.getByRole("search", { name: "Find on this page" });
     await expect(bar).toBeVisible();
