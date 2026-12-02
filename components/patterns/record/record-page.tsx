@@ -421,7 +421,7 @@ export function RecordPage(p: RecordPageProps) {
                 )}
               >
                 {x.label}
-                {x.count !== undefined && x.count !== null && <span className={cn("mono rounded-full px-1.5 text-[11px]", on ? "bg-ink text-on-ink" : "bg-canvas text-ink-4")}>{x.count}</span>}
+                {x.count !== undefined && x.count !== null && <span className={cn("mono rounded-full px-1.5 text-[11px]", on ? "bg-ink text-on-ink" : "bg-canvas text-ink-3")}>{x.count}</span>}
               </button>
             );
           })}
