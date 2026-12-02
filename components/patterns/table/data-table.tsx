@@ -976,7 +976,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                     overCol === c.id && dragCol !== c.id && "shadow-[inset_2px_0_0_var(--color-action)]",
                   )}
                 >
-                  {!pinned && <IconDrag size={12} className="absolute start-0.5 cursor-grab text-ink-6 opacity-0 group-hover/h:opacity-100" />}
+                  {!pinned && <IconDrag size={12} aria-hidden="true" className="pointer-events-none absolute start-0.5 text-ink-6 opacity-0 group-hover/h:opacity-100" />}
                   {canSort ? (
                     <button
                       type="button"
