@@ -127,6 +127,8 @@ test.describe("PTY-02 add party", () => {
     await page.goto("/parties?new=1");
     const drawer = page.getByRole("dialog", { name: "Add party" });
     await expect(drawer).toBeVisible({ timeout: 30_000 });
+    // Wait until the dialog has taken focus (hydrated, dismiss listener attached) before pressing Escape.
+    await expect.poll(() => drawer.evaluate((el) => el.contains(document.activeElement)), { timeout: 15_000 }).toBe(true);
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
     await expect(page).not.toHaveURL(/new=1/);
