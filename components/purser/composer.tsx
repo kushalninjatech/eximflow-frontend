@@ -1,66 +1,149 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { cn } from "@/lib/cn";
+import { formatNumber } from "@/lib/format";
+import { useT } from "@/lib/i18n";
+import { MAX_QUESTION_LENGTH, validateQuestion } from "@/lib/api/purser";
+import { IconArrowUp } from "@/components/ui/icons";
 
-/** Message box: Enter sends, Shift+Enter adds a line; the send button turns into Stop while an answer streams. */
-export function Composer({ onSend, onStop, streaming }: { onSend: (text: string) => void; onStop: () => void; streaming: boolean }) {
-  const [text, setText] = useState("");
-  const ref = useRef<HTMLTextAreaElement>(null);
-  const id = useId();
+export interface ComposerHandle {
+  focus: () => void;
+  setText: (text: string) => void;
+}
 
-  // grow with the text up to ~6 lines
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 160)}px`;
-  }, [text]);
-
-  const submit = () => {
-    if (streaming || !text.trim()) return;
-    onSend(text.trim());
-    setText("");
+function subscribeOnline(fn: () => void) {
+  window.addEventListener("online", fn);
+  window.addEventListener("offline", fn);
+  return () => {
+    window.removeEventListener("online", fn);
+    window.removeEventListener("offline", fn);
   };
+}
 
-  const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-      e.preventDefault();
-      submit();
-    }
-  };
-
-  return (
-    <div className="rounded-[14px] bg-ai-full p-px">
-      <div className="flex items-end gap-2.5 rounded-[13px] bg-white py-2 pl-3.5 pr-2">
-        <label htmlFor={id} className="sr-only">Message Purser</label>
-        <textarea
-          id={id}
-          ref={ref}
-          rows={1}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder="Ask anything, or tell it what to do"
-          className="max-h-40 min-h-9 min-w-0 flex-1 resize-none border-0 bg-transparent py-[7px] text-[14px] leading-[1.5] outline-none placeholder:text-ink-4"
-        />
-        {streaming ? (
-          <button type="button" aria-label="Stop answer" onClick={onStop} className="press flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-ink text-white hover:bg-navy max-md:size-11">
-            <span aria-hidden="true" className="size-3 rounded-[2px] bg-white" />
-          </button>
-        ) : (
-          <button
-            type="button"
-            aria-label="Send"
-            onClick={submit}
-            disabled={!text.trim()}
-            className="press flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-ink text-white hover:bg-navy disabled:opacity-40 max-md:size-11"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </button>
-        )}
-      </div>
-    </div>
+/** True while the browser is offline (the shell shows the banner; the composer only disables itself). */
+export function useOffline(): boolean {
+  return useSyncExternalStore(
+    subscribeOnline,
+    () => !navigator.onLine,
+    () => false,
   );
 }
+
+/**
+ * The question box: Enter asks, Shift+Enter adds a line, Stop while an answer streams. Grows up to ~8 lines.
+ * `onAsk` returns false when the question wasn't taken (keeps the text).
+ */
+export const Composer = forwardRef<ComposerHandle, { onAsk: (text: string) => boolean | Promise<boolean>; onStop?: () => void; streaming?: boolean; disabledReason?: string | null; compact?: boolean; id?: string; autoFocus?: boolean }>(
+  function Composer({ onAsk, onStop, streaming, disabledReason, compact, id = "purser-composer", autoFocus }, ref) {
+    const t = useT("purser");
+    const [text, setText] = useState("");
+    const [problem, setProblem] = useState<"empty" | "tooLong" | null>(null);
+    const area = useRef<HTMLTextAreaElement>(null);
+    const offline = useOffline();
+    const blocked = disabledReason ?? (offline ? t("composer.offline") : null);
+
+    useImperativeHandle(ref, () => ({
+      focus: () => area.current?.focus(),
+      setText: (v: string) => {
+        setText(v);
+        requestAnimationFrame(() => area.current?.focus());
+      },
+    }));
+
+    useLayoutEffect(() => {
+      const el = area.current;
+      if (!el) return;
+      el.style.height = "auto";
+      el.style.height = `${Math.min(el.scrollHeight, compact ? 160 : 220)}px`;
+    }, [text, compact]);
+
+    const submit = async () => {
+      if (streaming || blocked) return;
+      const p = validateQuestion(text);
+      setProblem(p);
+      if (p) return;
+      const ok = await onAsk(text.trim());
+      if (ok !== false) setText("");
+    };
+
+    const near = text.length > MAX_QUESTION_LENGTH * 0.8;
+    const hintId = `${id}-hint`;
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+        className="w-full"
+      >
+        <label htmlFor={id} className="sr-only">
+          {t("composer.label")}
+        </label>
+        <div
+          className={cn(
+            "flex items-end gap-2 rounded-[14px] border border-control bg-panel p-1.5 shadow-raise transition-[border-color,box-shadow] duration-150 focus-within:border-action focus-within:shadow-[var(--shadow-focus)]",
+            blocked && "opacity-70",
+          )}
+        >
+          <textarea
+            ref={area}
+            id={id}
+            value={text}
+            autoFocus={autoFocus}
+            disabled={!!blocked}
+            onChange={(e) => {
+              setText(e.target.value);
+              if (problem) setProblem(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                void submit();
+              }
+              if (e.key === "Escape" && streaming) onStop?.();
+            }}
+            rows={1}
+            dir="auto"
+            placeholder={blocked ?? t("composer.placeholder")}
+            aria-describedby={hintId}
+            aria-invalid={problem ? true : undefined}
+            className={cn(
+              "max-h-[220px] min-h-10 flex-1 resize-none border-0 bg-transparent px-2.5 py-2 text-[14.5px] leading-[22px] text-ink outline-none placeholder:text-ink-4 disabled:cursor-not-allowed max-md:text-[16px]",
+              compact && "text-[14px]",
+            )}
+          />
+          {streaming ? (
+            <button
+              type="button"
+              onClick={onStop}
+              aria-label={t("composer.stop")}
+              className="press flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-line bg-panel text-ink hover:bg-subtle max-md:size-11"
+            >
+              <span aria-hidden="true" className="size-3 rounded-[3px] bg-ink" />
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={!text.trim() || !!blocked}
+              aria-label={t("composer.send")}
+              className="press flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-ink text-on-ink transition-opacity hover:bg-ink-2 disabled:opacity-30 max-md:size-11"
+            >
+              <IconArrowUp size={16} />
+            </button>
+          )}
+        </div>
+        <div id={hintId} className="mt-1.5 flex min-h-4 items-center justify-between gap-3 px-1 text-[11.5px] text-ink-4">
+          {problem ? (
+            <span role="alert" className="text-block-ink">
+              {t(`composer.${problem}`)}
+            </span>
+          ) : (
+            <span className="max-md:hidden">{t("composer.hint")}</span>
+          )}
+          {near && <span className={cn("tabular-nums", text.length > MAX_QUESTION_LENGTH && "text-block-ink")}>{t("composer.counter", { count: formatNumber(text.length) })}</span>}
+        </div>
+      </form>
+    );
+  },
+);

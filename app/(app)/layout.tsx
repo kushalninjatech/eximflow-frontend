@@ -1,3 +1,4 @@
+import { AiAssistMount } from "@/components/ai-assist/purser-tab";
 import { AppShell } from "@/components/shell/app-shell";
 import { AiActivityAssist } from "@/components/ai-ops/activity/activity-feed";
 
@@ -6,6 +7,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <AppShell>
       <AiActivityAssist />
+      <AiAssistMount />
       {children}
     </AppShell>
   );

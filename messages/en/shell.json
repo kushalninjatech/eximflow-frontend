@@ -102,7 +102,13 @@
     "tabMore": "More",
     "aiAccuracy": "Accuracy",
     "aiAutonomy": "Autonomy",
-    "aiMemory": "Learned facts"
+    "aiMemory": "Learned facts",
+    "voiceNotes": "Voice notes",
+    "regulatoryWatch": "Regulatory watch",
+    "recovery": "Recovery plans",
+    "aiFeatures": "AI features",
+    "aiSkills": "Skills",
+    "externalSystems": "External systems"
   },
   "mobile": {
     "tabs": "Primary mobile",
