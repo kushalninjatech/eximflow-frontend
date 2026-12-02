@@ -137,6 +137,11 @@ function moneyLocale(locale: string, currency: string): string {
   return m[1].toLowerCase() === "en" ? "en-US" : m[1];
 }
 
+/** The locale to group an amount of `currency` in: lakhs and crores only for rupees ("en-IN" + USD → "en-US"). */
+export function moneyFormatLocale(currency: string, locale?: string): string {
+  return moneyLocale(fmtLocale(locale), currency);
+}
+
 /** Decimal places to show for an amount: explicit, else max(minor units, its non-zero decimals). */
 function moneyDecimals(m: Money, explicit?: number): number {
   if (explicit !== undefined) return explicit;
@@ -405,10 +410,15 @@ export function weekdayOrder(first: number = getFirstDayOfWeek()): number[] {
   return Array.from({ length: 7 }, (_, i) => ((first - 1 + i) % 7) + 1);
 }
 
+/** The UI's language for Intl names; the pseudo-locales (en-XA accented, ar-XB right-to-left) are English underneath. */
+export function uiLanguage(): string {
+  const l = getLocaleContext().uiLocale;
+  return /-X[AB]$/.test(l) ? "en" : l;
+}
+
 /** Weekday names in the UI language, in the viewer's week order: ["Mon", "Tue", …] or ["Sun", "Mon", …]. */
 export function weekdayNames(style: "short" | "narrow" | "long" = "short", first: number = getFirstDayOfWeek()): string[] {
-  const lang = getLocaleContext().uiLocale.replace(/-X[AB]$/, "");
-  const f = dtf(lang, { weekday: style, timeZone: "UTC" });
+  const f = dtf(uiLanguage(), { weekday: style, timeZone: "UTC" });
   // 2024-01-01 was a Monday: ISO weekday n is 2024-01-0n.
   return weekdayOrder(first).map((n) => f.format(new Date(Date.UTC(2024, 0, n))));
 }
@@ -445,6 +455,5 @@ export function fiscalYearOf(date: DateInput, startMonth: number = getFiscalYear
 
 /** A month's name in the UI language, for sentences ("Fiscal year starts in April"): monthName(4) → "April". */
 export function monthName(month: number, style: "long" | "short" = "long"): string {
-  const lang = getLocaleContext().uiLocale.replace(/-X[AB]$/, "");
-  return dtf(lang, { month: style, timeZone: "UTC" }).format(new Date(Date.UTC(2024, Math.min(12, Math.max(1, month)) - 1, 15)));
+  return dtf(uiLanguage(), { month: style, timeZone: "UTC" }).format(new Date(Date.UTC(2024, Math.min(12, Math.max(1, month)) - 1, 15)));
 }

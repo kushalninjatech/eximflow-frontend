@@ -12,12 +12,12 @@ import { Popover } from "@/components/ui/overlay";
 import { menuKeyDown } from "./menu-keys";
 import { useShellSession as useSession, useSwitchWorkspace, type ShellWorkspace as Workspace } from "./session";
 import { useT } from "./i18n";
-import { getLocaleContext } from "@/lib/locale-context";
+import { uiLanguage } from "@/lib/format";
 
 /** "Germany", "Allemagne", "ألمانيا": the country in the viewer's language (pseudo-locales read English). */
 function regionName(code: string): string {
   try {
-    return new Intl.DisplayNames([getLocaleContext().uiLocale.replace(/-X[AB]$/, ""), "en"], { type: "region" }).of(code) ?? code;
+    return new Intl.DisplayNames([uiLanguage(), "en"], { type: "region" }).of(code) ?? code;
   } catch {
     return code;
   }
