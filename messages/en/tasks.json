@@ -98,7 +98,8 @@
     "archived": "Archived",
     "aiOwner": "Handled by AI",
     "unassigned": "Unassigned",
-    "swipeHint": "Complete"
+    "swipeHint": "Complete",
+    "noDue": "No due date"
   },
   "keys": {
     "next": "Next task",
@@ -108,7 +109,16 @@
     "assign": "Assign the task",
     "due": "Change the due date",
     "select": "Select the task",
-    "hint": "J / K to move · X to complete · E to open · A to assign · D for the due date · S to select · C for a new task"
+    "short": {
+      "move": "move",
+      "complete": "complete",
+      "open": "open",
+      "assign": "assign",
+      "due": "due date",
+      "select": "select",
+      "new": "new task"
+    },
+    "label": "Keyboard shortcuts"
   },
   "toast": {
     "completed": "Completed “{title}”",

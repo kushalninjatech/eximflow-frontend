@@ -7,7 +7,7 @@ import { formatDateTime } from "@/lib/format";
 import { getLocaleContext } from "@/lib/locale-context";
 import { useErrorText } from "@/lib/i18n/errors";
 import type { ApiError, SubjectType } from "@/lib/api/core";
-import { Button, DateTimeInput, Dialog, DialogFooter, NumberInput, Select, TextInput, Textarea, useToast } from "@/components/ui";
+import { Button, DateTimeInput, Dialog, NumberInput, Select, TextInput, Textarea, useToast } from "@/components/ui";
 import { useThread } from "@/lib/api/inbox/hooks";
 import type { InteractionKind } from "@/lib/api/messages";
 import { useInteractions, useLogInteraction, useRecipients, useRecordParty } from "@/lib/api/messages/hooks";
@@ -73,14 +73,14 @@ export function LogInteractionDialog({ subject: given, partyId: givenParty, onCl
       size="lg"
       title={t("log.title")}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button variant="primary" onClick={submit} loading={log.isPending} disabled={!subject}>
             {t("log.submit", { kind: t(`log.kinds.${kind}`) })}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
       <form

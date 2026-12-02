@@ -27,6 +27,7 @@
   },
   "row": {
     "unread": "Unread",
+    "messages": "{count, plural, one {# message} other {# messages}}",
     "held": "Held",
     "needsLinking": "Needs linking",
     "archived": "Archived",
@@ -96,7 +97,16 @@
     "assign": "Assign the conversation",
     "link": "Link to a shipment or order",
     "reply": "Reply",
-    "hint": "J / K to move · E archive · U read · A assign · L link · R reply · / search"
+    "short": {
+      "move": "move",
+      "archive": "archive",
+      "read": "read",
+      "assign": "assign",
+      "link": "link",
+      "reply": "reply",
+      "search": "search"
+    },
+    "label": "Keyboard shortcuts"
   },
   "toast": {
     "archived": "Conversation archived",

@@ -179,9 +179,11 @@ test.describe("my tasks", () => {
   test("apply a playbook to a shipment from its URL", async ({ page }) => {
     await page.goto(`/tasks?apply=playbook&shipment=${SHIPMENT_0418}`);
     const dialog = page.getByRole("dialog", { name: "Apply a playbook" });
-    await dialog.getByRole("combobox", { name: "Playbook" }).click();
-    await page.getByRole("option", { name: /FCL export, sea/ }).click();
+    const pick = dialog.getByRole("radio", { name: /FCL export, sea/ });
+    await pick.click();
+    await expect(pick).toHaveAttribute("aria-checked", "true");
     await expect(dialog.getByRole("table")).toBeVisible();
+    await expect(dialog.getByText(/When (ETD|ETA|.*) is known|tasks? will be created/).first()).toBeVisible();
     await dialog.getByRole("button", { name: /^Create \d+ tasks?$/ }).click();
     await expect(page.getByText(/tasks? added/)).toBeVisible();
   });

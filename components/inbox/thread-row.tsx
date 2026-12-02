@@ -31,7 +31,11 @@ export function ThreadRow({ row, active, focused, assignee, linkLabel, now, onOp
           <span className={cn("min-w-0 flex-1 truncate text-[13.5px]", row.unread ? "font-semibold text-ink" : "text-ink-2")} dir="auto">
             {row.from}
           </span>
-          {row.messageCount > 1 && <span className="tabular text-[11.5px] text-ink-4">{row.messageCount}</span>}
+          {row.messageCount > 1 && (
+            <span className="tabular inline-flex h-[18px] min-w-[18px] shrink-0 items-center justify-center rounded-full border border-line-soft px-1 text-[10.5px] font-medium text-ink-3" aria-label={t("row.messages", { count: row.messageCount })}>
+              {row.messageCount}
+            </span>
+          )}
           {row.at && (
             <Tooltip content={formatDateTime(row.at, { zone: true })}>
               <time dateTime={row.at} className="tabular shrink-0 text-[11.5px] text-ink-4" suppressHydrationWarning>

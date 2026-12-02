@@ -18,7 +18,7 @@ import { PageBody, PageHeader } from "@/components/shell/panel";
 import { ButtonLink, EmptyState, ErrorState, MoneyText, Ring, Tooltip, useToast } from "@/components/ui";
 import { TrackLanes } from "@/components/ui/display";
 import { AiMark } from "@/components/ai";
-import { IconAlert, IconArrowRight, IconClock, IconLock, IconUpload } from "@/components/ui/icons";
+import { IconAlert, IconArrowRight, IconClock, IconLock, IconPlus, IconUpload } from "@/components/ui/icons";
 import {
   RISK_TONE,
   cutoffViews,
@@ -354,7 +354,7 @@ function AtRiskTile({ s, className }: { s: OperationsSummary; className?: string
                   </span>
                   <span className="flex min-w-0 flex-col">
                     <span className={cn("text-[12px] font-medium", tone === "block" ? "text-block-ink" : tone === "warn" ? "text-warn-ink" : "text-ok-ink")}>{r.risk_label}</span>
-                    <span className="truncate text-[13px] text-ink-2">{r.reason ?? t("atRisk.noReason")}</span>
+                    <span className="line-clamp-2 text-[13px] text-ink-2 md:truncate">{r.reason ?? t("atRisk.noReason")}</span>
                   </span>
                   <span className="col-span-2 flex min-w-0 items-center gap-3 md:col-span-1">
                     <TrackLanes lanes={tracksToLanes(r.tracks, tone)} compact className="min-w-0 flex-1" />
@@ -425,25 +425,49 @@ function TasksDueTile({ className }: { className?: string }) {
         <EmptyState compact drawing="check" title={t("tasks.none")}>{t("tasks.noneBody")}</EmptyState>
       ) : (
         <div className="-mx-4 flex flex-col md:-mx-[18px]">
-          {shown.map((task) => (
-            <TaskRow
-              key={task.id}
-              task={task}
-              people={people.data}
-              now={now}
-              compact
-              swipe
-              readOnly={!canWrite}
-              onToggle={() => complete(task)}
-              onOpen={() => router.push(`/tasks?task=${encodeURIComponent(task.id)}`)}
-            />
-          ))}
+          {groups.map((g) => {
+            const inGroup = g.tasks.filter((task) => shown.includes(task));
+            if (inGroup.length === 0) return null;
+            return (
+              <section key={g.key} aria-label={t(`tasks.group.${g.key as "overdue" | "today" | "tomorrow"}`)} className="flex flex-col">
+                <h3 className={cn("m-0 px-4 pb-1 pt-2.5 text-[11px] font-medium uppercase tracking-[0.06em] md:px-[18px]", g.key === "overdue" ? "text-block-ink" : "text-ink-4")}>
+                  {t(`tasks.group.${g.key as "overdue" | "today" | "tomorrow"}`)}
+                  <span className="tabular ms-1.5 text-ink-4">{inGroup.length}</span>
+                </h3>
+                {inGroup.map((task) => (
+                  <TaskRow
+                    key={task.id}
+                    task={task}
+                    people={people.data}
+                    now={now}
+                    compact
+                    swipe
+                    readOnly={!canWrite}
+                    onToggle={() => complete(task)}
+                    onOpen={() => router.push(`/tasks?task=${encodeURIComponent(task.id)}`)}
+                  />
+                ))}
+              </section>
+            );
+          })}
         </div>
       )}
-      {total > shown.length && (
-        <Link href="/tasks" className="mt-2 text-[12.5px] text-ink-4 hover:text-action max-md:min-h-11">
-          {t("tasks.more", { count: total - shown.length })}
-        </Link>
+      {(total > shown.length || canWrite) && (
+        <div className="mt-auto flex items-center justify-between gap-3 border-t border-line-soft pt-3 max-md:mt-3">
+          {total > shown.length ? (
+            <Link href="/tasks" className="text-[12.5px] text-ink-4 hover:text-action max-md:inline-flex max-md:min-h-11 max-md:items-center">
+              {t("tasks.more", { count: total - shown.length })}
+            </Link>
+          ) : (
+            <span />
+          )}
+          {canWrite && (
+            <Link href="/tasks?new=1" className="inline-flex items-center gap-1.5 rounded-control px-2 py-1 text-[12.5px] font-medium text-ink-3 hover:bg-subtle hover:text-ink max-md:min-h-11">
+              <IconPlus size={13} />
+              {t("tasks.new")}
+            </Link>
+          )}
+        </div>
       )}
     </Tile>
   );
@@ -504,11 +528,14 @@ function AiTile({ s }: { s: OperationsSummary }) {
         </ul>
       )}
       {s.overnight.by_automation.length > 0 && (
-        <p className="m-0 mt-auto flex flex-wrap gap-x-3 gap-y-1 pt-3 text-[11.5px] text-ink-4">
+        <ul aria-label={t("ai.byAutomation")} className="m-0 mt-auto flex list-none flex-wrap gap-1.5 p-0 pt-4">
           {s.overnight.by_automation.map((a) => (
-            <span key={a.automation}>{t("overnight.by", { name: a.name, count: a.count })}</span>
+            <li key={a.automation} className="inline-flex items-center gap-1.5 rounded-full border border-line-soft bg-canvas py-0.5 pe-1 ps-2.5 text-[11.5px] text-ink-3">
+              {a.name}
+              <span className="tabular rounded-full bg-panel px-1.5 text-[11px] font-medium text-ink-2">{a.count}</span>
+            </li>
           ))}
-        </p>
+        </ul>
       )}
     </Tile>
   );

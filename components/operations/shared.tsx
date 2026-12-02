@@ -8,6 +8,7 @@ import type { Tone } from "@/lib/api/core";
 import { formatDate, formatDateTime, formatRelative } from "@/lib/format";
 import type { T } from "@/lib/i18n";
 import { Tooltip } from "@/components/ui";
+import { Kbd } from "@/components/ui/kbd";
 import { IconArrowRight } from "@/components/ui/icons";
 import type { Lane } from "@/components/ui/display";
 import type { ShipmentTracks } from "@/lib/api/operations";
@@ -96,4 +97,22 @@ export function dayLabel(day: string, now: number, tz: string, t: T<"home">): st
   if (day === yesterday) return t("days.yesterday");
   if (day === tomorrow) return t("days.tomorrow");
   return formatDate(`${day}T12:00:00Z`, { weekday: "long", day: "numeric", month: "long" }, "UTC");
+}
+
+/** A quiet row of keyboard shortcuts: key caps with a short verb each ("J K move · E archive"). */
+export function KeyHints({ items, label, className }: { items: readonly (readonly [keys: string, verb: string])[]; label: string; className?: string }) {
+  return (
+    <ul aria-label={label} className={cn("m-0 flex list-none flex-wrap items-center gap-x-3 gap-y-1.5 p-0 text-[11.5px] text-ink-4", className)}>
+      {items.map(([keys, verb]) => (
+        <li key={keys} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+          <span className="inline-flex items-center gap-0.5">
+            {keys.split(" ").map((k) => (
+              <Kbd key={k}>{k}</Kbd>
+            ))}
+          </span>
+          {verb}
+        </li>
+      ))}
+    </ul>
+  );
 }

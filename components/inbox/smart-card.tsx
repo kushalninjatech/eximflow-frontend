@@ -10,7 +10,7 @@ import { useT, useLocale } from "@/lib/i18n";
 import { formatConfidence, formatDateTime, formatRelative } from "@/lib/format";
 import { useErrorText } from "@/lib/i18n/errors";
 import type { ApiError } from "@/lib/api/core";
-import { Button, Dialog, DialogFooter, Textarea, Tooltip, useToast } from "@/components/ui";
+import { Button, Dialog, Textarea, Tooltip, useToast } from "@/components/ui";
 import { AiMark, Confidence } from "@/components/ai";
 import { IconAlert, IconCheck, IconChevronDown, IconLink, IconLock, IconSpark } from "@/components/ui/icons";
 import { confidentCandidate, smartCard, type ThreadAnalysis, type ThreadDetail, type DraftBlocker, type SuggestedAction } from "@/lib/api/inbox";
@@ -336,14 +336,14 @@ export function DraftReplyDialog({ threadId, onClose }: { threadId: string; onCl
       }
       description={t("draft.description")}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button variant="ai" icon={<IconSpark size={13} />} onClick={submit} loading={draft.isPending}>
             {t("draft.submit")}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
       <div className="px-5 py-4">

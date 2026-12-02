@@ -160,18 +160,18 @@ export function activitySeed(): ActivityEvent[] {
   });
   return [
     e("document.data_changed", "document", uid("doc", 4), "Filed 3 VGM slips to EXP-0418 containers", 1 * HOUR + 23 * MIN, "ai", null, { shipment_ref: "EXP-0418" }),
-    e("message.queued", "shipment", SHIPMENT.exp0418, "Sent routine SI reminder to BlueWave Forwarding", 1 * HOUR + 45 * MIN, "ai", null),
-    e("payment.matched", "invoice", SUBJECT.inv0362, "Matched USD 42,800.00 from Savannah Auto Parts to INV-26-0362", 2 * HOUR + 6 * MIN, "ai", null, { amount: "42800.00", currency: "USD" }),
+    e("message.queued", "shipment", SHIPMENT.exp0418, "Sent routine SI reminder to BlueWave Forwarding", 1 * HOUR + 45 * MIN, "ai", null, { ref: "EXP-0418" }),
+    e("payment.matched", "invoice", SUBJECT.inv0362, "Matched USD 42,800.00 from Savannah Auto Parts to INV-26-0362", 2 * HOUR + 6 * MIN, "ai", null, { amount: "42800.00", currency: "USD", ref: "INV-26-0362" }),
     e("inbox.thread_linked", "message_thread", uid("thr", 1), "Linked PO 4500-2231 from Rhein Chemie to SO-26-0231", 3 * HOUR, "ai", null),
     e("task.updated", "task", uid("tsk", 3), "Rahul completed “Check COA against spec”", 3 * HOUR + 40 * MIN, "human", rahul.id),
-    e("shipment.milestone_recorded", "shipment", SHIPMENT.exp0402, "EXP-0402 arrived at Jebel Ali", 5 * HOUR, "system", null),
-    e("shipment.booking_confirmed", "shipment", SHIPMENT.exp0421, "Priya recorded booking 26MUN-118204", 7 * HOUR, "human", priya.id),
+    e("shipment.milestone_recorded", "shipment", SHIPMENT.exp0402, "EXP-0402 arrived at Jebel Ali", 5 * HOUR, "system", null, { ref: "EXP-0402" }),
+    e("shipment.booking_confirmed", "shipment", SHIPMENT.exp0421, "Priya recorded booking 26MUN-118204", 7 * HOUR, "human", priya.id, { ref: "EXP-0421" }),
     e("inbox.thread_held", "message_thread", uid("thr", 5), "Held an email asking to change Porto Santos Bombas' bank details", 5 * HOUR + 2 * MIN, "ai", null),
     e("document.approved", "document", uid("doc", 1), "Asha approved the commercial invoice for EXP-0418", 20 * HOUR, "human", asha.id),
-    e("quotation.sent", "quotation", SUBJECT.qt0114, "Kiran sent QT-26-114 to Nairobi Agro Imports", 26 * HOUR, "human", kiran.id),
-    e("shipment.status_changed", "shipment", SHIPMENT.exp0397, "EXP-0397 sailed from Nhava Sheva on Maersk Kalmar", 12 * DAY, "system", null),
+    e("quotation.sent", "quotation", SUBJECT.qt0114, "Kiran sent QT-26-114 to Nairobi Agro Imports", 26 * HOUR, "human", kiran.id, { ref: "QT-26-114" }),
+    e("shipment.status_changed", "shipment", SHIPMENT.exp0397, "EXP-0397 sailed from Nhava Sheva on Maersk Kalmar", 12 * DAY, "system", null, { ref: "EXP-0397" }),
     e("interaction.logged", "party", PARTY.nairobi, "Kiran logged a call with Nairobi Agro Imports", 2 * DAY, "human", kiran.id),
-    e("sales_order.confirmed", "sales_order", SUBJECT.so0231, "Arjun confirmed SO-26-0231", 2 * DAY + 3 * HOUR, "human", arjun.id),
+    e("sales_order.confirmed", "sales_order", SUBJECT.so0231, "Arjun confirmed SO-26-0231", 2 * DAY + 3 * HOUR, "human", arjun.id, { ref: "SO-26-0231" }),
     e("document.data_changed", "document", uid("doc", 409), "Read BL draft v2 for EXP-0409: 2 differences from the invoice", 26 * HOUR, "ai", null),
   ];
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
-import { formatDateTime, formatRelative } from "@/lib/format";
+import { formatDate, formatDateTime, formatRelative } from "@/lib/format";
 import { Avatar, Tooltip } from "@/components/ui";
 import { AiMark } from "@/components/ai";
 import { IconCheck, IconClipboard, IconClock } from "@/components/ui/icons";
@@ -160,12 +160,27 @@ export function TaskRow({ task, people, now, readOnly, active, selected, selecta
           {task.archived_at && <span className="text-ink-4">{t("row.archived")}</span>}
         </span>
       </span>
+      {!compact && (
+        // Wide screens: due date and priority get their own aligned columns instead of hiding in the meta line.
+        <>
+          <span className="hidden w-[132px] shrink-0 text-end text-[12px] tabular text-ink-3 xl:block" suppressHydrationWarning>
+            {task.due_at ? formatDate(task.due_at, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : <span className="text-ink-5">{t("row.noDue")}</span>}
+          </span>
+          <span className="hidden w-[76px] shrink-0 items-center gap-1.5 text-[12px] text-ink-3 xl:inline-flex">
+            {!closed && prio !== "neutral" && <span className={cn("size-1.5 shrink-0 rounded-full", DOT[prio])} aria-hidden="true" />}
+            <span className={cn("truncate", prio === "neutral" && "text-ink-4")}>{t(`priority.${task.priority}`)}</span>
+          </span>
+        </>
+      )}
       {prio !== "neutral" && !closed && (
-        <span className="flex items-center">
+        <span className={cn("flex items-center", !compact && "xl:hidden")}>
           <span className={cn("size-1.5 rounded-full", DOT[prio])} role="img" aria-label={t(`priority.${task.priority}`)} title={t(`priority.${task.priority}`)} />
         </span>
       )}
       {trailing}
+      {!compact && (
+        <span className="hidden w-[112px] shrink-0 truncate text-end text-[12px] text-ink-3 2xl:block">{owner ?? (task.assignee_type === "ai" ? t("row.aiOwner") : t("row.unassigned"))}</span>
+      )}
       <span className="flex w-6 justify-end">
         {owner ? (
           <Tooltip content={owner}>

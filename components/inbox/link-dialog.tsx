@@ -8,7 +8,7 @@ import { formatConfidence } from "@/lib/format";
 import { useErrorText } from "@/lib/i18n/errors";
 import { useAiFeature } from "@/lib/api/me";
 import type { ApiError } from "@/lib/api/core";
-import { Button, Dialog, DialogFooter, TextInput, useToast } from "@/components/ui";
+import { Button, Dialog, TextInput, useToast } from "@/components/ui";
 import { AiMark } from "@/components/ai";
 import { IconSearch, IconShip, IconClipboard } from "@/components/ui/icons";
 import { confidentCandidate, linkBodyError, type ThreadLinkBody } from "@/lib/api/inbox";
@@ -101,7 +101,7 @@ export function LinkDialog({ threadId, onClose }: { threadId: string; onClose: (
       title={t("link.title")}
       description={thread.data?.subject ?? undefined}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={() => run({ ignore: true, shipment_id: null, order_id: null }, "")} loading={link.isPending && !!link.variables?.body.ignore}>
             {t("link.ignore")}
           </Button>
@@ -113,7 +113,7 @@ export function LinkDialog({ threadId, onClose }: { threadId: string; onClose: (
           >
             {selected ? t("link.submitTo", { label: selected.label }) : t("link.submit")}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
       <div data-screen="INB-03" className="flex flex-col gap-4 px-5 py-4">

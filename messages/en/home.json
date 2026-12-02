@@ -71,7 +71,13 @@
     "failed": "Couldn't update the task. Try again.",
     "none": "Nothing due today or tomorrow",
     "noneBody": "Tasks assigned to you with a due date land here.",
-    "more": "{count, plural, one {# more due soon} other {# more due soon}}"
+    "more": "{count, plural, one {# more due soon} other {# more due soon}}",
+    "new": "New task",
+    "group": {
+      "overdue": "Overdue",
+      "today": "Today",
+      "tomorrow": "Tomorrow"
+    }
   },
   "phases": {
     "title": "Shipments by phase",
@@ -80,7 +86,8 @@
   "ai": {
     "title": "AI at work",
     "all": "AI activity",
-    "none": "No AI work since yesterday."
+    "none": "No AI work since yesterday.",
+    "byAutomation": "Work by automation"
   },
   "activity": {
     "title": "Recent activity",

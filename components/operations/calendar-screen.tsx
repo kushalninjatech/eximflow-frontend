@@ -142,7 +142,7 @@ export function CalendarScreen() {
           <Agenda days={range.days.filter((d) => d.startsWith(month))} byDay={byDay} loading={cal.isLoading} today={today} now={now} tz={tz} />
         ) : (
           <div className="grid gap-4 wide:grid-cols-[1fr_320px]">
-            <div className="overflow-hidden rounded-card border border-hairline bg-panel shadow-raise">
+            <div className="self-start overflow-hidden rounded-card border border-hairline bg-panel shadow-raise">
               <div aria-hidden="true" className="grid grid-cols-7 border-b border-line-soft bg-subtle">
                 {weekdays.map((w) => (
                   <div key={w} className="px-2 py-2 text-[11.5px] font-medium text-ink-4">
@@ -210,7 +210,8 @@ function EventChip({ e, past }: { e: CalendarEvent; past: boolean }) {
   const tone = CALENDAR_TONE[e.kind];
   const body = (
     <span className={cn("flex min-h-6 min-w-0 items-center gap-1 rounded-[5px] border-s-2 px-1.5 text-[11.5px] leading-[14px]", CHIP[tone], e.done && "line-through")}>
-      <span className={cn("truncate", past || e.done ? "text-ink-4" : "text-ink-2")}>{e.label}</span>
+      <span className={cn("min-w-0 truncate", past || e.done ? "text-ink-4" : "text-ink-2")}>{e.label}</span>
+      {e.ref && <span className={cn("hidden min-w-0 shrink-[2] truncate text-[10.5px] text-ink-4 min-[1600px]:inline", e.subject_type !== "party" && "mono")}>{e.ref}</span>}
     </span>
   );
   return (
@@ -242,11 +243,11 @@ function EventRow({ e, past }: { e: CalendarEvent; past: boolean }) {
         </span>
         <span className="flex flex-wrap items-center gap-x-2 text-[12px] text-ink-4">
           {href ? (
-            <Link href={href} className="mono text-[11.5px]">
+            <Link href={href} className={cn("text-[11.5px]", e.subject_type !== "party" && "mono")}>
               {e.ref}
             </Link>
           ) : (
-            <span className="mono text-[11.5px]">{e.ref}</span>
+            <span className={cn("text-[11.5px]", e.subject_type !== "party" && "mono")}>{e.ref}</span>
           )}
           {e.detail && <span className="truncate">{e.detail}</span>}
         </span>

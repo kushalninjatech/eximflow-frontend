@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
+import { KeyHints } from "@/components/operations/shared";
 import { useT } from "@/lib/i18n";
 import { useNow } from "@/lib/use-now";
 import { formatRelative } from "@/lib/format";
@@ -13,7 +14,7 @@ import { usePermission } from "@/lib/permissions";
 import { useErrorText } from "@/lib/i18n/errors";
 import { BulkBar, ListPage, isTyping, usePhone, useListState, type BulkAction, type FilterField, type QuickFilter } from "@/components/patterns";
 import { Board } from "@/components/views";
-import { Button, DateTimeInput, Dialog, DialogFooter, Segmented, Select, useToast } from "@/components/ui";
+import { Button, DateTimeInput, Dialog, Segmented, Select, useToast } from "@/components/ui";
 import { AiMark } from "@/components/ai";
 import { IconArchive, IconCalendar, IconCheck, IconFlag, IconPlus, IconUser } from "@/components/ui/icons";
 import { useShortcut } from "@/components/shell/shortcuts";
@@ -253,7 +254,7 @@ export function TasksScreen() {
           </>
         ),
       }))}
-      className="mt-1"
+      className="mt-1 max-w-none flex-nowrap whitespace-nowrap"
     />
   );
   const emptyCopy = list.isFiltered ? null : { title: t(`empty.${scope}.title`), body: t(`empty.${scope}.body`) };
@@ -333,7 +334,19 @@ export function TasksScreen() {
                   </Button>
                 </div>
               )}
-              <p className="m-0 hidden text-[12px] text-ink-4 shell:block">{t("keys.hint")}</p>
+              <KeyHints
+                label={t("keys.label")}
+                className="hidden pt-1 shell:flex"
+                items={[
+                  ["J K", t("keys.short.move")],
+                  ["X", t("keys.short.complete")],
+                  ["E", t("keys.short.open")],
+                  ["A", t("keys.short.assign")],
+                  ["D", t("keys.short.due")],
+                  ["S", t("keys.short.select")],
+                  ["C", t("keys.short.new")],
+                ]}
+              />
             </div>
           )
         }
@@ -448,14 +461,14 @@ function BulkDialog({ kind, count, people, busy, onClose, onApply }: { kind: "as
       title={title}
       size="sm"
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={onClose}>
             {t("create.cancel")}
           </Button>
           <Button variant="primary" onClick={apply} loading={busy} disabled={kind === "due" && !due}>
             {kind === "assign" ? t("bulk.assignApply", { count }) : kind === "due" ? t("bulk.rescheduleApply", { count }) : t("bulk.priorityApply", { count })}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
       <div className="flex flex-col gap-3 px-5 py-4">

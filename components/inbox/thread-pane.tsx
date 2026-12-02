@@ -11,7 +11,7 @@ import { useErrorText } from "@/lib/i18n/errors";
 import type { ApiError, SubjectType } from "@/lib/api/core";
 import { useAiFeature } from "@/lib/api/me";
 import { useBreadcrumb } from "@/components/shell/shell-context";
-import { Avatar, Banner, Button, Dialog, DialogFooter, DropdownMenu, Flag, IconButton, Select, Tooltip, useToast, type MenuEntry } from "@/components/ui";
+import { Avatar, Banner, Button, Dialog, DropdownMenu, Flag, IconButton, Select, Tooltip, useToast, type MenuEntry } from "@/components/ui";
 import { IconAlert, IconArchive, IconArrowLeft, IconChat, IconCheck, IconDoc, IconEye, IconLink, IconLock, IconMail, IconMore, IconPaperclip, IconPhone, IconRestore, IconSend, IconSpark, IconUser } from "@/components/ui/icons";
 import { OUR_DOMAINS, counterpart, draftBlocker, isUnread, replyBlocker, sortRiskFlags, summaryOf, type InboxAttachment, type InboxMessage, type ThreadDetail, type ThreadSummary } from "@/lib/api/inbox";
 import { useLinkTargets, useMessageBody, useSaveAttachment, useThread, useUpdateThread } from "@/lib/api/inbox/hooks";
@@ -308,7 +308,7 @@ function ThreadBody({ d, linkLabel, onBack, onArchive, onToggleRead, onAssign, o
 
       {drafting && <DraftReplyDialog threadId={d.id} onClose={() => setDrafting(false)} />}
       {verify && (
-        <Dialog open onClose={() => setVerify(false)} title={t("held.verifyTitle")} size="sm" footer={<DialogFooter><Button variant="primary" onClick={() => setVerify(false)}>{t("common.done")}</Button></DialogFooter>}>
+        <Dialog open onClose={() => setVerify(false)} title={t("held.verifyTitle")} size="sm" footer={<><Button variant="primary" onClick={() => setVerify(false)}>{t("common.done")}</Button></>}>
           <div className="flex flex-col gap-3 px-5 py-4 text-[13.5px]">
             <p className="m-0 text-ink-2">{t("held.verifyBody")}</p>
             {onFile ? (
@@ -474,14 +474,14 @@ function SaveAttachmentDialog({ a, d, onClose }: { a: InboxAttachment; d: Thread
       title={t("attachment.saveTitle")}
       description={a.filename}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>
           <Button variant="primary" onClick={submit} loading={save.isPending} disabled={!target}>
             {t("attachment.saveSubmit")}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
       <div className="flex flex-col gap-3 px-5 py-4">

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { ConflictError } from "@/lib/api/core";
-import { Button, Dialog, DialogFooter, Select, useToast } from "@/components/ui";
+import { Button, Dialog, Select, useToast } from "@/components/ui";
 import type { ThreadSummary } from "@/lib/api/inbox";
 import { useUpdateThread } from "@/lib/api/inbox/hooks";
 import { useMeId, useWorkspacePeople } from "@/lib/api/operations/hooks";
@@ -37,7 +37,7 @@ export function AssignDialog({ thread, onClose }: { thread: ThreadSummary; onClo
       title={t("assign.title")}
       description={thread.subject ?? undefined}
       footer={
-        <DialogFooter>
+        <>
           {meId && meId !== thread.assigned_to && (
             <Button variant="ghost" onClick={() => submit(meId)}>
               {t("assign.toMe")}
@@ -46,7 +46,7 @@ export function AssignDialog({ thread, onClose }: { thread: ThreadSummary; onClo
           <Button variant="primary" onClick={() => submit(who)} loading={update.isPending} disabled={who === (thread.assigned_to ?? "")}>
             {who ? t("assign.submit") : t("assign.clear")}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
       <div className="px-5 py-4">

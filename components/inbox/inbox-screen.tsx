@@ -3,8 +3,9 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
+import { KeyHints } from "@/components/operations/shared";
 import { useT } from "@/lib/i18n";
 import { useNow } from "@/lib/use-now";
 import { usePermission } from "@/lib/permissions";
@@ -138,7 +139,7 @@ export function InboxScreen() {
     <div data-screen="INB-01" className="flex min-w-0 flex-col lg:h-[calc(100dvh-66px)] lg:overflow-hidden">
       <div className="flex min-h-0 flex-1">
         {/* list pane */}
-        <section aria-labelledby="inbox-title" className={cn("flex min-h-0 w-full flex-col border-line-soft lg:w-[380px] lg:shrink-0 lg:border-e", threadId && "max-lg:hidden")}>
+        <section aria-labelledby="inbox-title" className={cn("flex min-h-0 w-full flex-col border-line-soft lg:w-[380px] lg:shrink-0 xl:w-[400px] 2xl:w-[420px] lg:border-e", threadId && "max-lg:hidden")}>
           <header className="flex flex-col gap-3 border-b border-line-soft px-4 pb-3 pt-3.5">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
@@ -216,7 +217,19 @@ export function InboxScreen() {
               </div>
             )}
           </div>
-          <p className="m-0 hidden border-t border-line-soft px-4 py-2 text-[11.5px] text-ink-4 lg:block">{t("keys.hint")}</p>
+          <KeyHints
+            label={t("keys.label")}
+            className="hidden border-t border-line-soft px-4 py-2.5 lg:flex"
+            items={[
+              ["J K", t("keys.short.move")],
+              ["E", t("keys.short.archive")],
+              ["U", t("keys.short.read")],
+              ["A", t("keys.short.assign")],
+              ["L", t("keys.short.link")],
+              ["R", t("keys.short.reply")],
+              ["/", t("keys.short.search")],
+            ]}
+          />
         </section>
 
         {/* thread pane */}
@@ -284,8 +297,29 @@ function FilterTabs({ value, counts, onChange }: { value: InboxFilter; counts: P
     onChange(f);
     requestAnimationFrame(() => document.getElementById(`inbox-tab-${f}`)?.focus());
   };
+  // Fade the edge that has more tabs past it, so a cut-off tab reads as "scroll for more".
+  const ref = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: false, end: false });
+  const measure = useCallback(() => {
+    const el = ref.current;
+    if (!el) return;
+    const x = Math.abs(el.scrollLeft);
+    setEdges({ start: x > 2, end: x + el.clientWidth < el.scrollWidth - 2 });
+  }, []);
+  useEffect(() => {
+    measure();
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [measure]);
+  useEffect(() => {
+    document.getElementById(`inbox-tab-${value}`)?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [value]);
+  const mask = edges.start && edges.end ? "[mask-image:linear-gradient(to_right,transparent,black_24px,black_calc(100%-32px),transparent)]" : edges.end ? "[mask-image:linear-gradient(to_right,black_calc(100%-40px),transparent)]" : edges.start ? "[mask-image:linear-gradient(to_right,transparent,black_24px)]" : "";
   return (
-    <div role="tablist" aria-label={t("filters.label")} onKeyDown={move} className="no-scrollbar -mx-4 -mb-3 flex gap-4 overflow-x-auto px-4">
+    <div ref={ref} onScroll={measure} role="tablist" aria-label={t("filters.label")} onKeyDown={move} className={cn("no-scrollbar -mx-4 -mb-3 flex gap-3.5 overflow-x-auto scroll-px-4 px-4", mask)}>
       {FILTERS.map((f) => {
         const on = f === value;
         return (

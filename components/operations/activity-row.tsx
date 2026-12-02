@@ -38,7 +38,7 @@ export function ActivityRow({ event: e, people, now, dense, live }: { event: Act
         <span className="flex flex-wrap items-center gap-x-2 text-[11.5px] text-ink-4">
           <When at={e.created_at} now={now} />
           {href && (
-            <Link href={href} className="mono text-[11.5px] text-ink-3 hover:text-action max-md:min-h-6">
+            <Link href={href} className={cn("text-[11.5px] text-ink-3 hover:text-action max-md:min-h-6", ref && "mono")}>
               {ref ?? t(`activity.subject.${subjectKey(e.subject_type)}`)}
             </Link>
           )}

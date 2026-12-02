@@ -9,7 +9,7 @@ import { formatDateTime } from "@/lib/format";
 import { getLocaleContext } from "@/lib/locale-context";
 import { usePermission } from "@/lib/permissions";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Banner, Button, Combobox, Dialog, DialogFooter, Select, useToast } from "@/components/ui";
+import { Banner, Button, Combobox, Dialog, useToast } from "@/components/ui";
 import { IconAlert, IconClock } from "@/components/ui/icons";
 import { planPlaybook, sortSteps } from "@/lib/api/operations";
 import { personName, useApplyPlaybook, usePlaybooks, useShipmentPlan, useWorkspacePeople } from "@/lib/api/operations/hooks";
@@ -60,19 +60,19 @@ export function ApplyPlaybookDialog({ shipmentId: initialShipment, playbookId: i
       title={t("apply.title")}
       description={plan.data ? t("apply.descriptionFor", { ref: plan.data.ref }) : t("apply.description")}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={onClose}>
             {t("create.cancel")}
           </Button>
           <Button variant="primary" onClick={submit} loading={apply.isPending} disabled={!canWrite || !pb || !plan.data || dated.length === 0}>
             {t("apply.submit", { count: dated.length })}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
       <div data-screen="TSK-04" className="flex flex-col gap-4 px-5 py-4">
         {!canWrite && <Banner tone="warn">{t("apply.readOnly")}</Banner>}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="flex flex-col gap-3">
           {!initialShipment && (
             <Combobox
               label={t("apply.shipment")}
@@ -84,13 +84,44 @@ export function ApplyPlaybookDialog({ shipmentId: initialShipment, playbookId: i
               placeholder={t("apply.shipmentPlaceholder")}
             />
           )}
-          <Select
-            label={t("apply.playbook")}
-            value={playbookId}
-            onChange={setPlaybookId}
-            placeholder={t("apply.playbookPlaceholder")}
-            options={(playbooks.data?.items ?? []).map((p) => ({ value: p.id, label: p.name, hint: t("playbooks.steps", { count: p.steps.length }) }))}
-          />
+          <fieldset className="m-0 flex min-w-0 flex-col gap-1.5 border-0 p-0">
+            <legend className="mb-1.5 p-0 text-[13px] font-medium text-ink">{t("apply.playbook")}</legend>
+            {playbooks.isLoading ? (
+              <div className="grid gap-2 sm:grid-cols-2" aria-hidden="true">
+                {[0, 1].map((i) => (
+                  <span key={i} className="skeleton h-[68px] w-full rounded-card" />
+                ))}
+              </div>
+            ) : (
+              <div role="radiogroup" aria-label={t("apply.playbook")} className="grid gap-2 sm:grid-cols-2">
+                {(playbooks.data?.items ?? []).map((p) => {
+                  const on = p.id === playbookId;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      onClick={() => setPlaybookId(p.id)}
+                      className={cn(
+                        "press flex min-h-[68px] min-w-0 flex-col items-start gap-1 rounded-card border px-3.5 py-2.5 text-start transition-[border-color,box-shadow,background-color]",
+                        on ? "border-action bg-action-tint/40 shadow-[0_0_0_1px_var(--color-action)]" : "border-line bg-panel hover:border-ink-6 hover:bg-subtle",
+                      )}
+                    >
+                      <span className="flex w-full items-center gap-2">
+                        <span className={cn("flex size-3.5 shrink-0 items-center justify-center rounded-full border-[1.5px]", on ? "border-action" : "border-ink-5")} aria-hidden="true">
+                          {on && <span className="size-1.5 rounded-full bg-action" />}
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-[13.5px] font-medium text-ink">{p.name}</span>
+                        <span className="tabular shrink-0 text-[11.5px] text-ink-4">{t("playbooks.steps", { count: p.steps.length })}</span>
+                      </span>
+                      {(p.applies_to || p.description) && <span className="line-clamp-1 ps-[22px] text-[12px] text-ink-4">{p.applies_to ?? p.description}</span>}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </fieldset>
         </div>
         {plan.isError && <Banner tone="block">{errorText(plan.error)}</Banner>}
         {pb && plan.data && (

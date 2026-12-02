@@ -332,7 +332,7 @@ function TemplateEditor({ template, readOnly, takenNames, onClose }: { template:
           <TextInput label={t("templates.description")} optional value={d.description} onChange={(v) => upd({ description: v })} disabled={readOnly} />
           {d.channel === "email" && <TextInput label={t("templates.subject")} value={d.subject_template} onChange={(v) => upd({ subject_template: v })} error={issueFor("subject_template")} disabled={readOnly} mono />}
           <div ref={bodyRef} className="flex flex-col gap-2">
-            <Textarea label={t("templates.body")} required value={d.body_template} onChange={(v) => upd({ body_template: v })} rows={10} maxRows={24} error={issueFor("body_template") ?? (server?.field === "body_template" ? server.text : undefined)} disabled={readOnly} className="mono" dir="auto" />
+            <Textarea label={t("templates.body")} required value={d.body_template} onChange={(v) => upd({ body_template: v })} rows={10} maxRows={24} error={issueFor("body_template") ?? (server?.field === "body_template" ? server.text : undefined)} disabled={readOnly} className="[&_textarea]:mono" dir="auto" />
             {!tried && (unknownLive || syntaxLive) && (
               <p className="m-0 text-[12px] text-warn-ink">
                 {unknownLive && unknownLive.code === "unknown_fields" ? t("templates.errors.unknown", { fields: unknownLive.fields.join(", ") }) : syntaxLive && syntaxLive.code === "syntax" ? t("templates.errors.syntax", { reason: syntaxLive.reason }) : null}
