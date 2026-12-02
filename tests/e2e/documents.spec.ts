@@ -247,6 +247,7 @@ test.describe("DOC-10 document set and DOC-11 courier", () => {
     await expect(page.getByRole("button", { name: "Merge into one PDF" })).toBeDisabled();
     await expect(page.getByText("Every document must be final before merging:")).toBeVisible();
     const order = page.getByRole("list", { name: "Order in the merged PDF" });
+    await expect(order).toContainText("Commercial invoice"); // type names loaded
     const first = order.locator("[data-set-item]").first();
     const label = (await first.getAttribute("aria-label")) ?? "";
     await first.focus();
