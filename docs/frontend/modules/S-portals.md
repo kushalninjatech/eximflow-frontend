@@ -206,3 +206,13 @@ the browser's zone). In mock mode the portal header offers "View as" (forwarder,
 `ef_portal_viewer` cookie. `/s` was added to the public prefixes; the Clerk public matcher now matches a prefix
 exactly or as a parent path (`/s` must not open `/settings`). Navigation: `shareLinks` (Ship) and `outsidePeople`
 (Settings) lines.
+
+### Completion audit (2 Dec 2026)
+
+Clicked through every S screen in mock mode (forwarder, CHA, buyer, supplier viewers) at 390–2560 in both themes.
+Fixes: share link, upload, milestone and supplier PO dialogs had a nested footer and an unpadded body; the share
+page route names truncate on phones and facts sit two to a row; portal route cells don't wrap; the share-links
+status column fits. Outside pages now format in the page's language with the viewer's region
+(`viewerFormatLocale`: a German buyer on the English page sees "en-DE", never a German or Chinese date inside an
+English sentence). Shipments (fe/ship-core) renders its own SHP-21 dialog on the shipment; `/share-links?new=1`
+stays the workspace-wide entry.

@@ -286,3 +286,11 @@ Shared: `components/risk/kit.tsx` (P1 permission check `useRiskCan`, reason dial
 `list_documents` in http, the shared synthetic world in mock), `lib/api/claims/drafts.ts` (mock AI drafts for `claim`,
 `claim_survey`, `insurance_declaration`). `Claim.settlement_pending` was added to the list row so "Needs approval"
 filters without loading each record. Navigation: a `screening` line under Ship. e2e: `tests/e2e/risk-portals.spec.ts`.
+
+### Completion audit (2 Dec 2026)
+
+Clicked through every R screen in mock mode at 390/768/1024/1440/1920/2560 in light and dark. Fixes: the screening
+log and claims register put the decision columns (result, matches / status, claimed) first so they're in view at 768;
+claims hide Net by default so the register fits 1440, and a time bar more than 30 days out reads as a date. The
+cover usage line uses compact amounts. Dialogs (reason, screen a party, claim moves, certify) use the primitive's
+own footer and a padded `DialogBody`. e2e: "Layout across widths" in `tests/e2e/risk-portals.spec.ts`.
