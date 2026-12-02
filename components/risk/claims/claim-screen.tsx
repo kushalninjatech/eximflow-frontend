@@ -264,7 +264,7 @@ export function ClaimScreen({ id }: { id: string }) {
           status: c ? (
             <span className="flex flex-wrap items-center gap-1.5">
               <StatusText tone={statusTone(c.status)}>{t(`claims.status.${c.status}`)}</StatusText>
-              <Pill tone={c.direction === "received" ? "warn" : "info"}>{t(`claims.direction.${c.direction}`)}</Pill>
+              <Pill tone={c.direction === "received" ? "warn" : "neutral"}>{t(`claims.direction.${c.direction}`)}</Pill>
               <Pill>{t(`claims.kind.${c.kind}`)}</Pill>
             </span>
           ) : undefined,

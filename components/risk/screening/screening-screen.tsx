@@ -91,7 +91,7 @@ export function ScreeningScreen() {
         cell: (r) => (
           <span className="flex min-w-0 items-center gap-2" dir="auto">
             <PartyChip name={r.party_name} country={r.party_country} />
-            {current.length > 0 && latestByParty.get(r.party_id) === r.screened_at && isOutdated(r, current) && <Pill tone="info">{t("screening.partyState.outdated")}</Pill>}
+            {current.length > 0 && latestByParty.get(r.party_id) === r.screened_at && isOutdated(r, current) && <Pill>{t("screening.partyState.outdated")}</Pill>}
           </span>
         ),
         card: "title",

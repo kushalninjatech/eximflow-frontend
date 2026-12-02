@@ -77,7 +77,7 @@ export function ClaimsScreen() {
       { id: "ref", header: t("claims.col.ref"), kind: "ref", width: 146, value: (r) => r.ref, cell: (r) => <RefChip value={r.ref} href={`/claims/${r.id}`} size="sm" />, card: "title", hideable: false },
       { id: "title", header: t("claims.col.title"), minWidth: 200, value: (r) => r.title, cell: (r) => <span className="truncate text-ink">{r.title}</span>, card: "subtitle" },
       { id: "kind", header: t("claims.col.kind"), width: 140, value: (r) => r.kind, cell: (r) => <span className="text-ink-2">{t(`claims.kind.${r.kind}`)}</span>, card: "hidden", hidden: true },
-      { id: "direction", header: t("claims.col.direction"), width: 118, value: (r) => r.direction, cell: (r) => <Pill tone={r.direction === "received" ? "warn" : "info"}>{t(`claims.direction.${r.direction}`)}</Pill>, card: "hidden" },
+      { id: "direction", header: t("claims.col.direction"), width: 118, value: (r) => r.direction, cell: (r) => <Pill tone={r.direction === "received" ? "warn" : "neutral"}>{t(`claims.direction.${r.direction}`)}</Pill>, card: "hidden" },
       {
         id: "counterparty",
         header: t("claims.col.counterparty"),
