@@ -113,7 +113,7 @@ function Matrix({ shipmentId, m }: { shipmentId: string; m: ConsistencyMatrix })
               <dt className={cn("shrink-0 text-[12.5px]", cell.state !== "mismatch" && "text-ink-4")}>{colLabel(c)}</dt>
               <dd className={cn("m-0 min-w-0 text-end text-[12.5px] [overflow-wrap:anywhere]", looksCoded(cell.value) && "mono")}>
                 {cell.document_id ? (
-                  <Link href={`/documents/${cell.document_id}`} className="text-inherit hover:underline">
+                  <Link href={`/documents/${cell.document_id}`} className="hit-y text-inherit hover:underline">
                     {cell.value ?? t("findings.notStated")}
                   </Link>
                 ) : (
