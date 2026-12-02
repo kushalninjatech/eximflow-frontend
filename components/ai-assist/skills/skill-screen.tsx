@@ -54,7 +54,7 @@ function VersionCard({ skill, v, canManage, evalsOn, defaultOpen }: { skill: Ski
   return (
     <li className={cn("rounded-card border bg-panel shadow-raise", v.status === "active" ? "border-ok-line" : "border-hairline")}>
       <div className="flex flex-wrap items-center gap-3 px-4 py-3.5 md:px-5">
-        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-3 text-start">
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex min-w-0 flex-1 items-center gap-3 text-start touch:min-h-11">
           <IconChevronDown size={14} className={cn("shrink-0 text-ink-4 transition-transform", !open && "-rotate-90 rtl:rotate-90")} />
           <span className="mono text-[13px] font-semibold text-ink">v{v.version_no}</span>
           <StatusText tone={GATE_TONE[gate]}>{t(`skills.gate.${gate}`)}</StatusText>

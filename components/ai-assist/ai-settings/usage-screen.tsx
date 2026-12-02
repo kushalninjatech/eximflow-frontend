@@ -169,7 +169,7 @@ export function UsageScreen() {
               <div className="w-48">
                 <Select size="sm" label={t("usage.month")} labelHidden value={u.month} onChange={(v) => setMonth(v)} options={months} />
               </div>
-              <a href={exportUrl} download={`ai-usage-${u.month}.csv`} className="press inline-flex h-8 items-center gap-1.5 rounded-control border border-line bg-panel px-3 text-[13px] font-medium text-ink hover:border-ink-6 hover:text-ink max-md:h-11">
+              <a href={exportUrl} download={`ai-usage-${u.month}.csv`} className="press inline-flex h-8 touch:h-11 items-center gap-1.5 rounded-control border border-line bg-panel px-3 text-[13px] font-medium text-ink hover:border-ink-6 hover:text-ink max-md:h-11">
                 <IconDownload size={14} />
                 {t("usage.export")}
               </a>
