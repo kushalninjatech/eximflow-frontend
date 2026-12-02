@@ -41,8 +41,8 @@ export function VariantDialog({ type, variantId, templates, builtins, onClose }:
   const [error, setError] = useState<string | null>(null);
   const readOnly = !canManage;
 
-  const taken = new Set((variants.data ?? []).filter((v) => !v.archived_at && v.id !== variantId).map((v) => v.party_id));
-  const partyOptions = useMemo<Option[]>(() => (parties.data ?? []).map((p) => ({ value: p.id, label: p.name, hint: p.country ?? undefined, disabled: taken.has(p.id), description: taken.has(p.id) ? t("variants.hasVariant") : p.language ? languageName(p.language) : undefined })), [parties.data, taken, t, languageName]); // eslint-disable-line react-hooks/exhaustive-deps
+  const taken = useMemo(() => new Set((variants.data ?? []).filter((v) => !v.archived_at && v.id !== variantId).map((v) => v.party_id)), [variants.data, variantId]);
+  const partyOptions = useMemo<Option[]>(() => (parties.data ?? []).map((p) => ({ value: p.id, label: p.name, hint: p.country ?? undefined, disabled: taken.has(p.id), description: taken.has(p.id) ? t("variants.hasVariant") : p.language ? languageName(p.language) : undefined })), [parties.data, taken, t, languageName]);
   const chosenParty = (parties.data ?? []).find((p) => p.id === party);
   const effectiveLocale = locale || chosenParty?.language || "en";
   const langs = availableLanguages(templates, builtins, type);

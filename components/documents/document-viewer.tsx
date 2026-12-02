@@ -7,7 +7,7 @@
 // revise from here.
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { isApiError } from "@/lib/api/core/errors";
@@ -99,7 +99,6 @@ function Viewer({ doc }: { doc: DocumentDetail }) {
   const [tab, setTab] = useState<Tab>("fields");
   const [pane, setPane] = useState<"pages" | "details">("pages");
   const [active, setActive] = useState<string | null>(null);
-  const [activeBox, setActiveBox] = useState<string | null>(search.get("box"));
   const [dialog, setDialog] = useState<"archive" | "sendBack" | "finalize" | "details" | null>(null);
 
   const title = docTitle(typeName(doc.document_type_code), doc);
@@ -111,12 +110,9 @@ function Viewer({ doc }: { doc: DocumentDetail }) {
   const fieldList = useMemo(() => (fields.data ? allFields(fields.data) : []), [fields.data]);
   const boxes = useMemo(() => evidenceBoxes(fieldList), [fieldList]);
 
-  // ?box= from an evidence link; selecting a field shows its box.
-  useEffect(() => {
-    if (!active) return;
-    const f = fieldList.find((x) => fieldId(x) === active);
-    setActiveBox(f ? firstBoxId(f) : null);
-  }, [active, fieldList]);
+  // ?box= from an evidence link until a field is selected; then the field's own box.
+  const activeField = active ? fieldList.find((x) => fieldId(x) === active) : undefined;
+  const activeBox = active ? (activeField ? firstBoxId(activeField) : null) : search.get("box");
 
   const editReason = guardText(t, canReviewFields(doc, perms));
   const metaGuard = canEditMetadata(doc, undefined, perms);

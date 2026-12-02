@@ -14,11 +14,10 @@ import { usePaletteAction } from "@/components/shell/palette-actions";
 import { Board, type BoardColumn } from "@/components/views";
 import { DataTable, DateText, ListPage, NotStated, useListState, type FilterField, type GroupDef, type QuickFilter, type TableColumn } from "@/components/patterns";
 import { AiMark } from "@/components/ai";
-import { Button, ConfirmDialog, PartyChip, RefChip, Switch } from "@/components/ui";
+import { ConfirmDialog, PartyChip, RefChip, Switch } from "@/components/ui";
 import { IconArchive, IconDoc, IconDownload, IconEdit, IconEye, IconSpark } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast";
 import {
-  useArchiveDocument,
   useDocuments,
   useDocumentTypes,
   useDownloadDocument,

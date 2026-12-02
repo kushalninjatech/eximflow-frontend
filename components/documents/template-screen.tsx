@@ -6,7 +6,7 @@
 // and a live preview on sample data. Making one the default clears the other default of that language. Buyer
 // variants (TPL-03) sit below. TPL-04 (the designer) opens the same source full screen.
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
 import { formatRelative } from "@/lib/format";
 import { isApiError } from "@/lib/api/core/errors";
@@ -206,7 +206,9 @@ export function TemplateEditor({ type, template, builtin, all, onCreated, tall }
   const sample = useMemo(() => sampleScope(type), [type]);
   const debouncedSource = useDebounced(source, 300);
   const check = useMemo(() => validateTemplate(type, debouncedSource, sample), [type, debouncedSource, sample]);
-  const previewReq = useMemo(() => ({ document_type_code: type, source: debouncedSource, letterhead_lines: lhProblem ? [] : letterheadLines }), [type, debouncedSource, lhProblem, letterheadLines.join("\n")]); // eslint-disable-line react-hooks/exhaustive-deps
+  const lhKey = lhProblem ? "" : letterheadLines.join("\n");
+  // Query keys hash by value, so a fresh object each render is the same request.
+  const previewReq = { document_type_code: type, source: debouncedSource, letterhead_lines: lhKey ? lhKey.split("\n") : [] };
   const preview = useTemplatePreview(check.ok || check.error?.kind === "agreement" ? previewReq : null);
 
   const errorLine = serverError?.line ?? (check.ok ? null : check.error?.line ?? null);
@@ -222,7 +224,6 @@ export function TemplateEditor({ type, template, builtin, all, onCreated, tall }
     source !== template.source;
   const clash = all.find((x) => x.id !== template?.id && x.document_type_code === type && x.variant === variant && baseLanguage(x.locale) === baseLanguage(locale));
 
-  useEffect(() => setServerError(null), [source]);
 
   const save = async () => {
     setServerError(null);
@@ -281,7 +282,7 @@ export function TemplateEditor({ type, template, builtin, all, onCreated, tall }
             error={lhProblem === "too_many" ? t("templates.letterheadTooMany", { lines: LETTERHEAD_MAX_LINES }) : lhProblem ? t("templates.letterheadLine", { line: lhProblem[0].index + 1 }) : undefined}
           />
           <BrandImages brand={brand.data ?? null} readOnly={readOnly} onLogo={(f) => logo.mutate(f, { onSuccess: () => toast(t("templates.logoSaved")), onError: (e) => toast(errorText(e), { tone: "block" }) })} onLetterhead={(f) => letterhead.mutate(f, { onSuccess: () => toast(t("templates.letterheadSaved")), onError: (e) => toast(errorText(e), { tone: "block" }) })} busy={logo.isPending || letterhead.isPending} />
-          <SourceEditor value={source} onChange={setSource} readOnly={readOnly} errorLine={errorLine} />
+          <SourceEditor value={source} onChange={(v) => (setSource(v), setServerError(null))} readOnly={readOnly} errorLine={errorLine} />
           <TemplateStatus check={check} serverError={serverError} />
           {!readOnly && (
             <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line-soft pt-3">

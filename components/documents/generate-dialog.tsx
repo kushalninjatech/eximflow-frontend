@@ -6,7 +6,7 @@
 // proposed for finalising (an approval); nothing is sent. AI assist is the twin of drafting from records only.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
 import { isApiError } from "@/lib/api/core/errors";
 import { useAiFeature } from "@/lib/api/me";
@@ -108,10 +108,9 @@ export function GenerateDialog({ open, onClose, initial }: { open: boolean; onCl
   );
   const debounced = useDebounced(request, 350);
   const preview = useDocumentPreview(debounced, { enabled: open && !!debounced });
-  useEffect(() => {
-    if (preview.error) setProblem({ text: errorText(preview.error), missing: isApiError(preview.error, "validation") || isApiError(preview.error, "conflict") });
-    else if (preview.data) setProblem(null);
-  }, [preview.error, preview.data, errorText]);
+  // What the preview says is missing shows until the person changes the request; a failed draft says why.
+  const previewProblem = preview.error ? { text: errorText(preview.error), missing: isApiError(preview.error, "validation") || isApiError(preview.error, "conflict") } : null;
+  const shown = problem ?? previewProblem;
 
   const typeOptions = useMemo<Option[]>(
     () => COMPOSE_TYPES.map((c) => ({ value: c.type, label: typeName(c.type), hint: c.type, group: t(`generate.groups.${c.subject}`) })),
@@ -122,13 +121,10 @@ export function GenerateDialog({ open, onClose, initial }: { open: boolean; onCl
     if (brief.data && !list.some((o) => o.value === brief.data!.id)) list.unshift({ value: brief.data.id, label: brief.data.ref, hint: brief.data.party_name ?? undefined });
     return list;
   }, [records.data, brief.data]);
-  const templateOptions = useMemo<Option[]>(
-    () => [
-      { value: "", label: t("generate.templateAuto"), description: t("generate.templateAutoHint", { language: languageName(locale) }) },
-      ...templates.items.filter((x) => x.is_active).map((x) => ({ value: x.id, label: x.name, hint: x.locale.toUpperCase(), description: x.variant !== "standard" ? x.variant : undefined })),
-    ],
-    [templates.items, t, languageName, locale],
-  );
+  const templateOptions: Option[] = [
+    { value: "", label: t("generate.templateAuto"), description: t("generate.templateAutoHint", { language: languageName(locale) }) },
+    ...templates.items.filter((x) => x.is_active).map((x) => ({ value: x.id, label: x.name, hint: x.locale.toUpperCase(), description: x.variant !== "standard" ? x.variant : undefined })),
+  ];
 
   const draft = async () => {
     if (!request) return;
@@ -236,14 +232,14 @@ export function GenerateDialog({ open, onClose, initial }: { open: boolean; onCl
             )}
           </div>
 
-          {problem && (
-            <div role="alert" className={cn("flex flex-col gap-2 rounded-card border px-3.5 py-3 text-[13px]", problem.missing ? "border-warn-line bg-warn-tint text-warn-ink" : "border-block-line bg-block-tint text-block-ink")}>
+          {shown && (
+            <div role="alert" className={cn("flex flex-col gap-2 rounded-card border px-3.5 py-3 text-[13px]", shown.missing ? "border-warn-line bg-warn-tint text-warn-ink" : "border-block-line bg-block-tint text-block-ink")}>
               <span className="flex items-center gap-2 font-medium">
                 <IconAlert size={14} />
-                {problem.missing ? t("generate.missingTitle") : t("generate.failedTitle")}
+                {shown.missing ? t("generate.missingTitle") : t("generate.failedTitle")}
               </span>
-              <span className="leading-[18px]">{problem.text}</span>
-              {problem.missing && recordHref && (
+              <span className="leading-[18px]">{shown.text}</span>
+              {shown.missing && recordHref && (
                 <Link href={recordHref} className="inline-flex items-center gap-1 self-start font-medium text-action hover:underline">
                   {t(`generate.fixIn.${kind}`)}
                   <IconArrowRight size={13} className="rtl:-scale-x-100" />
@@ -257,7 +253,7 @@ export function GenerateDialog({ open, onClose, initial }: { open: boolean; onCl
           <span className="eyebrow">{t("generate.preview")}</span>
           <div className="overflow-hidden rounded-card border border-hairline bg-sunken p-3">
             {recordId ? (
-              <HtmlSheet html={problem ? null : preview.data} title={t("generate.previewLabel")} loading={preview.isFetching} stale={preview.isFetching} error={null} toolbar={false} />
+              <HtmlSheet html={shown ? null : preview.data} title={t("generate.previewLabel")} loading={preview.isFetching} stale={preview.isFetching} error={null} toolbar={false} />
             ) : (
               <div className="flex aspect-[794/1123] flex-col items-center justify-center gap-2 rounded-[2px] bg-paper px-6 text-center text-[12.5px] text-ink-4 ring-1 ring-hairline">
                 <IconCheckCircle size={18} className="text-ink-5" />
