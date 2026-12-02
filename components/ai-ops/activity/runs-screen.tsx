@@ -201,10 +201,13 @@ function RunRow({ r, now, showCost, ms }: { r: AiRun; now: number; showCost: boo
         {r.mode === "shadow" && <span className="text-[11.5px] text-ink-4">{tx("modes.shadow")}</span>}
       </td>
       <td className="px-3 py-2.5 align-top">
-        <Link href={href} className="hit text-ink hover:text-action" onClick={(e) => e.stopPropagation()}>
-          {r.summary}
-        </Link>
-        {r.subject && <span className="mono ms-2 whitespace-nowrap text-[11.5px] text-ink-4">{r.subject.ref}</span>}
+        {/* Flex, not inline: the summary and its reference stay apart in either direction, whatever the text's script. */}
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <Link href={href} className="hit text-ink hover:text-action" onClick={(e) => e.stopPropagation()}>
+            {r.summary}
+          </Link>
+          {r.subject && <span className="mono whitespace-nowrap text-[11.5px] text-ink-4">{r.subject.ref}</span>}
+        </div>
       </td>
       <td className="px-3 py-2.5 align-top">
         <OutcomeChip outcome={r.outcome} />
