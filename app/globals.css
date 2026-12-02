@@ -436,7 +436,8 @@
   }
   table.table-stack :is(td, th)[data-label]::before {
     content: attr(data-label); float: inline-start; margin-inline-end: 12px; text-align: start;
-    font-size: 12px; line-height: 20px; font-weight: 400; color: var(--color-ink-4);
+    font-family: var(--font-sans); font-feature-settings: normal; font-size: 12px; line-height: 20px; font-weight: 400;
+    color: var(--color-ink-4);
   }
   table.table-stack :is(td, th)[data-stack="title"] { text-align: start; font-weight: 500; }
   table.table-stack :is(td, th)[data-stack="title"]::before { content: none; }
