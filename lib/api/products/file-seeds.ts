@@ -4,7 +4,7 @@
  * current, one expiring soon and one expired.
  */
 import { DAY } from "@/lib/api/core";
-import { registerMockFileSeed } from "@/lib/api/files";
+import { seedFilesMockFor } from "@/lib/api/files";
 import { pid } from "./fixtures";
 import { todayIso } from "./mock-kit";
 
@@ -32,7 +32,7 @@ let done = false;
 export function registerProductFileSeeds(): void {
   if (done) return;
   done = true;
-  registerMockFileSeed("product", (subject, make) =>
+  seedFilesMockFor("product", (subject, make) =>
     (CERTS[subject.id] ?? []).map((c) => make(c.name, PDF, c.size, c.ago * DAY, { label: c.days === null ? c.label : `${c.label} · expires ${inDays(c.days)}` })),
   );
 }
