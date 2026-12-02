@@ -25,7 +25,8 @@ function demoProxy(req: NextRequest) {
   return NextResponse.redirect(new URL(signInUrl(pathname + search), req.url));
 }
 
-const isPublic = createRouteMatcher(PUBLIC_PREFIXES.map((p) => `${p}(.*)`));
+// Exact prefix or a sub-path only: "/s" must not match "/settings" or "/shipments".
+const isPublic = createRouteMatcher(PUBLIC_PREFIXES.flatMap((p) => [p, `${p}/(.*)`]));
 
 const clerkProxy = clerkMiddleware(async (auth, req) => {
   if (!isPublic(req)) await auth.protect({ unauthenticatedUrl: new URL(signInUrl(req.nextUrl.pathname + req.nextUrl.search), req.url).toString() });

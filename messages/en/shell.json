@@ -108,7 +108,10 @@
     "recovery": "Recovery plans",
     "aiFeatures": "AI features",
     "aiSkills": "Skills",
-    "externalSystems": "External systems"
+    "externalSystems": "External systems",
+    "screening": "Screening",
+    "shareLinks": "Share links",
+    "outsidePeople": "Outside people"
   },
   "mobile": {
     "tabs": "Primary mobile",
