@@ -107,7 +107,7 @@ export function ProductsScreen() {
         card: "meta",
       },
       { id: "unit", header: t("fields.unitShort"), width: 80, hidden: true, value: (r) => r.unit, cell: (r) => <span className="text-[12.5px] text-ink-3">{unitLabel(r.unit)}</span>, card: "hidden" },
-      { id: "weight", header: t("fields.netWeightShort"), width: 120, align: "end", value: (r) => r.net_weight_per_unit, cell: (r) => { const row = toProductRow(r); return row.netWeight ? <span className="mono tabular text-ink-2">{row.netWeight}</span> : <NotStated />; }, card: "hidden" },
+      { id: "weight", header: t("fields.netWeightShort"), width: 120, align: "end", value: (r) => r.net_weight_per_unit, cell: (r) => { const row = toProductRow(r); return row.netWeight ? <span className="mono tabular text-ink-2">{row.netWeight.replace(/\S+$/, (u) => unitLabel(u))}</span> : <NotStated />; }, card: "hidden" },
       { id: "updated", header: t("fields.updated"), kind: "date", width: 120, value: (r) => r.updated_at, cell: (r) => <DateText value={r.updated_at} mode="relative" />, card: "hidden" },
     ],
     [t, lt],

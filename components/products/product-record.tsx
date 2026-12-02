@@ -137,7 +137,7 @@ export function ProductRecordScreen({ id, tab }: { id: string; tab?: ProductTab 
               ),
             },
             { label: t("fields.unit"), value: <span>{unitLabel(p.unit)}{unitLabel(p.unit) !== p.unit && <span className="mono ms-1.5 text-[12px] text-ink-4">{p.unit}</span>}</span> },
-            { label: t("fields.netWeightShort"), value: row.netWeight ? <span className="mono tabular">{row.netWeight}</span> : <span className="text-ink-4">{t("list.notStated")}</span> },
+            { label: t("fields.netWeightShort"), value: row.netWeight ? <span className="mono tabular">{row.netWeight.replace(/\S+$/, (u) => unitLabel(u))}</span> : <span className="text-ink-4">{t("list.notStated")}</span> },
           ],
           primary: guards.canEdit ? { label: t("record.edit"), icon: <IconEdit size={14} />, onClick: () => setEditing(true), shortcut: "E" } : null,
           secondary: [{ label: t("record.history"), icon: <IconHistory size={14} />, onClick: () => setHistory(true) }],
