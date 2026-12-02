@@ -80,7 +80,7 @@ Read with: FRONTEND_PLAN §3, §5 (list/record pages, archive/dependents, ETag c
 
 ## SET-10 Master lists (Page, `/settings/lists`, C1 / P1)
 - **Payment terms (C1):** `lib/api/payment-terms` — `usePaymentTerms` (list_payment_terms), `useCreatePaymentTerm` (create_payment_term), `useUpdatePaymentTerm` (update_payment_term If-Match), `useArchivePaymentTerm` (archive_payment_term; 409 has_dependents when parties use it as default). Editor: components (kind, %, days, trigger, milestone label) with running "remaining %" (`remainingPercent`), validation `componentsProblem` + `TERM_MESSAGES`, wording preview `describeTerm`, presets `TERM_PRESETS`, instalment preview `instalments(total)`. Roles: `settings:manage` or `finance:write`.
-- **Units, package types, custom ports (P1):** `GET/POST /master-lists/{kind}` is not in openapi.json — not built; tabs show "Coming soon".
+- **Units, package types, ports and places (P1):** tabs (`?list=units|packages|ports`). Each shows the workspace's own entries from `lib/api/master-lists` (**`// MOCK:`** GET/POST `/master-lists/{kind}`, PATCH/DELETE `/master-lists/{kind}/{id}`, POST `…/{id}/restore`) above the standard list it extends, read from the typed reference operations (`list_units` UN/ECE Rec 20, `list_package_types` Rec 21, `list_ports` UN/LOCODE search). Units convert exactly to a standard base (`unitEquation`); package types carry size and empty weight (`packageSize`, exact `packageVolumeM3`); places (ICD, CFS, private terminal, bonded warehouse, border post) carry the UN/LOCODE port they ship via. Checks `masterEntryProblems` return codes (`lists.master.problems.*`): a code can't repeat a standard code (`code_standard`) or another entry (409 `code_taken`); place codes start with their country; entries in use refuse archive (409 has_dependents) and renaming (`code_in_use`). Roles: read all; write `settings:manage`; archived rows need `records:archived`.
 
 ## SET-11 Country packs (Page, `/settings/country-packs`, C6)
 - **Data:** `usePackList` / `usePackDetail` (list_country_packs GET /country-packs, get_country_pack GET /country-packs/{code}) and `useTogglePack` (set_workspace_country_packs PUT /workspace/country-packs `{codes}`); same keys as F0 core's `useCountryPacks`.
@@ -162,7 +162,7 @@ Read with: FRONTEND_PLAN §3, §5 (list/record pages, archive/dependents, ETag c
 | SET-07 | `/settings/roles` | `components/settings/roles/roles-screen.tsx` |
 | SET-08 | `/settings/approval-limits` | `components/settings/approval-limits/approval-limits-screen.tsx` |
 | SET-09 | `/settings/numbering` | `components/settings/numbering/numbering-screen.tsx` |
-| SET-10 | `/settings/lists` | `components/settings/lists/lists-screen.tsx` (units, package types, ports: planned panels) |
+| SET-10 | `/settings/lists` (`?list=units\|packages\|ports`) | `components/settings/lists/lists-screen.tsx`, `master-list-tab.tsx` |
 | SET-11 | `/settings/country-packs` | `components/settings/country-packs/country-packs-screen.tsx` |
 | SET-12 + AI-08 | `/rule-packs` (`?pack=`, `?tab=checks`) | `components/rule-packs/rule-packs-screen.tsx`, `pack-editor.tsx`, `rule-dialog.tsx` |
 | SET-13 | `/integrations` | `components/integrations/integrations-screen.tsx` |
@@ -173,5 +173,7 @@ Read with: FRONTEND_PLAN §3, §5 (list/record pages, archive/dependents, ETag c
 | TPL-01 / TPL-02 | `/settings/templates`, `/settings/templates/[type]?id=` | `components/settings/templates/templates-screen.tsx`, `template-editor-screen.tsx` |
 | MSG-02 | `/settings/message-templates` | `components/settings/message-templates/message-templates-screen.tsx` |
 | FX-01 | `/settings/fx-rates` | `components/settings/fx-rates/fx-rates-screen.tsx` |
+
+Logic-layer copy (validation messages, refusals, rule summaries) comes from `messages/en/settings.json` → `logic.*` through `tSetup()` (`lib/api/setup/copy.ts`, the non-React translator, like `tUi`); a catalogue test fails if a key is missing.
 
 Frame and shared pieces: `components/settings/kit.tsx` (SettingsPage with the section rail from 1680 px, Section/Panel, QueryGate, readable StatusLabel, form-error helpers, `useRun` toasts). Tests: `tests/e2e/setup.spec.ts`, `components/settings/__tests__/`.
