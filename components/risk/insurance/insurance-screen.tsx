@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { PageBody, PageHeader } from "@/components/shell/panel";
 import { usePaletteAction } from "@/components/shell/palette-actions";
 import { ArchiveDialog, DataTable, DateText, ErrorPanel, StatusText, type TableColumn } from "@/components/patterns";
-import { Button, DropdownMenu, EmptyState, IconButton, MoneyText, PartyChip, Pill, RefChip, Segmented, Select, Skeleton, StatusLabel, Switch, Tag, TextInput } from "@/components/ui";
+import { Button, DropdownMenu, EmptyState, IconButton, MoneyText, PartyChip, Pill, RefChip, Segmented, Select, Skeleton, Switch, Tag, TextInput } from "@/components/ui";
 import { IconArchive, IconEdit, IconMore, IconPlus, IconSearch } from "@/components/ui/icons";
 import { useT } from "@/lib/i18n";
 import { usePermission } from "@/lib/permissions";
@@ -45,7 +45,7 @@ function PolicyCard({ p, canManage, onEdit, onArchive, onDeclare }: { p: Insuran
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           <div className="flex flex-wrap items-center gap-1.5">
             <Pill tone={p.kind === "credit" ? "info" : "neutral"}>{t(`insurance.kind.${p.kind}`)}</Pill>
-            <StatusLabel tone={STATUS_TONE[p.status]}>{t(`insurance.status.${p.status}`)}</StatusLabel>
+            <StatusText tone={STATUS_TONE[p.status]}>{t(`insurance.status.${p.status}`)}</StatusText>
             {p.archived_at && <Pill>{t("insurance.archived")}</Pill>}
           </div>
           <h3 className="m-0 truncate text-[16px] font-semibold text-ink">

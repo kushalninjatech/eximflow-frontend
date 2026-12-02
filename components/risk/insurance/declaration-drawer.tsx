@@ -3,9 +3,9 @@
 // INS-01 Declaration detail: the calculation step by step and the next step for its state (declare to the
 // insurer, record the certificate, cancel). Declaring is the person's own send: their click is the approval.
 import { useState } from "react";
-import { Button, Callout, ConfirmDialog, Dialog, DialogFooter, Drawer, KeyValueList, Pill, RefChip, Skeleton, StatusLabel, TextInput, useToast } from "@/components/ui";
+import { Button, Callout, ConfirmDialog, Dialog, DialogFooter, Drawer, KeyValueList, Pill, RefChip, Skeleton, TextInput, useToast } from "@/components/ui";
 import { IconPrint } from "@/components/ui/icons";
-import { ErrorPanel, usePhone } from "@/components/patterns";
+import { ErrorPanel, usePhone, StatusText } from "@/components/patterns";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -128,7 +128,7 @@ export function DeclarationDrawer({ id, onClose, onEdit, policies, canWrite }: {
           ) : (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <StatusLabel tone={declarationTone(d.status)}>{t(`insurance.declarationStatus.${d.status}`)}</StatusLabel>
+                <StatusText tone={declarationTone(d.status)}>{t(`insurance.declarationStatus.${d.status}`)}</StatusText>
                 {d.late && <Pill tone="warn">{t("insurance.late")}</Pill>}
                 {d.certificate_no && <Pill tone="ok">{t("insurance.declaration.certNo", { no: d.certificate_no })}</Pill>}
               </div>
@@ -153,68 +153,69 @@ export function DeclarationDrawer({ id, onClose, onEdit, policies, canWrite }: {
             </>
           )}
         </div>
-      </Drawer>
-      <Dialog
-        open={certifying}
-        onClose={() => setCertifying(false)}
-        title={t("insurance.actions.certify")}
-        description={t("insurance.declaration.certHelp")}
-        footer={
-          <DialogFooter>
-            <Button variant="ghost" onClick={() => setCertifying(false)}>
-              {t("kit.cancel")}
-            </Button>
-            <Button variant="primary" loading={move.isPending} onClick={certify}>
-              {t("insurance.actions.certify")}
-            </Button>
-          </DialogFooter>
-        }
-      >
-        <form
-          noValidate
-          onSubmit={(e) => {
-            e.preventDefault();
-            void certify();
+        {/* Nested dialogs live inside the drawer's content so Radix's modal layer doesn't block them. */}
+        <Dialog
+          open={certifying}
+          onClose={() => setCertifying(false)}
+          title={t("insurance.actions.certify")}
+          description={t("insurance.declaration.certHelp")}
+          footer={
+            <DialogFooter>
+              <Button variant="ghost" onClick={() => setCertifying(false)}>
+                {t("kit.cancel")}
+              </Button>
+              <Button variant="primary" loading={move.isPending} onClick={certify}>
+                {t("insurance.actions.certify")}
+              </Button>
+            </DialogFooter>
+          }
+        >
+          <form
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault();
+              void certify();
+            }}
+          >
+            <TextInput label={t("insurance.declaration.certLabel")} value={cert} onChange={setCert} mono required autoFocus error={certError ?? undefined} />
+          </form>
+        </Dialog>
+        <ReasonDialog
+          open={cancelling}
+          onClose={() => setCancelling(false)}
+          title={t("insurance.actions.cancel")}
+          description={t("insurance.declaration.cancelHelp")}
+          label={t("claims.reason.label")}
+          tone="danger"
+          confirmLabel={t("insurance.actions.cancel")}
+          onConfirm={async (reason) => {
+            if (!d) return;
+            await move.mutateAsync({ body: { to: "cancelled", reason }, version: d.version });
+            toast(t("insurance.declaration.cancelledToast", { ref: d.ref }), { tone: "warn" });
+          }}
+        />
+        <ConfirmDialog
+          open={deleting}
+          onClose={() => setDeleting(false)}
+          title={t("insurance.declaration.deleteTitle", { ref: d?.ref ?? "" })}
+          confirmLabel={t("insurance.declaration.delete")}
+          tone="danger"
+          busy={remove.isPending}
+          onConfirm={async () => {
+            if (!d) return;
+            try {
+              await remove.mutateAsync({ id: d.id, version: d.version });
+              setDeleting(false);
+              onClose();
+              toast(t("insurance.declaration.deletedToast", { ref: d.ref }));
+            } catch (err) {
+              toast(errorText(err), { tone: "block" });
+            }
           }}
         >
-          <TextInput label={t("insurance.declaration.certLabel")} value={cert} onChange={setCert} mono required autoFocus error={certError ?? undefined} />
-        </form>
-      </Dialog>
-      <ReasonDialog
-        open={cancelling}
-        onClose={() => setCancelling(false)}
-        title={t("insurance.actions.cancel")}
-        description={t("insurance.declaration.cancelHelp")}
-        label={t("claims.reason.label")}
-        tone="danger"
-        confirmLabel={t("insurance.actions.cancel")}
-        onConfirm={async (reason) => {
-          if (!d) return;
-          await move.mutateAsync({ body: { to: "cancelled", reason }, version: d.version });
-          toast(t("insurance.declaration.cancelledToast", { ref: d.ref }), { tone: "warn" });
-        }}
-      />
-      <ConfirmDialog
-        open={deleting}
-        onClose={() => setDeleting(false)}
-        title={t("insurance.declaration.deleteTitle", { ref: d?.ref ?? "" })}
-        confirmLabel={t("insurance.declaration.delete")}
-        tone="danger"
-        busy={remove.isPending}
-        onConfirm={async () => {
-          if (!d) return;
-          try {
-            await remove.mutateAsync({ id: d.id, version: d.version });
-            setDeleting(false);
-            onClose();
-            toast(t("insurance.declaration.deletedToast", { ref: d.ref }));
-          } catch (err) {
-            toast(errorText(err), { tone: "block" });
-          }
-        }}
-      >
-        {t("insurance.declaration.deleteBody")}
-      </ConfirmDialog>
+          {t("insurance.declaration.deleteBody")}
+        </ConfirmDialog>
+      </Drawer>
     </>
   );
 }

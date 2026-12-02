@@ -156,7 +156,7 @@ export function ClaimsScreen() {
       label: g.label,
       items: g.items,
       glyph: boardBy === "status" ? <span aria-hidden="true" className={`size-2 rounded-full ${dotClass(statusTone(g.key as ClaimStatus))}`} /> : undefined,
-      meta: g.totals.length ? <span className="tabular">{g.totals.map((m) => formatMoney(m, { display: "code" })).join(" · ")}</span> : undefined,
+      meta: g.totals.length ? <span className="tabular text-ink-3">{g.totals.map((m) => formatMoney(m, { display: "code" })).join(" · ")}</span> : undefined,
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- statusLabel reads t
   }, [rows, boardBy, t]);

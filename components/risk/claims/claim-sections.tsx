@@ -4,9 +4,9 @@
 // recoveries, history.
 import { useMemo, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { Button, Callout, FileDrop, KeyValueList, MoneyText, Pill, Select, StatusLabel, Timeline, formatBytes, useToast, type TimelineEvent } from "@/components/ui";
+import { Button, Callout, FileDrop, KeyValueList, MoneyText, Pill, Select, Timeline, formatBytes, useToast, type TimelineEvent } from "@/components/ui";
 import { IconCheck, IconEdit, IconFile, IconImage, IconTrash } from "@/components/ui/icons";
-import { DateText } from "@/components/patterns";
+import { DateText, StatusText } from "@/components/patterns";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { formatBaseEquivalent, formatDate, formatMoney } from "@/lib/format";
@@ -309,7 +309,7 @@ export function SettlementPanel({ claim: c, canSettle, approver, onSettle, onApp
             { key: "date", label: t("claims.settle.date"), value: dateLong(s.settled_on) },
             { key: "ref", label: t("claims.settle.reference"), value: s.credit_note_ref ?? s.reference, mono: true },
             { key: "by", label: t("claims.settle.proposedBy"), value: `${s.proposed_by_name} · ${dateLong(s.proposed_at)}` },
-            { key: "approval", label: t("claims.settle.approval"), value: <StatusLabel tone={s.approval.status === "pending" ? "warn" : s.approval.status === "rejected" ? "block" : "ok"}>{t(`claims.approval.${s.approval.status}`)}</StatusLabel> },
+            { key: "approval", label: t("claims.settle.approval"), value: <StatusText tone={s.approval.status === "pending" ? "warn" : s.approval.status === "rejected" ? "block" : "ok"}>{t(`claims.approval.${s.approval.status}`)}</StatusText> },
             ...(s.approval.by_name ? [{ key: "decided", label: t("claims.settle.decidedBy"), value: `${s.approval.by_name}${s.approval.at ? ` · ${dateLong(s.approval.at)}` : ""}` }] : []),
             ...(s.approval.reason ? [{ key: "reason", label: t("claims.reason.label"), value: s.approval.reason, wide: true }] : []),
             ...(s.note ? [{ key: "note", label: t("claims.settle.note"), value: s.note, wide: true }] : []),

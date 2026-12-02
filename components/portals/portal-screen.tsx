@@ -5,9 +5,9 @@ import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/cn";
-import { EmptyState, Flag, MoneyText, PhasePill, Select, Skeleton, StatusLabel, TextInput } from "@/components/ui";
+import { EmptyState, Flag, MoneyText, PhasePill, Select, Skeleton, TextInput } from "@/components/ui";
 import { IconChevronRight, IconSearch } from "@/components/ui/icons";
-import { ErrorPanel } from "@/components/patterns";
+import { ErrorPanel, StatusText } from "@/components/patterns";
 import { useT } from "@/lib/i18n";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { usePortalInvoices, usePortalOrders, usePortalPurchaseOrders, usePortalShipment, usePortalShipments, type PortalInvoice, type PortalSession, type PortalShipment } from "@/lib/api/portals";
@@ -83,8 +83,8 @@ function ShipmentsTab({ session }: { session: PortalSession }) {
                   </span>
                   {partner && (s.open_requests > 0 || s.pending_uploads > 0) && (
                     <span className="flex flex-wrap gap-2">
-                      {s.open_requests > 0 && <StatusLabel tone="warn">{t("portal.shipments.waiting", { count: s.open_requests })}</StatusLabel>}
-                      {s.pending_uploads > 0 && <StatusLabel tone="info">{t("portal.shipments.inReview", { count: s.pending_uploads })}</StatusLabel>}
+                      {s.open_requests > 0 && <StatusText tone="warn">{t("portal.shipments.waiting", { count: s.open_requests })}</StatusText>}
+                      {s.pending_uploads > 0 && <StatusText tone="info">{t("portal.shipments.inReview", { count: s.pending_uploads })}</StatusText>}
                     </span>
                   )}
                 </Link>
@@ -126,7 +126,7 @@ function ShipmentsTab({ session }: { session: PortalSession }) {
                       <PhasePill phase={s.phase} />
                     </td>
                     <td className="px-3 py-3 text-ink-3">{s.latest_milestone ? `${label(s.latest_milestone.code)} · ${formatDateTime(s.latest_milestone.actual_at)}` : "—"}</td>
-                    {partner && <td className="whitespace-nowrap px-3 py-3">{s.open_requests > 0 ? <StatusLabel tone="warn">{t("portal.shipments.requests", { count: s.open_requests })}</StatusLabel> : s.pending_uploads > 0 ? <StatusLabel tone="info">{t("portal.shipments.inReview", { count: s.pending_uploads })}</StatusLabel> : <span className="text-ink-4">—</span>}</td>}
+                    {partner && <td className="whitespace-nowrap px-3 py-3">{s.open_requests > 0 ? <StatusText tone="warn">{t("portal.shipments.requests", { count: s.open_requests })}</StatusText> : s.pending_uploads > 0 ? <StatusText tone="info">{t("portal.shipments.inReview", { count: s.pending_uploads })}</StatusText> : <span className="text-ink-4">—</span>}</td>}
                     <td className="pe-3 text-ink-4">
                       <IconChevronRight size={14} className="rtl:-scale-x-100" />
                     </td>
@@ -162,7 +162,7 @@ function OrdersTab() {
                 <span className="mono truncate text-[15px] font-semibold text-ink">{o.buyer_po_ref}</span>
                 <span className="mono text-[12px] text-ink-4">{t("portal.orders.ourRef", { ref: o.ref })}</span>
               </div>
-              <StatusLabel tone={o.status === "completed" ? "ok" : o.status === "confirmed" ? "info" : "warn"}>{t(`portal.orderStatus.${o.status}`)}</StatusLabel>
+              <StatusText tone={o.status === "completed" ? "ok" : o.status === "confirmed" ? "info" : "warn"}>{t(`portal.orderStatus.${o.status}`)}</StatusText>
             </div>
             <div className="flex items-baseline justify-between gap-2">
               <MoneyText amount={o.total.amount} currency={o.total.currency} size="lg" />
@@ -243,7 +243,7 @@ function InvoicesTab() {
           <li key={i.id} className={cn("flex flex-col gap-2 rounded-card border bg-panel p-4 shadow-raise", i.status === "overdue" ? "border-block-line" : "border-hairline")}>
             <span className="flex items-center justify-between gap-2">
               <span className="mono font-semibold text-ink">{i.number}</span>
-              <StatusLabel tone={invoiceTone(i.status)}>{t(`portal.invoiceStatus.${i.status}`)}</StatusLabel>
+              <StatusText tone={invoiceTone(i.status)}>{t(`portal.invoiceStatus.${i.status}`)}</StatusText>
             </span>
             <span className="text-[12.5px] text-ink-4">{t("portal.invoices.dueLine", { order: i.order_ref, due: dateShort(i.due_on) })}</span>
             <span className="flex items-baseline justify-between gap-2">
@@ -285,7 +285,7 @@ function InvoicesTab() {
                   <MoneyText amount={i.balance.amount} currency={i.balance.currency} />
                 </td>
                 <td className="px-4 py-3">
-                  <StatusLabel tone={invoiceTone(i.status)}>{t(`portal.invoiceStatus.${i.status}`)}</StatusLabel>
+                  <StatusText tone={invoiceTone(i.status)}>{t(`portal.invoiceStatus.${i.status}`)}</StatusText>
                 </td>
               </tr>
             ))}
@@ -325,7 +325,7 @@ function PurchaseOrdersTab() {
               </span>
               <MoneyText amount={po.total.amount} currency={po.total.currency} size="lg" />
               <span className="flex items-center gap-2">
-                <StatusLabel tone={poTone(po.status)}>{t(`portal.poStatus.${po.status}`)}</StatusLabel>
+                <StatusText tone={poTone(po.status)}>{t(`portal.poStatus.${po.status}`)}</StatusText>
                 <IconChevronRight size={14} className="text-ink-4 rtl:-scale-x-100" />
               </span>
             </Link>

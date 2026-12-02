@@ -5,7 +5,7 @@
  * code, per-currency money lines, a reason dialog, summary tiles and section cards. Built on the F0 primitives;
  * nothing here is imported by another module (cross-module links go by URL).
  */
-import { useCallback, useId, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { getApiMode } from "@/lib/api/core/config";
@@ -156,6 +156,13 @@ export function ReasonDialog({
       setError(null);
       setTouched(false);
   });
+  const fieldId = useId();
+  // The native dialog focuses its first control (Close); the reason is what the person came to type.
+  useEffect(() => {
+    if (!open) return;
+    const id = requestAnimationFrame(() => (document.getElementById(fieldId) as HTMLTextAreaElement | null)?.focus());
+    return () => cancelAnimationFrame(id);
+  }, [open, fieldId]);
   const short = reason.trim().length < min;
   const submit = async () => {
     setTouched(true);
@@ -205,6 +212,7 @@ export function ReasonDialog({
       >
         {children}
         <Textarea
+          id={fieldId}
           label={label}
           value={reason}
           onChange={setReason}

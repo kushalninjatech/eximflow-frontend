@@ -4,9 +4,9 @@
 // POR-04 Update milestone. A shipment not shared with this person answers 404 with no hint.
 import { useState } from "react";
 import Link from "next/link";
-import { Button, Flag, KeyValueList, PhasePill, Skeleton, StatusLabel, formatBytes, useToast } from "@/components/ui";
+import { Button, Flag, KeyValueList, PhasePill, Skeleton, formatBytes, useToast } from "@/components/ui";
 import { IconArrowLeft, IconFlag, IconUpload } from "@/components/ui/icons";
-import { ErrorPanel } from "@/components/patterns";
+import { ErrorPanel, StatusText } from "@/components/patterns";
 import { useT } from "@/lib/i18n";
 import { formatDate, formatDateTime, formatRelative } from "@/lib/format";
 import { isApiError } from "@/lib/api/core/errors";
@@ -104,7 +104,7 @@ export function PortalShipmentScreen({ id }: { id: string }) {
                             <span className="text-[13.5px] font-medium text-ink">{t(`portal.uploadKind.${r.kind}`)}</span>
                             {r.due && <span className="text-[12px] text-ink-4">{t("portal.shipment.due", { date: dateShort(r.due) })}</span>}
                           </span>
-                          <StatusLabel tone={r.state === "done" ? "ok" : r.state === "pending_review" ? "info" : "warn"}>{t(`portal.requestState.${r.state}`)}</StatusLabel>
+                          <StatusText tone={r.state === "done" ? "ok" : r.state === "pending_review" ? "info" : "warn"}>{t(`portal.requestState.${r.state}`)}</StatusText>
                           {r.state === "open" && canUpload && caps.upload_kinds.includes(r.kind) && (
                             <Button size="sm" onClick={() => setUploading(r.kind)}>
                               {t("portal.shipment.uploadThis")}
@@ -133,7 +133,7 @@ export function PortalShipmentScreen({ id }: { id: string }) {
                           <li key={u.id} className="flex flex-col gap-1 py-2.5">
                             <span className="flex items-center justify-between gap-2">
                               <span className="truncate text-[13.5px] font-medium text-ink">{u.file_name}</span>
-                              <StatusLabel tone={uploadTone(u.status)}>{t(`portal.uploadStatus.${u.status}`)}</StatusLabel>
+                              <StatusText tone={uploadTone(u.status)}>{t(`portal.uploadStatus.${u.status}`)}</StatusText>
                             </span>
                             <span className="text-[12px] text-ink-4">
                               {t(`portal.uploadKind.${u.kind}`)} · {formatBytes(u.size_bytes)} · {formatRelative(u.uploaded_at)}

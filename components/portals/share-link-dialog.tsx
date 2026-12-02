@@ -4,9 +4,10 @@
 // Creating it is the person's own act (their click is the approval). The token is shown once.
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
-import { Button, Checkbox, Combobox, DateInput, Dialog, DialogFooter, EmailInput, Pill, Segmented, StatusLabel, Switch, TextInput, Textarea, useToast, type Option } from "@/components/ui";
+import { Button, Checkbox, Combobox, DateInput, Dialog, DialogFooter, EmailInput, Pill, Segmented, Switch, TextInput, Textarea, useToast, type Option } from "@/components/ui";
 import { IconCheck, IconCopy, IconLink } from "@/components/ui/icons";
 import { useResetOnOpen } from "@/components/risk/kit";
+import { StatusText } from "@/components/patterns";
 import { useT } from "@/lib/i18n";
 import { useNow } from "@/lib/use-now";
 import { useErrorText } from "@/lib/i18n/errors";
@@ -238,7 +239,7 @@ export function ShareLinkDialog({ open, onClose, shipment: fixed }: { open: bool
                       {t(`share.subject.${l.subject_type}`)} · {t("share.views", { count: l.view_count })} · {st === "active" ? t("share.expiresIn", { when: formatRelative(l.expires_at) }) : formatDate(l.expires_at)} · …{l.token_hint}
                     </span>
                   </span>
-                  <StatusLabel tone={linkTone(st)}>{t(`share.status.${st}`)}</StatusLabel>
+                  <StatusText tone={linkTone(st)}>{t(`share.status.${st}`)}</StatusText>
                   {st === "active" && canWrite && (
                     <Button size="sm" variant="danger" onClick={() => revoke.mutate(l.id, { onSuccess: () => toast(t("share.revoked", { name: l.recipient_name })), onError: (e) => toast(errorText(e), { tone: "block" }) })}>
                       {t("share.actions.revoke")}

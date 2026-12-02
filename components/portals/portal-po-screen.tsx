@@ -4,9 +4,9 @@
 // and other documents and report cargo ready. Writes send the PO's version (412 → "This order changed; reload").
 import { useState } from "react";
 import Link from "next/link";
-import { Button, Callout, DateInput, Dialog, DialogFooter, KeyValueList, MoneyText, NumberInput, Skeleton, StatusLabel, Textarea, formatBytes, useToast } from "@/components/ui";
+import { Button, Callout, DateInput, Dialog, DialogFooter, KeyValueList, MoneyText, NumberInput, Skeleton, Textarea, formatBytes, useToast } from "@/components/ui";
 import { IconArrowLeft, IconCheckCircle, IconUpload, IconXCircle } from "@/components/ui/icons";
-import { ErrorPanel } from "@/components/patterns";
+import { ErrorPanel, StatusText } from "@/components/patterns";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate, formatRelative } from "@/lib/format";
@@ -227,7 +227,7 @@ export function PortalPoScreen({ id }: { id: string }) {
                 <div className="flex min-w-0 flex-col gap-1">
                   <h1 id="ppo-h" className="m-0 flex flex-wrap items-center gap-2 text-[22px] font-semibold tracking-[-0.015em] text-ink">
                     <span className="mono">{po.ref}</span>
-                    <StatusLabel tone={poTone(po.status)}>{t(`portal.poStatus.${po.status}`)}</StatusLabel>
+                    <StatusText tone={poTone(po.status)}>{t(`portal.poStatus.${po.status}`)}</StatusText>
                   </h1>
                   <span className="text-[13.5px] text-ink-3">{t("portal.po.from", { company: session.workspace.name })}</span>
                 </div>
@@ -319,7 +319,7 @@ export function PortalPoScreen({ id }: { id: string }) {
                     <li key={u.id} className="flex flex-col gap-1 py-2.5">
                       <span className="flex items-center justify-between gap-2">
                         <span className="truncate text-[13.5px] font-medium text-ink">{u.file_name}</span>
-                        <StatusLabel tone={uploadTone(u.status)}>{t(`portal.uploadStatus.${u.status}`)}</StatusLabel>
+                        <StatusText tone={uploadTone(u.status)}>{t(`portal.uploadStatus.${u.status}`)}</StatusText>
                       </span>
                       <span className="text-[12px] text-ink-4">
                         {t(`portal.uploadKind.${u.kind}`)} · {formatBytes(u.size_bytes)} · {formatRelative(u.uploaded_at)}

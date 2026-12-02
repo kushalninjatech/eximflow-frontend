@@ -1,0 +1,6 @@
+{
+  "/claims/[id]": ["0190f0d4-6000-7000-9000-000000000005", "0190f0d4-6000-7000-9000-000000000006"],
+  "/s/[token]": ["Rw7kQm2pX9vLc4Hn8sT3bZ6yJd5fGa2E", "Ex9pR2mK7vLq4Ns8Tb3Wc6Yz5Hd2Jf7G"],
+  "/portal/shipments/[id]": ["0190f0d4-2000-7000-9000-000000000002"],
+  "/portal/purchase-orders/[id]": ["0190f0d4-9200-7000-9000-000000000001"]
+}

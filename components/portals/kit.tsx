@@ -75,7 +75,7 @@ export function PublicHeader({ company, country, logo, subtitle, children, narro
             {company}
             {country && <Flag country={country} size={13} />}
           </span>
-          {subtitle && <span className="truncate text-[12px] text-ink-4">{subtitle}</span>}
+          {subtitle && <span className="truncate text-[12px] text-ink-3">{subtitle}</span>}
         </div>
         <div className="flex shrink-0 items-center gap-2">{children}</div>
       </div>
@@ -86,7 +86,7 @@ export function PublicHeader({ company, country, logo, subtitle, children, narro
 export function PoweredBy({ children }: { children?: ReactNode }) {
   const t = useT("portals");
   return (
-    <footer className="mx-auto flex w-full max-w-[1080px] flex-col items-center gap-1.5 px-4 pb-10 pt-6 text-center text-[12px] text-ink-4 md:px-6">
+    <footer className="mx-auto flex w-full max-w-[1080px] flex-col items-center gap-1.5 px-4 pb-10 pt-6 text-center text-[12px] text-ink-3 md:px-6">
       {children}
       <span>{t("common.poweredBy")}</span>
     </footer>

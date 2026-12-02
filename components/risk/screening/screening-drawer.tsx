@@ -4,9 +4,9 @@
 // clears or confirms it with a reason. Deterministic matching only; nothing here is decided by AI.
 import { useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { Button, Callout, Drawer, Flag, KeyValueList, PartyChip, Pill, RefChip, Skeleton, SkeletonText, StatusLabel, Tag, useToast } from "@/components/ui";
+import { Button, Callout, Drawer, Flag, KeyValueList, PartyChip, Pill, RefChip, Skeleton, SkeletonText, Tag, useToast } from "@/components/ui";
 import { IconCheckCircle, IconExternal, IconRefresh, IconXCircle } from "@/components/ui/icons";
-import { ErrorPanel, usePhone } from "@/components/patterns";
+import { ErrorPanel, usePhone, StatusText } from "@/components/patterns";
 import { useT } from "@/lib/i18n";
 import { usePermission } from "@/lib/permissions";
 import { formatDate, formatDateTime } from "@/lib/format";
@@ -80,7 +80,7 @@ function MatchCard({
         <Pill tone={tone}>{t(`screening.matchType.${m.match_type}`)}</Pill>
         <span className="tabular text-[13px] font-medium text-ink-2">{t("screening.score", { score: scorePercent(m.score) })}</span>
         <span className="ms-auto">
-          <StatusLabel tone={m.status === "pending" ? (tone === "block" ? "block" : "warn") : m.status === "cleared" ? "ok" : "block"}>{t(`screening.matchStatus.${m.status}`)}</StatusLabel>
+          <StatusText tone={m.status === "pending" ? (tone === "block" ? "block" : "warn") : m.status === "cleared" ? "ok" : "block"}>{t(`screening.matchStatus.${m.status}`)}</StatusText>
         </span>
       </div>
       <div className="grid gap-2 rounded-control bg-subtle p-3 sm:grid-cols-2 sm:gap-4">
@@ -234,7 +234,7 @@ export function ScreeningDrawer({ id, onClose, onOpen }: { id: string | null; on
             },
             { key: "when", label: t("screening.col.when"), value: formatDateTime(s.screened_at, { year: true }) },
             { key: "by", label: t("screening.col.by"), value: s.screened_by_name ?? t("screening.system") },
-            { key: "result", label: t("screening.col.result"), value: <StatusLabel tone={screeningTone(s, s.matches)}>{t(`screening.status.${s.status}`)}</StatusLabel> },
+            { key: "result", label: t("screening.col.result"), value: <StatusText tone={screeningTone(s, s.matches)}>{t(`screening.status.${s.status}`)}</StatusText> },
             { key: "names", label: t("screening.namesScreened"), value: <span dir="auto">{s.names_screened.join(" · ")}</span>, wide: true },
             {
               key: "lists",
@@ -295,27 +295,28 @@ export function ScreeningDrawer({ id, onClose, onOpen }: { id: string | null; on
         }
       >
         {body}
+        {/* Inside the drawer's content so Radix's modal layer doesn't hide it from clicks and screen readers. */}
+        <ReasonDialog
+          open={!!deciding}
+          onClose={() => setDeciding(null)}
+          title={deciding?.decision === "confirmed" ? t("screening.decide.confirmTitle") : t("screening.decide.clearTitle")}
+          description={deciding?.decision === "confirmed" ? t("screening.decide.confirmHelp") : t("screening.decide.clearHelp")}
+          label={t("screening.decide.reasonLabel")}
+          help={t("screening.decide.reasonHelp")}
+          min={DECISION_REASON_MIN}
+          tone={deciding?.decision === "confirmed" ? "danger" : "default"}
+          confirmLabel={deciding?.decision === "confirmed" ? t("screening.actions.confirm") : t("screening.actions.clear")}
+          onConfirm={confirm}
+        >
+          {deciding && (
+            <div className="rounded-control bg-subtle px-3 py-2 text-[13px]">
+              <span className="text-ink-4">{t("screening.compare.ours")}:</span> <span dir="auto">{deciding.match.name_screened}</span>
+              <br />
+              <span className="text-ink-4">{t(`screening.nameKind.${deciding.match.entry.name_kind}`)}:</span> <span dir="auto">{deciding.match.entry.matched_name}</span>
+            </div>
+          )}
+        </ReasonDialog>
       </Drawer>
-      <ReasonDialog
-        open={!!deciding}
-        onClose={() => setDeciding(null)}
-        title={deciding?.decision === "confirmed" ? t("screening.decide.confirmTitle") : t("screening.decide.clearTitle")}
-        description={deciding?.decision === "confirmed" ? t("screening.decide.confirmHelp") : t("screening.decide.clearHelp")}
-        label={t("screening.decide.reasonLabel")}
-        help={t("screening.decide.reasonHelp")}
-        min={DECISION_REASON_MIN}
-        tone={deciding?.decision === "confirmed" ? "danger" : "default"}
-        confirmLabel={deciding?.decision === "confirmed" ? t("screening.actions.confirm") : t("screening.actions.clear")}
-        onConfirm={confirm}
-      >
-        {deciding && (
-          <div className="rounded-control bg-subtle px-3 py-2 text-[13px]">
-            <span className="text-ink-4">{t("screening.compare.ours")}:</span> <span dir="auto">{deciding.match.name_screened}</span>
-            <br />
-            <span className="text-ink-4">{t(`screening.nameKind.${deciding.match.entry.name_kind}`)}:</span> <span dir="auto">{deciding.match.entry.matched_name}</span>
-          </div>
-        )}
-      </ReasonDialog>
     </>
   );
 }

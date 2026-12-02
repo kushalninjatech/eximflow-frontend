@@ -4,8 +4,8 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Banner, RecordPage, SectionDrawer, useRecordWrite, type FieldSpec, type RecordAction, type RecordTab } from "@/components/patterns";
-import { Callout, Pill, RefChip, StatusLabel, useToast } from "@/components/ui";
+import { Banner, RecordPage, SectionDrawer, useRecordWrite, type FieldSpec, type RecordAction, type RecordTab, StatusText } from "@/components/patterns";
+import { Callout, Pill, RefChip, useToast } from "@/components/ui";
 import { IconEdit } from "@/components/ui/icons";
 import { useBreadcrumb } from "@/components/shell/shell-context";
 import { useShortcut } from "@/components/shell/shortcuts";
@@ -263,7 +263,7 @@ export function ClaimScreen({ id }: { id: string }) {
           party: c ? { name: c.counterparty.name, country: c.counterparty.country, role: t(`claims.counterpartyRole.${c.counterparty.role}`), href: c.counterparty.party_id ? `/parties/${c.counterparty.party_id}` : undefined } : null,
           status: c ? (
             <span className="flex flex-wrap items-center gap-1.5">
-              <StatusLabel tone={statusTone(c.status)}>{t(`claims.status.${c.status}`)}</StatusLabel>
+              <StatusText tone={statusTone(c.status)}>{t(`claims.status.${c.status}`)}</StatusText>
               <Pill tone={c.direction === "received" ? "warn" : "info"}>{t(`claims.direction.${c.direction}`)}</Pill>
               <Pill>{t(`claims.kind.${c.kind}`)}</Pill>
             </span>
