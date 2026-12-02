@@ -85,7 +85,7 @@ test.describe("customs declarations (CUS-01)", () => {
     await form.getByLabel("LUT ARN").fill("AD270326004812K");
     await form.getByRole("button", { name: "Save as draft" }).click();
     await expect(page).toHaveURL(/\/customs\/[0-9a-f-]{36}/);
-    await expect(page.getByText("Draft").first()).toBeVisible();
+    await expect(page.getByText("Draft").filter({ visible: true }).first()).toBeVisible();
   });
 
   test("LEO then EGM on EXP-0409's shipping bill (CUS-05)", async ({ page }) => {

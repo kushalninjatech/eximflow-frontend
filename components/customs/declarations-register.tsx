@@ -149,7 +149,7 @@ export function DeclarationsRegister() {
       },
       { id: "date", header: t("register.columns.date"), kind: "date", width: 116, value: (r) => r.date, cell: (r) => <DateText value={r.date} />, card: "meta" },
       { id: "office", header: t("register.columns.office"), value: (r) => r.office, width: 96, hidden: true, cell: (r) => (r.office ? <span className="mono text-[12.5px] text-ink-2">{r.office}</span> : <NotStated />), card: "hidden" },
-      { id: "shipment", header: t("register.columns.shipment"), value: (r) => r.shipmentRef, width: 130, cell: (r) => (r.shipmentRef ? <RefChip value={r.shipmentRef} href={`/shipments/${r.shipmentRef}`} size="sm" /> : <NotStated />), card: "meta" },
+      { id: "shipment", header: t("register.columns.shipment"), value: (r) => r.shipmentRef, width: 130, cell: (r) => (r.shipmentRef ? <RefChip value={r.shipmentRef} href={`/shipments/${r.shipmentRef}`} /> : <NotStated />), card: "meta" },
       { id: "value", header: t("register.columns.value"), kind: "money", money: (r) => r.value, sum: true, card: "meta" },
       { id: "base", header: t("register.columns.baseValue"), kind: "money", money: (r) => (r.status === "cancelled" || r.status === "draft" ? null : r.baseValue), cell: (r) => <MoneyText value={r.baseValue} muted={r.status === "cancelled" || r.status === "draft"} />, sum: true, card: "hidden" },
       { id: "rate", header: t("register.columns.rate"), kind: "number", width: 96, value: (r) => r.rate, cell: (r) => (r.rate ? <span className="mono text-[12.5px] text-ink-3">{r.rate}</span> : <NotStated />), card: "hidden", hidden: true },

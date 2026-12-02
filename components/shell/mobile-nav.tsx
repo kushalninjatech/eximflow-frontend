@@ -103,7 +103,7 @@ export function MobileNav() {
     <>
       <nav
         aria-label={t("mobile.tabs")}
-        className="fixed inset-x-0 bottom-0 z-[60] border-t border-line bg-panel/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 shell:hidden"
+        className="fixed inset-x-0 bottom-0 z-[60] border-t border-line bg-panel/97 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl backdrop-saturate-150 shell:hidden"
       >
         <ul className="m-0 grid h-16 list-none grid-cols-5 p-0">
           {MOBILE_TABS.map((item) => {
