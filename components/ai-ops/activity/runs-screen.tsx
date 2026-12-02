@@ -146,7 +146,7 @@ export function RunsScreen() {
                     <span className="text-[13.5px] leading-5 text-ink">{r.summary}</span>
                     <span className="flex flex-wrap items-center gap-2 text-[12px] text-ink-4">
                       <OutcomeChip outcome={r.outcome} />
-                      {r.subject && <span className="mono">{r.subject.ref}</span>}
+                      {r.subject && <span className="mono whitespace-nowrap">{r.subject.ref}</span>}
                       <span className="ms-auto tabular-nums">{ms(r.latency_ms)}</span>
                     </span>
                   </Link>
@@ -204,7 +204,7 @@ function RunRow({ r, now, showCost, ms }: { r: AiRun; now: number; showCost: boo
         <Link href={href} className="text-ink hover:text-action" onClick={(e) => e.stopPropagation()}>
           {r.summary}
         </Link>
-        {r.subject && <span className="mono ms-2 text-[11.5px] text-ink-4">{r.subject.ref}</span>}
+        {r.subject && <span className="mono ms-2 whitespace-nowrap text-[11.5px] text-ink-4">{r.subject.ref}</span>}
       </td>
       <td className="px-3 py-2.5 align-top">
         <OutcomeChip outcome={r.outcome} />

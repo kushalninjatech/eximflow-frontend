@@ -26,7 +26,7 @@ import { PageHeader } from "@/components/shell/panel";
 import { useShortcut } from "@/components/shell/shortcuts";
 import { usePaletteAction } from "@/components/shell/palette-actions";
 import { ErrorPanel, ListSearch, useMediaQuery } from "@/components/patterns";
-import { Button, ButtonLink, Callout, Dialog, Drawer, EmptyState, Segmented, useToast } from "@/components/ui";
+import { Button, ButtonLink, Callout, Dialog, DialogBody, Drawer, EmptyState, Segmented, useToast } from "@/components/ui";
 import { IconAlert, IconCheck, IconHistory } from "@/components/ui/icons";
 import { useActor, useAiT, usePeople } from "../shared";
 import { ApprovalDetail, DetailSkeleton } from "./approval-detail";
@@ -379,7 +379,11 @@ export function ApprovalsScreen() {
             </>
           }
         >
-          {confirming && <ConfirmRisks a={confirming} limit={limitFor(confirming)} />}
+          {confirming && (
+            <DialogBody>
+              <ConfirmRisks a={confirming} limit={limitFor(confirming)} />
+            </DialogBody>
+          )}
         </Dialog>
         <RejectDialog approval={rejecting} open={!!rejecting} onClose={() => setRejecting(null)} onReject={(r, c) => void doReject(r, c)} busy={reject.isPending} error={rejectError} />
         <BatchDialog open={batchOpen} onClose={() => setBatchOpen(false)} eligible={eligible} excluded={excluded} onConfirm={() => void doBatch()} busy={batch.isPending} />

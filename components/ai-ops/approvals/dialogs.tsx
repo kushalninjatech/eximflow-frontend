@@ -1,12 +1,12 @@
 "use client";
 
 /** AI-04 Reject (reason + optional reason code) and the batch approve confirmation. */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CRITICAL_REASON_CODES, REJECT_REASON_CODES, type RejectReasonCode } from "@/lib/api/autonomy/catalogue";
 import type { Approval } from "@/lib/api/approvals";
 import type { BatchExclusion } from "@/lib/api/approvals/logic";
 import { cn } from "@/lib/cn";
-import { Button, Callout, Dialog, Kbd, Textarea } from "@/components/ui";
+import { Button, Callout, Dialog, DialogBody, Kbd, Textarea } from "@/components/ui";
 import { IconAlert, IconCheck } from "@/components/ui/icons";
 import { useAiT } from "../shared";
 
@@ -26,6 +26,12 @@ export function RejectDialog({ approval, open, onClose, onReject, busy, error }:
       setTouched(false);
     }
   }
+  // The native dialog moves focus to its first control (Close) on showModal; R means "type the reason", so focus it.
+  useEffect(() => {
+    if (!open) return;
+    const id = window.requestAnimationFrame(() => document.getElementById("reject-reason")?.focus());
+    return () => window.cancelAnimationFrame(id);
+  }, [open]);
   const trimmed = reason.trim();
   const invalid = !trimmed ? t("approvals.rejectDialog.required") : trimmed.length > 1000 ? t("approvals.rejectDialog.tooLong") : null;
   const submit = () => {
@@ -52,6 +58,7 @@ export function RejectDialog({ approval, open, onClose, onReject, busy, error }:
         </>
       }
     >
+      <DialogBody>
       <form
         noValidate
         onSubmit={(e) => {
@@ -93,6 +100,7 @@ export function RejectDialog({ approval, open, onClose, onReject, busy, error }:
           </Callout>
         )}
       </form>
+      </DialogBody>
     </Dialog>
   );
 }
@@ -119,6 +127,7 @@ export function BatchDialog({ open, onClose, eligible, excluded, onConfirm, busy
         </>
       }
     >
+      <DialogBody>
       <ul className="m-0 flex max-h-[44vh] list-none flex-col divide-y divide-hairline overflow-y-auto rounded-control border border-hairline p-0">
         {eligible.map((a) => (
           <li key={a.id} className="flex items-start gap-2.5 px-3 py-2.5 text-[13px]">
@@ -145,6 +154,7 @@ export function BatchDialog({ open, onClose, eligible, excluded, onConfirm, busy
           </span>
         </div>
       )}
+      </DialogBody>
     </Dialog>
   );
 }

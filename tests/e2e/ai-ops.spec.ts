@@ -107,6 +107,7 @@ test.describe("Approvals 2.0 (desktop)", () => {
     await queue(page).getByRole("button", { name: /Send a payment reminder for INV-26-0091/ }).click();
     await page.keyboard.press("r");
     const dialog = page.getByRole("dialog", { name: "Reject this suggestion" });
+    await expect(dialog.getByLabel(/Why are you rejecting it/)).toBeFocused();
     await dialog.getByRole("button", { name: /Reject suggestion/ }).click();
     await expect(dialog.getByText("Say why, in a few words.")).toBeVisible();
     await dialog.getByRole("button", { name: "A fact is wrong" }).click();

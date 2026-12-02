@@ -75,7 +75,7 @@ function JobRow({ j, onOpen, selected }: { j: JobAccuracy; onOpen: () => void; s
   const headline = j.metrics.approve_as_is ?? j.metrics.shadow_match ?? j.metrics.field_accuracy ?? null;
   const headlineKey = j.metrics.approve_as_is ? "approve_as_is" : j.metrics.shadow_match ? "shadow_match" : "field_accuracy";
   return (
-    <li className={cn("grid gap-x-5 gap-y-3 px-4 py-4 wide:grid-cols-[minmax(200px,1.1fr)_minmax(180px,1fr)_minmax(220px,1.3fr)_auto]", selected && "bg-action-tint/40")} data-job={j.job}>
+    <li className={cn("grid gap-x-5 gap-y-3 px-4 py-4 md:grid-cols-2 wide:grid-cols-[minmax(200px,1.1fr)_minmax(180px,1fr)_minmax(220px,1.3fr)_auto]", selected && "bg-action-tint/40")} data-job={j.job}>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="m-0 text-[14px] font-semibold text-ink">{jobLabel(tx, j.job)}</h3>
@@ -108,7 +108,7 @@ function JobRow({ j, onOpen, selected }: { j: JobAccuracy; onOpen: () => void; s
         <div className="mb-1.5 text-[11.5px] text-ink-4">{t("accuracy.compared")}</div>
         <VerdictBar verdicts={j.verdicts} />
       </div>
-      <div className="flex items-center gap-3 wide:flex-col wide:items-end">
+      <div className="flex items-center gap-3 md:justify-end md:self-end wide:flex-col wide:items-end wide:self-auto">
         <Trend points={j.trend} label={t("accuracy.trend")} />
         <Button size="sm" variant="secondary" onClick={onOpen} iconEnd={<IconChevronRight size={11} className="rtl:-scale-x-100" />} className="max-md:h-11">
           {t("accuracy.disagreements")}

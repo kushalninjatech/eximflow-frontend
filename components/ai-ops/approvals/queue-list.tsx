@@ -55,7 +55,7 @@ export function QueueRow({ a, selected, onSelect, now, aiOn }: { a: Approval; se
         <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-ink-4">
           {a.recipient_country && <Flag country={a.recipient_country} size={12} />}
           <span className="truncate">{a.recipient.party_name ?? a.target_system ?? a.automation_name}</span>
-          {a.subject_ref && <span className="mono text-[11.5px] text-ink-4">{a.subject_ref}</span>}
+          {a.subject_ref && <span className="mono whitespace-nowrap text-[11.5px] text-ink-4">{a.subject_ref}</span>}
           {cd && (
             <span className={cn("ms-auto tabular-nums", cd.tone === "block" ? "font-medium text-block-ink" : cd.tone === "warn" ? "text-warn-ink" : "text-ink-4")}>
               {expired ? tx("urgency.expired") : cd.text}
