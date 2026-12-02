@@ -27,6 +27,8 @@ function trimZeros(v: string): string {
   return v.includes(".") ? v.replace(/\.?0+$/, "") : v;
 }
 
+/** AI budgets are set and billed in US dollars. */
+const BUDGET_CURRENCY = "USD";
 const NOT_BILLED = ["shadow_runs", "evals", "regulatory_watch"] as const;
 const TONE_BAR = { neutral: "bg-action", warn: "bg-warn", block: "bg-block" } as const;
 const TONE_FILL = { neutral: "fill-action/70", warn: "fill-warn/80", block: "fill-block/80" } as const;
@@ -129,7 +131,7 @@ function SettingsForm({ u, canManage }: { u: UsageRead; canManage: boolean }) {
             onChange={(val) => setBudget(val)}
             inputMode="decimal"
             disabled={!canManage}
-            leading={<span className="text-[12px] text-ink-4">USD</span>}
+            leading={<span className="text-[12px] text-ink-4">{BUDGET_CURRENCY}</span>}
             error={problem ? t(`usage.budget.${problem}`) : undefined}
           />
         </div>

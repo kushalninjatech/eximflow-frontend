@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { cn } from "@/lib/cn";
 import { IconClose, IconSearch } from "@/components/ui/icons";
+import { useT } from "@/lib/i18n";
 
 /**
  * ⌘F / Ctrl+F inside the app.
@@ -82,8 +83,8 @@ function useShortcutHint() {
 export function SearchField({
   value,
   onChange,
-  placeholder = "Search",
-  label = "Search",
+  placeholder,
+  label,
   className,
 }: {
   value: string;
@@ -92,12 +93,13 @@ export function SearchField({
   label?: string;
   className?: string;
 }) {
+  const t = useT("ui");
   const ref = useRef<HTMLInputElement>(null);
   usePageSearch(ref);
   const hint = useShortcutHint();
   return (
     <div className={cn("relative flex items-center", className)}>
-      <IconSearch size={14} className="pointer-events-none absolute left-2.5 text-ink-4" />
+      <IconSearch size={14} className="pointer-events-none absolute start-2.5 text-ink-4" />
       <input
         ref={ref}
         type="search"
@@ -109,17 +111,17 @@ export function SearchField({
             else ref.current?.blur();
           }
         }}
-        aria-label={label}
-        placeholder={placeholder}
-        className="h-[30px] w-full rounded-control border border-control bg-white pl-8 pr-14 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-5 focus:border-action max-shell:h-11 [&::-webkit-search-cancel-button]:hidden"
+        aria-label={label ?? t("find.search")}
+        placeholder={placeholder ?? t("find.search")}
+        className="h-[30px] w-full rounded-control border border-control bg-white ps-8 pe-14 text-[13px] text-ink outline-none transition-colors placeholder:text-ink-5 focus:border-action max-shell:h-11 [&::-webkit-search-cancel-button]:hidden"
       />
       {value ? (
-        <button type="button" onClick={() => { onChange(""); ref.current?.focus(); }} aria-label="Clear search" className="absolute right-1 flex size-7 items-center justify-center rounded-md text-ink-4 hover:bg-canvas hover:text-ink max-shell:size-10">
+        <button type="button" onClick={() => { onChange(""); ref.current?.focus(); }} aria-label={t("find.clear")} className="absolute end-1 flex size-7 items-center justify-center rounded-md text-ink-4 hover:bg-canvas hover:text-ink max-shell:size-10">
           <IconClose size={13} />
         </button>
       ) : (
         hint && (
-          <kbd className="pointer-events-none absolute right-2 rounded border border-line bg-subtle px-1.5 font-sans text-[10.5px] text-ink-4 max-md:hidden" aria-hidden="true">
+          <kbd className="pointer-events-none absolute end-2 rounded border border-line bg-subtle px-1.5 font-sans text-[10.5px] text-ink-4 max-md:hidden" aria-hidden="true">
             {hint}
           </kbd>
         )
@@ -160,6 +162,7 @@ function FindBar({ focusSignal, onClose }: { focusSignal: number; onClose: () =>
   const [query, setQuery] = useState("");
   const [ranges, setRanges] = useState<Range[]>([]);
   const [current, setCurrent] = useState(0);
+  const t = useT("ui");
   const statusId = useId();
 
   useEffect(() => {
@@ -209,11 +212,11 @@ function FindBar({ focusSignal, onClose }: { focusSignal: number; onClose: () =>
   );
 
   const step = (d: number) => ranges.length && setCurrent((c) => (c + d + ranges.length) % ranges.length);
-  const status = !query.trim() ? "" : ranges.length ? `${current + 1} of ${ranges.length}` : "No matches";
+  const status = !query.trim() ? "" : ranges.length ? t("find.position", { current: current + 1, total: ranges.length }) : t("find.none");
 
   return (
-    <div role="search" aria-label="Find on this page" data-find-ignore className="fixed right-3 top-3 z-[95] flex animate-up items-center gap-1 rounded-card border border-control bg-white p-1.5 shadow-lift [animation-duration:0.18s] max-md:inset-x-3">
-      <IconSearch size={14} className="ml-1.5 shrink-0 text-ink-4" />
+    <div role="search" aria-label={t("find.bar")} data-find-ignore className="fixed end-3 top-3 z-[95] flex animate-up items-center gap-1 rounded-card border border-control bg-white p-1.5 shadow-lift [animation-duration:0.18s] max-md:inset-x-3">
+      <IconSearch size={14} className="ms-1.5 shrink-0 text-ink-4" />
       <input
         id="find-bar-input"
         ref={inputRef}
@@ -228,21 +231,21 @@ function FindBar({ focusSignal, onClose }: { focusSignal: number; onClose: () =>
             onClose();
           }
         }}
-        aria-label="Find on this page"
+        aria-label={t("find.bar")}
         aria-describedby={statusId}
-        placeholder="Find on this page"
+        placeholder={t("find.bar")}
         className="h-8 min-w-0 flex-1 border-0 bg-transparent px-1.5 text-[13px] text-ink outline-none placeholder:text-ink-5 md:w-[220px]"
       />
       <span id={statusId} aria-live="polite" className="mono shrink-0 px-1 text-[11.5px] text-ink-4">
         {status}
       </span>
-      <button type="button" onClick={() => step(-1)} disabled={!ranges.length} aria-label="Previous match" className="flex size-8 items-center justify-center rounded-md text-ink-3 hover:bg-canvas disabled:opacity-40 max-md:size-11">
+      <button type="button" onClick={() => step(-1)} disabled={!ranges.length} aria-label={t("find.previous")} className="flex size-8 items-center justify-center rounded-md text-ink-3 hover:bg-canvas disabled:opacity-40 max-md:size-11">
         ↑
       </button>
-      <button type="button" onClick={() => step(1)} disabled={!ranges.length} aria-label="Next match" className="flex size-8 items-center justify-center rounded-md text-ink-3 hover:bg-canvas disabled:opacity-40 max-md:size-11">
+      <button type="button" onClick={() => step(1)} disabled={!ranges.length} aria-label={t("find.next")} className="flex size-8 items-center justify-center rounded-md text-ink-3 hover:bg-canvas disabled:opacity-40 max-md:size-11">
         ↓
       </button>
-      <button type="button" onClick={onClose} aria-label="Close find" className="flex size-8 items-center justify-center rounded-md text-ink-3 hover:bg-canvas max-md:size-11">
+      <button type="button" onClick={onClose} aria-label={t("find.close")} className="flex size-8 items-center justify-center rounded-md text-ink-3 hover:bg-canvas max-md:size-11">
         <IconClose size={13} />
       </button>
     </div>
