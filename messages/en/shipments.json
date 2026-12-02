@@ -1173,6 +1173,15 @@
       "title": "Shipments by lane",
       "unplaced": "{count, plural, one {# shipment has no known ports yet.} other {# shipments have no known ports yet.}}",
       "count": "{count, plural, one {# shipment} other {# shipments}}"
+    },
+    "live": "Updated just now",
+    "preview": {
+      "label": "Preview of {ref}",
+      "title": "Preview",
+      "deadlines": "Next deadlines",
+      "tasks": "{count, plural, one {# open task} other {# open tasks}}",
+      "overdue": "{count} overdue",
+      "open": "Open {ref}"
     }
   },
   "create": {

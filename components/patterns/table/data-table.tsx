@@ -78,6 +78,8 @@ export interface DataTableProps<Row> {
   density?: Density;
   rowHref?: (row: Row) => string;
   onRowOpen?: (row: Row) => void;
+  /** The row the person is looking at (keyboard focus or pointer), e.g. to drive a preview rail. */
+  onRowActive?: (row: Row) => void;
   rowActions?: (row: Row) => MenuItem[];
   bulkActions?: BulkAction<Row>[];
   selectable?: boolean;
@@ -427,6 +429,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     groups = [],
     rowHref,
     onRowOpen,
+    onRowActive,
     rowActions,
     bulkActions = [],
     hasMore,
@@ -793,7 +796,11 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         aria-selected={selectable ? selected : undefined}
         data-row-index={it.index}
         tabIndex={it.index === focusIdx ? 0 : -1}
-        onFocus={() => setFocusIdx(it.index)}
+        onFocus={() => {
+          setFocusIdx(it.index);
+          onRowActive?.(row.original);
+        }}
+        onPointerEnter={onRowActive ? () => onRowActive(row.original) : undefined}
         onKeyDown={(e) => onRowKey(e, it)}
         onClick={(e) => {
           if (isInteractive(e.target, e.currentTarget)) return;

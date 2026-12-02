@@ -18,10 +18,10 @@ export function DeadlineList({ deadlines, placeZone, placeLabel, limit, classNam
         <li key={`${d.kind}-${d.at}-${i}`} className="flex items-start justify-between gap-3 border-b border-hairline py-2.5 first:pt-0 last:border-0 last:pb-0">
           <div className="min-w-0">
             <div className="truncate text-[13px] text-ink">{d.label}</div>
-            <div className="mt-0.5 flex items-center gap-1.5 text-[11.5px] text-ink-4">
-              <span>{L.deadline(d.kind)}</span>
-              {d.ref && <span className="mono truncate text-ink-4">· {d.ref}</span>}
-              {d.overdue && <span className="font-semibold text-block-ink">· {t("deadline.overdue")}</span>}
+            <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-1.5 text-[11.5px] text-ink-4">
+              <span className="whitespace-nowrap">{L.deadline(d.kind)}</span>
+              {d.ref && <span className="mono min-w-0 max-w-[10rem] truncate text-ink-4">· {d.ref}</span>}
+              {d.overdue && <span className="whitespace-nowrap font-semibold text-block-ink">· {t("deadline.overdue")}</span>}
             </div>
           </div>
           <Countdown to={d.at} placeTimeZone={d.kind === "cutoff" || d.kind === "sailing" ? placeZone : undefined} placeLabel={placeLabel} className="shrink-0 pt-px" />
