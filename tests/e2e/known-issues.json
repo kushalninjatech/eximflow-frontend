@@ -1,12 +1,5 @@
 {
   "_about": "Route-sweep findings in screens built before F0, reported as annotations instead of failures. The module that owns the route fixes them and deletes its line. Keys: 'h1' or 'axe:<rule id>'.",
-  "/approvals": [
-    "axe:color-contrast",
-    "axe:link-in-text-block"
-  ],
-  "/automations": [
-    "axe:color-contrast"
-  ],
   "/documents": [
     "axe:color-contrast"
   ],
