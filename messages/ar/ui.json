@@ -1,0 +1,500 @@
+{
+  "field": {
+    "optional": "اختياري",
+    "hiddenForRole": "مخفي لدورك",
+    "notStated": "غير مذكور"
+  },
+  "dialog": {
+    "close": "إغلاق",
+    "cancel": "إلغاء"
+  },
+  "confirm": {
+    "typeToConfirm": "اكتب {text} للتأكيد"
+  },
+  "button": {
+    "moreOptions": "خيارات أخرى"
+  },
+  "toast": {
+    "undo": "تراجع",
+    "dismiss": "إخفاء"
+  },
+  "input": {
+    "clear": "مسح",
+    "emailInvalid": "أدخل بريدًا إلكترونيًا مثل name@company.com",
+    "tooManyDecimals": "{scale, plural, =0 {أعداد صحيحة فقط} one {استخدم منزلة عشرية واحدة كحد أقصى} two {استخدم منزلتين عشريتين كحد أقصى} few {استخدم # منازل عشرية كحد أقصى} many {استخدم # منزلة عشرية كحد أقصى} other {استخدم # منزلة عشرية كحد أقصى}}",
+    "between": "أدخل قيمة من {min} إلى {max}",
+    "atLeast": "أدخل {min} أو أكثر",
+    "atMost": "أدخل {max} أو أقل",
+    "increase": "زيادة",
+    "decrease": "إنقاص"
+  },
+  "ai": {
+    "label": "ذكاء اصطناعي",
+    "confident": "بثقة {pct}٪",
+    "checkThis": "تحقّق من هذا",
+    "page": "ص {page}",
+    "openEvidence": "افتح الدليل: {source}",
+    "why": "لماذا؟",
+    "whyTitle": "سبب هذه القيمة",
+    "noReasoning": "لم يُسجَّل أي تفسير.",
+    "sources": "المصادر",
+    "details": "التفاصيل",
+    "model": "النموذج",
+    "prompt": "التعليمات",
+    "run": "التشغيل",
+    "suggested": "اقتراح من الذكاء الاصطناعي",
+    "suggestedValue": "اقتراح من الذكاء الاصطناعي: {value}",
+    "editedSuggestion": "اقتراح من الذكاء الاصطناعي، معدَّل",
+    "accept": "اقبل",
+    "reject": "ارفض",
+    "draft": {
+      "button": "صُغ بالذكاء الاصطناعي",
+      "drafting": "جارٍ الصياغة…",
+      "nothing": "لا شيء يُضاف: النموذج يطابق بالفعل ما وجده الذكاء الاصطناعي",
+      "failed": "تعذّرت صياغة هذا النموذج",
+      "applied": "{count, plural, one {ملأ الذكاء الاصطناعي حقلًا واحدًا} two {ملأ الذكاء الاصطناعي حقلين} few {ملأ الذكاء الاصطناعي # حقول} many {ملأ الذكاء الاصطناعي # حقلًا} other {ملأ الذكاء الاصطناعي # حقل}}",
+      "reviewThenSave": "راجع النموذج، ثم احفظه كالمعتاد.",
+      "reviewTitle": "صُغ بالذكاء الاصطناعي",
+      "reviewDescription": "{count, plural, one {يقترح الذكاء الاصطناعي حقلًا واحدًا.} two {يقترح الذكاء الاصطناعي حقلين.} few {يقترح الذكاء الاصطناعي # حقول.} many {يقترح الذكاء الاصطناعي # حقلًا.} other {يقترح الذكاء الاصطناعي # حقل.}} اختر ما تريد استخدامه؛ لا يُحفظ شيء حتى تحفظ النموذج.",
+      "nothingSaved": "لا يُحفظ شيء حتى تحفظ النموذج",
+      "discard": "تجاهل المسودة",
+      "apply": "{count, plural, =0 {اختر الحقول المراد استخدامها} one {استخدم حقلًا واحدًا} two {استخدم حقلين} few {استخدم # حقول} many {استخدم # حقلًا} other {استخدم # حقل}}",
+      "selectAll": "حدّد الكل",
+      "selected": "{n} من {total} محدد",
+      "useField": "استخدم {label} المقترح"
+    },
+    "autonomy": {
+      "always_ask": "اسأل دائمًا",
+      "ask_if_unsure": "اسأل عند الشك",
+      "act_then_tell": "نفّذ ثم أبلغني",
+      "never": "ليس تلقائيًا أبدًا",
+      "hint": {
+        "always_ask": "يجهّز الذكاء الاصطناعي هذا؛ ويوافق شخص عليه في كل مرة.",
+        "ask_if_unsure": "ينفّذ الذكاء الاصطناعي عندما يكون واثقًا ويسأل عندما لا يكون.",
+        "act_then_tell": "ينفّذ الذكاء الاصطناعي هذا ويبلغك بعد ذلك. يمكنك التراجع.",
+        "never": "يقوم به شخص دائمًا: إرسال الأموال، وتغيير البيانات البنكية، والتواصل الأول، والتقديمات الحكومية."
+      }
+    },
+    "activity": {
+      "read": "قرأ",
+      "checked": "فحص",
+      "decided": "قرّر",
+      "proposed": "اقترح",
+      "drafted": "صاغ",
+      "acted": "نفّذ"
+    },
+    "outcome": {
+      "pending": "بانتظارك",
+      "approved": "تمت الموافقة",
+      "edited": "معدَّل",
+      "rejected": "مرفوض",
+      "sent": "أُرسل نيابةً عنك",
+      "undone": "تم التراجع"
+    },
+    "outcomeBy": "{outcome} بواسطة {by}",
+    "approval": {
+      "to": "إلى",
+      "risks": "مؤشرات المخاطر",
+      "approve": "وافق وأرسل",
+      "edit": "تعديل",
+      "reject": "رفض",
+      "rejectConfirm": "ارفض الاقتراح",
+      "reasonLabel": "لماذا ترفض هذا؟",
+      "reasonPlaceholder": "مثال: جهة اتصال خاطئة لدى المشتري، استخدم مكتب هامبورغ",
+      "reasonHint": "يتعلم الذكاء الاصطناعي من السبب الذي تذكره.",
+      "sendingIn": "الإرسال خلال {time}",
+      "sent": "أُرسل نيابةً عنك",
+      "rejected": "مرفوض. لن يرسل الذكاء الاصطناعي هذا.",
+      "risk": {
+        "first_contact": "تواصل أول",
+        "bank_change": "تغيّرت البيانات البنكية",
+        "above_limit": "يتجاوز حدّك",
+        "new_recipient": "مستلم جديد"
+      }
+    }
+  },
+  "party": {
+    "outside": "من خارج شركتك"
+  },
+  "route": {
+    "label": "من {pol} إلى {pod}، {pct}٪ من الرحلة"
+  },
+  "docs": {
+    "notStarted": "لم يبدأ",
+    "awaited": "بالانتظار",
+    "verified": "تم التحقق",
+    "mismatch": "غير مطابق"
+  },
+  "error": {
+    "title": "تعذّر التحميل",
+    "generic": "حدث خطأ ما. حاول مرة أخرى بعد قليل.",
+    "retry": "حاول مرة أخرى"
+  },
+  "combobox": {
+    "choose": "اختر",
+    "loading": "جارٍ التحميل…",
+    "noMatches": "لا توجد نتائج مطابقة",
+    "nothingToChoose": "لا يوجد ما يمكن اختياره",
+    "search": "بحث"
+  },
+  "multiselect": {
+    "more": "+{count} أخرى",
+    "remove": "أزل {label}"
+  },
+  "countdown": {
+    "dh": "⁧{d} ي {h} س⁩",
+    "hm": "⁧{h} س {m} د⁩",
+    "m": "⁧{m} د⁩",
+    "missed": "فات الموعد · {ago}",
+    "yourTime": "بتوقيتك"
+  },
+  "date": {
+    "anyDate": "أي تاريخ",
+    "invalid": "أدخل تاريخًا مثل 2 Dec 2026",
+    "invalidTime": "أدخل وقتًا مثل 14:30",
+    "last7": "آخر 7 أيام",
+    "last30": "آخر 30 يومًا",
+    "thisMonth": "هذا الشهر",
+    "lastMonth": "الشهر الماضي",
+    "next14": "الأيام الـ 14 القادمة",
+    "prevMonth": "الشهر السابق",
+    "nextMonth": "الشهر التالي",
+    "openCalendar": "افتح التقويم",
+    "outOfRange": "هذا التاريخ خارج النطاق المسموح",
+    "placeholder": "التاريخ",
+    "time": "الوقت",
+    "timeZone": "المنطقة الزمنية",
+    "today": "اليوم",
+    "yourTime": "= {time} بتوقيتك، {date}"
+  },
+  "diff": {
+    "caption": "الحقول المتغيرة",
+    "field": "الحقل",
+    "before": "قبل",
+    "after": "بعد"
+  },
+  "files": {
+    "drop": "أفلت الملفات هنا أو",
+    "browse": "تصفّح",
+    "rejected": "{count, plural, one {تعذّرت إضافة {names}} other {تعذّرت إضافة # ملفات: {names}}}. تحقق من نوع الملف وحجمه.",
+    "maxSize": "حتى {max} لكل ملف."
+  },
+  "lanes": {
+    "ops": "العمليات",
+    "documents": "المستندات",
+    "money": "المالية",
+    "regulatory": "التنظيمي",
+    "summary": "{name}: اكتملت {done} من {steps} خطوات. {status}"
+  },
+  "money": {
+    "baseEquivalent": "≈ {amount} {currency} بسعر {rate} في {date}",
+    "currency": "العملة",
+    "noNegative": "أدخل مبلغًا يساوي صفرًا أو أكثر",
+    "tooPrecise": "{currency} {scale, plural, =0 {بلا منازل عشرية} one {لها منزلة عشرية واحدة} two {لها منزلتان عشريتان} few {لها # منازل عشرية} many {لها # منزلة عشرية} other {لها # منزلة عشرية}}. احذف الأرقام الزائدة."
+  },
+  "phone": {
+    "country": "رمز الدولة",
+    "invalid": "أدخل الرقم كاملًا مع رمز الدولة، مثل +49 621 555 0142",
+    "placeholder": "رقم الهاتف"
+  },
+  "quantity": {
+    "converted": "محوَّل من {from}",
+    "unit": "الوحدة"
+  },
+  "ref": {
+    "copied": "تم نسخ {value}",
+    "copy": "نسخ",
+    "copyLabel": "انسخ {value}",
+    "openLabel": "افتح {value}"
+  },
+  "slider": {
+    "min": "الحد الأدنى لـ {label}",
+    "max": "الحد الأقصى لـ {label}"
+  },
+  "phase": {
+    "planning": "التخطيط",
+    "pre_shipment": "ما قبل الشحن",
+    "in_transit": "في الطريق",
+    "post_shipment": "ما بعد الشحن",
+    "closed": "مغلقة",
+    "on_hold": "معلّقة"
+  },
+  "unit": {
+    "XBX": "{count, plural, one {صندوق} two {صندوق} few {صناديق} many {صندوقًا} other {صندوق}}",
+    "XCT": "{count, plural, one {كرتونة} two {كرتونة} few {كراتين} many {كرتونة} other {كرتونة}}",
+    "XCS": "{count, plural, one {علبة} two {علبة} few {علب} many {علبة} other {علبة}}",
+    "XCR": "{count, plural, one {قفص} two {قفص} few {أقفاص} many {قفصًا} other {قفص}}",
+    "XPK": "{count, plural, one {طرد} two {طرد} few {طرود} many {طردًا} other {طرد}}",
+    "XPX": "{count, plural, one {منصة نقالة} two {منصة نقالة} few {منصات نقالة} many {منصة نقالة} other {منصة نقالة}}",
+    "XBG": "{count, plural, one {كيس} two {كيس} few {أكياس} many {كيسًا} other {كيس}}",
+    "XSA": "{count, plural, one {جوال} two {جوال} few {أجولة} many {جوالًا} other {جوال}}",
+    "XBA": "{count, plural, one {برميل} two {برميل} few {براميل} many {برميلًا} other {برميل}}",
+    "XDR": "{count, plural, one {أسطوانة} two {أسطوانة} few {أسطوانات} many {أسطوانة} other {أسطوانة}}",
+    "XBE": "{count, plural, one {حزمة} two {حزمة} few {حزم} many {حزمة} other {حزمة}}",
+    "XRO": "{count, plural, one {لفة} two {لفة} few {لفات} many {لفة} other {لفة}}",
+    "NAR": "{count, plural, one {قطعة} two {قطعة} few {قطع} many {قطعة} other {قطعة}}",
+    "PR": "{count, plural, one {زوج} two {زوج} few {أزواج} many {زوجًا} other {زوج}}",
+    "CEN": "{count, plural, one {مئة} two {مئة} few {مئات} many {مئة} other {مئة}}",
+    "MIL": "{count, plural, one {ألف} two {ألف} few {آلاف} many {ألفًا} other {ألف}}",
+    "SET": "{count, plural, one {طقم} two {طقم} few {أطقم} many {طقمًا} other {طقم}}"
+  },
+  "kbd": {
+    "then": "، ثم"
+  },
+  "pickers": {
+    "country": "الدولة",
+    "currency": "العملة",
+    "common": "الشائعة",
+    "allCurrencies": "كل العملات",
+    "minorUnits": "{n, plural, =0 {بلا منازل عشرية} one {منزلة عشرية واحدة} two {منزلتان عشريتان} few {# منازل عشرية} many {# منزلة عشرية} other {# منزلة عشرية}}",
+    "port": "الميناء أو المدينة أو رمز UN/LOCODE",
+    "noPorts": "لا توجد موانئ مطابقة. جرّب اسم المدينة أو رمز UN/LOCODE المكوّن من 5 أحرف.",
+    "portFn": {
+      "seaport": "ميناء بحري",
+      "rail": "سكة حديد",
+      "road": "طريق بري",
+      "airport": "مطار",
+      "icd": "ميناء جاف"
+    },
+    "incoterm": {
+      "placeholder": "مصطلح التجارة الدولية",
+      "risk": "المخاطر:",
+      "cost": "التكلفة:",
+      "seaOnly": "للنقل البحري والمائي الداخلي فقط. للحاويات، يناسب FCA أو CPT عادةً بشكل أفضل.",
+      "groupSea": "النقل البحري والمائي الداخلي",
+      "groupAny": "أي وسيلة نقل",
+      "place": {
+        "place_of_delivery": "مكان التسليم المسمّى",
+        "place_of_destination": "مكان الوجهة المسمّى",
+        "port_of_shipment": "ميناء الشحن المسمّى",
+        "port_of_destination": "ميناء الوجهة المسمّى"
+      }
+    },
+    "hs": {
+      "placeholder": "رمز HS أو الوصف",
+      "wco": "HS (منظمة الجمارك العالمية)",
+      "national": "{country} · {schedule}",
+      "unit": "الوحدة {unit}",
+      "level": {
+        "section": "القسم",
+        "chapter": "الفصل",
+        "heading": "البند"
+      }
+    },
+    "unit": "الوحدة",
+    "unitKind": {
+      "weight": "الوزن",
+      "volume": "الحجم",
+      "length": "الطول",
+      "area": "المساحة",
+      "count": "العدد",
+      "packaging": "التعبئة"
+    },
+    "package": "نوع الطرد",
+    "container": "نوع الحاوية",
+    "teu": "{teu} TEU",
+    "containerGroup": {
+      "general": "للأغراض العامة",
+      "reefer": "مبرّدة",
+      "open_top": "مفتوحة السقف",
+      "flat_rack": "مسطحة",
+      "tank": "صهريج",
+      "ventilated": "مهوّاة",
+      "bulk": "سائبة"
+    },
+    "paymentTerm": "شروط الدفع",
+    "party": "ابحث بالاسم أو الرقم الضريبي",
+    "createParty": "أضف «{name}» بصفة {role}",
+    "role": {
+      "party": "جهة",
+      "customer": "عميل",
+      "supplier": "مورّد",
+      "shipping_line": "خط ملاحي",
+      "freight_forwarder": "وسيط شحن",
+      "customs_broker": "مخلّص جمركي",
+      "certifying_body": "جهة إصدار الشهادات",
+      "inspection_agency": "جهة فحص",
+      "bank": "بنك",
+      "insurer": "شركة تأمين",
+      "notify_party": "الطرف المُخطَر",
+      "consignee": "المرسَل إليه",
+      "trucker": "شركة نقل بري",
+      "other": "أخرى"
+    },
+    "newParty": {
+      "title": "جهة جديدة",
+      "description": "أضف البيانات الأساسية الآن؛ وأكمل الأرقام الضريبية وجهات الاتصال لاحقًا.",
+      "create": "أنشئ {name}",
+      "legalName": "الاسم القانوني",
+      "country": "الدولة",
+      "role": "الدور",
+      "nameRequired": "أدخل الاسم القانوني",
+      "countryRequired": "اختر الدولة"
+    },
+    "primary": "رئيسي",
+    "contact": "جهة الاتصال",
+    "contactNeedsParty": "اختر جهة أولًا",
+    "noContacts": "لا توجد جهات اتصال بعد",
+    "product": "المنتج أو SKU أو رمز HS",
+    "dg": "بضائع خطرة",
+    "user": "الشخص",
+    "users": "أضف أشخاصًا",
+    "memberRole": {
+      "owner": "المالك",
+      "admin": "المسؤول",
+      "sales": "المبيعات",
+      "operations": "العمليات",
+      "purchasing": "المشتريات",
+      "finance": "المالية",
+      "viewer": "مشاهد"
+    },
+    "record": "المرجع أو الاسم",
+    "recordHint": "اكتب مرجعًا مثل EXP-0418 أو اسمًا"
+  },
+  "chart": {
+    "category": "الفئة",
+    "value": "القيمة",
+    "total": "الإجمالي",
+    "showTable": "اعرض الجدول",
+    "showChart": "اعرض الرسم البياني"
+  },
+  "map": {
+    "keys": "مفاتيح الأسهم للتحريك، وزائد وناقص للتكبير والتصغير، و0 لإعادة الضبط.",
+    "zoomIn": "تكبير",
+    "zoomOut": "تصغير",
+    "reset": "ملاءمة العلامات",
+    "port": "{name} ({code})",
+    "vessel": "{name}، من {from} إلى {to}، {pct}٪ من الرحلة. {label}"
+  },
+  "pdf": {
+    "prevPage": "الصفحة السابقة",
+    "nextPage": "الصفحة التالية",
+    "pageOf": "الصفحة {page} من {total}",
+    "zoomIn": "تكبير",
+    "zoomOut": "تصغير",
+    "fitWidth": "ملاءمة العرض",
+    "fit": "ملاءمة",
+    "download": "نزّل PDF",
+    "failed": "تعذّر فتح ملف PDF هذا. نزّله لعرضه، أو حاول مرة أخرى.",
+    "pageLabel": "الصفحة {page} من {total}، {title}"
+  },
+  "paper": {
+    "draft": "مسودة",
+    "billTo": "الفاتورة إلى",
+    "date": "التاريخ",
+    "description": "الوصف",
+    "hs": "رمز HS",
+    "qty": "الكمية",
+    "price": "سعر الوحدة",
+    "amount": "المبلغ ({currency})"
+  },
+  "fields": {
+    "title": "قرأه الذكاء الاصطناعي",
+    "needReview": "{count, plural, one {# للمراجعة} other {# للمراجعة}}",
+    "allGood": "كل الحقول سليمة",
+    "mismatch": "غير مطابق",
+    "matches": "يطابق السجل",
+    "save": "حفظ",
+    "edit": "عدّل {label}",
+    "expected": "السجل يذكر {value}"
+  },
+  "upload": {
+    "hint": "ملفات PDF أو صور أو ملفات Office أو رسائل بريد، حتى {max} لكل ملف",
+    "listLabel": "الملفات المرفوعة",
+    "progress": "جارٍ رفع {name}",
+    "failed": "فشل الرفع. تحقق من اتصالك وأعد المحاولة.",
+    "cancelled": "أُلغي الرفع",
+    "type": "النوع",
+    "typeFor": "نوع المستند لـ {name}",
+    "cancel": "ألغِ رفع {name}",
+    "retry": "أعد محاولة {name}",
+    "remove": "أزل {name}",
+    "done": "تم الرفع",
+    "kind": {
+      "commercial_invoice": "فاتورة تجارية",
+      "packing_list": "قائمة التعبئة",
+      "bill_of_lading": "بوليصة الشحن",
+      "certificate_of_origin": "شهادة المنشأ",
+      "purchase_order": "أمر الشراء",
+      "letter_of_credit": "اعتماد مستندي",
+      "insurance": "شهادة التأمين",
+      "shipping_bill": "بيان التصدير",
+      "other": "مستند آخر"
+    }
+  },
+  "catalogue": {
+    "title": "دليل المكوّنات",
+    "subtitle": "كل مكوّن أساسي بحالاته · بدّل المظهر والكثافة والاتجاه والذكاء الاصطناعي",
+    "theme": "المظهر",
+    "light": "فاتح",
+    "dark": "داكن",
+    "system": "النظام",
+    "density": "الكثافة",
+    "comfortable": "مريحة",
+    "compact": "مضغوطة",
+    "direction": "الاتجاه",
+    "ai": "الذكاء الاصطناعي مفعّل",
+    "jump": "انتقل إلى مجموعة",
+    "groupsNav": "المجموعات",
+    "groups": {
+      "actions": "الإجراءات",
+      "inputs": "المدخلات",
+      "pickers": "منتقيات المجال",
+      "display": "العرض",
+      "overlays": "الطبقات المنبثقة",
+      "charts": "الرسوم البيانية",
+      "map": "الخريطة",
+      "documents": "المستندات",
+      "ai": "الذكاء الاصطناعي"
+    },
+    "desc": {
+      "actions": "تسميات تبدأ بفعل وتذكر النتيجة. إجراء رئيسي واحد لكل عرض؛ ونمط الذكاء الاصطناعي لعمل الذكاء الاصطناعي فقط.",
+      "inputs": "قيم دقيقة: المبالغ والكميات سلاسل عشرية، والتواريخ صريحة بشأن منطقتها الزمنية.",
+      "pickers": "بيانات مرجعية من الواجهة البرمجية (بيانات تجريبية في العرض): دول وعملات ISO، وموانئ UN/LOCODE، ومصطلحات Incoterms 2020، وHS، والوحدات، وحاويات ISO 6346.",
+      "display": "اللون يحمل معنى فقط. القيم الناقصة تظهر «غير مذكور»؛ والمحجوبة «مخفي لدورك».",
+      "overlays": "Esc يغلق، والتركيز يعود إلى العنصر المُشغِّل، والهواتف تحصل على لوحات بعرض كامل.",
+      "charts": "علامات رفيعة، ومحور واحد، ومفتاح لسلسلتين أو أكثر، وعرض جدولي لكل رسم. تُحمَّل عند الحاجة.",
+      "map": "الموانئ والسفن على خريطة عالم منقّطة هادئة. تُحمَّل عند الحاجة.",
+      "documents": "قراءة المستندات مع مربعات الأدلة، ومعاينات مولّدة على ورق أبيض، ورفع الملفات مع شريط التقدم.",
+      "ai": "التدرّج اللوني يميّز عمل الذكاء الاصطناعي فقط. لكل قيمة من الذكاء الاصطناعي دليل ونسبة ثقة؛ لا شيء يُحفظ أو يُرسَل من تلقاء نفسه."
+    },
+    "states": {
+      "variants": "الأنماط",
+      "sizes": "الأحجام",
+      "states": "الحالات"
+    },
+    "notes": {
+      "iconButton": "بتسمية + تلميح",
+      "split": "الإجراء الرئيسي + البدائل",
+      "buttonLink": "التنقل",
+      "kbd": "⌘ على Mac، وCtrl على غيره",
+      "exact": "سلاسل عشرية، لا أرقام عائمة أبدًا",
+      "money": "الوحدات الفرعية وفق ISO 4217",
+      "quantity": "تحويلات دقيقة",
+      "dates": "تقويم بلوحة المفاتيح · مناطق زمنية",
+      "combobox": "اكتب للتصفية · أنشئ جديدًا",
+      "slider": "نادر",
+      "fileDrop": "أفلت أو تصفّح أو الصق",
+      "party": "ابحث بالاسم أو الرقم الضريبي · أنشئ مباشرة",
+      "port": "نحو 300 ميناء رئيسي",
+      "incoterm": "تلميح المخاطر والتكلفة",
+      "hs": "منظمة الجمارك العالمية + التعرفة الوطنية",
+      "tracks": "العمليات · المستندات · المالية · التنظيمي",
+      "moneyText": "دقيق، والرمز باهت بعده",
+      "countdown": "> 48 س عادي · ≤ 48 س تحذير · ≤ 6 س حرج",
+      "kv": "غير مذكور · مخفي لدورك",
+      "diff": "الحقل القديم ← الجديد",
+      "dialog": "تأكيد بالكتابة للإجراءات التي لا يمكن التراجع عنها",
+      "menus": "الأسهم، والكتابة للانتقال، والقوائم الفرعية",
+      "toast": "مع عدّاد تنازلي للتراجع",
+      "chartTable": "التمرير، ومفتاحا ← →، أو اعرض الجدول",
+      "map": "السحب، و+/−، ومفاتيح الأسهم",
+      "pdf": "انقر حقلًا أو مربعًا",
+      "paper": "أبيض دائمًا",
+      "uploader": "سمِّ ملفًا *fail* لترى خطأً",
+      "suggestion": "Tab للقبول · Esc للرفض",
+      "draft": "POST /ai/drafts · لا شيء يُحفظ",
+      "approval": "ركّز على بطاقة: A · E · R"
+    }
+  }
+}

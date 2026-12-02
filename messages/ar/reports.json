@@ -1,0 +1,960 @@
+{
+  "catalogue": {
+    "title": "التقارير",
+    "subtitle": "كل رقم من السجلات التي تحتفظ بها بالفعل. صفِّ وجمّع وارسم وصدّر واحفظ وجدوِل.",
+    "search": "ابحث عن تقرير",
+    "categories": {
+      "sales": "المبيعات",
+      "shipments": "الشحنات",
+      "money": "المالية",
+      "compliance": "الامتثال"
+    },
+    "savedViews": "{count, plural, =0 {لا عروض محفوظة} one {عرض محفوظ واحد} two {عرضان محفوظان} few {# عروض محفوظة} many {# عرضًا محفوظًا} other {# عرض محفوظ}}",
+    "schedules": "{count, plural, =0 {غير مجدول} one {يُرسل وفق جدول واحد} two {يُرسل وفق جدولين} few {يُرسل وفق # جداول} many {يُرسل وفق # جدولًا} other {يُرسل وفق # جدول}}",
+    "unavailable": {
+      "forbidden": "دورك لا يسمح بفتح هذا التقرير",
+      "pack_not_enabled": "غير مستخدم في حزم دولك"
+    },
+    "hiddenColumns": "{count, plural, one {عمود واحد مخفي لدورك} two {عمودان مخفيان لدورك} few {# أعمدة مخفية لدورك} many {# عمودًا مخفيًا لدورك} other {# عمود مخفي لدورك}}",
+    "dashboards": "لوحات المعلومات",
+    "schedulesLink": "التقارير المجدولة",
+    "ask": "اسأل بالكلمات",
+    "allReports": "كل التقارير",
+    "allSchedules": "كل التقارير المجدولة",
+    "noMatch": "لا تقرير يطابق «{q}».",
+    "noSchedules": "لا شيء مجدول بعد. افتح تقريرًا واختر «جدوِل هذا التقرير».",
+    "noViews": "احفظ عرضًا من أي تقرير لتجده هنا.",
+    "openReport": "افتح التقرير: {name}",
+    "pausedCount": "{count, plural, one {جدول واحد متوقف مؤقتًا} two {جدولان متوقفان مؤقتًا} few {# جداول متوقفة مؤقتًا} many {# جدولًا متوقفًا مؤقتًا} other {# جدول متوقف مؤقتًا}}",
+    "scheduled": "القادم",
+    "subtitleShort": "أرقام من السجلات التي تحتفظ بها بالفعل",
+    "waitingApproval": "{count, plural, one {جدول واحد بانتظار الموافقة} two {جدولان بانتظار الموافقة} few {# جداول بانتظار الموافقة} many {# جدولًا بانتظار الموافقة} other {# جدول بانتظار الموافقة}}"
+  },
+  "reports": {
+    "order-book": {
+      "title": "دفتر الطلبات",
+      "description": "أوامر البيع المفتوحة بندًا بندًا: المطلوب والمشحون والرصيد، مع التأخير عن الموعد الموعود."
+    },
+    "shipment-register": {
+      "title": "سجل الشحنات",
+      "description": "كل شحنة بتواريخها ومسارات الحالة الأربعة والاستثناءات المفتوحة."
+    },
+    "pending-documents": {
+      "title": "المستندات المعلّقة",
+      "description": "المستندات المطلوبة غير الجاهزة بعد، حسب الشحنة والمسؤول والموعد النهائي."
+    },
+    "ageing": {
+      "title": "أعمار المستحقات",
+      "description": "ما يدين به كل مشترٍ، في فئات عمرية، بعملة الفاتورة وبعملتك الأساسية."
+    },
+    "realisation": {
+      "title": "التحصيل المعلّق",
+      "description": "بيانات التصدير التي لم تُستلم متحصلاتها بالكامل بعد، حسب تاريخ الاستحقاق."
+    },
+    "incentives": {
+      "title": "الحوافز المعلّقة",
+      "description": "مطالبات حوافز التصدير حسب البرنامج والحالة، مع ما لم يصل بعد."
+    },
+    "export-register": {
+      "title": "سجل الصادرات",
+      "description": "كل فاتورة تصدير مع بيانها وميناءها ومشتريها ورمز HS وقيمة FOB وبوليصة الشحن والمتحصلات."
+    },
+    "lc": {
+      "title": "سجل الاعتمادات",
+      "description": "الاعتمادات المستندية مع المتبقي للسحب والمواعيد المهمة: الانتهاء، وآخر موعد للشحن، والتقديم."
+    },
+    "sales": {
+      "title": "تحليل المبيعات",
+      "description": "الطلبات حسب المنتج أو الدولة أو المشتري أو مندوب المبيعات أو الفترة، مقارنةً بالفترة السابقة."
+    },
+    "margin": {
+      "title": "الهامش حسب الشحنة",
+      "description": "الهامش المحسوب مقابل الهامش الفعلي لكل شحنة، ومصدر الفرق."
+    },
+    "freight": {
+      "title": "تكلفة الشحن واللوجستيات",
+      "description": "تكلفة نقل البضائع حسب المسار والناقل ووسيط الشحن: لكل حاوية، ومدة العبور، ونسبة الالتزام بالمواعيد."
+    },
+    "licences": {
+      "title": "التزامات التراخيص",
+      "description": "التزامات التصدير مقابل تراخيص الاستيراد المعفاة من الرسوم: المطلوب والمستوفى والمتبقي وموعده."
+    }
+  },
+  "columns": {
+    "order-book": {
+      "order": "الطلب",
+      "buyer": "المشتري",
+      "product": "المنتج",
+      "ordered": "المطلوب",
+      "shipped": "المشحون",
+      "balance": "الرصيد",
+      "fulfilment": "نسبة الشحن ٪",
+      "balance_value": "قيمة الرصيد",
+      "balance_value_base": "قيمة الرصيد (الأساسية)",
+      "promised": "تاريخ الشحن الموعود",
+      "delay_days": "التأخير",
+      "salesperson": "مندوب المبيعات",
+      "status": "الحالة",
+      "order_date": "تاريخ الطلب"
+    },
+    "shipment-register": {
+      "shipment": "الشحنة",
+      "buyer": "المشتري",
+      "phase": "المرحلة",
+      "tracks": "المسارات",
+      "pol": "ميناء التحميل",
+      "pod": "ميناء التفريغ",
+      "mode": "الوسيلة",
+      "carrier": "الناقل",
+      "etd": "المغادرة المتوقعة",
+      "eta": "الوصول المتوقع",
+      "atd": "أبحرت",
+      "containers": "الحاويات",
+      "exceptions": "الاستثناءات",
+      "value": "القيمة",
+      "value_base": "القيمة (الأساسية)",
+      "owner": "المسؤول"
+    },
+    "pending-documents": {
+      "shipment": "الشحنة",
+      "document": "المستند",
+      "status": "الحالة",
+      "owner": "المسؤول",
+      "due": "الموعد النهائي",
+      "blocking": "يعيق الشحن",
+      "buyer": "المشتري",
+      "etd": "المغادرة المتوقعة"
+    },
+    "ageing": {
+      "buyer": "المشتري",
+      "currency": "العملة",
+      "invoices": "الفواتير",
+      "current": "غير مستحقة",
+      "1_30": "1–30 يومًا",
+      "31_60": "31–60 يومًا",
+      "61_90": "61–90 يومًا",
+      "90_plus": "أكثر من 90 يومًا",
+      "total": "الإجمالي",
+      "total_base": "الإجمالي (الأساسي)",
+      "secured": "مضمونة باعتماد"
+    },
+    "realisation": {
+      "declaration": "البيان",
+      "declaration_date": "تاريخ البيان",
+      "shipment": "الشحنة",
+      "buyer": "المشتري",
+      "invoice_value": "قيمة الفاتورة",
+      "realised": "المستلم",
+      "outstanding": "القائم",
+      "outstanding_base": "القائم (الأساسي)",
+      "due": "مستحق بحلول",
+      "status": "الحالة",
+      "certificate": "الشهادة"
+    },
+    "incentives": {
+      "declaration": "البيان",
+      "shipment": "الشحنة",
+      "scheme": "البرنامج",
+      "amount": "المبلغ",
+      "status": "الحالة",
+      "claimed_on": "تاريخ المطالبة",
+      "credited_on": "تاريخ القيد",
+      "age_days": "الأيام منذ الشحن"
+    },
+    "export-register": {
+      "invoice": "الفاتورة",
+      "invoice_date": "تاريخ الفاتورة",
+      "declaration": "البيان",
+      "declaration_date": "تاريخ البيان",
+      "port": "الميناء",
+      "buyer": "المشتري",
+      "country": "الوجهة",
+      "hs_code": "رمز HS",
+      "fob": "FOB",
+      "fob_base": "FOB (الأساسية)",
+      "bl": "بوليصة الشحن",
+      "realisation": "المتحصلات",
+      "certificate": "الشهادة"
+    },
+    "lc": {
+      "lc": "الاعتماد",
+      "buyer": "طالب الاعتماد",
+      "bank": "البنك المُصدر",
+      "amount": "المبلغ",
+      "utilised": "المسحوب",
+      "balance": "الرصيد",
+      "balance_base": "الرصيد (الأساسي)",
+      "latest_shipment": "آخر موعد للشحن",
+      "expiry": "الانتهاء",
+      "presentation_days": "أيام التقديم",
+      "status": "الحالة"
+    },
+    "sales": {
+      "dimension": "الاسم",
+      "orders": "الطلبات",
+      "quantity": "الكمية",
+      "value_base": "القيمة (الأساسية)",
+      "previous_base": "الفترة السابقة",
+      "change": "التغيّر",
+      "share": "الحصة"
+    },
+    "margin": {
+      "shipment": "الشحنة",
+      "buyer": "المشتري",
+      "revenue_base": "الإيرادات",
+      "costed_cost_base": "التكلفة المحسوبة",
+      "costed_margin": "الهامش المحسوب",
+      "actual_cost_base": "التكلفة الفعلية",
+      "actual_margin": "الهامش الفعلي",
+      "variance_base": "الفرق",
+      "variance_driver": "السبب الرئيسي",
+      "etd": "المغادرة المتوقعة"
+    },
+    "freight": {
+      "shipment": "الشحنة",
+      "lane": "المسار",
+      "carrier": "الناقل",
+      "forwarder": "وسيط الشحن",
+      "teu": "TEU",
+      "freight_base": "الشحن",
+      "local_base": "الرسوم المحلية",
+      "per_teu_base": "لكل TEU",
+      "transit_days": "أيام العبور",
+      "on_time": "في الموعد",
+      "etd": "المغادرة المتوقعة"
+    },
+    "licences": {
+      "licence": "الترخيص",
+      "type": "النوع",
+      "issued": "تاريخ الإصدار",
+      "eo_required_base": "الالتزام",
+      "eo_fulfilled_base": "المستوفى",
+      "eo_balance_base": "المتبقي للتصدير",
+      "fulfilled": "نسبة الاستيفاء ٪",
+      "eo_deadline": "ينتهي الالتزام",
+      "status": "الحالة"
+    }
+  },
+  "filters": {
+    "order-book": {
+      "buyer": "المشتري",
+      "country": "دولة المشتري",
+      "salesperson": "مندوب المبيعات",
+      "status": "الحالة",
+      "promised": "تاريخ الشحن الموعود",
+      "delayed": "المتأخرة فقط",
+      "currency": "العملة"
+    },
+    "shipment-register": {
+      "phase": "المرحلة",
+      "etd": "المغادرة المتوقعة",
+      "buyer": "المشتري",
+      "country": "دولة الوجهة",
+      "carrier": "الناقل",
+      "mode": "الوسيلة",
+      "has_exceptions": "مع استثناءات"
+    },
+    "pending-documents": {
+      "owner": "المسؤول",
+      "document": "المستند",
+      "status": "الحالة",
+      "due": "الموعد النهائي",
+      "overdue": "المتأخرة فقط",
+      "blocking": "المعيقة فقط"
+    },
+    "ageing": {
+      "currency": "العملة",
+      "overdue_only": "المتأخرة فقط"
+    },
+    "realisation": {
+      "due": "مستحق بحلول",
+      "status": "الحالة",
+      "buyer": "المشتري",
+      "currency": "العملة",
+      "overdue": "المتأخرة فقط"
+    },
+    "incentives": {
+      "scheme": "البرنامج",
+      "status": "الحالة",
+      "shipped": "تاريخ الشحن"
+    },
+    "export-register": {
+      "invoice_date": "تاريخ الفاتورة",
+      "buyer": "المشتري",
+      "country": "الوجهة",
+      "port": "الميناء",
+      "currency": "العملة",
+      "hs_code": "رمز HS يبدأ بـ",
+      "realisation": "المتحصلات"
+    },
+    "lc": {
+      "status": "الحالة",
+      "expiry": "الانتهاء",
+      "buyer": "طالب الاعتماد",
+      "currency": "العملة"
+    },
+    "sales": {
+      "period": "الفترة",
+      "compare": "قارن مع",
+      "country": "دولة المشتري",
+      "category": "فئة المنتج",
+      "salesperson": "مندوب المبيعات"
+    },
+    "margin": {
+      "etd": "المغادرة المتوقعة",
+      "buyer": "المشتري",
+      "below_costed": "تحت الهامش المحسوب"
+    },
+    "freight": {
+      "etd": "المغادرة المتوقعة",
+      "carrier": "الناقل",
+      "forwarder": "وسيط الشحن",
+      "mode": "الوسيلة"
+    },
+    "licences": {
+      "type": "النوع",
+      "status": "الحالة",
+      "eo_deadline": "ينتهي الالتزام"
+    },
+    "ui": {
+      "any": "أي",
+      "clearOne": "امسح {name}",
+      "contains": "يحتوي على…",
+      "filters": "عوامل التصفية",
+      "filtersCount": "عوامل التصفية ({count})",
+      "find": "ابحث",
+      "from": "من {date}",
+      "noChoices": "لا شيء للاختيار",
+      "openSheet": "{count, plural, =0 {افتح عوامل التصفية} one {افتح عوامل التصفية، واحد محدد} two {افتح عوامل التصفية، اثنان محددان} few {افتح عوامل التصفية، # محددة} many {افتح عوامل التصفية، # محددًا} other {افتح عوامل التصفية، # محدد}}",
+      "showResults": "اعرض النتائج",
+      "startsWith": "يبدأ بـ…",
+      "until": "حتى {date}"
+    }
+  },
+  "groupBy": {
+    "order-book": {
+      "buyer": "المشتري",
+      "product": "المنتج",
+      "salesperson": "مندوب المبيعات",
+      "country": "دولة المشتري",
+      "promised_month": "شهر الشحن الموعود"
+    },
+    "shipment-register": {
+      "phase": "المرحلة",
+      "buyer": "المشتري",
+      "carrier": "الناقل",
+      "country": "دولة الوجهة",
+      "etd_month": "شهر المغادرة"
+    },
+    "pending-documents": {
+      "shipment": "الشحنة",
+      "owner": "المسؤول",
+      "document": "المستند",
+      "status": "الحالة"
+    },
+    "ageing": {
+      "currency": "العملة"
+    },
+    "realisation": {
+      "due_month": "شهر الاستحقاق",
+      "buyer": "المشتري",
+      "currency": "العملة",
+      "status": "الحالة"
+    },
+    "incentives": {
+      "scheme": "البرنامج",
+      "status": "الحالة",
+      "shipped_month": "شهر الشحن"
+    },
+    "export-register": {
+      "invoice_month": "شهر الفاتورة",
+      "buyer": "المشتري",
+      "country": "الوجهة",
+      "port": "الميناء",
+      "hs_chapter": "فصل HS"
+    },
+    "lc": {
+      "buyer": "طالب الاعتماد",
+      "bank": "البنك المُصدر",
+      "currency": "العملة",
+      "status": "الحالة",
+      "expiry_month": "شهر الانتهاء"
+    },
+    "sales": {
+      "product": "المنتج",
+      "category": "الفئة",
+      "country": "الدولة",
+      "buyer": "المشتري",
+      "salesperson": "مندوب المبيعات",
+      "month": "الشهر",
+      "quarter": "الربع"
+    },
+    "margin": {
+      "buyer": "المشتري",
+      "etd_month": "شهر المغادرة",
+      "variance_driver": "السبب الرئيسي"
+    },
+    "freight": {
+      "lane": "المسار",
+      "carrier": "الناقل",
+      "forwarder": "وسيط الشحن",
+      "etd_month": "شهر المغادرة"
+    },
+    "licences": {
+      "type": "النوع",
+      "status": "الحالة"
+    }
+  },
+  "status": {
+    "planning": "التخطيط",
+    "pre_shipment": "ما قبل الشحن",
+    "in_transit": "في الطريق",
+    "post_shipment": "ما بعد الشحن",
+    "closed": "مغلقة",
+    "on_hold": "معلّقة",
+    "confirmed": "مؤكَّد",
+    "part_shipped": "مشحون جزئيًا",
+    "missing": "ناقص",
+    "draft": "مسودة",
+    "in_review": "قيد المراجعة",
+    "rejected": "مرفوض",
+    "open": "مفتوح",
+    "part_realised": "مستلم جزئيًا",
+    "overdue": "متأخر",
+    "extension_requested": "طُلب التمديد",
+    "realised": "مستلم",
+    "not_claimed": "لم يُطالب به",
+    "claimed": "مُطالب به",
+    "sanctioned": "معتمد",
+    "credited": "مقيَّد",
+    "advised": "مُبلَّغ",
+    "partly_utilised": "مسحوب جزئيًا",
+    "fully_utilised": "مسحوب بالكامل",
+    "expired": "منتهي الصلاحية",
+    "eo_fulfilled": "استُوفي الالتزام",
+    "redeemed": "مُسترد",
+    "lapsed": "سقط",
+    "sea_fcl": "بحري، حاوية كاملة",
+    "sea_lcl": "بحري، حاوية مشتركة",
+    "air": "جوي",
+    "freight": "الشحن",
+    "purchase": "تكلفة الشراء",
+    "fx": "سعر الصرف",
+    "duties": "الرسوم",
+    "other": "أخرى",
+    "none": "لا تغيير"
+  },
+  "documents": {
+    "commercial_invoice": "فاتورة تجارية",
+    "packing_list": "قائمة التعبئة",
+    "certificate_of_origin": "شهادة المنشأ",
+    "bill_of_lading": "بوليصة الشحن",
+    "insurance_certificate": "شهادة التأمين",
+    "phytosanitary": "شهادة الصحة النباتية",
+    "inspection_certificate": "شهادة الفحص",
+    "shipping_instructions": "تعليمات الشحن",
+    "vgm": "الكتلة الإجمالية المتحقَّق منها"
+  },
+  "schemes": {
+    "rodtep": "RoDTEP",
+    "drawback": "استرداد الرسوم الجمركية",
+    "rosctl": "RoSCTL"
+  },
+  "licenceTypes": {
+    "advance_authorisation": "Advance Authorisation",
+    "epcg": "EPCG"
+  },
+  "buckets": {
+    "current": "غير مستحقة",
+    "1_30": "1–30 يومًا",
+    "31_60": "31–60 يومًا",
+    "61_90": "61–90 يومًا",
+    "90_plus": "أكثر من 90 يومًا"
+  },
+  "compare": {
+    "previous_period": "الفترة السابقة",
+    "previous_year": "الفترة نفسها من العام الماضي",
+    "none": "بلا مقارنة"
+  },
+  "presets": {
+    "today": "اليوم",
+    "last_7": "آخر 7 أيام",
+    "last_30": "آخر 30 يومًا",
+    "last_90": "آخر 90 يومًا",
+    "next_30": "الأيام الـ 30 القادمة",
+    "this_month": "هذا الشهر",
+    "last_month": "الشهر الماضي",
+    "this_quarter": "هذا الربع",
+    "last_quarter": "الربع الماضي",
+    "this_fy": "هذه السنة المالية",
+    "last_fy": "السنة المالية الماضية",
+    "ytd": "منذ بداية العام",
+    "custom": "نطاق مخصص"
+  },
+  "viewer": {
+    "asOf": "بتاريخ {date} · {zone}",
+    "rows": "{count, plural, =0 {لا صفوف} one {صف واحد} two {صفّان} few {# صفوف} many {# صفًا} other {# صف}}",
+    "groupBy": "التجميع حسب",
+    "noGrouping": "بلا تجميع",
+    "sort": "الترتيب",
+    "columns": "الأعمدة",
+    "show": {
+      "table": "جدول",
+      "chart": "رسم بياني",
+      "both": "رسم بياني وجدول",
+      "bothShort": "كلاهما"
+    },
+    "total": "الإجمالي",
+    "subtotal": "المجموع الفرعي",
+    "other": "أخرى",
+    "baseNote": "أرقام العملة الأساسية بأسعار {source} بتاريخ {date}",
+    "missingRates": "لا يوجد سعر صرف لـ {currencies}. تُستبعد تلك المبالغ من مجاميع العملة الأساسية.",
+    "hiddenForRole": "مخفي لدورك",
+    "loadMore": "اعرض مزيدًا من الصفوف",
+    "empty": {
+      "title": "لا شيء يطابق عوامل التصفية هذه",
+      "body": "امسح عامل تصفية أو وسّع نطاق التواريخ.",
+      "clear": "امسح عوامل التصفية",
+      "nothing": "لا شيء في هذا التقرير بعد."
+    },
+    "notAvailable": {
+      "forbidden": "يحتاج هذا التقرير إلى صلاحية ليست لدى دورك.",
+      "pack": "ينطبق هذا التقرير على {packs} فقط.",
+      "packTitle": "غير مستخدم في مساحة العمل هذه"
+    },
+    "openRecord": "افتح {ref}",
+    "days": "{count, plural, one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+    "late": "{count, plural, one {متأخر يومًا واحدًا} two {متأخر يومين} few {متأخر # أيام} many {متأخر # يومًا} other {متأخر # يوم}}",
+    "left": "{count, plural, one {متبقٍ يوم واحد} two {متبقٍ يومان} few {متبقٍ # أيام} many {متبقٍ # يومًا} other {متبقٍ # يوم}}",
+    "rate": "{rate} في {date}",
+    "addRate": "أضف سعرًا",
+    "agg": {
+      "avg": "المتوسط",
+      "max": "الأطول"
+    },
+    "analyseBy": "حلّل حسب",
+    "backToReports": "العودة إلى التقارير",
+    "chartLabel": "الرسم البياني",
+    "copyLink": "انسخ الرابط",
+    "inTime": "خلال {when}",
+    "linkCopied": "تم نسخ الرابط",
+    "linkFailed": "تعذّر نسخ الرابط",
+    "matching": "الصفوف",
+    "missed": "متأخر {when}",
+    "more": "إجراءات أخرى",
+    "no": "لا",
+    "yes": "نعم",
+    "notStated": "غير مذكور",
+    "print": "طباعة",
+    "rateItem": "1 {currency} = {rate} {base}",
+    "rateSource": "الأسعار",
+    "resetColumns": "أعد إلى الافتراضي",
+    "rowsOf": "{count} من {total} صف",
+    "search": "ابحث في هذا التقرير",
+    "searchPlaceholder": "بحث",
+    "showLabel": "عرض",
+    "tableLabel": "الصفوف",
+    "today": "مستحق اليوم",
+    "tryAgain": "حاول مرة أخرى",
+    "updated": "حُدّث للتو",
+    "lanes": {
+      "ops": "العمليات",
+      "documents": "المستندات",
+      "money": "المالية",
+      "regulatory": "التنظيمي"
+    },
+    "trackState": {
+      "done": "تم",
+      "active": "قيد التنفيذ",
+      "waiting": "بالانتظار",
+      "blocked": "معاق",
+      "not_started": "لم يبدأ"
+    },
+    "salesPeriodHint": "اختر فترة لمقارنة كل رقم بما قبله.",
+    "salesCompareFy": "هذه السنة المالية مقابل الماضية"
+  },
+  "views": {
+    "title": "العروض المحفوظة",
+    "save": "احفظ العرض",
+    "saveChanges": "احفظ التغييرات",
+    "saveAs": "احفظ كعرض جديد",
+    "rename": "إعادة تسمية",
+    "delete": "احذف العرض",
+    "name": "اسم العرض",
+    "scope": {
+      "user": "أنا فقط",
+      "team": "كل من في مساحة العمل"
+    },
+    "deleteConfirm": "حذف «{name}»؟",
+    "inUse": "ما زالت تقارير مجدولة أو لوحات معلومات تستخدم هذا العرض. غيّرها أولًا.",
+    "saved": "تم حفظ العرض",
+    "deleted": "تم حذف العرض",
+    "unsaved": "تغييرات غير محفوظة",
+    "cancel": "إلغاء",
+    "default": "العرض الافتراضي",
+    "deleteHelp": "يفقده كل من شُورك معه. لا تتغير التقارير وبياناتها.",
+    "gotIt": "حسنًا",
+    "inUseTitle": "ما زال هذا العرض مستخدمًا",
+    "menuLabel": "العروض المحفوظة: {name}",
+    "nameRequired": "سمِّ العرض",
+    "saveHelp": "يحتفظ بعوامل التصفية والتجميع والترتيب والأعمدة والرسم البياني.",
+    "saveTitle": "احفظ هذا العرض",
+    "teamShort": "الفريق",
+    "updatedAgo": "حُدّث {when}",
+    "who": "من يراه"
+  },
+  "export": {
+    "action": "تصدير",
+    "format": {
+      "xlsx": "Excel",
+      "csv": "CSV",
+      "pdf": "PDF"
+    },
+    "preparing": "جارٍ تجهيز {name}…",
+    "ready": "{name} جاهز",
+    "download": "تنزيل",
+    "failed": "لم يكتمل التصدير. حاول مرة أخرى.",
+    "scope": "الأعمدة كما تظهر، مع تطبيق عوامل التصفية",
+    "errors": {
+      "formatNotAllowed": "لا يمكن تصدير هذا التقرير بتلك الصيغة.",
+      "tooManyRowsForPdf": "يتسع ملف PDF لـ 2,000 صف كحد أقصى. صدّر إلى Excel بدلًا من ذلك.",
+      "tooManyColumnsForPdf": "يتسع ملف PDF لـ 14 عمودًا كحد أقصى. أخفِ بعضها، أو صدّر إلى Excel.",
+      "nothingToExport": "لا صفوف للتصدير."
+    },
+    "short": {
+      "formatNotAllowed": "غير متاح لهذا التقرير",
+      "tooManyRowsForPdf": "صفوف كثيرة جدًا",
+      "tooManyColumnsForPdf": "أعمدة كثيرة جدًا",
+      "nothingToExport": "لا صفوف"
+    }
+  },
+  "schedule": {
+    "title": "جدوِل التقرير",
+    "list": "التقارير المجدولة",
+    "new": "جدوِل هذا التقرير",
+    "edit": "عدّل الجدول",
+    "name": "الاسم",
+    "report": "التقرير",
+    "view": "العرض المحفوظ",
+    "dashboard": "لوحة المعلومات",
+    "frequency": {
+      "daily": "كل يوم",
+      "weekly": "كل أسبوع",
+      "monthly": "كل شهر"
+    },
+    "weekdays": "في",
+    "dayOfMonth": "في اليوم",
+    "lastDay": "آخر يوم في الشهر",
+    "time": "الساعة",
+    "timezone": "المنطقة الزمنية",
+    "format": "أرسله كـ",
+    "recipients": "أرسله إلى",
+    "addRecipient": "أضف شخصًا أو بريدًا إلكترونيًا",
+    "subject": "الموضوع",
+    "message": "الرسالة",
+    "skipIfEmpty": "لا ترسل عندما يكون التقرير فارغًا",
+    "external": "من خارج الشركة",
+    "needsApproval": "رسائل البريد إلى خارج الشركة تحتاج إلى موافقة قبل الإرسال الأول.",
+    "create": "جدوِل التقرير",
+    "createForApproval": "جدوِل واطلب الموافقة",
+    "saveChanges": "احفظ التغييرات",
+    "pause": "أوقف مؤقتًا",
+    "resume": "استأنف",
+    "sendNow": "أرسل الآن",
+    "archive": "أرشفة",
+    "restore": "استعادة",
+    "approve": "اعتمد الجدول",
+    "reject": "ارفض",
+    "rejectReason": "لماذا لا؟",
+    "nextRun": "التالي: {when}",
+    "lastRun": "آخر إرسال {when}",
+    "never": "لم يُرسل بعد",
+    "status": {
+      "pending_approval": "بانتظار الموافقة",
+      "active": "نشط",
+      "paused": "متوقف مؤقتًا",
+      "rejected": "مرفوض",
+      "archived": "مؤرشف"
+    },
+    "runStatus": {
+      "sent": "أُرسل",
+      "skipped_empty": "تُخطي (لا صفوف)",
+      "failed": "فشل"
+    },
+    "runs": "عمليات الإرسال الأخيرة",
+    "trigger": {
+      "schedule": "حسب الجدول",
+      "manual": "أُرسل يدويًا"
+    },
+    "sent": "أُرسل إلى {count, plural, one {شخص واحد} two {شخصين} few {# أشخاص} many {# شخصًا} other {# شخص}}",
+    "errors": {
+      "nameRequired": "سمِّه",
+      "nameTooLong": "اجعل الاسم أقصر",
+      "targetRequired": "اختر تقريرًا أو لوحة معلومات",
+      "cadenceRequired": "اختر موعد الإرسال",
+      "timeInvalid": "استخدم وقتًا مثل 08:30",
+      "timezoneInvalid": "اختر منطقة زمنية",
+      "weekdaysRequired": "اختر يومًا واحدًا على الأقل",
+      "weekdaysInvalid": "اختر أيامًا من الأسبوع",
+      "dayOfMonthInvalid": "اختر يومًا من 1 إلى 28، أو آخر يوم",
+      "frequencyInvalid": "اختر يوميًا أو أسبوعيًا أو شهريًا",
+      "formatNotAllowed": "لا يمكن إرسال هذا التقرير بتلك الصيغة",
+      "recipientsRequired": "أضف مستلمًا واحدًا على الأقل",
+      "tooManyRecipients": "20 مستلمًا كحد أقصى",
+      "emailInvalid": "أدخل عنوان بريد إلكتروني",
+      "emailDuplicate": "هذا العنوان في القائمة بالفعل",
+      "subjectTooLong": "اجعل الموضوع أقصر",
+      "messageTooLong": "اجعل الرسالة أقصر"
+    },
+    "actionsFor": "إجراءات {name}",
+    "approved": "تمت الموافقة. يُرسل وفق الجدول الآن.",
+    "archived": "تمت أرشفة الجدول",
+    "cadence": {
+      "daily": "كل يوم الساعة {time}",
+      "weekly": "{days} الساعة {time}",
+      "monthly": "اليوم {day} من كل شهر الساعة {time}",
+      "monthlyLast": "آخر يوم من كل شهر الساعة {time}"
+    },
+    "chooseReport": "اختر تقريرًا",
+    "cols": {
+      "name": "الاسم",
+      "what": "يرسل",
+      "when": "متى",
+      "to": "إلى",
+      "status": "الحالة",
+      "next": "الإرسال التالي",
+      "last": "آخر إرسال",
+      "actions": "الإجراءات"
+    },
+    "days": {
+      "1": "الاثنين",
+      "2": "الثلاثاء",
+      "3": "الأربعاء",
+      "4": "الخميس",
+      "5": "الجمعة",
+      "6": "السبت",
+      "7": "الأحد"
+    },
+    "daysShort": {
+      "1": "إثن",
+      "2": "ثلا",
+      "3": "أرب",
+      "4": "خمي",
+      "5": "جمع",
+      "6": "سبت",
+      "7": "أحد"
+    },
+    "defaultView": "التقرير كما يُفتح",
+    "editAndAsk": "عدّل واطلب مجددًا",
+    "help": "يُرسل التقرير كملف بعوامل تصفية العرض الذي تختاره.",
+    "insideOnly": "يتلقاه فقط الأشخاص في مساحة عملك.",
+    "listMeta": "التقارير ولوحات المعلومات المرسلة بالبريد وفق جدول",
+    "namePlaceholder": "مثال: دفتر الطلبات يوم الاثنين",
+    "noNextRun": "اختر موعد الإرسال لترى الإرسال التالي.",
+    "none": "لا شيء مجدول بعد",
+    "noneMatch": "لا جداول مطابقة",
+    "noneBody": "أرسل تقريرًا أو لوحة معلومات بالبريد كل يوم أو أسبوع أو شهر. العناوين الخارجية تحتاج إلى موافقة أولًا.",
+    "outsideCount": "{count, plural, one {# من الخارج} other {# من الخارج}}",
+    "paused": "توقف الجدول مؤقتًا",
+    "pendingBanner": "بانتظار موافِق. لا يُرسل شيء حتى ذلك الحين.",
+    "quick": {
+      "all": "الكل",
+      "mine": "جداولي",
+      "archived": "المؤرشفة",
+      "label": "عرض"
+    },
+    "recipientsHint": "أشخاص في مساحة عملك، أو أي عنوان بريد إلكتروني. اضغط Enter بعد كل منها.",
+    "rejectTitle": "رفض «{name}»؟",
+    "rejected": "رُفض الجدول",
+    "rejectedBanner": "مرفوض: {reason}",
+    "removeRecipient": "أزل {name}",
+    "reopens": "أضفت عنوانًا من خارج الشركة. ينتظر الجدول موافقة مجددًا قبل الإرسال.",
+    "restored": "استُعيد الجدول. يبقى متوقفًا مؤقتًا حتى تستأنفه.",
+    "resumed": "استُؤنف الجدول",
+    "saveForApproval": "احفظ واطلب الموافقة",
+    "saved": "تمت جدولة التقرير",
+    "savedPending": "تمت الجدولة. ينتظر موافقة قبل الإرسال الأول.",
+    "search": "ابحث عن جدول",
+    "sendBlocked": "بانتظار الموافقة",
+    "short": "جدول",
+    "unsavedView": "تغييراتك غير المحفوظة على هذا العرض ليست جزءًا من الجدول. احفظ العرض أولًا لإرسال ما تراه بالضبط.",
+    "what": "ما يرسله",
+    "when": "متى",
+    "whenEmpty": "عندما يكون فارغًا",
+    "yourTime": "{when} بتوقيتك",
+    "noneMatchBody": "جرّب عامل تصفية آخر، أو امسح البحث.",
+    "showAll": "اعرض كل الجداول"
+  },
+  "dashboard": {
+    "title": "لوحات المعلومات",
+    "new": "لوحة معلومات جديدة",
+    "edit": "عدّل لوحة المعلومات",
+    "done": "تم",
+    "addWidget": "أضف عنصرًا",
+    "removeWidget": "أزل العنصر",
+    "moveUp": "انقل لأعلى",
+    "moveDown": "انقل لأسفل",
+    "makeDefault": "اجعلها الافتراضية للفريق",
+    "default": "افتراضية الفريق",
+    "scope": {
+      "user": "أنا فقط",
+      "team": "كل من في مساحة العمل"
+    },
+    "kinds": {
+      "kpi": "رقم",
+      "chart": "رسم بياني",
+      "table": "جدول"
+    },
+    "sizes": {
+      "s": "صغير",
+      "m": "متوسط",
+      "l": "عريض"
+    },
+    "measure": "اعرض",
+    "groupBy": "حسب",
+    "compare": "قارن بالفترة السابقة",
+    "vsPrevious": "{change} مقابل الفترة السابقة",
+    "archive": "أرشف لوحة المعلومات",
+    "archived": "تمت أرشفة لوحة المعلومات",
+    "inUse": "ما زالت تقارير مجدولة ترسل لوحة المعلومات هذه بالبريد. غيّرها أولًا.",
+    "empty": {
+      "title": "لا عناصر بعد",
+      "body": "أضف أرقامًا ورسومًا بيانية وجداول من أي تقرير."
+    },
+    "errors": {
+      "nameRequired": "سمِّه",
+      "nameTooLong": "اجعل الاسم أقصر",
+      "nameTaken": "توجد لوحة معلومات بهذا الاسم بالفعل",
+      "tooManyWidgets": "تتسع لوحة المعلومات لـ 12 عنصرًا كحد أقصى",
+      "unknownReport": "اختر تقريرًا",
+      "kindInvalid": "اختر نوع العنصر",
+      "measureInvalid": "اختر رقمًا للعرض",
+      "groupByInvalid": "لا يمكن تجميع هذا التقرير بهذه الطريقة",
+      "groupByRequired": "اختر ما يُرسم حسبه"
+    },
+    "add": "أضف العنصر",
+    "addHelp": "اختر تقريرًا، وما يُعرض، والحجم.",
+    "all": "كل لوحات المعلومات",
+    "anyTime": "أي وقت",
+    "archiveConfirm": "أرشفة «{name}»؟",
+    "archiveHelp": "تختفي من القائمة للجميع. يمكنك استعادتها لاحقًا.",
+    "archivedBanner": "لوحة المعلومات هذه مؤرشفة. استعدها لاستخدامها مجددًا.",
+    "compareNeedsPeriod": "اختر فترة أولًا.",
+    "copyOf": "نسخة من {name}",
+    "count": "عدد الصفوف",
+    "create": "أنشئ لوحة المعلومات",
+    "defaultSet": "أصبحت لوحة المعلومات الافتراضية للفريق",
+    "duplicate": "تكرار",
+    "editHelp": "{count, plural, one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}} · تُحفظ التغييرات أثناء العمل. Alt + مفاتيح الأسهم تنقل العنصر.",
+    "inUseTitle": "ما زالت تُرسل بالبريد وفق جدول",
+    "kind": "اعرض كـ",
+    "moveDownNamed": "انقل {name} لأسفل",
+    "moveUpNamed": "انقل {name} لأعلى",
+    "name": "الاسم",
+    "noPrevious": "لا رقم للفترة السابقة",
+    "none": "لا لوحات معلومات بعد",
+    "notAvailable": "هذا التقرير غير متاح في مساحة العمل هذه.",
+    "openFull": "افتح لوحة المعلومات",
+    "openReport": "افتح التقرير",
+    "openReportFor": "افتح التقرير وراء {name}",
+    "period": "الفترة",
+    "removeNamed": "أزل {name}",
+    "rename": "إعادة تسمية",
+    "restored": "استُعيدت لوحة المعلومات",
+    "schedule": "جدوِل",
+    "showArchived": "اعرض المؤرشف",
+    "size": "الحجم",
+    "subtitle": "أرقام ورسوم بيانية وجداول من أي تقرير، بنظرة واحدة",
+    "switch": "لوحة المعلومات",
+    "teamNeedsManage": "يمكن لمسؤولي مساحة العمل فقط مشاركة لوحات المعلومات مع الجميع.",
+    "updated": "حُدّثت {when}",
+    "widgetActions": "رتّب {name}",
+    "widgetCount": "{count, plural, =0 {لا عناصر} one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}",
+    "widgetFailed": "لم يُحمَّل هذا العنصر.",
+    "widgetTitle": "العنوان",
+    "explain": "اشرح مع Purser",
+    "explainQuestion": "اشرح لوحة المعلومات {name}: ما الذي تغيّر وما الذي يحتاج إلى انتباه؟",
+    "byTitle": "{report} حسب {by}",
+    "moreRows": "{count, plural, one {صف آخر} two {صفّان آخران} few {# صفوف أخرى} many {# صفًا آخر} other {# صف آخر}} في التقرير"
+  },
+  "ai": {
+    "ask": "اسأل بالكلمات",
+    "askPlaceholder": "مثال: أي المشترين في ألمانيا متأخرون في السداد؟",
+    "askAction": "ابحث عن التقرير",
+    "readAs": "فُهم كالتالي: {explanation}",
+    "open": "افتح هذا التقرير",
+    "notWhatIMeant": "تفسيرات أخرى",
+    "summary": "النتائج الرئيسية",
+    "summarise": "لخّص بالذكاء الاصطناعي",
+    "suggested": "اقتراح من الذكاء الاصطناعي",
+    "evidence": "اعرض {count, plural, one {الصف} two {الصفّين} few {# صفوف} many {# صفًا} other {# صف}}",
+    "off": "الذكاء الاصطناعي متوقف لمساحة العمل هذه. اختر تقريرًا من القائمة بدلًا من ذلك.",
+    "askHelp": "اطرح سؤالًا عن أرقامك. يُفتح التقرير المناسب بعوامل التصفية معبّأة؛ ولا يُشغَّل شيء آخر.",
+    "hide": "إخفاء",
+    "hideEvidence": "أخفِ الصفوف",
+    "nothing": "لا شيء لافت في هذه الصفوف.",
+    "question": "سؤالك"
+  },
+  "chart": {
+    "abovePlan": "أفضل من المحسوب",
+    "belowPlan": "أسوأ من المحسوب",
+    "category": "الفئة",
+    "empty": "لا شيء للرسم بعوامل التصفية هذه",
+    "failed": "لم يُحمَّل الرسم البياني. ما زال الجدول أدناه يحتوي على كل صف.",
+    "filterTo": "صفِّ إلى {name}",
+    "of": "من",
+    "open": "افتح {name}",
+    "previousPeriod": "الفترة السابقة",
+    "showChart": "اعرض الرسم البياني",
+    "showTable": "اعرض الجدول",
+    "thisPeriod": "هذه الفترة",
+    "value": "القيمة"
+  },
+  "charts": {
+    "order-book": "قيمة الرصيد حسب المشتري",
+    "shipment-register": "الشحنات حسب شهر المغادرة والمرحلة",
+    "pending-documents": "المستندات حسب المسؤول والحالة",
+    "ageing": "المستحقات حسب المشتري والعمر",
+    "realisation": "القائم حسب شهر الاستحقاق",
+    "incentives": "الحوافز حسب البرنامج والحالة",
+    "export-register": "قيمة FOB حسب شهر الفاتورة",
+    "lc": "الرصيد المتبقي للسحب حسب شهر الانتهاء",
+    "sales": "قيمة المبيعات",
+    "margin": "الفرق عن الهامش المحسوب",
+    "freight": "التكلفة لكل TEU حسب المسار",
+    "licences": "الالتزام المستوفى"
+  },
+  "facts": {
+    "balance_value_base": "قيمة الرصيد"
+  },
+  "packs": {
+    "IN": "الهند",
+    "BD": "بنغلاديش",
+    "LK": "سريلانكا",
+    "PK": "باكستان",
+    "NG": "نيجيريا",
+    "EG": "مصر",
+    "EU": "الاتحاد الأوروبي",
+    "US": "الولايات المتحدة"
+  },
+  "rates": {
+    "reference": "مرجعي",
+    "bank": "البنك",
+    "manual": "يدوي"
+  },
+  "shortcuts": {
+    "export": "صدّر التقرير",
+    "filters": "افتح عوامل التصفية",
+    "group": "غيّر التجميع",
+    "rows": "تنقّل بين الصفوف (J / K)",
+    "save": "احفظ العرض",
+    "search": "ابحث في التقرير"
+  },
+  "productCategories": {
+    "spices": "التوابل",
+    "food": "الأغذية",
+    "textiles": "المنسوجات",
+    "chemicals": "الكيماويات",
+    "engineering": "السلع الهندسية"
+  }
+}
