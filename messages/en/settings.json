@@ -1,1 +1,1791 @@
-{}
+{
+  "common": {
+    "cancel": "Cancel",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "edit": "Edit",
+    "add": "Add",
+    "archive": "Archive",
+    "restore": "Restore",
+    "remove": "Remove",
+    "close": "Close",
+    "back": "Back",
+    "retry": "Try again",
+    "copy": "Copy",
+    "copied": "Copied",
+    "notStated": "Not stated",
+    "comingSoon": "Coming soon",
+    "showArchived": "Show archived",
+    "default": "Default",
+    "makeDefault": "Make default",
+    "readOnly": "Your role can view this but not change it.",
+    "readOnlyNamed": "Only {who} can change this.",
+    "archived": "Archived",
+    "active": "Active",
+    "you": "you",
+    "open": "Open",
+    "more": "More",
+    "yes": "Yes",
+    "no": "No",
+    "optional": "Optional",
+    "search": "Search",
+    "discard": "Discard changes",
+    "done": "Done",
+    "archivedToast": "{name} archived",
+    "restoredToast": "{name} restored",
+    "savedToast": "Saved",
+    "createdToast": "{name} added"
+  },
+  "groups": {
+    "company": "Company",
+    "people": "People and access",
+    "documents": "Documents and messages",
+    "money": "Money",
+    "rules": "Rules and countries",
+    "data": "Data and connections",
+    "account": "Account"
+  },
+  "sections": {
+    "company": {
+      "label": "Company",
+      "description": "Legal name, address, logo, signatories, currency, financial year, time zone"
+    },
+    "registrations": {
+      "label": "Registrations",
+      "description": "Tax and trade ids from your country pack, with expiry reminders"
+    },
+    "bank-accounts": {
+      "label": "Bank accounts",
+      "description": "Accounts that receive payment and print on proformas and invoices"
+    },
+    "locations": {
+      "label": "Branches and locations",
+      "description": "Offices, factories and warehouses; tax ids per site"
+    },
+    "users": {
+      "label": "Users",
+      "description": "Invite people, change roles and approval limits, deactivate"
+    },
+    "roles": {
+      "label": "Roles and permissions",
+      "description": "What each role can see and do"
+    },
+    "approval-limits": {
+      "label": "Approval limits",
+      "description": "Limits by role, margin floor, payments the owner approves"
+    },
+    "numbering": {
+      "label": "Numbering",
+      "description": "Reference series per document with financial-year reset"
+    },
+    "templates": {
+      "label": "Document templates",
+      "description": "Letterhead, layout and wording per document type and language"
+    },
+    "message-templates": {
+      "label": "Message templates",
+      "description": "Email and WhatsApp wording with merge fields"
+    },
+    "lists": {
+      "label": "Payment terms and lists",
+      "description": "Payment terms, units, package types, custom ports"
+    },
+    "fx-rates": {
+      "label": "Exchange rates",
+      "description": "Rates by date and source; add or import"
+    },
+    "country-packs": {
+      "label": "Country packs",
+      "description": "Countries whose rules you use and their dated parameters"
+    },
+    "rule-packs": {
+      "label": "Rule packs",
+      "description": "Which documents each lane needs; versions; suggestions by AI"
+    },
+    "integrations": {
+      "label": "Integrations",
+      "description": "Email, WhatsApp, Tally and more"
+    },
+    "data": {
+      "label": "Import and export",
+      "description": "Bring data in from Excel; past imports and exports"
+    },
+    "audit": {
+      "label": "Audit log",
+      "description": "Every change: who, when, what"
+    },
+    "security": {
+      "label": "Security",
+      "description": "Two-step sign-in, sessions, sign-in methods, data region"
+    },
+    "billing": {
+      "label": "Billing and plan",
+      "description": "Plan, seats, usage and invoices"
+    }
+  },
+  "home": {
+    "title": "Settings",
+    "meta": "Workspace setup",
+    "rail": "Settings sections",
+    "intro": "Everything that shapes how your workspace works: company facts, people, documents, money, the rules you trade under and what you connect.",
+    "search": "Search settings",
+    "searchPlaceholder": "Search settings — try “gstin” or “invite”",
+    "searchShortcut": "Search settings",
+    "noMatch": "Nothing matches “{q}”",
+    "noMatchBody": "Try another word, like the name of an id, a document or a person.",
+    "hints": {
+      "registrations": "{count, plural, one {# needs attention} other {# need attention}}",
+      "integrationsAttention": "{count, plural, one {# needs reconnecting} other {# need reconnecting}}",
+      "integrationsConnected": "{count} connected"
+    },
+    "ai": {
+      "title": "AI features",
+      "metaOn": "{count} of {total} on",
+      "offBody": "AI is off for this workspace. Every job still works by hand; switch a feature on to let AI help with it.",
+      "manual": "By hand:",
+      "toggle": "AI for {name}",
+      "turnedOn": "{name} is on",
+      "turnedOff": "{name} is off. The manual way stays.",
+      "readOnly": "Owners and admins switch AI features on or off."
+    }
+  },
+  "delete": {
+    "title": "Delete this workspace",
+    "description": "Everything is removed after a {days}-day grace period. You can cancel until then.",
+    "point1": "Nothing is deleted for {days} days. An owner can cancel until then.",
+    "point2": "After that, records, files and messages are removed for good.",
+    "point3": "Records the law asks us to keep (invoices, audit trail) are kept only as long as required, then removed.",
+    "exportFirst": "Download a full export first if you may need your data later.",
+    "typeName": "Type the workspace name, {name}, to confirm",
+    "confirm": "Schedule deletion",
+    "scheduled": "This workspace will be deleted on {date} ({count, plural, one {# day} other {# days}} left).",
+    "running": "This workspace is being deleted.",
+    "cancel": "Cancel deletion",
+    "cancelled": "Deletion cancelled. Your workspace stays."
+  },
+  "company": {
+    "intro": "The facts every document prints: who you are, where you're registered, who signs, and how money and time are counted.",
+    "readOnly": "Owners and admins change company details.",
+    "identity": "Identity",
+    "identityMeta": "Names on documents and how you trade",
+    "editIdentity": "Edit identity",
+    "address": "Registered address",
+    "addressMeta": "Printed on every document",
+    "editAddress": "Edit registered address",
+    "money": "Money and time",
+    "moneyMeta": "Base currency, financial year, time zone",
+    "editMoney": "Edit money and time",
+    "signatories": "Signatories",
+    "signatoriesMeta": "People who sign documents; the default signs unless you pick another",
+    "editSignatories": "Edit signatories",
+    "signatoriesHelp": "Add everyone who may sign proformas, invoices and declarations. The default signatory is used unless someone picks another.",
+    "noSignatories": "No signatories yet. Documents can't be issued until someone is named to sign them.",
+    "addSignatory": "Add signatory",
+    "saveSignatories": "Save signatories",
+    "defaultSignatory": "Default signatory",
+    "removeSignatory": "Remove {name}",
+    "thisSignatory": "this signatory",
+    "designationPlaceholder": "Director, Export manager…",
+    "notLinked": "Not linked to a user",
+    "linkedTo": "user {name}",
+    "hasSignature": "Signature on file",
+    "noSignature": "No signature image",
+    "region": "Data region",
+    "regionMeta": "Where your data is stored. Contact us to move it.",
+    "createdOn": "Workspace created",
+    "slug": "Workspace address",
+    "fyValue": "{month} · this year is {fy}",
+    "fields": {
+      "name": "Company name",
+      "legalName": "Legal name",
+      "tradeName": "Trade name",
+      "tradeRoles": "How you trade",
+      "country": "Country",
+      "line1": "Street address",
+      "line2": "Address line 2",
+      "city": "City",
+      "region": "State or region",
+      "postalCode": "Postal code",
+      "baseCurrency": "Base currency",
+      "fyStart": "Financial year starts in",
+      "timezone": "Time zone",
+      "locale": "Number and date format",
+      "signatoryName": "Name",
+      "designation": "Designation",
+      "linkedMember": "Linked user"
+    },
+    "help": {
+      "name": "What people call you; shown in the app and emails.",
+      "legalName": "Exactly as registered; printed on documents.",
+      "baseCurrency": "Reports and approval limits are in this currency.",
+      "fyStart": "Numbering series reset and reports group by this year.",
+      "locale": "How numbers and dates look on documents.",
+      "linkedMember": "Their signature image prints when they sign."
+    },
+    "roles": {
+      "exporter": "Exporter",
+      "importer": "Importer",
+      "trader": "Merchant trader"
+    },
+    "roleHelp": {
+      "exporter": "You sell goods abroad.",
+      "importer": "You buy goods from abroad.",
+      "trader": "You buy abroad and sell abroad without the goods passing through your country."
+    },
+    "months": {
+      "january": "January",
+      "february": "February",
+      "march": "March",
+      "april": "April",
+      "may": "May",
+      "june": "June",
+      "july": "July",
+      "august": "August",
+      "september": "September",
+      "october": "October",
+      "november": "November",
+      "december": "December"
+    },
+    "errors": {
+      "required": "Enter the {field}.",
+      "timezone": "{zone} isn't a time zone we know. Pick one from the list.",
+      "tradeRoles": "Choose at least one: exporter, importer or merchant trader.",
+      "signatoryFields": "Every signatory needs a name and a designation.",
+      "signatoryDefault": "Mark exactly one signatory as the default."
+    },
+    "gaps": {
+      "title": "Before you issue documents",
+      "legal_name": "Add the legal name",
+      "registered_address": "Add the registered address",
+      "signatories": "Name a signatory",
+      "logo": "Upload your logo"
+    },
+    "confirmMoney": {
+      "title": "Change base currency or financial year?",
+      "body": "Numbers already issued keep their financial-year label and amounts keep their currency. New reports, limits and series follow the new setting.",
+      "confirm": "Change it"
+    },
+    "brand": {
+      "title": "Logo and letterhead",
+      "meta": "Printed on generated documents",
+      "logo": "Logo",
+      "letterhead": "Letterhead",
+      "logoAlt": "Company logo",
+      "letterheadAlt": "Company letterhead",
+      "none": "None yet",
+      "upload": "Upload image",
+      "replace": "Replace image",
+      "limit": "PNG or JPEG, up to {kb} KB",
+      "tooLarge": "The image is larger than {kb} KB.",
+      "wrongType": "Upload a PNG or JPEG image.",
+      "logoSaved": "Logo updated",
+      "letterheadSaved": "Letterhead updated"
+    }
+  },
+  "registrations": {
+    "intro": "The tax and trade ids your documents carry, from the {country} pack. Ids that expire get a reminder 30 days before.",
+    "readOnly": "Owners and admins add and change registrations.",
+    "add": "Add registration",
+    "addConfirm": "Add registration",
+    "fillFromPack": "Fill in from country pack",
+    "editTitle": "Edit {name}",
+    "count": "{count, plural, =0 {No registrations} one {# registration} other {# registrations}}",
+    "attention": "{count, plural, one {# registration needs attention} other {# registrations need attention}}",
+    "renew": "Renew",
+    "wholeCompany": "Whole company",
+    "noExpiry": "No expiry",
+    "printToggle": "Print {name} on documents",
+    "willPrint": "{name} prints on documents",
+    "wontPrint": "{name} no longer prints on documents",
+    "col": {
+      "type": "Registration",
+      "number": "Number",
+      "scope": "Applies to",
+      "valid": "Valid",
+      "status": "Status",
+      "print": "On documents"
+    },
+    "status": {
+      "active": "Active",
+      "not_yet_valid": "Not yet valid",
+      "expired": "Expired {days, plural, =0 {today} one {# day ago} other {# days ago}}",
+      "expiring": "Expires {days, plural, =0 {today} one {in # day} other {in # days}}"
+    },
+    "fields": {
+      "country": "Issued in",
+      "type": "Type",
+      "number": "Number",
+      "validFrom": "Valid from",
+      "validTo": "Expires on",
+      "issuer": "Issued by",
+      "scope": "Applies to",
+      "print": "Print on proformas and invoices",
+      "notes": "Notes"
+    },
+    "help": {
+      "country": "Usually your home country; add others for branches and warehouses abroad.",
+      "number": "As it appears on the certificate. Spaces are removed.",
+      "scope": "A port, branch or product group, if it doesn't cover the whole company.",
+      "print": "Shown in the seller block of trade documents while valid."
+    },
+    "placeholders": {
+      "issuer": "DGFT, IRS, FTA…",
+      "scope": "Mundra (INMUN1)"
+    },
+    "errors": {
+      "dates": "The expiry date can't be before the start date."
+    },
+    "chooseType": "Choose a type",
+    "loadingTypes": "Loading the pack's types…",
+    "archiveTitle": "Archive {name}?",
+    "archiveConfirm": "Archive registration",
+    "archiveBody": "It stops printing on documents and drops out of reminders. Documents already issued keep it.",
+    "packTitle": "{country} registrations",
+    "packBody": "Every id the country pack knows. Fill in what you hold; new numbers are added and changed ones are updated.",
+    "packSave": "Save registrations",
+    "empty": {
+      "title": "No registrations yet",
+      "body": "Your country pack asks for ids like {names}. Add them so documents print them.",
+      "yourIds": "your tax and trade ids"
+    }
+  },
+  "bank": {
+    "intro": "Accounts your buyers pay into. Each currency has one default account, printed on proformas and invoices in that currency.",
+    "readOnly": "Finance and the owner add and change bank accounts. Full numbers are shown only to roles allowed to see them.",
+    "add": "Add bank account",
+    "addConfirm": "Add account",
+    "editTitle": "Edit {name}",
+    "currencyMeta": "{count, plural, one {# account} other {# accounts}}",
+    "noDefault": "No default account for {currencies}. Documents in these currencies won't show bank details until you pick one.",
+    "nowDefault": "{name} is now the default {currency} account",
+    "makeDefault": "Make default for {currency}",
+    "actionsFor": "Actions for {name}",
+    "showNumber": "Show full number",
+    "hideNumber": "Hide number",
+    "maskedHint": "Hidden for your role",
+    "printsOn": "Prints on {currency} proformas and invoices",
+    "archiveTitle": "Archive {name}?",
+    "archiveConfirm": "Archive account",
+    "archiveBody": "It won't be offered on new documents. Documents already issued keep it.",
+    "archiveDefault": "This is the default {currency} account. Documents in {currency} won't show bank details until you pick another default.",
+    "empty": {
+      "title": "No bank accounts yet",
+      "body": "Add the account buyers pay into. The first account in a currency becomes its default."
+    },
+    "kinds": {
+      "current": "Current",
+      "savings": "Savings",
+      "foreign_currency": "Foreign currency",
+      "eefc": "EEFC (India)",
+      "other": "Other"
+    },
+    "sections": {
+      "more": "Bank address and intermediary"
+    },
+    "fields": {
+      "label": "Account name",
+      "country": "Bank's country",
+      "currency": "Currency",
+      "bankName": "Bank",
+      "holder": "Account holder",
+      "iban": "IBAN",
+      "accountNumber": "Account number",
+      "swift": "SWIFT / BIC",
+      "routing": "Routing code",
+      "adCode": "AD code",
+      "kind": "Account type",
+      "bankAddress": "Bank address",
+      "intermediaryBank": "Intermediary bank",
+      "intermediarySwift": "Intermediary SWIFT",
+      "isDefault": "Default account for this currency"
+    },
+    "placeholders": {
+      "label": "USD collections – Citi",
+      "bankName": "Citibank N.A."
+    },
+    "help": {
+      "label": "Only you see this name.",
+      "holder": "Exactly as the bank has it; buyers' banks match it.",
+      "iban": "Checked as you type (country, length, check digits).",
+      "swift": "8 or 11 characters; must match the bank's country.",
+      "routing": "IFSC in India, ABA in the US, sort code in the UK.",
+      "adCode": "The authorised-dealer code your bank gave you for customs.",
+      "isDefault": "The first account in a currency becomes its default automatically."
+    }
+  },
+  "roleNames": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "sales": "Sales",
+    "operations": "Operations",
+    "purchasing": "Purchasing",
+    "finance": "Finance",
+    "viewer": "Viewer"
+  },
+  "roleDescriptions": {
+    "owner": "Everything, including billing, workspace export and deletion.",
+    "admin": "Runs the workspace: settings, users, automations. Doesn't move money or see full bank numbers.",
+    "sales": "Enquiries, quotations, sales orders and the documents that go with them.",
+    "operations": "Shipments, bookings, documents and customs.",
+    "purchasing": "Suppliers, purchase orders and supplier bank details (verified by finance).",
+    "finance": "Invoices, payments, bank accounts, approvals of money and bank-detail checks.",
+    "viewer": "Reads everything they're shown; changes nothing."
+  },
+  "perm": {
+    "tenant_read": "See the workspace",
+    "tenant_manage": "Manage the workspace",
+    "members_manage": "Invite and manage users",
+    "audit_read": "Read the audit log",
+    "master_read": "See parties and products",
+    "master_write": "Change parties and products",
+    "trade_read": "See orders and shipments",
+    "trade_write": "Change orders and shipments",
+    "documents_write": "Create and change documents",
+    "approvals_decide": "Approve or reject actions",
+    "automations_manage": "Configure automations",
+    "finance_read": "See invoices, payments and costs",
+    "finance_write": "Record payments and change money settings",
+    "integrations_manage": "Connect email, WhatsApp and other services",
+    "settings_manage": "Change company settings",
+    "workspace_data": "Export or delete the workspace",
+    "bank_reveal": "See full bank account numbers",
+    "bank_write": "Add and change party bank accounts",
+    "bank_verify": "Verify party bank accounts",
+    "records_archived": "See and restore archived records",
+    "documents_finalize": "Finalise documents"
+  },
+  "permGroups": {
+    "workspace": "Workspace",
+    "records": "Records",
+    "documents": "Documents",
+    "money": "Money and banks",
+    "ai": "Approvals and automations"
+  },
+  "users": {
+    "intro": "Everyone in this workspace and what their role lets them do. AI never gets more access than the person it works for.",
+    "readOnly": "Owners and admins invite people and change roles.",
+    "invite": "Invite people",
+    "inviteTitle": "Invite people",
+    "inviteBody": "They get an email with a link that works for 7 days.",
+    "tabs": {
+      "label": "Show",
+      "members": "Members",
+      "invitations": "Invitations"
+    },
+    "search": "Search people",
+    "searchPlaceholder": "Name, email or role",
+    "count": "{count, plural, one {# active member} other {# active members}}",
+    "noMatch": "No one matches this search.",
+    "col": {
+      "person": "Person",
+      "role": "Role",
+      "limit": "Approval limit",
+      "status": "Status",
+      "email": "Email",
+      "sent": "Sent",
+      "expires": "Expires"
+    },
+    "status": {
+      "active": "Active",
+      "invited": "Invited",
+      "disabled": "Deactivated"
+    },
+    "invitationStatus": {
+      "pending": "Sending…",
+      "sent": "Waiting to accept",
+      "accepted": "Accepted",
+      "revoked": "Revoked",
+      "expired": "Expired",
+      "failed": "Couldn't deliver"
+    },
+    "roleFor": "Role for {name}",
+    "noLimit": "No limit (owner)",
+    "limitNone": "Not set",
+    "fromRole": "from role",
+    "personal": "personal",
+    "setLimit": "Set approval limit",
+    "limitTitle": "Approval limit for {name}",
+    "limitAmount": "Limit",
+    "limitCurrency": "Currency",
+    "limitHelp": "Leave empty to use the {role} role's limit.",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "deactivated": "{name} can no longer sign in",
+    "reactivated": "{name} can sign in again",
+    "remove": "Remove from workspace",
+    "removeTitle": "Remove {name}?",
+    "removeConfirm": "Remove",
+    "removeBody": "They lose access at once. Their past work stays, with their name on it.",
+    "removed": "{name} removed",
+    "changeRoleTitle": "Make {name} {role}?",
+    "changeRoleConfirm": "Make {role}",
+    "roleChanged": "{name} is now {role}",
+    "gains": "Gains",
+    "loses": "Loses",
+    "nothing": "Nothing",
+    "refusals": {
+      "lastOwner": "A workspace needs at least one owner. Make someone else an owner first.",
+      "ownerOnly": "Only an owner can make or change an owner."
+    },
+    "resend": "Send again",
+    "resent": "Invitation sent again to {email}",
+    "revoke": "Revoke invitation",
+    "revoked": "Invitation to {email} revoked",
+    "noInvitations": "No invitations yet",
+    "emails": "Email addresses",
+    "emailsPlaceholder": "lena@rhein-chemie.example, rafael@saopaulo-trading.example",
+    "emailsHint": "Separate with commas, spaces or new lines.",
+    "roleLabel": "Role",
+    "parse": {
+      "valid": "{count, plural, one {# new address} other {# new addresses}} will be invited",
+      "invalid": "Not email addresses: {list}",
+      "members": "Already members: {list}",
+      "invited": "Already invited: {list}"
+    },
+    "sendN": "{count, plural, one {Send # invitation} other {Send # invitations}}",
+    "sendNone": "Send invitations",
+    "sentCount": "{count, plural, one {# invitation sent} other {# invitations sent}}"
+  },
+  "roles": {
+    "intro": "Roles decide what each person can see, change and approve. The server enforces every one; AI acts with the permissions of the person it works for.",
+    "newRole": "New custom role",
+    "create": "Create role",
+    "editTitle": "Edit {name}",
+    "members": "{count, plural, =0 {No one} one {# person} other {# people}}",
+    "seesBank": "Sees full bank numbers",
+    "matrixTitle": "What each role can do",
+    "matrixMeta": "Same rules as the server",
+    "permission": "Permission",
+    "yes": "Allowed",
+    "no": "Not allowed",
+    "customTitle": "Custom roles",
+    "customMeta": "Start from a role, adjust permissions and hide sensitive fields",
+    "customEmpty": "No custom roles yet. The seven roles above cover most teams.",
+    "basedOn": "Based on {role}",
+    "hides": "Hides {what}",
+    "permCount": "{count} permissions",
+    "drawerBody": "A custom role starts from a fixed role. People holding it act with exactly the permissions you tick.",
+    "fields": {
+      "name": "Role name",
+      "description": "What it's for",
+      "basedOn": "Start from",
+      "permissions": "Permissions",
+      "hidden": "Hide from this role"
+    },
+    "placeholders": {
+      "name": "Logistics coordinator"
+    },
+    "help": {
+      "basedOn": "Picks the starting permissions; change them below.",
+      "ownerOnly": "Exporting or deleting the workspace stays with owners."
+    },
+    "hidden": {
+      "costs": "supplier costs",
+      "margins": "margins",
+      "supplier_identity": "supplier names",
+      "bank_details": "bank details"
+    },
+    "hiddenHelp": {
+      "costs": "Purchase prices and landed cost show as hidden.",
+      "margins": "Margin and profit figures show as hidden.",
+      "supplier_identity": "Supplier names are replaced with a code.",
+      "bank_details": "Bank numbers stay masked."
+    },
+    "errors": {
+      "name": "Give the role a name."
+    },
+    "archiveTitle": "Archive {name}?",
+    "archiveConfirm": "Archive role",
+    "archiveBody": "No one holds this role. It can be restored later.",
+    "archiveInUse": "{count, plural, one {# person holds} other {# people hold}} this role. Move them to another role first."
+  },
+  "limits": {
+    "intro": "How much each role may commit alone. Above the limit, the work goes to someone who can approve it. A person's own limit replaces their role's.",
+    "readOnly": "Only the owner (settings and finance together) changes approval limits.",
+    "byRole": "Limits by role",
+    "byRoleMeta": "Quotations, orders and purchase orders up to this value need no one else",
+    "ownerNoLimit": "No limit: owners approve anything",
+    "limitFor": "Limit for {role}",
+    "currencyFor": "Currency for {role}",
+    "noneSet": "No limit set",
+    "marginTitle": "Margin floor",
+    "marginBody": "Quotations below this margin need an owner's approval, whoever sends them.",
+    "marginFloor": "Lowest margin without approval",
+    "noFloor": "No floor",
+    "thresholdTitle": "Payments the owner approves",
+    "thresholdBody": "Outgoing payments of this amount or more always need the owner.",
+    "thresholdAmount": "From",
+    "thresholdCurrency": "Currency",
+    "noThreshold": "No threshold",
+    "save": "Save limits",
+    "saved": "Approval limits saved",
+    "updated": "Last changed {when}",
+    "conflictTitle": "Someone else changed these limits",
+    "conflictBody": "Your changes weren't saved. Load the latest limits, then make your change again.",
+    "loadLatest": "Load latest",
+    "try": {
+      "title": "Try it",
+      "body": "Check who can approve what, with the limits above (saved or not).",
+      "who": "Person",
+      "amount": "Value ({currency})",
+      "kind": "What",
+      "commitment": "Quotation or order",
+      "payment": "Outgoing payment",
+      "yes": "{name} can approve this alone.",
+      "no": "{name} needs approval: {reason}",
+      "over_limit": "it's above their limit.",
+      "owner_threshold": "payments this large need the owner.",
+      "currency_mismatch": "their limit is in another currency.",
+      "no_limit": "no limit is set for them or their role."
+    }
+  },
+  "numbering": {
+    "series": {
+      "shipment": "Export shipments",
+      "import_shipment": "Import shipments",
+      "rfq": "Enquiries",
+      "quotation": "Quotations",
+      "proforma": "Proforma invoices",
+      "sales_order": "Sales orders",
+      "purchase_order": "Purchase orders",
+      "invoice": "Commercial invoices",
+      "credit_note": "Credit notes",
+      "debit_note": "Debit notes",
+      "packing_list": "Packing lists",
+      "shipping_instructions": "Shipping instructions",
+      "vgm_declaration": "VGM declarations",
+      "coo_application": "Certificate of origin applications",
+      "dg_declaration": "Dangerous goods declarations",
+      "insurance_declaration": "Insurance declarations",
+      "lc_presentation": "LC presentations",
+      "bill_of_exchange": "Bills of exchange",
+      "bank_submission": "Bank submissions",
+      "price_list": "Price lists"
+    },
+    "intro": "How references are built for each document. Numbers never repeat; a series can restart each calendar or financial year.",
+    "readOnly": "Owners and admins change numbering.",
+    "col": {
+      "document": "Document",
+      "template": "Template",
+      "reset": "Restarts",
+      "next": "Next number"
+    },
+    "reset": {
+      "never": "Never",
+      "calendar_year": "Every calendar year",
+      "fiscal_year": "Every financial year"
+    },
+    "edit": "Edit series",
+    "editTitle": "{name} numbering",
+    "drawerBody": "Change the pattern for new numbers. Numbers already issued stay as they are.",
+    "fields": {
+      "template": "Template",
+      "reset": "Restart the count",
+      "next": "Next number in the count"
+    },
+    "help": {
+      "template": "Text plus placeholders. Exactly one '{seq:N}', where N is the number of digits.",
+      "reset": "The count goes back to 1 when the period changes.",
+      "next": "Usually leave this. Raise it to continue from numbers issued in another system."
+    },
+    "insertToken": "Insert a placeholder",
+    "tokens": {
+      "seq": "Running number with 4 digits",
+      "fy": "Financial year, short (26-27)",
+      "fyyyy": "Financial year, long (2026-27)",
+      "yyyy": "Calendar year (2026)",
+      "yy": "Calendar year, short (26)"
+    },
+    "lowers": "Numbers {from} to {to} may already be in use. Lowering the counter can create duplicate references.",
+    "overflow": "The count has more digits than the template allows. Numbers still work but won't line up; consider a wider '{seq:N}'.",
+    "preview": "Preview",
+    "sampleNext": "next",
+    "sampleAfter": "after that",
+    "sampleNewPeriod": "first of the next period",
+    "fixTemplate": "Fix the template to see a preview.",
+    "save": "Save series",
+    "saved": "Numbering saved",
+    "conflict": "Someone else changed this series. Close and open it again to see their change."
+  },
+  "lists": {
+    "intro": "Lists your documents pick from. Payment terms print on quotations, proformas and invoices. Units, package types and places add your own entries to the standard lists.",
+    "readOnly": "Owners, admins and finance change payment terms.",
+    "tabs": {
+      "label": "List",
+      "terms": "Payment terms",
+      "units": "Units",
+      "packages": "Package types",
+      "ports": "Ports and places"
+    },
+    "col": {
+      "name": "Name",
+      "wording": "Printed as",
+      "advance": "Advance",
+      "credit": "Credit"
+    },
+    "days": "{count, plural, one {# day} other {# days}}",
+    "presets": "Common payment terms",
+    "addCommon": "Add a common term",
+    "newTerm": "New payment term",
+    "create": "Create payment term",
+    "editTitle": "Edit {name}",
+    "drawerBody": "Split the payment into parts that add up to 100%. Parties use a term as their default; documents copy it.",
+    "fields": {
+      "name": "Name",
+      "parts": "Parts",
+      "kind": "How",
+      "percent": "%",
+      "days": "Days",
+      "from": "Counted from",
+      "milestone": "When",
+      "wording": "Wording on documents"
+    },
+    "placeholders": {
+      "name": "30% advance, balance against BL copy",
+      "milestone": "against copy of BL"
+    },
+    "help": {
+      "wording": "Leave empty to print the wording built from the parts."
+    },
+    "allocated": "100% allocated",
+    "left": "{pct}% left to allocate",
+    "addPart": "Add a part",
+    "removePart": "Remove part {n}",
+    "kinds": {
+      "advance": "Advance",
+      "lc_sight": "LC at sight",
+      "lc_usance": "LC usance",
+      "dp": "Documents against payment (D/P)",
+      "da": "Documents against acceptance (D/A)",
+      "open_account": "Open account",
+      "milestone": "Milestone"
+    },
+    "triggers": {
+      "order": "Order",
+      "bl_date": "BL date",
+      "invoice_date": "Invoice date",
+      "sight": "Sight",
+      "arrival": "Arrival",
+      "delivery": "Delivery"
+    },
+    "problems": {
+      "percent": "Each part needs a percentage between 0 and 100.",
+      "days_required": "LC usance, D/A and open account need a number of days.",
+      "days_not_allowed": "LC at sight and D/P are paid on presentation: remove the days.",
+      "label_required": "Describe each milestone.",
+      "total": "The parts must add up to 100%.",
+      "empty": "Add at least one part."
+    },
+    "errors": {
+      "name": "Give the term a name."
+    },
+    "example": "On an order of {amount} {currency}",
+    "usedNote": "Changes apply to new documents; issued ones keep their terms",
+    "archiveTitle": "Archive {name}?",
+    "archiveConfirm": "Archive term",
+    "archiveBody": "It won't be offered on new documents. Documents already issued keep it.",
+    "inUse": "Parties use this term as their default. Change their default first:",
+    "empty": {
+      "title": "No payment terms yet",
+      "body": "Start from a common term like 30% advance or LC at sight."
+    },
+    "master": {
+      "readOnly": "Owners and admins add to these lists.",
+      "searchOwn": "Search your entries",
+      "searchOwnPlaceholder": "Search code or name",
+      "standardTitle": "Standard list",
+      "allKinds": "All kinds",
+      "showingOf": "Showing {shown} of {total}",
+      "matches": "{count, plural, =0 {No matches} one {# match} other {# matches}}",
+      "noMatch": "Nothing matches",
+      "noMatchBody": "Try another code or name.",
+      "noMatchStandard": "Try another code or name, or add your own entry above.",
+      "base": "Base unit",
+      "restore": "Restore",
+      "restored": "{code} restored",
+      "editTitle": "Edit {code}",
+      "archiveTitle": "Archive {code} · {name}?",
+      "archiveConfirm": "Archive entry",
+      "archiveBody": "It won't be offered in pickers. Records that already use it keep it.",
+      "inUse": "Records still use this entry. Change them first:",
+      "chooseBase": "Choose a unit",
+      "chooseKindFirst": "Choose what it measures first",
+      "col": {
+        "code": "Code",
+        "name": "Name",
+        "measures": "Measures",
+        "equals": "Equals",
+        "symbol": "Symbol",
+        "factor": "To base unit",
+        "size": "Outer size",
+        "volume": "Volume",
+        "tare": "Empty weight",
+        "placeKind": "Kind",
+        "region": "Region",
+        "via": "Ships via",
+        "functions": "Handles"
+      },
+      "fields": {
+        "code": "Code",
+        "name": "Name",
+        "unitKind": "Measures",
+        "symbol": "Symbol",
+        "base": "Converts to",
+        "factor": "How many of the base unit",
+        "length": "Length",
+        "width": "Width",
+        "height": "Height",
+        "tare": "Empty weight",
+        "placeKind": "Kind of place",
+        "country": "Country",
+        "subdivision": "State or region",
+        "via": "Ships via port",
+        "notes": "Notes"
+      },
+      "sections": {
+        "size": "Size and weight"
+      },
+      "help": {
+        "factor": "1 of this unit equals this many of the base unit, e.g. 25 for a 25 kg bag.",
+        "tare": "Used to work out gross weight on packing lists.",
+        "via": "The UN/LOCODE port this place feeds. Documents print it as the port of loading."
+      },
+      "unitKinds": {
+        "weight": "Weight",
+        "volume": "Volume",
+        "length": "Length",
+        "area": "Area",
+        "count": "Count",
+        "packaging": "Packaging"
+      },
+      "placeKinds": {
+        "icd": "Inland container depot",
+        "cfs": "Container freight station",
+        "terminal": "Private terminal or jetty",
+        "warehouse": "Bonded warehouse",
+        "border": "Land border post"
+      },
+      "portFunctions": {
+        "seaport": "Seaport",
+        "rail": "Rail",
+        "road": "Road",
+        "airport": "Airport",
+        "icd": "Inland depot"
+      },
+      "problems": {
+        "code_required": "Enter a code.",
+        "code_format": "Use 2 to 6 capital letters or digits.",
+        "port_code_format": "Use five characters: the country code and three letters or digits 2–9.",
+        "port_code_country": "The code starts with the place's country code.",
+        "code_standard": "That code is in the standard list already. Pick it there, or choose another code.",
+        "name_required": "Give it a name.",
+        "unit_kind_required": "Choose what the unit measures.",
+        "base_required": "Choose the standard unit it converts to.",
+        "base_kind": "Convert to a standard unit of the same kind.",
+        "factor_positive": "Enter a number above zero.",
+        "dimension_positive": "Enter a number above zero, or leave it empty.",
+        "country_required": "Choose the country.",
+        "place_kind_required": "Choose what kind of place it is.",
+        "nearest_port_format": "Use the port's UN/LOCODE, like INNSA."
+      },
+      "units": {
+        "ownTitle": "Your units",
+        "ownMeta": "{count, plural, =0 {None yet} one {# unit} other {# units}} · trade units that convert exactly to a standard unit",
+        "add": "Add unit",
+        "addConfirm": "Add unit",
+        "codeHelp": "2 to 6 capital letters or digits, not a standard code.",
+        "codePlaceholder": "BG25",
+        "namePlaceholder": "Bag of 25 kg",
+        "empty": {
+          "title": "No units of your own",
+          "body": "Add trade units like a 25 kg bag or a carton of 12; they convert exactly to kilograms or pieces on documents."
+        },
+        "standardMeta": "UN/ECE Recommendation 20 · {count} units",
+        "searchStandard": "Search units"
+      },
+      "package_types": {
+        "ownTitle": "Your package types",
+        "ownMeta": "{count, plural, =0 {None yet} one {# package type} other {# package types}} · with size and empty weight for packing lists",
+        "add": "Add package type",
+        "addConfirm": "Add package type",
+        "codeHelp": "2 to 6 capital letters or digits, not a standard code.",
+        "codePlaceholder": "EPL",
+        "namePlaceholder": "Euro pallet, heat-treated",
+        "empty": {
+          "title": "No package types of your own",
+          "body": "Add the pallets, crates and bags you use, with their size and empty weight, so packing lists fill themselves."
+        },
+        "standardMeta": "UN/ECE Recommendation 21 · {count} package types",
+        "searchStandard": "Search package types"
+      },
+      "ports": {
+        "ownTitle": "Your places",
+        "ownMeta": "{count, plural, =0 {None yet} one {# place} other {# places}} · depots, terminals and border posts not in UN/LOCODE",
+        "add": "Add place",
+        "addConfirm": "Add place",
+        "codeHelp": "Five characters starting with the country code, not an existing UN/LOCODE.",
+        "codePlaceholder": "INZAK",
+        "namePlaceholder": "Ankleshwar private siding",
+        "empty": {
+          "title": "No places of your own",
+          "body": "Add an inland depot, private siding or border post that UN/LOCODE doesn't list, and the port it ships through."
+        },
+        "standardTitle": "UN/LOCODE",
+        "standardMeta": "Every port, airport and inland depot in the UN list",
+        "searchStandard": "Search ports by name or code",
+        "typeToSearch": "Type at least two letters to search the UN/LOCODE list.",
+        "noPort": "No port matches. Add it as your own place above."
+      },
+      "showMore": "Show {count} more"
+    }
+  },
+  "fx": {
+    "intro": "Rates used to show amounts in your base currency and to settle payments. Money screens use the latest rate within 7 days of a date.",
+    "readOnly": "Finance and the owner record exchange rates.",
+    "add": "Add rate",
+    "import": "Paste rates",
+    "latest": "Latest rate per pair",
+    "asOf": "as of {date}",
+    "col": {
+      "date": "Date",
+      "pair": "Pair",
+      "rate": "Rate",
+      "inverse": "Inverse",
+      "source": "Source"
+    },
+    "sources": {
+      "manual": "Entered by hand",
+      "bank": "Bank rate",
+      "reference": "Reference rate"
+    },
+    "filterBase": "From",
+    "filterQuote": "To",
+    "any": "Any",
+    "clear": "Clear",
+    "empty": "No exchange rates yet. Add the rates your bank gives you.",
+    "noneForPair": "No rates for this pair.",
+    "correct": "Correct rate",
+    "correctTitle": "Correct {pair} rate",
+    "drawerBody": "One rate per pair, date and source. Recording the same pair, date and source again replaces it.",
+    "fields": {
+      "base": "From",
+      "quote": "To",
+      "rate": "1 {base} = ? {quote}",
+      "date": "Rate date",
+      "source": "Source"
+    },
+    "rateHint": "Up to 8 decimals, exactly as quoted.",
+    "inverseHint": "1 {quote} = {rate} {base}",
+    "errors": {
+      "same": "Choose two different currencies.",
+      "quote": "Choose the currency you convert to.",
+      "rate": "Enter a rate above zero, like 84.62.",
+      "date": "Choose the date the rate is for."
+    },
+    "jumpTitle": "Check this number",
+    "jumpConfirm": "Saving a rate this different can misstate converted amounts. Save it only if it's right.",
+    "save": "Save rate",
+    "saveCorrection": "Save correction",
+    "saveAnyway": "Save anyway",
+    "inUse": "A payment was matched with this rate, so it can't change. Record a new rate instead.",
+    "archiveTitle": "Archive the {pair} rate of {date}?",
+    "archiveConfirm": "Archive rate",
+    "archiveBody": "Conversions stop using it. Payments already matched keep their rate.",
+    "archived": "Rate archived",
+    "importTitle": "Paste rates",
+    "importBody": "One rate per line: date, from, to, rate. Copy columns from a spreadsheet or your bank's email.",
+    "pasteLabel": "Rates",
+    "parsed": "{count, plural, =0 {No rates read yet} one {# rate ready} other {# rates ready}}",
+    "lineError": "Line {line}: {message}",
+    "importN": "{count, plural, =0 {Save rates} one {Save # rate} other {Save # rates}}",
+    "imported": "{count, plural, one {# rate saved} other {# rates saved}}"
+  },
+  "packs": {
+    "intro": "A country pack holds a country's ids, declarations, incentive schemes and dated rules. Your home pack is always on; switch on the packs of the countries you ship to.",
+    "readOnly": "Owners and admins switch packs on or off.",
+    "search": "Search packs",
+    "searchPlaceholder": "Country or code",
+    "enabledCount": "{count, plural, =0 {Only your home pack} one {# destination pack on} other {# destination packs on}}",
+    "noMatch": "No pack matches this search.",
+    "home": "Home",
+    "realises": "tracks export proceeds",
+    "summary": "{currency} · {params, plural, =0 {no dated rules} one {# dated rule} other {# dated rules}} · {programmes, plural, =0 {no incentive schemes} one {# incentive scheme} other {# incentive schemes}}",
+    "toggle": "Use the {name} pack",
+    "homeLocked": "{name} is your home pack and stays on",
+    "turnedOn": "{name} pack on: its documents and checks now apply",
+    "turnedOff": "{name} pack off",
+    "drawerBody": "What this pack adds: ids, declarations, schemes and the rules that change over time.",
+    "currency": "Currency",
+    "tariff": "Tariff",
+    "customsSystems": "Customs systems",
+    "verifyTitle": "{count, plural, one {# value to confirm} other {# values to confirm}} against the source",
+    "taxIds": "Tax ids",
+    "registrations": "Registrations",
+    "declarations": "Declarations",
+    "programmes": "Incentive schemes",
+    "realisation": "Export proceeds",
+    "remittance": "Inward remittances",
+    "parameters": "Dated rules",
+    "notes": "Notes",
+    "months": "{count, plural, one {# month} other {# months}} to realise",
+    "sources": "Sources: {list}",
+    "range": "{from} to {to}",
+    "since": "Since {date}",
+    "until": "Until {date}",
+    "always": "No end date",
+    "announced": "Announced: {value}, {when}",
+    "before": "Was {value}, {when}"
+  },
+  "templates": {
+    "types": {
+      "QUOTATION": "Quotation",
+      "PI": "Proforma invoice",
+      "CI": "Commercial invoice",
+      "PL": "Packing list",
+      "SI": "Shipping instructions",
+      "VGM": "VGM declaration",
+      "COO": "Certificate of origin application",
+      "DGD": "Dangerous goods declaration",
+      "INS": "Insurance declaration",
+      "LC_COVER": "LC presentation cover letter",
+      "DRAFT": "Bill of exchange (draft)",
+      "SUPPLIER_PO": "Purchase order to supplier"
+    },
+    "intro": "How each generated document looks: layout, wording and letterhead, per language and per buyer when you need a variant. Documents already issued keep the template they were made with.",
+    "readOnly": "Owners and admins change templates.",
+    "usingCustom": "Uses {name}",
+    "usingBuiltin": "Uses the built-in template",
+    "variants": "{count, plural, one {# other variant} other {# other variants}}",
+    "customise": "Customise",
+    "open": "Open {name} templates",
+    "copyName": "{name} (our version)",
+    "copied": "Copy created. Edit it, then save.",
+    "editorIntro": "Pick a version on the left. The default active template for a language is what new documents use; everything else stays as a variant.",
+    "variantsLabel": "Versions of this template",
+    "builtin": "Built-in",
+    "builtinInUse": "In use: no custom default yet",
+    "builtinFallback": "Used when no custom template fits",
+    "default": "Default",
+    "inactive": "Off",
+    "newVariant": "New version from built-in",
+    "archivedBody": "{name} is archived. Restore it to edit or use it again.",
+    "noBuiltin": "There's no built-in template for this document yet.",
+    "paneLabel": "Show",
+    "paneForm": "Edit",
+    "panePreview": "Preview",
+    "preview": "Preview",
+    "previewMeta": "Sample data, your letterhead",
+    "rendering": "Rendering…",
+    "previewError": "The preview couldn't render. Check the template for a placeholder that doesn't exist.",
+    "builtinMeta": "Read-only · {locale}",
+    "copyAndEdit": "Copy and edit",
+    "editorMeta": "{locale} · {variant}",
+    "fields": {
+      "name": "Name",
+      "description": "Used for",
+      "letterhead": "Letterhead lines",
+      "default": "Default for its language",
+      "active": "Active",
+      "source": "Template source"
+    },
+    "placeholders": {
+      "description": "German buyers, Rhein Chemie"
+    },
+    "help": {
+      "letterhead": "One line each: name, address, ids. Printed at the top when there's no letterhead image.",
+      "default": "New {locale} documents use it.",
+      "active": "Off hides it from pickers.",
+      "source": "HTML with placeholders like '{{ seller.name }}'. ⌘Enter saves."
+    },
+    "errors": {
+      "name": "Give the template a name.",
+      "letterhead": "Keep each letterhead line under 300 characters.",
+      "source": "The template has a structural problem:"
+    },
+    "save": "Save template",
+    "saved": "Template saved",
+    "conflict": "Someone else saved this template. Reload the page to see their version.",
+    "archiveTitle": "Archive {name}?",
+    "archiveConfirm": "Archive template",
+    "archiveBody": "It won't be offered for new documents.",
+    "archiveDefault": "This is the default. New documents will use the built-in until you choose another default."
+  },
+  "locations": {
+    "intro": "Where you work and ship from. Each site can carry its own tax id (a GSTIN per state in India, a VAT number for an EU warehouse); the registered office prints on documents.",
+    "readOnly": "Owners and admins manage sites.",
+    "add": "Add site",
+    "addConfirm": "Add site",
+    "editTitle": "Edit {name}",
+    "actionsFor": "Actions for {name}",
+    "registeredOffice": "Registered office",
+    "makeRegistered": "Make registered office",
+    "nowRegistered": "{name} is now the registered office",
+    "shipsFrom": "Ships from",
+    "kinds": {
+      "office": "Office",
+      "factory": "Factory",
+      "warehouse": "Warehouse",
+      "branch": "Branch"
+    },
+    "sections": {
+      "tax": "Tax registration for this site"
+    },
+    "fields": {
+      "name": "Site name",
+      "kind": "Kind",
+      "country": "Country",
+      "port": "Usual port",
+      "taxIdType": "Id type",
+      "taxId": "Number",
+      "registered": "This is the registered office"
+    },
+    "placeholders": {
+      "name": "Ankleshwar factory"
+    },
+    "help": {
+      "port": "Shipments from this site default to this port or ICD.",
+      "taxId": "Checked against the country pack; in India the GSTIN's state must match the site.",
+      "registered": "Only one site can be the registered office."
+    },
+    "archiveTitle": "Archive {name}?",
+    "archiveConfirm": "Archive site",
+    "archiveBody": "It won't be offered on new shipments.",
+    "inUse": "Open work still uses this site:",
+    "empty": {
+      "title": "No sites yet",
+      "body": "Add your offices, factories and warehouses so shipments and documents pick the right address and tax id."
+    }
+  },
+  "audit": {
+    "subjects": {
+      "tenant": "Company",
+      "company_registration": "Registration",
+      "company_bank_account": "Bank account",
+      "membership": "User",
+      "invitation": "Invitation",
+      "approval_limits": "Approval limits",
+      "numbering_series": "Numbering",
+      "payment_term": "Payment term",
+      "document_template": "Document template",
+      "message_template": "Message template",
+      "fx_rate": "Exchange rate",
+      "rule_pack": "Rule pack",
+      "rule_suggestion": "Rule suggestion",
+      "check_rule": "Document check",
+      "integration": "Integration",
+      "import": "Import",
+      "export": "Export",
+      "tenant_data_request": "Workspace data",
+      "location": "Location",
+      "role": "Role",
+      "shipment": "Shipment",
+      "party": "Party",
+      "invoice": "Invoice",
+      "document": "Document"
+    },
+    "intro": "Every change in the workspace: who made it (a person, AI or the system), when, and what changed field by field. Entries can't be edited or removed.",
+    "export": "Export CSV",
+    "search": "Search the log",
+    "searchPlaceholder": "Search what changed",
+    "kind": "Who",
+    "kinds": {
+      "all": "All",
+      "human": "People",
+      "ai": "AI",
+      "system": "System"
+    },
+    "person": "Person",
+    "anyone": "Anyone",
+    "record": "Record type",
+    "anyRecord": "Any record",
+    "clear": "Clear filters",
+    "loadedOnly": "Search and the Who filter apply to the entries loaded so far. Load more to search further back.",
+    "noMatch": "No entries match these filters.",
+    "empty": "Nothing has changed yet.",
+    "loadMore": "Load older entries",
+    "someone": "Someone",
+    "ai": "AI",
+    "system": "EximFlow",
+    "seeRun": "See the AI run",
+    "changes": "{count, plural, one {# change} other {# changes}}",
+    "hidden": "Changed (hidden for your role)"
+  },
+  "security": {
+    "intro": "How people sign in to this workspace, where its data lives, and the devices you're signed in on.",
+    "readOnly": "Only an owner changes the sign-in policy.",
+    "policy": {
+      "title": "Sign-in policy",
+      "meta": "Applies to everyone in this workspace"
+    },
+    "twoFactor": "Require two-step sign-in",
+    "twoFactorHelp": "Everyone confirms sign-in with an authenticator app or a passkey.",
+    "lockOut": "{count, plural, one {# person hasn't} other {# people haven't}} set up two-step sign-in yet. They'll be asked to before they can continue.",
+    "methods": "Ways to sign in",
+    "methodsError": "Keep at least one way to sign in.",
+    "methodNames": {
+      "password": "Email and password",
+      "email_code": "Email code",
+      "google": "Google",
+      "microsoft": "Microsoft",
+      "saml_sso": "Single sign-on (SAML)"
+    },
+    "sessionLength": "Sign people out after",
+    "sessionHelp": "Of inactivity. Shorter is safer on shared computers.",
+    "hours": "{count, plural, one {# hour} other {# hours}}",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "region": "Data region",
+    "training": "Used to train AI models",
+    "trainingValue": "Never. Your data is only used to do your work.",
+    "save": "Save policy",
+    "saved": "Sign-in policy saved",
+    "conflict": "Someone else changed the policy. Reload to see their change.",
+    "sessions": {
+      "title": "Where you're signed in",
+      "meta": "Your devices only",
+      "device": "{device} · {browser}",
+      "thisDevice": "This device",
+      "activeNow": "active now",
+      "lastActive": "last active {when}",
+      "signOut": "Sign out",
+      "signedOut": "Signed out of {device}",
+      "signOutOthers": "Sign out everywhere else",
+      "allOut": "Signed out of your other devices"
+    },
+    "danger": {
+      "title": "Delete workspace",
+      "meta": "Owners only",
+      "body": "Removes every record, file and message after a 30-day grace period. Download a full export first if you may need your data."
+    }
+  },
+  "billing": {
+    "intro": "Your plan, what you've used this period, and your invoices.",
+    "currentPlan": "Current plan",
+    "status": {
+      "trialing": "Trial",
+      "active": "Active",
+      "past_due": "Payment due",
+      "cancelled": "Cancelled"
+    },
+    "per": {
+      "month": "per month",
+      "year": "per year"
+    },
+    "renews": "renews {date}",
+    "trial": "{count, plural, =0 {Your trial ends today} one {# day left in your trial} other {# days left in your trial}}",
+    "trialBody": "Add a payment method to keep your workspace running after the trial.",
+    "pastDue": "Your last payment didn't go through",
+    "pastDueBody": "Update the payment method to avoid interruption.",
+    "paymentMethod": "Payment method",
+    "card": "{brand} ending {last4}, expires {expires}",
+    "email": "Billing email",
+    "changePlan": "To change plan or payment method, contact us. Self-serve billing is coming soon.",
+    "usage": "Usage this period",
+    "period": "{from} to {to}",
+    "seats": "Seats",
+    "shipments": "Active shipments",
+    "aiRuns": "AI runs",
+    "ofIncluded": "{used} of {included}",
+    "extraSeats": "{count, plural, one {# seat} other {# seats}} above your plan",
+    "aiNote": "No per-token charges on your plan.",
+    "invoices": "Invoices",
+    "noInvoices": "No invoices yet.",
+    "olderInvoices": "Show older invoices",
+    "downloadInvoice": "Download invoice {number}",
+    "invoiceStatus": {
+      "paid": "Paid",
+      "open": "Open",
+      "void": "Void"
+    }
+  },
+  "rulePacks": {
+    "intro": "Rule packs decide which documents a shipment needs: for which lanes, when, and from whom. Edit a draft, test it on a lane, then publish a new version; shipments pick it up from then on.",
+    "readOnly": "Owners and admins change rule packs.",
+    "newPack": "New rule pack",
+    "create": "Create pack",
+    "allPacks": "All packs",
+    "packCount": "{count, plural, one {# pack} other {# packs}}",
+    "suggestionsBadge": "{count} suggested",
+    "tabs": {
+      "label": "Show",
+      "packs": "Rule packs",
+      "checks": "Document checks"
+    },
+    "origin": {
+      "starter": "Starter",
+      "custom": "Custom"
+    },
+    "state": {
+      "draftOnly": "Draft, not published",
+      "withDraft": "v{version} + draft",
+      "published": "Published v{version}"
+    },
+    "fields": {
+      "name": "Name",
+      "code": "Code",
+      "jurisdiction": "Applies in",
+      "description": "Description"
+    },
+    "placeholders": {
+      "name": "Vietnam food and agri"
+    },
+    "help": {
+      "code": "Short and unique, like vn_agri.",
+      "jurisdiction": "A country code, a region (EU, GCC, ASEAN, USMCA) or _global."
+    },
+    "errors": {
+      "code": "Use letters, digits, . _ or - (up to 40)."
+    },
+    "empty": {
+      "title": "No rule packs yet",
+      "body": "Start with the starter packs: core trade documents, the EU, the US, GCC and more. You can edit them or write your own.",
+      "install": "Install starter packs",
+      "installed": "Starter packs installed"
+    },
+    "stages": {
+      "planning": "Planning",
+      "booking": "Booking",
+      "docs": "Documents",
+      "customs": "Customs",
+      "at_sea": "At sea",
+      "arrived": "Arrived",
+      "payment": "Payment"
+    },
+    "providers": {
+      "seller": "Seller",
+      "buyer": "Buyer",
+      "supplier": "Supplier",
+      "forwarder": "Forwarder",
+      "carrier": "Carrier",
+      "broker": "Customs broker",
+      "authority": "Authority",
+      "inspection_agency": "Inspection agency",
+      "insurer": "Insurer",
+      "bank": "Bank",
+      "us": "Us",
+      "exporter": "Exporter",
+      "importer": "Importer"
+    },
+    "levels": {
+      "mandatory": "Required",
+      "conditional": "If applicable"
+    },
+    "sides": {
+      "any": "Either side",
+      "origin": "Origin side",
+      "destination": "Destination side"
+    },
+    "directions": {
+      "export": "Export",
+      "import": "Import"
+    },
+    "modes": {
+      "sea": "Sea",
+      "air": "Air",
+      "road": "Road",
+      "rail": "Rail",
+      "multimodal": "Multimodal"
+    },
+    "categories": {
+      "chemicals": "Chemicals",
+      "pharma": "Pharma",
+      "textiles": "Textiles",
+      "agri": "Agri",
+      "food": "Food",
+      "engineering": "Engineering",
+      "ceramics": "Ceramics",
+      "electronics": "Electronics",
+      "other": "Other"
+    },
+    "flags": {
+      "dangerous_goods": "Dangerous goods",
+      "perishable": "Perishable",
+      "organic": "Organic",
+      "plant_origin": "Plant origin",
+      "animal_origin": "Animal origin",
+      "food": "Food",
+      "pharma_api": "Pharma API",
+      "childrens_product": "Children's product",
+      "metal_scrap": "Metal scrap",
+      "temperature_controlled": "Temperature controlled"
+    },
+    "payments": {
+      "advance": "Advance",
+      "lc_sight": "LC at sight",
+      "lc_usance": "LC usance",
+      "dp": "D/P",
+      "da": "D/A",
+      "open_account": "Open account",
+      "mixed": "Mixed"
+    },
+    "packing": {
+      "wood": "Wood",
+      "non_wood": "No wood",
+      "mixed": "Mixed"
+    },
+    "tri": {
+      "any": "Doesn't matter",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "editor": {
+      "editingDraft": "Editing v{version} draft · started {when}",
+      "publishedMeta": "Published v{version} · {when}",
+      "empty": "No rules yet",
+      "test": "Test on a lane",
+      "versions": "Versions",
+      "publish": "Publish v{version}",
+      "rules": "{count, plural, one {# rule} other {# rules}}",
+      "addRule": "Add rule",
+      "noRules": "No rules yet. Add the first document this pack asks for.",
+      "lead": "{count, plural, one {# day ahead} other {# days ahead}}",
+      "dependencies": "Order of documents",
+      "dependenciesMeta": "A document can wait for another's data",
+      "cycle": "These documents wait for each other: {path}. Remove one of the links.",
+      "dependsOn": "{doc} needs {on} first",
+      "noDependencies": "No order set: documents can be prepared in any order.",
+      "document": "Document",
+      "needsFirst": "Needs first",
+      "choose": "Choose",
+      "addDependency": "Add",
+      "ruleSaved": "{name} saved to the draft",
+      "archiveTitle": "Archive {name}?",
+      "archiveConfirm": "Archive pack",
+      "archiveBody": "Shipments stop using it for new requirements. It can be restored."
+    },
+    "diff": {
+      "none": "No changes to the rules.",
+      "added": "Added",
+      "changed": "Changed",
+      "removed": "Removed"
+    },
+    "publish": {
+      "title": "Publish version {version}",
+      "body": "New and open shipments use this version from now on. Documents already issued don't change.",
+      "changes": "Changes since v{from}",
+      "notes": "What changed and why",
+      "notesPlaceholder": "Vietnam now asks for a phytosanitary certificate on wooden pallets.",
+      "confirm": "Publish v{version}",
+      "done": "{name} v{version} published",
+      "conflict": "Someone else changed this pack. Reload it, then publish."
+    },
+    "test": {
+      "title": "Test on a lane",
+      "body": "Runs version {version} (the draft if there is one) on the lane below, before anything is published.",
+      "from": "From",
+      "to": "To",
+      "mode": "Transport",
+      "incoterm": "Incoterm",
+      "payment": "Payment",
+      "hs": "HS codes",
+      "flags": "Product flags",
+      "wood": "Wooden packing (pallets, crates)",
+      "preference": "Preferential origin claimed",
+      "result": "{count, plural, =0 {No documents} one {# document needed} other {# documents needed}}",
+      "none": "This pack asks for nothing on this lane.",
+      "after": "after {list}"
+    },
+    "versions": {
+      "title": "{name} versions",
+      "version": "Version {version}",
+      "published": "Published {date}",
+      "draft": "Draft"
+    },
+    "rule": {
+      "newTitle": "New rule",
+      "editTitle": "Edit {name}",
+      "description": "When the conditions match a shipment, it needs this document.",
+      "save": "Save to draft",
+      "fields": {
+        "name": "Rule name",
+        "key": "Key",
+        "document": "Document",
+        "stage": "Needed by",
+        "provider": "Provided by",
+        "level": "Requirement",
+        "side": "Which side",
+        "lead": "Lead time (days)",
+        "active": "Active",
+        "note": "Note for the team",
+        "source": "Source",
+        "directions": "Direction",
+        "destCountries": "To countries",
+        "destRegions": "To regions",
+        "originCountries": "From countries",
+        "originRegions": "From regions",
+        "hs": "HS codes starting with",
+        "categories": "Product categories",
+        "flagsAny": "Products that are",
+        "incoterms": "Incoterms",
+        "payments": "Payment methods",
+        "modes": "Transport",
+        "packing": "Packing",
+        "lc": "Under a letter of credit",
+        "preference": "Preferential origin claimed"
+      },
+      "placeholders": {
+        "name": "Phytosanitary certificate for wooden pallets to Vietnam",
+        "source": "Circular 15/2018/TT-BNNPTNT"
+      },
+      "help": {
+        "key": "Set once; versions compare rules by key.",
+        "lead": "How many days before the stage it must be ready.",
+        "hs": "Prefixes or ranges, separated by commas: 29, 3301, 8501-8504."
+      },
+      "conditions": "Applies when",
+      "conditionsHelp": "Leave a field empty to match any shipment.",
+      "chooseDocument": "Choose a document",
+      "errors": {
+        "name": "Name the rule.",
+        "rule_key": "Use lowercase letters, digits, . _ or - (2 to 100); keys are unique within a pack.",
+        "document_type_code": "Choose the document this rule asks for.",
+        "needed_by_stage": "Choose when it's needed.",
+        "provider": "Choose who provides it.",
+        "lead_time_days": "Lead time is 0 to 365 days."
+      }
+    },
+    "ai": {
+      "title": "{count, plural, one {# suggested rule} other {# suggested rules}}",
+      "label": "Suggested by AI from your shipments",
+      "addTo": "Add to",
+      "choosePack": "Choose a pack",
+      "into": "Goes into the {pack} draft",
+      "add": "Add to draft",
+      "editFirst": "Edit first",
+      "reject": "Reject",
+      "accepted": "Added to the {pack} draft. Publish to use it.",
+      "footer": "Accepting adds the rule to a draft. Nothing changes for shipments until someone publishes.",
+      "rejectTitle": "Reject this suggestion?",
+      "rejectBody": "Say why so the AI suggests better rules next time.",
+      "reason": "Reason",
+      "reasonPlaceholder": "Vietnam doesn't ask for this when pallets are heat-treated and stamped.",
+      "rejectConfirm": "Reject suggestion",
+      "rejected": "Suggestion rejected"
+    },
+    "checks": {
+      "title": "Document checks",
+      "meta": "What Document check compares across a shipment's documents",
+      "lcOnly": "LC only",
+      "severity": "Severity",
+      "saved": "Check updated",
+      "toggle": "Use {name}",
+      "on": "{name} is on",
+      "off": "{name} is off",
+      "severities": {
+        "blocking": "Blocks sending",
+        "warning": "Warns",
+        "info": "Notes only"
+      },
+      "operators": {
+        "exact": "must match exactly",
+        "normalized_text": "must match (ignoring case and spacing)",
+        "fuzzy_text": "must be close",
+        "numeric_tolerance": "must match within a tolerance",
+        "as_set": "same items in any order",
+        "date_order": "dates in order",
+        "presence": "must be present",
+        "lc_term": "must follow the LC",
+        "consistency": "must be consistent"
+      }
+    }
+  },
+  "integrations": {
+    "intro": "{count, plural, =0 {Nothing connected yet.} one {# connection.} other {# connections.}} AI only works with what you connect here, and nothing is sent without someone approving it.",
+    "readOnly": "Owners and admins connect services.",
+    "categories": {
+      "email": "Email",
+      "messaging": "Messaging",
+      "accounting": "Accounting",
+      "carriers": "Carriers and tracking",
+      "storage": "Files"
+    },
+    "states": {
+      "connected": "Connected",
+      "connecting": "Waiting to finish",
+      "needs_attention": "Needs reconnecting",
+      "not_connected": "Not connected",
+      "unavailable": "Not available yet"
+    },
+    "planned": {
+      "quickbooks": "Post invoices and payments to QuickBooks Online.",
+      "xero": "Post invoices and payments to Xero.",
+      "zoho_books": "Post invoices and payments to Zoho Books.",
+      "google_drive": "Keep shipment files in your Drive.",
+      "carrier_tracking": "Track containers and vessels from carriers directly."
+    },
+    "pendingAccount": "Account not confirmed yet",
+    "synced": "synced {when}",
+    "connect": "Connect {name}",
+    "finish": "Finish connecting",
+    "reconnect": "Reconnect",
+    "sync": "Sync now",
+    "syncStarted": "Sync started",
+    "disconnect": "Disconnect",
+    "connected": "{name} connected",
+    "notAvailable": "Not available in this workspace yet",
+    "disconnectTitle": "Disconnect {name}?",
+    "disconnectBody": "New messages stop arriving and drafts can't be sent from this account. Messages already in EximFlow stay.",
+    "disconnected": "{name} disconnected",
+    "footer": "Each person connects their own mailbox; EximFlow reads what's needed to file messages against trades. Replies and follow-ups are drafted for you and go out only after approval.",
+    "tally": {
+      "company": "Writing to {company}",
+      "noCompany": "Bridge not set up",
+      "lastSync": "last sync {when}",
+      "failed": "{count, plural, one {# failed} other {# failed}}",
+      "syncNow": "Sync now",
+      "syncing": "Sync queued",
+      "open": "Tally settings"
+    }
+  },
+  "tally": {
+    "bridge": {
+      "online": "Bridge online",
+      "offline": "Bridge offline",
+      "never_connected": "Not connected"
+    }
+  },
+  "logic": {
+    "common": {
+      "currency": "Choose a currency.",
+      "street": "Enter the street address.",
+      "city": "Enter the city.",
+      "country": "Choose the country.",
+      "unlocode": "Use the port's UN/LOCODE, like INNSA."
+    },
+    "company": {
+      "signatory_fields": "Every signatory needs a name and a designation.",
+      "one_default": "Mark exactly one signatory as the default.",
+      "name": "Enter the name people know the company by.",
+      "legal_name": "Enter the legal name as registered.",
+      "timezone": "{zone} is not a time zone we know (use an IANA name like Asia/Kolkata).",
+      "fy_month": "Choose the month your financial year starts.",
+      "trade_roles": "Choose at least one: exporter, importer or merchant trader.",
+      "image_type": "Upload a PNG or JPEG image.",
+      "image_size": "The image is larger than {kb} KB."
+    },
+    "limits": {
+      "owner_threshold": "Payments of {amount} {currency} or more need the owner's approval.",
+      "no_limit": "No approval limit is set for this person or their role.",
+      "currency_mismatch": "The limit is in {limit}; this is in {value}.",
+      "over_limit": "Above the {amount} {currency} limit.",
+      "margin_below": "The margin of {margin}% is below the workspace's floor of {floor}%. Raise the price or ask an owner to lower the floor.",
+      "owner_row": "Owners approve without a limit.",
+      "role_twice": "Set one limit per role ({role} appears twice).",
+      "amount_min": "Enter an amount of zero or more.",
+      "floor_range": "Enter a percentage from 0 to 99.99.",
+      "amount_positive": "Enter an amount above zero."
+    },
+    "bank": {
+      "bic_format": "This SWIFT/BIC is not valid (8 or 11 characters: bank, country, location).",
+      "bic_country": "This SWIFT/BIC is for {bic}, but the account is in {account}.",
+      "ifsc": "An IFSC has 11 characters: 4 letters, a zero, then 6 letters or digits.",
+      "aba_length": "An ABA routing number has 9 digits.",
+      "aba_check": "This ABA routing number's check digit doesn't match.",
+      "account_number": "An account number has 4 to 34 letters and digits.",
+      "iban_start": "an IBAN starts with a country code and two check digits",
+      "iban_length": "an IBAN from {country} has {length} characters",
+      "iban_check": "the check digits don't match",
+      "iban_invalid": "This IBAN is not valid: {reason}",
+      "label": "Give the account a name you'll recognise.",
+      "bank_name": "Enter the bank's name.",
+      "holder": "Enter the account holder as the bank has it.",
+      "currency": "Choose the account's currency.",
+      "country": "Choose the bank's country.",
+      "number_or_iban": "Add the account number or the IBAN."
+    },
+    "rules": {
+      "name": "Name the rule.",
+      "key_format": "Use lowercase letters, digits, . _ or - (2–100).",
+      "key_taken": "Two rules use the same key: {key}.",
+      "document": "Choose the document this rule asks for.",
+      "stage": "Choose when the document is needed.",
+      "provider": "Choose who provides it.",
+      "lead_time": "Lead time is 0 to 365 days.",
+      "country_code": "{code} isn't a country code.",
+      "pack_code": "The pack code uses letters, digits, . _ or - (up to 40).",
+      "pack_name": "Name the pack.",
+      "jurisdiction": "Choose a country, a region (EU, GCC, ASEAN, USMCA) or Global.",
+      "summary": {
+        "every": "Every shipment",
+        "export": "Export",
+        "import": "Import",
+        "from": "From {list}",
+        "to": "To {list}",
+        "not": "not {list}",
+        "by": "by {list}",
+        "packing": "{list} packing",
+        "lc": "under LC",
+        "no_lc": "no LC",
+        "preference": "preference claimed",
+        "no_preference": "no preference"
+      }
+    },
+    "messages": {
+      "name": "Give the template a name.",
+      "body": "Write the message.",
+      "unknown": "These merge fields don't exist: {fields}.",
+      "subject_email": "Only email templates have a subject.",
+      "wa_name": "Use the approved template's name: lowercase letters, digits and _.",
+      "wa_language": "Give the WhatsApp template's language too.",
+      "wa_param": "{field} isn't a merge field."
+    },
+    "fx": {
+      "jump": "This is {pct}% from the {date} rate ({rate}). Check the number before saving.",
+      "base": "Choose the currency you convert from.",
+      "quote": "Choose the currency you convert to.",
+      "same": "Choose two different currencies.",
+      "rate": "Enter the rate, like 83.33.",
+      "rate_positive": "The {pair} rate must be more than zero.",
+      "date": "Choose the date the rate is for.",
+      "date_format": "Write the date as YYYY-MM-DD."
+    },
+    "numbering": {
+      "too_short": "A template needs at least 6 characters, like EXP-'{seq:4}'.",
+      "too_long": "Keep the template under 80 characters.",
+      "unknown": "Unknown placeholder(s): {tokens}.",
+      "one_seq": "The template needs exactly one '{seq:N}' placeholder.",
+      "width": "Give the sequence a width from 1 to 9, like '{seq:4}'.",
+      "braces": "Braces are only allowed around placeholders.",
+      "lowers": "Numbers {from} to {to} may already be in use. Lowering the counter can create duplicate references."
+    },
+    "locations": {
+      "gstin_state": "This GSTIN is registered in {state}, but the site is in {region}.",
+      "name": "Give the site a name."
+    },
+    "users": {
+      "make_owner": "Only an owner can make someone an owner.",
+      "change_owner": "Only an owner can change another owner.",
+      "last_owner": "A workspace needs at least one owner.",
+      "remove_self": "You can't remove yourself. Ask another owner or admin.",
+      "remove_owner": "Only an owner can remove another owner.",
+      "invite_owner": "Only an owner can invite another owner.",
+      "already_member": "{email} is already a member of this workspace.",
+      "invitation_open": "{email} already has an open invitation."
+    },
+    "templates": {
+      "empty": "The template is empty.",
+      "too_long": "The template is too long (200,000 characters at most).",
+      "placeholder_open": "A '{{' placeholder '}}' isn't closed.",
+      "tag_open": "A '{%' tag '%}' isn't closed.",
+      "tag_mismatch": "'{%' {tag} '%}' doesn't match an open '{%' {want} '%}'.",
+      "tag_unclosed": "'{%' {tag} '%}' is never closed.",
+      "letterhead_long": "Line {line} is longer than 300 characters."
+    },
+    "onboarding": {
+      "product": "Choose what you ship.",
+      "destination": "Choose where it goes.",
+      "hs": "An HS chapter or heading is 2 to 8 digits."
+    },
+    "registrations": {
+      "required": "Enter the {name}.",
+      "format": "This {name} doesn't look right: {hint}.",
+      "prefix": "{prefix} is not a valid {name} prefix.",
+      "checksum_warn": "The {name} check digit doesn't match; check it against the certificate.",
+      "checksum": "This {name}'s check character doesn't match. Check for a typing mistake.",
+      "type": "Choose what kind of registration this is.",
+      "number": "Enter the number as it appears on the certificate.",
+      "expiry": "{name} expires: add its expiry date.",
+      "dates": "The expiry date can't be before the start date."
+    }
+  }
+}

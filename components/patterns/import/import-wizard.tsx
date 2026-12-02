@@ -40,11 +40,26 @@ export interface ImportWizardProps {
   /** Where to see the created records, per kind. */
   resultHref?: (kind: ImportKind) => string;
   onDone?: (job: ImportJob) => void;
+  /** Reopen an existing import where it stopped (match columns, fix rows, confirm, or its result). */
+  resume?: ImportJob | null;
   className?: string;
 }
 
 type Step = "template" | "upload" | "map" | "fix" | "confirm" | "done";
 const STEPS: Exclude<Step, "done">[] = ["template", "upload", "map", "fix", "confirm"];
+
+/** The step an existing import reopens on. */
+function resumeStep(job: Pick<ImportJob, "status" | "summary">): Step {
+  if (job.status === "mapping_proposed") return "map";
+  if (job.status === "validated") return (job.summary.invalid ?? 0) > 0 ? "fix" : "confirm";
+  if (job.status === "completed") return "done";
+  return "upload";
+}
+
+function resumeMapping(job: ImportJob): Record<number, ImportField> {
+  if (job.mapping) return Object.fromEntries(Object.entries(job.mapping).map(([c, f]) => [Number(c), f]));
+  return Object.fromEntries(job.proposal.filter((p) => p.field).map((p) => [p.column, p.field!]));
+}
 
 interface FixRow extends GridRow {
   __row: number;
@@ -66,13 +81,13 @@ Ege Kimya A.Ş.,TR,1234567890,satin@egekimya.example,+90 232 555 0100,Izmir,EUR,
   return new File([text], "buyers-from-crm.csv", { type: "text/csv" });
 }
 
-export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", "contacts"], closeHref, resultHref, onDone, className }: ImportWizardProps) {
+export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", "contacts"], closeHref, resultHref, onDone, resume, className }: ImportWizardProps) {
   const t = usePatternsT();
   const toast = useToast();
-  const [kind, setKind] = useState<ImportKind>(fixedKind ?? kinds[0]);
-  const [step, setStep] = useState<Step>("template");
-  const [job, setJob] = useState<ImportJob | null>(null);
-  const [mapping, setMapping] = useState<Record<number, ImportField>>({});
+  const [kind, setKind] = useState<ImportKind>(resume?.kind ?? fixedKind ?? kinds[0]);
+  const [step, setStep] = useState<Step>(() => (resume ? resumeStep(resume) : "template"));
+  const [job, setJob] = useState<ImportJob | null>(resume ?? null);
+  const [mapping, setMapping] = useState<Record<number, ImportField>>(() => (resume ? resumeMapping(resume) : {}));
   const [over, setOver] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);

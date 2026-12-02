@@ -1,128 +1,189 @@
 "use client";
 
+// SET-13 Integrations: email, WhatsApp, Tally and what's coming; connect, finish, sync, reconnect, disconnect.
+import Link from "next/link";
 import { useState } from "react";
-import { useIntegrations, type Integration } from "@/lib/api/integrations";
+import { CATALOGUE, minutesSince, providerState, stateTone, type CatalogueCategory, type CatalogueEntry, type Provider, type ProviderStatus } from "@/lib/api/integrations";
+import { useConnectIntegration, useDisconnectIntegration, useIntegrations, useSyncIntegration } from "@/lib/api/integrations/hooks";
+import { bridgeState, bridgeTone } from "@/lib/api/tally";
+import { useTallyStatus, useTallySyncNow } from "@/lib/api/tally/hooks";
+import { ErrorPanel } from "@/components/patterns";
+import { Button, ConfirmDialog, Pill } from "@/components/ui";
+import { IconChevronRight, IconMail, IconChat, IconCash, IconRefresh, IconPlug, IconFile, IconShip } from "@/components/ui/icons";
+import { formatRelative } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import { useNow } from "@/lib/use-now";
-import { PageBody, PageHeader } from "@/components/shell/panel";
-import { SearchField } from "@/components/search/find";
-import { Button } from "@/components/ui/button";
-import { EmptyState, ErrorState, Segmented, Skeleton } from "@/components/ui/primitives";
-import { Glyph, IntegrationCard, Spinner } from "./integration-card";
-import { ManageSheet } from "./manage-sheet";
-import { TABS, connectedCount, matchesIntegration, syncStamp, visibleIntegrations, type IntegrationsTab } from "./view";
-import { useIntegrationActions, type IntegrationActions } from "./use-actions";
+import { Eyebrow, Panel, ReadOnlyNote, SettingsPage, useHas, useRun, useSettingsT, StatusLabel } from "@/components/settings/kit";
+
+const ICONS: Record<CatalogueCategory, typeof IconMail> = { email: IconMail, messaging: IconChat, accounting: IconCash, carriers: IconShip, storage: IconFile };
+const ORDER: CatalogueCategory[] = ["email", "messaging", "accounting", "storage", "carriers"];
 
 export function IntegrationsScreen() {
+  const { t, tx } = useSettingsT();
+  const has = useHas();
+  const canManage = has("integrations:manage");
   const q = useIntegrations();
-  const actions = useIntegrationActions();
-  const [tab, setTab] = useState<IntegrationsTab>("all");
-  const [managing, setManaging] = useState<string | null>(null);
-  const [query, setQuery] = useState("");
-  const items = q.data?.items ?? [];
-  const searching = !!query.trim();
-  const featured = items.find((i) => i.featured && matchesIntegration(i, query));
-  const cards = visibleIntegrations(items, tab).filter((i) => matchesIntegration(i, query));
-  const managed = items.find((i) => i.provider === managing) ?? null;
-
+  const providers = q.data?.providers ?? [];
+  const connected = providers.filter((p) => providerState(p) === "connected").length;
   return (
-    <>
-      <PageHeader
-        title="Integrations"
-        meta={q.data ? `${connectedCount(items)} connected · AI only works with what you connect here` : undefined}
-        actions={
-          <>
-            <Segmented label="Filter integrations" items={TABS} value={tab} onChange={setTab} />
-            <SearchField value={query} onChange={setQuery} placeholder="Search apps" label="Search integrations" className="w-full md:w-[220px]" />
-          </>
-        }
-      />
-      <PageBody className="gap-[22px]">
-        {q.isError ? (
-          <ErrorState error={q.error} onRetry={() => q.refetch()} />
-        ) : !q.data ? (
-          <Loading />
-        ) : (
-          <>
-            <p className="m-0 text-[13px] text-ink-4 md:hidden">{connectedCount(items)} connected · AI only works with what you connect here</p>
-            {featured && <FeaturedConnector i={featured} actions={actions} onManage={() => setManaging(featured.provider)} />}
-            {cards.length === 0 ? (
-              searching ? (
-                featured ? null : (
-                  <EmptyState title={`No apps match “${query.trim()}”`}>Search looks at the app’s name, category and what it does. Try another word, or ask us for the app you need.</EmptyState>
-                )
-              ) : (
-                <EmptyState title="Nothing in this group yet">Try another filter, or ask us for the app you need.</EmptyState>
-              )
-            ) : (
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-3.5">
-                {cards.map((i, k) => (
-                  <IntegrationCard key={i.provider} i={i} delay={k * 0.04} actions={actions} onManage={(x) => setManaging(x.provider)} />
+    <SettingsPage screen="SET-13" title={t("sections.integrations.label")} description={t("integrations.intro", { count: connected })}>
+      {!canManage && <ReadOnlyNote>{t("integrations.readOnly")}</ReadOnlyNote>}
+      <TallyHero canManage={canManage} />
+      {q.error ? (
+        <ErrorPanel error={q.error} onRetry={() => q.refetch()} />
+      ) : (
+        ORDER.map((cat) => {
+          const entries = CATALOGUE.filter((c) => c.category === cat && c.key !== "tally");
+          if (!entries.length) return null;
+          return (
+            <section key={cat} aria-labelledby={`cat-${cat}`} className="flex flex-col gap-2.5">
+              <h2 id={`cat-${cat}`} className="eyebrow m-0 text-ink-4">
+                {tx(`integrations.categories.${cat}`)}
+              </h2>
+              <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2 ultra:grid-cols-3">
+                {entries.map((e) => (
+                  <li key={e.key}>{q.isPending && e.via === "integrations" ? <div className="skeleton h-[148px] rounded-card" /> : <ProviderCard entry={e} status={providers.find((p) => p.provider === e.key)} canManage={canManage} />}</li>
                 ))}
-              </div>
-            )}
-            <p className="m-0 text-[12.5px] text-ink-4">
-              Email and WhatsApp connections are made per user through Composio. Inbound messages are read as data only; nothing is sent from a connected account without an approval rule.
-            </p>
-          </>
-        )}
-      </PageBody>
-      <ManageSheet i={managed} onClose={() => setManaging(null)} actions={actions} />
-    </>
+              </ul>
+            </section>
+          );
+        })
+      )}
+      <p className="m-0 text-[12.5px] leading-[19px] text-ink-4">{t("integrations.footer")}</p>
+    </SettingsPage>
   );
 }
 
-/** Tally local connector, shown on its own above the grid. */
-function FeaturedConnector({ i, actions, onManage }: { i: Integration; actions: IntegrationActions; onManage: () => void }) {
-  const now = useNow(30_000);
-  const online = i.status === "connected";
-  const syncing = actions.syncing.has(i.provider);
-  const connecting = actions.connecting.has(i.provider);
+function TallyHero({ canManage }: { canManage: boolean }) {
+  const { t, tx } = useSettingsT();
+  const q = useTallyStatus();
+  const sync = useTallySyncNow();
+  const run = useRun();
+  const s = q.data;
+  if (q.isPending) return <div className="skeleton h-[112px] rounded-card" />;
+  if (!s) return null;
+  const state = bridgeState(s);
   return (
-    <section aria-label="Tally connector" className="flex animate-up flex-wrap items-center justify-between gap-[18px] rounded-card border border-hairline bg-gradient-to-b from-subtle to-white p-[18px]">
-      <div className="flex min-w-0 flex-[1_1_360px] items-center gap-3.5">
-        <Glyph initials={i.initials} size="lg" dark />
-        <div className="min-w-0">
-          <h2 className="m-0 text-[14px] font-semibold">{i.name}</h2>
-          <p className="m-0 mt-0.5 text-[13px] text-ink-3">{i.description}</p>
+    <Panel as="section" aria-labelledby="tally-h" className="flex flex-wrap items-center gap-4 p-4">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-card bg-subtle text-ink-2">
+        <IconCash size={18} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 id="tally-h" className="m-0 text-[15px] font-semibold text-ink">
+            Tally
+          </h2>
+          <StatusLabel tone={bridgeTone(state, s.failed)}>{tx(`tally.bridge.${state}`)}</StatusLabel>
+        </div>
+        <p className="m-0 mt-0.5 text-[12.5px] text-ink-4">
+          {s.bridge.tally_company ? t("integrations.tally.company", { company: s.bridge.tally_company }) : t("integrations.tally.noCompany")}
+          {s.last_sync_at ? ` · ${t("integrations.tally.lastSync", { when: formatRelative(s.last_sync_at) })}` : ""}
+          {s.failed ? ` · ${t("integrations.tally.failed", { count: s.failed })}` : ""}
+        </p>
+      </div>
+      <div className="flex gap-2">
+        {canManage && state === "online" && (
+          <Button size="sm" variant="secondary" icon={<IconRefresh size={13} />} loading={sync.isPending} onClick={() => run(() => sync.mutateAsync(), { success: t("integrations.tally.syncing") })}>
+            {t("integrations.tally.syncNow")}
+          </Button>
+        )}
+        <Link href="/integrations/tally" className="inline-flex h-8 items-center gap-1 rounded-control bg-ink px-3 text-[13px] font-medium text-on-ink hover:bg-ink-2 max-md:h-11">
+          {t("integrations.tally.open")}
+          <IconChevronRight size={13} className="rtl:-scale-x-100" />
+        </Link>
+      </div>
+    </Panel>
+  );
+}
+
+export function ProviderCard({ entry, status, canManage }: { entry: CatalogueEntry; status?: ProviderStatus; canManage: boolean }) {
+  const { t, tx } = useSettingsT();
+  const connect = useConnectIntegration();
+  const finish = useSyncIntegration();
+  const disconnect = useDisconnectIntegration();
+  const run = useRun();
+  const [confirming, setConfirming] = useState(false);
+  const Icon = ICONS[entry.category] ?? IconPlug;
+  const planned = entry.via === "planned" || !status;
+  const state = planned ? null : providerState(status!);
+  const live = status?.connections.filter((c) => c.status !== "disconnected") ?? [];
+  const provider = entry.key as Provider;
+  const start = async () => {
+    const r = await run(() => connect.mutateAsync(provider));
+    if (r?.redirect_url && /^https?:/.test(r.redirect_url)) window.open(r.redirect_url, "_blank", "noopener");
+  };
+  return (
+    <Panel as="article" className={cn("flex h-full flex-col gap-3 p-4", planned && "bg-subtle/60 shadow-none")}>
+      <div className="flex items-start gap-3">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-subtle text-ink-3">
+          <Icon size={16} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="m-0 text-[14px] font-semibold text-ink">{entry.label}</h3>
+            {planned ? <Pill>{t("common.comingSoon")}</Pill> : <StatusLabel tone={stateTone(state!)}>{tx(`integrations.states.${state}`)}</StatusLabel>}
+          </div>
+          <p className="m-0 mt-0.5 text-[12.5px] leading-[18px] text-ink-4">{status?.description ?? tx(`integrations.planned.${entry.key}`)}</p>
         </div>
       </div>
-      <dl className="m-0 grid grid-flow-col grid-rows-[auto_auto] gap-x-[22px] gap-y-1.5 text-[12.5px] max-sm:w-full max-sm:grid-flow-row max-sm:grid-cols-[auto_1fr] max-sm:grid-rows-none">
-        <dt className="text-ink-4">Status</dt>
-        <dd className={cn("m-0 flex items-center gap-1.5 font-medium", online ? "text-ok-ink" : i.status === "needs_attention" ? "text-warn-ink" : "text-ink-3")}>
-          <span className={cn("size-[7px] rounded-full", online ? "bg-ok" : i.status === "needs_attention" ? "bg-warn" : "bg-ink-5")} aria-hidden="true" />
-          {connecting ? "Connecting…" : online ? "Online" : i.status === "needs_attention" ? "Needs attention" : "Not connected"}
-        </dd>
-        <dt className="text-ink-4">Last sync</dt>
-        <dd className="mono m-0" suppressHydrationWarning>{i.last_sync ? syncStamp(i.last_sync, now) : "—"}</dd>
-        <dt className="text-ink-4">Company</dt>
-        <dd className="m-0">{i.account ?? "Not stated"}</dd>
-      </dl>
-      <div className="flex gap-2">
-        {online ? (
-          <Button variant="secondary" size="lg" className="max-md:h-11" disabled={syncing} onClick={() => actions.sync(i)}>
-            {syncing && <Spinner />}
-            {syncing ? "Syncing…" : "Sync now"}
-          </Button>
-        ) : (
-          <Button variant="secondary" size="lg" className="max-md:h-11" disabled={connecting} onClick={() => actions.connect(i)}>
-            {connecting && <Spinner />}
-            {connecting ? "Connecting…" : "Connect"}
-          </Button>
-        )}
-        <Button variant="primary" size="lg" className="max-md:h-11" onClick={onManage}>Settings</Button>
-      </div>
-    </section>
-  );
-}
-
-function Loading() {
-  return (
-    <div className="flex flex-col gap-[22px]" aria-busy="true" aria-label="Loading integrations">
-      <Skeleton className="h-[104px] rounded-card" />
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-3.5">
-        {Array.from({ length: 6 }, (_, k) => <Skeleton key={k} className="h-[210px] rounded-card" />)}
-      </div>
-    </div>
+      {live.length > 0 && (
+        <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
+          {live.map((c) => {
+            const mins = minutesSince(c.last_sync_at ?? c.last_event_at);
+            return (
+              <li key={c.id} className="rounded-control bg-subtle px-3 py-2 text-[12.5px]">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="truncate font-medium text-ink-2">{c.account_address ?? t("integrations.pendingAccount")}</span>
+                  {mins !== null && <span className={cn("shrink-0", mins > 60 ? "text-warn-ink" : "text-ink-4")}>{t("integrations.synced", { when: formatRelative(c.last_sync_at ?? c.last_event_at ?? "") })}</span>}
+                </div>
+                {c.last_error && <div className="mt-0.5 text-block-ink">{c.last_error}</div>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {!planned && canManage && (
+        <div className="mt-auto flex flex-wrap gap-2">
+          {state === "not_connected" && (
+            <Button size="sm" variant="primary" loading={connect.isPending} onClick={start} disabled={!status?.available}>
+              {t("integrations.connect", { name: entry.label })}
+            </Button>
+          )}
+          {state === "connecting" && (
+            <Button size="sm" variant="primary" loading={finish.isPending} onClick={() => run(() => finish.mutateAsync(provider), { success: t("integrations.connected", { name: entry.label }) })}>
+              {t("integrations.finish")}
+            </Button>
+          )}
+          {state === "needs_attention" && (
+            <Button size="sm" variant="primary" loading={connect.isPending} onClick={start}>
+              {t("integrations.reconnect")}
+            </Button>
+          )}
+          {(state === "connected" || state === "needs_attention") && (
+            <Button size="sm" variant="secondary" icon={<IconRefresh size={13} />} loading={finish.isPending} onClick={() => run(() => finish.mutateAsync(provider), { success: t("integrations.syncStarted") })}>
+              {t("integrations.sync")}
+            </Button>
+          )}
+          {state !== "not_connected" && (
+            <Button size="sm" variant="ghost" onClick={() => setConfirming(true)}>
+              {t("integrations.disconnect")}
+            </Button>
+          )}
+        </div>
+      )}
+      {state === "unavailable" && <Eyebrow className="mt-auto">{t("integrations.notAvailable")}</Eyebrow>}
+      <ConfirmDialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        tone="danger"
+        title={t("integrations.disconnectTitle", { name: entry.label })}
+        confirmLabel={t("integrations.disconnect")}
+        onConfirm={async () => {
+          setConfirming(false);
+          await run(() => disconnect.mutateAsync(provider), { success: t("integrations.disconnected", { name: entry.label }) });
+        }}
+      >
+        {t("integrations.disconnectBody")}
+      </ConfirmDialog>
+    </Panel>
   );
 }

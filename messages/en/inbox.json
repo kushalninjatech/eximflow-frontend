@@ -419,6 +419,7 @@
   "templates": {
     "title": "Message templates",
     "meta": "Email and WhatsApp wording for every record",
+    "settings": "Settings",
     "new": "New template",
     "newHint": "Merge fields fill in from the record when someone writes from it.",
     "editHint": "Changes apply to messages written from now on.",
@@ -460,6 +461,8 @@
     "previewEmpty": "Write the message to see it filled in.",
     "previewMissing": "Not on the sample record: {fields}",
     "previewNote": "Example data. In the composer the record's own details fill in.",
+    "realRecord": "Preview with a real record",
+    "realRecordHint": "Pick a record to see exactly what would be drafted.",
     "save": "Save template",
     "create": "Create template",
     "saved": "Saved “{name}”",

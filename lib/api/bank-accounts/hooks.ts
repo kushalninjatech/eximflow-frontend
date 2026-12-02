@@ -1,0 +1,67 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { etagOf } from "@/lib/api/core/etag";
+import { opKey } from "@/lib/api/core/ops";
+import { ALL } from "@/lib/api/setup/adapter";
+import { mapListData, removeFrom, useSetupMutation } from "@/lib/api/setup/query";
+import type { BankAccountQuery } from "./api";
+import { bankAccountsApi } from "./index";
+import { withDefault, type BankAccount, type BankAccountCreate, type BankAccountUpdate } from "./logic";
+
+export const bankAccountKeys = {
+  all: ["bank-accounts"] as const,
+  list: (query: BankAccountQuery = {}) => opKey("list_bank_accounts", { query: { limit: ALL, ...query } }),
+  detail: (id: string) => opKey("get_bank_account", { path: { bank_account_id: id } }),
+};
+
+export function useBankAccounts(query: BankAccountQuery = {}, options: { enabled?: boolean } = {}) {
+  return useQuery({
+    queryKey: bankAccountKeys.list(query),
+    queryFn: () => bankAccountsApi().list({ limit: ALL, ...query }),
+    select: (page) => page.items,
+    enabled: options.enabled,
+  });
+}
+
+export function useBankAccount(id: string | null | undefined) {
+  return useQuery({ queryKey: bankAccountKeys.detail(id ?? ""), queryFn: () => bankAccountsApi().get(id!), enabled: !!id });
+}
+
+export function useCreateBankAccount() {
+  return useSetupMutation({
+    mutationFn: (body: BankAccountCreate, { idempotencyKey }) => bankAccountsApi().create(body, { idempotencyKey }),
+    invalidate: () => [bankAccountKeys.all],
+  });
+}
+
+export function useUpdateBankAccount() {
+  return useSetupMutation({
+    mutationFn: ({ account, patch }: { account: BankAccount; patch: BankAccountUpdate }) => bankAccountsApi().update(account.id, patch, etagOf(account)),
+    optimistic: [
+      {
+        key: bankAccountKeys.all,
+        update: (old, { account, patch }) =>
+          mapListData<BankAccount>(old, (items) => {
+            const merged = items.map((a) => (a.id === account.id ? ({ ...a, ...Object.fromEntries(Object.entries(patch).filter(([, v]) => v !== undefined && v !== null)) } as BankAccount) : a));
+            return patch.is_default ? withDefault(merged, account.id) : merged;
+          }),
+      },
+    ],
+    invalidate: () => [bankAccountKeys.all],
+  });
+}
+
+/** "Make default for USD": the others of that currency stop being default (optimistically). */
+export function useSetDefaultBankAccount() {
+  const update = useUpdateBankAccount();
+  return { ...update, mutate: (account: BankAccount) => update.mutate({ account, patch: { is_default: true } }) };
+}
+
+export function useArchiveBankAccount() {
+  return useSetupMutation({
+    mutationFn: (account: BankAccount) => bankAccountsApi().archive(account.id, etagOf(account)),
+    optimistic: [{ key: bankAccountKeys.all, update: (old, account) => removeFrom<BankAccount>(old, account.id) }],
+    invalidate: () => [bankAccountKeys.all],
+  });
+}
