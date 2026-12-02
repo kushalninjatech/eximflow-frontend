@@ -22,7 +22,7 @@ import * as D from "@/lib/api/payments/decimal";
 import { cn } from "@/lib/cn";
 import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate } from "@/lib/format";
-import { moneyLabel, Drawer, Dialog, Amount, Meter, MoneyTabs, TableMoney, StatusPill, inValues, useMoneyAccess, useMoneyT, useRuleText, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { moneyLabel, Drawer, Dialog, Amount, Meter, MoneyTabs, TableMoney, StatusPill, inValues, useMoneyAccess, useMoneyT, useRuleText, useSetParams, useUrlFlag, useWorkspaceDay, useFittedColumns } from "../shared";
 
 const STATUSES: ForwardStatus[] = ["booked", "partly_utilised", "utilised", "rolled_over", "cancelled", "expired"];
 const tone = (s: ForwardStatus) => (s === "utilised" ? "ok" : s === "cancelled" ? "neutral" : s === "expired" ? "block" : s === "partly_utilised" ? "info" : "neutral");
@@ -92,6 +92,7 @@ export function ForwardsScreen() {
     ],
     [t],
   );
+  const fitted = useFittedColumns(columns, ["bank", "rate", "pair"]);
 
   return (
     <>
@@ -114,7 +115,7 @@ export function ForwardsScreen() {
         isEmpty={rows.length === 0}
         empty={{ title: t("forward.emptyTitle"), body: t("forward.emptyBody"), primary: canWrite ? { label: t("forward.book"), onClick: () => setParams({ new: "1" }) } : null }}
       >
-        <DataTable label={t("forward.title")} list={list} rows={rows} columns={columns} getRowId={(r) => r.id} sorting="client" onRowOpen={(r) => setOpenId(r.id)} persistKey="money-forwards" />
+        <DataTable label={t("forward.title")} list={list} rows={rows} columns={fitted} getRowId={(r) => r.id} sorting="client" onRowOpen={(r) => setOpenId(r.id)} persistKey="money-forwards" />
       </ListPage>
       <ForwardDrawer id={openId} onClose={() => setOpenId(null)} canWrite={canWrite} />
       <BookDialog open={!!creating} onClose={() => setParams({ new: null })} onBooked={(c) => setParams({ new: null, id: c.id })} />

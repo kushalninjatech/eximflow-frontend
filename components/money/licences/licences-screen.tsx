@@ -5,7 +5,7 @@ import { useMemo } from "react";
 import { DataTable, DateText, ListPage, useListState, type FilterField, type QuickFilter, type TableColumn } from "@/components/patterns";
 import { licenceProgress, useLicences, type Licence, type LicenceScheme, type LicenceStatus } from "@/lib/api/incentives";
 import { cn } from "@/lib/cn";
-import { IncentiveTabs, Meter, StatusPill, useProceedsT, useWorkspaceDay } from "../shared";
+import { IncentiveTabs, Meter, StatusPill, useProceedsT, useWorkspaceDay, useFittedColumns } from "../shared";
 
 const STATUSES: LicenceStatus[] = ["active", "eo_fulfilled", "eodc_applied", "closed", "expired"];
 export const licenceTone = (s: LicenceStatus) => (s === "eo_fulfilled" || s === "closed" ? "ok" : s === "expired" ? "block" : s === "eodc_applied" ? "info" : "neutral");
@@ -91,6 +91,7 @@ export function LicencesScreen() {
     ],
     [t, today],
   );
+  const fitted = useFittedColumns(columns, ["import_valid_until", "scheme", "status"]);
 
   return (
     <ListPage
@@ -108,7 +109,7 @@ export function LicencesScreen() {
       isEmpty={rows.length === 0}
       empty={{ title: t("licence.emptyTitle"), body: t("licence.emptyBody") }}
     >
-      <DataTable label={t("licence.title")} list={list} rows={rows} columns={columns} getRowId={(r) => r.id} sorting="client" rowHref={(r) => `/licences/${r.id}`} persistKey="money-licences" />
+      <DataTable label={t("licence.title")} list={list} rows={rows} columns={fitted} getRowId={(r) => r.id} sorting="client" rowHref={(r) => `/licences/${r.id}`} persistKey="money-licences" />
     </ListPage>
   );
 }

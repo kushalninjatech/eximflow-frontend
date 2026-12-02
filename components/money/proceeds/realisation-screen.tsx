@@ -11,7 +11,7 @@ import { packTerm } from "@/lib/packs";
 import { cn } from "@/lib/cn";
 import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate } from "@/lib/format";
-import { Drawer, Dialog, ProceedsTabs, TableMoney, StagePips, StatusPill, inValues, useHomePack, useMoneyAccess, useProceedsT, useUrlFlag, useWorkspaceDay } from "../shared";
+import { Drawer, Dialog, ProceedsTabs, TableMoney, StagePips, StatusPill, inValues, useHomePack, useMoneyAccess, useProceedsT, useUrlFlag, useWorkspaceDay, useFittedColumns } from "../shared";
 
 const tone = (s: Realisation["status"]) => (s === "complete" ? "ok" : s === "cancelled" ? "neutral" : "info");
 
@@ -134,6 +134,7 @@ function Register() {
     ],
     [t, today, declaration],
   );
+  const fitted = useFittedColumns(columns, ["status", "invoice"]);
 
   return (
     <>
@@ -166,7 +167,7 @@ function Register() {
             label={t("realisation.title")}
             list={list}
             rows={rows}
-            columns={columns}
+            columns={fitted}
             getRowId={(r) => r.id}
             sorting="client"
             onRowOpen={(r) => (r.filing_draft ? setFiling(r) : canWrite && r.status === "open" ? setRecording(r) : undefined)}

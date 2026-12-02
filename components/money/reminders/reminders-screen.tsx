@@ -14,7 +14,7 @@ import { cn } from "@/lib/cn";
 import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate } from "@/lib/format";
 import { PaymentSettingsDialog } from "../settings-dialog";
-import { MoneyTabs, TableMoney, StatusPill, inValues, useMoneyAccess, useMoneyT } from "../shared";
+import { MoneyTabs, TableMoney, StatusPill, inValues, useMoneyAccess, useMoneyT, useFittedColumns } from "../shared";
 
 export function RemindersScreen() {
   const t = useMoneyT();
@@ -156,6 +156,7 @@ export function RemindersScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- draft helpers are stable enough for the cell renderers
     [t, canWrite, busyId, settings.data],
   );
+  const fitted = useFittedColumns(columns, ["count", "last", "next"]);
 
   return (
     <>
@@ -181,7 +182,7 @@ export function RemindersScreen() {
         <div className="flex flex-col gap-3">
           <Banner tone="info">{collections.enabled ? t("reminder.approvalNoteAi") : t("reminder.approvalNote")}</Banner>
           {settings.data && !settings.data.reminders_enabled && <Banner tone="warn">{t("reminder.disabledBanner")}</Banner>}
-          <DataTable label={t("reminder.title")} list={list} rows={rows} columns={columns} getRowId={(r) => r.invoice.id} sorting="client" rowHref={(r) => `/payments/invoices/${r.invoice.id}?tab=reminders`} hasMore={reminders.hasMore} loadingMore={reminders.isLoadingMore} onLoadMore={reminders.loadMore} persistKey="money-reminders" />
+          <DataTable label={t("reminder.title")} list={list} rows={rows} columns={fitted} getRowId={(r) => r.invoice.id} sorting="client" rowHref={(r) => `/payments/invoices/${r.invoice.id}?tab=reminders`} hasMore={reminders.hasMore} loadingMore={reminders.isLoadingMore} onLoadMore={reminders.loadMore} persistKey="money-reminders" />
         </div>
       </ListPage>
       <PaymentSettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} focus="reminders" />

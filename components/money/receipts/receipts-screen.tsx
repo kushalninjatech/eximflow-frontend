@@ -10,7 +10,7 @@ import { useCustomers } from "@/lib/api/payments";
 import * as D from "@/lib/api/payments/decimal";
 import { useReceiptList, type Payment } from "@/lib/api/receipts";
 import { formatDate } from "@/lib/format";
-import { MoneyTabs, TableMoney, StatusPill, inValues, useMoneyAccess, useMoneyT, useSetParams, useUrlFlag } from "../shared";
+import { MoneyTabs, TableMoney, StatusPill, inValues, useMoneyAccess, useMoneyT, useSetParams, useUrlFlag, useFittedColumns } from "../shared";
 import { AllocateDialog } from "./allocate-dialog";
 import { ReceiptDrawer, receiptTone } from "./receipt-drawer";
 import { RecordReceiptDrawer } from "./record-receipt";
@@ -69,7 +69,7 @@ export function ReceiptsScreen() {
         kind: "party",
         width: 200,
         value: (r) => r.payer_name ?? r.remitter_text,
-        cell: (r) => (r.payer_name ? <PartyChip name={r.payer_name} size="sm" /> : <span className="truncate text-ink-3">{r.remitter_text ?? t("receipt.unknownPayer")}</span>),
+        cell: (r) => (r.payer_name ? <PartyChip name={r.payer_name} size="sm" /> : <span className="block min-w-0 truncate text-ink-3">{r.remitter_text ?? t("receipt.unknownPayer")}</span>),
         card: "title",
       },
       { id: "bank_reference", width: 160, header: t("receipt.bankReference"), value: (r) => r.bank_reference, cell: (r) => (r.bank_reference ? <span className="mono truncate text-[12.5px] text-ink-3">{r.bank_reference}</span> : <NotStated />), card: "subtitle" },
@@ -99,6 +99,7 @@ export function ReceiptsScreen() {
     ],
     [t],
   );
+  const fitted = useFittedColumns(columns, ["bank_reference", "base", "left"]);
 
   return (
     <>
@@ -126,7 +127,7 @@ export function ReceiptsScreen() {
           label={t("receipt.title")}
           list={list}
           rows={rows}
-          columns={columns}
+          columns={fitted}
           getRowId={(r) => r.id}
           sorting="client"
           onRowOpen={(r) => setOpenId(r.id)}

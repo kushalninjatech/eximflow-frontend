@@ -7,8 +7,8 @@
  */
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo, type ReactNode } from "react";
-import { MoneyText as PatternsMoneyText, StatusText } from "@/components/patterns";
+import { useCallback, useMemo, useSyncExternalStore, type ReactNode } from "react";
+import { MoneyText as PatternsMoneyText, StatusText, type TableColumn } from "@/components/patterns";
 import { Dialog as UiDialog, DialogBody, Drawer as UiDrawer, type DrawerProps, HiddenForRole, MoneyText, NotStated, type DialogProps } from "@/components/ui";
 import type { Tone } from "@/lib/api/core/types";
 import { useCountryPack, useCountryPacks, useMe } from "@/lib/api/me";
@@ -327,4 +327,68 @@ export function Drawer({ children, ...props }: DrawerProps) {
 export function moneyLabel(amount: string | null | undefined, currency: string | null | undefined): string {
   if (amount === null || amount === undefined || amount === "" || !currency) return "";
   return formatMoney({ amount, currency }, { display: "code" });
+}
+
+/** The width of the page's main panel (follows the sidebar collapsing and the window); 1440 on the server. */
+export function useMainWidth(): number {
+  const subscribe = useCallback((cb: () => void) => {
+    if (typeof window === "undefined" || typeof ResizeObserver === "undefined") return () => {};
+    const el = document.getElementById("main");
+    window.addEventListener("resize", cb);
+    const ro = el ? new ResizeObserver(cb) : null;
+    if (el) ro?.observe(el);
+    return () => {
+      window.removeEventListener("resize", cb);
+      ro?.disconnect();
+    };
+  }, []);
+  return useSyncExternalStore(
+    subscribe,
+    () => document.getElementById("main")?.clientWidth ?? window.innerWidth,
+    () => 1440,
+  );
+}
+
+const KIND_WIDTH: Record<string, number> = { ref: 156, money: 160, number: 110, date: 128, status: 148, party: 220 };
+
+/**
+ * Columns that fit the list's width: hides the columns named in `drop` (least important first) until the visible
+ * ones fit, so tablets and laptops get a complete table instead of one cut off at the edge. People can still show
+ * a dropped column from the column picker. When dropping is not enough, the rest narrow by up to a quarter. Phones get
+ * cards and keep every column.
+ */
+export function fitColumns<Row>(columns: TableColumn<Row>[], available: number, drop: readonly string[], selectable = false): TableColumn<Row>[] {
+  const widthOf = (c: TableColumn<Row>) => c.width ?? KIND_WIDTH[c.kind ?? ""] ?? 180;
+  const room = available - (selectable ? 44 : 0) - 52;
+  let total = columns.filter((c) => !c.hidden).reduce((n, c) => n + widthOf(c), 0);
+  const hide = new Set<string>();
+  for (const id of drop) {
+    if (total <= room) break;
+    const c = columns.find((x) => x.id === id && !x.hidden);
+    if (!c) continue;
+    hide.add(id);
+    total -= widthOf(c);
+  }
+  // Still too wide: tighten every column a little (cells truncate) rather than cut the last one off.
+  // Reference chips keep their width (they carry a copy button); the others give way.
+  const rigid = (c: TableColumn<Row>) => c.kind === "ref" || c.hideable === false;
+  const fixed = columns.filter((c) => !c.hidden && !hide.has(c.id) && rigid(c)).reduce((n, c) => n + widthOf(c), 0);
+  const squeeze = total > room ? Math.max(0.75, (room - fixed) / Math.max(1, total - fixed)) : 1;
+  if (!hide.size && squeeze === 1) return columns;
+  return columns.map((c) => {
+    if (hide.has(c.id)) return { ...c, hidden: true };
+    return squeeze < 1 && !c.hidden && !rigid(c) ? { ...c, width: Math.max(c.minWidth ?? 72, Math.floor(widthOf(c) * squeeze)) } : c;
+  });
+}
+
+/** `fitColumns` for a list page: the room is the main panel less the list's padding (24 px a side) and border. */
+export function useFittedColumns<Row>(columns: TableColumn<Row>[], drop: readonly string[], selectable = false): TableColumn<Row>[] {
+  const main = useMainWidth();
+  const phone = main < 720;
+  const room = Math.floor(main) - 50;
+  // Re-fit only when the width crosses a 16 px step, so a resize drag doesn't rebuild the table on every pixel.
+  const step = Math.floor(room / 16) * 16;
+  const key = drop.join(",");
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `drop` is compared by its contents
+  return useMemo(() => (phone ? columns : fitColumns(columns, step, drop, selectable)), [columns, step, key, selectable, phone]);
 }

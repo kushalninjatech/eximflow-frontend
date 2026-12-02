@@ -37,7 +37,7 @@ export function MarginScreen() {
             />
           </div>
           {ref && (
-            <Link href={`/shipments/${ref.id}`} className="text-[13px] font-medium text-action hover:underline max-md:min-h-11">
+            <Link href={`/shipments/${ref.id}`} className="inline-flex h-9 items-center text-[13px] font-medium text-action hover:underline max-md:h-11">
               {t("margin.openShipment", { ref: ref.ref })}
             </Link>
           )}
@@ -70,6 +70,7 @@ export function ShipmentMarginPanel({ shipmentId }: { shipmentId: string }) {
         <MarginTile label={t("margin.actualMargin")} amount={m.actual_margin_pct} money={m.actual_margin} currency={m.currency} compare={m.costed_margin_pct} />
       </div>
       <MarginTable m={m} />
+      <MarginCards m={m} />
     </div>
   );
 }
@@ -94,7 +95,7 @@ function MarginTile({ label, amount, money, currency, compare }: { label: string
 function MarginTable({ m }: { m: ShipmentMargin }) {
   const t = useMoneyT();
   return (
-    <div role="region" tabIndex={0} aria-label={t("margin.title")} className="overflow-x-auto rounded-card border border-line-soft bg-panel shadow-raise focus-visible:outline-2 focus-visible:outline-action">
+    <div role="region" tabIndex={0} aria-label={t("margin.title")} className="overflow-x-auto rounded-card border border-line-soft bg-panel shadow-raise focus-visible:outline-2 focus-visible:outline-action max-md:hidden">
       <table className="w-full min-w-[520px] border-collapse text-[13px] tabular-nums">
         <caption className="sr-only">{t("margin.title")}</caption>
         <thead className="bg-subtle text-[12px] text-ink-4">
@@ -140,5 +141,53 @@ function MarginTable({ m }: { m: ShipmentMargin }) {
         </tfoot>
       </table>
     </div>
+  );
+}
+
+/** Phones: one card per line, the three figures stacked under its name. */
+function MarginCards({ m }: { m: ShipmentMargin }) {
+  const t = useMoneyT();
+  const rows = [
+    ...m.lines.map((l) => ({
+      key: l.key,
+      label: t(`margin.lines.${l.key}`),
+      costed: l.costed === null ? null : l.kind === "cost" ? D.neg(l.costed) : l.costed,
+      actual: l.actual === null ? null : l.kind === "cost" ? D.neg(l.actual) : l.actual,
+      variance: marginVariance(l),
+      strong: l.key === "revenue",
+    })),
+    {
+      key: "margin",
+      label: t("margin.margin"),
+      costed: m.costed_margin,
+      actual: m.actual_margin,
+      variance: m.costed_margin && m.actual_margin ? D.sub(m.actual_margin, m.costed_margin) : null,
+      strong: true,
+    },
+  ];
+  return (
+    <ul aria-label={t("margin.title")} className="m-0 flex list-none flex-col divide-y divide-line-soft rounded-card border border-line-soft bg-panel p-0 shadow-raise md:hidden">
+      {rows.map((r) => (
+        <li key={r.key} className={cn("flex flex-col gap-1.5 px-4 py-3", r.key === "margin" && "bg-subtle/70")}>
+          <span className={cn("text-[13.5px]", r.strong ? "font-semibold text-ink" : "text-ink-2")}>{r.label}</span>
+          <dl className="m-0 grid grid-cols-3 gap-2 text-[12.5px] tabular-nums">
+            <div className="flex min-w-0 flex-col">
+              <dt className="text-[11.5px] text-ink-4">{t("margin.costed")}</dt>
+              <dd className="m-0 truncate">{r.costed === null ? <span className="text-ink-5">—</span> : <MoneyText amount={r.costed} currency={m.currency} accounting size="sm" />}</dd>
+            </div>
+            <div className="flex min-w-0 flex-col">
+              <dt className="text-[11.5px] text-ink-4">{t("margin.actual")}</dt>
+              <dd className="m-0 truncate">{r.actual === null ? <span className="text-ink-4">{t("margin.notYet")}</span> : <MoneyText amount={r.actual} currency={m.currency} accounting size="sm" />}</dd>
+            </div>
+            <div className="flex min-w-0 flex-col items-end text-end">
+              <dt className="text-[11.5px] text-ink-4">{t("margin.variance")}</dt>
+              <dd className={cn("m-0 truncate", r.variance && D.isNegative(r.variance) ? "text-block-ink" : r.variance && D.isPositive(r.variance) ? "text-ok-ink" : "text-ink-4")}>
+                {r.variance === null ? "—" : <MoneyText amount={r.variance} currency={m.currency} signed size="sm" />}
+              </dd>
+            </div>
+          </dl>
+        </li>
+      ))}
+    </ul>
   );
 }

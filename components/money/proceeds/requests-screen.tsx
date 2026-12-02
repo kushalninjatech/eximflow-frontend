@@ -20,7 +20,7 @@ import {
 } from "@/lib/api/proceeds";
 import { packTerm } from "@/lib/packs";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Dialog, Amount, ProceedsTabs, StatusPill, useHomePack, useMoneyAccess, useMoneyT, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { Dialog, Amount, ProceedsTabs, StatusPill, useHomePack, useMoneyAccess, useMoneyT, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay, useFittedColumns } from "../shared";
 import { NoScheme } from "./realisation-screen";
 
 const STATUSES: RealisationRequestStatus[] = ["draft", "sent", "approved", "rejected", "withdrawn"];
@@ -72,6 +72,7 @@ function Requests() {
     ],
     [t, declaration],
   );
+  const fitted = useFittedColumns(columns, ["created_at", "declarations"]);
 
   return (
     <>
@@ -96,7 +97,7 @@ function Requests() {
             label={t("request.title")}
             list={list}
             rows={rows}
-            columns={columns}
+            columns={fitted}
             getRowId={(r) => r.id}
             sorting="client"
             rowActions={(r) => [

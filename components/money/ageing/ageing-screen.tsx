@@ -11,7 +11,12 @@ import * as D from "@/lib/api/payments/decimal";
 import { useBreadcrumb } from "@/components/shell/shell-context";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
-import { Amount, MoneyTabs, useMoneyT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { Amount, MoneyTabs, useMainWidth, useMoneyT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+
+/** Which column sets the table shows: both when there is room, else the one the person picked. */
+type Cols = { buckets: boolean; security: boolean };
+/** Main-panel width from which buckets and the secured split fit side by side. */
+const BOTH_FIT = 1500;
 
 const SOURCES: FxRateSource[] = ["reference", "bank", "manual"];
 
@@ -21,7 +26,10 @@ export function AgeingScreen() {
   const [group] = useUrlFlag("group");
   const [base] = useUrlFlag("base");
   const [source] = useUrlFlag("source");
+  const [colsParam] = useUrlFlag("cols");
   const setParams = useSetParams();
+  const roomy = useMainWidth() >= BOTH_FIT;
+  const cols: Cols = roomy ? { buckets: true, security: true } : colsParam === "security" ? { buckets: false, security: true } : { buckets: true, security: false };
   const groupBy = group === "currency" ? null : "buyer";
   const currency = base ?? baseCurrency;
   const report = useAgeing({ group_by: groupBy, currency, rate_source: (source as FxRateSource | null) ?? undefined, limit: 200 });
@@ -39,16 +47,30 @@ export function AgeingScreen() {
         <div className="mb-4 flex flex-wrap items-end gap-3">
           <div className="flex flex-col gap-1.5">
             <span className="text-[13px] font-medium text-ink-2">{t("ageing.groupBy")}</span>
-          <Segmented
-            label={t("ageing.groupBy")}
-            value={groupBy ?? "currency"}
-            onChange={(v) => setParams({ group: v === "buyer" ? null : "currency" })}
-            items={[
-              { key: "buyer", label: t("ageing.buyer") },
-              { key: "currency", label: t("ageing.none") },
-            ]}
-          />
+            <Segmented
+              label={t("ageing.groupBy")}
+              value={groupBy ?? "currency"}
+              onChange={(v) => setParams({ group: v === "buyer" ? null : "currency" })}
+              items={[
+                { key: "buyer", label: t("ageing.buyer") },
+                { key: "currency", label: t("ageing.none") },
+              ]}
+            />
           </div>
+          {!roomy && (
+            <div className="flex flex-col gap-1.5 max-lg:hidden">
+              <span className="text-[13px] font-medium text-ink-2">{t("ageing.columns")}</span>
+              <Segmented
+                label={t("ageing.columns")}
+                value={cols.security ? "security" : "buckets"}
+                onChange={(v) => setParams({ cols: v === "security" ? "security" : null })}
+                items={[
+                  { key: "buckets", label: t("ageing.byAge") },
+                  { key: "security", label: t("ageing.bySecurity") },
+                ]}
+              />
+            </div>
+          )}
           <div className="w-44">
             <CurrencyPicker label={t("ageing.base")} value={currency} onChange={(v) => setParams({ base: v && v !== baseCurrency ? v : null })} />
           </div>
@@ -78,7 +100,7 @@ export function AgeingScreen() {
           </EmptyState>
         ) : (
           <>
-            <AgeingTable report={r} rows={rows} />
+            <AgeingTable report={r} rows={rows} cols={cols} />
             <AgeingCards report={r} rows={rows} />
             <RatesUsed report={r} />
           </>
@@ -96,77 +118,93 @@ function Cell({ amounts, bucket, currency, visible }: { amounts: AgeingAmount[];
   return <Amount amount={a.amount} currency={currency} visible={visible} />;
 }
 
-function CurrencyCells({ c, visible }: { c: AgeingCurrency; visible: boolean }) {
+function CurrencyCells({ c, visible, cols }: { c: AgeingCurrency; visible: boolean; cols: Cols }) {
   return (
     <>
-      {BUCKET_ORDER.map((b) => {
+      {cols.buckets && BUCKET_ORDER.map((b) => {
         const a = c.buckets.find((x) => x.bucket === b);
         return (
-          <td key={b} className="px-2.5 pt-2 text-end">
+          <td key={b} className="px-2 pt-2 text-end">
             {!a || a.count === 0 ? <span className="text-ink-6">—</span> : <Amount amount={a.amount} currency={c.currency} visible={visible} size="sm" className={cn(b === "61_90" || b === "90_plus" ? "text-block-ink" : undefined)} />}
           </td>
         );
       })}
-      <td className="px-2.5 pt-2 text-end">
+      <td className="px-2 pt-2 text-end">
         <Amount amount={c.total} currency={c.currency} visible={visible} size="sm" className="font-semibold" />
       </td>
-      <td className="px-2.5 pt-2 text-end">
-        {c.secured && !D.isPositive(c.secured) ? <span className="text-ink-6">—</span> : <Amount amount={c.secured} currency={c.currency} visible={visible} size="sm" />}
-      </td>
-      <td className="px-2.5 pt-2 text-end">
-        {c.unsecured && !D.isPositive(c.unsecured) ? <span className="text-ink-6">—</span> : <Amount amount={c.unsecured} currency={c.currency} visible={visible} size="sm" />}
-      </td>
+      {cols.security && (
+        <>
+          <td className="px-2 pt-2 text-end">
+            {c.secured && !D.isPositive(c.secured) ? <span className="text-ink-6">—</span> : <Amount amount={c.secured} currency={c.currency} visible={visible} size="sm" />}
+          </td>
+          <td className="px-2 pt-2 text-end">
+            {c.unsecured && !D.isPositive(c.unsecured) ? <span className="text-ink-6">—</span> : <Amount amount={c.unsecured} currency={c.currency} visible={visible} size="sm" />}
+          </td>
+        </>
+      )}
     </>
   );
 }
 
-function BaseCells({ base, visible }: { base: AgeingBase | null; visible: boolean }) {
+function BaseCells({ base, visible, cols }: { base: AgeingBase | null; visible: boolean; cols: Cols }) {
   const t = useMoneyT();
-  if (!base) return <td colSpan={8} className="px-2.5 pb-2 text-end text-[11.5px] text-ink-4">{t("ageing.baseUnavailable")}</td>;
+  if (!base) return <td colSpan={(cols.buckets ? BUCKET_ORDER.length : 0) + 1 + (cols.security ? 2 : 0)} className="px-2 pb-2 text-end text-[11.5px] text-ink-4">{t("ageing.baseUnavailable")}</td>;
   return (
     <>
-      {BUCKET_ORDER.map((b) => {
+      {cols.buckets && BUCKET_ORDER.map((b) => {
         const a = base.buckets.find((x) => x.bucket === b);
         return (
-          <td key={b} className="px-2.5 pb-2 text-end text-[11.5px] text-ink-4">
+          <td key={b} className="px-2 pb-2 text-end text-[11.5px] text-ink-4">
             {!a || !a.amount || a.count === 0 ? "" : <MoneyText amount={a.amount} currency={base.currency} size="sm" className="text-[11.5px] text-ink-4" />}
           </td>
         );
       })}
-      <td className="px-2.5 pb-2 text-end text-[11.5px] font-medium text-ink-3">{visible && <MoneyText amount={base.total} currency={base.currency} size="sm" className="text-[11.5px] text-ink-3" />}</td>
-      <td className="px-2.5 pb-2 text-end text-[11.5px] text-ink-4">{visible && base.secured && D.isPositive(base.secured) && <MoneyText amount={base.secured} currency={base.currency} size="sm" className="text-[11.5px] text-ink-4" />}</td>
-      <td className="px-2.5 pb-2 text-end text-[11.5px] text-ink-4">{visible && base.unsecured && D.isPositive(base.unsecured) && <MoneyText amount={base.unsecured} currency={base.currency} size="sm" className="text-[11.5px] text-ink-4" />}</td>
+      <td className="px-2 pb-2 text-end text-[11.5px] font-medium text-ink-3">{visible && <MoneyText amount={base.total} currency={base.currency} size="sm" className="text-[11.5px] text-ink-3" />}</td>
+      {cols.security && (
+        <>
+          <td className="px-2 pb-2 text-end text-[11.5px] text-ink-4">{visible && base.secured && D.isPositive(base.secured) && <MoneyText amount={base.secured} currency={base.currency} size="sm" className="text-[11.5px] text-ink-4" />}</td>
+          <td className="px-2 pb-2 text-end text-[11.5px] text-ink-4">{visible && base.unsecured && D.isPositive(base.unsecured) && <MoneyText amount={base.unsecured} currency={base.currency} size="sm" className="text-[11.5px] text-ink-4" />}</td>
+        </>
+      )}
     </>
   );
 }
 
-function AgeingTable({ report, rows }: { report: AgeingReport; rows: Rows }) {
+function AgeingTable({ report, rows, cols }: { report: AgeingReport; rows: Rows; cols: Cols }) {
   const t = useMoneyT();
   const visible = report.amounts_visible;
   const grouped = !!report.group_by;
   return (
-    <div role="region" tabIndex={0} aria-label={t("ageing.title")} className="overflow-x-auto rounded-card border border-line-soft bg-panel shadow-raise focus-visible:outline-2 focus-visible:outline-action max-md:hidden">
-      <table className="w-full min-w-[960px] border-collapse text-[12.5px] tabular-nums">
+    <div role="region" tabIndex={0} aria-label={t("ageing.title")} className="overflow-x-auto rounded-card border border-line-soft bg-panel shadow-raise focus-visible:outline-2 focus-visible:outline-action max-lg:hidden">
+      <table
+        className={cn("w-full border-collapse text-[12.5px] tabular-nums", cols.buckets && cols.security ? "min-w-[1040px]" : cols.buckets ? "min-w-[760px]" : "min-w-[480px]")}
+        data-cols={cols.buckets && cols.security ? "all" : cols.buckets ? "buckets" : "security"}
+      >
         <caption className="sr-only">{t("ageing.title")}</caption>
         <thead className="sticky top-0 bg-subtle text-[12px] text-ink-4">
           <tr className="border-b border-line-soft">
             <th scope="col" className="sticky start-0 z-[1] bg-subtle px-2.5 py-2.5 text-start font-medium">
               {grouped ? t("ageing.buyer") : t("common.currency")}
             </th>
-            {BUCKET_ORDER.map((b) => (
-              <th key={b} scope="col" className="px-2.5 py-2.5 text-end font-medium">
-                {t(`bucket.${b}`)}
-              </th>
-            ))}
-            <th scope="col" className="px-2.5 py-2.5 text-end font-medium text-ink-2">
+            {cols.buckets &&
+              BUCKET_ORDER.map((b) => (
+                <th key={b} scope="col" className="px-2 py-2.5 text-end font-medium">
+                  {t(`bucket.${b}`)}
+                </th>
+              ))}
+            <th scope="col" className="px-2 py-2.5 text-end font-medium text-ink-2">
               {t("ageing.total")}
             </th>
-            <th scope="col" className="px-2.5 py-2.5 text-end font-medium">
-              {t("ageing.secured")}
-            </th>
-            <th scope="col" className="px-2.5 py-2.5 text-end font-medium">
-              {t("ageing.unsecured")}
-            </th>
+            {cols.security && (
+              <>
+                <th scope="col" className="px-2 py-2.5 text-end font-medium">
+                  {t("ageing.secured")}
+                </th>
+                <th scope="col" className="px-2 py-2.5 text-end font-medium">
+                  {t("ageing.unsecured")}
+                </th>
+              </>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -176,16 +214,16 @@ function AgeingTable({ report, rows }: { report: AgeingReport; rows: Rows }) {
                 <tr key={c.currency} className={cn(i === 0 && "border-t border-line-soft", "hover:bg-subtle/60")}>
                   {i === 0 ? (
                     <th scope="row" rowSpan={row.currencies.length + (grouped ? 1 : 0)} className="sticky start-0 z-[1] bg-panel px-3 py-2.5 text-start align-top font-medium shadow-[1px_0_0_var(--color-line-soft)]">
-                      <span className="block max-w-48 truncate" title={row.label}>{row.label}</span>
+                      <span className="block max-w-40 truncate" title={row.label}>{row.label}</span>
                       {row.shares && <ShareBar shares={row.shares} />}
                     </th>
                   ) : null}
-                  <CurrencyCells c={c} visible={visible} />
+                  <CurrencyCells c={c} visible={visible} cols={cols} />
                 </tr>
               ))}
               {grouped && (
                 <tr>
-                  <BaseCells base={row.base} visible={visible} />
+                  <BaseCells base={row.base} visible={visible} cols={cols} />
                 </tr>
               )}
             </Fragment>
@@ -200,12 +238,12 @@ function AgeingTable({ report, rows }: { report: AgeingReport; rows: Rows }) {
                     {t("ageing.total")}
                   </th>
                 )}
-                <CurrencyCells c={c} visible={visible} />
+                <CurrencyCells c={c} visible={visible} cols={cols} />
               </tr>
             ))}
             {report.base && (
               <tr>
-                <BaseCells base={report.base} visible={visible} />
+                <BaseCells base={report.base} visible={visible} cols={cols} />
               </tr>
             )}
           </tfoot>
@@ -228,7 +266,7 @@ function AgeingCards({ report, rows }: { report: AgeingReport; rows: Rows }) {
   const t = useMoneyT();
   const visible = report.amounts_visible;
   return (
-    <ul className="m-0 flex list-none flex-col gap-3 p-0 md:hidden">
+    <ul className="m-0 grid list-none grid-cols-1 gap-3 p-0 md:grid-cols-2 lg:hidden">
       {rows.map((row) => (
         <li key={row.key} className="rounded-card border border-line-soft bg-panel p-4 shadow-raise">
           <div className="flex items-center justify-between gap-2">

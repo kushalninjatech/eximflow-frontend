@@ -10,7 +10,7 @@ import * as D from "@/lib/api/payments/decimal";
 import { cn } from "@/lib/cn";
 import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate } from "@/lib/format";
-import { moneyLabel, Dialog, IncentiveTabs, TableMoney, Meter, StatusPill, useHomePack, useMoneyAccess, useMoneyT, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { moneyLabel, Dialog, IncentiveTabs, TableMoney, Meter, StatusPill, useHomePack, useMoneyAccess, useMoneyT, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay, useFittedColumns } from "../shared";
 
 const STATUSES: ScripStatus[] = ["active", "partly_used", "used", "transferred", "expired"];
 const tone = (s: ScripStatus) => (s === "active" ? "ok" : s === "partly_used" ? "info" : s === "expired" ? "block" : "neutral");
@@ -86,6 +86,7 @@ export function ScripsScreen() {
     ],
     [t, today],
   );
+  const fitted = useFittedColumns(columns, ["transferred", "programme", "face"]);
 
   return (
     <>
@@ -112,7 +113,7 @@ export function ScripsScreen() {
           label={t("scrip.title")}
           list={list}
           rows={rows}
-          columns={columns}
+          columns={fitted}
           getRowId={(r) => r.id}
           sorting="client"
           rowActions={(r) =>

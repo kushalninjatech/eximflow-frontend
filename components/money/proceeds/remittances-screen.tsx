@@ -26,7 +26,7 @@ import { useReceipt } from "@/lib/api/receipts";
 import { packTerm } from "@/lib/packs";
 import { useErrorText } from "@/lib/i18n/errors";
 import { formatDate } from "@/lib/format";
-import { moneyLabel, Drawer, Dialog, Amount, Meter, ProceedsTabs, StatusPill, inValues, useHomePack, useMoneyAccess, useMoneyT, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { moneyLabel, Drawer, Dialog, Amount, Meter, ProceedsTabs, StatusPill, inValues, useHomePack, useMoneyAccess, useMoneyT, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay, useFittedColumns } from "../shared";
 import { NoScheme } from "./realisation-screen";
 
 const STATUSES: RemittanceStatus[] = ["unallocated", "partially_allocated", "allocated"];
@@ -98,6 +98,7 @@ function Remittances() {
     ],
     [t, refLabel],
   );
+  const fitted = useFittedColumns(columns, ["eligible", "purpose", "remittance_date"]);
 
   return (
     <>
@@ -120,7 +121,7 @@ function Remittances() {
         isEmpty={rows.length === 0}
         empty={{ title: t("remittance.emptyTitle", { short }), body: t("remittance.emptyBody"), primary: canWrite ? { label: t("remittance.record", { short }), onClick: () => setParams({ new: "1" }) } : null }}
       >
-        <DataTable label={t("remittance.title")} list={list} rows={rows} columns={columns} getRowId={(r) => r.id} sorting="client" onRowOpen={(r) => setOpenId(r.id)} hasMore={q.hasMore} loadingMore={q.isLoadingMore} onLoadMore={q.loadMore} persistKey="money-remittances" />
+        <DataTable label={t("remittance.title")} list={list} rows={rows} columns={fitted} getRowId={(r) => r.id} sorting="client" onRowOpen={(r) => setOpenId(r.id)} hasMore={q.hasMore} loadingMore={q.isLoadingMore} onLoadMore={q.loadMore} persistKey="money-remittances" />
       </ListPage>
       <RemittanceDrawer id={openId} onClose={() => setOpenId(null)} canWrite={canWrite} />
       <RecordRemittanceDialog open={!!creating} paymentId={paymentId} onClose={() => setParams({ new: null })} onCreated={(r) => setParams({ new: null, id: r.id })} />

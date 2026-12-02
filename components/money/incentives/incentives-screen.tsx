@@ -13,7 +13,7 @@ import { useAiFeature } from "@/lib/api/me";
 import { packTerm } from "@/lib/packs";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
-import { Amount, IncentiveTabs, TableMoney, StatusPill, inValues, useHomePack, useMoneyAccess, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { Amount, IncentiveTabs, TableMoney, StatusPill, inValues, useHomePack, useMoneyAccess, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay, useFittedColumns } from "../shared";
 import { NewClaimDialog, UpdateClaimDialog, claimTone } from "./claim-dialogs";
 
 const STATUSES: IncentiveStatus[] = ["eligible", "blocked", "claimed", "sanctioned", "received", "rejected", "expired"];
@@ -147,6 +147,7 @@ function Claims() {
     ],
     [t, today, declaration, collections.enabled],
   );
+  const fitted = useFittedColumns(columns, ["scrip", "shipment", "received", "claim_deadline"]);
 
   return (
     <>
@@ -197,7 +198,7 @@ function Claims() {
             label={t("incentive.title")}
             list={list}
             rows={rows}
-            columns={columns}
+            columns={fitted}
             getRowId={(r) => r.id}
             groups={groups}
             sorting="client"

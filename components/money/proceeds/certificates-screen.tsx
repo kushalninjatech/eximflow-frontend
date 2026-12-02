@@ -8,7 +8,7 @@ import { Button, Callout, DateInput, FileDrop, IconFile, IconUpload, Select, Tex
 import { useCertificates, useImportCertificates, useRealisations, useRecordRealisationStage, type Certificate, type CertificateImportResult, type CertificateMatch } from "@/lib/api/proceeds";
 import { packTerm } from "@/lib/packs";
 import { useErrorText } from "@/lib/i18n/errors";
-import { moneyLabel, Dialog, Amount, ProceedsTabs, StatusPill, inValues, useHomePack, useMoneyAccess, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { moneyLabel, Dialog, Amount, ProceedsTabs, StatusPill, inValues, useHomePack, useMoneyAccess, useProceedsT, useSetParams, useUrlFlag, useWorkspaceDay, useFittedColumns } from "../shared";
 import { NoScheme } from "./realisation-screen";
 
 const MATCHES: CertificateMatch[] = ["matched", "unmatched", "ambiguous", "skipped"];
@@ -61,12 +61,16 @@ function Certificates() {
         id: "match",
         header: t("certificate.matchLabel"),
         kind: "status",
-        minWidth: 200,
+        width: 220,
         value: (r) => r.match_status,
         cell: (r) => (
-          <span className="flex flex-col gap-0.5">
+          <span className="flex min-w-0 flex-col gap-0.5">
             <StatusPill tone={tone(r.match_status)}>{t(`certificate.match.${r.match_status}`)}</StatusPill>
-            {r.match_note_label && <span className="text-[11.5px] text-ink-4">{r.match_note_label}</span>}
+            {r.match_note_label && (
+              <span className="block max-w-[15rem] truncate text-[11.5px] text-ink-4" title={r.match_note_label}>
+                {r.match_note_label}
+              </span>
+            )}
           </span>
         ),
         card: "badge",
@@ -75,6 +79,7 @@ function Certificates() {
     ],
     [t, name, declaration],
   );
+  const fitted = useFittedColumns(columns, ["source", "realised_on", "bill", "issued_on"]);
 
   return (
     <>
@@ -95,7 +100,7 @@ function Certificates() {
         isEmpty={rows.length === 0}
         empty={{ title: t("certificate.emptyTitle", { name }), body: t("certificate.emptyBody") }}
       >
-        <DataTable label={t("certificate.title")} list={list} rows={rows} columns={columns} getRowId={(r) => r.id} sorting="client" hasMore={q.hasMore} loadingMore={q.isLoadingMore} onLoadMore={q.loadMore} persistKey="money-certificates" />
+        <DataTable label={t("certificate.title")} list={list} rows={rows} columns={fitted} getRowId={(r) => r.id} sorting="client" hasMore={q.hasMore} loadingMore={q.isLoadingMore} onLoadMore={q.loadMore} persistKey="money-certificates" />
       </ListPage>
       <ImportDialog open={mode === "upload"} name={name} onClose={() => setParams({ record: null })} />
       <EnterNumberDialog open={mode === "number"} name={name} onClose={() => setParams({ record: null })} />

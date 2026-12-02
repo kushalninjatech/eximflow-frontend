@@ -163,8 +163,8 @@ function Tile({ label, href, children, loading, tone, hidden }: { label: string;
       className="group relative flex min-h-[132px] flex-col gap-2 overflow-hidden rounded-card text-ink border border-line-soft bg-panel p-4 shadow-raise transition-[border-color,transform] duration-200 ease-[var(--ease-out-expo)] hover:-translate-y-px hover:border-line focus-visible:outline-2 focus-visible:outline-action"
     >
       <span className="flex items-center justify-between gap-2 text-[12.5px] font-medium text-ink-4">
-        <span className="inline-flex items-center gap-1.5">
-          {tone && <span aria-hidden="true" className={cn("size-1.5 rounded-full", tone === "block" ? "bg-block" : "bg-warn")} />}
+        <span className="min-w-0">
+          {tone && <span aria-hidden="true" className={cn("me-1.5 inline-block size-1.5 rounded-full align-middle", tone === "block" ? "bg-block" : "bg-warn")} />}
           {label}
         </span>
         <IconArrowRight size={14} className="text-ink-5 opacity-0 transition-opacity group-hover:opacity-100 rtl:-scale-x-100" />

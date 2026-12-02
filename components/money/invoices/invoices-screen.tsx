@@ -12,7 +12,7 @@ import { invoiceTone, useDraftReminder, useInvoiceBoard, useInvoiceList, type In
 import { BUCKET_ORDER, dueTone, useCustomers } from "@/lib/api/payments";
 import { cn } from "@/lib/cn";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Amount, CurrencyStack, TableMoney, MoneyTabs, StatusPill, inValues, useMoneyAccess, useMoneyT, useSetParams, useUrlFlag, useWorkspaceDay } from "../shared";
+import { Amount, CurrencyStack, TableMoney, MoneyTabs, StatusPill, inValues, useMoneyAccess, useMoneyT, useSetParams, useUrlFlag, useWorkspaceDay, useFittedColumns } from "../shared";
 import { NewInvoiceDrawer } from "./invoice-create";
 
 const STATUSES: InvoiceStatus[] = ["draft", "open", "partially_paid", "paid", "credited", "cancelled"];
@@ -142,6 +142,7 @@ export function InvoicesScreen() {
         },
       ]
     : [];
+  const fitted = useFittedColumns(columns, ["issue_date", "total"], bulk.length > 0);
 
   const boardColumns = useMemo<BoardColumn<Invoice>[]>(
     () =>
@@ -241,7 +242,7 @@ export function InvoicesScreen() {
               label={t("invoice.title")}
               list={list}
               rows={rows}
-              columns={columns}
+              columns={fitted}
               getRowId={(r) => r.id}
               groups={groups}
               sorting="client"

@@ -8,7 +8,7 @@ import { Button, Callout, KeyValueList, MoneyInput, PartyChip, Skeleton, useToas
 import { useArchiveVendorBill, useUpdateVendorBill, useVendorBill, useVendorBills, useVendors, type VendorBill, type VendorBillStatus } from "@/lib/api/payments";
 import * as D from "@/lib/api/payments/decimal";
 import { useErrorText } from "@/lib/i18n/errors";
-import { Drawer, Amount, MoneyTabs, StatusPill, inValues, useMoneyAccess, useMoneyT, useSetParams, useUrlFlag } from "../shared";
+import { Drawer, Amount, MoneyTabs, StatusPill, inValues, useMoneyAccess, useMoneyT, useSetParams, useUrlFlag, useFittedColumns } from "../shared";
 import { BILL_CATEGORIES, VendorBillDialog } from "./vendor-bill-dialog";
 
 const STATUSES: VendorBillStatus[] = ["unpaid", "partly_paid", "paid", "disputed"];
@@ -64,6 +64,7 @@ export function CostsScreen() {
     ],
     [t],
   );
+  const fitted = useFittedColumns(columns, ["shipments", "due_date", "total"]);
 
   return (
     <>
@@ -86,7 +87,7 @@ export function CostsScreen() {
         isEmpty={rows.length === 0}
         empty={{ title: t("costs.emptyTitle"), body: t("costs.emptyBody"), primary: canWrite ? { label: t("costs.new"), onClick: () => setParams({ new: "1" }) } : null }}
       >
-        <DataTable label={t("costs.title")} list={list} rows={rows} columns={columns} getRowId={(r) => r.id} sorting="client" onRowOpen={(r) => setOpenId(r.id)} rowMuted={(r) => !!r.archived_at} persistKey="money-vendor-bills" />
+        <DataTable label={t("costs.title")} list={list} rows={rows} columns={fitted} getRowId={(r) => r.id} sorting="client" onRowOpen={(r) => setOpenId(r.id)} rowMuted={(r) => !!r.archived_at} persistKey="money-vendor-bills" />
       </ListPage>
       <BillDrawer
         id={openId}

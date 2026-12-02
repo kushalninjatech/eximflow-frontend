@@ -96,7 +96,7 @@ function Entitlement({ l, allowed, used }: { l: Licence; allowed: string; used: 
         {l.items.map((i) => {
           const pct = D.isPositive(i.allowed_value) ? Number(D.share(i.used_value, i.allowed_value, 1)) : 0;
           return (
-            <li key={i.id} className="grid gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,14rem)] sm:items-center">
+            <li key={i.id} className="grid gap-2 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)] sm:items-center sm:gap-6">
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="truncate text-[13.5px] font-medium">{i.description}</span>
                 <span className="text-[12px] text-ink-4">
@@ -105,9 +105,9 @@ function Entitlement({ l, allowed, used }: { l: Licence; allowed: string; used: 
                 </span>
               </span>
               <span className="flex flex-col gap-1">
-                <span className="flex justify-between text-[12.5px]">
+                <span className="flex flex-wrap items-baseline justify-between gap-x-2 text-[12.5px]">
                   <Amount amount={i.used_value} currency={l.currency} visible={l.amounts_visible} className="text-[12.5px]" />
-                  <span className="text-ink-4">
+                  <span className="whitespace-nowrap text-ink-4">
                     {t("licence.of")} <Amount amount={i.allowed_value} currency={l.currency} visible={l.amounts_visible} className="text-[12.5px]" />
                   </span>
                 </span>

@@ -334,7 +334,10 @@
     "inBase": "In base currency",
     "inverse": "inverse",
     "emptyTitle": "Nobody owes you anything",
-    "empty": "Open invoices show here by how late they are."
+    "empty": "Open invoices show here by how late they are.",
+    "columns": "Show",
+    "byAge": "Days late",
+    "bySecurity": "Secured or not"
   },
   "reminder": {
     "title": "Reminders",
