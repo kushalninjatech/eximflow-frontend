@@ -94,10 +94,14 @@ test.describe("PO-02 record", () => {
   test("cancelling needs a reason, which then shows under the status", async ({ page }) => {
     await as(page, "demo_owner");
     await page.goto(`/purchasing/orders/${po(10)}`);
-    if (isPhone(page)) {
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // Narrow headers (phone, tablet) keep secondary actions in the more menu.
+    const inline = page.getByRole("button", { name: "Cancel order" }).first();
+    if (await inline.isVisible()) await inline.click();
+    else {
       await page.getByRole("button", { name: "More actions", exact: true }).first().click();
       await page.getByRole("menuitem", { name: "Cancel order" }).click();
-    } else await page.getByRole("button", { name: "Cancel order" }).first().click();
+    }
     const dialog = page.getByRole("dialog", { name: "Cancel PO-26-0040?" });
     const confirm = dialog.getByRole("button", { name: "Cancel PO-26-0040" });
     await confirm.click();
