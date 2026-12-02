@@ -11,7 +11,7 @@ import { mockResponse } from "@/lib/api/core/mock";
 import { toFixed, toPlain, tryDec } from "@/lib/api/products/decimal";
 import { checkVersion, conflict, fieldError, forbidden, hasDependents, matchesQuery, mockCan, mockCostsVisible, newId, notFound, nowIso, pageOf, requirePermission, todayIso, unprocessable } from "@/lib/api/products/mock-kit";
 import { mockProduct, registerProductDependents } from "@/lib/api/products/mock";
-import { partyById } from "@/lib/api/products/parties";
+import { partyById, partyHasRole } from "@/lib/api/products/parties";
 import { advanceIssue, advancesTotal, minorUnits, OPEN, priceOrder, STATUS_LABEL, totalsByCurrency, transitionIssue, updateIssue } from "./logic";
 import { PO, purchaseOrderFixtures, type StoredPo, type StoredPoLine } from "./fixtures";
 import type { PurchaseOrderBoardParams, PurchaseOrderListParams, PurchasingApi } from "./api";
@@ -225,7 +225,7 @@ function save(next: StoredPo): StoredPo {
 function checkSupplier(id: string) {
   const p = partyById(id);
   if (!p) throw unprocessable("supplier_not_found", "Supplier not found.");
-  if (p.role !== "supplier") throw unprocessable("not_a_supplier", `${p.name} isn't a supplier. Add the supplier role first.`);
+  if (!partyHasRole(p, "supplier")) throw unprocessable("not_a_supplier", `${p.name} isn't a supplier. Add the supplier role first.`);
 }
 
 function str(v: unknown): string | null {

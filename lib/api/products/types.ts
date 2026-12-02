@@ -119,4 +119,6 @@ export interface PartyRef {
   name: string;
   country: string;
   role: "buyer" | "supplier";
+  /** Every role, when the party has more than one. */
+  roles?: ("buyer" | "supplier")[];
 }

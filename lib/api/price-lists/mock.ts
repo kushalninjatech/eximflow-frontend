@@ -9,7 +9,7 @@ import { mockResponse } from "@/lib/api/core/mock";
 import { cmp, toFixed, toPlain, tryDec } from "@/lib/api/products/decimal";
 import { checkVersion, conflict, fieldError, matchesQuery, newId, notFound, nowIso, pageOf, requirePermission, todayIso, unprocessable } from "@/lib/api/products/mock-kit";
 import { mockConverter, mockPacking, mockProduct, registerPackingUsers } from "@/lib/api/products/mock";
-import { partyById } from "@/lib/api/products/parties";
+import { partyById, partyHasRole } from "@/lib/api/products/parties";
 import { checkClone, convertPrice, evaluateLookup, previewBulkUpdate, type Candidate, type LineFacts, type ListFacts } from "./logic";
 import { PL, priceListFixtures, type StoredLine, type StoredList } from "./fixtures";
 import type { PriceListsApi } from "./api";
@@ -124,7 +124,7 @@ function save(next: StoredList): StoredList {
 }
 
 function checkBuyers(ids: readonly string[] | null | undefined) {
-  const unknown = (ids ?? []).filter((id) => !partyById(id) || partyById(id)!.role !== "buyer");
+  const unknown = (ids ?? []).filter((id) => !partyHasRole(partyById(id), "buyer"));
   if (unknown.length) throw unprocessable("buyer_unknown", "Some buyers aren't parties in this workspace.", { buyer_ids: unknown });
 }
 

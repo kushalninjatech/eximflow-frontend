@@ -197,7 +197,7 @@ export function PurchaseOrdersScreen() {
                   move={
                     boardBy === "stage" && canWrite
                       ? {
-                          check: (po, from, to) => (from === to || canTransition(from as PurchaseOrderStatus, to as PurchaseOrderStatus) ? null : lt("errors.bad_transition", { from: lt(`status.${from}`), to: lt(`status.${to}`) })),
+                          check: (po, from, to) => (from === to || canTransition(from as PurchaseOrderStatus, to as PurchaseOrderStatus) ? null : lt("errors.bad_transition", { current: lt(`status.${from}`), target: lt(`status.${to}`) })),
                           onMove: (po, _from, to) => {
                             if (to === "cancelled") {
                               const p = new Promise<boolean>((resolve) => setCancelling({ po, resolve })).then((ok) => {

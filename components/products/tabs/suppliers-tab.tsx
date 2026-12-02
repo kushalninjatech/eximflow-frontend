@@ -1,6 +1,7 @@
 "use client";
 
 // PRD-03g Suppliers (P1)
+import { useMe } from "@/lib/api/me";
 import { useState } from "react";
 import { DateText, HiddenForRole } from "@/components/patterns";
 import { Button, Checkbox, ConfirmDialog, CurrencyPicker, DateInput, Dialog, IconEdit, IconPlus, IconTrash, NumberInput, PartyChip, PartyPicker, Pill, Skeleton, Textarea, useToast } from "@/components/ui";
@@ -124,10 +125,12 @@ function SupplierDialog({ product: p, link, costs, onClose }: { product: Product
   const fieldErrorsOf = useApiFieldErrors("products");
   const add = useAddProductSupplier(p.id);
   const update = useUpdateProductSupplier(p.id);
+  const me = useMe();
   const [f, setF] = useState({
     supplier_id: link?.supplier_id ?? "",
     last_price: link?.last_price ?? "",
-    currency: link?.currency ?? "",
+    // A new link starts in the workspace's currency; the person changes it for a foreign supplier.
+    currency: link?.currency ?? me.data?.tenant.base_currency ?? "",
     lead_time_days: link?.lead_time_days != null ? String(link.lead_time_days) : "",
     moq: link?.moq ?? "",
     preferred: link?.preferred ?? false,

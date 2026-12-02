@@ -5,6 +5,7 @@
  * Meridian Exports (India pack), but nothing here assumes India.
  */
 import { fixtureId } from "./mock-kit";
+import { PICKER_PARTIES } from "@/lib/api/reference/fixtures";
 import type { PartyRef } from "./types";
 
 const P = 0x50;
@@ -32,6 +33,20 @@ export const SUPPLIERS: PartyRef[] = [
 
 export const PARTIES: PartyRef[] = [...BUYERS, ...SUPPLIERS];
 
+/**
+ * Our fixture parties first; then the parties the shared pickers offer in mock mode (lib/api/reference), so a
+ * supplier or buyer someone picks in a PartyPicker is accepted by these mocks too.
+ */
 export function partyById(id: string | null | undefined): PartyRef | undefined {
-  return PARTIES.find((p) => p.id === id);
+  const own = PARTIES.find((p) => p.id === id);
+  if (own || !id) return own;
+  const p = PICKER_PARTIES.find((x) => x.id === id);
+  if (!p) return undefined;
+  const roles: PartyRef["role"][] = [...(p.roles.includes("supplier") ? (["supplier"] as const) : []), ...(p.roles.includes("customer") ? (["buyer"] as const) : [])];
+  return { id: p.id, name: p.display_name ?? p.legal_name, country: p.country, role: roles[0] ?? "buyer", roles };
+}
+
+/** Whether a party can act as a buyer or a supplier (a picker party may be both). */
+export function partyHasRole(p: PartyRef | undefined, role: PartyRef["role"]): boolean {
+  return !!p && (p.role === role || !!p.roles?.includes(role));
 }

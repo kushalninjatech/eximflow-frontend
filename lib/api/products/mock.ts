@@ -41,7 +41,7 @@ import {
   unprocessable,
 } from "./mock-kit";
 import { classificationFixtures, dgFixtures, K, packingFixtures, priceHistoryFixtures, productFixtures, specFixtures, supplierFixtures, unitFixtures, type StoredClassification } from "./fixtures";
-import { partyById } from "./parties";
+import { partyById, partyHasRole } from "./parties";
 import { CONTAINER_TYPES, PACKAGE_TYPES, TARIFF_LINES, UNITS } from "./reference";
 import type { PackingUsersProvider, ProductBoardParams, ProductDependentsProvider, ProductListParams, ProductsApi } from "./api";
 import type {
@@ -858,7 +858,7 @@ export const mockProductsApi: ProductsApi = {
   async addSupplier(id, body) {
     const p = requireWritable(id);
     const party = partyById(body.supplier_id);
-    if (!party || party.role !== "supplier") throw fieldError("supplier_id", "supplier_unknown", "supplier_unknown");
+    if (!party || !partyHasRole(party, "supplier")) throw fieldError("supplier_id", "supplier_unknown", "supplier_unknown");
     if (state.suppliers.some((s) => s.product_id === id && s.supplier_id === body.supplier_id)) throw conflict("supplier_duplicate", "This supplier is already approved for the product.");
     checkSupplier(body);
     const link: ProductSupplier = {
