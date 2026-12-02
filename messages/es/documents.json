@@ -956,6 +956,7 @@
   },
   "templates": {
     "title": "Plantillas de documentos",
+    "settings": "Configuración",
     "meta": "Cómo se ve cada documento, por idioma",
     "showArchived": "Mostrar archivadas",
     "cols": {

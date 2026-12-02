@@ -419,6 +419,7 @@
   "templates": {
     "title": "Plantillas de mensajes",
     "meta": "Textos de correo y WhatsApp para cada registro",
+    "settings": "Configuración",
     "new": "Nueva plantilla",
     "newHint": "Los campos combinados se completan a partir del registro cuando alguien escribe desde él.",
     "editHint": "Los cambios se aplican a los mensajes que se escriban a partir de ahora.",
@@ -460,6 +461,8 @@
     "previewEmpty": "Escribe el mensaje para verlo completado.",
     "previewMissing": "No está en el registro de ejemplo: {fields}",
     "previewNote": "Datos de ejemplo. En el editor de mensajes se completan con los datos del propio registro.",
+    "realRecord": "Vista previa con un registro real",
+    "realRecordHint": "Elige un registro para ver exactamente lo que se redactaría.",
     "save": "Guardar plantilla",
     "create": "Crear plantilla",
     "saved": "Se guardó «{name}»",
