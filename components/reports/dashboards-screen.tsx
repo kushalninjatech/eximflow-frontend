@@ -10,7 +10,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { PageBody, PageHeader } from "@/components/shell/panel";
-import { useBreadcrumb } from "@/components/shell/shell-context";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/choice";
 import { Pill, Skeleton } from "@/components/ui/primitives";
@@ -85,19 +84,17 @@ function DashboardCard({
   const reports = [...new Set(d.widgets.map((w) => w.report_key))];
   const body = (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="m-0 truncate text-[15px] font-semibold text-ink">
-          {d.name}
-        </h2>
-        <span className="flex shrink-0 gap-1.5">
-          {d.is_default && <Pill tone="ok">{tl("dashboard.default")}</Pill>}
-          <Pill>
-            {d.scope === "team"
-              ? tl("dashboard.scope.team")
-              : tl("dashboard.scope.user")}
-          </Pill>
-        </span>
-      </div>
+      <span className="flex flex-wrap gap-1.5">
+        <Pill>
+          {d.scope === "team"
+            ? tl("dashboard.scope.team")
+            : tl("dashboard.scope.user")}
+        </Pill>
+        {d.is_default && <Pill tone="ok">{tl("dashboard.default")}</Pill>}
+      </span>
+      <h2 className="m-0 line-clamp-2 text-[15px] font-semibold leading-5 text-ink">
+        {d.name}
+      </h2>
       {d.description && (
         <p className="m-0 line-clamp-2 text-[13px] text-ink-3">
           {d.description}
@@ -148,7 +145,6 @@ export function DashboardsScreen() {
   const q = useDashboards(archived ? { include_archived: true } : {});
   const restore = useRestoreDashboard();
   const nd = useNewDashboard();
-  useBreadcrumb(tl("dashboard.title"));
   const list = [...(q.data ?? [])].sort(
     (a, b) =>
       Number(!!a.archived_at) - Number(!!b.archived_at) ||

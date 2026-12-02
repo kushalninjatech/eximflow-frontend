@@ -215,9 +215,17 @@ export function buildChartData(
         cellDecimal(r.cells.previous_base ?? null),
       ]),
     );
+    // "Other" compares with the previous period of everything it folds in.
+    const shown = new Set(d.categoryKeys);
+    const rest = [...prev.entries()].filter(
+      ([k, v]) => !shown.has(k) && v !== null,
+    );
+    const otherPrev = rest.length
+      ? rest.reduce((sum, [, v]) => sum + Number(v), 0)
+      : null;
     compare = d.categoryKeys.map((k) =>
       k === OTHER_KEY
-        ? null
+        ? otherPrev
         : prev.has(k) && prev.get(k) !== null
           ? Number(prev.get(k))
           : null,

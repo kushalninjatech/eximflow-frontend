@@ -402,10 +402,19 @@ function ReportScreen({
     (key: string) => facetOptions(def, key, facets.data?.rows ?? [], labels),
     [def, facets.data, labels],
   );
-  const columns = useMemo(
-    () => (first ? shownColumns(first.columns, state.columns) : []),
-    [first, state.columns],
-  );
+  // Sales without a period to compare against has nothing for "Previous period" and "Change": leave them out
+  // unless the person picked them, so every row doesn't read "Not stated".
+  const noComparison =
+    def.key === "sales" &&
+    (!isFilterSet(state.filters.period as FilterValue) ||
+      state.filters.compare === "none");
+  const columns = useMemo(() => {
+    if (!first) return [];
+    const shown = shownColumns(first.columns, state.columns);
+    return noComparison && !state.columns?.length
+      ? shown.filter((c) => c.key !== "previous_base" && c.key !== "change")
+      : shown;
+  }, [first, state.columns, noComparison]);
   const hidden = first?.hidden_columns ?? entry.hidden_columns;
 
   /* ---- live updates: a quiet pulse, never a toast ---- */

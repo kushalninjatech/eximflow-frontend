@@ -45,6 +45,7 @@ import {
   useUpdateSchedule,
 } from "@/lib/api/reports/hooks";
 import {
+  useDialogFocus,
   useReportLabels,
   useReportsT,
   useReportWorkspace,
@@ -138,6 +139,7 @@ export function ScheduleDialog({
   onSaved,
 }: ScheduleDialogProps) {
   const { tl } = useReportsT();
+  const focusRef = useDialogFocus<HTMLFormElement>(open && !schedule);
   const ws = useReportWorkspace();
   const toast = useToast();
   const errorText = useErrorText();
@@ -409,6 +411,7 @@ export function ScheduleDialog({
       }
     >
       <form
+        ref={focusRef}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();

@@ -52,6 +52,7 @@ import {
 } from "@/lib/api/reports/hooks";
 import {
   codeTone,
+  useDialogFocus,
   useReportLabels,
   useReportsT,
   useReportWorkspace,
@@ -150,6 +151,7 @@ export function SchedulesScreen() {
   const [editing, setEditing] = useState<ReportSchedule | null>(null);
   const [creating, setCreating] = useState(false);
   const [rejecting, setRejecting] = useState<ReportSchedule | null>(null);
+  const rejectRef = useDialogFocus<HTMLDivElement>(!!rejecting);
   const [reason, setReason] = useState("");
   const pause = usePauseSchedule();
   const resume = useResumeSchedule();
@@ -460,8 +462,8 @@ export function SchedulesScreen() {
             ))}
           </ul>
         ) : (
-          <div className="overflow-auto rounded-card border border-hairline bg-panel">
-            <table className="w-full min-w-[960px] border-separate border-spacing-0 text-[13px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
+          <div className="relative overflow-auto rounded-card border border-hairline bg-panel">
+            <table className="w-full min-w-[900px] border-separate border-spacing-0 text-[13px] [&_td]:whitespace-nowrap [&_th]:whitespace-nowrap">
               <caption className="sr-only">{tl("schedule.list")}</caption>
               <thead>
                 <tr className="bg-subtle text-[12px] text-ink-4">
@@ -534,9 +536,7 @@ export function SchedulesScreen() {
                           {formatRelative(s.last_run_at)}
                           {s.last_run_status &&
                             s.last_run_status !== "sent" && (
-                              <span className="text-warn-ink">
-                                {" "}
-                                ·{" "}
+                              <span className="block max-w-[180px] truncate text-[12px] text-warn-ink">
                                 {tl(`schedule.runStatus.${s.last_run_status}`)}
                               </span>
                             )}
@@ -612,7 +612,7 @@ export function SchedulesScreen() {
           </>
         }
       >
-        <div className="px-5 py-4">
+        <div ref={rejectRef} className="px-5 py-4">
           <Textarea
             label={tl("schedule.rejectReason")}
             value={reason}

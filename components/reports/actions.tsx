@@ -43,7 +43,7 @@ import {
   useReportExport,
   useUpdateReportView,
 } from "@/lib/api/reports/hooks";
-import { useReportsT } from "./context";
+import { useDialogFocus, useReportsT } from "./context";
 
 /* ------------------------------------------------------------------ export */
 
@@ -192,6 +192,7 @@ function SaveViewDialog({
   const [name, setName] = useState(initialName);
   const [scope, setScope] = useState<"user" | "team">("user");
   const [touched, setTouched] = useState(false);
+  const focusRef = useDialogFocus<HTMLFormElement>(open);
   const [seen, setSeen] = useState(open);
   if (seen !== open) {
     setSeen(open);
@@ -228,6 +229,7 @@ function SaveViewDialog({
       }
     >
       <form
+        ref={focusRef}
         noValidate
         className="flex flex-col gap-4 px-5 py-4"
         onSubmit={(e) => {

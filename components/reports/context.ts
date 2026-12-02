@@ -5,7 +5,7 @@
  * from server data (column keys, status codes), the workspace facts reports depend on (zone, fiscal year, base
  * currency, home pack) and label lookups that follow the home pack's words.
  */
-import { useCallback, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useMe } from "@/lib/api/me";
 import { getLocaleContext } from "@/lib/locale-context";
 import { useT } from "@/lib/i18n";
@@ -250,4 +250,24 @@ export function formatMonthKey(key: string): string {
   if (/^\d{4}-\d{2}$/.test(key))
     return formatDay(`${key}-01`, { month: "short", year: "numeric" });
   return key;
+}
+
+/**
+ * Focus the first text field of a dialog form once the dialog is showing. React's `autoFocus` fires before the
+ * native `<dialog>` opens, and `showModal()` then moves focus to the close button; this runs a frame later.
+ */
+export function useDialogFocus<T extends HTMLElement>(enabled = true) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    if (!enabled) return;
+    const id = requestAnimationFrame(() =>
+      ref.current
+        ?.querySelector<HTMLElement>(
+          "input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea",
+        )
+        ?.focus(),
+    );
+    return () => cancelAnimationFrame(id);
+  }, [enabled]);
+  return ref;
 }

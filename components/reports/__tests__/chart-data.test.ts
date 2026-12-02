@@ -121,6 +121,24 @@ describe("chart data for report results", () => {
     );
     expect(d.compare).not.toBeNull();
     expect(d.compare!.length).toBe(d.categories.length);
+    // "Other" compares with the previous period of every country it folds in.
+    expect(d.categoryKeys.at(-1)).toBe(OTHER_KEY);
+    {
+      const shown = new Set(d.categoryKeys);
+      const expected = result.rows
+        .filter((r) => {
+          const c = r.cells.dimension as { code?: string; id?: string } | string;
+          const k = typeof c === "string" ? c : (c?.code ?? c?.id ?? "");
+          return !shown.has(k);
+        })
+        .reduce(
+          (sum, r) =>
+            sum + Number((r.cells.previous_base as { amount: string } | null)?.amount ?? 0),
+          0,
+        );
+      expect(d.compare!.at(-1)).not.toBeNull();
+      expect(Math.abs((d.compare!.at(-1) as number) - expected)).toBeLessThan(1);
+    }
     expect(isChronological("dimension", { group_by: "month" })).toBe(true);
     expect(isChronological("dimension", { group_by: "country" })).toBe(false);
   });

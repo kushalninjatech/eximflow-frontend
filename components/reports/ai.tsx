@@ -29,7 +29,7 @@ import {
   type ReportQuery,
 } from "@/lib/api/reports";
 import { useAskReport, useReportSummary } from "@/lib/api/reports/hooks";
-import { useReportsT } from "./context";
+import { useDialogFocus, useReportsT } from "./context";
 import type { Tone } from "@/lib/api/core/types";
 
 /** The link that opens a report with an asked-for query. */
@@ -65,6 +65,7 @@ export function AskReportDialog({
   titleOf: (k: ReportKey) => string;
 }) {
   const { tl } = useReportsT();
+  const focusRef = useDialogFocus<HTMLFormElement>(open);
   const ask = useAskReport();
   const router = useRouter();
   const errorText = useErrorText();
@@ -114,6 +115,7 @@ export function AskReportDialog({
       }
     >
       <form
+        ref={focusRef}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();

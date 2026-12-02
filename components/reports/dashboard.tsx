@@ -52,7 +52,12 @@ import {
   useReportViews,
   useWidgetData,
 } from "@/lib/api/reports/hooks";
-import { useReportLabels, useReportsT, useReportWorkspace } from "./context";
+import {
+  useDialogFocus,
+  useReportLabels,
+  useReportsT,
+  useReportWorkspace,
+} from "./context";
 import { ReportChart } from "./report-chart";
 import { ReportTable } from "./report-table";
 import { formatRatio } from "./cells";
@@ -83,6 +88,9 @@ function widgetHref(
   return `${reportHref(w.report_key)}${qs ? `?${qs}` : ""}`;
 }
 
+const WIDGET_CHART_LINE =
+  "md:[&_figure>div:first-child]:-mt-[35px] md:[&_figure>div:first-child]:min-h-7 md:[&_figure>div:first-child]:ps-[46%] md:[&_figure>div:first-child]:pe-[104px]";
+
 function WidgetFrame({
   title,
   href,
@@ -92,6 +100,7 @@ function WidgetFrame({
   className,
   label,
   compactLink,
+  chartLine,
 }: {
   title: string;
   href?: string;
@@ -101,6 +110,8 @@ function WidgetFrame({
   className?: string;
   label?: string;
   compactLink?: boolean;
+  /** A chart's legend and "Show table" share the title's line from tablet up (no empty row under the title). */
+  chartLine?: boolean;
 }) {
   const { tl } = useReportsT();
   return (
@@ -109,11 +120,17 @@ function WidgetFrame({
       className={cn(
         "flex min-w-0 flex-col gap-3 rounded-card border bg-panel p-4 shadow-raise",
         editing ? "border-dashed border-ink-6" : "border-hairline",
+        chartLine && WIDGET_CHART_LINE,
         className,
       )}
     >
       <header className="flex min-w-0 items-start justify-between gap-2">
-        <h3 className="m-0 line-clamp-2 min-w-0 text-[13px] font-semibold leading-[18px] text-ink">
+        <h3
+          className={cn(
+            "m-0 line-clamp-2 min-w-0 text-[13px] font-semibold leading-[18px] text-ink",
+            chartLine && "md:max-w-[44%] md:truncate",
+          )}
+        >
           {title}
         </h3>
         {!editing && href && (
@@ -316,10 +333,10 @@ export function WidgetView({
         />
       );
     }
-    const cols = shownColumns(result.columns, view?.columns ?? null).slice(
-      0,
-      5,
-    );
+    // A half-width widget has room for four columns; the grouping column is already the group heading.
+    const cols = shownColumns(result.columns, view?.columns ?? null)
+      .filter((c) => c.pinned || c.key !== result.group_by)
+      .slice(0, widget.size === "l" ? 6 : 4);
     if (!result.rows.length)
       return (
         <p className="m-0 py-6 text-center text-[13px] text-ink-4">
@@ -351,6 +368,12 @@ export function WidgetView({
       editing={editing}
       toolbar={toolbar}
       compactLink={widget.kind === "kpi"}
+      chartLine={
+        widget.kind === "chart" &&
+        !editing &&
+        !!result &&
+        !data.current.isError
+      }
     >
       {body()}
     </WidgetFrame>
@@ -804,6 +827,7 @@ export function DashboardNameDialog({
   mode: "create" | "rename" | "duplicate";
 }) {
   const { tl } = useReportsT();
+  const focusRef = useDialogFocus<HTMLFormElement>(open);
   const [name, setName] = useState(initial ?? "");
   const [scope, setScope] = useState<"user" | "team">("user");
   const [touched, setTouched] = useState(false);
@@ -849,6 +873,7 @@ export function DashboardNameDialog({
       }
     >
       <form
+        ref={focusRef}
         noValidate
         className="flex flex-col gap-4 px-5 py-4"
         onSubmit={(e) => {
