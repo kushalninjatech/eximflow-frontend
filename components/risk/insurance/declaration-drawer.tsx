@@ -3,7 +3,7 @@
 // INS-01 Declaration detail: the calculation step by step and the next step for its state (declare to the
 // insurer, record the certificate, cancel). Declaring is the person's own send: their click is the approval.
 import { useState } from "react";
-import { Button, Callout, ConfirmDialog, Dialog, DialogFooter, Drawer, KeyValueList, Pill, RefChip, Skeleton, TextInput, useToast } from "@/components/ui";
+import { Button, ButtonLink, Callout, ConfirmDialog, Dialog, DialogFooter, Drawer, KeyValueList, Pill, RefChip, Skeleton, TextInput, useToast } from "@/components/ui";
 import { IconPrint } from "@/components/ui/icons";
 import { ErrorPanel, usePhone, StatusText } from "@/components/patterns";
 import { useT } from "@/lib/i18n";
@@ -110,9 +110,10 @@ export function DeclarationDrawer({ id, onClose, onEdit, policies, canWrite }: {
         description={d ? t("insurance.declaration.under", { no: d.policy_no }) : undefined}
         actions={
           d && d.status !== "draft" && d.status !== "cancelled" ? (
-            <Button size="sm" variant="ghost" icon={<IconPrint size={14} />} onClick={() => window.print()}>
+            // PRN-16 lives with the print module: linked by URL, never imported.
+            <ButtonLink href={`/print/insurance-declaration/${encodeURIComponent(d.id)}`} size="sm" variant="ghost" icon={<IconPrint size={14} />} target="_blank">
               {t("insurance.declaration.print")}
-            </Button>
+            </ButtonLink>
           ) : undefined
         }
         footer={actions}

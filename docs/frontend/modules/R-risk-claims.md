@@ -271,3 +271,18 @@ prefilled. `useClaims({ shipment_id })` → claims chip list. PRN-16 prints a `c
 4. Declarations in a currency other than the policy's: convert in the UI (assumed) or let the API convert?
 5. Navigation: `/compliance/screening` is reached from Compliance (`nav.ts` `compliance` item lists SCR-01); no
    separate nav line is added.
+
+## Stage 2 — built (2 Dec 2026)
+
+| Screen | Route | Implementation |
+|---|---|---|
+| SCR-01 Screening log | `/compliance/screening` | `components/risk/screening/screening-screen.tsx`, `screening-drawer.tsx` (match cards, C/F keys, decide by reason), `screen-party-dialog.tsx` |
+| INS-01 Insurance policies | `/settings/insurance` | `components/risk/insurance/insurance-screen.tsx` (policy cards, declarations table), `policy-drawer.tsx`, `declaration-form.tsx` (live premium), `declaration-drawer.tsx` (declare/certify/cancel; Print → `/print/insurance-declaration/<id>`, PRN-16 owned by print) |
+| CLM-01 Claims | `/claims` | `components/risk/claims/claims-screen.tsx` (table, board, per-currency tiles, CSV), `claim-create-drawer.tsx` (Draft with AI) |
+| CLM-02 Claim record | `/claims/[id]` | `components/risk/claims/claim-screen.tsx`, `claim-sections.tsx`, `claim-dialogs.tsx` |
+
+Shared: `components/risk/kit.tsx` (P1 permission check `useRiskCan`, reason dialog, reset-on-open, URL params, CSV),
+`lib/api/risk/lookups.ts` (parties, shipments, a shipment's documents: typed `list_parties` / `list_shipments` /
+`list_documents` in http, the shared synthetic world in mock), `lib/api/claims/drafts.ts` (mock AI drafts for `claim`,
+`claim_survey`, `insurance_declaration`). `Claim.settlement_pending` was added to the list row so "Needs approval"
+filters without loading each record. Navigation: a `screening` line under Ship. e2e: `tests/e2e/risk-portals.spec.ts`.

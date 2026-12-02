@@ -188,3 +188,21 @@ Pending uploads (`usePortalUploads({status: "received_pending_review"})`) surfac
    yes).
 5. Milestone corrections by partners: keep the revision history (backend `MilestoneRevisionRead` exists) — the portal
    shows only the latest; the shipment's history shows the revisions.
+
+## Stage 2 — built (2 Dec 2026)
+
+| Screen | Route | Implementation |
+|---|---|---|
+| SHP-21 Share link | `/share-links` (dialog: `?new=1&shipment_id=&shipment_ref=`) | `components/portals/share-links-screen.tsx`, `share-link-dialog.tsx`. Shipments open it by URL. |
+| POR-01 Shared link view | `/s/[token]` | `components/portals/public-share-screen.tsx` (noindex, no-referrer) |
+| POR-02 Partner portal | `/portal`, `/portal/shipments/[id]` | `components/portals/portal-screen.tsx`, `portal-shipment-screen.tsx`, `portal-frame.tsx` |
+| POR-03 Upload / POR-04 Milestones | dialogs | `components/portals/portal-dialogs.tsx` |
+| POR-05 Buyer portal | `/portal?tab=orders|shipments|documents|invoices` | `components/portals/portal-screen.tsx` |
+| POR-06 Supplier portal | `/portal?tab=purchase_orders`, `/portal/purchase-orders/[id]` | `components/portals/portal-po-screen.tsx` |
+| Outside people + upload review (no id; `SET-06b` used as data-screen) | `/settings/outside-people` | `components/portals/outside-people-screen.tsx` |
+
+Notes: outside pages format numbers and dates for the viewer (`useViewerFormat`: portal language or the browser's,
+the browser's zone). In mock mode the portal header offers "View as" (forwarder, CHA, buyer, supplier) through the
+`ef_portal_viewer` cookie. `/s` was added to the public prefixes; the Clerk public matcher now matches a prefix
+exactly or as a parent path (`/s` must not open `/settings`). Navigation: `shareLinks` (Ship) and `outsidePeople`
+(Settings) lines.
