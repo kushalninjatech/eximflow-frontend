@@ -153,7 +153,7 @@ function PackingItem({ k, packageName, innerName, menu }: { k: PackingRead; pack
         </div>
         {menu}
       </div>
-      <dl className="m-0 grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-4 gap-y-3 rounded-card bg-subtle/60 px-3 py-2.5">
+      <dl className="m-0 grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-x-4 gap-y-3 rounded-card bg-subtle/60 px-3 py-2.5">
         {figures.map((f) => (
           <div key={f.label} className="flex min-w-0 flex-col gap-0.5">
             <dt className="truncate text-[11.5px] text-ink-4">{f.label}</dt>

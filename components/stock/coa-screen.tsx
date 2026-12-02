@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { ErrorPanel, FormSkeleton, StatusText } from "@/components/patterns";
 import { Button, ButtonLink, Segmented, TextInput, useToast } from "@/components/ui";
 import { FocusBar } from "@/components/shell/focus-shell";
-import { usePhone } from "@/components/patterns";
+import { useMediaQuery } from "@/components/patterns";
 import { formatDate } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { coaRows, type CoaResult, type LotDetail } from "@/lib/api/stock";
@@ -37,7 +37,8 @@ function CoaBody({ lot: l }: { lot: LotDetail }) {
   const pt = useT("products");
   const toast = useToast();
   const today = useToday();
-  const phone = usePhone();
+  // Below 1100 px the paper and the results don't both fit: one pane at a time.
+  const narrow = useMediaQuery("(max-width: 1099px)");
   const errorText = useApiErrorText("purchasing");
   const { perms } = usePermSet();
   const me = useMe();
@@ -177,7 +178,7 @@ function CoaBody({ lot: l }: { lot: LotDetail }) {
     </section>
   );
 
-  return phone ? (
+  return narrow ? (
     <div className="flex flex-col">
       <div className="sticky top-14 z-10 border-b border-line bg-panel px-4 py-2">
         <Segmented label={t("coaScreen.pane")} value={pane} onChange={setPane} items={[{ key: "data", label: t("coaScreen.data") }, { key: "preview", label: t("coaScreen.preview") }]} />

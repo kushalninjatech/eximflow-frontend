@@ -11,7 +11,7 @@ import { cmp } from "@/lib/api/products/decimal";
 import { expiryState, stockByProduct, type Lot, type QcStatus, type StockRow } from "@/lib/api/stock";
 import { useLots, useWarehouses } from "@/lib/api/stock/hooks";
 import { useLooseT, usePermSet, useToday } from "@/components/products/shared";
-import { ExpiryText, QcPill, Qty } from "./common";
+import { ExpiryText, QcPill, Qty, qtyText } from "./common";
 import { ReceiptDialog } from "./receipt-dialog";
 import { AllocateDialog } from "./allocate-dialog";
 import { OpeningStockDialog } from "./opening-stock-dialog";
@@ -166,7 +166,7 @@ export function StockScreen() {
                 </span>
                 <span className="truncate text-[14px] font-medium text-ink">{r.product_name}</span>
                 <span className="flex items-center justify-between gap-2 text-[12.5px] text-ink-3">
-                  <span>{t("stock.cardOnHand", { qty: r.on_hand, unit: r.unit, lots: r.lots })}</span>
+                  <span>{t("stock.cardOnHand", { qty: qtyText(r.on_hand), unit: r.unit, lots: r.lots })}</span>
                   <ExpiryText date={r.earliest_expiry} today={today} />
                 </span>
               </span>

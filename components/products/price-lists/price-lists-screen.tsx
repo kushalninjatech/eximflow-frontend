@@ -77,7 +77,7 @@ export function PriceListsScreen() {
         card: "title",
       },
       { id: "status", header: t("pl.status"), width: 100, value: (r) => r.status, cell: (r) => (r.archived_at ? <StatusText tone="neutral">{lt("status.archived")}</StatusText> : <StatusText tone={STATUS_TONE[r.status]}>{lt(`status.${r.status}`)}</StatusText>), card: "badge" },
-      { id: "currency", header: t("pl.currency"), width: 84, value: (r) => r.currency, cell: (r) => <span className="mono text-ink-2">{r.currency}</span>, card: "meta" },
+      { id: "currency", header: t("pl.currency"), width: 92, value: (r) => r.currency, cell: (r) => <span className="mono text-ink-2">{r.currency}</span>, card: "meta" },
       { id: "basis", header: t("pl.basis"), width: 160, value: (r) => toPriceListRow(r, today).basis, cell: (r) => { const b = toPriceListRow(r, today).basis; return b ? <span className="text-ink-2">{b}</span> : <NotStated />; }, card: "meta" },
       { id: "validity", header: t("pl.validity"), width: 170, value: (r) => r.valid_to ?? r.valid_from, cell: (r) => <ValidityText pl={r} today={today} />, card: "subtitle" },
       {

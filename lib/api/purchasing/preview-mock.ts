@@ -10,7 +10,7 @@ import { mockPurchaseOrder } from "./mock";
 import { minorUnits, priceOrder } from "./logic";
 import { formatDate, formatDecimal } from "@/lib/format";
 
-const longDate = (d: string) => formatDate(d, { day: "numeric", month: "long", year: "numeric" });
+const longDate = (d: string) => formatDate(`${d.slice(0, 10)}T00:00:00Z`, { day: "numeric", month: "long", year: "numeric" }, "UTC");
 
 const esc = (s: string | null | undefined) => (s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
