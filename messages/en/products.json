@@ -445,7 +445,8 @@
     "pgNotUsed": "This class has no packing group.",
     "warnings": "{count, plural, one {# thing to check} other {# things to check}}",
     "save": "Save DG details",
-    "saved": "DG details saved"
+    "saved": "DG details saved",
+    "unPrefix": "UN"
   },
   "prices": {
     "title": "Quotations and orders",
@@ -503,7 +504,8 @@
     "textLimitPlaceholder": "Clear, colourless liquid",
     "textLimitHint": "For results checked by eye.",
     "save": "Save parameter",
-    "create": "Add parameter"
+    "create": "Add parameter",
+    "methodPlaceholder": "ASTM D1209"
   },
   "certs": {
     "title": "Certificates and safety data sheets",
@@ -621,7 +623,8 @@
     "noIncoterm": "No Incoterm",
     "appliesHint": "Buyers' own lists win over country lists, which win over general ones.",
     "noBuyers": "No buyers named.",
-    "historyOf": "History of {ref}"
+    "historyOf": "History of {ref}",
+    "placePlaceholder": "Hamburg"
   },
   "grid": {
     "label": "Price list lines",
