@@ -9,6 +9,9 @@ import { httpShipmentsApi } from "./http";
 import { registerShipmentsStream } from "./keys";
 import { mockShipmentsApi } from "./mock/adapter";
 import { registerShipmentsMockOps } from "./mock/register";
+// Shipments name their buyers, suppliers, forwarders, brokers and carriers: make sure the parties module's mock
+// (same synthetic ids) answers get_party / list_parties even when the person opens a shipment first.
+import "@/lib/api/parties/adapter";
 
 registerShipmentsMockOps();
 registerShipmentsStream();

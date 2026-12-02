@@ -327,7 +327,7 @@ function QuoteRow({ c, recommended, onEdit }: { c: ComparedQuote; recommended: b
         <td className="py-2.5 pe-3 text-end font-medium tabular-nums max-lg:hidden">
           <Money m={c.adjusted} hidden={!ctx.canFinance} />
         </td>
-        <td className={cn("py-2.5 pe-3 text-end text-[12.5px] tabular-nums max-lg:hidden", left !== null && left < 0 ? "text-block-ink" : left !== null && left <= 3 ? "text-warn-ink" : "text-ink-3")}>{q.valid_until ? (left !== null && left < 0 ? t("freight.expired") : t("freight.daysLeft", { count: left ?? 0 })) : "—"}</td>
+        <td className={cn("whitespace-nowrap py-2.5 pe-3 text-end text-[12.5px] tabular-nums max-lg:hidden", left !== null && left < 0 ? "text-block-ink" : left !== null && left <= 3 ? "text-warn-ink" : "text-ink-3")}>{q.valid_until ? (left !== null && left < 0 ? t("freight.expired") : t("freight.daysLeft", { count: left ?? 0 })) : "—"}</td>
         <td className="py-2.5 pe-4 text-end md:pe-5">
           <div className="flex flex-wrap justify-end gap-1.5">
             {q.status === "selected" && <span className="text-[12px] font-medium text-ok-ink">{q.booking_approval_id ? t("freight.bookingWaiting") : t("freight.chosen")}</span>}
@@ -432,17 +432,17 @@ export function FreightTab() {
           </p>
         )}
         {rows.length > 0 && (
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("money.scroll")}>
-            <table className="w-full min-w-[520px] border-collapse text-[13px]">
+          <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={t("money.scroll")}>
+            <table className="w-full border-collapse text-[13px] md:min-w-[520px]">
               <caption className="sr-only">{t("freight.title")}</caption>
               <thead>
                 <tr className="border-y border-hairline bg-subtle/60 text-[11.5px] font-semibold uppercase tracking-[0.05em] text-ink-4">
-                  <th scope="col" className="py-2 pe-3 ps-4 text-start font-semibold md:ps-5">{t("freight.forwarder")}</th>
-                  <th scope="col" className="py-2 pe-3 text-end font-semibold">{t("freight.landed")}</th>
-                  <th scope="col" className="py-2 pe-3 text-end font-semibold max-md:hidden">{t("freight.transit")}</th>
+                  <th scope="col" className="w-[36%] py-2 pe-3 ps-4 text-start font-semibold md:ps-5">{t("freight.forwarder")}</th>
+                  <th scope="col" className="py-2 pe-3 text-end font-semibold whitespace-nowrap">{t("freight.landed")}</th>
+                  <th scope="col" className="py-2 pe-3 text-end font-semibold whitespace-nowrap max-md:hidden">{t("freight.transit")}</th>
                   <th scope="col" className="py-2 pe-3 text-end font-semibold max-md:hidden">{t("freight.freeDestination")}</th>
-                  <th scope="col" className="py-2 pe-3 text-end font-semibold max-lg:hidden">{t("freight.adjusted")}</th>
-                  <th scope="col" className="py-2 pe-3 text-end font-semibold max-lg:hidden">{t("freight.validUntil")}</th>
+                  <th scope="col" className="py-2 pe-3 text-end font-semibold whitespace-nowrap max-lg:hidden">{t("freight.adjusted")}</th>
+                  <th scope="col" className="py-2 pe-3 text-end font-semibold whitespace-nowrap max-lg:hidden">{t("freight.validUntil")}</th>
                   <th scope="col" className="py-2 pe-4 text-end font-semibold md:pe-5"><span className="sr-only">{t("freight.actions")}</span></th>
                 </tr>
               </thead>

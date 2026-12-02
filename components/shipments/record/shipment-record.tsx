@@ -31,6 +31,7 @@ import {
   useShipmentKey,
   useShipmentPeople,
   useShipmentSummary,
+  useShipmentTasks,
   useShipmentTimeline,
   useTransitionShipment,
   type ParallelTrack,
@@ -117,7 +118,11 @@ function NotFound() {
 
 function TabBar({ routeKey, detail, summary, active }: { routeKey: string; detail: ShipmentDetail; summary: ShipmentSummary | undefined; active: ShipmentTab }) {
   const t = useShipT();
-  const counts = tabCounts(detail, summary);
+  // Open tasks from the task list itself once it's loaded (the same query the Tasks tab reads), so the badge and
+  // the tab always agree; the summary's count until then.
+  const taskList = useShipmentTasks(detail.id);
+  const openTasks = taskList.items?.filter((x) => x.status !== "done" && x.status !== "cancelled").length;
+  const counts = { ...tabCounts(detail, summary), ...(openTasks === undefined ? {} : { tasks: openTasks }) };
   const tabs = tabsFor(detail.trade_direction);
   const refs = useRef<(HTMLAnchorElement | null)[]>([]);
   const count = (tab: ShipmentTab): string | number | null => (tab === "cargo" ? counts.cargo : tab === "containers" ? counts.containers || null : tab === "documents" ? counts.documents || null : tab === "tasks" ? counts.tasks || null : null);

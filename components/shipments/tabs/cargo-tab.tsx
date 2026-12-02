@@ -29,12 +29,13 @@ export function CargoTab() {
   const packed = new Set(ctx.detail.containers.flatMap((c) => (c.contents ?? []).map((x) => x.shipment_line_id)));
 
   const columns: TableColumn<ShipmentLine>[] = [
-    { id: "no", header: t("cargo.col.no"), value: (r) => r.line_no, width: 52, cell: (r) => <span className="mono text-ink-4">{r.line_no}</span>, card: "meta" },
+    { id: "no", header: t("cargo.col.no"), value: (r) => r.line_no, width: 48, cell: (r) => <span className="mono text-ink-4">{r.line_no}</span>, card: "meta" },
     {
       id: "description",
       header: t("cargo.col.description"),
       value: (r) => r.description,
-      minWidth: 220,
+      width: 240,
+      minWidth: 180,
       card: "title",
       cell: (r) => (
         <span className="flex min-w-0 flex-col">
@@ -43,14 +44,14 @@ export function CargoTab() {
         </span>
       ),
     },
-    { id: "hs", header: t("cargo.col.hs"), value: (r) => r.hs_code ?? "", width: 110, cell: (r) => (r.hs_code ? <span className="mono">{r.hs_code}</span> : <span className="text-ink-4">—</span>), card: "subtitle" },
-    { id: "origin", header: t("cargo.col.origin"), value: (r) => r.origin_country ?? "", width: 80, cell: (r) => (r.origin_country ? <span className="inline-flex items-center gap-1.5"><Flag country={r.origin_country} size={14} />{r.origin_country}</span> : <span className="text-ink-4">—</span>), card: "hidden" },
-    { id: "quantity", header: t("cargo.col.quantity"), align: "end", value: (r) => Number(r.quantity), width: 130, cell: (r) => <QuantityText value={r.quantity} unit={r.quantity_unit} />, card: "badge" },
-    { id: "packages", header: t("cargo.col.packages"), align: "end", value: (r) => r.packages_count ?? 0, width: 120, cell: (r) => (r.packages_count ? <span className="tabular-nums">{r.packages_count} {r.package_type?.toLowerCase() ?? ""}</span> : <span className="text-ink-4">—</span>), card: "meta" },
-    { id: "net", header: t("cargo.col.net"), align: "end", value: (r) => Number(r.net_weight ?? 0), width: 110, cell: (r) => (r.net_weight ? <QuantityText value={r.net_weight} unit={r.weight_unit ?? "KGM"} /> : <span className="text-ink-4">—</span>), card: "hidden" },
-    { id: "gross", header: t("cargo.col.gross"), align: "end", value: (r) => Number(r.gross_weight ?? 0), width: 110, cell: (r) => (r.gross_weight ? <QuantityText value={r.gross_weight} unit={r.weight_unit ?? "KGM"} /> : <span className="text-ink-4">—</span>), card: "meta" },
-    { id: "volume", header: t("cargo.col.volume"), align: "end", value: (r) => Number(r.volume ?? 0), width: 100, cell: (r) => (r.volume ? <QuantityText value={r.volume} unit={r.volume_unit ?? "MTQ"} /> : <span className="text-ink-4">—</span>), card: "hidden" },
-    { id: "value", header: t("cargo.col.value"), align: "end", value: (r) => Number(r.value_amount ?? 0), width: 140, cell: (r) => (r.value_amount && r.value_currency ? <MoneyText amount={r.value_amount} currency={r.value_currency} hidden={!ctx.canFinance} size="sm" /> : <span className="text-ink-4">—</span>), card: "meta" },
+    { id: "hs", header: t("cargo.col.hs"), value: (r) => r.hs_code ?? "", width: 104, cell: (r) => (r.hs_code ? <span className="mono">{r.hs_code}</span> : <span className="text-ink-4">—</span>), card: "subtitle" },
+    { id: "origin", header: t("cargo.col.origin"), value: (r) => r.origin_country ?? "", width: 80, hidden: true, cell: (r) => (r.origin_country ? <span className="inline-flex items-center gap-1.5"><Flag country={r.origin_country} size={14} />{r.origin_country}</span> : <span className="text-ink-4">—</span>), card: "hidden" },
+    { id: "quantity", header: t("cargo.col.quantity"), align: "end", value: (r) => Number(r.quantity), width: 120, cell: (r) => <QuantityText value={r.quantity} unit={r.quantity_unit} />, card: "badge" },
+    { id: "packages", header: t("cargo.col.packages"), align: "end", value: (r) => r.packages_count ?? 0, width: 104, cell: (r) => (r.packages_count ? <span className="tabular-nums">{r.packages_count} {r.package_type?.toLowerCase() ?? ""}</span> : <span className="text-ink-4">—</span>), card: "meta" },
+    { id: "net", header: t("cargo.col.net"), align: "end", value: (r) => Number(r.net_weight ?? 0), width: 110, hidden: true, cell: (r) => (r.net_weight ? <QuantityText value={r.net_weight} unit={r.weight_unit ?? "KGM"} /> : <span className="text-ink-4">—</span>), card: "hidden" },
+    { id: "gross", header: t("cargo.col.gross"), align: "end", value: (r) => Number(r.gross_weight ?? 0), width: 110, hidden: true, cell: (r) => (r.gross_weight ? <QuantityText value={r.gross_weight} unit={r.weight_unit ?? "KGM"} /> : <span className="text-ink-4">—</span>), card: "meta" },
+    { id: "volume", header: t("cargo.col.volume"), align: "end", value: (r) => Number(r.volume ?? 0), width: 100, hidden: true, cell: (r) => (r.volume ? <QuantityText value={r.volume} unit={r.volume_unit ?? "MTQ"} /> : <span className="text-ink-4">—</span>), card: "hidden" },
+    { id: "value", header: t("cargo.col.value"), align: "end", value: (r) => Number(r.value_amount ?? 0), width: 132, cell: (r) => (r.value_amount && r.value_currency ? <MoneyText amount={r.value_amount} currency={r.value_currency} hidden={!ctx.canFinance} size="sm" /> : <span className="text-ink-4">—</span>), card: "meta" },
     { id: "marks", header: t("cargo.col.marks"), value: (r) => r.marks_and_numbers ?? "", width: 160, hidden: true, cell: (r) => <span className="truncate text-ink-3">{r.marks_and_numbers ?? "—"}</span>, card: "hidden" },
   ];
 
@@ -98,7 +99,8 @@ export function CargoTab() {
               sorting="client"
               fill={false}
               footer={false}
-              persistKey="shipment-cargo"
+              className="[&>[role=table]]:min-h-0"
+              persistKey="shipment-cargo-v2"
               onRowOpen={ctx.canWrite ? (r) => ctx.open({ kind: "line", line: r }) : undefined}
               rowActions={
                 ctx.canWrite

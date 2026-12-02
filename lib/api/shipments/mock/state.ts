@@ -340,7 +340,10 @@ export function recompute(r: ShipmentRecord, opts: { seed?: boolean; at?: string
 export function cutoffsOf(r: ShipmentRecord): { kind: "si" | "vgm" | "dg" | "cy" | "doc"; at: string; done: boolean; label: string }[] {
   const b = r.bookings.find((x) => x.is_current && x.status !== "cancelled");
   if (!b) return [];
-  const done = (code: Milestone["code"]) => r.milestones.some((m) => m.code === code && m.actual_at);
+  const happened = (code: Milestone["code"]) => r.milestones.some((m) => m.code === code && m.actual_at);
+  // Once the cargo is on board, every cut-off was met (on an import the supplier's side filed them; we only see the sailing).
+  const onBoard = happened("LOADED") || happened("SAILED");
+  const done = (code: Milestone["code"]) => onBoard || happened(code);
   const out: { kind: "si" | "vgm" | "dg" | "cy" | "doc"; at: string; done: boolean; label: string }[] = [];
   if (b.si_cutoff) out.push({ kind: "si", at: b.si_cutoff, done: done("SI_SUBMITTED"), label: "SI cut-off" });
   if (b.vgm_cutoff) out.push({ kind: "vgm", at: b.vgm_cutoff, done: done("VGM_SUBMITTED"), label: "VGM cut-off" });

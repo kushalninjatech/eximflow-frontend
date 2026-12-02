@@ -8,7 +8,7 @@ import { useEffect, useRef } from "react";
 import { cn } from "@/lib/cn";
 import { ButtonLink, EmptyState, IconArrowDown, IconArrowUp, IconChat, IconMail, IconPaperclip, Tooltip } from "@/components/ui";
 import { formatDateTime, formatRelative } from "@/lib/format";
-import { relatedHref, useShipmentMessages } from "@/lib/api/shipments";
+import { relatedHref, useShipmentMessages, useShipmentPeople } from "@/lib/api/shipments";
 import { useShipT } from "../i18n";
 import { useShipmentRecord } from "../record/context";
 import { Section, SectionState, TabTitle } from "./section";
@@ -17,6 +17,7 @@ export function MessagesTab() {
   const t = useShipT();
   const ctx = useShipmentRecord();
   const log = useShipmentMessages(ctx.id);
+  const people = useShipmentPeople();
   const items = log.items ?? [];
   const sentinel = useRef<HTMLDivElement>(null);
   const { hasMore, loadMore } = log;
@@ -63,7 +64,7 @@ export function MessagesTab() {
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <span className="truncate text-[13px] font-medium text-ink">
                       <span className="sr-only">{outbound ? t("messages.sent") : t("messages.received")} · {m.channel === "whatsapp" ? t("messages.whatsapp") : t("messages.email")} · </span>
-                      {outbound ? (m.sent_by ?? t("messages.you")) : (m.from_name ?? m.from_address ?? t("messages.unknownSender"))}
+                      {outbound ? (people.nameOf(m.sent_by) ?? t("messages.you")) : (m.from_name ?? m.from_address ?? t("messages.unknownSender"))}
                     </span>
                     <Tooltip content={formatDateTime(m.at, { zone: true })}>
                       <time suppressHydrationWarning dateTime={m.at} tabIndex={0} className="shrink-0 rounded-sm text-[12px] tabular-nums text-ink-4">

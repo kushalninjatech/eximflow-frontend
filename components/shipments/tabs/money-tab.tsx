@@ -23,7 +23,7 @@ function Totals({ items, empty, tone }: { items: M[]; empty: string; tone?: "war
   return (
     <span className="flex flex-col gap-0.5">
       {items.map((m) => (
-        <MoneyText key={m.currency} amount={m.amount} currency={m.currency} size="xl" className={cn(tone === "warn" && "text-warn-ink", tone === "ok" && "text-ok-ink")} />
+        <MoneyText key={m.currency} amount={m.amount} currency={m.currency} size="xl" className={cn(tone === "warn" && "text-warn-ink", tone === "ok" && !/^-?0*(\.0*)?$/.test(m.amount) && "text-ok-ink")} />
       ))}
     </span>
   );
@@ -95,7 +95,7 @@ export function MoneyTab() {
         </div>
         {!invoices.isLoading && list.length === 0 && <EmptyState compact drawing="doc" title={t("money.noInvoices")}>{t("money.noInvoicesBody")}</EmptyState>}
         {list.length > 0 && (
-          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("money.scroll")}>
+          <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={t("money.scroll")}>
             <table className="w-full min-w-[560px] border-collapse text-[13px]">
               <caption className="sr-only">{t("money.invoices")}</caption>
               <thead>
@@ -144,7 +144,7 @@ export function MoneyTab() {
         {costs.data?.visible && items.length === 0 && <p className="m-0 px-4 py-4 text-[13px] text-ink-4 md:px-5">{t("money.noCosts")}</p>}
         {costs.data?.visible && items.length > 0 && (
           <>
-            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={t("money.scroll")}>
+            <div className="relative overflow-x-auto" tabIndex={0} role="region" aria-label={t("money.scroll")}>
               <table className="w-full min-w-[560px] border-collapse text-[13px]">
                 <caption className="sr-only">{t("money.costs")}</caption>
                 <thead>
