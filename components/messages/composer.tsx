@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
+import { formatBytes } from "@/components/ui/file-drop";
 import { useT } from "@/lib/i18n";
 import { useNow } from "@/lib/use-now";
 import { formatTime } from "@/lib/format";
@@ -37,7 +38,7 @@ import { rememberUndo } from "./undo";
 
 export type ComposerMode = { kind: "reply"; threadId: string } | { kind: "record"; subject: { type: SubjectType; id: string }; partyId?: string | null; channel?: MessageChannel | null };
 
-const SIZE = (b: number) => (b < 1024 ** 2 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 ** 2).toFixed(1)} MB`);
+const SIZE = (b: number) => formatBytes(b, getLocaleContext().formatLocale);
 
 export function Composer({ mode, onClose }: { mode: ComposerMode; onClose: () => void }) {
   const t = useT("inbox");

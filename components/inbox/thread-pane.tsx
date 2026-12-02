@@ -4,6 +4,8 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { formatBytes } from "@/components/ui/file-drop";
+import { getLocaleContext } from "@/lib/locale-context";
 import { useLocale, useT } from "@/lib/i18n";
 import { formatDateTime } from "@/lib/format";
 import { usePermission } from "@/lib/permissions";
@@ -32,7 +34,7 @@ export interface ThreadPaneProps {
   onLog: () => void;
 }
 
-const SIZE = (b: number | null) => (b === null ? "" : b < 1024 ? `${b} B` : b < 1024 ** 2 ? `${(b / 1024).toFixed(0)} KB` : `${(b / 1024 ** 2).toFixed(1)} MB`);
+const SIZE = (b: number | null) => (b === null ? "" : formatBytes(b, getLocaleContext().formatLocale));
 
 export function ThreadPane(p: ThreadPaneProps) {
   const t = useT("inbox");
