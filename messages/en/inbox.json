@@ -394,6 +394,15 @@
       "follow_up": "follow-up",
       "note": "note"
     },
+    "kindLabels": {
+      "call": "Call",
+      "meeting": "Meeting",
+      "visit": "Visit",
+      "email": "Email",
+      "whatsapp": "WhatsApp chat",
+      "follow_up": "Follow-up",
+      "note": "Note"
+    },
     "directions": {
       "outbound": "We did",
       "inbound": "They did",

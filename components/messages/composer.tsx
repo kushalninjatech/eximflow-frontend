@@ -416,9 +416,9 @@ function ComposerForm({
           </ul>
         )}
       </div>
-      <div className="sticky bottom-0 mt-auto flex items-center justify-between gap-2 border-t border-line-soft bg-panel px-5 py-3 max-md:pb-[calc(12px+env(safe-area-inset-bottom))]">
-        <p className="m-0 text-[12px] text-ink-4">{t("composer.undoNote")}</p>
-        <div className="flex gap-2">
+      <div className="sticky bottom-0 mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-line-soft bg-panel px-5 py-3 max-md:pb-[calc(12px+env(safe-area-inset-bottom))]">
+        <p className="m-0 min-w-0 text-[12px] text-ink-4 max-md:order-last max-md:w-full max-md:text-center">{t("composer.undoNote")}</p>
+        <div className="flex gap-2 max-md:w-full max-md:[&>*]:flex-1">
           <Button variant="ghost" onClick={onClose}>
             {t("common.cancel")}
           </Button>

@@ -54,7 +54,7 @@ export function LogInteractionDialog({ subject: given, partyId: givenParty, onCl
       { subject_type: subject.type, subject_id: subject.id, kind, direction, contact_id: contact || null, occurred_at: when, duration_minutes: mins, summary: summary.trim(), outcome: outcome.trim() || null, next_step: next.trim() || null, next_step_at: nextAt },
       {
         onSuccess: () => {
-          toast(t("log.done", { kind: t(`log.kinds.${kind}`) }), { tone: "ok", description: nextAt ? t("log.reminderNote") : undefined });
+          toast(t("log.done", { kind: t(`log.kindLabels.${kind}`) }), { tone: "ok", description: nextAt ? t("log.reminderNote") : undefined });
           onClose();
         },
         onError: (err) => {
@@ -100,7 +100,7 @@ export function LogInteractionDialog({ subject: given, partyId: givenParty, onCl
       >
         {given.type === "message_thread" && thread.data && !subject && <p className="m-0 text-[13px] text-warn-ink">{t("log.noRecord")}</p>}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <Select label={t("log.kind")} value={kind} onChange={(v) => setKind(v as InteractionKind)} options={KINDS.map((k) => ({ value: k, label: t(`log.kinds.${k}`) }))} />
+          <Select label={t("log.kind")} value={kind} onChange={(v) => setKind(v as InteractionKind)} options={KINDS.map((k) => ({ value: k, label: t(`log.kindLabels.${k}`) }))} />
           <Select label={t("log.direction")} value={direction} onChange={(v) => setDirection(v as Direction)} options={(["outbound", "inbound", "internal"] as const).map((k) => ({ value: k, label: t(`log.directions.${k}`) }))} />
           <Select label={t("log.contact")} value={contact} onChange={setContact} options={[{ value: "", label: t("log.noContact") }, ...(contacts.data ?? []).map((c) => ({ value: c.id, label: c.name, hint: c.role ?? undefined }))]} />
         </div>
