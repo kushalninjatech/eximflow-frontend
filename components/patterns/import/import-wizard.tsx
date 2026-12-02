@@ -197,13 +197,13 @@ export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", 
         <h1 className="m-0 min-w-0 flex-1 truncate text-[15px] font-semibold">{t("import.title", { noun })}</h1>
         <ol aria-label={t("import.steps")} className="m-0 hidden list-none items-center gap-1 p-0 md:flex">
           {STEPS.map((s, i) => (
-            <li key={s} aria-current={i === current ? "step" : undefined} className={cn("flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px]", i === current ? "bg-ink font-medium text-on-ink" : i < current ? "text-ok-ink" : "text-ink-4")}>
+            <li key={s} aria-current={i === current ? "step" : undefined} className={cn("flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px]", i === current ? "bg-ink font-medium text-on-ink" : i < current ? "text-ok-ink" : "text-ink-3")}>
               <span className={cn("flex size-4 items-center justify-center rounded-full text-[10px]", i < current ? "bg-ok-tint" : i === current ? "bg-on-ink/15" : "bg-hover")}>{i < current ? <IconCheck size={10} /> : i + 1}</span>
               {t(`import.step.${s}`)}
             </li>
           ))}
         </ol>
-        <span className="text-[12px] text-ink-4 md:hidden">{t("import.stepOf", { n: Math.min(current + 1, STEPS.length), count: STEPS.length })}</span>
+        <span className="text-[12px] text-ink-3 md:hidden">{t("import.stepOf", { n: Math.min(current + 1, STEPS.length), count: STEPS.length })}</span>
         <Link href={closeHref} className="flex h-8 items-center rounded-control px-3 text-[13px] text-ink-3 hover:bg-hover hover:text-ink max-md:h-11">
           {step === "done" ? t("import.done") : t("common.close")}
         </Link>

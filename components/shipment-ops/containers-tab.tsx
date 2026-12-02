@@ -350,7 +350,8 @@ function AllocationTable({ facts, rows, canWrite, onAllocate }: { facts: Shipmen
   const t = useOpsT();
   return (
     <OpsCard id="allocation" title={t("allocation.title")} meta={allocationComplete(rows) ? t("allocation.complete") : undefined} actions={canWrite && <Button size="sm" variant="secondary" onClick={onAllocate} className="max-md:hidden">{t("containers.allocate")}</Button>} bodyClassName="p-0">
-      <div className="overflow-x-auto">
+      {/* Narrow frames scroll the table sideways: keyboard users can reach it. */}
+      <div className="overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action/40" tabIndex={0} role="region" aria-label={t("allocation.title")}>
         <table className="w-full min-w-[560px] border-collapse text-[13px] max-md:min-w-0">
           <caption className="sr-only">{t("allocation.title")}</caption>
           <thead className="max-md:sr-only">

@@ -291,7 +291,7 @@ Keys to add in stage 2 (English in `messages/en/shipments.json`): `list.*` (titl
 
 - Unit (done in stage 1): `lib/api/shipments/__tests__/*` — tracks (21), logic, freight, mock adapter end to end, hooks (optimistic + rollback + If-Match), http paths, related summaries.
 - Component: TrackLanes (pips, a11y names, RTL), RequirementChips (code → link), SHP-16 (reason rules), SHP-05 (validation), freight comparison table.
-- e2e `tests/e2e/shipments.spec.ts` (port 3206): list layouts + filters; open EXP-0418, check lanes; move EXP-0431 on hold and resume; add a cargo line; record an ETA revision; choose a recovery option on EXP-0391; compare and choose a quote on EXP-0415 (approval appears); waive a document; phone 390 px card list and header; dark + compact + ar-XB; viewer role sees no actions; finance-hidden money for operations; AI off hides the planner; axe.
+- e2e `tests/e2e/ship-core.spec.ts` (port 3206): list layouts + filters; open EXP-0418, check lanes; move EXP-0431 on hold and resume; add a cargo line; record an ETA revision; choose a recovery option on EXP-0391; compare and choose a quote on EXP-0415 (approval appears); waive a document; phone 390 px card list and header; dark + compact + ar-XB; viewer role sees no actions; finance-hidden money for operations; AI off hides the planner; axe.
 
 ---
 
