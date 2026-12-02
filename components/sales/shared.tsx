@@ -125,7 +125,7 @@ export function ChainStrip({ links, className }: { links: ChainLink[]; className
               <span className="mono">{l.ref}</span>
             </span>
           ) : (
-            <Link href={l.href} className="inline-flex items-center gap-1 rounded-chip px-1.5 py-0.5 text-ink-2 hover:bg-hover hover:text-ink">
+            <Link href={l.href} className="inline-flex items-center gap-1 rounded-chip px-1.5 py-0.5 text-ink-2 hover:bg-hover hover:text-ink max-md:min-h-11 pointer-coarse:min-h-11">
               <span className="text-ink-4">{tx(`chain.${l.kind}`)}</span>
               <span className="mono">{l.ref}</span>
               {l.status && <span className="sr-only">{tx(`${l.kind === "purchase_order" ? "poStatus" : l.kind === "shipment" ? "shipmentStatus" : "status"}.${l.status}`)}</span>}

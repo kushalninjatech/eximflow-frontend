@@ -8,7 +8,7 @@ import { AiMark } from "@/components/ai/mark";
 import { useUiT } from "./i18n";
 import { IconChevronDown } from "./icons";
 import { Tooltip, type MenuEntry } from "./overlay";
-import { menuItem, surface } from "./styles";
+import { menuItem, surface, touchTarget } from "./styles";
 import m from "./motion.module.css";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "action" | "dashed" | "danger" | "dangerSolid" | "ai" | "link";
@@ -33,13 +33,11 @@ const sizes: Record<ButtonSize, string> = {
   lg: "h-10 px-4 text-[14px] rounded-[9px] gap-2",
 };
 
-/** 44 px hit area on phones without changing the visual size. */
-const touch = "relative max-md:after:absolute max-md:after:inset-x-0 max-md:after:top-1/2 max-md:after:h-11 max-md:after:-translate-y-1/2 max-md:after:content-['']";
 
 export function buttonClass(variant: ButtonVariant = "secondary", size: ButtonSize = "md", className?: string) {
   return cn(
     "press inline-flex select-none items-center justify-center whitespace-nowrap hover:no-underline disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
-    touch,
+    touchTarget,
     variants[variant],
     sizes[size],
     className,
