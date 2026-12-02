@@ -70,7 +70,7 @@ export function SpecsTab({ product: p, readOnly }: { product: ProductDetail; rea
                   {limitText(s, t)} {s.method ? `· ${s.method}` : ""}
                 </span>
               </span>
-              <span className="mono tabular truncate text-[13px] text-ink-2 max-md:hidden">{limitText(s, t)}</span>
+              <span className={`line-clamp-2 text-[13px] text-ink-2 max-md:hidden ${s.limit_text ? "" : "mono tabular"}`} title={limitText(s, t)}>{limitText(s, t)}</span>
               <span className="truncate text-[12.5px] text-ink-3 max-md:hidden">{s.method ?? "—"}</span>
               {!readOnly ? (
                 <span className="flex items-center gap-0.5">

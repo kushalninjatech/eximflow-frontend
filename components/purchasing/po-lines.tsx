@@ -98,10 +98,10 @@ export function usePoColumns(currency: string, costsVisible: boolean, cell: (r: 
         },
         validate: (_v, r) => cell(r, "product"),
       },
-      { key: "description", header: t("lines.description"), type: "text", width: 230, required: true, aliases: ["description", "desc", "goods"], validate: (_v, r) => cell(r, "description") },
+      { key: "description", header: t("lines.description"), type: "text", width: 210, required: true, aliases: ["description", "desc", "goods"], validate: (_v, r) => cell(r, "description") },
       { key: "quantity", header: t("lines.quantity"), type: "decimal", scale: 3, width: 110, required: true, min: "0.001", aliases: ["qty", "quantity"], total: true, validate: (_v, r) => cell(r, "quantity") },
       { key: "unit", header: t("lines.unit"), type: "text", width: 72, required: true, aliases: ["unit", "uom"], validate: (_v, r) => cell(r, "unit") },
-      { key: "packing", header: t("lines.packing"), type: "text", width: 140, aliases: ["packing", "pack"] },
+      { key: "packing", header: t("lines.packing"), type: "text", width: 136, aliases: ["packing", "pack"] },
       ...(costsVisible
         ? ([
             { key: "unit_price", header: t("lines.price", { currency: currency }), type: "decimal", scale: 4, width: 130, min: "0", aliases: ["price", "rate", "unit price"], validate: (_v, r) => cell(r, "unit_price") },

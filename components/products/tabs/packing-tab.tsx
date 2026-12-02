@@ -1,11 +1,12 @@
 "use client";
 
 // PRD-03c Units and packing (opens PRD-04)
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { ArchiveDialog, NotStated } from "@/components/patterns";
 import { Button, DropdownMenu, IconBox, IconMore, IconPlus, IconTrash, NumberInput, Pill, Select, Tag, Skeleton, Switch, UnitPicker, useToast } from "@/components/ui";
 import { isConflictError } from "@/lib/api/core/errors";
 import { useT } from "@/lib/i18n";
+import { formatDecimal } from "@/lib/format";
 import { checkConversions, planPacking, specOf, type PackingRead, type ProductDetail } from "@/lib/api/products";
 import { useArchivePacking, usePackings, useProductUnits, useSaveProductUnits, useUpdatePacking } from "@/lib/api/products/hooks";
 import { PackingDialog } from "../packing-dialog";
@@ -63,73 +64,31 @@ export function PackingTab({ product: p, readOnly }: { product: ProductDetail; r
             )}
           </div>
         ) : (
-          <>
-            <div className="overflow-x-auto max-md:hidden" tabIndex={0} role="region" aria-label={t("packing.title")}>
-              <table className="w-full min-w-[900px] border-collapse text-[13px] [&_td.mono]:whitespace-nowrap">
-                <thead>
-                  <tr className="whitespace-nowrap border-b border-line-soft text-[12px] text-ink-4">
-                    <th className="px-4 py-2 text-start font-medium md:ps-5">{t("packing.name")}</th>
-                    <th className="px-2 py-2 text-start font-medium">{t("packing.packageType")}</th>
-                    <th className="px-2 py-2 text-end font-medium">{t("packing.qtyPerPackage")}</th>
-                    <th className="px-2 py-2 text-end font-medium">{t("packing.nettaregross")}</th>
-                    <th className="px-2 py-2 text-end font-medium">{t("packing.dims")}</th>
-                    <th className="px-2 py-2 text-end font-medium">{t("packing.cbm")}</th>
-                    <th className="px-2 py-2 text-end font-medium">{t("packing.perPalletShort")}</th>
-                    <th className="px-2 py-2 text-start font-medium">{t("packing.containers")}</th>
-                    <th className="w-12 px-2 py-2" aria-label={t("packing.actions")} />
-                  </tr>
-                </thead>
-                <tbody>
-                  {(packings.data ?? []).map((k) => (
-                    <tr key={k.id} className={`h-row border-b border-line-soft last:border-0 ${k.archived_at ? "text-ink-4" : ""}`}>
-                      <td className="px-4 py-2 md:ps-5">
-                        <span className="flex items-center gap-2">
-                          <span className="whitespace-nowrap font-medium text-ink">{k.name}</span>
-                          {k.is_default && <Tag>{t("packing.default")}</Tag>}
-                          {k.archived_at && <Pill>{t("packing.archived")}</Pill>}
-                        </span>
-                      </td>
-                      <td className="whitespace-nowrap px-2 py-2 text-ink-2">
-                        <span className="mono text-[12px] text-ink-4">{k.package_type}</span> {k.package_type_name ?? ref.packageName(k.package_type)}
-                        {k.inner_package_type && <span className="text-ink-4"> · {t("packing.inner", { count: k.inner_count ?? 0, type: ref.packageName(k.inner_package_type) })}</span>}
-                      </td>
-                      <td className="mono tabular px-2 py-2 text-end">
-                        {k.quantity_per_package} <span className="text-ink-4">{k.quantity_unit}</span>
-                      </td>
-                      <td className="mono tabular px-2 py-2 text-end text-ink-2">{k.net_weight || k.gross_weight ? `${k.net_weight ?? "—"} / ${k.tare_weight ?? "—"} / ${k.gross_weight ?? "—"} ${k.weight_unit ?? ""}` : <NotStated />}</td>
-                      <td className="mono tabular px-2 py-2 text-end text-ink-2">{k.length ? `${k.length}×${k.width}×${k.height} ${k.dimension_unit ?? ""}` : <NotStated />}</td>
-                      <td className="mono tabular px-2 py-2 text-end">{k.volume_cbm ?? "—"}</td>
-                      <td className="mono tabular px-2 py-2 text-end">{k.packages_per_pallet ?? "—"}</td>
-                      <td className="px-2 py-2 text-[12.5px] text-ink-3">{k.container_fill.length ? k.container_fill.map((c) => `${c.container_type}: ${c.packages}`).join(" · ") : "—"}</td>
-                      <td className="px-2 py-2 text-end">
-                        {!readOnly && !k.archived_at && <PackingMenu k={k} onEdit={() => setEditing({ packing: k })} onDefault={() => update.mutateAsync({ packingId: k.id, body: { is_default: true }, version: k.version }).then(() => toast(t("packing.madeDefault", { name: k.name }), { tone: "ok" })).catch((e) => toast(errorText(e), { tone: "block" }))} onArchive={() => setArchiving(k)} />}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <ul className="m-0 flex list-none flex-col divide-y divide-line-soft p-0 md:hidden">
-              {(packings.data ?? []).map((k) => (
-                <li key={k.id} className="flex items-start justify-between gap-3 px-4 py-3">
-                  <div className="flex min-w-0 flex-col gap-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="font-medium text-ink">{k.name}</span>
-                      {k.is_default && <Tag>{t("packing.default")}</Tag>}
-                      {k.archived_at && <Pill>{t("packing.archived")}</Pill>}
-                    </span>
-                    <span className="text-[12.5px] text-ink-3">
-                      {k.quantity_per_package} {k.quantity_unit} · {k.package_type_name ?? ref.packageName(k.package_type)}
-                    </span>
-                    <span className="mono tabular text-[12px] text-ink-4">
-                      {k.gross_weight ? `${k.gross_weight} ${k.weight_unit ?? ""} ${t("packing.grossShort")}` : ""} {k.volume_cbm ? ` · ${k.volume_cbm} m³` : ""}
-                    </span>
-                  </div>
-                  {!readOnly && !k.archived_at && <PackingMenu k={k} onEdit={() => setEditing({ packing: k })} onDefault={() => update.mutateAsync({ packingId: k.id, body: { is_default: true }, version: k.version }).catch((e) => toast(errorText(e), { tone: "block" }))} onArchive={() => setArchiving(k)} />}
-                </li>
-              ))}
-            </ul>
-          </>
+          <ul className="m-0 flex list-none flex-col divide-y divide-line-soft p-0" aria-label={t("packing.title")}>
+            {(packings.data ?? []).map((k) => (
+              <PackingItem
+                key={k.id}
+                k={k}
+                packageName={k.package_type_name ?? ref.packageName(k.package_type)}
+                innerName={k.inner_package_type ? ref.packageName(k.inner_package_type) : null}
+                menu={
+                  !readOnly && !k.archived_at ? (
+                    <PackingMenu
+                      k={k}
+                      onEdit={() => setEditing({ packing: k })}
+                      onDefault={() =>
+                        update
+                          .mutateAsync({ packingId: k.id, body: { is_default: true }, version: k.version })
+                          .then(() => toast(t("packing.madeDefault", { name: k.name }), { tone: "ok" }))
+                          .catch((e) => toast(errorText(e), { tone: "block" }))
+                      }
+                      onArchive={() => setArchiving(k)}
+                    />
+                  ) : null
+                }
+              />
+            ))}
+          </ul>
         )}
       </Section>
 
@@ -147,6 +106,72 @@ export function PackingTab({ product: p, readOnly }: { product: ProductDetail; r
         />
       )}
     </div>
+  );
+}
+
+const num = (v: string | number | null | undefined) => (v === null || v === undefined || v === "" ? null : formatDecimal(v));
+
+/** One packing: name and package on top, the figures in a grid that reflows with the space it has (record column, rail open or closed, phone). */
+function PackingItem({ k, packageName, innerName, menu }: { k: PackingRead; packageName: string; innerName: string | null; menu: ReactNode }) {
+  const t = useT("products");
+  const weights = k.net_weight || k.gross_weight ? [num(k.net_weight) ?? "—", num(k.tare_weight) ?? "—", num(k.gross_weight) ?? "—"].join(" / ") : null;
+  const dims = k.length ? `${num(k.length)} × ${num(k.width)} × ${num(k.height)}` : null;
+  const figures: { label: string; value: ReactNode }[] = [
+    { label: t("packing.qtyPerPackage"), value: <Fig v={num(k.quantity_per_package)} unit={k.quantity_unit} /> },
+    { label: t("packing.nettaregross"), value: <Fig v={weights} unit={k.weight_unit} /> },
+    { label: t("packing.dims"), value: <Fig v={dims} unit={k.dimension_unit} /> },
+    { label: t("packing.cbm"), value: <Fig v={k.volume_cbm ? formatDecimal(k.volume_cbm, 6) : null} unit="m³" /> },
+    { label: t("packing.perPalletShort"), value: <Fig v={num(k.packages_per_pallet)} /> },
+    {
+      label: t("packing.containers"),
+      value: k.container_fill.length ? (
+        <span className="flex flex-wrap gap-x-2 gap-y-0.5">
+          {k.container_fill.map((c) => (
+            <span key={c.container_type} className="mono tabular whitespace-nowrap text-ink">
+              <span className="text-ink-4">{c.container_type}</span> {formatDecimal(c.packages)}
+            </span>
+          ))}
+        </span>
+      ) : (
+        <span className="text-ink-5">—</span>
+      ),
+    },
+  ];
+  return (
+    <li className={`flex flex-col gap-3 px-4 py-4 md:px-5 ${k.archived_at ? "opacity-70" : ""}`}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="font-medium text-ink">{k.name}</span>
+            {k.is_default && <Tag>{t("packing.default")}</Tag>}
+            {k.archived_at && <Pill>{t("packing.archived")}</Pill>}
+          </span>
+          <span className="text-[12.5px] text-ink-3">
+            <span className="mono text-[11.5px] text-ink-4">{k.package_type}</span> {packageName}
+            {innerName && <span className="text-ink-4"> · {t("packing.inner", { count: k.inner_count ?? 0, type: innerName })}</span>}
+          </span>
+        </div>
+        {menu}
+      </div>
+      <dl className="m-0 grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-x-4 gap-y-3 rounded-card bg-subtle/60 px-3 py-2.5">
+        {figures.map((f) => (
+          <div key={f.label} className="flex min-w-0 flex-col gap-0.5">
+            <dt className="truncate text-[11.5px] text-ink-4">{f.label}</dt>
+            <dd className="m-0 text-[13px]">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </li>
+  );
+}
+
+function Fig({ v, unit }: { v: string | null; unit?: string | null }) {
+  if (!v) return <NotStated />;
+  return (
+    <span className="mono tabular text-ink">
+      {v}
+      {unit && <span className="ms-1 text-[11.5px] text-ink-4">{unit}</span>}
+    </span>
   );
 }
 

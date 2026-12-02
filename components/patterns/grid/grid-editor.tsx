@@ -706,8 +706,8 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
           onCopy={onCopy}
           onCut={onCut}
           onPaste={onPaste}
-          className="min-w-max outline-none focus-visible:[&_[data-active=true]]:shadow-[inset_0_0_0_2px_var(--color-action)]"
-          style={{ display: "grid", gridTemplateColumns: template }}
+          className="outline-none focus-visible:[&_[data-active=true]]:shadow-[inset_0_0_0_2px_var(--color-action)]"
+          style={{ display: "grid", gridTemplateColumns: template, minWidth: ROW_NUM_W + columns.reduce((s, c) => s + (c.width ?? 120), 0) }}
           onPointerUp={() => (dragging.current = false)}
         >
           <div role="row" className="contents">

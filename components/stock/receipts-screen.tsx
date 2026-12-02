@@ -40,7 +40,7 @@ export function GoodsReceiptsScreen() {
       { id: "received_on", header: t("grn.receivedOn"), kind: "date", width: 130, value: (r) => r.received_on, cell: (r) => <DateText value={r.received_on} />, card: "meta" },
       { id: "po", header: t("grnList.po"), width: 140, value: (r) => r.purchase_order_ref, cell: (r) => <RefChip value={r.purchase_order_ref} href={`/purchasing/orders/${r.purchase_order_id}?tab=receipts`} size="sm" />, card: "subtitle" },
       { id: "supplier", header: t("list.supplier"), minWidth: 200, value: (r) => r.supplier_name, card: "subtitle" },
-      { id: "warehouse", header: t("grn.warehouse"), width: 180, value: (r) => r.warehouse_name, card: "hidden" },
+      { id: "warehouse", header: t("grn.warehouse"), width: 160, value: (r) => r.warehouse_name, card: "hidden" },
       {
         id: "lots",
         header: t("grnList.lots"),

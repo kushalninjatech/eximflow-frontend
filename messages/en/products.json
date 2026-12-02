@@ -421,7 +421,7 @@
     "add": "Add DG details",
     "emptyBody": "This product isn't marked as dangerous goods. Add details if it is classified under the IMDG Code.",
     "flaggedNoDetails": "Marked as dangerous goods, but the UN number and class are missing.",
-    "notDgAction": "Not dangerous goods",
+    "notDgAction": "Mark as not dangerous goods",
     "edit": "Edit",
     "un": "UN number",
     "class": "IMDG class",

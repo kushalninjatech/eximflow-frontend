@@ -73,7 +73,7 @@ export function ProductsScreen() {
 
   const columns = useMemo<TableColumn<ProductRead>[]>(
     () => [
-      { id: "sku", header: t("fields.sku"), kind: "ref", width: 150, hideable: false, value: (r) => r.sku, cell: (r) => <RefChip value={r.sku} href={`/products/${r.id}`} size="sm" />, card: "title" },
+      { id: "sku", header: t("fields.sku"), kind: "ref", width: 140, hideable: false, value: (r) => r.sku, cell: (r) => <RefChip value={r.sku} href={`/products/${r.id}`} size="sm" />, card: "title" },
       {
         id: "name",
         header: t("fields.name"),
@@ -87,13 +87,13 @@ export function ProductsScreen() {
         ),
         card: "subtitle",
       },
-      { id: "category", header: t("fields.category"), width: 130, value: (r) => r.category, cell: (r) => <span className="text-ink-2">{lt(`category.${r.category}`)}</span>, card: "meta" },
-      { id: "hs", header: t("fields.hs"), width: 120, value: (r) => r.hs_code, cell: (r) => (r.hs_code ? <span className="mono tabular text-ink-2">{formatHs(r.hs_code)}</span> : <NotStated />), card: "meta" },
-      { id: "dg", header: t("fields.dg"), width: 80, value: (r) => (r.is_dg ? 1 : 0), cell: (r) => (r.is_dg ? <Pill tone="warn">{t("list.dgPill")}</Pill> : <span className="text-ink-5" aria-label={t("dg.notDg")}>—</span>), card: "badge" },
+      { id: "category", header: t("fields.category"), width: 120, value: (r) => r.category, cell: (r) => <span className="text-ink-2">{lt(`category.${r.category}`)}</span>, card: "meta" },
+      { id: "hs", header: t("fields.hs"), width: 112, value: (r) => r.hs_code, cell: (r) => (r.hs_code ? <span className="mono tabular text-ink-2">{formatHs(r.hs_code)}</span> : <NotStated />), card: "meta" },
+      { id: "dg", header: t("fields.dg"), width: 64, value: (r) => (r.is_dg ? 1 : 0), cell: (r) => (r.is_dg ? <Pill tone="warn">{t("list.dgPill")}</Pill> : <span className="text-ink-5" aria-label={t("dg.notDg")}>—</span>), card: "badge" },
       {
         id: "origin",
         header: t("fields.origin"),
-        width: 120,
+        width: 88,
         value: (r) => r.origin_country,
         cell: (r) =>
           r.origin_country ? (
@@ -106,9 +106,9 @@ export function ProductsScreen() {
           ),
         card: "meta",
       },
-      { id: "unit", header: t("fields.unitShort"), width: 80, value: (r) => r.unit, cell: (r) => <span className="mono text-[12.5px] text-ink-3">{r.unit}</span>, card: "hidden" },
-      { id: "weight", header: t("fields.netWeightShort"), width: 150, align: "end", value: (r) => r.net_weight_per_unit, cell: (r) => { const row = toProductRow(r); return row.netWeight ? <span className="mono tabular text-ink-2">{row.netWeight}</span> : <NotStated />; }, card: "hidden" },
-      { id: "updated", header: t("fields.updated"), kind: "date", width: 130, value: (r) => r.updated_at, cell: (r) => <DateText value={r.updated_at} mode="relative" />, card: "hidden" },
+      { id: "unit", header: t("fields.unitShort"), width: 80, hidden: true, value: (r) => r.unit, cell: (r) => <span className="mono text-[12.5px] text-ink-3">{r.unit}</span>, card: "hidden" },
+      { id: "weight", header: t("fields.netWeightShort"), width: 120, align: "end", value: (r) => r.net_weight_per_unit, cell: (r) => { const row = toProductRow(r); return row.netWeight ? <span className="mono tabular text-ink-2">{row.netWeight}</span> : <NotStated />; }, card: "hidden" },
+      { id: "updated", header: t("fields.updated"), kind: "date", width: 120, value: (r) => r.updated_at, cell: (r) => <DateText value={r.updated_at} mode="relative" />, card: "hidden" },
     ],
     [t, lt],
   );

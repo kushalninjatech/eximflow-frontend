@@ -65,15 +65,15 @@ export function PurchaseOrdersScreen() {
     () => [
       { id: "ref", header: t("list.ref"), kind: "ref", width: 140, hideable: false, value: (r) => r.ref, cell: (r) => <RefChip value={r.ref} href={`/purchasing/orders/${r.id}`} size="sm" />, card: "title" },
       { id: "supplier", header: t("list.supplier"), minWidth: 200, value: (r) => r.supplier_name, cell: (r) => <PartyChip name={r.supplier_name ?? ""} size="sm" />, card: "subtitle" },
-      { id: "status", header: t("list.status"), width: 140, value: (r) => r.status, cell: (r) => <PoStatus status={r.status} />, card: "badge" },
-      { id: "so", header: t("list.salesOrder"), width: 126, value: (r) => soRef(r.sales_order_id), cell: (r) => (r.sales_order_id ? <RefChip value={soRef(r.sales_order_id) ?? ""} href={`/sales/orders/${r.sales_order_id}`} size="sm" /> : <span className="text-ink-5">—</span>), card: "hidden" },
-      { id: "order_date", header: t("list.orderDate"), kind: "date", width: 116, value: (r) => r.order_date, cell: (r) => <DateText value={r.order_date} />, card: "hidden" },
-      { id: "cargo", header: t("list.cargoReady"), width: 150, value: (r) => r.cargo_ready_date, cell: (r) => { const row = toPurchaseOrderRow(r, today); return <CargoReady date={r.cargo_ready_date} days={row.cargoReadyInDays} />; }, card: "meta" },
+      { id: "status", header: t("list.status"), width: 128, value: (r) => r.status, cell: (r) => <PoStatus status={r.status} />, card: "badge" },
+      { id: "so", header: t("list.salesOrder"), width: 120, value: (r) => soRef(r.sales_order_id), cell: (r) => (r.sales_order_id ? <RefChip value={soRef(r.sales_order_id) ?? ""} href={`/sales/orders/${r.sales_order_id}`} size="sm" /> : <span className="text-ink-5">—</span>), card: "hidden" },
+      { id: "order_date", header: t("list.orderDate"), kind: "date", width: 112, value: (r) => r.order_date, cell: (r) => <DateText value={r.order_date} />, card: "hidden" },
+      { id: "cargo", header: t("list.cargoReady"), width: 140, value: (r) => r.cargo_ready_date, cell: (r) => { const row = toPurchaseOrderRow(r, today); return <CargoReady date={r.cargo_ready_date} days={row.cargoReadyInDays} />; }, card: "meta" },
       { id: "ack", header: t("list.acknowledged"), width: 56, align: "end", value: (r) => (r.acknowledged_on ? 1 : 0), cell: (r) => (r.acknowledged_on ? <IconCheck size={15} className="text-ok-ink" aria-label={t("list.acknowledgedYes")} /> : <span className="text-ink-5">—</span>), card: "hidden" },
       {
         id: "total",
         header: t("list.total"),
-        width: 176,
+        width: 168,
         align: "end",
         value: (r) => r.total_amount,
         cell: (r) => (

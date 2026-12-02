@@ -45,15 +45,15 @@ export function PriceHistoryTab({ product: p }: { product: ProductDetail }) {
 
   const columns = useMemo<TableColumn<PriceHistoryEntry>[]>(
     () => [
-      { id: "date", header: t("prices.date"), kind: "date", width: 120, value: (r) => r.priced_at, cell: (r) => <DateText value={r.priced_at} />, card: "meta" },
-      { id: "kind", header: t("prices.kind"), width: 120, value: (r) => r.kind, cell: (r) => <span className="text-ink-2">{lt(`prices.kinds.${r.kind}`)}</span>, card: "hidden" },
-      { id: "ref", header: t("prices.ref"), kind: "ref", width: 140, value: (r) => r.ref, cell: (r) => <RefChip value={r.ref} href={subjectHref(r.kind, r.document_id) ?? undefined} size="sm" />, card: "title" },
+      { id: "date", header: t("prices.date"), kind: "date", width: 108, value: (r) => r.priced_at, cell: (r) => <DateText value={r.priced_at} />, card: "meta" },
+      { id: "kind", header: t("prices.kind"), width: 120, hidden: true, value: (r) => r.kind, cell: (r) => <span className="text-ink-2">{lt(`prices.kinds.${r.kind}`)}</span>, card: "hidden" },
+      { id: "ref", header: t("prices.ref"), kind: "ref", width: 136, value: (r) => r.ref, cell: (r) => <RefChip value={r.ref} href={subjectHref(r.kind, r.document_id) ?? undefined} size="sm" />, card: "title" },
       { id: "buyer", header: t("prices.buyer"), minWidth: 180, value: (r) => r.buyer_name, cell: (r) => <span className="truncate">{r.buyer_name}</span>, card: "subtitle" },
-      { id: "incoterm", header: t("prices.incoterm"), width: 150, value: (r) => r.incoterm, cell: (r) => (r.incoterm ? <span className="text-ink-2">{`${r.incoterm}${r.incoterm_place ? ` ${r.incoterm_place}` : ""}`}</span> : <NotStated />), card: "hidden" },
-      { id: "qty", header: t("prices.quantity"), width: 130, align: "end", value: (r) => r.quantity, cell: (r) => <span className="mono tabular">{formatDecimal(r.quantity, (r.quantity.split(".")[1] ?? "").replace(/0+$/, "").length)} <span className="text-ink-4">{r.unit}</span></span>, card: "meta" },
+      { id: "incoterm", header: t("prices.incoterm"), width: 150, hidden: true, value: (r) => r.incoterm, cell: (r) => (r.incoterm ? <span className="text-ink-2">{`${r.incoterm}${r.incoterm_place ? ` ${r.incoterm_place}` : ""}`}</span> : <NotStated />), card: "hidden" },
+      { id: "qty", header: t("prices.quantity"), width: 120, align: "end", value: (r) => r.quantity, cell: (r) => <span className="mono tabular">{formatDecimal(r.quantity, (r.quantity.split(".")[1] ?? "").replace(/0+$/, "").length)} <span className="text-ink-4">{r.unit}</span></span>, card: "meta" },
       { id: "price", header: t("prices.unitPrice"), width: 140, align: "end", value: (r) => r.unit_price, cell: (r) => <span className="mono tabular font-medium text-ink">{price(r.unit_price)} <span className="font-normal text-ink-4">{r.currency}</span></span>, card: "badge" },
-      { id: "discount", header: t("prices.discount"), width: 90, align: "end", value: (r) => r.discount_pct, cell: (r) => (Number(r.discount_pct) ? <span className="mono tabular">{r.discount_pct}%</span> : <span className="text-ink-5">—</span>), card: "hidden" },
-      { id: "status", header: t("prices.status"), width: 130, value: (r) => r.status, cell: (r) => <StatusText tone={r.status === "draft" ? "neutral" : r.status === "accepted" || r.status === "confirmed" ? "ok" : "info"}>{r.status_label}</StatusText>, card: "hidden" },
+      { id: "discount", header: t("prices.discount"), width: 90, hidden: true, align: "end", value: (r) => r.discount_pct, cell: (r) => (Number(r.discount_pct) ? <span className="mono tabular">{r.discount_pct}%</span> : <span className="text-ink-5">—</span>), card: "hidden" },
+      { id: "status", header: t("prices.status"), width: 130, hidden: true, value: (r) => r.status, cell: (r) => <StatusText tone={r.status === "draft" ? "neutral" : r.status === "accepted" || r.status === "confirmed" ? "ok" : "info"}>{r.status_label}</StatusText>, card: "hidden" },
     ],
     [t, lt],
   );
@@ -86,20 +86,21 @@ export function PriceHistoryTab({ product: p }: { product: ProductDetail }) {
       ) : null}
 
       <Section id="prd-prices" title={t("prices.title")}>
-        <div className="flex flex-wrap items-end gap-3 border-b border-line-soft px-4 py-3 md:px-5">
-          <Select label={t("prices.buyer")} value={buyer} onChange={setBuyer} options={buyerOptions} className="w-[200px] max-md:w-full" size="sm" />
-          <Select label={t("prices.currency")} value={currency} onChange={setCurrency} options={currencyOptions} className="w-[120px] max-md:w-[calc(50%-6px)]" size="sm" />
-          <Select
-            label={t("prices.kind")}
-            value={kind}
-            onChange={setKind}
-            options={[{ value: "", label: t("prices.allKinds") }, { value: "quotation", label: lt("prices.kinds.quotation") }, { value: "sales_order", label: lt("prices.kinds.sales_order") }]}
-            className="w-[150px] max-md:w-[calc(50%-6px)]"
-            size="sm"
-          />
-          <DateInput label={t("prices.from")} value={range.from ?? ""} onChange={(v) => setRange((r) => ({ ...r, from: v || null }))} className="w-[160px] max-md:w-[calc(50%-6px)]" />
-          <DateInput label={t("prices.to")} value={range.to ?? ""} onChange={(v) => setRange((r) => ({ ...r, to: v || null }))} className="w-[160px] max-md:w-[calc(50%-6px)]" />
-          <Checkbox checked={drafts} onChange={setDrafts} label={t("prices.includeDrafts")} className="pb-2" />
+        <div className="flex flex-col gap-3 border-b border-line-soft px-4 py-3 md:px-5">
+          <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))]">
+            <Select label={t("prices.buyer")} value={buyer} onChange={setBuyer} options={buyerOptions} className="col-span-2 sm:col-span-1" size="sm" />
+            <Select label={t("prices.currency")} value={currency} onChange={setCurrency} options={currencyOptions} size="sm" />
+            <Select
+              label={t("prices.kind")}
+              value={kind}
+              onChange={setKind}
+              options={[{ value: "", label: t("prices.allKinds") }, { value: "quotation", label: lt("prices.kinds.quotation") }, { value: "sales_order", label: lt("prices.kinds.sales_order") }]}
+              size="sm"
+            />
+            <DateInput label={t("prices.from")} value={range.from ?? ""} onChange={(v) => setRange((r) => ({ ...r, from: v || null }))} />
+            <DateInput label={t("prices.to")} value={range.to ?? ""} onChange={(v) => setRange((r) => ({ ...r, to: v || null }))} />
+          </div>
+          <Checkbox checked={drafts} onChange={setDrafts} label={t("prices.includeDrafts")} />
         </div>
         <div className="p-2 md:p-3">
           <DataTable
