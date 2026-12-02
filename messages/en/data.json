@@ -126,11 +126,11 @@
     "summaryDone": "{created} imported, {invalid} to fix, {duplicate} already exist",
     "summaryOpen": "{valid} ready, {invalid} to fix, {duplicate} already exist",
     "continue": "Continue",
-    "fixRows": "{count, plural, one {Fix # row} other {Fix # rows}}",
     "empty": {
       "title": "No imports yet",
       "body": "Bring in parties and products from the sheets you already use. Download a template or upload your own file."
-    }
+    },
+    "importFailedAgain": "{count, plural, one {Import the # failed row again} other {Import the # failed rows again}}"
   },
   "exports": {
     "title": "Exports",

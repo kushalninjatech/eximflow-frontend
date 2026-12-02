@@ -2,14 +2,15 @@ import { defineMockOp } from "@/lib/api/core/ops";
 import { apiUrl } from "@/lib/api/core/config";
 import { act, audit, checkIfMatch, invalidField, mockTable, mockUuid, nowIso, onMockReset, pageOf, problem, requirePermission, respond } from "@/lib/api/setup/mock-kit";
 import type { ImportsApi } from "./api";
-import { EXISTING, importFixtures, SAMPLE_PARTIES_CSV } from "./fixtures";
+import { EXISTING, importFixtures, SAMPLE_PARTIES_CSV, UNFINISHED_IMPORT_ID, unfinishedCells } from "./fixtures";
 import { countryCode, mappingProblem, parseCsv, proposeMapping, summaryText, TEMPLATES, validateRow, type ImportKind, type ImportRecord, type ImportRow, type ImportSummary } from "./logic";
 
 export const importsTable = mockTable(importFixtures, "Import");
 /** Raw cells and rows per import (the server keeps them in its own tables). */
-let raw = new Map<string, { cells: string[][]; rows: ImportRow[] }>();
+const seedRaw = () => new Map<string, { cells: string[][]; rows: ImportRow[] }>([[UNFINISHED_IMPORT_ID, { cells: unfinishedCells(), rows: [] }]]);
+let raw = seedRaw();
 onMockReset(() => {
-  raw = new Map();
+  raw = seedRaw();
 });
 
 const MAX_BYTES = 10 * 1024 * 1024;

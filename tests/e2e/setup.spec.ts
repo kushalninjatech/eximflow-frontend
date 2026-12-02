@@ -278,6 +278,20 @@ test.describe("data in and out (IMX-01, IMX-04, IMX-02)", () => {
   });
 });
 
+test.describe("resuming an import (IMX-01 → IMX-02)", () => {
+  test("Continue reopens an upload at match columns, then fix rows", async ({ page }) => {
+    await page.goto("/settings/data");
+    const row = page.locator("li", { hasText: "buyers-from-crm-nov.csv" });
+    await row.getByRole("link", { name: "Continue" }).click();
+    await expect(page).toHaveURL(/import=/);
+    await expect(page.getByText(/buyers-from-crm-nov\.csv · 7 rows/)).toBeVisible();
+    if (!isPhone(page)) await expect(page.locator('[aria-current="step"]')).toHaveText(/Match columns/);
+    await page.getByRole("button", { name: /Check 7 rows/ }).click();
+    await expect(page.getByRole("heading", { name: "Fix the rows with problems" })).toBeVisible();
+    await noHorizontalScroll(page);
+  });
+});
+
 test.describe("onboarding (ONB-01…07)", () => {
   test("walks the steps with the keyboard and skips the optional ones", async ({ page }) => {
     await page.goto("/onboarding?fresh=1&step=company");

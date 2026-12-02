@@ -1,6 +1,6 @@
 import { DAY, fromNow } from "@/lib/api/core/mock";
 import { fixtureId } from "@/lib/api/setup/mock-kit";
-import type { ImportRecord } from "./logic";
+import { parseCsv, proposeMapping, type ImportRecord } from "./logic";
 
 /** Records that already exist in the demo workspace (duplicates on import). */
 export const EXISTING = {
@@ -21,8 +21,17 @@ export const SAMPLE_PARTIES_CSV = [
   "Lakeside Distributors Ltd,Distributor,Atlantis,,,,,,USD,",
 ].join("\n");
 
+/** An upload someone left at "match columns" (Continue reopens it). */
+export const UNFINISHED_IMPORT_ID = fixtureId(53, 3);
+export function unfinishedCells(): string[][] {
+  return parseCsv(SAMPLE_PARTIES_CSV).slice(1);
+}
+
 export function importFixtures(): ImportRecord[] {
+  const [headers, ...body] = parseCsv(SAMPLE_PARTIES_CSV);
+  const at = fromNow(-2 * 3_600_000);
   return [
+    { id: UNFINISHED_IMPORT_ID, kind: "parties", filename: "buyers-from-crm-nov.csv", status: "mapping_proposed", headers, mapping: null, proposal: proposeMapping(headers, "parties", body.slice(0, 5)), row_count: body.length, summary: { pending: body.length, valid: 0, invalid: 0, duplicate: 0, created: 0, skipped: 0 }, message: "", created_at: at, completed_at: null },
     { id: fixtureId(53, 1), kind: "products", filename: "products-master-2026.xlsx", status: "completed", headers: ["Item Code", "Product", "HSN", "UOM"], mapping: { "0": "sku", "1": "name", "2": "hs_code", "3": "unit" }, proposal: [], row_count: 42, summary: { created: 39, duplicate: 3, invalid: 0, pending: 0, skipped: 0, valid: 0 }, message: "39 imported, 0 to fix, 3 already exist", created_at: fromNow(-20 * DAY), completed_at: fromNow(-20 * DAY + 600_000) },
     { id: fixtureId(53, 2), kind: "parties", filename: "buyers-list.csv", status: "completed", headers: ["Company", "Country", "Email"], mapping: { "0": "legal_name", "1": "country", "2": "email" }, proposal: [], row_count: 118, summary: { created: 112, duplicate: 2, invalid: 4, pending: 0, skipped: 0, valid: 0 }, message: "112 imported, 4 to fix, 2 already exist", created_at: fromNow(-35 * DAY), completed_at: fromNow(-35 * DAY + 900_000) },
   ];

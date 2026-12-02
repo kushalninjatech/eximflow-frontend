@@ -109,8 +109,8 @@ function Imports() {
                       {t("imports.continue")}
                     </ButtonLink>
                   ) : step === "done" && (i.summary.invalid ?? 0) > 0 ? (
-                    <ButtonLink href={`/settings/data/import?import=${i.id}&kind=${i.kind}`} size="sm" variant="ghost">
-                      {t("imports.fixRows", { count: i.summary.invalid ?? 0 })}
+                    <ButtonLink href={`/settings/data/import?kind=${i.kind}`} size="sm" variant="ghost">
+                      {t("imports.importFailedAgain", { count: i.summary.invalid ?? 0 })}
                     </ButtonLink>
                   ) : null}
                 </span>
