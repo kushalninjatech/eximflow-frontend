@@ -114,7 +114,7 @@ test.describe("invoices (INV-01…03)", () => {
   test("cancelling an invoice with payments matched is refused", async ({ page }) => {
     test.skip(isPhone(page), "desktop flow");
     await openInvoice(page, "INV-2026-0142");
-    await page.getByRole("button", { name: /More|More actions/ }).last().click();
+    await page.locator("main").getByRole("button", { name: /More/ }).last().click();
     await page.getByRole("menuitem", { name: /Cancel/ }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("textbox").last().fill("Duplicate");
@@ -208,7 +208,8 @@ test.describe("proceeds and incentives (RLS, INC)", () => {
   test("record bank advice → the certificate data is drafted for a person", async ({ page }) => {
     test.skip(isPhone(page), "desktop flow");
     await page.goto("/payments/realisation");
-    const row = page.getByRole("row", { name: /INV-2026-0142/ });
+    // INV-2026-0142 ships on 7338702 (the shipping bill stays in view at every width).
+    const row = page.getByRole("row", { name: /7338702/ });
     await row.click();
     const dialog = page.getByRole("dialog", { name: /Record IRM/ });
     await dialog.getByLabel(/IRM, FIRA or advice number/).fill("IRM0026129977");

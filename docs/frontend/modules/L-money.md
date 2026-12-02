@@ -346,3 +346,12 @@ amounts; phone layout; keyboard path for Record payment; axe.
 
 Shared: `components/money/shared.tsx` (access, workspace day, home pack, `Amount`/`TableMoney`, section tabs, padded
 `Dialog`/`Drawer`, `useUrlFlag`/`useSetParams`). Directory reads for forms: `lib/api/payments/directory.ts`.
+
+**Completion audit (2 Dec).** Tables fit their box from 768 to 2560: `useFittedColumns(columns, drop)` (shared.tsx) narrows
+the flexible columns by up to 15% first, then hides the listed least-important ones, then narrows the rest by up to a
+quarter; reference chips keep their width and a hidden column can still be shown from the column picker. Ageing shows
+cards below 1024 and, when buckets and the secured split don't both fit, a *Show: Days late / Secured or not* switch
+(`?cols=security`). Margin lines become cards on phones. Vendor bill allocation and margin percentages go through
+`lib/format`. E2E: `tests/e2e/money.spec.ts` (C5 flows) and `tests/e2e/money-more.spec.ts` (P1 screens, settings, AI
+off, read-only role, missing record, tablet/laptop table fit, ageing switch).
+

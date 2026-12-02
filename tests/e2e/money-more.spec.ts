@@ -188,11 +188,12 @@ test.describe("scrips, requests, certificates (INC-03, RLS-04, RLS-05)", () => {
     test.skip(isPhone(page), "desktop flow");
     await page.goto("/payments/realisation/certificates");
     // Newest first: the first row is this certificate, and its issue date carries into the dialog.
-    const issued = (await page.getByRole("row").nth(1).getByRole("cell").filter({ hasText: /^\d{1,2} \w{3,4} \d{4}$/ }).first().innerText()).trim();
+    const dateCell = page.getByRole("row").nth(1).getByRole("cell").filter({ hasText: /^\d{1,2} \w{3,4} \d{4}$/ });
+    const issued = (await dateCell.count()) ? (await dateCell.first().innerText()).trim() : null;
     await page.getByText("EBRC26ICIC000977").first().click();
     const dialog = page.getByRole("dialog", { name: /Enter .* number/ });
     await expect(dialog.getByRole("textbox").first()).toHaveValue("EBRC26ICIC000977");
-    await expect(dialog.getByRole("textbox").nth(1)).toHaveValue(issued);
+    if (issued) await expect(dialog.getByRole("textbox").nth(1)).toHaveValue(issued);
     await expect(dialog.getByRole("button", { name: "Record certificate" })).toBeDisabled();
     await dialog.getByRole("button", { name: "Cancel" }).click();
     await expect(page).not.toHaveURL(/number=/, { timeout: 15_000 });

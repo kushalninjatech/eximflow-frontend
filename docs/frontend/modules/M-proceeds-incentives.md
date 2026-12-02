@@ -236,3 +236,9 @@ received; pack without scheme shows empty states; viewer hidden amounts; phone.
 
 Packs without a realisation scheme, remittance messages or programmes get an empty state (`NoScheme`, "No
 programmes for your country"), never an error. Stage names and codes come from each record, labels from the pack.
+
+**Completion audit (2 Dec).** An unmatched or ambiguous certificate row opens *Enter number* with its number and issue
+date filled in (`?record=number&number=…`): the person picks the realisation it completes. Compliance kind chips come
+from the whole calendar, so picking one kind keeps the others on offer. Flows for scrips (use, transfer), requests,
+certificates, licence links and the calendar are in `tests/e2e/money-more.spec.ts`.
+
