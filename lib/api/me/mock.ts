@@ -7,7 +7,7 @@ import { mockError, mockResponse, fromNow, DAY } from "@/lib/api/core/mock";
 import type { Schema } from "@/lib/api/core/typed";
 import { currentDemo, DEMO_IDENTITIES, DEMO_WORKSPACES } from "@/lib/auth/demo";
 import { ROLE_PERMISSIONS } from "@/lib/permissions-map";
-import { MOCK_ENABLED_PACKS, MOCK_HOME_PACK, mockPackDetails, mockRegistrationTypes } from "./packs-fixtures";
+import { mockDefaultEnabled, mockHomePack, mockPackDetails, mockRegistrationTypes } from "./packs-fixtures";
 
 type AiFeatureKey = Schema<"AIFeature">;
 type AiFeature = Schema<"AIFeatureRead">;
@@ -30,8 +30,8 @@ const AI_FEATURES: [AiFeatureKey, string, string, string][] = [
 const state = {
   workspaceAi: true,
   features: new Map<AiFeatureKey, boolean>(AI_FEATURES.map(([k]) => [k, true])),
-  enabledPacks: [...MOCK_ENABLED_PACKS],
-  homePack: MOCK_HOME_PACK,
+  /** Enabled packs per home pack (each demo workspace keeps its own). */
+  enabledPacks: new Map<string, string[]>(),
   profile: new Map<string, { full_name?: string; phone?: string | null; timezone?: string | null; language?: string | null }>(),
 };
 
@@ -50,8 +50,7 @@ export function setMockWorkspaceAi(enabled: boolean): void {
 export function resetMockGates(): void {
   state.workspaceAi = true;
   state.features = new Map(AI_FEATURES.map(([k]) => [k, true]));
-  state.enabledPacks = [...MOCK_ENABLED_PACKS];
-  state.homePack = MOCK_HOME_PACK;
+  state.enabledPacks.clear();
   state.profile.clear();
 }
 
@@ -121,6 +120,13 @@ export function mockAiFeatures(): OpResult<"list_ai_features"> {
   };
 }
 
+/** The workspace's home pack and enabled packs (follows the workspace switcher). */
+function packState(): { home: string; enabled: string[] } {
+  const home = mockHomePack();
+  if (!state.enabledPacks.has(home)) state.enabledPacks.set(home, mockDefaultEnabled(home));
+  return { home, enabled: state.enabledPacks.get(home)! };
+}
+
 let registered = false;
 
 /** Registers the mock operations (idempotent; called on import of lib/api/me). */
@@ -159,7 +165,8 @@ export function registerMeMocks(): void {
   });
 
   defineMockOp("list_country_packs", () => {
-    const items = mockPackDetails(state.enabledPacks, state.homePack).map((d) => ({
+    const { home, enabled } = packState();
+    const items = mockPackDetails(enabled, home).map((d) => ({
       code: d.code,
       name: d.name,
       default_currency: d.default_currency,
@@ -169,19 +176,21 @@ export function registerMeMocks(): void {
       incentive_programmes: d.incentive_programmes,
       parameters: d.parameters,
     }));
-    return mockResponse({ home: state.homePack, enabled: [...state.enabledPacks], items });
+    return mockResponse({ home, enabled: [...enabled], items });
   });
 
   defineMockOp("get_country_pack", ({ path }) => {
-    const d = mockPackDetails(state.enabledPacks, state.homePack).find((p) => p.code === String(path?.code).toUpperCase());
+    const { home, enabled } = packState();
+    const d = mockPackDetails(enabled, home).find((p) => p.code === String(path?.code).toUpperCase());
     if (!d) throw mockError(404, "No pack for that country yet.");
     return mockResponse(d);
   });
 
   defineMockOp("set_workspace_country_packs", ({ body }) => {
     const b = (body ?? {}) as { enabled?: string[] };
-    if (b.enabled) state.enabledPacks = [...new Set([state.homePack, ...b.enabled])];
-    return mockResponse({ home: state.homePack, enabled: [...state.enabledPacks], items: [] } as never);
+    const { home } = packState();
+    if (b.enabled) state.enabledPacks.set(home, [...new Set([home, ...b.enabled])]);
+    return mockResponse({ home, enabled: [...packState().enabled], items: [] } as never);
   });
 
   defineMockOp("list_registration_types", ({ query }) => {

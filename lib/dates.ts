@@ -1,13 +1,20 @@
-import { demoTenant } from "@/lib/auth/session";
+import { getFirstDayOfWeek, isoWeekdayOf } from "@/lib/format";
+import { getLocaleContext } from "@/lib/locale-context";
 
-/** Calendar days are `YYYY-MM-DD` strings in the tenant's time zone; instants stay ISO/UTC. */
+/** Calendar days are `YYYY-MM-DD` strings in the workspace's time zone; instants stay ISO/UTC. */
 
 export const DAY_MS = 86_400_000;
 
 const dayFormatters = new Map<string, Intl.DateTimeFormat>();
 
-/** YYYY-MM-DD of an instant in the tenant's time zone. */
-export function dayKey(at: string | number | Date, tz = demoTenant.timeZone): string {
+/** The workspace's zone (calendar days belong to the workspace, not the viewer's laptop). */
+function workspaceZone(): string {
+  const ctx = getLocaleContext();
+  return ctx.workspaceTimeZone ?? ctx.timeZone;
+}
+
+/** YYYY-MM-DD of an instant in the workspace's time zone. */
+export function dayKey(at: string | number | Date, tz = workspaceZone()): string {
   let f = dayFormatters.get(tz);
   if (!f) {
     f = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: tz });
@@ -20,10 +27,9 @@ export function addDays(day: string, n: number): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
 }
 
-/** Monday of the week that contains `day`. */
-export function weekStart(day: string): string {
-  const d = new Date(`${day}T00:00:00Z`);
-  return addDays(day, -((d.getUTCDay() + 6) % 7));
+/** First day of the week that contains `day`: the viewer's week start (Monday, Sunday or Saturday) unless `first`. */
+export function weekStart(day: string, first: number = getFirstDayOfWeek()): string {
+  return addDays(day, -((isoWeekdayOf(day) - first + 7) % 7));
 }
 
 export function monthStart(day: string): string {
@@ -36,9 +42,9 @@ export function addMonths(day: string, n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** The Monday-first weeks (6 × 7 days) that cover the month of `day`. */
-export function monthGrid(day: string): string[] {
-  const first = weekStart(monthStart(day));
+/** The weeks (6 × 7 days, starting on the viewer's first day of week) that cover the month of `day`. */
+export function monthGrid(day: string, firstDay: number = getFirstDayOfWeek()): string[] {
+  const first = weekStart(monthStart(day), firstDay);
   return Array.from({ length: 42 }, (_, i) => addDays(first, i));
 }
 
@@ -52,7 +58,7 @@ export function frac(at: string | number, from: number, to: number): number {
   return Math.min(1, Math.max(0, (t - from) / (to - from)));
 }
 
-/** "1 Dec", "1 Dec 2026" — for a YYYY-MM-DD day (already in tenant time). */
+/** "1 Dec", "Dec 1", "1. Dez." — a YYYY-MM-DD day (already in workspace time) in the workspace's format locale. */
 export function formatDay(day: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "short" }): string {
-  return new Intl.DateTimeFormat("en-GB", { ...opts, timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+  return new Intl.DateTimeFormat(getLocaleContext().formatLocale || "en-GB", { ...opts, timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
 }

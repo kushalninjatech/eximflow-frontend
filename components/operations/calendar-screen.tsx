@@ -7,7 +7,7 @@ import { useEffect, useMemo } from "react";
 import { cn } from "@/lib/cn";
 import { useT } from "@/lib/i18n";
 import { useNow } from "@/lib/use-now";
-import { formatDate, formatInZones, formatTime } from "@/lib/format";
+import { formatDate, formatInZones, formatTime, getFirstDayOfWeek, weekdayNames } from "@/lib/format";
 import { getLocaleContext } from "@/lib/locale-context";
 import { usePhone } from "@/components/patterns";
 import { PageBody, PageHeader } from "@/components/shell/panel";
@@ -48,7 +48,8 @@ export function CalendarScreen() {
   const view = (params.get("view") as "month" | "agenda" | null) ?? (phone ? "agenda" : "month");
   const picked = params.get("day");
 
-  const range = monthRange(`${month}-01`, tz);
+  const firstDay = getFirstDayOfWeek();
+  const range = monthRange(`${month}-01`, tz, firstDay);
   const cal = useCalendar({ from: range.from, to: range.to, kinds: kinds.length ? kinds : undefined });
   const byDay = eventsByDay(cal.data?.items ?? [], tz);
 
@@ -71,8 +72,8 @@ export function CalendarScreen() {
   useShortcut({ id: "calendar-today", keys: "t", group: "lists", label: t("calendar.today"), run: () => set({ month: null, day: today }) });
 
   const monthTitle = formatDate(`${month}-15T12:00:00Z`, { month: "long", year: "numeric" }, "UTC");
-  // Monday first (30 Nov 2026 is a Monday).
-  const weekdays = useMemo(() => Array.from({ length: 7 }, (_, i) => formatDate(`${addDaysTo("2026-11-30", i)}T12:00:00Z`, { weekday: "short" }, "UTC")), []);
+  // The viewer's week start (workspace locale, or their own choice in Settings › Profile).
+  const weekdays = useMemo(() => weekdayNames("short", firstDay), [firstDay]);
   const total = cal.data?.items.length ?? 0;
   const selected = picked && byDay.get(picked) ? picked : null;
 

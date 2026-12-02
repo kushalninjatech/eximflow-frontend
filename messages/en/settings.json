@@ -1035,7 +1035,13 @@
     "until": "Until {date}",
     "always": "No end date",
     "announced": "Announced: {value}, {when}",
-    "before": "Was {value}, {when}"
+    "before": "Was {value}, {when}",
+    "requiredDocuments": "Required documents",
+    "fiscalYear": "Fiscal year starts",
+    "direction": {
+      "export": "Exports",
+      "import": "Imports"
+    }
   },
   "locations": {
     "intro": "Where you work and ship from. Each site can carry its own tax id (a GSTIN per state in India, a VAT number for an EU warehouse); the registered office prints on documents.",

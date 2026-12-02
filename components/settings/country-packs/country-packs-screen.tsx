@@ -7,6 +7,7 @@ import { usePackDetail, usePackList, useTogglePack } from "@/lib/api/country-pac
 import { Callout, Drawer, Flag, Pill, Switch, TextInput } from "@/components/ui";
 import { IconSearch, IconChevronRight } from "@/components/ui/icons";
 import { formatDate } from "@/lib/format";
+import { packRequiredDocuments, type TradeDirection } from "@/lib/packs";
 import { cn } from "@/lib/cn";
 import { DATE_Y, DrawerBody, Eyebrow, Panel, QueryGate, ReadOnlyNote, SettingsPage, useHas, useRun, useSettingsT } from "../kit";
 
@@ -121,6 +122,10 @@ function DetailBody({ pack }: { pack: CountryPackDetail }) {
           <dt className="text-[12px] text-ink-4">{t("packs.tariff")}</dt>
           <dd className="m-0 text-ink">{pack.tariff || "—"}</dd>
         </div>
+        <div>
+          <dt className="text-[12px] text-ink-4">{t("packs.fiscalYear")}</dt>
+          <dd className="m-0 text-ink">{formatDate(`2026-${String(pack.fiscal_year_start_month || 1).padStart(2, "0")}-15T12:00:00Z`, { month: "long" }, "UTC")}</dd>
+        </div>
         {pack.customs_systems.length > 0 && (
           <div className="col-span-2">
             <dt className="text-[12px] text-ink-4">{t("packs.customsSystems")}</dt>
@@ -133,6 +138,7 @@ function DetailBody({ pack }: { pack: CountryPackDetail }) {
       {group(t("packs.registrations"), pack.registrations)}
       {group(t("packs.declarations"), pack.declarations)}
       {group(t("packs.programmes"), pack.programmes)}
+      <RequiredDocuments code={pack.code} />
       {pack.realisation && (
         <section className="flex flex-col gap-1.5">
           <Eyebrow>{t("packs.realisation")}</Eyebrow>
@@ -175,6 +181,32 @@ function DetailBody({ pack }: { pack: CountryPackDetail }) {
       )}
       {pack.sources.length > 0 && <p className="m-0 text-[12px] text-ink-4">{t("packs.sources", { list: pack.sources.join(" · ") })}</p>}
     </div>
+  );
+}
+
+/** The documents the pack requires per direction (plan §7; lib/pack-documents). */
+function RequiredDocuments({ code }: { code: string }) {
+  const { t } = useSettingsT();
+  const dirs: TradeDirection[] = ["export", "import"];
+  return (
+    <section data-testid="pack-required-documents" className="flex flex-col gap-2">
+      <Eyebrow>{t("packs.requiredDocuments")}</Eyebrow>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {dirs.map((dir) => (
+          <div key={dir} className="flex flex-col gap-1.5 rounded-card border border-hairline bg-panel p-3">
+            <span className="text-[12px] font-medium text-ink-3">{t(`packs.direction.${dir}`)}</span>
+            <ul className="m-0 flex list-none flex-col gap-1 p-0">
+              {packRequiredDocuments(code, dir).map((d) => (
+                <li key={`${d.code}:${d.name}`} className="flex flex-col text-[13px] leading-[18px] text-ink">
+                  <span>{d.name}</span>
+                  {d.when && <span className="text-[12px] text-ink-4">{d.when}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 

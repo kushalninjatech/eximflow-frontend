@@ -7,6 +7,8 @@
 import type { CountryPack, RegistrationType } from "@/lib/api/me";
 import { EU_MEMBERS } from "@/lib/api/me/packs-fixtures";
 
+export { packRequiredDocuments, PACKS_WITH_DOCUMENTS, type PackDocument, type TradeDirection } from "@/lib/pack-documents";
+
 export type PackTerm =
   | "exportDeclaration"
   | "importDeclaration"
@@ -45,14 +47,16 @@ const TERMS: Record<string, Partial<Record<PackTerm, string>>> = {
   },
   US: { exportDeclaration: "EEI", exportDeclarationShort: "EEI", importDeclaration: "Entry summary (CBP 7501)", taxId: "EIN", traderId: "EIN", customsSystem: "ACE", tariff: "Schedule B" },
   EU: { exportDeclaration: "Export declaration (MRN)", exportDeclarationShort: "MRN", importDeclaration: "Import declaration", taxId: "VAT number", traderId: "EORI", customsSystem: "AES", tariff: "Combined Nomenclature" },
-  AE: { taxId: "TRN", traderId: "Customs client code", customsSystem: "Mirsal 2" },
-  CN: { exportDeclaration: "Export customs declaration", taxId: "USCC", traderId: "Customs registration code", customsSystem: "Single Window" },
-  VN: { taxId: "Tax code (MST)", customsSystem: "VNACCS" },
-  KE: { exportDeclaration: "Export entry", importDeclaration: "Import entry", taxId: "KRA PIN", customsSystem: "iCMS" },
+  AE: { exportDeclaration: "Export declaration", importDeclaration: "Import declaration", taxId: "TRN", traderId: "Customs client code", customsSystem: "Mirsal 2", tariff: "GCC Common Customs Tariff" },
+  CN: { exportDeclaration: "Export customs declaration", importDeclaration: "Import customs declaration", taxId: "USCC", traderId: "Customs registration code", customsSystem: "Single Window", tariff: "China Customs Tariff" },
+  VN: { exportDeclaration: "Export declaration", importDeclaration: "Import declaration", taxId: "Tax code (MST)", traderId: "Tax code (MST)", customsSystem: "VNACCS", tariff: "Vietnam Customs Tariff" },
+  KE: { exportDeclaration: "Export entry", exportDeclarationShort: "Entry", importDeclaration: "Import entry", taxId: "KRA PIN", traderId: "KRA PIN", customsSystem: "iCMS", tariff: "EAC CET" },
+  BR: { exportDeclaration: "DU-E", exportDeclarationShort: "DU-E", importDeclaration: "DUIMP", taxId: "CNPJ", traderId: "RADAR", customsSystem: "Siscomex", tariff: "NCM" },
+  TR: { exportDeclaration: "Export declaration", importDeclaration: "Import declaration", taxId: "VKN", traderId: "VKN", customsSystem: "BILGE", tariff: "GTİP" },
   MX: { exportDeclaration: "Pedimento", importDeclaration: "Pedimento", taxId: "RFC", customsSystem: "VUCEM", tariff: "TIGIE" },
   JP: { taxId: "Corporate number", customsSystem: "NACCS" },
   ZA: { exportDeclaration: "SAD 500", importDeclaration: "SAD 500", taxId: "VAT number", customsSystem: "SARS eFiling" },
-  GB: { exportDeclaration: "Export declaration (CDS)", taxId: "VAT number", traderId: "EORI", customsSystem: "CDS" },
+  GB: { exportDeclaration: "Export declaration (CDS)", exportDeclarationShort: "MRN", importDeclaration: "Import declaration (CDS)", taxId: "VAT number", traderId: "EORI", customsSystem: "CDS", tariff: "UK Global Tariff" },
 };
 
 /** Pack code for a country: EU member states use the EU pack; unknown countries use the global pack. */
@@ -75,6 +79,11 @@ export function packTerm(countryOrPack: string | null | undefined, term: PackTer
   if (pack && term === "remittance" && pack.remittance) return pack.remittance.short_name;
   const code = pack?.code ?? packCodeFor(countryOrPack);
   return TERMS[code]?.[term] ?? GENERIC_TERMS[term];
+}
+
+/** The incentive programmes a pack offers (RoDTEP, Duty drawback, Inward processing…); empty while it loads. */
+export function packIncentives(pack: CountryPack | null | undefined): { code: string; name: string }[] {
+  return (pack?.programmes ?? []).map(({ code, name }) => ({ code, name }));
 }
 
 /** Whether the pack tracks realisation of export proceeds (e.g. India's EDPMS / e-BRC). */

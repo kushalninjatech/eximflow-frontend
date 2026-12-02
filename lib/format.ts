@@ -364,3 +364,81 @@ export function formatCountdown(dueIso: DateInput, now: number = Date.now()): { 
   const left = toDate(dueIso).getTime() - now;
   return { text: formatDuration(left), tone: countdownTone(dueIso, now), missed: left < 0 };
 }
+
+/* ------------------------------------------------------------------ */
+/* week and fiscal year (plan §7)                                      */
+/* ------------------------------------------------------------------ */
+
+/** CLDR's week start by region where it isn't Monday (used when the runtime has no Intl.Locale week info). */
+const SUNDAY_FIRST = new Set("AG AS BD BR BS BT BW BZ CA CN CO DM DO ET GT GU HK HN ID IL IN JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW".split(" "));
+const SATURDAY_FIRST = new Set("AE AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY".split(" "));
+
+/** The first day of the week a locale's region uses: 1 = Monday … 6 = Saturday, 7 = Sunday (ISO numbering). */
+export function localeFirstDayOfWeek(locale: string): number {
+  try {
+    const loc = new Intl.Locale(locale) as Intl.Locale & { weekInfo?: { firstDay: number }; getWeekInfo?: () => { firstDay: number } };
+    const info = loc.getWeekInfo?.() ?? loc.weekInfo;
+    if (info?.firstDay) return info.firstDay;
+    const region = loc.maximize().region ?? "";
+    if (SUNDAY_FIRST.has(region)) return 7;
+    if (SATURDAY_FIRST.has(region)) return 6;
+  } catch {
+    /* unknown tag: Monday */
+  }
+  return 1;
+}
+
+/** The viewer's first day of the week: their own choice, else the workspace locale's (ISO: 1 Monday … 7 Sunday). */
+export function getFirstDayOfWeek(): number {
+  const ctx = getLocaleContext();
+  return ctx.firstDayOfWeek && ctx.firstDayOfWeek >= 1 && ctx.firstDayOfWeek <= 7 ? ctx.firstDayOfWeek : localeFirstDayOfWeek(ctx.formatLocale);
+}
+
+/** ISO weekday (1 Monday … 7 Sunday) of a YYYY-MM-DD day. */
+export function isoWeekdayOf(day: string): number {
+  const w = new Date(`${day.slice(0, 10)}T00:00:00Z`).getUTCDay();
+  return w === 0 ? 7 : w;
+}
+
+/** The seven ISO weekdays in display order, starting on `first` (default: the viewer's first day). */
+export function weekdayOrder(first: number = getFirstDayOfWeek()): number[] {
+  return Array.from({ length: 7 }, (_, i) => ((first - 1 + i) % 7) + 1);
+}
+
+/** Weekday names in the UI language, in the viewer's week order: ["Mon", "Tue", …] or ["Sun", "Mon", …]. */
+export function weekdayNames(style: "short" | "narrow" | "long" = "short", first: number = getFirstDayOfWeek()): string[] {
+  const lang = getLocaleContext().uiLocale.replace(/-X[AB]$/, "");
+  const f = dtf(lang, { weekday: style, timeZone: "UTC" });
+  // 2024-01-01 was a Monday: ISO weekday n is 2024-01-0n.
+  return weekdayOrder(first).map((n) => f.format(new Date(Date.UTC(2024, 0, n))));
+}
+
+/** The workspace's fiscal year start month (1 January … 12 December). */
+export function getFiscalYearStartMonth(): number {
+  const m = getLocaleContext().fiscalYearStartMonth;
+  return m && m >= 1 && m <= 12 ? m : 1;
+}
+
+export interface FiscalYear {
+  /** The calendar year the fiscal year starts in. */
+  startYear: number;
+  /** First and last day, YYYY-MM-DD. */
+  from: string;
+  to: string;
+  /** "FY 2026" for a calendar fiscal year, "FY 2026–27" when it spans two calendar years. */
+  label: string;
+}
+
+/** The fiscal year a day (YYYY-MM-DD or ISO instant, read in the workspace's zone) falls in. */
+export function fiscalYearOf(date: DateInput, startMonth: number = getFiscalYearStartMonth()): FiscalYear {
+  const day = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : dtf("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: getLocaleContext().workspaceTimeZone ?? tz() }).format(toDate(date));
+  const y = Number(day.slice(0, 4));
+  const m = Number(day.slice(5, 7));
+  const startYear = m >= startMonth ? y : y - 1;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const from = `${startYear}-${pad(startMonth)}-01`;
+  const end = new Date(Date.UTC(startYear + 1, startMonth - 1, 0));
+  const to = end.toISOString().slice(0, 10);
+  const label = startMonth === 1 ? tc()("format.fiscalYear", { year: String(startYear) }) : tc()("format.fiscalYearSpan", { start: String(startYear), end: String(startYear + 1).slice(2) });
+  return { startYear, from, to, label };
+}

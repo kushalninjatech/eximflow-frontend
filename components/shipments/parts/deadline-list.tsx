@@ -4,6 +4,7 @@
 // (> 48 h ink, ≤ 48 h warn, ≤ 6 h or missed block), the absolute time in the place's zone and the viewer's on hover.
 import { cn } from "@/lib/cn";
 import { Countdown } from "@/components/ui";
+import { formatInZones } from "@/lib/format";
 import type { DeadlineRead } from "@/lib/api/shipments";
 import { useShipLabels, useShipT } from "../i18n";
 
@@ -24,9 +25,23 @@ export function DeadlineList({ deadlines, placeZone, placeLabel, limit, classNam
               {d.overdue && <span className="whitespace-nowrap font-semibold text-block-ink">· {t("deadline.overdue")}</span>}
             </div>
           </div>
-          <Countdown to={d.at} placeTimeZone={d.kind === "cutoff" || d.kind === "sailing" ? placeZone : undefined} placeLabel={placeLabel} className="shrink-0 pt-px" />
+          <div className="flex shrink-0 flex-col items-end gap-0.5 pt-px">
+            <Countdown to={d.at} placeTimeZone={d.kind === "cutoff" || d.kind === "sailing" ? placeZone : undefined} placeLabel={placeLabel} />
+            {placeZone && (d.kind === "cutoff" || d.kind === "sailing") && <PlaceAndViewer at={d.at} zone={placeZone} />}
+          </div>
         </li>
       ))}
     </ul>
+  );
+}
+
+/** Port deadlines say their zone out loud: "1 Dec, 18:00 IST" and, when it differs, the viewer's "13:30 CET". */
+function PlaceAndViewer({ at, zone }: { at: string; zone: string }) {
+  const z = formatInZones(at, zone);
+  return (
+    <time dateTime={at} suppressHydrationWarning data-testid="deadline-zones" className="mono text-end text-[11px] leading-[15px] text-ink-4">
+      <span className="block">{z.place}</span>
+      {!z.same && <span className="block">{z.viewer}</span>}
+    </time>
   );
 }

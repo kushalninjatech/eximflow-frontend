@@ -394,12 +394,12 @@ export const CALENDAR_TONE: Record<CalendarEventKind, Tone> = {
 };
 
 /** Month grid range for a day: Monday of the first week to the Sunday after the last, as [from, to) instants. */
-export function monthRange(day: string, timeZone = "UTC"): { from: string; to: string; days: string[] } {
+export function monthRange(day: string, timeZone = "UTC", firstDay = 1): { from: string; to: string; days: string[] } {
   const first = `${day.slice(0, 7)}-01`;
-  const start = addDaysTo(first, 1 - isoWeekday(first));
+  const start = addDaysTo(first, -((isoWeekday(first) - firstDay + 7) % 7));
   const [y, m] = first.split("-").map(Number);
   const last = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
-  const end = addDaysTo(last, 7 - isoWeekday(last) + 1);
+  const end = addDaysTo(last, 7 - ((isoWeekday(last) - firstDay + 7) % 7));
   const days: string[] = [];
   for (let d = start; d < end; d = addDaysTo(d, 1)) days.push(d);
   return { from: zonedInstant(start, 0, timeZone), to: zonedInstant(end, 0, timeZone), days };

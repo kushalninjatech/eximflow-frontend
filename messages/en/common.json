@@ -122,6 +122,9 @@
       "evening": "Good evening"
     },
     "inZone": "{time} {zone}",
-    "yourTime": "{time} your time"
+    "yourTime": "{time} your time",
+    "fiscalYear": "FY {year}",
+    "fiscalYearSpan": "FY {start}–{end}",
+    "weekStarts": "Week starts {day}"
   }
 }
