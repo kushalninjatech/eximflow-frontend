@@ -24,7 +24,9 @@ export function PurchaseOrderPreviewScreen({ id }: { id: string }) {
   return (
     <div data-screen="PO-03" className="flex min-h-dvh flex-col bg-canvas">
       <FocusBar title={d ? t("preview.title", { ref: d.ref }) : t("preview.titleLoading")} subtitle={d?.supplier_name ?? undefined} doneHref={`/purchasing/orders/${id}`} doneLabel={t("preview.done")} />
-      {po.error ? <ErrorPanel error={po.error} onRetry={() => void po.refetch()} /> : !d ? <div className="p-6"><FormSkeleton /></div> : <PreviewBody po={d} />}
+      <main className="flex min-w-0 flex-1 flex-col">
+        {po.error ? <ErrorPanel error={po.error} onRetry={() => void po.refetch()} /> : !d ? <div className="p-6"><FormSkeleton /></div> : <PreviewBody po={d} />}
+      </main>
     </div>
   );
 }

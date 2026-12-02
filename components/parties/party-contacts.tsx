@@ -96,14 +96,14 @@ export function PartyContacts({ party, readOnly }: { party: PartyDetail; readOnl
               <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-[13px]">
                 {c.email && (
                   <ChannelLine icon={<IconMail size={14} />} preferred={c.preferred_channel === "email"} label={t("channels.email")}>
-                    <a href={`mailto:${c.email}`} className="block min-h-6 truncate leading-6 text-action hover:underline">
+                    <a href={`mailto:${c.email}`} className="block min-h-6 truncate leading-6 text-action hover:underline max-md:py-2.5">
                       {c.email}
                     </a>
                   </ChannelLine>
                 )}
                 {c.phone && (
                   <ChannelLine icon={<IconPhone size={14} />} preferred={c.preferred_channel === "phone"} label={t("channels.phone")}>
-                    <a href={`tel:${c.phone}`} className="mono inline-flex min-h-6 items-center text-ink-2" dir="ltr">
+                    <a href={`tel:${c.phone}`} className="mono inline-flex min-h-6 items-center text-ink-2 max-md:min-h-11" dir="ltr">
                       {c.phone}
                     </a>
                   </ChannelLine>

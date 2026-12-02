@@ -5,6 +5,7 @@
 import type { ComponentProps, KeyboardEvent, ReactNode } from "react";
 import type { Tone } from "@/lib/api/core/types";
 import { cn } from "@/lib/cn";
+import { touchTarget } from "./styles";
 import { toneDot, toneSoft, toneText } from "@/lib/tone";
 import { IconOutside } from "./icons";
 import { tUi } from "./t";
@@ -180,7 +181,8 @@ export function Segmented<K extends string>({
             disabled={it.disabled}
             onClick={() => onChange(it.key)}
             className={cn(
-              "press hit inline-flex items-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-40",
+              "press inline-flex items-center gap-1.5 rounded-md font-medium transition-colors disabled:opacity-40",
+              touchTarget,
               size === "sm" ? "h-6 px-2 text-[12px] pointer-coarse:h-8" : "h-7 px-2.5 text-[12.5px] pointer-coarse:h-8",
               on ? "bg-panel text-ink shadow-tab" : "text-ink-3 hover:text-ink",
             )}

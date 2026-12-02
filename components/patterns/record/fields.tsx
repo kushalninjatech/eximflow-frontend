@@ -82,7 +82,7 @@ export function InlineField({ label, display, value, field = { type: "text" }, o
   const control = "w-full min-w-0 rounded-control border bg-panel px-2.5 text-[14px] text-ink outline-none focus:shadow-[0_0_0_3px_var(--color-action-tint)]";
 
   return (
-    <div className={cn("group/field grid min-h-10 grid-cols-[minmax(96px,38%)_1fr] items-start gap-3 border-b border-line-soft py-1.5 last:border-b-0", className)}>
+    <div className={cn("group/field grid min-h-10 grid-cols-[minmax(96px,min(38%,15rem))_1fr] items-start gap-3 border-b border-line-soft py-1.5 last:border-b-0", className)}>
       <dt className="pt-1.5 text-[13px] text-ink-4 max-md:pt-3">{label}</dt>
       <dd className="m-0 min-w-0">
         {hidden ? (

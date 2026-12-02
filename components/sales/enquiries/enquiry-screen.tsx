@@ -311,7 +311,7 @@ function EnquiryLines({ r }: { r: Requirement }) {
   if (!r.lines.length) return <p className="m-0 text-[13px] text-ink-4">{t("enquiry.noLines")}</p>;
   return (
     <ScrollX label={t("fields.lines")} className="-mx-4 md:-mx-5">
-      <table className="w-full min-w-[560px] border-collapse text-[13px]">
+      <table className="table-stack w-full min-w-[560px] border-collapse text-[13px]">
         <thead>
           <tr className="text-start text-[12px] text-ink-4">
             <th className="w-10 px-4 py-2 text-start font-medium md:ps-5">#</th>
@@ -326,17 +326,17 @@ function EnquiryLines({ r }: { r: Requirement }) {
             const ai = Object.keys((l.analysis ?? {}) as object).length > 0;
             return (
               <tr key={l.id} className="border-t border-line-soft">
-                <td className="px-4 py-2.5 tabular-nums text-ink-4 md:ps-5">{l.line_no}</td>
-                <td className="px-2 py-2.5">
+                <td data-stack="hide" className="px-4 py-2.5 tabular-nums text-ink-4 md:ps-5">{l.line_no}</td>
+                <td data-stack="title" className="px-2 py-2.5">
                   <span className="flex items-center gap-1.5">
                     {ai && <AiMark size={12} />}
                     <span>{l.description}</span>
                   </span>
                   {(l.grade || l.specs) && <span className="block text-[12px] text-ink-4">{[l.grade, l.specs].filter(Boolean).join(" · ")}</span>}
                 </td>
-                <td className="px-2 py-2.5 text-end">{l.quantity && l.unit ? <Qty value={l.quantity} unit={l.unit} /> : <span className="text-[12.5px] font-medium text-warn-ink">{t("ai.notStated")}</span>}</td>
-                <td className="px-2 py-2.5 text-ink-3">{l.packing ?? <NotStated />}</td>
-                <td className="px-4 py-2.5 text-end md:pe-5">{l.target_price ? <Amount amount={l.target_price} currency={r.currency} size="sm" /> : <NotStated />}</td>
+                <td data-label={t("fields.quantity")} className="px-2 py-2.5 text-end">{l.quantity && l.unit ? <Qty value={l.quantity} unit={l.unit} /> : <span className="text-[12.5px] font-medium text-warn-ink">{t("ai.notStated")}</span>}</td>
+                <td data-label={t("fields.packing")} className="px-2 py-2.5 text-ink-3">{l.packing ?? <NotStated />}</td>
+                <td data-label={t("fields.targetPrice")} className="px-4 py-2.5 text-end md:pe-5">{l.target_price ? <Amount amount={l.target_price} currency={r.currency} size="sm" /> : <NotStated />}</td>
               </tr>
             );
           })}

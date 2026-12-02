@@ -31,5 +31,11 @@ export const eyebrow = "text-[11px] font-medium uppercase tracking-[0.06em] text
 /** Visually hidden but read by screen readers. */
 export const srOnly = "sr-only";
 
+/**
+ * A 44 px hit area around a small control without changing how it looks: on phones and on any touch screen
+ * (iPad portrait and landscape). It is the `hit` utility in app/globals.css. The control must not clip overflow.
+ */
+export const touchTarget = "hit";
+
 /** Mirrors a direction icon in right-to-left layouts. */
 export const mirror = "rtl:-scale-x-100";

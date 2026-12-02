@@ -272,7 +272,7 @@ export function SalesOrderScreen({ id }: { id: string }) {
                         <ul className="m-0 flex list-none flex-col divide-y divide-line-soft p-0">
                           {so.purchase_orders.map((po) => (
                             <li key={po.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-[13px]">
-                              <Link href={`/purchasing/orders/${po.id}`} className="mono font-medium text-ink hover:text-action">
+                              <Link href={`/purchasing/orders/${po.id}`} className="mono font-medium text-ink hover:text-action relative max-md:after:absolute max-md:after:-inset-x-1 max-md:after:top-1/2 max-md:after:h-11 max-md:after:-translate-y-1/2 max-md:after:content-[''] pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-['']">
                                 {po.ref}
                               </Link>
                               <span className="text-ink-3">{supplierName(po.supplier_id) ?? t("fields.supplier")}</span>
@@ -305,7 +305,7 @@ export function SalesOrderScreen({ id }: { id: string }) {
                         <ul className="m-0 flex list-none flex-col divide-y divide-line-soft p-0">
                           {shipments.map((s) => (
                             <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-[13px]">
-                              <Link href={`/shipments/${s.id}`} className="mono font-medium text-ink hover:text-action">
+                              <Link href={`/shipments/${s.id}`} className="mono font-medium text-ink hover:text-action relative max-md:after:absolute max-md:after:-inset-x-1 max-md:after:top-1/2 max-md:after:h-11 max-md:after:-translate-y-1/2 max-md:after:content-[''] pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-['']">
                                 {s.ref}
                               </Link>
                               <span className="text-ink-3">{s.lines.map((l) => `${t("costing.lineN", { n: l.line_no })}: ${l.quantity} ${l.unit}`).join(" · ")}</span>
@@ -393,7 +393,7 @@ function OrderLinesTable({ so, costs }: { so: SalesOrder; costs: boolean }) {
   const t = useSalesT();
   return (
     <ScrollX label={t("fields.lines")} className="-mx-4 md:-mx-5">
-      <table className="w-full min-w-[600px] border-collapse text-[13px]">
+      <table className="table-stack w-full min-w-[600px] border-collapse text-[13px]">
         <thead>
           <tr className="text-[12px] text-ink-4">
             <th className="w-10 px-4 py-2 text-start font-medium md:ps-5">#</th>
@@ -407,26 +407,26 @@ function OrderLinesTable({ so, costs }: { so: SalesOrder; costs: boolean }) {
         <tbody>
           {so.lines.map((l) => (
             <tr key={l.id} className="border-t border-line-soft">
-              <td className="px-4 py-2.5 tabular-nums text-ink-4 md:ps-5">{l.line_no}</td>
-              <td className="px-2 py-2.5">
+              <td data-stack="hide" className="px-4 py-2.5 tabular-nums text-ink-4 md:ps-5">{l.line_no}</td>
+              <td data-stack="title" className="px-2 py-2.5">
                 {l.description}
                 {l.packing && <span className="block text-[12px] text-ink-4">{l.packing}</span>}
               </td>
-              <td className="px-2 py-2.5 text-end">
+              <td data-label={t("fields.quantity")} className="px-2 py-2.5 text-end">
                 <Qty value={l.quantity} unit={l.unit} />
               </td>
-              <td className="mono px-2 py-2.5 text-end">{l.unit_price ?? "—"}</td>
-              {costs && <td className="mono px-2 py-2.5 text-end text-ink-3">{l.unit_cost ?? "—"}</td>}
-              <td className="px-4 py-2.5 text-end md:pe-5">
+              <td data-label={t("fields.unitPrice")} className="mono px-2 py-2.5 text-end">{l.unit_price ?? "—"}</td>
+              {costs && <td data-label={t("fields.unitCost")} className="mono px-2 py-2.5 text-end text-ink-3">{l.unit_cost ?? "—"}</td>}
+              <td data-label={t("fields.lineTotal")} className="px-4 py-2.5 text-end md:pe-5">
                 <Amount amount={l.line_total} currency={so.currency} size="sm" />
               </td>
             </tr>
           ))}
           <tr className="border-t border-line">
-            <td colSpan={costs ? 5 : 4} className="px-4 py-2.5 text-end font-medium md:ps-5">
+            <td data-stack="hide" colSpan={costs ? 5 : 4} className="px-4 py-2.5 text-end font-medium md:ps-5">
               {t("quotation.totalTerm", { incoterm: so.incoterm ?? "" })}
             </td>
-            <td className="px-4 py-2.5 text-end font-semibold md:pe-5">
+            <td data-label={t("quotation.totalTerm", { incoterm: so.incoterm ?? "" })} className="px-4 py-2.5 text-end font-semibold md:pe-5">
               <Amount amount={so.total_amount} currency={so.currency} size="sm" />
             </td>
           </tr>
@@ -441,7 +441,7 @@ function FulfilmentTable({ f, onCancel, canCancel }: { f: Fulfilment | undefined
   if (!f) return <p className="m-0 text-[13px] text-ink-4">{t("common.loading")}</p>;
   return (
     <ScrollX label={t("fields.lines")} className="-mx-4 md:-mx-5">
-      <table className="w-full min-w-[820px] border-collapse text-[13px]" data-testid="fulfilment">
+      <table className="table-stack w-full min-w-[820px] border-collapse text-[13px]" data-testid="fulfilment">
         <thead>
           <tr className="text-[12px] text-ink-4">
             <th className="w-10 px-4 py-2 text-start font-medium md:ps-5">#</th>
@@ -460,8 +460,8 @@ function FulfilmentTable({ f, onCancel, canCancel }: { f: Fulfilment | undefined
             const r = fulfilmentRow(l);
             return (
               <tr key={l.line_id} className="border-t border-line-soft align-top">
-                <td className="px-4 py-2.5 tabular-nums text-ink-4 md:ps-5">{l.line_no}</td>
-                <td className="px-2 py-2.5">
+                <td data-stack="hide" className="px-4 py-2.5 tabular-nums text-ink-4 md:ps-5">{l.line_no}</td>
+                <td data-stack="title" className="px-2 py-2.5">
                   {l.description}
                   {l.shipments.length > 0 && <span className="block text-[12px] text-ink-4">{l.shipments.map((s) => `${s.ref} · ${qty(s.quantity)} ${s.unit}`).join(" · ")}</span>}
                   {l.cancellations.map((c) => (
@@ -471,17 +471,17 @@ function FulfilmentTable({ f, onCancel, canCancel }: { f: Fulfilment | undefined
                   ))}
                   {l.unconverted_units.length > 0 && <span className="block text-[12px] text-warn-ink">{t("order.unconverted", { units: l.unconverted_units.join(", ") })}</span>}
                 </td>
-                <td className="mono px-2 py-2.5 text-end">{qty(r.ordered.toString())}</td>
-                <td className="mono px-2 py-2.5 text-end text-ink-3">{qty(r.cancelled.toString())}</td>
-                <td className="mono px-2 py-2.5 text-end">{qty(r.allocated.toString())}</td>
-                <td className="mono px-2 py-2.5 text-end">{qty(r.shipped.toString())}</td>
-                <td className="px-2 py-2.5 text-end font-medium">
+                <td data-label={t("fields.ordered")} className="mono px-2 py-2.5 text-end">{qty(r.ordered.toString())}</td>
+                <td data-label={t("fields.cancelled")} className="mono px-2 py-2.5 text-end text-ink-3">{qty(r.cancelled.toString())}</td>
+                <td data-label={t("fields.allocated")} className="mono px-2 py-2.5 text-end">{qty(r.allocated.toString())}</td>
+                <td data-label={t("fields.shipped")} className="mono px-2 py-2.5 text-end">{qty(r.shipped.toString())}</td>
+                <td data-label={t("fields.openBalance")} className="px-2 py-2.5 text-end font-medium">
                   <Qty value={r.balance.toString()} unit={l.unit} />
                 </td>
-                <td className="px-2 py-2.5">
-                  <ShippedBar share={r.shippedShare} />
+                <td data-label={t("cols.progress")} className="px-2 py-2.5">
+                  <ShippedBar share={r.shippedShare} className="max-md:w-40" />
                 </td>
-                <td className="px-4 py-2.5 text-end md:pe-5">
+                <td data-stack={canCancel && Number(l.balance) > 0 ? undefined : "hide"} className="px-4 py-2.5 text-end md:pe-5">
                   {canCancel && Number(l.balance) > 0 && (
                     <button type="button" className="whitespace-nowrap text-[12.5px] text-action hover:underline max-md:min-h-11" onClick={() => onCancel(l.line_id)}>
                       {t("actions.cancelLine")}

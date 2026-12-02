@@ -12,9 +12,10 @@ import { HiddenForRole, NotStated } from "./field";
 import { useUiT } from "./i18n";
 import { IconAlert, IconArrowDown, IconArrowRight, IconArrowUp, IconCheck, IconCheckCircle, IconClose, IconCopy, IconInfo, IconOutside, IconXCircle } from "./icons";
 import { formatDecimal } from "./lib/decimal";
-import { convertQuantity, formatAmount, formatCompact, siblingUnits, unitLabel, unitWordKey } from "./lib/money";
+import { convertQuantity, formatAmount, formatCompact, moneyLocale, siblingUnits, unitLabel, unitWordKey } from "./lib/money";
 import { absoluteTime, countdownTone, relativeTime, shortDuration } from "./lib/time";
 import { Avatar } from "./primitives";
+import { touchTarget } from "./styles";
 import { Tooltip } from "./overlay";
 import { useToast } from "./toast";
 
@@ -67,7 +68,7 @@ export function PartyChip({ name, country, role, outside, href, size = "md", cla
   const body = (
     <>
       {country && <Flag country={country} size={size === "sm" ? 14 : 16} title={countryName(country)} />}
-      <span className="truncate font-medium text-ink">{name}</span>
+      <span dir="auto" className="truncate font-medium text-ink">{name}</span>
       {outside && (
         <span title={t("party.outside")} className="text-ink-4">
           <IconOutside size={11} aria-label={t("party.outside")} />
@@ -78,7 +79,7 @@ export function PartyChip({ name, country, role, outside, href, size = "md", cla
   );
   const cls = cn("inline-flex max-w-full min-w-0 items-center gap-1.5 align-middle", size === "sm" ? "text-[12.5px]" : "text-[13px]", className);
   return href ? (
-    <Link href={href} className={cn(cls, "rounded-sm hover:[&>span:nth-child(2)]:underline")}>
+    <Link href={href} className={cn(cls, touchTarget, "rounded-sm hover:[&>span:nth-child(2)]:underline")}>
       {body}
     </Link>
   ) : (
@@ -103,11 +104,11 @@ export function RefChip({ value, href, label, className, size = "md" }: { value:
     toast(t("ref.copied", { value }), { tone: "info", duration: 2000 });
     setTimeout(() => setCopied(false), 1200);
   };
-  const chip = cn("mono hit inline-flex items-center gap-1 whitespace-nowrap rounded-[6px] border border-line bg-subtle text-ink-2 transition-colors", size === "sm" ? "h-5 px-1.5 text-[11.5px] max-md:h-6" : "h-6 px-2 text-[12px]");
+  const chip = cn("mono inline-flex items-center gap-1 whitespace-nowrap rounded-[6px] border border-line bg-subtle text-ink-2 transition-colors", size === "sm" ? "h-5 px-1.5 text-[11.5px] max-md:h-6" : "h-6 px-2 text-[12px]");
   if (!href)
     return (
       <Tooltip content={t("ref.copy")}>
-        <button type="button" onClick={copy} aria-label={t("ref.copyLabel", { value: label ?? value })} className={cn(chip, "hover:border-ink-6 hover:bg-line/60", className)}>
+        <button type="button" onClick={copy} aria-label={t("ref.copyLabel", { value: label ?? value })} className={cn(chip, touchTarget, "hover:border-ink-6 hover:bg-line/60", className)}>
           {value}
           {copied ? <IconCheck size={11} className="text-ok" /> : <IconCopy size={11} className="text-ink-5" />}
         </button>
@@ -115,11 +116,11 @@ export function RefChip({ value, href, label, className, size = "md" }: { value:
     );
   return (
     <span className={cn("group/ref inline-flex items-center", className)}>
-      <Link href={href} className={cn(chip, "rounded-e-none text-action hover:border-ink-6 hover:text-action-hover")} aria-label={t("ref.openLabel", { value: label ?? value })}>
+      <Link href={href} className={cn(chip, touchTarget, "rounded-e-none text-action hover:border-ink-6 hover:text-action-hover")} aria-label={t("ref.openLabel", { value: label ?? value })}>
         {value}
       </Link>
       <Tooltip content={t("ref.copy")}>
-        <button type="button" onClick={copy} aria-label={t("ref.copyLabel", { value: label ?? value })} className={cn(chip, "-ms-px min-w-6 justify-center rounded-s-none px-1 text-ink-5 hover:text-ink")}>
+        <button type="button" onClick={copy} aria-label={t("ref.copyLabel", { value: label ?? value })} className={cn(chip, touchTarget, "-ms-px min-w-6 justify-center rounded-s-none px-1 text-ink-5 hover:text-ink")}>
           {copied ? <IconCheck size={11} className="text-ok" /> : <IconCopy size={11} />}
         </button>
       </Tooltip>
@@ -152,7 +153,7 @@ export function MoneyText({ amount, currency, base, baseInline, accounting, sign
   if (hidden) return <HiddenForRole className={className} />;
   if (amount === null || amount === undefined || amount === "") return <NotStated className={className} />;
   const exact = formatAmount(amount, currency, { locale, accounting, signed });
-  const body = compact ? formatCompact(amount, locale) : exact;
+  const body = compact ? formatCompact(amount, moneyLocale(locale, currency)) : exact;
   const sizes = { sm: "text-[12.5px]", md: "text-[13.5px]", lg: "text-[16px] font-semibold", xl: "text-[24px] font-semibold tracking-[-0.01em]" };
   const baseText = base ? t("money.baseEquivalent", { amount: formatAmount(base.amount, base.currency, { locale }), currency: base.currency, rate: base.rate ?? "", date: base.date ?? "" }) : null;
   const main = (
@@ -391,7 +392,7 @@ export function Timeline({ events, className, ascending }: { events: TimelineEve
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
               <div className="text-[13.5px] font-medium text-ink">{e.title}</div>
               <Tooltip content={absoluteTime(e.at, timeZone, locale, true)}>
-                <time suppressHydrationWarning dateTime={e.at} tabIndex={0} className="shrink-0 rounded-sm text-[12px] tabular-nums text-ink-4">
+                <time dir="auto" suppressHydrationWarning dateTime={e.at} tabIndex={0} className="shrink-0 rounded-sm text-[12px] tabular-nums text-ink-4">
                   {relativeTime(e.at, now, locale)}
                 </time>
               </Tooltip>

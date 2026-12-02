@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArchiveDialog, DateText, FieldList, FilesPanel, HistoryDrawer, HistoryList, InlineField, NotStated, RecordPage, StatusText, useRecordWrite, type RecordAction } from "@/components/patterns";
 import { DraftWithAiButton } from "@/components/ai";
-import { Banner, Button, ButtonLink, Callout, ConfirmDialog, DateInput, Dialog, IconDoc, IconHistory, IconPrint, Pill, RefChip, TextInput, Textarea, useToast } from "@/components/ui";
+import { Banner, Button, ButtonLink, Callout, ConfirmDialog, DateInput, Dialog, IconDoc, IconHistory, IconPrint, Pill, RefChip, TextInput, Textarea, useToast, unitLabel } from "@/components/ui";
 import { useBreadcrumb } from "@/components/shell/shell-context";
 import { versionOf } from "@/lib/api/core/etag";
 import { isApiError } from "@/lib/api/core/errors";
@@ -324,7 +324,7 @@ function ReceiptsTab({ po, receipts, loading, canReceive, onReceive }: { po: Pur
         }
       >
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] border-collapse text-[13px]">
+          <table className="table-stack w-full min-w-[640px] border-collapse text-[13px]">
             <thead>
               <tr className="border-b border-line-soft text-[12px] text-ink-4">
                 <th className="px-4 py-2 text-start font-medium md:ps-5">{t("lines.description")}</th>
@@ -341,16 +341,16 @@ function ReceiptsTab({ po, receipts, loading, canReceive, onReceive }: { po: Pur
                 const p = progress[i];
                 return (
                   <tr key={l.id} className="h-row border-b border-line-soft last:border-0">
-                    <td className="px-4 py-2 md:ps-5">
+                    <td data-stack="title" className="px-4 py-2 md:ps-5">
                       <span className="mono me-2 text-[12px] text-ink-4">#{l.line_no}</span>
                       {l.description}
                     </td>
                     {(["ordered", "received", "accepted", "rejected", "outstanding"] as const).map((k) => (
-                      <td key={k} className="mono tabular px-2 py-2 text-end">
-                        {p[k]} <span className="text-ink-4">{l.unit}</span>
+                      <td key={k} data-label={t(`receipts.${k}`)} className="mono tabular px-2 py-2 text-end">
+                        {p[k]} <span className="text-ink-4">{unitLabel(l.unit)}</span>
                       </td>
                     ))}
-                    <td className="px-4 py-2">
+                    <td data-label={t("receipts.state")} className="px-4 py-2">
                       <StatusText tone={p.state === "complete" ? "ok" : p.state === "partial" ? "warn" : p.state === "over" ? "info" : "neutral"}>{lt(`receipt.${p.state}`)}</StatusText>
                     </td>
                   </tr>

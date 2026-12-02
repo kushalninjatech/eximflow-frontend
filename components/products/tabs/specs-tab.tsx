@@ -175,7 +175,7 @@ function SpecDialog({ productId, spec, onClose }: { productId: string; spec: Pro
           </p>
         )}
         <TextInput label={t("specs.parameter")} required value={f.parameter} onChange={(v) => set("parameter", v)} error={show("parameter")} placeholder={t("specs.parameterPlaceholder")} autoFocus className="sm:col-span-2" />
-        <TextInput label={t("specs.method")} value={f.method} onChange={(v) => set("method", v)} placeholder="ASTM D1209" optional />
+        <TextInput label={t("specs.method")} value={f.method} onChange={(v) => set("method", v)} placeholder={t("specs.methodPlaceholder")} optional />
         <TextInput label={t("specs.unit")} value={f.unit} onChange={(v) => set("unit", v)} placeholder="%" optional />
         <NumberInput label={t("specs.min")} value={f.min_value} onChange={(v) => set("min_value", v)} scale={6} error={show("min_value")} optional />
         <NumberInput label={t("specs.max")} value={f.max_value} onChange={(v) => set("max_value", v)} scale={6} error={show("max_value")} optional />

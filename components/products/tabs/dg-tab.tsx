@@ -205,7 +205,7 @@ function DgForm({ product: p, initial, onDone }: { product: ProductDetail; initi
             {formError}
           </p>
         )}
-        <TextInput label={t("dgTab.un")} required mono value={f.un_number} onChange={(v) => set("un_number", v.replace(/\D/g, "").slice(0, 4))} error={show("un_number")} placeholder="1219" inputMode="numeric" leading={<span className="mono text-[12px] text-ink-4">UN</span>} />
+        <TextInput label={t("dgTab.un")} required mono value={f.un_number} onChange={(v) => set("un_number", v.replace(/\D/g, "").slice(0, 4))} error={show("un_number")} placeholder="1219" inputMode="numeric" leading={<span className="mono text-[12px] text-ink-4">{t("dgTab.unPrefix")}</span>} />
         <TextInput label={t("dgTab.psn")} required value={f.proper_shipping_name} onChange={(v) => set("proper_shipping_name", v.toUpperCase())} error={show("proper_shipping_name")} className="sm:col-span-1 wide:col-span-3" />
         <Select label={t("dgTab.class")} required value={f.imdg_class} onChange={(v) => set("imdg_class", v)} options={classOptions} error={show("imdg_class")} placeholder={t("dgTab.pickClass")} />
         <MultiSelect label={t("dgTab.subsidiary")} value={f.subsidiary_risks} onChange={(v) => set("subsidiary_risks", v)} options={classOptions.filter((o) => o.value !== f.imdg_class)} optional error={warns["subsidiary_risks.0"]} />

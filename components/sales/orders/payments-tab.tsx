@@ -81,7 +81,7 @@ export function PaymentsTab({ so }: { so: SalesOrder }) {
           title={t("payments.lcTitle")}
           description={t("payments.lcDescription")}
           actions={
-            <Link href="/letters-of-credit" className="text-[12.5px] font-medium text-action hover:underline">
+            <Link href="/letters-of-credit" className="text-[12.5px] font-medium text-action hover:underline relative max-md:after:absolute max-md:after:-inset-x-1 max-md:after:top-1/2 max-md:after:h-11 max-md:after:-translate-y-1/2 max-md:after:content-[''] pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-['']">
               {t("payments.allLcs")}
             </Link>
           }
@@ -103,7 +103,7 @@ export function PaymentsTab({ so }: { so: SalesOrder }) {
         description={t("payments.invoicesDescription")}
         actions={
           canOpenInvoices ? (
-            <Link href={`/payments/invoices?customer_id=${so.customer_id}`} className="text-[12.5px] font-medium text-action hover:underline">
+            <Link href={`/payments/invoices?customer_id=${so.customer_id}`} className="text-[12.5px] font-medium text-action hover:underline relative max-md:after:absolute max-md:after:-inset-x-1 max-md:after:top-1/2 max-md:after:h-11 max-md:after:-translate-y-1/2 max-md:after:content-[''] pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-['']">
               {t("payments.allInvoices")}
             </Link>
           ) : undefined
@@ -176,7 +176,7 @@ export function PaymentsTab({ so }: { so: SalesOrder }) {
 
 function InvoiceRef({ i, canOpen }: { i: OrderInvoice; canOpen: boolean }) {
   return canOpen && i.kind === "commercial" ? (
-    <Link href={`/payments/invoices/${i.id}`} className="mono text-[12.5px] font-medium text-ink hover:text-action">
+    <Link href={`/payments/invoices/${i.id}`} className="mono text-[12.5px] font-medium text-ink hover:text-action relative max-md:after:absolute max-md:after:-inset-x-1 max-md:after:top-1/2 max-md:after:h-11 max-md:after:-translate-y-1/2 max-md:after:content-[''] pointer-coarse:after:absolute pointer-coarse:after:-inset-x-1 pointer-coarse:after:top-1/2 pointer-coarse:after:h-11 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-['']">
       {i.ref}
     </Link>
   ) : (

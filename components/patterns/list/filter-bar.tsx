@@ -362,7 +362,7 @@ export function ListSearch({ value, onChange, placeholder, className }: { value:
             onChange("");
           }}
           aria-label={placeholder}
-          className="absolute end-1 flex size-6 items-center justify-center rounded text-ink-4 hover:text-ink max-md:size-10 pointer-coarse:size-10"
+          className="absolute end-1 flex size-6 items-center justify-center rounded text-ink-4 hover:text-ink max-md:size-10 max-md:end-0.5 pointer-coarse:size-10"
         >
           <IconClose size={12} />
         </button>

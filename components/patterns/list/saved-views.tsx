@@ -87,7 +87,7 @@ function SaveViewDialog({ open, onClose, onSave, saving, initialName = "", canTe
               <input type="radio" name="scope" value={s} checked={scope === s} disabled={s === "team" && !canTeam} onChange={() => setScope(s)} className="mt-0.5 accent-action" />
               <span className="flex flex-col gap-0.5">
                 <span className="font-medium">{s === "user" ? t("views.personal") : t("views.team")}</span>
-                <span className="text-ink-4">{s === "user" ? t("views.personalHint") : t("views.teamHint")}</span>
+                <span className="text-ink-3">{s === "user" ? t("views.personalHint") : t("views.teamHint")}</span>
               </span>
             </label>
           ))}

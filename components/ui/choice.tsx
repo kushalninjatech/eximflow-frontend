@@ -5,7 +5,7 @@ import { Checkbox as RC, RadioGroup as RR, Slider as RS, Switch as RW } from "ra
 import { cn } from "@/lib/cn";
 import { useUiT } from "./i18n";
 
-const box = "peer flex shrink-0 items-center justify-center border bg-panel outline-none transition-[background-color,border-color,box-shadow] duration-150 focus-visible:ring-3 focus-visible:ring-action/25 focus-visible:border-action disabled:cursor-not-allowed disabled:opacity-50";
+const box = "peer relative flex shrink-0 items-center max-md:after:absolute max-md:after:left-1/2 max-md:after:top-1/2 max-md:after:size-11 max-md:after:-translate-x-1/2 max-md:after:-translate-y-1/2 max-md:after:content-[''] pointer-coarse:after:absolute pointer-coarse:after:left-1/2 pointer-coarse:after:top-1/2 pointer-coarse:after:size-11 pointer-coarse:after:-translate-x-1/2 pointer-coarse:after:-translate-y-1/2 pointer-coarse:after:content-[''] justify-center border bg-panel outline-none transition-[background-color,border-color,box-shadow] duration-150 focus-visible:ring-3 focus-visible:ring-action/25 focus-visible:border-action disabled:cursor-not-allowed disabled:opacity-50";
 
 function ChoiceLabel({ htmlFor, label, description, disabled }: { htmlFor: string; label?: ReactNode; description?: ReactNode; disabled?: boolean }) {
   if (!label) return null;

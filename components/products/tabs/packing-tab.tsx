@@ -3,7 +3,7 @@
 // PRD-03c Units and packing (opens PRD-04)
 import { useMemo, useState, type ReactNode } from "react";
 import { ArchiveDialog, NotStated } from "@/components/patterns";
-import { Button, DropdownMenu, IconBox, IconMore, IconPlus, IconTrash, NumberInput, Pill, Select, Tag, Skeleton, Switch, UnitPicker, useToast } from "@/components/ui";
+import { Button, DropdownMenu, IconBox, IconMore, IconPlus, IconTrash, NumberInput, Pill, Select, Tag, Skeleton, Switch, UnitPicker, useToast, unitLabel } from "@/components/ui";
 import { isConflictError } from "@/lib/api/core/errors";
 import { useT } from "@/lib/i18n";
 import { formatDecimal } from "@/lib/format";
@@ -235,7 +235,7 @@ function UnitsSection({ product: p, readOnly }: { product: ProductDetail; readOn
             {(units.data?.conversions ?? []).map((c) => (
               <li key={c.unit} className="flex items-center justify-between gap-2 rounded-control border border-hairline bg-subtle px-3 py-2">
                 <span className="mono tabular text-[13px] text-ink">
-                  1 {c.unit} = {formatDecimal(c.factor)} {base}
+                  1 {unitLabel(c.unit)} = {formatDecimal(c.factor)} {unitLabel(base)}
                 </span>
                 <span className="flex items-center gap-1.5 text-[12px] text-ink-4">
                   {c.name}

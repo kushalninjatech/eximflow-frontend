@@ -252,7 +252,7 @@ function NewPriceListDialog({ onClose }: { onClose: () => void }) {
         <CurrencyPicker label={t("pl.currency")} required value={f.currency} onChange={(v) => set("currency", v)} />
         <div className="grid grid-cols-[120px_minmax(0,1fr)] gap-2">
           <IncotermPicker label={t("pl.incoterm")} value={f.incoterm} onChange={(v) => set("incoterm", v)} showHint={false} error={show("incoterm")} />
-          <TextInput label={t("pl.place")} value={f.incoterm_place} onChange={(v) => set("incoterm_place", v)} placeholder="Hamburg" />
+          <TextInput label={t("pl.place")} value={f.incoterm_place} onChange={(v) => set("incoterm_place", v)} placeholder={t("pl.placePlaceholder")} />
         </div>
         <DateInput label={t("pl.validFrom")} value={f.valid_from} onChange={(v) => set("valid_from", v ?? "")} optional />
         <DateInput label={t("pl.validTo")} value={f.valid_to} onChange={(v) => set("valid_to", v ?? "")} error={show("valid_to")} optional />

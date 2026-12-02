@@ -84,7 +84,7 @@ export function ExportDialog({ open, onClose, resource, noun, columns, query = {
                 <input type="radio" name="format" checked={format === f} onChange={() => setFormat(f)} className="accent-action" />
                 <span className="flex flex-col">
                   <span className="font-medium">{f === "xlsx" ? "Excel (.xlsx)" : "CSV (.csv)"}</span>
-                  <span className="text-[12px] text-ink-4">{f === "xlsx" ? t("export.xlsxHint") : t("export.csvHint")}</span>
+                  <span className="text-[12px] text-ink-3">{f === "xlsx" ? t("export.xlsxHint") : t("export.csvHint")}</span>
                 </span>
               </label>
             ))}

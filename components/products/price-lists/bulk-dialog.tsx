@@ -144,7 +144,7 @@ export function BulkPriceDialog({ detail: d, onClose }: { detail: PriceListDetai
             </p>
           ) : (
             <div className="max-h-[360px] overflow-auto rounded-card border border-hairline">
-              <table className="w-full border-collapse text-[13px]">
+              <table className="table-stack w-full border-collapse text-[13px]">
                 <thead className="sticky top-0 bg-subtle text-[12px] text-ink-4">
                   <tr>
                     <th className="px-3 py-2 text-start font-medium">{t("bulk.sku")}</th>
@@ -159,11 +159,11 @@ export function BulkPriceDialog({ detail: d, onClose }: { detail: PriceListDetai
                     const delta = difference(c.old_price, c.new_price);
                     return (
                       <tr key={`${c.line_id}-${c.break_min_quantity ?? "base"}`} className="border-t border-line-soft">
-                        <td className="mono px-3 py-1.5 text-ink-2">{c.sku}</td>
-                        <td className="px-3 py-1.5 text-ink-4">{c.break_min_quantity ? `≥ ${c.break_min_quantity}` : t("bulk.basePrice")}</td>
-                        <td className="mono tabular px-3 py-1.5 text-end text-ink-3">{formatDecimal(c.old_price, places(c.old_price))}</td>
-                        <td className="mono tabular px-3 py-1.5 text-end font-medium text-ink">{formatDecimal(c.new_price, places(c.new_price))}</td>
-                        <td className={`mono tabular px-3 py-1.5 text-end ${delta.startsWith("-") ? "text-block-ink" : "text-ok-ink"}`}>{delta.startsWith("-") ? "−" : "+"}{formatDecimal(delta.replace("-", ""), places(delta.replace("-", "")))}</td>
+                        <td data-stack="title" className="mono px-3 py-1.5 text-ink-2">{c.sku}</td>
+                        <td data-label={t("bulk.break")} className="px-3 py-1.5 text-ink-4">{c.break_min_quantity ? `≥ ${c.break_min_quantity}` : t("bulk.basePrice")}</td>
+                        <td data-label={t("bulk.old")} className="mono tabular px-3 py-1.5 text-end text-ink-3">{formatDecimal(c.old_price, places(c.old_price))}</td>
+                        <td data-label={t("bulk.new")} className="mono tabular px-3 py-1.5 text-end font-medium text-ink">{formatDecimal(c.new_price, places(c.new_price))}</td>
+                        <td data-label={t("bulk.delta")} className={`mono tabular px-3 py-1.5 text-end ${delta.startsWith("-") ? "text-block-ink" : "text-ok-ink"}`}>{delta.startsWith("-") ? "−" : "+"}{formatDecimal(delta.replace("-", ""), places(delta.replace("-", "")))}</td>
                       </tr>
                     );
                   })}

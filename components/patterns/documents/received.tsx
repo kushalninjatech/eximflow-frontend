@@ -135,7 +135,7 @@ export function ReceivedDocumentReview({ screen = "DOC-05", documentId, title, r
       {phone && (
         <div role="radiogroup" aria-label={t("review.view")} className="flex rounded-control bg-canvas p-[3px]">
           {(["fields", "page"] as const).map((p) => (
-            <button key={p} type="button" role="radio" aria-checked={pane === p} onClick={() => setPane(p)} className={cn("h-10 flex-1 rounded-md text-[13px]", pane === p ? "bg-panel font-medium shadow-tab" : "text-ink-3")}>
+            <button key={p} type="button" role="radio" aria-checked={pane === p} onClick={() => setPane(p)} className={cn("h-11 flex-1 rounded-md text-[13px]", pane === p ? "bg-panel font-medium shadow-tab" : "text-ink-3")}>
               {p === "fields" ? t("review.fields") : t("review.page")}
             </button>
           ))}

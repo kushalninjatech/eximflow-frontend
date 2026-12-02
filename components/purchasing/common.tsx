@@ -44,8 +44,8 @@ export function CargoReady({ date, days }: { date: string | null; days: number |
   const label = formatDate(`${date}T00:00:00Z`, { day: "numeric", month: "short" }, "UTC");
   return (
     <span className={`whitespace-nowrap ${cls}`} title={date}>
-      {label}
-      {days !== null && <span className="ms-1.5 text-[12px]">{days < 0 ? t("common.overdueDays", { count: -days }) : days === 0 ? t("common.today") : t("common.inDays", { count: days })}</span>}
+      <bdi>{label}</bdi>
+      {days !== null && <span dir="auto" className="ms-1.5 text-[12px]">{days < 0 ? t("common.overdueDays", { count: -days }) : days === 0 ? t("common.today") : t("common.inDays", { count: days })}</span>}
     </span>
   );
 }

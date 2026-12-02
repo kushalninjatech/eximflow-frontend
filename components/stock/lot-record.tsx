@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { DateText, FilesPanel, HistoryList, RecordPage, StatusText } from "@/components/patterns";
-import { Button, ButtonLink, ConfirmDialog, RefChip, Select, useToast } from "@/components/ui";
+import { Button, ButtonLink, ConfirmDialog, RefChip, Select, useToast, unitLabel } from "@/components/ui";
 import { useBreadcrumb } from "@/components/shell/shell-context";
 import { useT } from "@/lib/i18n";
 import { coaRows, expiryState, qcChangeIssue, type QcStatus } from "@/lib/api/stock";
@@ -51,7 +51,7 @@ export function LotScreen({ id }: { id: string }) {
           status: (
             <span className="inline-flex flex-wrap items-center gap-2">
               <QcPill status={l.qc_status} />
-              <Link href={`/products/${l.product_id}`} className="mono text-[12.5px] text-action hover:underline">
+              <Link href={`/products/${l.product_id}`} className="mono text-[12.5px] text-action hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center">
                 {l.sku}
               </Link>
               {l.batch_no && <span className="text-[12.5px] text-ink-4">{t("lot.batch", { batch: l.batch_no })}</span>}
@@ -94,7 +94,7 @@ export function LotScreen({ id }: { id: string }) {
                             <span className="truncate text-[12px] text-ink-4">{[m.ref, m.note].filter(Boolean).join(" · ")}</span>
                           </span>
                           <span className={`mono tabular text-end text-[13.5px] ${m.quantity.startsWith("-") ? "text-block-ink" : m.kind === "qc" ? "text-ink-4" : "text-ok-ink"}`}>
-                            {m.kind === "qc" ? "—" : `${m.quantity.startsWith("-") ? "−" : "+"}${qtyText(m.quantity.replace("-", ""))} ${l.unit}`}
+                            {m.kind === "qc" ? "—" : `${m.quantity.startsWith("-") ? "−" : "+"}${qtyText(m.quantity.replace("-", ""))} ${unitLabel(l.unit)}`}
                           </span>
                         </li>
                       ))}

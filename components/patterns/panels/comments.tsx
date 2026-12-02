@@ -8,6 +8,7 @@ import type { Subject } from "@/lib/api/core/keys";
 import { demoUser } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/ui/toast";
+import { touchTarget } from "@/components/ui/styles";
 import { mentionsIn, useArchiveComment, useCommentRevisions, useComments, useCreateComment, useMembers, useUpdateComment, memberName, type Comment, type Member } from "@/lib/api/comments";
 import { Avatar } from "../_adapters/display";
 import { Menu, Popover } from "../_adapters/menu";
@@ -201,7 +202,7 @@ function CommentItem({ c, members, readOnly }: { c: Comment; members: Member[]; 
             <Popover
               label={t("comments.editHistory")}
               trigger={(p) => (
-                <button {...p} type="button" className="text-[12px] text-ink-4 underline decoration-dotted underline-offset-2 hover:text-ink">
+                <button {...p} type="button" className={cn("text-[12px] text-ink-4 underline decoration-dotted underline-offset-2 hover:text-ink", touchTarget)}>
                   {t("comments.edited")}
                 </button>
               )}
@@ -217,7 +218,7 @@ function CommentItem({ c, members, readOnly }: { c: Comment; members: Member[]; 
                 { id: "delete", label: t("comments.delete"), tone: "danger", onSelect: () => archive.mutate({ path: { comment_id: c.id }, ifMatch: etagFor(c.version) }, { onError: (e) => toast(errorMessage(e), { tone: "block" }) }) },
               ]}
               trigger={(p) => (
-                <button {...p} type="button" aria-label={t("comments.actions")} className="ms-auto flex size-6 items-center justify-center rounded text-ink-4 opacity-0 hover:bg-hover group-hover/c:opacity-100 focus-visible:opacity-100 max-md:size-9 max-md:opacity-100">
+                <button {...p} type="button" aria-label={t("comments.actions")} className="ms-auto flex size-6 items-center justify-center rounded text-ink-4 opacity-0 hover:bg-hover group-hover/c:opacity-100 focus-visible:opacity-100 max-md:size-11 max-md:opacity-100 pointer-coarse:size-11 pointer-coarse:opacity-100">
                   <IconMore size={14} />
                 </button>
               )}

@@ -3,7 +3,7 @@
 // PRD-03b Classification (with PRD-05 HS code picker in tariff mode)
 import { useState } from "react";
 import { NotStated } from "@/components/patterns";
-import { Button, CountryPicker, DateInput, Dialog, Flag, HSCodePicker, IconEdit, IconPlus, Pill, Skeleton, Textarea, countryName, useToast } from "@/components/ui";
+import { Button, CountryPicker, DateInput, Dialog, Flag, HSCodePicker, IconEdit, IconPlus, Pill, Skeleton, Textarea, countryName, useToast, unitLabel } from "@/components/ui";
 import { isConflictError } from "@/lib/api/core/errors";
 import { formatDate, formatDecimal } from "@/lib/format";
 import { useT } from "@/lib/i18n";
@@ -117,7 +117,7 @@ function CountryCard({ c, product: p, readOnly, onEdit }: { c: ClassificationRea
         <div className="border-t border-line-soft px-4 py-3 md:px-5">
           <h4 className="eyebrow m-0 mb-2">{t("classification.incentives")}</h4>
           <div className="-mx-1 overflow-x-auto" tabIndex={0} role="region" aria-label={t("classification.incentives")}>
-            <table className="w-full min-w-[420px] border-collapse text-[12.5px]">
+            <table className="table-stack w-full min-w-[420px] border-collapse text-[12.5px]">
               <thead>
                 <tr className="text-start text-ink-4">
                   <th className="px-1 py-1 text-start font-medium">{t("classification.programme")}</th>
@@ -130,13 +130,13 @@ function CountryCard({ c, product: p, readOnly, onEdit }: { c: ClassificationRea
               <tbody>
                 {c.incentive_rates.map((r) => (
                   <tr key={`${r.programme}-${r.valid_from}`} className="border-t border-line-soft">
-                    <td className="px-1 py-1.5 text-ink-2" title={r.programme_name}>
+                    <td data-stack="title" className="px-1 py-1.5 text-ink-2" title={r.programme_name}>
                       {r.programme_name ? r.programme_name.split(" (")[0] : r.programme.toUpperCase()}
                     </td>
-                    <td className="mono tabular px-1 py-1.5 text-end text-ink">{formatDecimal(r.rate_pct)}%</td>
-                    <td className="mono tabular px-1 py-1.5 text-end text-ink-3">{r.cap_amount ? `${formatDecimal(r.cap_amount)} ${r.cap_currency ?? ""}${r.cap_unit ? `/${r.cap_unit}` : ""}` : "—"}</td>
-                    <td className="px-1 py-1.5 text-ink-3">{r.valid_to ? formatDate(r.valid_to, { day: "numeric", month: "short", year: "numeric" }) : t("classification.open")}</td>
-                    <td className="px-1 py-1.5">{r.verified ? <Pill tone="ok">{t("classification.yes")}</Pill> : <Pill tone="warn">{t("classification.unverified")}</Pill>}</td>
+                    <td data-label={t("classification.rate")} className="mono tabular px-1 py-1.5 text-end text-ink">{formatDecimal(r.rate_pct)}%</td>
+                    <td data-label={t("classification.cap")} className="mono tabular px-1 py-1.5 text-end text-ink-3">{r.cap_amount ? `${formatDecimal(r.cap_amount)} ${r.cap_currency ?? ""}${r.cap_unit ? `/${unitLabel(r.cap_unit)}` : ""}` : "—"}</td>
+                    <td data-label={t("classification.validTo")} className="px-1 py-1.5 text-ink-3">{r.valid_to ? formatDate(r.valid_to, { day: "numeric", month: "short", year: "numeric" }) : t("classification.open")}</td>
+                    <td data-label={t("classification.verified")} className="px-1 py-1.5">{r.verified ? <Pill tone="ok">{t("classification.yes")}</Pill> : <Pill tone="warn">{t("classification.unverified")}</Pill>}</td>
                   </tr>
                 ))}
               </tbody>

@@ -36,7 +36,7 @@ export function PartyOverview({ party: p, readOnly }: { party: PartyDetail; read
         <ul aria-label={t("overview.attention")} className="m-0 flex list-none flex-col gap-2 p-0">
           {o.attention.includes("unverified_bank_accounts") && (
             <li>
-              <Link href={`/parties/${p.id}?tab=bank`} className="flex items-center gap-3 rounded-card border border-warn-line bg-warn-tint px-3.5 py-2.5 text-[13px] text-ink-2 hover:text-ink">
+              <Link href={`/parties/${p.id}?tab=bank`} className="flex items-center gap-3 rounded-card border border-warn-line bg-warn-tint px-3.5 py-2.5 min-h-11 text-[13px] text-ink-2 hover:text-ink">
                 <IconAlert size={15} className="shrink-0 text-warn-ink" aria-hidden="true" />
                 <span className="flex-1">{t("overview.unverifiedBank", { count: o.unverifiedBankAccounts })}</span>
                 <IconChevronRight size={14} className="text-ink-4 rtl:-scale-x-100" aria-hidden="true" />
@@ -45,7 +45,7 @@ export function PartyOverview({ party: p, readOnly }: { party: PartyDetail; read
           )}
           {o.attention.includes("overdue_invoices") && (
             <li>
-              <Link href={`/parties/${p.id}?tab=money`} className="flex items-center gap-3 rounded-card border border-block-line bg-block-tint px-3.5 py-2.5 text-[13px] text-ink-2 hover:text-ink">
+              <Link href={`/parties/${p.id}?tab=money`} className="flex items-center gap-3 rounded-card border border-block-line bg-block-tint px-3.5 py-2.5 min-h-11 text-[13px] text-ink-2 hover:text-ink">
                 <IconAlert size={15} className="shrink-0 text-block-ink" aria-hidden="true" />
                 <span className="flex-1">{t("overview.overdueInvoices", { count: o.overdueInvoices })}</span>
                 <IconChevronRight size={14} className="text-ink-4 rtl:-scale-x-100" aria-hidden="true" />
@@ -151,7 +151,7 @@ export function PartyOverview({ party: p, readOnly }: { party: PartyDetail; read
           <Section
             title={t("overview.primaryContact")}
             actions={
-              <Link href={`/parties/${p.id}?tab=contacts`} className="text-[12.5px] text-action hover:underline">
+              <Link href={`/parties/${p.id}?tab=contacts`} className="text-[12.5px] text-action hover:underline max-md:inline-flex max-md:min-h-11 max-md:items-center">
                 {t("overview.allContacts", { count: p.contacts.length })}
               </Link>
             }
@@ -166,12 +166,12 @@ export function PartyOverview({ party: p, readOnly }: { party: PartyDetail; read
                     </span>
                     {contact.title && <span className="text-ink-4">{contact.title}</span>}
                     {contact.email && (
-                      <a href={`mailto:${contact.email}`} className="block min-h-6 truncate leading-6 text-action hover:underline">
+                      <a href={`mailto:${contact.email}`} className="block min-h-6 truncate leading-6 text-action hover:underline max-md:py-2.5">
                         {contact.email}
                       </a>
                     )}
                     {contact.phone && (
-                      <a href={`tel:${contact.phone}`} className="mono inline-flex min-h-6 items-center text-ink-3" dir="ltr">
+                      <a href={`tel:${contact.phone}`} className="mono inline-flex min-h-6 items-center text-ink-3 max-md:min-h-11" dir="ltr">
                         {contact.phone}
                       </a>
                     )}

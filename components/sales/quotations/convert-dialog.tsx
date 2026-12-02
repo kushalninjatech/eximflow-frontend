@@ -80,7 +80,7 @@ export function ConvertDialog({ open, onClose, q }: { open: boolean; onClose: ()
       <DialogBody className="flex flex-col gap-4">
         {!readiness.ready && <ProblemList tone="block" problems={readiness.problems} />}
         <ScrollX label={t("fields.lines")} className="rounded-control border border-hairline">
-          <table className="w-full min-w-[420px] border-collapse text-[12.5px]">
+          <table className="table-stack w-full min-w-[420px] border-collapse text-[12.5px]">
             <thead>
               <tr className="text-ink-4">
                 <th className="px-3 py-2 text-start font-medium">{t("fields.description")}</th>
@@ -91,23 +91,23 @@ export function ConvertDialog({ open, onClose, q }: { open: boolean; onClose: ()
             <tbody>
               {q.lines.map((l) => (
                 <tr key={l.id} className="border-t border-line-soft">
-                  <td className="px-3 py-2">
+                  <td data-stack="title" className="px-3 py-2">
                     {l.description}
                     {!l.product_id && <span className="ms-2 text-warn-ink">{t("convert.noProduct")}</span>}
                   </td>
-                  <td className="px-3 py-2 text-end">
+                  <td data-label={t("fields.quantity")} className="px-3 py-2 text-end">
                     <Qty value={l.quantity} unit={l.unit} />
                   </td>
-                  <td className="px-3 py-2 text-end">
+                  <td data-label={t("fields.lineTotal")} className="px-3 py-2 text-end">
                     <Amount amount={l.line_total} currency={q.currency} size="sm" />
                   </td>
                 </tr>
               ))}
               <tr className="border-t border-line">
-                <td className="px-3 py-2 font-medium" colSpan={2}>
+                <td data-stack="hide" className="px-3 py-2 font-medium" colSpan={2}>
                   {t("fields.total")} {q.incoterm ? `· ${q.incoterm} ${q.incoterm_place ?? ""}` : ""}
                 </td>
-                <td className="px-3 py-2 text-end font-semibold">
+                <td data-label={`${t("fields.total")}${q.incoterm ? ` · ${q.incoterm} ${q.incoterm_place ?? ""}` : ""}`} className="px-3 py-2 text-end font-semibold">
                   <Amount amount={q.total_amount} currency={q.currency} size="sm" />
                 </td>
               </tr>

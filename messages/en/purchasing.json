@@ -338,7 +338,8 @@
     "record": "Record payment",
     "requested": "{ref} sent for approval",
     "requestedHint": "It shows in Approvals for someone who can decide.",
-    "recorded": "{ref} recorded"
+    "recorded": "{ref} recorded",
+    "referencePlaceholder": "UTR / SWIFT ref"
   },
   "advances": {
     "title": "Advances to the supplier",
@@ -534,7 +535,8 @@
     "reportLabel": "Inspection report · {agency}",
     "notes": "Notes",
     "confirm": "Save inspection",
-    "done": "{ref} saved · lots {status}"
+    "done": "{ref} saved · lots {status}",
+    "agencyPlaceholder": "SGS, Intertek, Bureau Veritas…"
   },
   "coaScreen": {
     "title": "Certificate of analysis · {lot}",

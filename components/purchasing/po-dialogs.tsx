@@ -194,7 +194,7 @@ export function AdvanceDialog({ po, payments, onClose }: { po: PurchaseOrderDeta
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             <DateInput label={t("advance.paidOn")} required value={paidOn} onChange={(v) => setPaidOn(v ?? "")} error={show("paid_on")} />
-            <TextInput label={t("advance.reference")} required mono value={reference} onChange={setReference} error={show("reference")} placeholder="UTR / SWIFT ref" />
+            <TextInput label={t("advance.reference")} required mono value={reference} onChange={setReference} error={show("reference")} placeholder={t("advance.referencePlaceholder")} />
           </div>
         )}
         <Textarea label={t("advance.notes")} value={notes} onChange={setNotes} maxLength={500} optional />

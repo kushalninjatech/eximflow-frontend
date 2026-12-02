@@ -65,7 +65,7 @@ export function HistoryList({ subject, runHref = (id) => `/ai/runs/${id}`, class
               role="radio"
               aria-checked={source === s}
               onClick={() => setSource(s)}
-              className={cn("flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] max-md:h-10", source === s ? "bg-panel font-medium text-ink shadow-tab" : "text-ink-3 hover:text-ink")}
+              className={cn("flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[12.5px] max-md:h-11", source === s ? "bg-panel font-medium text-ink shadow-tab" : "text-ink-3 hover:text-ink")}
             >
               {s === "ai" && <AiMark size={10} className="rounded-[3px]" />}
               {t(`history.sources.${s}`)}
@@ -132,7 +132,7 @@ export function HistoryList({ subject, runHref = (id) => `/ai/runs/${id}`, class
                       {e.summary && <p className={cn("m-0 text-[12.5px]", e.actor_type === "ai" ? "text-ink-2" : "text-ink-3")}>{e.summary}</p>}
                       {(e.diffs?.length ?? 0) > 0 && <DiffView items={e.diffs!.map((d) => ({ field: d.field, label: d.label, old: d.old, new: d.new, masked: d.masked }))} className="rounded-control bg-subtle px-3 py-2" />}
                       {e.ai_run_id && (
-                        <Link href={runHref(e.ai_run_id)} className="inline-flex w-fit items-center gap-1 text-[12.5px]">
+                        <Link href={runHref(e.ai_run_id)} className="inline-flex w-fit items-center gap-1 text-[12.5px] max-md:min-h-11 pointer-coarse:min-h-11">
                           {t("history.viewRun")}
                         </Link>
                       )}
