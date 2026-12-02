@@ -50,6 +50,8 @@ export function PortalShipmentScreen({ id }: { id: string }) {
             </>
           );
         const steps = timeline(s.milestones).map((st, i) => ({ ...st, recorded_by: s.milestones[i]?.recorded_by, note: s.milestones[i]?.note }));
+        const departed = s.milestones.find((m) => m.code === "SAILED")?.actual_at ?? s.atd;
+        const arrived = s.milestones.find((m) => m.code === "ARRIVED")?.actual_at ?? s.ata;
         const canUpload = caps.upload_kinds.length > 0 && s.phase !== "closed";
         const canMilestone = caps.milestone_codes.length > 0 && s.phase !== "closed";
         return (
@@ -84,8 +86,8 @@ export function PortalShipmentScreen({ id }: { id: string }) {
               </div>
               <KeyValueList
                 items={[
-                  { key: "etd", label: s.atd ? t("share.public.departed") : t("share.public.etd"), value: s.atd ? formatDateTime(s.atd) : s.etd ? dateShort(s.etd) : null },
-                  { key: "eta", label: s.ata ? t("share.public.arrived") : t("share.public.eta"), value: s.ata ? formatDateTime(s.ata) : s.eta ? dateShort(s.eta) : null },
+                  { key: "etd", label: departed ? t("share.public.departed") : t("share.public.etd"), value: departed ? formatDateTime(departed) : s.etd ? dateShort(s.etd) : null },
+                  { key: "eta", label: arrived ? t("share.public.arrived") : t("share.public.eta"), value: arrived ? formatDateTime(arrived) : s.eta ? dateShort(s.eta) : null },
                   { key: "carrier", label: t("share.public.carrier"), value: s.carrier },
                   { key: "vessel", label: s.mode === "air" ? t("share.public.flight") : t("share.public.vessel"), value: [s.vessel, s.voyage].filter(Boolean).join(" · ") || null },
                   { key: "goods", label: t("portal.shipment.goods"), value: s.goods, wide: true },

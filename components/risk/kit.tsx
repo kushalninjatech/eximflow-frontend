@@ -67,13 +67,13 @@ const TILE_TONE: Record<Tone, string> = {
 export function SummaryTile({ label, children, hint, tone = "neutral", onClick, active, loading }: { label: string; children: ReactNode; hint?: ReactNode; tone?: Tone; onClick?: () => void; active?: boolean; loading?: boolean }) {
   const body = (
     <>
-      <span className="text-[12px] font-medium text-ink-4">{label}</span>
-      <span className="text-[20px] font-semibold leading-7 tracking-[-0.01em] text-ink tabular">{loading ? <span className="skeleton inline-block h-6 w-16 rounded-chip" /> : children}</span>
-      {hint && <span className="text-[12px] text-ink-4">{hint}</span>}
+      <span className="text-[12px] font-medium leading-4 text-ink-3">{label}</span>
+      <span className="text-[17px] font-semibold leading-6 tracking-[-0.01em] text-ink tabular sm:text-[20px] sm:leading-7">{loading ? <span className="skeleton inline-block h-6 w-16 rounded-chip" /> : children}</span>
+      {hint && <span className="text-[12px] text-ink-3 max-sm:hidden">{hint}</span>}
     </>
   );
   const cls = cn(
-    "flex min-w-0 flex-col items-start gap-1 rounded-card border border-hairline bg-panel px-4 py-3 text-start shadow-raise transition-colors duration-150",
+    "flex min-w-0 flex-col items-start gap-1 rounded-card border border-hairline bg-panel px-3 py-2.5 text-start sm:px-4 sm:py-3 shadow-raise transition-colors duration-150",
     TILE_TONE[tone],
     onClick && "press hover:border-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
     active && "ring-2 ring-action/40",

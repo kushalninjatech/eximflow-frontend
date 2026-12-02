@@ -70,6 +70,9 @@ export function PublicShareScreen({ token }: { token: string }) {
   const steps = timeline(sh.milestones);
   const pct = progressPct(sh.milestones);
   const latest = latestMilestone(sh.milestones);
+  // The recorded milestone is the truth the timeline shows; the shipment's ATD/ATA fill in when it's missing.
+  const departed = sh.milestones.find((m) => m.code === "SAILED")?.actual_at ?? sh.atd;
+  const arrived = sh.milestones.find((m) => m.code === "ARRIVED")?.actual_at ?? sh.ata;
   const onDownload = async (id: string) => {
     setBusy(id);
     try {
@@ -128,8 +131,8 @@ export function PublicShareScreen({ token }: { token: string }) {
           </div>
           <KeyValueList
             items={[
-              { key: "etd", label: sh.atd ? t("share.public.departed") : t("share.public.etd"), value: sh.atd ? formatDateTime(sh.atd) : sh.etd ? dateLong(sh.etd) : null },
-              { key: "eta", label: sh.ata ? t("share.public.arrived") : t("share.public.eta"), value: sh.ata ? formatDateTime(sh.ata) : sh.eta ? dateLong(sh.eta) : null },
+              { key: "etd", label: departed ? t("share.public.departed") : t("share.public.etd"), value: departed ? formatDateTime(departed) : sh.etd ? dateLong(sh.etd) : null },
+              { key: "eta", label: arrived ? t("share.public.arrived") : t("share.public.eta"), value: arrived ? formatDateTime(arrived) : sh.eta ? dateLong(sh.eta) : null },
               { key: "carrier", label: t("share.public.carrier"), value: sh.carrier },
               { key: "vessel", label: sh.mode === "air" ? t("share.public.flight") : t("share.public.vessel"), value: [sh.vessel, sh.voyage].filter(Boolean).join(" · ") || null },
             ]}

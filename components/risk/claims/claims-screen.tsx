@@ -216,7 +216,7 @@ export function ClaimsScreen() {
       >
         {(view) => (
           <div className="flex flex-col gap-4">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
               <SummaryTile
                 label={t("claims.summary.againstUs", { count: summary.received_open })}
                 tone={summary.received_open ? "warn" : "neutral"}
@@ -278,6 +278,22 @@ export function ClaimsScreen() {
                 sorting="client"
                 rowHref={(r) => `/claims/${r.id}`}
                 rowMuted={(r) => !!r.archived_at}
+                renderCard={(r) => (
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="mono text-[12.5px] font-medium text-ink-3">{r.ref}</span>
+                      <MoneyText amount={r.claimed.amount} currency={r.claimed.currency} />
+                    </span>
+                    <span className="truncate text-[14px] font-medium text-ink">{r.title}</span>
+                    <span className="flex min-w-0 items-center justify-between gap-2 text-[12.5px]">
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <StatusText tone={statusTone(r.status)}>{t(`claims.status.${r.status}`)}</StatusText>
+                        {r.settlement_pending && <IconClock size={13} className="shrink-0 text-warn-ink" aria-label={t("claims.col.needsApproval")} />}
+                      </span>
+                      <span className="truncate text-ink-3">{r.counterparty.name}</span>
+                    </span>
+                  </span>
+                )}
                 rowActions={(r) => [{ id: "open", label: t("claims.actions.open"), onSelect: () => router.push(`/claims/${r.id}`) }]}
                 selectable={false}
                 fill={false}

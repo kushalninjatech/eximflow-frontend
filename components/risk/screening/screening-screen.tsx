@@ -188,7 +188,7 @@ export function ScreeningScreen() {
         isEmpty={all.query.isLoading ? undefined : false}
       >
         <div className="flex flex-col gap-4">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-3 gap-2 sm:gap-3">
             <SummaryTile
               label={t("screening.summary.pendingLabel")}
               tone={summary.pending_matches > 0 ? "warn" : "neutral"}
@@ -239,6 +239,19 @@ export function ScreeningScreen() {
               getRowId={(r) => r.id}
               sorting="client"
               onRowOpen={(r) => setOpen(r.id)}
+              renderCard={(r) => (
+                <span className="flex min-w-0 flex-1 flex-col gap-1" dir="auto">
+                  <span className="flex items-center justify-between gap-2">
+                    <PartyChip name={r.party_name} country={r.party_country} />
+                    <span className="mono shrink-0 text-[12px] text-ink-4">{formatRelative(r.screened_at, now)}</span>
+                  </span>
+                  <span className="text-[12.5px] text-ink-3">{t(`screening.trigger.${r.trigger}`)}{r.context ? ` · ${r.context.ref}` : ""}</span>
+                  <span className="flex items-center justify-between gap-2 text-[12.5px]">
+                    <StatusText tone={screeningTone(r)}>{t(`screening.status.${r.status}`)}</StatusText>
+                    {r.pending_count > 0 && <span className="font-medium text-warn-ink">{t("screening.pendingOf", { pending: r.pending_count, count: r.match_count })}</span>}
+                  </span>
+                </span>
+              )}
               selectable={false}
               fill={false}
               persistKey="risk-screening"
