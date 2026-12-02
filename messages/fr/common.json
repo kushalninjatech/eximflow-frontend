@@ -1,0 +1,127 @@
+{
+  "actions": {
+    "save": "Enregistrer les modifications",
+    "saving": "Enregistrement…",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "back": "Retour",
+    "edit": "Modifier",
+    "create": "Créer",
+    "archive": "Archiver",
+    "restore": "Restaurer",
+    "delete": "Supprimer",
+    "retry": "Réessayer",
+    "reload": "Recharger",
+    "copy": "Copier",
+    "copied": "Copié",
+    "open": "Ouvrir",
+    "more": "Plus",
+    "showMore": "Afficher plus",
+    "showLess": "Afficher moins",
+    "loadMore": "Charger plus",
+    "clearFilters": "Effacer les filtres",
+    "discard": "Abandonner les modifications",
+    "keepEditing": "Continuer la modification",
+    "signOut": "Se déconnecter"
+  },
+  "values": {
+    "notStated": "Non renseigné",
+    "hiddenForRole": "Masqué pour votre rôle",
+    "none": "Aucun",
+    "yes": "Oui",
+    "no": "Non",
+    "unknown": "Inconnu"
+  },
+  "states": {
+    "loading": "Chargement…",
+    "empty": "Rien ici pour l’instant",
+    "noResults": "Aucun résultat ne correspond à ces filtres",
+    "offline": "Vous êtes hors ligne. Les modifications seront synchronisées à la reconnexion.",
+    "reconnecting": "Reconnexion…",
+    "live": "En direct",
+    "archived": "Archivé",
+    "aiOff": "L’IA est désactivée pour cet espace de travail"
+  },
+  "errors": {
+    "title": "Un problème est survenu",
+    "network": "Impossible de joindre EximFlow. Vérifiez votre connexion et réessayez.",
+    "unauthenticated": "Votre session a expiré. Reconnectez-vous pour continuer.",
+    "forbidden": "Votre rôle ne le permet pas. Demandez l’accès à un administrateur.",
+    "costs_hidden": "Votre rôle ne permet pas de voir les coûts fournisseurs.",
+    "not_found": "Cet enregistrement n’existe pas ou a été supprimé.",
+    "has_dependents": "Cet élément est encore utilisé par des travaux en cours. Clôturez-les ou déplacez-les d’abord.",
+    "archived": "Cet enregistrement est archivé. Restaurez-le pour le modifier.",
+    "ai_disabled": "Cette fonction d’IA est désactivée pour votre espace de travail.",
+    "conflict": "Cette action entre en conflit avec l’état actuel de l’enregistrement. Rechargez et réessayez.",
+    "precondition_failed": "Quelqu’un d’autre a modifié cet élément pendant votre saisie. Consultez sa version, puis enregistrez à nouveau.",
+    "precondition_required": "Rechargez l’enregistrement avant de le modifier.",
+    "validation": "Certains champs sont à vérifier.",
+    "too_large": "Ce fichier est trop volumineux.",
+    "rate_limited": "Trop de requêtes. Patientez un instant et réessayez.",
+    "unavailable": "Un service connecté ne répond pas. Réessayez dans une minute.",
+    "server": "EximFlow a rencontré un problème de son côté. Réessayez dans une minute.",
+    "unknown": "Un problème est survenu. Réessayez.",
+    "reference": "Référence {traceId}",
+    "conflictVersion": "La version {version} est la plus récente."
+  },
+  "time": {
+    "now": "maintenant",
+    "overdue": "En retard",
+    "missed": "Manqué de {duration}",
+    "inDuration": "dans {duration}",
+    "agoDuration": "il y a {duration}"
+  },
+  "count": {
+    "items": "{count, plural, =0 {Aucun élément} one {# élément} other {# éléments}}",
+    "selected": "{count, plural, one {# sélectionné} other {# sélectionnés}}"
+  },
+  "theme": {
+    "label": "Thème",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre"
+  },
+  "density": {
+    "label": "Densité des lignes",
+    "comfortable": "Confortable",
+    "compact": "Compacte"
+  },
+  "language": {
+    "label": "Langue"
+  },
+  "permission": {
+    "hidden": "Masqué pour votre rôle",
+    "noAccess": "Vous n’avez pas accès à cet élément",
+    "askAdmin": "Demandez à un administrateur de l’espace de travail de modifier votre rôle."
+  },
+  "stream": {
+    "connected": "Mises à jour en direct activées",
+    "connecting": "Connexion…",
+    "reconnecting": "Reconnexion…",
+    "offline": "Mises à jour en direct en pause",
+    "attention": {
+      "approval": "Nouvelle validation en attente : {title}",
+      "approvalGeneric": "Nouvelle validation en attente",
+      "reset": "Mises à jour en direct rattrapées. La page a été actualisée."
+    },
+    "view": "Voir"
+  },
+  "format": {
+    "confident": "Confiance de {percent} %",
+    "baseEquivalent": "{amount} au taux de {rate} le {date}",
+    "overdue": "en retard de {duration}",
+    "duration": {
+      "dh": "{d} j {h} h",
+      "d": "{d} j",
+      "hm": "{h} h {m} min",
+      "m": "{m} min"
+    },
+    "greeting": {
+      "morning": "Bonjour",
+      "afternoon": "Bonjour",
+      "evening": "Bonsoir"
+    },
+    "inZone": "{time} {zone}",
+    "yourTime": "{time} (votre heure)"
+  }
+}

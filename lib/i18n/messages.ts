@@ -14,6 +14,7 @@ export const enMessages: Messages = en;
  */
 const catalogues: Partial<Record<Locale, () => Promise<{ default: Partial<Record<keyof Messages, MessageTree>> }>>> = {
   es: () => import("@/messages/es"),
+  fr: () => import("@/messages/fr"),
 };
 
 /** Deep-merges `over` onto `base` (strings in `over` win; missing keys keep English). */

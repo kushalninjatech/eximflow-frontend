@@ -1,0 +1,309 @@
+{
+  "title": "Mes tâches",
+  "noun": "tâches",
+  "search": "Rechercher des tâches",
+  "loadMore": "Charger plus de tâches",
+  "actions": {
+    "new": "Nouvelle tâche",
+    "newKw": "ajouter tâche à faire rappel relance"
+  },
+  "scopes": {
+    "label": "Tâches de qui",
+    "mine": "Les miennes",
+    "team": "Équipe",
+    "unassigned": "Non attribuées",
+    "overdue": "En retard",
+    "done": "Terminées"
+  },
+  "groupBy": {
+    "due": "Échéance",
+    "record": "Enregistrement",
+    "status": "Statut"
+  },
+  "groups": {
+    "noRecord": "Sans enregistrement"
+  },
+  "buckets": {
+    "overdue": "En retard",
+    "today": "Aujourd’hui",
+    "tomorrow": "Demain",
+    "this_week": "Cette semaine",
+    "later": "Plus tard",
+    "no_date": "Sans échéance",
+    "closed": "Terminées"
+  },
+  "status": {
+    "open": "Ouverte",
+    "in_progress": "En cours",
+    "waiting_external": "En attente de tiers",
+    "blocked": "Bloquée",
+    "done": "Terminée",
+    "cancelled": "Annulée"
+  },
+  "priority": {
+    "urgent": "Urgente",
+    "high": "Haute",
+    "normal": "Normale",
+    "low": "Basse"
+  },
+  "source": {
+    "ai": "Suggérée par l’IA",
+    "aiCreated": "Créée par Relances",
+    "timer": "Créée par un minuteur d’échéance",
+    "tracking": "Créée par Suivi en direct"
+  },
+  "sources": {
+    "manual": "Personnes",
+    "ai": "IA",
+    "timer": "Minuteurs d’échéance",
+    "tracking": "Suivi en direct"
+  },
+  "recordTypes": {
+    "shipment": "Expédition",
+    "sales_order": "Commande client",
+    "purchase_order": "Bon de commande",
+    "quotation": "Devis",
+    "invoice": "Facture",
+    "party": "Tiers",
+    "letter_of_credit": "Crédit documentaire",
+    "document": "Document"
+  },
+  "quick": {
+    "urgent": "Urgentes et hautes",
+    "week": "À échéance cette semaine",
+    "blocked": "Bloquées ou en attente",
+    "ai": "De l’IA"
+  },
+  "fields": {
+    "title": "Tâche",
+    "status": "Statut",
+    "priority": "Priorité",
+    "assignee": "Responsable",
+    "due": "Échéance",
+    "remind": "Me rappeler",
+    "remindDone": "Les tâches terminées n’envoient pas de rappels.",
+    "detail": "Détails",
+    "detailPlaceholder": "Ce qu’il faut faire, liens, qui contacter",
+    "noDate": "Sans date",
+    "record": "Enregistrement",
+    "recordType": "Type d’enregistrement",
+    "source": "Créée par"
+  },
+  "row": {
+    "complete": "Terminer « {title} »",
+    "reopen": "Rouvrir « {title} »",
+    "select": "Sélectionner « {title} »",
+    "overdue": "En retard · {when}",
+    "checklistLabel": "Liste de contrôle : {done} sur {total} effectués",
+    "archived": "Archivée",
+    "aiOwner": "Prise en charge par l’IA",
+    "unassigned": "Non attribuée",
+    "swipeHint": "Terminer",
+    "noDue": "Sans échéance"
+  },
+  "keys": {
+    "next": "Tâche suivante",
+    "prev": "Tâche précédente",
+    "complete": "Terminer ou rouvrir la tâche",
+    "open": "Ouvrir la tâche",
+    "assign": "Attribuer la tâche",
+    "due": "Modifier l’échéance",
+    "select": "Sélectionner la tâche",
+    "short": {
+      "move": "déplacer",
+      "complete": "terminer",
+      "open": "ouvrir",
+      "assign": "attribuer",
+      "due": "échéance",
+      "select": "sélectionner",
+      "new": "nouvelle tâche"
+    },
+    "label": "Raccourcis clavier"
+  },
+  "toast": {
+    "completed": "« {title} » terminée",
+    "reload": "Recharger",
+    "bulkCompleted": "{count, plural, one {# tâche terminée} other {# tâches terminées}}",
+    "bulkAssigned": "{count, plural, one {# tâche réattribuée} other {# tâches réattribuées}}",
+    "bulkRescheduled": "{count, plural, one {# tâche replanifiée} other {# tâches replanifiées}}",
+    "bulkPriority": "{count, plural, one {Priorité définie sur # tâche} other {Priorité définie sur # tâches}}",
+    "bulkArchived": "{count, plural, one {# tâche archivée} other {# tâches archivées}}",
+    "bulkPartial": "{ok} effectuées · {failed, plural, one {# n’a pas pu être modifiée (quelqu’un d’autre l’a modifiée). Elle reste sélectionnée.} other {# n’ont pas pu être modifiées (quelqu’un d’autre les a modifiées). Elles restent sélectionnées.}}"
+  },
+  "bulk": {
+    "complete": "Terminer",
+    "allDone": "Ces tâches sont déjà terminées",
+    "assign": "Réattribuer…",
+    "reschedule": "Replanifier…",
+    "priority": "Définir la priorité…",
+    "archive": "Archiver",
+    "assignTitle": "{count, plural, one {Réattribuer # tâche} other {Réattribuer # tâches}}",
+    "rescheduleTitle": "{count, plural, one {Replanifier # tâche} other {Replanifier # tâches}}",
+    "priorityTitle": "{count, plural, one {Définir la priorité de # tâche} other {Définir la priorité de # tâches}}",
+    "assignApply": "{count, plural, one {Réattribuer la tâche} other {Réattribuer # tâches}}",
+    "rescheduleApply": "{count, plural, one {Replanifier la tâche} other {Replanifier # tâches}}",
+    "priorityApply": "{count, plural, one {Définir la priorité} other {Définir la priorité de # tâches}}"
+  },
+  "board": {
+    "label": "Tâches par statut",
+    "empty": "Aucune tâche",
+    "readOnly": "Votre rôle ne permet pas de modifier les tâches."
+  },
+  "empty": {
+    "filtered": "Aucune tâche ne correspond à ces filtres",
+    "mine": {
+      "title": "Rien sur votre liste",
+      "body": "Les tâches que vous créez ou qui vous sont attribuées arrivent ici, triées par échéance."
+    },
+    "team": {
+      "title": "L’équipe n’a aucune tâche ouverte",
+      "body": "Les tâches ouvertes de toutes les expéditions, commandes et tous les tiers s’affichent ici."
+    },
+    "unassigned": {
+      "title": "Chaque tâche a un responsable",
+      "body": "Les tâches que personne n’a encore prises s’affichent ici."
+    },
+    "overdue": {
+      "title": "Rien n’est en retard",
+      "body": "Les tâches ouvertes dont l’échéance est dépassée s’affichent ici."
+    },
+    "done": {
+      "title": "Aucune tâche terminée pour l’instant",
+      "body": "Les tâches que vous terminez arrivent ici."
+    }
+  },
+  "drawer": {
+    "title": "Tâche",
+    "noun": "tâche",
+    "notFound": "Cette tâche n’existe pas ou a été supprimée.",
+    "loadFailed": "Impossible de charger cette tâche. Réessayez.",
+    "more": "Autres actions sur la tâche",
+    "copyLink": "Copier le lien",
+    "linkCopied": "Lien vers la tâche copié",
+    "archive": "Archiver la tâche",
+    "archived": "« {title} » archivée",
+    "restore": "Restaurer",
+    "archivedBanner": "Archivée le {when}. Restaurez-la pour la modifier.",
+    "tabsLabel": "Commentaires et historique",
+    "comments": "Commentaires",
+    "history": "Historique",
+    "created": "Créée {when}",
+    "completedAt": "terminée {when}",
+    "overdue": "En retard",
+    "close": "Fermer",
+    "complete": "Terminer la tâche",
+    "reopen": "Rouvrir la tâche"
+  },
+  "checklist": {
+    "title": "Liste de contrôle",
+    "progress": "{done} sur {total} effectués",
+    "remove": "Retirer « {label} »",
+    "add": "Nouvel élément de liste",
+    "addPlaceholder": "Ajoutez un élément et appuyez sur Entrée",
+    "addButton": "Ajouter l’élément"
+  },
+  "create": {
+    "title": "Nouvelle tâche",
+    "titlePlaceholder": "Appeler l’acheteur au sujet de la modification du crédit documentaire",
+    "recordPlaceholder": "Expédition, commande, tiers…",
+    "checklistHint": "Un élément par ligne",
+    "another": "En créer une autre",
+    "cancel": "Annuler",
+    "submit": "Créer la tâche",
+    "created": "« {title} » créée"
+  },
+  "errors": {
+    "titleRequired": "Donnez un nom à la tâche",
+    "recordRequired": "Choisissez l’enregistrement concerné par cette tâche",
+    "remindPast": "Choisissez une heure de rappel dans le futur",
+    "checklistFull": "Une liste de contrôle peut contenir jusqu’à {max} éléments"
+  },
+  "anchors": {
+    "booking_confirmed": "Réservation confirmée",
+    "si_cutoff": "Date limite SI",
+    "vgm_cutoff": "Date limite VGM",
+    "cy_cutoff": "Date limite CY",
+    "etd": "ETD",
+    "eta": "ETA",
+    "delivered": "Livrée"
+  },
+  "anchorsShort": {
+    "booking_confirmed": "Réservation",
+    "si_cutoff": "SI",
+    "vgm_cutoff": "VGM",
+    "cy_cutoff": "CY",
+    "etd": "ETD",
+    "eta": "ETA",
+    "delivered": "Livraison"
+  },
+  "playbooks": {
+    "title": "Procédures types",
+    "meta": "Modèles de tâches pour les expéditions",
+    "intro": "Une procédure type ajoute les mêmes tâches à chaque expédition concernée, avec des échéances calculées à partir des dates de l’expédition, par exemple la VGM un jour avant la date limite VGM.",
+    "new": "Nouvelle procédure type",
+    "showArchived": "Afficher les archivées",
+    "empty": "Aucune procédure type pour l’instant",
+    "emptyBody": "Créez-en une pour les étapes que vous répétez à chaque expédition.",
+    "steps": "{count, plural, one {# étape} other {# étapes}}",
+    "updated": "Mise à jour {when}",
+    "archived": "Archivée",
+    "actions": "Actions pour {name}",
+    "apply": "Appliquer à une expédition…",
+    "archive": "Archiver",
+    "archiveTitle": "Archiver « {name} » ?",
+    "archiveBody": "Les tâches déjà créées restent sur leurs expéditions. Les procédures types archivées ne peuvent pas être appliquées.",
+    "archiveConfirm": "Archiver la procédure type",
+    "archivedToast": "« {name} » archivée",
+    "timeline": "Étapes dans l’ordre",
+    "offsetChip": "{anchor} {direction, select, before {−} other {+}}{count} j",
+    "editorHint": "Les échéances sont calculées à partir des dates de l’expédition, dans le fuseau horaire de l’espace de travail.",
+    "name": "Nom",
+    "appliesTo": "S’applique à",
+    "appliesToPlaceholder": "Export · FCL",
+    "description": "Description",
+    "stepsTitle": "Étapes",
+    "stepTitle": "Tâche",
+    "anchor": "Compté à partir de",
+    "offset": "Jours",
+    "hour": "Heure",
+    "shipmentOwner": "Responsable de l’expédition",
+    "removeStep": "Supprimer l’étape {n}",
+    "addStep": "Ajouter une étape",
+    "stepSummary": "{count, plural, =0 {Le jour de} one {# jour {direction, select, before {avant} other {après}}} other {# jours {direction, select, before {avant} other {après}}}} {anchor}, à {hour} h",
+    "save": "Enregistrer la procédure type",
+    "create": "Créer la procédure type",
+    "saved": "« {name} » enregistrée",
+    "created": "« {name} » créée",
+    "errors": {
+      "name": "Donnez un nom à la procédure type",
+      "nameTaken": "Une autre procédure type porte déjà ce nom",
+      "stepTitle": "Donnez un nom à la tâche",
+      "offset": "Entre −365 et 365 jours",
+      "hour": "Une heure de 0 à 23",
+      "noSteps": "Ajoutez au moins une étape"
+    }
+  },
+  "apply": {
+    "title": "Appliquer une procédure type",
+    "description": "Choisissez une expédition et une procédure type pour prévisualiser les tâches ajoutées.",
+    "descriptionFor": "Prévisualisez les tâches que la procédure type ajoute à {ref}.",
+    "shipment": "Expédition",
+    "shipmentPlaceholder": "Rechercher des expéditions",
+    "playbook": "Procédure type",
+    "playbookPlaceholder": "Choisissez une procédure type",
+    "previewCaption": "Tâches que la procédure type va créer",
+    "colTask": "Tâche",
+    "colDue": "Échéance",
+    "colOwner": "Responsable",
+    "checklist": "{count, plural, one {# élément de liste} other {# éléments de liste}}",
+    "inPast": "Déjà passée",
+    "whenKnown": "Quand {anchor} sera connu",
+    "summary": "{count, plural, =0 {Aucune tâche ne peut encore être datée.} one {# tâche sera créée.} other {# tâches seront créées.}}",
+    "waitingNote": "{count, plural, one {# attend sa date.} other {# attendent leurs dates.}}",
+    "alreadyNote": "{count, plural, one {# a déjà été appliquée.} other {# ont déjà été appliquées.}}",
+    "pastNote": "Certaines échéances sont déjà passées ; elles s’afficheront en retard.",
+    "submit": "{count, plural, =0 {Créer les tâches} one {Créer # tâche} other {Créer # tâches}}",
+    "done": "{count, plural, =0 {Aucune nouvelle tâche ajoutée} one {# tâche ajoutée} other {# tâches ajoutées}}",
+    "readOnly": "Votre rôle ne permet pas d’ajouter des tâches aux expéditions."
+  }
+}

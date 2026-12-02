@@ -1,0 +1,209 @@
+{
+  "title": "Configurer {name}",
+  "subtitle": "Environ 15 minutes",
+  "finishLater": "Terminer plus tard",
+  "stepsLabel": "Étapes de configuration",
+  "stepOf": "Étape {n} sur {total}",
+  "percent": "{pct} % effectués",
+  "optional": "Facultatif",
+  "required": "Nécessaire pour les documents",
+  "lastStep": "Tout est prêt",
+  "help": "Tout ceci reste modifiable plus tard dans les Paramètres.",
+  "loading": "Chargement",
+  "back": "Retour",
+  "skip": "Passer pour l’instant",
+  "continue": "Continuer",
+  "cancel": "Annuler",
+  "stepDone": "Terminé",
+  "status": {
+    "done": "Terminé",
+    "skipped": "Passé",
+    "todo": "À faire"
+  },
+  "finishStep": "Terminer cette étape",
+  "checklistTitle": "Une fois sur place",
+  "requiredLeft": "Les informations de la société et un compte bancaire sont nécessaires avant d’émettre des documents.",
+  "open": "Ouvrir mon espace de travail",
+  "steps": {
+    "company": {
+      "short": "Informations de la société",
+      "title": "Votre société",
+      "body": "Les informations imprimées sur chaque document : raison sociale, adresse, identifiants exigés par votre pays, et la façon dont l’argent et le temps sont comptés.",
+      "needed": "Enregistrez d’abord les informations de votre société."
+    },
+    "bank": {
+      "short": "Compte bancaire",
+      "title": "Où vos acheteurs vous paient",
+      "body": "Le compte imprimé sur les proformas et les factures. Ajoutez-en un par devise d’encaissement.",
+      "needed": "Ajoutez d’abord un compte bancaire."
+    },
+    "team": {
+      "short": "Équipe",
+      "title": "Invitez votre équipe",
+      "body": "Chaque personne reçoit un rôle qui détermine ce qu’elle peut voir et valider. Vous pouvez le faire plus tard.",
+      "needed": ""
+    },
+    "import": {
+      "short": "Importer des données",
+      "title": "Importez vos tiers et vos produits",
+      "body": "Chargez les tableurs que vous tenez déjà. Les colonnes sont rapprochées pour vous ; rien n’est créé tant que vous n’avez pas confirmé.",
+      "needed": ""
+    },
+    "connect": {
+      "short": "E-mail et WhatsApp",
+      "title": "Connectez les canaux où vivent vos expéditions",
+      "body": "Connectez votre messagerie et WhatsApp pour que les messages arrivent sur la bonne opération. Rien n’est envoyé sans votre validation.",
+      "needed": ""
+    },
+    "lanes": {
+      "short": "Routes commerciales",
+      "title": "Ce que vous expédiez, et où",
+      "body": "Vos principaux produits et destinations déterminent les documents nécessaires à chaque expédition et les packs pays activés.",
+      "needed": ""
+    },
+    "ready": {
+      "short": "Prêt",
+      "title": "Vous êtes prêt",
+      "body": "Voici ce qui est configuré. Tout ce qui a été passé peut être terminé depuis les Paramètres.",
+      "needed": ""
+    }
+  },
+  "company": {
+    "title": "Informations de la société",
+    "legalName": "Raison sociale",
+    "legalNameHelp": "Exactement comme enregistrée ; imprimée sur les documents.",
+    "name": "Nom sous lequel on vous connaît",
+    "tradeName": "Nom commercial",
+    "howYouTrade": "Votre activité",
+    "roles": {
+      "exporter": "Exportateur",
+      "importer": "Importateur",
+      "trader": "Négociant international"
+    },
+    "address": "Adresse du siège",
+    "country": "Pays",
+    "line1": "Adresse",
+    "city": "Ville",
+    "postalCode": "Code postal",
+    "moneyTime": "Argent et temps",
+    "baseCurrency": "Devise de référence",
+    "fyStart": "L’exercice commence en",
+    "timezone": "Fuseau horaire",
+    "badZone": "Choisissez un fuseau horaire dans la liste.",
+    "save": "Enregistrer les informations de la société",
+    "saved": "Informations de la société enregistrées",
+    "noPermission": "Les propriétaires et administrateurs renseignent les informations de la société. Vous pouvez consulter, puis continuer quand ils auront terminé.",
+    "preview": "Rendu à l’impression",
+    "previewDoc": "Facture proforma",
+    "previewFy": "Exercice {fy} · montants en {currency}",
+    "registrations": "Immatriculations",
+    "registrationsMeta": "Ce que demande le pack {country}. Les numéros sont vérifiés pendant la saisie.",
+    "saveRegistrations": "Enregistrer les immatriculations"
+  },
+  "bank": {
+    "added": "{count, plural, one {# compte ajouté} other {# comptes ajoutés}}",
+    "default": "Par défaut",
+    "another": "Ajouter une autre devise",
+    "formTitle": "Compte bancaire",
+    "formMeta": "Le premier compte dans une devise devient automatiquement celui par défaut.",
+    "save": "Ajouter le compte bancaire",
+    "saved": "Compte bancaire ajouté",
+    "noPermission": "La finance ou le propriétaire ajoute les comptes bancaires. Partagez cette étape avec eux : ils peuvent ouvrir « Configurer l’espace de travail » depuis leur menu."
+  },
+  "team": {
+    "invite": "Inviter des personnes",
+    "inviteMeta": "Collez les adresses ; choisissez un rôle pour elles.",
+    "already": "{count, plural, one {# personne} other {# personnes}} pour l’instant",
+    "invited": "Invitée",
+    "noPermission": "Les propriétaires et administrateurs invitent les personnes."
+  },
+  "import": {
+    "kinds": {
+      "parties": "Tiers",
+      "products": "Produits",
+      "contacts": "Contacts"
+    },
+    "kindHelp": {
+      "parties": "Acheteurs, fournisseurs, transitaires et banques.",
+      "products": "Références avec codes SH, unités et origine.",
+      "contacts": "Les personnes chez vos tiers, avec e-mail et téléphone."
+    },
+    "start": "Lancer l’import",
+    "planned": "Bientôt disponible : {list}.",
+    "help": "Besoin d’aide ? Notre équipe peut importer vos données pour vous.",
+    "done": "Déjà importé",
+    "plannedKinds": {
+      "price_lists": "listes de prix",
+      "open_orders": "commandes en cours",
+      "open_shipments": "expéditions en cours",
+      "open_invoices": "factures en cours",
+      "open_realisation_entries": "rapatriements en cours",
+      "open_lcs": "crédits documentaires en cours"
+    }
+  },
+  "connect": {
+    "note": "Chaque personne pourra connecter sa propre messagerie plus tard depuis les Paramètres. Vous utilisez Tally ?",
+    "tally": "Installer le connecteur Tally",
+    "noPermission": "Les propriétaires et administrateurs connectent les services."
+  },
+  "lanes": {
+    "suggested": "Suggéré par l’IA",
+    "suggestedBody": "D’après les expéditions que vous avez importées. Corrigez ce qui ne va pas.",
+    "product": "Produit",
+    "hs": "Chapitre SH",
+    "destination": "Destination",
+    "incoterm": "Incoterm",
+    "mode": "Transport",
+    "remove": "Supprimer la route {n}",
+    "add": "Ajouter une route",
+    "save": "Enregistrer les routes",
+    "saveWithPacks": "{count, plural, one {Enregistrer les routes et activer # pack pays} other {Enregistrer les routes et activer # packs pays}}",
+    "saved": "{count, plural, =0 {Routes enregistrées} one {Routes enregistrées ; # pack pays activé} other {Routes enregistrées ; # packs pays activés}}",
+    "packs": "Packs pays nécessaires à ces routes :",
+    "categories": {
+      "chemicals": "Chimie",
+      "pharma": "Pharmacie",
+      "textiles": "Textile",
+      "agri": "Agriculture",
+      "food": "Alimentaire",
+      "engineering": "Mécanique",
+      "ceramics": "Céramique",
+      "electronics": "Électronique",
+      "other": "Autre"
+    },
+    "modes": {
+      "sea": "Maritime",
+      "air": "Aérien",
+      "road": "Routier",
+      "rail": "Ferroviaire"
+    },
+    "stages": {
+      "planning": "Planification",
+      "booking": "Réservation",
+      "docs": "Documents",
+      "customs": "Douane",
+      "at_sea": "En mer",
+      "arrived": "Arrivé",
+      "payment": "Paiement"
+    },
+    "errors": {
+      "hs": "De 2 à 8 chiffres.",
+      "destination": "Choisissez la destination."
+    },
+    "previewTitle": "Documents nécessaires à cette route",
+    "previewMeta": "De {from} à {to}",
+    "previewEmpty": "Choisissez une destination",
+    "pickDestination": "Choisissez une destination pour voir les documents.",
+    "previewFoot": "{count, plural, one {# document} other {# documents}} issus de {packs}"
+  },
+  "checklist": {
+    "title": "Premiers pas",
+    "progress": "{done} sur {total} effectués",
+    "dismiss": "Masquer la liste",
+    "resume": "Terminer la configuration",
+    "first_quote": "Envoyer votre premier devis",
+    "first_shipment": "Ouvrir votre première expédition",
+    "first_document": "Générer votre premier document",
+    "invite_team": "Inviter votre équipe"
+  }
+}

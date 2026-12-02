@@ -1,4 +1,58 @@
 {
+  "ui": {
+    "gallery": {
+      "title": "Modèles d’impression",
+      "subtitle": "Vingt documents commerciaux, imprimables en A4 ou Letter dans sept langues.",
+      "search": "Rechercher un modèle ou un identifiant PRN",
+      "searchLabel": "Rechercher un modèle",
+      "previewIn": "Aperçu en",
+      "all": "Tous",
+      "count": "{count, plural, one {# modèle} other {# modèles}}",
+      "samples": "{count, plural, one {# exemple} other {# exemples}}",
+      "open": "Ouvrir {title}",
+      "emptyTitle": "Aucun modèle ne correspond à « {query} »",
+      "emptyBody": "Essayez un nom de document comme « facture », un identifiant d’écran comme PRN-04, ou un pays.",
+      "clear": "Effacer la recherche",
+      "pages": "Les en-têtes se répètent sur chaque page et les totaux sont reportés",
+      "back": "Documents",
+      "groupLabel": "Famille de documents"
+    },
+    "group": {
+      "sales": "Ventes",
+      "shipping": "Expédition",
+      "bank": "Banque",
+      "compliance": "Conformité"
+    },
+    "preview": {
+      "back": "Tous les modèles",
+      "language": "Langue du document",
+      "paper": "Papier",
+      "zoom": "Zoom",
+      "zoomIn": "Zoom avant",
+      "zoomOut": "Zoom arrière",
+      "fit": "Ajuster à la largeur",
+      "print": "Imprimer ou enregistrer en PDF",
+      "printShort": "Imprimer",
+      "sample": "Exemple",
+      "pages": "{count, plural, one {# page} other {# pages}}",
+      "buyerLanguage": "Langue de l’acheteur",
+      "loading": "Préparation du document…",
+      "notFoundTitle": "Ce document n’existe pas",
+      "notFoundBody": "Il a peut-être été remplacé par une version plus récente. Ouvrez les modèles pour choisir un autre document.",
+      "forbiddenTitle": "Masqué pour votre rôle",
+      "forbiddenBody": "Votre rôle ne permet pas d’ouvrir ce document. Demandez l’accès aux documents à un administrateur de l’espace de travail.",
+      "errorTitle": "Impossible de charger le document",
+      "errorBody": "Le service de documents ne répond pas. Vérifiez votre connexion et réessayez.",
+      "retry": "Réessayer",
+      "unknownKindTitle": "Aucun modèle d’impression ne s’appelle « {kind} »",
+      "shortcuts": "Raccourcis : + et − pour zoomer, 0 ajuste à la largeur, P imprime",
+      "rtl": "De droite à gauche"
+    },
+    "paperSize": {
+      "A4": "A4",
+      "Letter": "Letter"
+    }
+  },
   "kinds": {
     "quotation": "Offre de prix",
     "proforma-invoice": "Facture proforma",
