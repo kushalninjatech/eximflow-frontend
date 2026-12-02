@@ -18,10 +18,10 @@ Stage 1 (done): the data layer, business logic and tests below. Stage 2 (done): 
 | QUO-05 · 06 · 07 · 08 | `quotations/quote-dialogs.tsx` (Revise, CompareDrawer, MarginDialog, ResponseDialog) | dialogs on QUO-02 |
 | QUO-09 · SO-08 | `quotations/convert-dialog.tsx` · `credit-panel.tsx` | dialog on QUO-02; panel on QUO-09 and SO-02 confirm |
 | SO-01 | `orders/orders-screen.tsx` | `/sales/orders` |
-| SO-02, SO-02a…g | `orders/order-screen.tsx` | `/sales/orders/[id]` (`?tab=`); `/lines` `/documents` `/purchasing` `/shipments` `/payments` `/history` redirect to the tab |
+| SO-02, SO-02a…g | `orders/order-screen.tsx` (SO-02f in `orders/payments-tab.tsx`) | `/sales/orders/[id]` (`?tab=`); `/lines` `/documents` `/purchasing` `/shipments` `/payments` `/history` redirect to the tab |
 | SO-03 · 05 · 07 | `orders/order-dialogs.tsx` | dialogs on SO-02 |
 | SO-04 · SO-06 | `orders/amend-dialog.tsx` · `orders/shipment-dialog.tsx` | dialogs on SO-02 |
-| PI-01 | `orders/proforma-screen.tsx` (+ `proforma-paper.ts`, `proforma-send-dialog.tsx`) | `/sales/orders/[id]/proforma` (`?ai=1` drafts with AI) |
+| PI-01 | `orders/proforma-screen.tsx` (+ `proforma-paper.ts`, `proforma-send-dialog.tsx`, `bank-details.tsx`) | `/sales/orders/[id]/proforma` (`?ai=1` drafts with AI) |
 | PI-02 | `orders/proforma-preview.tsx` | `app/(focus)/sales/orders/[id]/proforma/preview` |
 
 Shared: `components/sales/shared.tsx` (status, amounts, validity, margin, chain strip, sections), `stage-moves.tsx` (board drops for all four boards), `list-query.ts` (what the list endpoints filter server-side), `pickers.tsx` (buyer/product), `ai-draft.tsx` (Draft with AI review). Tests: `components/sales/__tests__`, `tests/e2e/sales.spec.ts`, samples in `tests/e2e/samples/sales.json`.
@@ -71,6 +71,13 @@ Rules every screen inherits from the layer:
 | `POST /ai/drafts {kind, subject}` | "Draft with AI" on QUO-02 and PI-01 | `lib/api/sales/ai-drafts.ts` (types hand-written until published; API_PLAN AI-09 "new") |
 | `GET /parties/{party_id}/exposure` | SO-08 credit check | `lib/api/sales-orders/http.ts` (API_PLAN P1 "new") |
 | `GET /orders/quotations/{id}/diff?against=` | QUO-06 | **not called**: the compare is computed client-side from two `get_quotation` reads (`compareVersions`) |
+
+Real operations of other domains that sales reads in http mode (their mock-mode source is in the last column):
+
+| Operation | Used by | Where |
+|---|---|---|
+| `list_invoices`, `list_letters_of_credit` (real) | SO-02f Payments | `lib/api/sales-orders/http.ts` `payments()`: neither list filters by order, so it reads the buyer's invoices and the LCs and keeps those with this `sales_order_id` (or an LC link to it). Mock: derived from the order (advance PI, one invoice per shipped shipment, an LC for LC orders) |
+| `list_bank_accounts` (real) | PI-01 bank details | `lib/api/sales-orders/hooks.ts` `useCompanyBankAccounts`; mock registered only if Settings (SET-04) hasn't |
 
 ### Roles and permissions (backend `permissions.py`)
 
@@ -350,7 +357,7 @@ Hide actions a role can't take (`usePermission`); disable with the reason from t
 
 ## QUO-09 Convert to sales order · Dialog · C1 · New
 
-**Purpose.** The buyer accepted: create the sales order (and optionally the PI) from the quotation.
+**Purpose.** The buyer accepted: create the sales order (and optionally the PI) from the quotation. The buyer's PO file can be dropped here; it's uploaded to the new order's files (`upload_file`, subject `sales_order`) after the order exists, and a failed upload doesn't undo the order.
 
 **Layout.** Lines to confirm (read-only from the quotation), buyer PO number + date, attach PO (Files), payment method, advance (% or amount), latest shipment date, "Issue proforma now" toggle, credit check panel (SO-08, P1). "Create sales order".
 
@@ -410,7 +417,7 @@ Linked POs (`sales_order.purchase_orders`: ref, supplier, status → G module re
 Shipments from fulfilment (ref, status, ops state, quantities) → H module records; "Create shipment" (SO-06).
 
 ### SO-02f Payments · Tab · `/payments` (C5)
-Advance due (amount from `advance_amount`, balance), LC link, invoices and receipts for the order (L module lists filtered by `sales_order_id`). Read-only here.
+Summary (`orderPaymentsSummary`): invoiced, still to invoice, received, outstanding (overdue in red), the advance (amount, % and received / due before production) and the payment method. The LC that pays the order (number, issuing bank, status, amount, undrawn, latest shipment, expiry → `/letters-of-credit/[id]`), or a warning when the order is paid by LC and none is recorded. Invoices raised against the order (advance PI and one commercial invoice per shipment: number, kind, issued, due with days overdue, total, outstanding, status → `/payments/invoices/[id]` for `finance:read`); cards on phones. Data `useOrderPayments` (`list_invoices` + `list_letters_of_credit`, filtered to the order). Read-only here; amounts hidden for roles that can't see them.
 
 ### SO-02g History · Tab · `/history`
 Amendments (`list_sales_order_versions` → `useSalesOrderVersions`: version no, reason, field changes, snapshot; costs redacted for cost-hidden roles) above the field-level audit trail (`audit_log`, W-06).
@@ -431,7 +438,8 @@ Per line: "Cancel quantity" or "Short-close the open balance", reason. Open = or
 
 ## SO-06 Create shipment from order · Dialog · C2 · New
 Pick lines and quantities (default = unallocated balance, `defaultPicks`), optionally add lines from other open orders of the same buyer (combine), mode, origin/destination, POL/POD, ETD/ETA, owner, packing material. Validation `validatePicks` (≤ unallocated, one buyer). Data: `create_shipment_from_order` `POST …/shipments` (`copy_lines` true when shipping everything; with picks: empty shipment then `add_line` `POST /shipments/{id}/lines` per pick with If-Match on the shipment version, value from `pickValue`) → `useCreateShipmentFromOrder`; route to the shipment (H). Preconditions (`shipmentReadiness`): confirmed or partially shipped, payment method and Incoterm set.
-**Acceptance.** Shipping 1,000 of SO-26-0040 line 1 creates EXP-0432 and the line's allocated becomes 4,000.
+"Add other orders for {buyer}" lists the buyer's other confirmed or partly shipped orders with something left to ship (`useCombinableOrders`); ticking one adds its unallocated lines as picks.
+**Acceptance.** Shipping 1,000 of SO-26-0040 line 1 creates EXP-0432 and the line's allocated becomes 4,000. From SO-26-0038, adding SO-26-0047 (same buyer, Great Lakes) puts both orders' lines on one shipment; a pick from another buyer's order is refused (`buyer_mismatch`).
 
 ## SO-07 Create purchase orders · Dialog · C1 · New
 Preview with `poSplitPreview(so, orderedLineIds, supplierIds?)`: one group per supplier with lines and cost total, skipped lines (already ordered / no supplier / not selected), blockers (not confirmed; no lines; missing costs). Options: suppliers to include, cargo-ready date, Incoterm + place, payment terms. Data `create_purchase_orders` `POST …/purchase-orders` → `useCreatePurchaseOrders` (returns POs + skipped; route to G module). Supplier costs are in the order currency (ADR 0023). Hidden for cost-hidden roles.
@@ -442,7 +450,7 @@ Exposure vs limit when confirming (QUO-09, SO-02 confirm): limit, open orders, o
 ## PI-01 Proforma editor · `/sales/orders/[id]/proforma` · Page · C1 · New
 **Purpose.** The proforma invoice generated from the order: payment method, advance %, beneficiary/bank details for an LC, latest shipment date; draft or final.
 **Layout.** Split view (plan §5.7): form left (payment method, advance % or amount, latest shipment date, partial/transhipment, beneficiary and bank details / notes, PI date), live preview right (PI-02 renderer). Header: PI number (or "Not issued"), state (`proformaView().state`: not issued / draft / final), version; primary "Issue proforma" (`proformaReadiness`), secondary "Draft with AI", "Preview", "Send".
-**Data.** Order `get_sales_order`; save route from `proformaView().saveRoute`: draft order → `update_sales_order` (`proformaChanges(form)`), after the PI → `amend_sales_order` with a reason (re-drafts the PI, same number), closed/cancelled → locked. Issue `issue_proforma` `POST …/issue-proforma {pi_date?}` → `useIssueProforma`. Form: `proformaForm`, `validateProforma` (LC needs beneficiary details). Bank details: company bank accounts (Settings) — the template prints them.
+**Data.** Order `get_sales_order`; save route from `proformaView().saveRoute`: draft order → `update_sales_order` (`proformaChanges(form)`), after the PI → `amend_sales_order` with a reason (re-drafts the PI, same number), closed/cancelled → locked. Issue `issue_proforma` `POST …/issue-proforma {pi_date?}` → `useIssueProforma`. Form: `proformaForm`, `validateProforma` (LC needs beneficiary details). Bank details: pick one of the company's receiving accounts (`useCompanyBankAccounts`, the order's currency and the default first) and "Add to notes" writes the remittance block (`bankDetailsText`: bank, holder, account or IBAN, SWIFT/BIC, routing code, intermediary; masked accounts print the last four digits) into the PI notes, replacing an earlier block (`withBankDetails`). The order has no bank field, so the notes carry it; the paper keeps its line breaks.
 **AI twin.** "Draft with AI" (`useDraftProformaWithAi`, MOCK `/ai/drafts` kind `proforma`): payment method and advance from the terms, latest ship date from the enquiry window, partial shipments, LC beneficiary text — ghost values, accept per field, save.
 **Global.** PI in the buyer's language; beneficiary as the bank will see it; currency minor units.
 **Acceptance.** SO-26-0046 issues PI-26-0079 (draft document); editing advance after issue asks for an amendment reason; an LC order without beneficiary text is refused.
@@ -454,13 +462,16 @@ PI PDF (PRN-02 layout from the print module) via `preview_document {type:"PI", s
 
 ## Test data (demo fixtures, `lib/api/sales/fixtures`)
 
-Buyers: Germany (EUR), UAE, Brazil, Kenya, Vietnam, USA, UK (GBP), Japan (JPY, 0 decimals), Kuwait (KWD, 3 decimals), Netherlands, Mexico, Australia (AUD), Nigeria (prospect, no limit). 14 enquiries (every status, one archivable, one without buyer, one with missing qty), 13 quotations (revision chain with counter-offer, margin below floor with approval requested, incomplete CIF, expired, rejected, accepted → orders, JPY and KWD), 8 sales orders (draft → closed and cancelled, amendment, short-close, partial shipments, supplier POs). `resetSalesMock({costsVisible, role, me, aiEnabled, marginFloorPct})` switches the demo person for tests and the dev catalogue.
+Buyers: Germany (EUR), UAE, Brazil, Kenya, Vietnam, USA, UK (GBP), Japan (JPY, 0 decimals), Kuwait (KWD, 3 decimals), Netherlands, Mexico, Australia (AUD), Nigeria (prospect, no limit). 14 enquiries (every status, one archivable, one without buyer, one with missing qty), 13 quotations (revision chain with counter-offer, margin below floor with approval requested, incomplete CIF, expired, rejected, accepted → orders, JPY and KWD), 9 sales orders (draft → closed and cancelled, amendment, short-close, partial shipments, supplier POs; SO-26-0047 is a second open order for SO-26-0038's buyer, for combined shipments). `resetSalesMock({costsVisible, role, me, aiEnabled, marginFloorPct})` switches the demo person for tests and the dev catalogue.
 
 ## Known gaps (for stage 2 and the backend)
 
 1. SO-01 "shipped vs balance": the list endpoint has no shipped quantities; stage 2 reads fulfilment per visible row (`useFulfilments`). A list field would save N calls (backend request).
 2. SO-02a tolerance, inspection and marking have no fields on the order; kept in notes until the backend adds them.
 3. SO-06 picking lines across orders relies on `add_line` per pick (shipments domain) after an empty `create_shipment_from_order`.
+3a. SO-02f: `list_invoices` and `list_letters_of_credit` have no `sales_order_id` filter; the tab reads the buyer's invoices (up to 200) and the LCs (up to 200) and filters on the client. A filter would make it one exact call each.
+3b. PI-01: the sales order has no bank-account field; the chosen account is written into the PI notes. A `bank_account_id` on the order (or PI) would let the template print it from the record.
+3c. SO-07: per-line supplier costs come from the order lines; the split request has no per-line cost or date overrides.
 4. QUO-06 diff endpoint is P1/new; compare is client-side.
 5. `/ai/drafts` and `/parties/{id}/exposure` are `// MOCK:`.
 6. Approval-limit settings and payment terms are read through other modules' endpoints (Settings/Q); the margin floor comes back on each quotation (`margin_approval.floor_pct`).
