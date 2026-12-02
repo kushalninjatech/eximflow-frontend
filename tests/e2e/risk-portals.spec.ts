@@ -119,6 +119,8 @@ test.describe("CLM-01 claims register", () => {
     if (!isPhone(page)) {
       await page.getByRole("button", { name: "Needs approval" }).click();
       await page.getByRole("tab", { name: "Board" }).click();
+      // Wait for the board's lanes before reading their order (the table's groups have no labels).
+      await expect(page.getByRole("group", { name: /Settled/ }).first()).toBeVisible();
       const columns = await page.getByRole("group").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label") ?? ""));
       expect(columns.join(" | ")).toMatch(/Draft[\s\S]*Lodged[\s\S]*Survey[\s\S]*Negotiating[\s\S]*Agreed[\s\S]*Settled/);
     }
