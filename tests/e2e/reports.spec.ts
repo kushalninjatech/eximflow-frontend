@@ -355,3 +355,57 @@ test.describe("dashboards", () => {
     await expect(blocked).toContainText("Owner overview, Friday evening");
   });
 });
+
+test.describe("audit states", () => {
+  test("a chart of a figure hidden for the role is left out; empty results read — in the facts", async ({
+    page,
+  }) => {
+    await page.goto("/reports");
+    await as(page, "demo_viewer");
+    await page.goto("/reports/margin");
+    await expect(page.locator("[data-row-id]").first()).toBeVisible();
+    await expect(page.getByText(/columns? hidden for your role/)).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Chart", exact: true }),
+    ).toHaveCount(0);
+    await expect(page.getByRole("tab", { name: "Chart" })).toHaveCount(0);
+
+    await as(page, "demo_owner");
+    await page.goto("/reports/order-book?q=zzzz-nothing");
+    await expect(
+      page.getByRole("heading", { name: "Nothing matches these filters" }),
+    ).toBeVisible();
+    await expect(page.locator("dl dd").nth(1)).toHaveText("—");
+  });
+
+  test("schedules: archive moves a schedule to Archived, where it reads Archived; an empty filter offers Show all", async ({
+    page,
+  }) => {
+    test.skip(isPhone(page), "the table flow is desktop; phone shows cards");
+    await page.goto("/reports/schedules");
+    const row = page.locator("tbody tr", { hasText: "Monday order book" });
+    await row.getByRole("button", { name: "Actions for Monday order book" }).click();
+    await page.getByRole("menuitem", { name: "Archive" }).click();
+    await expect(row).toHaveCount(0);
+    await page.getByRole("button", { name: "Archived", exact: true }).click();
+    const archived = page.locator("tbody tr", { hasText: "Monday order book" });
+    await expect(archived).toContainText("Archived");
+    await page.getByRole("button", { name: "Paused", exact: true }).click();
+    await page.getByPlaceholder("Find a schedule").fill("no such schedule");
+    await expect(
+      page.getByRole("heading", { name: "No schedules match" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Show all schedules" }).click();
+    await expect(page.locator("tbody tr").first()).toBeVisible();
+  });
+
+  test("a half-width table widget stops at six rows and links to the rest", async ({
+    page,
+  }) => {
+    await page.goto(DASHBOARD);
+    const widget = page.getByRole("region", { name: "Pending documents" });
+    await expect(widget.getByText(/more rows? in the report/)).toBeVisible();
+    await expect(widget.locator("[data-row-id]")).toHaveCount(6);
+    await noHorizontalScroll(page);
+  });
+});

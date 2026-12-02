@@ -379,3 +379,15 @@ Built once in `components/reports/`:
 Shared parts: `cells.tsx` (cell by column type, totals), `report-table.tsx` (server groups and totals, pinned reference, row keyboard, phone cards), `filter-bar.tsx` (typed filters, choices from the report's own rows, phone sheet), `chart-data.ts` + `charts.tsx` + `charts.module.css` (ranked bars, dumbbell, diverging, meter list, sequential ageing stack, segmented; validated palette), `actions.tsx` (export menu, saved views), `ai.tsx` (Ask in words, findings with evidence rows), `context.ts` (labels in the pack's words, workspace facts).
 
 Data-layer additions in stage 2: `ReportsApi.members()` (schedule recipients classified against the same member list the server uses; http = `list_members`), `useReportMembers`, `useReportFacetRows` (filter choices).
+
+## Completion audit (2 Dec 2026)
+
+Every id above (RPT-01…RPT-15 and the dashboard) was clicked through in mock mode at 390, 768, 1024, 1440, 1920 and 2560, light and dark, plus ar-XB right-to-left, with no console errors. Rules the audit added:
+
+- **Charts of figures the role can't see are left out** (and the Table / Chart switch with them); the table carries the page.
+- **Averages and rates don't fold into "Other"**: a chart whose measure isn't a sum (freight per TEU, percentages) keeps its top N and drops the rest (`chartData(..., { fold: false })`). The sales dumbbell's "Other" compares with the previous period of everything it folds in.
+- **Sales without a comparison period** hides "Previous period" and "Change" unless the person picked those columns.
+- **Dashboard widgets:** a chart's "Show table" sits on the title line beside "Open report" at every width; table widgets keep only the columns that fit their width (no sideways scroll), drop the grouping column, and stop at six rows (half width) with "N more rows in the report"; the edit toolbar wraps under a small tile's title.
+- **Schedules:** archived schedules read "Archived"; a filtered empty list offers "Show all schedules"; the table fits 1440 (run status under the relative time).
+- **Dialogs focus their first field** once the native `<dialog>` is open (`useDialogFocus`; React's `autoFocus` fires before `showModal()`); segmented controls in dialogs fill the row on phones (`PHONE_SEGMENTED`).
+- Facts read "—" when no rows match; mock findings also name rows that are slipping (warn tone).
