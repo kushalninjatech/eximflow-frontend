@@ -37,7 +37,7 @@ export function PaymentsTab({ so }: { so: SalesOrder }) {
   const money = (v: string) => (hidden ? <span className="text-[13px] text-ink-4">{t("payments.hiddenAmounts")}</span> : <Amount amount={v} currency={so.currency} />);
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4" data-testid="so-payments">
       <Section title={t("tabs.payments")}>
         <Facts
           columns={4}

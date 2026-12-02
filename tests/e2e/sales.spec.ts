@@ -9,7 +9,7 @@ const expect = baseExpect.configure({ timeout: 15_000 });
  * database lives in the browser, so each test starts from the fixtures; flows stay on client-side navigation.
  */
 
-const id = { rfq0234: "r0000000-0000-4000-8000-000000000004", rfq0241: "r0000000-0000-4000-8000-000000000003", qt0125: "q0000000-0000-4000-8000-000000000005", qt0124: "q0000000-0000-4000-8000-000000000011", qt0122: "q0000000-0000-4000-8000-000000000007", qt0118: "q0000000-0000-4000-8000-000000000001", so0038: "so000000-0000-4000-8000-000000000002", so0046: "so000000-0000-4000-8000-000000000005" };
+const id = { rfq0234: "r0000000-0000-4000-8000-000000000004", rfq0241: "r0000000-0000-4000-8000-000000000003", qt0125: "q0000000-0000-4000-8000-000000000005", qt0124: "q0000000-0000-4000-8000-000000000011", qt0122: "q0000000-0000-4000-8000-000000000007", qt0118: "q0000000-0000-4000-8000-000000000001", so0038: "so000000-0000-4000-8000-000000000002", so0046: "so000000-0000-4000-8000-000000000005", so0042: "so000000-0000-4000-8000-000000000001", so0045: "so000000-0000-4000-8000-000000000004" };
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 768;
 /** Keyboard paths run where there's a hardware keyboard layout (the sidebar shell, ≥ 900 px). */
@@ -19,10 +19,20 @@ const noKeyboard = (page: Page) => (page.viewportSize()?.width ?? 1440) < 900;
 async function headerAction(page: Page, name: string) {
   await expect(page.locator("main h1").first()).toBeAttached();
   await expect(page.getByRole("button", { name: "More actions" }).first()).toBeVisible();
-  const button = page.getByRole("button", { name, exact: true }).first();
-  if (await button.isVisible().catch(() => false)) return button.click();
+  // Phones carry the main action in the sticky bottom bar as well: take the copy that's on screen.
+  const button = page.getByRole("button", { name, exact: true }).filter({ visible: true }).first();
+  if (await button.waitFor({ state: "visible", timeout: 3_000 }).then(() => true, () => false)) return button.click();
   await page.getByRole("button", { name: "More actions" }).first().click();
   await page.getByRole("menuitem", { name }).click();
+}
+
+/** A header action is offered: as a button when it fits, else as an item in "More actions" (the menu is closed again). */
+async function expectHeaderAction(page: Page, name: string) {
+  const button = page.getByRole("button", { name, exact: true }).filter({ visible: true }).first();
+  if (await button.waitFor({ state: "visible", timeout: 3_000 }).then(() => true, () => false)) return;
+  await page.getByRole("button", { name: "More actions" }).first().click();
+  await expect(page.getByRole("menuitem", { name })).toBeVisible();
+  await page.keyboard.press("Escape");
 }
 
 function base(): string {
@@ -43,8 +53,11 @@ async function axe(page: Page) {
 }
 
 async function noHorizontalScroll(page: Page) {
-  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  const { over, inner } = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - window.innerWidth, inner: window.innerWidth }));
   expect(over).toBeLessThanOrEqual(1);
+  // A phone zooms out (widening the layout viewport) when anything is wider than the screen, which also pushes
+  // the fixed bottom bars off-screen: the layout viewport must stay the device width.
+  expect(inner).toBeLessThanOrEqual(page.viewportSize()?.width ?? inner);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -86,6 +99,8 @@ test.describe("enquiries", () => {
     await page.getByText("RFQ-26-0234").first().click();
     await expect(page).toHaveURL(new RegExp(id.rfq0234));
     await expect(page.locator("[data-screen=ENQ-03]")).toBeVisible();
+    // The destination reads as a place, not a UN/LOCODE.
+    await expect(page.getByText("Mombasa · Kenya").first()).toBeVisible();
     await noHorizontalScroll(page);
   });
 
@@ -124,7 +139,8 @@ test.describe("enquiries", () => {
     await dialog.getByRole("button", { name: "Price too high" }).click();
     await dialog.getByRole("button", { name: "Mark lost" }).click();
     await expect(page.getByText("Lost").first()).toBeVisible();
-    if (!noKeyboard(page)) await expect(page.getByRole("button", { name: "Reopen" }).first()).toBeVisible();
+    await expect(page.getByText("Lost").first()).toBeVisible();
+    await expectHeaderAction(page, "Reopen");
   });
 
   test("ENQ-05 log a follow-up with the keyboard", async ({ page }) => {
@@ -197,11 +213,16 @@ test.describe("quotations", () => {
     await headerAction(page, "Convert to sales order");
     const dialog = page.getByRole("dialog", { name: /Convert QT-26-0118/ });
     await dialog.getByRole("textbox", { name: "Buyer PO" }).fill("RH-PO-5521");
+    await dialog.locator("input[type=file]").setInputFiles({ name: "RH-PO-5521.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 synthetic") });
+    await expect(dialog.getByText("RH-PO-5521.pdf")).toBeVisible();
     await dialog.getByRole("checkbox", { name: /Issue the proforma invoice now/ }).check();
     await expect(dialog.getByTestId("credit-panel")).toBeVisible();
     await dialog.getByRole("button", { name: "Create order and issue proforma" }).click();
     await expect(page.locator("[data-screen=SO-02]")).toBeVisible();
     await expect(page.getByText(/PI issued/).first()).toBeVisible();
+    // The PO file was kept with the new order.
+    await page.getByRole("tab", { name: /Files/ }).first().click();
+    await expect(page.getByText("RH-PO-5521.pdf").first()).toBeVisible();
   });
 
   test("QUO-04 preview renders the paper", async ({ page }) => {
@@ -226,6 +247,7 @@ test.describe("sales orders and proforma", () => {
     await expect(page.locator("[data-screen=SO-02]")).toBeVisible();
     await expect(page.getByTestId("fulfilment")).toBeVisible();
     await expect(page.getByTestId("fulfilment")).toContainText("75,000");
+    await noHorizontalScroll(page);
     await page.getByRole("button", { name: "Cancel or short-close" }).first().click();
     const dialog = page.getByRole("dialog", { name: /Cancel or short-close lines on SO-26-0038/ });
     await expect(dialog).toBeVisible();
@@ -238,6 +260,37 @@ test.describe("sales orders and proforma", () => {
     await page.getByRole("button", { name: "Issue proforma" }).click();
     await expect(page.getByText(/Proforma PI-26-\d+ issued/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Send proforma" })).toBeVisible();
+  });
+
+  test("SO-02f payments: the LC that pays the order, the advance PI and the invoices", async ({ page }) => {
+    await page.goto(`/sales/orders/${id.so0042}?tab=payments`);
+    const tab = page.getByTestId("so-payments");
+    await expect(tab.getByRole("heading", { name: "Letter of credit" })).toBeVisible();
+    await expect(tab.getByText("Accepted").first()).toBeVisible();
+    await expect(tab.getByText(/No invoices yet/)).toBeVisible();
+    await page.goto(`/sales/orders/${id.so0045}?tab=payments`);
+    await expect(page.getByTestId("so-payments").getByText("Due before production")).toBeVisible();
+    await expect(page.getByTestId("so-payments").getByText("PI-26-0078").filter({ visible: true }).first()).toBeVisible();
+    await noHorizontalScroll(page);
+    await axe(page);
+  });
+
+  test("SO-06 one shipment carries lines of the buyer's other open order", async ({ page }) => {
+    await page.goto(`/sales/orders/${id.so0038}`);
+    await headerAction(page, "Create shipment");
+    const dialog = page.getByRole("dialog", { name: /Create a shipment from SO-26-0038/ });
+    await dialog.getByRole("checkbox", { name: /Add SO-26-0047/ }).check();
+    await expect(dialog.getByRole("spinbutton", { name: "Quantity to ship on line 1" }).or(dialog.getByRole("textbox", { name: "Quantity to ship on line 1" }))).toHaveCount(2);
+    await dialog.getByRole("button", { name: "Create shipment" }).click();
+    await expect(page.getByText(/Shipment EXP-\d+ created/)).toBeVisible();
+  });
+
+  test("PI-01 bank details go into the notes and print on the proforma", async ({ page }) => {
+    await page.goto(`/sales/orders/${id.so0046}/proforma`);
+    await page.getByTestId("pi-bank").getByRole("button", { name: "Add to notes" }).click();
+    await expect(page.getByRole("textbox", { name: /Notes on the proforma/ })).toHaveValue(/SWIFT\/BIC: KNKBINBBXXX/);
+    await page.getByTestId("pi-bank").getByRole("button", { name: "Add to notes" }).click();
+    expect(((await page.getByRole("textbox", { name: /Notes on the proforma/ }).inputValue()).match(/Bank details \(/g) ?? []).length).toBe(1);
   });
 
   test("PI-02 preview with send", async ({ page }) => {

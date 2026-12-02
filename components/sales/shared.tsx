@@ -111,7 +111,7 @@ export function ChainStrip({ links, className }: { links: ChainLink[]; className
   const t = useSalesT();
   if (links.length < 2) return null;
   return (
-    <nav aria-label={t("chain.label")} className={cn("no-scrollbar flex min-w-0 items-center gap-x-1.5 gap-y-1 text-[12.5px] max-md:-mx-4 max-md:overflow-x-auto max-md:px-4 md:flex-wrap", className)}>
+    <nav aria-label={t("chain.label")} className={cn("no-scrollbar relative flex min-w-0 items-center gap-x-1.5 gap-y-1 text-[12.5px] max-md:-mx-4 max-md:overflow-x-auto max-md:px-4 md:flex-wrap", className)}>
       {links.map((l, i) => (
         <span key={`${l.kind}-${l.id}-${i}`} className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap">
           {i > 0 && (
@@ -128,7 +128,7 @@ export function ChainStrip({ links, className }: { links: ChainLink[]; className
             <Link href={l.href} className="inline-flex items-center gap-1 rounded-chip px-1.5 py-0.5 text-ink-2 hover:bg-hover hover:text-ink">
               <span className="text-ink-4">{tx(`chain.${l.kind}`)}</span>
               <span className="mono">{l.ref}</span>
-              {l.status && <span className="sr-only">{tx(`status.${l.status}`)}</span>}
+              {l.status && <span className="sr-only">{tx(`${l.kind === "purchase_order" ? "poStatus" : l.kind === "shipment" ? "shipmentStatus" : "status"}.${l.status}`)}</span>}
             </Link>
           )}
         </span>
@@ -242,7 +242,12 @@ export function PlaceName({ port, country, className }: { port: string | null | 
     return (
       <span className={className} title={port}>
         {data?.name ?? port}
-        {data?.country_code || country ? <span className="ms-1 text-ink-4">· {countryName(data?.country_code ?? country ?? "")}</span> : null}
+        {data?.country_code || country ? (
+          <>
+            {" "}
+            <span className="text-ink-4">· {countryName(data?.country_code ?? country ?? "")}</span>
+          </>
+        ) : null}
       </span>
     );
   }

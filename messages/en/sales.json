@@ -937,5 +937,11 @@
     "allLcs": "All letters of credit",
     "hiddenAmounts": "Hidden for your role",
     "loadFailed": "Invoices couldn't be loaded."
+  },
+  "shipmentStatus": {
+    "open": "Open",
+    "on_hold": "On hold",
+    "closed": "Closed",
+    "cancelled": "Cancelled"
   }
 }

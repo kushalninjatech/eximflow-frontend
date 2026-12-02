@@ -11,7 +11,7 @@ import { SALES_ROUTES, type Quotation } from "@/lib/api/sales";
 import { acceptBody, acceptReadiness, convertDefaults, validateConvert, type ConvertForm } from "@/lib/api/quotations/logic";
 import { useAcceptQuotation } from "@/lib/api/quotations";
 import { CreditPanel } from "../credit-panel";
-import { Amount, ProblemList, useSalesT, useSalesTx, useToday, ScrollX } from "../shared";
+import { Amount, ProblemList, Qty, useSalesT, useSalesTx, useToday, ScrollX } from "../shared";
 
 const METHODS = ["advance", "mixed", "lc_sight", "lc_usance", "cad", "dp", "da", "open_account"] as const;
 
@@ -95,8 +95,8 @@ export function ConvertDialog({ open, onClose, q }: { open: boolean; onClose: ()
                     {l.description}
                     {!l.product_id && <span className="ms-2 text-warn-ink">{t("convert.noProduct")}</span>}
                   </td>
-                  <td className="mono px-3 py-2 text-end">
-                    {l.quantity} {l.unit}
+                  <td className="px-3 py-2 text-end">
+                    <Qty value={l.quantity} unit={l.unit} />
                   </td>
                   <td className="px-3 py-2 text-end">
                     <Amount amount={l.line_total} currency={q.currency} size="sm" />

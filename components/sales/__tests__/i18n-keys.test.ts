@@ -34,4 +34,12 @@ describe("sales catalogue", () => {
     for (const m of ["advance", "lc_sight", "lc_usance", "cad", "dp", "da", "open_account", "mixed"]) expect(has(`paymentMethod.${m}`)).toBe(true);
     for (const c of ["goods", "packing", "main_freight", "insurance", "duties_taxes", "other"]) expect(has(`costing.codes.${c}`)).toBe(true);
   });
+
+  it("names the statuses of the records an order links to (chain strip, payments tab)", () => {
+    for (const s of ["draft", "issued", "acknowledged", "in_production", "ready", "dispatched", "closed", "cancelled"]) expect(has(`poStatus.${s}`)).toBe(true);
+    for (const s of ["open", "on_hold", "closed", "cancelled"]) expect(has(`shipmentStatus.${s}`)).toBe(true);
+    for (const s of ["draft", "open", "partially_paid", "paid", "credited", "cancelled"]) expect(has(`payments.status.${s}`)).toBe(true);
+    for (const s of ["draft_received", "received", "under_review", "amendment_requested", "accepted", "utilized", "expired", "closed", "cancelled"]) expect(has(`payments.lcStatus.${s}`)).toBe(true);
+    for (const k of ["proforma", "commercial"]) expect(has(`payments.kind.${k}`)).toBe(true);
+  });
 });
