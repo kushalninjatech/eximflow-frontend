@@ -116,7 +116,7 @@ export function TrackLanes({ tracks, size = "row", onHold = false, realisationRe
         type="button"
         onClick={() => onOpen(lane.track)}
         aria-label={`${name(lane)}. ${t("tracks.open", { track: L.track(lane.track) })}`}
-        className="press group/lane flex min-w-0 flex-col gap-1.5 rounded-control px-2 py-1.5 text-start transition-colors hover:bg-hover focus-visible:bg-hover max-md:min-h-11"
+        className="press group/lane flex min-w-0 flex-col gap-1.5 rounded-control px-2 py-1.5 text-start transition-colors hover:bg-hover focus-visible:bg-hover touch:min-h-11"
       >
         {children}
       </button>

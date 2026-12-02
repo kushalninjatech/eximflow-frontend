@@ -111,19 +111,19 @@ interface MiniItem {
 }
 
 function MiniList({ title, items, empty, action }: { title: string; items: MiniItem[]; empty: string; action: { label: string; href?: string; onClick?: () => void } | null }) {
-  const row = "flex w-full min-w-0 items-center gap-2 rounded-control px-2 py-1.5 text-start hover:bg-hover max-md:min-h-11";
+  const row = "flex w-full min-w-0 items-center gap-2 rounded-control px-2 py-1.5 text-start hover:bg-hover touch:min-h-11";
   return (
     <div className="flex min-w-0 flex-col gap-1.5 border-line-soft xl:border-s xl:ps-4 max-xl:border-t max-xl:pt-3">
       <div className="flex items-center justify-between gap-2">
         <h3 className="eyebrow m-0">{title}</h3>
         {action &&
           (action.href ? (
-            <Link href={action.href} className="inline-flex items-center gap-1 rounded-control px-1.5 py-1 text-[12.5px] font-medium text-action hover:bg-action-tint max-md:min-h-11">
+            <Link href={action.href} className="inline-flex items-center gap-1 rounded-control px-1.5 py-1 text-[12.5px] font-medium text-action hover:bg-action-tint touch:min-h-11">
               <IconPlus size={13} />
               {action.label}
             </Link>
           ) : (
-            <button type="button" onClick={action.onClick} className="inline-flex items-center gap-1 rounded-control px-1.5 py-1 text-[12.5px] font-medium text-action hover:bg-action-tint max-md:min-h-11">
+            <button type="button" onClick={action.onClick} className="inline-flex items-center gap-1 rounded-control px-1.5 py-1 text-[12.5px] font-medium text-action hover:bg-action-tint touch:min-h-11">
               <IconPlus size={13} />
               {action.label}
             </button>

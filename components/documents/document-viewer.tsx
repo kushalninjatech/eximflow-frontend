@@ -231,7 +231,7 @@ function Viewer({ doc }: { doc: DocumentDetail }) {
               (e.currentTarget.parentElement?.querySelectorAll("button")[tabs.indexOf(n)] as HTMLElement | undefined)?.focus();
             }}
             tabIndex={tab === x.key ? 0 : -1}
-            className={cn("relative flex h-10 shrink-0 items-center gap-1.5 px-2.5 text-[13px] max-md:h-11", tab === x.key ? "font-medium text-ink after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-ink" : "text-ink-4 hover:text-ink")}
+            className={cn("relative flex h-10 shrink-0 items-center gap-1.5 px-2.5 text-[13px] touch:h-11", tab === x.key ? "font-medium text-ink after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-ink" : "text-ink-4 hover:text-ink")}
           >
             {x.label}
             {x.count !== undefined && <span className="rounded-full bg-subtle px-1.5 text-[11px] text-ink-3 tabular ring-1 ring-inset ring-hairline">{x.count}</span>}

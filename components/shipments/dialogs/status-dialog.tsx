@@ -123,7 +123,7 @@ export function StatusDialog({ ctx, open, onClose, initialTrack, initialTo, onMi
               const id = `${form}-${o.to}`;
               return (
                 <div key={o.to} className={cn("rounded-card border transition-colors", on ? "border-ink bg-panel shadow-raise" : "border-line bg-panel hover:border-ink-6", !o.allowed && "bg-subtle/60")}>
-                  <label htmlFor={id} className={cn("flex items-start gap-3 px-3 py-2.5 max-md:min-h-11", o.allowed ? "cursor-pointer" : "cursor-not-allowed")}>
+                  <label htmlFor={id} className={cn("flex items-start gap-3 px-3 py-2.5 touch:min-h-11", o.allowed ? "cursor-pointer" : "cursor-not-allowed")}>
                     <input id={id} type="radio" name={`${form}-to`} value={o.to} checked={on} disabled={!o.allowed} onChange={() => setTo(o.to)} className="mt-1 size-4 shrink-0 accent-[var(--color-ink)]" />
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span className="flex flex-wrap items-center gap-2 text-[13.5px] font-medium text-ink">
@@ -157,7 +157,7 @@ export function StatusDialog({ ctx, open, onClose, initialTrack, initialTo, onMi
               );
             })}
             {hiddenBack.length > 0 && (
-              <button type="button" onClick={() => setShowBack((v) => !v)} aria-expanded={showBack} className="self-start rounded-control px-1 py-1 text-[12.5px] font-medium text-ink-3 hover:text-ink max-md:min-h-11">
+              <button type="button" onClick={() => setShowBack((v) => !v)} aria-expanded={showBack} className="self-start rounded-control px-1 py-1 text-[12.5px] font-medium text-ink-3 hover:text-ink touch:min-h-11">
                 {showBack ? t("dialogs.status.hideBack") : t("dialogs.status.showBack", { count: hiddenBack.length })}
               </button>
             )}

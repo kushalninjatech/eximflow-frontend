@@ -75,7 +75,7 @@ export function CutoffsDialog({ facts, booking, dgOn, onClose }: { facts: Shipme
               </div>
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
                 <DateTimeInput label={cutoffLabel(t, k, air)} labelHidden value={at} onChange={(x) => setValues((p) => ({ ...p, [k]: x }))} timeZone={facts.pol.timezone} />
-                <Button variant="ghost" className="max-md:h-11" disabled={!at} onClick={() => setValues((p) => ({ ...p, [k]: null }))} aria-label={`${t("cutoffs.clear")} · ${cutoffLabel(t, k, air)}`}>
+                <Button variant="ghost" className="touch:h-11" disabled={!at} onClick={() => setValues((p) => ({ ...p, [k]: null }))} aria-label={`${t("cutoffs.clear")} · ${cutoffLabel(t, k, air)}`}>
                   {t("cutoffs.clear")}
                 </Button>
               </div>

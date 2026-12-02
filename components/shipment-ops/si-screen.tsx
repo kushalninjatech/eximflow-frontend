@@ -354,7 +354,7 @@ function EditedField({ field, si, set, readOnly, children }: { field: SiEditable
           <span className="size-1.5 rounded-full bg-action" aria-hidden="true" />
           {t("si.edited")}
           {!readOnly && master !== undefined && (
-            <button type="button" onClick={() => set(field, master as Values[typeof field])} className="font-medium text-action hover:underline max-md:min-h-11">
+            <button type="button" onClick={() => set(field, master as Values[typeof field])} className="font-medium text-action hover:underline touch:min-h-11">
               {t("si.reset")}
             </button>
           )}

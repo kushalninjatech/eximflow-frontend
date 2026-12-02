@@ -462,7 +462,7 @@ function PackingList({ facts }: { facts: ShipmentFacts }) {
 
               <aside className="flex min-w-0 flex-col gap-4 max-xl:order-first xl:sticky xl:top-16">
                 <section aria-labelledby="pl-checks" className="rounded-card border border-hairline bg-panel shadow-raise" data-testid="packing-checks">
-                  <button type="button" onClick={() => setChecksOpen((o) => !o)} aria-expanded={checksOpen} className="flex w-full items-center justify-between gap-2 px-4 py-3 text-start max-md:min-h-11">
+                  <button type="button" onClick={() => setChecksOpen((o) => !o)} aria-expanded={checksOpen} className="flex w-full items-center justify-between gap-2 px-4 py-3 text-start touch:min-h-11">
                     <h2 id="pl-checks" className="m-0 text-heading font-semibold">
                       {t("packingForm.checks")}
                     </h2>

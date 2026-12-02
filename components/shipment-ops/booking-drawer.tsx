@@ -222,7 +222,7 @@ export function BookingDrawer({ facts, booking, mode, onClose }: { facts: Shipme
         </Section>
 
         <details className="group rounded-card border border-hairline" open={mode === "confirm" || CUTOFF_COLS.some(([c]) => !!v[c])}>
-          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[14px] font-semibold marker:hidden max-md:min-h-11">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[14px] font-semibold marker:hidden touch:min-h-11">
             {t("cutoffs.title")}
             <span className="text-[12.5px] font-normal text-ink-4">{t("bookingForm.cutoffsHint", { zone: zonePol.replace(/_/g, " ") })}</span>
           </summary>

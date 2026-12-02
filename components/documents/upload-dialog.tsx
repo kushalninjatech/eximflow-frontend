@@ -172,7 +172,7 @@ export function UploadDialog({ open, onClose, shipmentId, replacesId }: { open: 
               <span className="block truncate text-[13.5px] font-medium text-ink">{file.name}</span>
               <span className="block text-[12px] text-ink-4 tabular">{formatBytes(file.size)}</span>
             </span>
-            <button type="button" onClick={() => setFile(null)} aria-label={t("upload.removeFile")} className="press flex size-8 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink max-md:size-11">
+            <button type="button" onClick={() => setFile(null)} aria-label={t("upload.removeFile")} className="press flex size-8 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink touch:size-11">
               <IconClose size={14} />
             </button>
           </div>

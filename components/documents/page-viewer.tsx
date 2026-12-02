@@ -67,13 +67,13 @@ export function PageViewer({
       <div className="flex h-10 shrink-0 items-center gap-2 border-b border-line-soft bg-panel px-3 text-[12px] text-ink-4 max-md:h-12">
         <span className="truncate">{t("viewer.pages", { count: pages.length })}</span>
         <span className="ms-auto flex items-center gap-0.5">
-          <button type="button" onClick={() => setZoom(Math.max(0.2, +(zoom - 0.1).toFixed(2)))} aria-label={t("preview.zoomOut")} className="press flex size-7 items-center justify-center rounded-control text-ink-3 hover:bg-hover hover:text-ink max-md:size-11">
+          <button type="button" onClick={() => setZoom(Math.max(0.2, +(zoom - 0.1).toFixed(2)))} aria-label={t("preview.zoomOut")} className="press flex size-7 items-center justify-center rounded-control text-ink-3 hover:bg-hover hover:text-ink touch:size-11">
             <IconMinus size={14} />
           </button>
-          <button type="button" onClick={() => setZoom(null)} title={t("preview.fit")} className="mono h-7 min-w-12 rounded-control px-1 text-center text-ink-3 tabular hover:bg-hover hover:text-ink max-md:h-11">
+          <button type="button" onClick={() => setZoom(null)} title={t("preview.fit")} className="mono h-7 min-w-12 rounded-control px-1 text-center text-ink-3 tabular hover:bg-hover hover:text-ink touch:h-11">
             {Math.round(zoom * 100)}%
           </button>
-          <button type="button" onClick={() => setZoom(Math.min(2, +(zoom + 0.1).toFixed(2)))} aria-label={t("preview.zoomIn")} className="press flex size-7 items-center justify-center rounded-control text-ink-3 hover:bg-hover hover:text-ink max-md:size-11">
+          <button type="button" onClick={() => setZoom(Math.min(2, +(zoom + 0.1).toFixed(2)))} aria-label={t("preview.zoomIn")} className="press flex size-7 items-center justify-center rounded-control text-ink-3 hover:bg-hover hover:text-ink touch:size-11">
             <IconPlus size={14} />
           </button>
         </span>

@@ -291,7 +291,7 @@ function Designer({
               <IconButton label={t("designer.undo")} shortcut="mod+z" icon={<IconUndo size={15} />} onClick={() => dispatch({ kind: "undo" })} disabled={!history.past.length} />
               <IconButton label={t("designer.redo")} shortcut="mod+shift+z" icon={<IconRedo size={15} />} onClick={() => dispatch({ kind: "redo" })} disabled={!history.future.length} />
             </span>
-            <Button variant="action" onClick={save} loading={busy} disabled={!dirty} className="max-md:h-11">
+            <Button variant="action" onClick={save} loading={busy} disabled={!dirty} className="touch:h-11">
               {phone ? t("designer.saveShort") : template ? t("designer.save") : t("designer.saveNew")}
             </Button>
           </>
@@ -359,7 +359,7 @@ function Designer({
           ]}
         />
         {!readOnly && pane === "page" && (
-          <Button size="sm" variant="secondary" icon={<IconPlus size={13} />} onClick={() => setPaletteOpen(true)} className="ms-auto max-md:h-11">
+          <Button size="sm" variant="secondary" icon={<IconPlus size={13} />} onClick={() => setPaletteOpen(true)} className="ms-auto touch:h-11">
             {t("designer.addBlock")}
           </Button>
         )}
@@ -462,16 +462,16 @@ function StartChoice({ state, readOnly, settingsHref, onOpenLayout, onStandard, 
         <p className="mb-0 mt-2 text-[13.5px] leading-[21px] text-ink-3">{state === "edited" ? t("designer.start.editedBody") : t("designer.start.handBody", { lines })}</p>
         <div className="mt-5 flex flex-col gap-2">
           {onOpenLayout && (
-            <Button variant="primary" onClick={onOpenLayout} className="justify-center max-md:h-11">
+            <Button variant="primary" onClick={onOpenLayout} className="justify-center touch:h-11">
               {t("designer.start.openLayout")}
             </Button>
           )}
           {!readOnly && (
-            <Button variant={onOpenLayout ? "secondary" : "primary"} onClick={onStandard} className="justify-center max-md:h-11">
+            <Button variant={onOpenLayout ? "secondary" : "primary"} onClick={onStandard} className="justify-center touch:h-11">
               {t("designer.start.standard")}
             </Button>
           )}
-          <ButtonLink href={settingsHref} variant="ghost" className="justify-center max-md:h-11">
+          <ButtonLink href={settingsHref} variant="ghost" className="justify-center touch:h-11">
             {t("designer.start.keepSource")}
           </ButtonLink>
         </div>
@@ -783,8 +783,8 @@ function Canvas({
                     </button>
                     {!readOnly && (
                       <span className={cn("flex shrink-0 flex-col items-center justify-center gap-0.5 pe-1 transition-opacity md:flex-row", on ? "opacity-100" : "opacity-100 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100")}>
-                        <IconButton size="sm" label={t("designer.moveUp", { block: name })} icon={<IconArrowUp size={13} />} onClick={() => move(i, i - 1)} disabled={i === 0} className="max-md:size-11" />
-                        <IconButton size="sm" label={t("designer.moveDown", { block: name })} icon={<IconArrowDown size={13} />} onClick={() => move(i, i + 1)} disabled={i === n - 1} className="max-md:size-11" />
+                        <IconButton size="sm" label={t("designer.moveUp", { block: name })} icon={<IconArrowUp size={13} />} onClick={() => move(i, i - 1)} disabled={i === 0} className="touch:size-11" />
+                        <IconButton size="sm" label={t("designer.moveDown", { block: name })} icon={<IconArrowDown size={13} />} onClick={() => move(i, i + 1)} disabled={i === n - 1} className="touch:size-11" />
                         {removable.ok ? (
                           <IconButton size="sm" label={t("designer.remove", { block: name })} icon={<IconTrash size={13} />} onClick={() => onRemove(b)} className="max-md:hidden" />
                         ) : (
@@ -988,7 +988,7 @@ function Inspector({
           <h2 className="m-0 text-[14px] font-semibold text-ink">{name}</h2>
           <p className="m-0 text-[12px] leading-[17px] text-ink-4">{t(`designer.blocks.${b.kind}.hint`)}</p>
         </div>
-        <Button size="sm" variant="ghost" onClick={onClose} className="max-md:h-11">
+        <Button size="sm" variant="ghost" onClick={onClose} className="touch:h-11">
           {t("designer.deselect")}
         </Button>
       </header>
@@ -1049,7 +1049,7 @@ function Inspector({
         {!readOnly && (
           <div className="flex items-center justify-between gap-3 border-t border-line-soft pt-3">
             {removable.ok ? (
-              <Button variant="danger" size="sm" icon={<IconTrash size={13} />} onClick={onRemove} className="max-md:h-11">
+              <Button variant="danger" size="sm" icon={<IconTrash size={13} />} onClick={onRemove} className="touch:h-11">
                 {t("designer.removeBlock")}
               </Button>
             ) : (
@@ -1104,7 +1104,7 @@ function ItemsEditor({ block: b, type, readOnly, onChange }: { block: LayoutBloc
               {!readOnly && <IconDrag size={13} className="shrink-0 cursor-grab text-ink-5 max-md:hidden" aria-hidden="true" />}
               {locked ? (
                 <Tooltip content={t("designer.required", { item: name })}>
-                  <span role="img" tabIndex={0} aria-label={t("designer.required", { item: name })} className="flex size-5 shrink-0 items-center justify-center text-ink-4 outline-none focus-visible:ring-2 focus-visible:ring-action/50 max-md:size-11">
+                  <span role="img" tabIndex={0} aria-label={t("designer.required", { item: name })} className="flex size-5 shrink-0 items-center justify-center text-ink-4 outline-none focus-visible:ring-2 focus-visible:ring-action/50 touch:size-11">
                     <IconLock size={12} />
                   </span>
                 </Tooltip>
@@ -1119,13 +1119,13 @@ function ItemsEditor({ block: b, type, readOnly, onChange }: { block: LayoutBloc
                   onChange={(v) => patch(i, { label: v }, `${b.id}.${it.key}`)}
                   disabled={readOnly || !it.on}
                   maxLength={60}
-                  boxClassName="h-7 max-md:h-11"
+                  boxClassName="h-7 touch:h-11"
                 />
               </div>
               {!readOnly && (
                 <span className="flex shrink-0 items-center">
-                  <IconButton size="sm" label={t("designer.moveUp", { block: name })} icon={<IconArrowUp size={12} />} onClick={() => move(i, i - 1)} disabled={i === 0} className="max-md:size-11" />
-                  <IconButton size="sm" label={t("designer.moveDown", { block: name })} icon={<IconArrowDown size={12} />} onClick={() => move(i, i + 1)} disabled={i === items.length - 1} className="max-md:size-11" />
+                  <IconButton size="sm" label={t("designer.moveUp", { block: name })} icon={<IconArrowUp size={12} />} onClick={() => move(i, i - 1)} disabled={i === 0} className="touch:size-11" />
+                  <IconButton size="sm" label={t("designer.moveDown", { block: name })} icon={<IconArrowDown size={12} />} onClick={() => move(i, i + 1)} disabled={i === items.length - 1} className="touch:size-11" />
                 </span>
               )}
             </li>
@@ -1162,7 +1162,7 @@ function PageSummary({ layout, type, locale, readOnly, onRestart }: { layout: La
       <p className="m-0 text-[12px] leading-[18px] text-ink-4">{t("designer.summary.languageNote")}</p>
       {!readOnly && (
         <div className="border-t border-line-soft pt-3">
-          <Button size="sm" variant="secondary" onClick={onRestart} className="max-md:h-11">
+          <Button size="sm" variant="secondary" onClick={onRestart} className="touch:h-11">
             {t("designer.restart")}
           </Button>
         </div>

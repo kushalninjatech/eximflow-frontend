@@ -66,7 +66,7 @@ function Digest() {
           </div>
         </div>
         {fix && (
-          <Link href={ctx.href(fix)} className="press inline-flex h-8 shrink-0 items-center gap-1.5 self-start rounded-control border border-control bg-panel px-3 text-[13px] font-medium text-ink-2 hover:bg-subtle hover:text-ink max-md:h-11 md:self-center">
+          <Link href={ctx.href(fix)} className="press inline-flex h-8 shrink-0 items-center gap-1.5 self-start rounded-control border border-control bg-panel px-3 text-[13px] font-medium text-ink-2 hover:bg-subtle hover:text-ink touch:h-11 md:self-center">
             {t(`plan.digest.fix.${fix}`)}
             <IconArrowRight size={13} className="rtl:-scale-x-100" />
           </Link>

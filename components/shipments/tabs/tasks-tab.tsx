@@ -122,7 +122,7 @@ export function TasksTab() {
         {!tasks.query.isLoading && items.length > 0 && open.length === 0 && <p className="m-0 py-2 text-[13px] text-ok-ink">{t("tasks.allDone")}</p>}
         {done.length > 0 && (
           <div className="mt-2 border-t border-hairline pt-2">
-            <button type="button" aria-expanded={showDone} onClick={() => setShowDone((s) => !s)} className="rounded-sm text-[12.5px] text-ink-4 hover:text-ink max-md:min-h-11">
+            <button type="button" aria-expanded={showDone} onClick={() => setShowDone((s) => !s)} className="rounded-sm text-[12.5px] text-ink-4 hover:text-ink touch:min-h-11">
               {showDone ? t("tasks.hideDone") : t("tasks.showDone", { count: done.length })}
             </button>
             {showDone && (

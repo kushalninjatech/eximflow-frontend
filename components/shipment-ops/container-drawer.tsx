@@ -189,7 +189,7 @@ export function ContainerDrawer({ facts, container, others, onClose }: { facts: 
             optional
           />
           {fix && (
-            <button type="button" onClick={() => set("container_number", formatContainerNumber(fix))} className="self-start text-[12.5px] font-medium text-action hover:underline max-md:min-h-11">
+            <button type="button" onClick={() => set("container_number", formatContainerNumber(fix))} className="self-start text-[12.5px] font-medium text-action hover:underline touch:min-h-11">
               {t("containerForm.useFix", { number: formatContainerNumber(fix) })}
             </button>
           )}

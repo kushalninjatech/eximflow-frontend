@@ -103,7 +103,7 @@ function KindCard({ kind, samples, lang }: { kind: PrintKind; samples: PrintSamp
             <li key={s.id}>
               <Link
                 href={href(kind, s.id, lang)}
-                className="flex min-h-9 items-center gap-2 rounded-md px-1.5 text-[12.5px] text-ink-3 transition-colors hover:bg-subtle hover:text-ink max-md:min-h-11"
+                className="flex min-h-9 items-center gap-2 rounded-md px-1.5 text-[12.5px] text-ink-3 transition-colors hover:bg-subtle hover:text-ink touch:min-h-11"
               >
                 <span className="min-w-0 flex-1 truncate">{s.summary}</span>
                 {s.data.paper === "Letter" && <span className="shrink-0 rounded border border-line px-1 text-[10.5px] text-ink-3">{t("ui.paperSize.Letter")}</span>}
@@ -164,7 +164,7 @@ export function PrintGalleryScreen() {
         <div className="mx-auto flex max-w-[1440px] flex-col gap-3 px-4 py-4 md:px-8 md:py-5">
           <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
             <div className="min-w-0 flex-1">
-              <Link href="/documents" className="mb-1 inline-flex min-h-8 items-center gap-1 text-[12.5px] font-medium text-ink-3 hover:text-ink max-md:min-h-11">
+              <Link href="/documents" className="mb-1 inline-flex min-h-8 items-center gap-1 text-[12.5px] font-medium text-ink-3 hover:text-ink touch:min-h-11">
                 <IconArrowLeft size={13} className="rtl:-scale-x-100" />
                 {t("ui.gallery.back")}
               </Link>
@@ -176,7 +176,7 @@ export function PrintGalleryScreen() {
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <label className="relative flex h-9 min-w-[240px] flex-1 items-center md:max-w-[380px] max-md:h-11 max-md:w-full max-md:min-w-0 max-md:basis-full">
+            <label className="relative flex h-9 min-w-[240px] flex-1 items-center md:max-w-[380px] touch:h-11 max-md:w-full max-md:min-w-0 max-md:basis-full">
               <span className="sr-only">{t("ui.gallery.searchLabel")}</span>
               <IconSearch size={15} className="pointer-events-none absolute start-3 text-ink-4" />
               <input
@@ -229,7 +229,7 @@ export function PrintGalleryScreen() {
             title={t("ui.gallery.emptyTitle", { query: q })}
             drawing="search"
             action={
-              <button type="button" onClick={() => setQ("")} className={cn("press inline-flex h-9 items-center rounded-control border border-control bg-panel px-3 text-[13px] font-medium text-ink-2 hover:bg-subtle max-md:h-11")}>
+              <button type="button" onClick={() => setQ("")} className={cn("press inline-flex h-9 items-center rounded-control border border-control bg-panel px-3 text-[13px] font-medium text-ink-2 hover:bg-subtle touch:h-11")}>
                 {t("ui.gallery.clear")}
               </button>
             }

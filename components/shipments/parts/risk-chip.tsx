@@ -63,7 +63,7 @@ export function RiskChip({ level, reasons, refLabel, computedAt, variant = "chip
       <Popover
         label={label}
         trigger={
-          <button type="button" className={cn("press inline-flex min-h-6 min-w-0 max-w-full items-center gap-1.5 rounded-sm text-start text-[12.5px] hover:text-ink max-md:min-h-11", level === "blocking" ? "text-block-ink" : level === "watch" ? "text-warn-ink" : "text-ink-3", className)}>
+          <button type="button" className={cn("press inline-flex min-h-6 min-w-0 max-w-full items-center gap-1.5 rounded-sm text-start text-[12.5px] hover:text-ink touch:min-h-11", level === "blocking" ? "text-block-ink" : level === "watch" ? "text-warn-ink" : "text-ink-3", className)}>
             <RiskDot level={level} />
             <span className="truncate">{lead ?? label}</span>
             {reasons.length > 1 && <span className="shrink-0 text-[11.5px] text-ink-4">{t("risk.more", { count: reasons.length - 1 })}</span>}

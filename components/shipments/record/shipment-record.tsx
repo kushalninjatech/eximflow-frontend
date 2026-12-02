@@ -106,7 +106,7 @@ function NotFound() {
   const t = useShipT();
   return (
     <div className="px-4 py-10 md:px-6">
-      <EmptyState drawing="ship" title={t("record.notFound.title")} action={<Link href="/shipments" className="press inline-flex h-9 items-center rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink hover:bg-ink-2 hover:text-on-ink max-md:h-11">{t("record.notFound.action")}</Link>}>
+      <EmptyState drawing="ship" title={t("record.notFound.title")} action={<Link href="/shipments" className="press inline-flex h-9 items-center rounded-control bg-ink px-4 text-[13px] font-medium text-on-ink hover:bg-ink-2 hover:text-on-ink touch:h-11">{t("record.notFound.action")}</Link>}>
         {t("record.notFound.body")}
       </EmptyState>
       <h1 className="sr-only">{t("record.notFound.title")}</h1>
@@ -157,7 +157,7 @@ function TabBar({ routeKey, detail, summary, active }: { routeKey: string; detai
             onKeyDown={(e) => onKey(e, i)}
             data-tab={tab}
             className={cn(
-              "relative flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-control px-2.5 text-[13.5px] transition-colors max-md:h-11",
+              "relative flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-t-control px-2.5 text-[13.5px] transition-colors touch:h-11",
               on ? "font-medium text-ink after:absolute after:inset-x-2 after:bottom-0 after:h-0.5 after:rounded-full after:bg-ink" : "text-ink-4 hover:text-ink",
             )}
           >

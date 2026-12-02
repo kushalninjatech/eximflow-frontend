@@ -302,7 +302,7 @@ function DispatchForm({ open, onClose, shipmentId, dispatch }: { open: boolean; 
               const item = contents.find((c) => c.document_id === d.id);
               return (
                 <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2">
-                  <label className="flex min-w-0 flex-1 items-center gap-2.5 text-[13px] max-md:min-h-11">
+                  <label className="flex min-w-0 flex-1 items-center gap-2.5 text-[13px] touch:min-h-11">
                     <input type="checkbox" checked={!!item} onChange={() => toggleDoc(d.id, label)} disabled={readOnly} className="size-4 accent-[var(--color-action)]" />
                     <span className="min-w-0 truncate">{label}</span>
                   </label>

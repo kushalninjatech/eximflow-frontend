@@ -255,7 +255,7 @@ function BackLink({ compact }: { compact?: boolean }) {
       href="/print/gallery"
       className={cn(
         "press inline-flex items-center gap-1.5 rounded-control text-[13px] font-medium text-ink-3 hover:bg-hover hover:text-ink",
-        compact ? "h-8 px-2 max-md:h-11 max-md:px-2.5" : "mt-2 h-9 border border-control bg-panel px-3 max-md:h-11",
+        compact ? "h-8 px-2 touch:h-11 max-md:px-2.5" : "mt-2 h-9 border border-control bg-panel px-3 touch:h-11",
       )}
     >
       <IconArrowLeft size={15} className="rtl:-scale-x-100" />

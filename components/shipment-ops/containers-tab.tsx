@@ -454,11 +454,11 @@ function PackingCard({ refId, data, loading, canWrite, finalizing, onFinalize }:
           )}
           {data?.exists && !data.checks.length && <p className="m-0 flex items-center gap-1.5 text-[12.5px] text-ok-ink">{t("packingList.allGood")}</p>}
           <div className="flex flex-wrap gap-2">
-            <ButtonLink href={`/shipments/${refId}/packing-list`} variant={s.state === "none" ? "primary" : "secondary"} className="max-md:h-11 max-md:flex-1">
+            <ButtonLink href={`/shipments/${refId}/packing-list`} variant={s.state === "none" ? "primary" : "secondary"} className="touch:h-11 max-md:flex-1">
               {s.state === "none" ? t("packingList.build") : t("packingList.open")}
             </ButtonLink>
             {canWrite && data?.exists && data.status === "draft" && (
-              <Button variant="primary" onClick={onFinalize} loading={finalizing} disabled={!data.can_finalize} className="max-md:h-11 max-md:flex-1">
+              <Button variant="primary" onClick={onFinalize} loading={finalizing} disabled={!data.can_finalize} className="touch:h-11 max-md:flex-1">
                 {t("packingList.finalize")}
               </Button>
             )}
