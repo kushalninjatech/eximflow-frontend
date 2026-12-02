@@ -34,7 +34,7 @@ function StepApproval({ id }: { id: string }) {
         <span className="line-clamp-2 block text-[12.5px] font-medium text-ink">{a.summary}</span>
         <span className="block text-[11.5px] text-ink-4">{tx(`statuses.${a.status}`)}</span>
       </span>
-      <span className="shrink-0 text-[12px] font-medium text-action">{a.status === "pending" ? t("approvals.openToDecide") : t("common.open")}</span>
+      <span className="shrink-0 text-[12px] font-medium text-action max-md:hidden">{a.status === "pending" ? t("approvals.openToDecide") : t("common.open")}</span>
       <IconChevronRight size={11} className="shrink-0 text-ink-5 rtl:-scale-x-100" />
     </Link>
   );

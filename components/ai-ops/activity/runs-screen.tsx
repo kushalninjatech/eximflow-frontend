@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import { useAiEnabled } from "@/lib/api/me";
 import { jobOptions, needsAttention, outcomeTone, RUN_OUTCOMES, runTotals, useAiRuns, type AiRun, type RunFilters, type RunJob, type RunOutcome } from "@/lib/api/ai-runs";
 import { DESK_KEYS, type DeskKey } from "@/lib/api/autonomy/catalogue";
-import { formatNumber, formatRelative, formatDateTime } from "@/lib/format";
+import { formatNumber, formatPercent, formatRelative, formatDateTime } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/cn";
 import { PageBody, PageHeader } from "@/components/shell/panel";
@@ -53,6 +53,7 @@ export function RunsScreen() {
   const runs = useAiRuns(filters, { enabled: ai.enabled });
   const items = useMemo(() => (attention ? runs.items.filter(needsAttention) : runs.items), [runs.items, attention]);
   const totals = useMemo(() => runTotals(items), [items]);
+  const loading = runs.query.isLoading;
   const set = (k: string, v: string | null) => {
     const url = new URLSearchParams(params.toString());
     if (v) url.set(k, v);
@@ -81,12 +82,12 @@ export function RunsScreen() {
           <Button variant="secondary" icon={<IconFilter size={13} />} aria-expanded={filtersOpen} aria-controls="run-filters" onClick={() => setFiltersOpen((o) => !o)} className="h-11 md:hidden">
             {t("runs.filters.toggle", { count: activeSelects })}
           </Button>
-          <div id="run-filters" className={cn("contents", !filtersOpen && "max-md:hidden")}>
-            <Select label={t("runs.filters.desk")} size="sm" className="w-[180px] max-md:w-[calc(50%-4px)]" value={desk ?? ""} onChange={(v) => set("desk", v || null)} options={[any, ...DESK_KEYS.map((d) => ({ value: d, label: tx(`deskNames.${d}`) }))]} />
-            <Select label={t("runs.filters.job")} size="sm" className="w-[200px] max-md:w-[calc(50%-4px)]" value={filters.job ?? ""} onChange={(v) => set("job", v || null)} options={[any, ...jobOptions(desk).map((j) => ({ value: j, label: jobLabel(tx, j) }))]} />
-            <Select label={t("runs.filters.outcome")} size="sm" className="w-[180px] max-md:w-[calc(50%-4px)]" value={filters.outcome ?? ""} onChange={(v) => set("outcome", v || null)} options={[any, ...RUN_OUTCOMES.map((o) => ({ value: o, label: tx(`runs.outcomes.${o}`) }))]} />
-            <Select label={t("runs.filters.status")} size="sm" className="w-[160px] max-md:w-[calc(50%-4px)]" value={filters.status ?? ""} onChange={(v) => set("status", v || null)} options={[any, ...STATUSES.map((s) => ({ value: s, label: tx(`runs.statuses.${s}`) }))]} />
-            <Select label={t("runs.filters.mode")} size="sm" className="w-[150px] max-md:w-[calc(50%-4px)]" value={filters.mode ?? ""} onChange={(v) => set("mode", v || null)} options={[any, { value: "on", label: tx("modes.on") }, { value: "shadow", label: tx("modes.shadow") }]} />
+          <div id="run-filters" className={cn("max-md:order-last max-md:grid max-md:basis-full max-md:grid-cols-2 max-md:gap-2 md:contents", !filtersOpen && "max-md:hidden")}>
+            <Select label={t("runs.filters.desk")} size="sm" className="w-[180px] max-md:w-full" value={desk ?? ""} onChange={(v) => set("desk", v || null)} options={[any, ...DESK_KEYS.map((d) => ({ value: d, label: tx(`deskNames.${d}`) }))]} />
+            <Select label={t("runs.filters.job")} size="sm" className="w-[200px] max-md:w-full" value={filters.job ?? ""} onChange={(v) => set("job", v || null)} options={[any, ...jobOptions(desk).map((j) => ({ value: j, label: jobLabel(tx, j) }))]} />
+            <Select label={t("runs.filters.outcome")} size="sm" className="w-[180px] max-md:w-full" value={filters.outcome ?? ""} onChange={(v) => set("outcome", v || null)} options={[any, ...RUN_OUTCOMES.map((o) => ({ value: o, label: tx(`runs.outcomes.${o}`) }))]} />
+            <Select label={t("runs.filters.status")} size="sm" className="w-[160px] max-md:w-full" value={filters.status ?? ""} onChange={(v) => set("status", v || null)} options={[any, ...STATUSES.map((s) => ({ value: s, label: tx(`runs.statuses.${s}`) }))]} />
+            <Select label={t("runs.filters.mode")} size="sm" className="w-[150px] max-md:col-span-2 max-md:w-full" value={filters.mode ?? ""} onChange={(v) => set("mode", v || null)} options={[any, { value: "on", label: tx("modes.on") }, { value: "shadow", label: tx("modes.shadow") }]} />
           </div>
           <Button variant={attention ? "primary" : "secondary"} aria-pressed={attention} onClick={() => set("attention", attention ? null : "1")} className="max-md:h-11 md:h-9">
             {t("runs.filters.attention")}
@@ -114,10 +115,10 @@ export function RunsScreen() {
           </div>
         )}
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Kpi label={t("runs.totals.runs")} value={runs.query.isLoading ? "–" : totals.count} sub={totals.byOutcome.waiting ? t("runs.totals.waiting", { count: totals.byOutcome.waiting }) : undefined} />
-          <Kpi label={t("runs.totals.cost")} value={showCost ? usd(totals.costUsd, 2) : "—"} sub={showCost ? t("runs.totals.costSub") : t("runs.totals.costHidden")} />
-          <Kpi label={t("runs.totals.tokens")} value={formatNumber(totals.inputTokens + totals.outputTokens)} sub={t("runs.totals.tokensSub", { input: formatNumber(totals.inputTokens), output: formatNumber(totals.outputTokens) })} />
-          <Kpi label={t("runs.totals.cache")} value={`${Math.round(totals.cacheShare * 100)}%`} sub={t("runs.totals.cacheSub")} />
+          <Kpi label={t("runs.totals.runs")} value={loading ? "–" : formatNumber(totals.count)} sub={!loading && totals.byOutcome.waiting ? t("runs.totals.waiting", { count: totals.byOutcome.waiting }) : undefined} />
+          <Kpi label={t("runs.totals.cost")} value={!showCost ? "—" : loading ? "–" : usd(totals.costUsd, 2)} sub={showCost ? t("runs.totals.costSub") : t("runs.totals.costHidden")} />
+          <Kpi label={t("runs.totals.tokens")} value={loading ? "–" : formatNumber(totals.inputTokens + totals.outputTokens)} sub={loading ? undefined : t("runs.totals.tokensSub", { input: formatNumber(totals.inputTokens), output: formatNumber(totals.outputTokens) })} />
+          <Kpi label={t("runs.totals.cache")} value={loading ? "–" : formatPercent(totals.cacheShare)} sub={t("runs.totals.cacheSub")} />
         </div>
         <section aria-label={t("runs.title")} className="overflow-hidden rounded-card border border-hairline bg-panel shadow-raise">
           {runs.query.isLoading ? (

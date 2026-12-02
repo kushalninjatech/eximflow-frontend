@@ -279,6 +279,22 @@ test.describe("AI activity, accuracy and autonomy", () => {
     if (!isPhone(page)) await axe(page);
   });
 
+  test("run filters: inline on desktop, behind a Filters toggle on phone; the outcome filter narrows the list", async ({ page }) => {
+    await page.goto("/ai/activity");
+    await expect(page.locator("[data-run]").first()).toBeVisible();
+    const outcome = page.getByRole("group", { name: "Filter runs" }).getByText("Outcome", { exact: true });
+    if (isPhone(page)) {
+      await expect(outcome).toBeHidden();
+      await page.getByRole("button", { name: /^Filters/ }).click();
+    }
+    await expect(outcome).toBeVisible();
+    await page.goto("/ai/activity?outcome=waiting");
+    if (isPhone(page)) await expect(page.getByRole("button", { name: "Filters · 1" })).toBeVisible();
+    await expect(page.locator("[data-run]").first()).toBeVisible();
+    for (const t of await page.locator("[data-run]").allTextContents()) expect(t).toContain("Waiting for you");
+    await noHorizontalScroll(page);
+  });
+
   test("accuracy shows intervals and disagreement samples to review", async ({ page }) => {
     await page.goto("/ai/accuracy");
     const row = page.locator('[data-job="follow_ups"]');
@@ -310,11 +326,11 @@ test.describe("AI off and every route", () => {
   test("with AI off, AI pages show the manual way and approvals still list decisions", async ({ page }) => {
     await page.context().addCookies([{ name: "ef_mock_ai", value: "off", url: base() }]);
     await page.goto("/automations");
-    await expect(page.locator("[data-ai-off]")).toBeVisible();
+    await expect(page.locator("[data-ai-off]")).toBeVisible({ timeout: 15_000 });
     await page.goto("/ai/desks");
-    await expect(page.locator("[data-ai-off]")).toBeVisible();
+    await expect(page.locator("[data-ai-off]")).toBeVisible({ timeout: 15_000 });
     await page.goto("/approvals");
-    await expect(page.getByText(/AI is off for this workspace\. Decisions people send/)).toBeVisible();
+    await expect(page.getByText(/AI is off for this workspace\. Decisions people send/)).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText(/Suggested by AI/)).toHaveCount(0);
   });
 

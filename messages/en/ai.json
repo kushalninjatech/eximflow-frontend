@@ -65,6 +65,7 @@
     "resume": "Resume",
     "paused": "Paused",
     "manualWay": "The manual way: {manual}",
+    "offManual": "Documents, follow-ups and replies are started by a person from each record, and nothing goes out on its own.",
     "today": "{count, plural, one {# today} other {# today}}",
     "pending": "{count} waiting",
     "automatic": "{count} done automatically",

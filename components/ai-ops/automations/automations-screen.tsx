@@ -247,7 +247,7 @@ export function AutomationsScreen() {
     return (
       <div data-screen="AI-06">
         <PageHeader title={t("automations.title")} />
-        <AiOffState feature={t("automations.title")} reason={ai.reason} links={[{ href: "/approvals", label: t("approvals.title") }, { href: "/settings/ai", label: t("off.settings") }]} />
+        <AiOffState feature={t("automations.title")} reason={ai.reason} manual={t("automations.offManual")} links={[{ href: "/approvals", label: t("approvals.title") }, { href: "/settings/ai", label: t("off.settings") }]} />
       </div>
     );
 
