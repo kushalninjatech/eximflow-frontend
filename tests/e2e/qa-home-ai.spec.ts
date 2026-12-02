@@ -185,6 +185,19 @@ test.describe("right to left (Arabic)", () => {
   });
 });
 
+/* ------------------------------------------------------------------ overlays on touch screens */
+
+test("iPad: the Purser panel covers the page, then stays closed after the page changes", async ({ page }, info) => {
+  test.skip(info.project.name !== "tablet-landscape", "overlay width (900–1279) with a keyboard");
+  await open(page, "/approvals");
+  await page.keyboard.press("ControlOrMeta+j");
+  const panel = page.getByRole("complementary", { name: "Assist" });
+  await expect(panel).toBeVisible();
+  await open(page, "/tasks");
+  await expect(panel).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1, name: /My tasks/ })).toBeVisible();
+});
+
 /* ------------------------------------------------------------------ keyboard: each page's main action */
 
 /** Press Tab until `name` has focus (keyboard only, from the top of the page). */
