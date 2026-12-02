@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { Group } from "@/lib/api/core/types";
-import { RISK_META, STAGE_META, transitionRefusal, useMoveShipment, type ShipmentGroupBy, type ShipmentRisk, type ShipmentStage, type ShipmentSummary } from "@/lib/api/shipments";
+import { RISK_META, STAGE_META, transitionRefusal, useMoveShipment, type ShipmentGroupBy, type ShipmentRisk, type ShipmentStage, type ShipmentSummary } from "@/lib/api/shipments/legacy";
 import { formatDuration, formatMoneyCompact } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/cn";
