@@ -271,3 +271,128 @@ test.describe("bank submissions (BNK-01…BNK-05)", () => {
     await noHorizontalScroll(page);
   });
 });
+
+/* ------------------------------------------------------------------ audit: states, roles, AI off, remaining dialogs */
+
+async function asRole(page: Page, subject: string, extra: Record<string, string> = {}) {
+  const url = test.info().project.use.baseURL ?? "http://localhost:3210";
+  await page.context().addCookies([{ name: "ef_demo_subject", value: subject, url }, ...Object.entries(extra).map(([name, value]) => ({ name, value, url }))]);
+}
+
+test.describe("states, roles and AI off (J, K)", () => {
+  test("unknown records show a not-found state, not a crash", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    for (const path of ["/customs/00000000-0000-4000-8000-00000000dead", "/letters-of-credit/00000000-0000-4000-8000-00000000dead", "/bank-submissions/00000000-0000-4000-8000-00000000dead"]) {
+      await page.goto(path);
+      await expect(page.getByText(/not found|doesn't exist|couldn't find|no longer exists/i).first()).toBeVisible();
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test("a search with no match says so on each register", async ({ page }) => {
+    await page.goto("/customs?q=zzzz-no-such-declaration");
+    await expect(page.getByText(/No .*match|Nothing matches|No results/i).first()).toBeVisible();
+    await page.goto("/letters-of-credit?q=zzzz-no-such-lc");
+    await expect(page.getByText(/No .*match|Nothing matches|No results/i).first()).toBeVisible();
+  });
+
+  test("a viewer reads LCs, bills and facilities without write actions", async ({ page }) => {
+    await asRole(page, "demo_viewer");
+    await page.goto("/letters-of-credit");
+    await expect(page.getByRole("heading", { name: "Letters of credit" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Add letter of credit" })).toHaveCount(0);
+    await page.goto(`/letters-of-credit/${ID.lcAlNoor}`);
+    await expect(page.getByRole("heading", { name: /AL NOOR/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /New bank submission/ }).or(page.getByRole("link", { name: /New bank submission/ }))).toHaveCount(0);
+    await page.goto("/bank-submissions");
+    await expect(page.getByRole("heading", { name: "Bank submissions" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "New bank submission" })).toHaveCount(0);
+    await page.goto(`/customs/jobs/${ID.job0412}`);
+    await expect(page.getByRole("heading", { level: 1, name: "Customs broker" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Save broker job" })).toHaveCount(0);
+  });
+
+  test("AI off: the checklist is typed in, no Draft with AI, no PDF reading (manual twins)", async ({ page }) => {
+    await asRole(page, "demo_owner", { ef_mock_ai: "off" });
+    await page.goto(`/customs/jobs/${ID.job0412}`);
+    await page.getByRole("button", { name: "Review checklist v1" }).click();
+    const dlg = page.getByRole("dialog", { name: "Review the broker's checklist" });
+    await expect(dlg).toBeVisible();
+    await expect(dlg.getByText("Compared by AI")).toHaveCount(0);
+    await expect(dlg.getByRole("textbox", { name: /What the checklist says for/ }).first()).toBeVisible();
+    await dlg.getByRole("button", { name: "Cancel" }).click();
+    await page.goto(`/customs/${ID.sb0409}`);
+    await page.getByRole("button", { name: /Edit declaration/ }).first().click();
+    await expect(page.getByRole("form", { name: "Shipping bill" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Draft with AI/ })).toHaveCount(0);
+    await page.goto("/letters-of-credit?new=1");
+    const lc = page.getByRole("dialog", { name: "New letter of credit" });
+    await expect(lc.getByLabel("MT700 text")).toBeVisible();
+    await expect(lc.getByText(/Read the LC from a PDF/)).toHaveCount(0);
+  });
+});
+
+test.describe("remaining dialogs (CUS-02, LC-04, LC-06, BNK-04)", () => {
+  test("broker job: change the job reference and save; the unsaved bar clears (CUS-02)", async ({ page }) => {
+    await page.goto(`/customs/jobs/${ID.job0412}`);
+    const ref = page.getByRole("textbox", { name: "Broker's job reference" });
+    await ref.fill("SHAH/MUN/1201-A");
+    await expect(page.getByText(/unsaved/i).first()).toBeVisible();
+    await page.getByRole("button", { name: "Save broker job" }).click();
+    await expect(page.getByRole("button", { name: "Save broker job" })).toHaveCount(0);
+    await expect(page.getByText("SHAH/MUN/1201-A").first()).toBeVisible();
+    await noHorizontalScroll(page);
+  });
+
+  test("request amendment lists the clauses in plain words and hands off to the composer (LC-04)", async ({ page }) => {
+    await page.goto(`/letters-of-credit/${ID.lcBusan}/scrutiny`);
+    await expect(page.getByText(/of \d+ clauses decided/)).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("not_allowed")).toHaveCount(0);
+    await page.getByRole("button", { name: /Ask to amend 3 clauses/ }).first().click();
+    const dlg = page.getByRole("dialog", { name: "Ask the buyer to amend" });
+    await expect(dlg).toBeVisible();
+    await expect(dlg.getByText("Not allowed").first()).toBeVisible();
+    await expect(dlg.getByText("not_allowed")).toHaveCount(0);
+    const composer = dlg.getByRole("link", { name: "Open in composer" });
+    await expect(composer).toHaveAttribute("href", /compose=1.*subject_type=letter_of_credit/);
+  });
+
+  test("link a shipment to an LC; it appears under Utilisation (LC-06)", async ({ page }) => {
+    await page.goto(`/letters-of-credit/${ID.lcBusan}/utilisation`);
+    await expect(page.getByRole("heading", { name: "Linked orders and shipments" })).toBeVisible({ timeout: 20_000 });
+    await page.getByRole("button", { name: "Link order or shipment" }).last().click();
+    const dlg = page.getByRole("dialog", { name: "Link order or shipment" });
+    await dlg.getByRole("combobox", { name: /Shipment/ }).fill("EXP-04");
+    const option = page.getByRole("option").first();
+    const label = (await option.innerText()).match(/EXP-\d{4}/)?.[0] ?? "";
+    await option.click();
+    await dlg.getByRole("button", { name: "Link" }).click();
+    await expect(dlg).toBeHidden();
+    await expect(page.getByRole("link", { name: label }).first()).toBeVisible();
+  });
+
+  test("record acceptance on a D/A bill with the bank (BNK-04)", async ({ page }) => {
+    await page.goto("/bank-submissions?q=BS-26-0012");
+    await page.getByRole("link", { name: "BS-26-0012" }).first().click();
+    await expect(page).toHaveURL(/\/bank-submissions\/[0-9a-f-]{36}/);
+    await page.getByRole("button", { name: "Record acceptance" }).first().click();
+    const dlg = page.getByRole("dialog", { name: /Acceptance and maturity|Record acceptance/ });
+    await expect(dlg).toBeVisible();
+    await expect(dlg.getByText(/From the tenor/)).toBeVisible();
+    await dlg.getByRole("button", { name: /Record acceptance|Save/ }).last().click();
+    await expect(page.getByText("Acceptance recorded").first()).toBeVisible();
+    await expect(page.getByText("Accepted").first()).toBeVisible();
+  });
+
+  test("dark mode: registers and records keep readable contrast", async ({ page }) => {
+    await page.emulateMedia({ colorScheme: "dark" });
+    for (const path of ["/customs", "/letters-of-credit", "/bank-submissions", `/letters-of-credit/${ID.lcAlNoor}/utilisation`]) {
+      await page.goto(path);
+      await expect(page.locator("main h1").first()).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      await noHorizontalScroll(page);
+      await axe(page);
+    }
+  });
+});
