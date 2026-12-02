@@ -73,7 +73,7 @@ export function CalendarScreen() {
 
   const monthTitle = formatDate(`${month}-15T12:00:00Z`, { month: "long", year: "numeric" }, "UTC");
   // The viewer's week start (workspace locale, or their own choice in Settings › Profile).
-  const weekdays = useMemo(() => weekdayNames("short", firstDay), [firstDay]);
+  const weekdays = weekdayNames("short", firstDay);
   const total = cal.data?.items.length ?? 0;
   const selected = picked && byDay.get(picked) ? picked : null;
 

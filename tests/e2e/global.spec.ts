@@ -49,7 +49,7 @@ test.describe("pseudo-locale (en-XA)", () => {
       const h1 = page.locator("main h1").first();
       await expect(h1, path).toBeVisible({ timeout: 30_000 });
       // Pseudo strings are bracketed and accented ("[Šĥíƥɱéñţš ~~]"): a plain title is hard-coded.
-      await expect(h1, path).toHaveText(/^\[.*\]$/s);
+      await expect(h1, path).toHaveText(/^\[[\s\S]*\]$/);
       await noHorizontalScroll(page);
       // Report-only: short runs of plain English in labels and buttons (data such as names and refs is excluded).
       candidates[path] = await page.evaluate(() => {
