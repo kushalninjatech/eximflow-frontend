@@ -193,7 +193,7 @@ describe("Arabic catalogue", () => {
   });
 
   it("formats Arabic plurals with all six categories", () => {
-    const t = makeTranslator("ui", "ar", { ...(en as never), ui: arTrees.ui } as never);
+    const t = makeTranslator("ui", "ar", { ...enTrees, ui: arTrees.ui } as never);
     const fields = (count: number) => t("ai.draft.apply", { count });
     expect(fields(0)).toBe("اختر الحقول المراد استخدامها");
     expect(fields(1)).toBe("استخدم حقلًا واحدًا");
@@ -219,7 +219,7 @@ describe("Arabic catalogue", () => {
 
 describe("Arabic numbers in messages", () => {
   it("keeps Western digits so counts match amounts formatted by lib/format", () => {
-    const t = makeTranslator("common", "ar", { ...(en as never), common: arTrees.common } as never);
+    const t = makeTranslator("common", "ar", { ...enTrees, common: arTrees.common } as never);
     expect(t("count.items", { count: 12 })).toBe("12 عنصرًا");
   });
 });
