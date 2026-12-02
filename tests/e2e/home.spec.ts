@@ -109,9 +109,13 @@ test.describe("my tasks", () => {
     test.skip(isPhone(page), "keyboard path on desktop");
     await page.goto("/tasks");
     await expect(page.getByTestId("task-list")).toBeVisible();
+    // Shortcuts register after hydration; on a busy dev server that can trail the first paint.
+    await page.waitForLoadState("networkidle");
     await page.locator("body").click({ position: { x: 5, y: 5 } });
-    await page.keyboard.press("j");
-    await expect(page.locator("[data-task-id][data-active]")).toHaveCount(1);
+    await expect(async () => {
+      await page.keyboard.press("j");
+      await expect(page.locator("[data-task-id][data-active]")).toHaveCount(1, { timeout: 1000 });
+    }).toPass({ timeout: 15_000 });
     const title = await page.locator("[data-task-id][data-active]").getAttribute("data-task-id");
     await page.keyboard.press("e");
     await expect(page).toHaveURL(new RegExp(`task=${title}`));
@@ -231,6 +235,7 @@ test.describe("inbox", () => {
       await page.getByRole("button", { name: "More conversation actions" }).click();
       await page.getByRole("menuitem", { name: /Archive/ }).click();
     } else {
+      await page.waitForLoadState("networkidle");
       await page.locator("body").click({ position: { x: 5, y: 5 } });
       await page.keyboard.press("e");
     }
