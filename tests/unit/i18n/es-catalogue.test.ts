@@ -4,12 +4,19 @@
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { render } from "@testing-library/react";
+import { createElement } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { NAMESPACES } from "@/lib/i18n/config";
 import { loadMessages } from "@/lib/i18n/messages";
 import { makeTranslator } from "@/lib/i18n/translator";
+import { I18nProvider } from "@/lib/i18n/provider";
+import { formatDate } from "@/lib/format";
+import { getLocaleContext, resetLocaleContext } from "@/lib/locale-context";
 import es from "@/messages/es";
 import { flatten, icuShape, parity, type Tree } from "./icu";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 const root = join(process.cwd(), "messages");
 const read = (lang: string, ns: string): Tree => JSON.parse(readFileSync(join(root, lang, `${ns}.json`), "utf8"));
@@ -65,5 +72,15 @@ describe("Spanish catalogue", () => {
     expect(t("count.items", { count: 0 })).toBe("Ningún elemento");
     expect(t("count.items", { count: 1 })).toBe("1 elemento");
     expect(t("count.items", { count: 3 })).toBe("3 elementos");
+  });
+
+  it("formats dates in Spanish when the UI is Spanish, English formats otherwise", async () => {
+    const messages = await loadMessages("es");
+    render(createElement(I18nProvider, { locale: "es", messages, children: null }));
+    expect(getLocaleContext().formatLocale).toBe("es");
+    expect(formatDate("2026-12-02T10:00:00Z", { day: "numeric", month: "long" })).toContain("diciembre");
+    render(createElement(I18nProvider, { locale: "ar-XB", messages, children: null }));
+    expect(getLocaleContext().formatLocale).toBe("en-IN");
+    resetLocaleContext();
   });
 });
