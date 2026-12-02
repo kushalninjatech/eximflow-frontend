@@ -338,7 +338,8 @@
     "record": "سجّل الدفعة",
     "requested": "أُرسل {ref} للموافقة",
     "requestedHint": "يظهر في «الموافقات» لمن يستطيع البت فيه.",
-    "recorded": "تم تسجيل {ref}"
+    "recorded": "تم تسجيل {ref}",
+    "referencePlaceholder": "UTR / مرجع SWIFT"
   },
   "advances": {
     "title": "الدفعات المقدمة للمورّد",
@@ -534,7 +535,8 @@
     "reportLabel": "تقرير الفحص · {agency}",
     "notes": "ملاحظات",
     "confirm": "احفظ الفحص",
-    "done": "تم حفظ {ref} · الدفعات {status}"
+    "done": "تم حفظ {ref} · الدفعات {status}",
+    "agencyPlaceholder": "SGS، Intertek، Bureau Veritas…"
   },
   "coaScreen": {
     "title": "شهادة التحليل · {lot}",

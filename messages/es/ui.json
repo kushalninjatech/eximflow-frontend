@@ -496,5 +496,15 @@
       "draft": "POST /ai/drafts · nada se guarda",
       "approval": "enfoca una tarjeta: A · E · R"
     }
+  },
+  "find": {
+    "search": "Buscar",
+    "clear": "Borrar búsqueda",
+    "bar": "Buscar en esta página",
+    "previous": "Coincidencia anterior",
+    "next": "Coincidencia siguiente",
+    "close": "Cerrar búsqueda",
+    "position": "{current} de {total}",
+    "none": "Sin coincidencias"
   }
 }

@@ -559,7 +559,8 @@
       "undo": "Annuler, rétablir",
       "insert": "Insérer une ligne en dessous",
       "delete": "Supprimer les lignes sélectionnées",
-      "clear": "Effacer les cellules sélectionnées"
+      "clear": "Effacer les cellules sélectionnées",
+      "leave": "Quitter la grille (depuis la première cellule)"
     },
     "pasteHint": "ou collez des lignes depuis Excel",
     "count": "{count, plural, one {# {noun}} other {# {noun}s}}",

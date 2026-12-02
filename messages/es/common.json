@@ -122,6 +122,8 @@
       "evening": "Buenas noches"
     },
     "inZone": "{time} {zone}",
-    "yourTime": "{time} tu hora"
+    "yourTime": "{time} tu hora",
+    "fiscalYear": "EF {year}",
+    "fiscalYearSpan": "EF {start}–{end}"
   }
 }

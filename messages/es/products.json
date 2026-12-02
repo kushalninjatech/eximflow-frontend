@@ -445,7 +445,8 @@
     "pgNotUsed": "Esta clase no tiene grupo de embalaje.",
     "warnings": "{count, plural, one {# cosa por revisar} other {# cosas por revisar}}",
     "save": "Guardar datos de mercancía peligrosa",
-    "saved": "Datos de mercancía peligrosa guardados"
+    "saved": "Datos de mercancía peligrosa guardados",
+    "unPrefix": "ONU"
   },
   "prices": {
     "title": "Cotizaciones y pedidos",
@@ -503,7 +504,8 @@
     "textLimitPlaceholder": "Líquido transparente e incoloro",
     "textLimitHint": "Para resultados que se comprueban a ojo.",
     "save": "Guardar parámetro",
-    "create": "Añadir parámetro"
+    "create": "Añadir parámetro",
+    "methodPlaceholder": "ASTM D1209"
   },
   "certs": {
     "title": "Certificados y fichas de datos de seguridad",
@@ -621,7 +623,8 @@
     "noIncoterm": "Sin Incoterm",
     "appliesHint": "Las listas propias de los compradores ganan a las de país, que ganan a las generales.",
     "noBuyers": "No hay compradores indicados.",
-    "historyOf": "Historial de {ref}"
+    "historyOf": "Historial de {ref}",
+    "placePlaceholder": "Hamburgo"
   },
   "grid": {
     "label": "Líneas de la lista de precios",

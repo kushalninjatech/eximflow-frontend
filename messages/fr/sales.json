@@ -203,7 +203,8 @@
     "unconverted": "Hors du total : {currencies} (aucun taux de change).",
     "useConvert": "Convertissez le devis en commande client pour l’accepter.",
     "useRevise": "Révisez le devis pour le remplacer.",
-    "wonByConvert": "Une demande est gagnée quand son devis est converti en commande client."
+    "wonByConvert": "Une demande est gagnée quand son devis est converti en commande client.",
+    "boardLabel": "Pipeline par étape"
   },
   "validity": {
     "none": "Aucune validité définie",

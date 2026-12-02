@@ -98,7 +98,8 @@
     "dropPdfHint": "يدخل النص في المربع لتتحقق منه.",
     "reading": "جارٍ القراءة…",
     "readDone": "قُرئ بثقة {pct}٪. تحقق من الحقول المميزة قبل الحفظ.",
-    "savedHint": "تم الحفظ."
+    "savedHint": "تم الحفظ.",
+    "pastePlaceholder": ":20:LC-NUMBER\n:31D:261231PLACE\n:32B:USD100000,00\n:46A:+SIGNED COMMERCIAL INVOICE…"
   },
   "tabs": {
     "terms": "الشروط",

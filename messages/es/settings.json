@@ -1035,7 +1035,13 @@
     "until": "Hasta el {date}",
     "always": "Sin fecha de fin",
     "announced": "Anunciado: {value}, {when}",
-    "before": "Era {value}, {when}"
+    "before": "Era {value}, {when}",
+    "requiredDocuments": "Documentos obligatorios",
+    "fiscalYear": "Inicio del ejercicio fiscal",
+    "direction": {
+      "export": "Exportaciones",
+      "import": "Importaciones"
+    }
   },
   "locations": {
     "intro": "Dónde trabajas y desde dónde envías. Cada sede puede tener su propio identificador fiscal (un GSTIN por estado en India, un número de IVA para un almacén en la UE); el domicilio social se imprime en los documentos.",

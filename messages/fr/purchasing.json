@@ -338,7 +338,8 @@
     "record": "Enregistrer le paiement",
     "requested": "{ref} envoyé pour validation",
     "requestedHint": "Il apparaît dans les validations pour une personne habilitée à décider.",
-    "recorded": "{ref} enregistré"
+    "recorded": "{ref} enregistré",
+    "referencePlaceholder": "UTR / réf. SWIFT"
   },
   "advances": {
     "title": "Acomptes au fournisseur",
@@ -534,7 +535,8 @@
     "reportLabel": "Rapport d’inspection · {agency}",
     "notes": "Notes",
     "confirm": "Enregistrer l’inspection",
-    "done": "{ref} enregistrée · lots {status}"
+    "done": "{ref} enregistrée · lots {status}",
+    "agencyPlaceholder": "SGS, Intertek, Bureau Veritas…"
   },
   "coaScreen": {
     "title": "Certificat d’analyse · {lot}",

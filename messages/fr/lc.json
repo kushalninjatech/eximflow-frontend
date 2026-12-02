@@ -98,7 +98,8 @@
     "dropPdfHint": "Le texte est placé dans le champ pour que vous le vérifiiez.",
     "reading": "Lecture…",
     "readDone": "Lu avec une confiance de {pct} %. Vérifiez les champs surlignés avant d’enregistrer.",
-    "savedHint": "Enregistré."
+    "savedHint": "Enregistré.",
+    "pastePlaceholder": ":20:NUMERO-CREDOC\n:31D:261231LIEU\n:32B:USD100000,00\n:46A:+FACTURE COMMERCIALE SIGNEE…"
   },
   "tabs": {
     "terms": "Conditions",

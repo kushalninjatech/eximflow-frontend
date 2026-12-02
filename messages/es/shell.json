@@ -636,6 +636,13 @@
       "payment_overdue": "Pagos vencidos",
       "shipment_alert": "Alertas de embarques",
       "export_ready": "Exportaciones listas para descargar"
-    }
+    },
+    "weekStart": "Primer día de la semana",
+    "weekStartWorkspace": "Predeterminado del espacio de trabajo ({day})",
+    "weekStartHint": "Los calendarios y selectores de fecha empiezan la semana este día. Se guarda en este dispositivo.",
+    "weekStartSaved": "Ahora las semanas empiezan el {day}",
+    "formats": "Cómo se ven los números y las fechas",
+    "formatsHint": "Lo define tu espacio de trabajo ({locale}). El ejercicio fiscal empieza en {month}.",
+    "formatsSample": "Ejemplo"
   }
 }

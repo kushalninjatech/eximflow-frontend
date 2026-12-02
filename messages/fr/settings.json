@@ -1035,7 +1035,13 @@
     "until": "Jusqu’au {date}",
     "always": "Sans date de fin",
     "announced": "Annoncé : {value}, {when}",
-    "before": "Était {value}, {when}"
+    "before": "Était {value}, {when}",
+    "requiredDocuments": "Documents requis",
+    "fiscalYear": "Début de l’exercice",
+    "direction": {
+      "export": "Exportations",
+      "import": "Importations"
+    }
   },
   "locations": {
     "intro": "Là où vous travaillez et d’où vous expédiez. Chaque site peut avoir son propre identifiant fiscal (un GSTIN par État en Inde, un numéro de TVA pour un entrepôt dans l’UE) ; le siège social s’imprime sur les documents.",

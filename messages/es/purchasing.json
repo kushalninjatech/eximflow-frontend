@@ -338,7 +338,8 @@
     "record": "Registrar pago",
     "requested": "{ref} enviado a aprobación",
     "requestedHint": "Aparece en Aprobaciones para alguien que pueda decidir.",
-    "recorded": "Se registró {ref}"
+    "recorded": "Se registró {ref}",
+    "referencePlaceholder": "UTR / ref. SWIFT"
   },
   "advances": {
     "title": "Anticipos al proveedor",
@@ -534,7 +535,8 @@
     "reportLabel": "Informe de inspección · {agency}",
     "notes": "Notas",
     "confirm": "Guardar inspección",
-    "done": "Se guardó {ref} · lotes {status}"
+    "done": "Se guardó {ref} · lotes {status}",
+    "agencyPlaceholder": "SGS, Intertek, Bureau Veritas…"
   },
   "coaScreen": {
     "title": "Certificado de análisis · {lot}",

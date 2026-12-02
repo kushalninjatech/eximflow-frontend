@@ -203,7 +203,8 @@
     "unconverted": "No incluido en el total: {currencies} (sin tipo de cambio).",
     "useConvert": "Convierte la cotización en pedido de venta para aceptarla.",
     "useRevise": "Revisa la cotización para reemplazarla.",
-    "wonByConvert": "Una consulta se gana cuando su cotización se convierte en pedido de venta."
+    "wonByConvert": "Una consulta se gana cuando su cotización se convierte en pedido de venta.",
+    "boardLabel": "Embudo por etapa"
   },
   "validity": {
     "none": "Sin validez definida",

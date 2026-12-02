@@ -445,7 +445,8 @@
     "pgNotUsed": "Cette classe n’a pas de groupe d’emballage.",
     "warnings": "{count, plural, one {# point à vérifier} other {# points à vérifier}}",
     "save": "Enregistrer les informations MD",
-    "saved": "Informations MD enregistrées"
+    "saved": "Informations MD enregistrées",
+    "unPrefix": "ONU"
   },
   "prices": {
     "title": "Devis et commandes",
@@ -503,7 +504,8 @@
     "textLimitPlaceholder": "Liquide limpide et incolore",
     "textLimitHint": "Pour les résultats contrôlés visuellement.",
     "save": "Enregistrer le paramètre",
-    "create": "Ajouter le paramètre"
+    "create": "Ajouter le paramètre",
+    "methodPlaceholder": "ASTM D1209"
   },
   "certs": {
     "title": "Certificats et fiches de données de sécurité",
@@ -621,7 +623,8 @@
     "noIncoterm": "Sans Incoterm",
     "appliesHint": "Les listes propres aux acheteurs l’emportent sur les listes par pays, qui l’emportent sur les générales.",
     "noBuyers": "Aucun acheteur désigné.",
-    "historyOf": "Historique de {ref}"
+    "historyOf": "Historique de {ref}",
+    "placePlaceholder": "Hambourg"
   },
   "grid": {
     "label": "Lignes de la liste de prix",

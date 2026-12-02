@@ -559,7 +559,8 @@
       "undo": "Deshacer, rehacer",
       "insert": "Insertar una fila debajo",
       "delete": "Eliminar las filas seleccionadas",
-      "clear": "Borrar las celdas seleccionadas"
+      "clear": "Borrar las celdas seleccionadas",
+      "leave": "Salir de la cuadrícula (desde la primera celda)"
     },
     "pasteHint": "o pega filas desde Excel",
     "count": "{count, plural, one {# {noun}} other {# {noun}s}}",

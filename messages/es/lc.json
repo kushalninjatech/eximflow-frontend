@@ -98,7 +98,8 @@
     "dropPdfHint": "El texto se coloca en el cuadro para que lo revises.",
     "reading": "Leyendo…",
     "readDone": "Leída con un {pct} % de confianza. Revisa los campos resaltados antes de guardar.",
-    "savedHint": "Guardada."
+    "savedHint": "Guardada.",
+    "pastePlaceholder": ":20:NUMERO-CARTA-CREDITO\n:31D:261231LUGAR\n:32B:USD100000,00\n:46A:+FACTURA COMERCIAL FIRMADA…"
   },
   "tabs": {
     "terms": "Condiciones",

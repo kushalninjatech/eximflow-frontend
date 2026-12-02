@@ -636,6 +636,13 @@
       "payment_overdue": "Paiements en retard",
       "shipment_alert": "Alertes d’expédition",
       "export_ready": "Exports prêts à télécharger"
-    }
+    },
+    "weekStart": "Premier jour de la semaine",
+    "weekStartWorkspace": "Valeur par défaut de l’espace de travail ({day})",
+    "weekStartHint": "Les calendriers et sélecteurs de date commencent la semaine ce jour-là. Enregistré sur cet appareil.",
+    "weekStartSaved": "Les semaines commencent désormais le {day}",
+    "formats": "Affichage des nombres et des dates",
+    "formatsHint": "Défini par votre espace de travail ({locale}). L’exercice commence en {month}.",
+    "formatsSample": "Exemple"
   }
 }

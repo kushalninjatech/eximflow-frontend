@@ -496,5 +496,15 @@
       "draft": "POST /ai/drafts · rien ne s’enregistre",
       "approval": "sélectionnez une carte : A · E · R"
     }
+  },
+  "find": {
+    "search": "Rechercher",
+    "clear": "Effacer la recherche",
+    "bar": "Rechercher dans cette page",
+    "previous": "Occurrence précédente",
+    "next": "Occurrence suivante",
+    "close": "Fermer la recherche",
+    "position": "{current} sur {total}",
+    "none": "Aucune occurrence"
   }
 }
