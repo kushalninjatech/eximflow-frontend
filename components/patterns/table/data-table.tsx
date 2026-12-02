@@ -588,6 +588,16 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     return () => window.removeEventListener("resize", measure);
   }, [fill, phone]);
 
+  // ---- width: on wide screens, spare width goes to the text and party columns (up to +240 px each) ----
+  const [boxW, setBoxW] = useState(0);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (phone || !el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver((entries) => setBoxW(Math.floor(entries[0]?.contentRect.width ?? 0)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [phone]);
+
   const virtual = items.length > VIRTUAL_FROM && !phone;
   const virtualizer = useVirtualizer({
     count: items.length,
@@ -697,7 +707,11 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   // ---- layout ----
   const firstId = visibleCols[0]?.id;
   const pinOffset = selectable ? SELECT_W : 0;
-  const width = (selectable ? SELECT_W : 0) + visibleCols.reduce((s, c) => s + c.getSize(), 0) + ACTIONS_W;
+  const baseWidth = (selectable ? SELECT_W : 0) + visibleCols.reduce((s, c) => s + c.getSize(), 0) + ACTIONS_W;
+  const growIds = visibleCols.filter((c) => c.id !== firstId && !(c.id in sizing) && ["text", "party", undefined].includes(colById.get(c.id)?.kind)).map((c) => c.id);
+  const growBy = growIds.length && boxW > baseWidth ? Math.min(240, Math.floor((boxW - baseWidth) / growIds.length)) : 0;
+  const sizeOf = (c: { id: string; getSize: () => number }) => c.getSize() + (growBy && growIds.includes(c.id) ? growBy : 0);
+  const width = baseWidth + growBy * growIds.length;
   const cellBase = "flex min-w-0 shrink-0 items-center px-3";
   const pinnedCls = "sticky z-[5] bg-inherit";
   const allChecked = rowItems.length > 0 && rowItems.every((i) => selection[i.row.id]);
@@ -839,7 +853,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
             <div
               key={cell.id}
               role="cell"
-              style={cellStyle(c.id, cell.column.getSize())}
+              style={cellStyle(c.id, sizeOf(cell.column))}
               className={cn(cellBase, alignOf(c) === "end" && "justify-end text-right", c.id === firstId && cn(pinnedCls, "border-r border-transparent font-medium group-hover/row:border-line-soft"), c.edit && "px-1.5")}
             >
               {c.edit ? (
@@ -892,7 +906,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
       {visibleCols.slice(1).map((col) => {
         const c = colById.get(col.id)!;
         return (
-          <div key={col.id} role="cell" style={{ width: col.getSize() }} className={cn(cellBase, "justify-end")}>
+          <div key={col.id} role="cell" style={{ width: sizeOf(col) }} className={cn(cellBase, "justify-end")}>
             {c.sum && <TotalText total={it.totals[c.id]} className="text-ink-2" />}
           </div>
         );
@@ -967,7 +981,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                     setDragCol(null);
                     setOverCol(null);
                   }}
-                  style={cellStyle(c.id, h.getSize())}
+                  style={cellStyle(c.id, sizeOf(h))}
                   className={cn(
                     "group/h relative flex min-w-0 shrink-0 items-center gap-1 pl-3 pr-1",
                     alignOf(c) === "end" && "justify-end",
@@ -1039,7 +1053,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         {/* body */}
         <div role="rowgroup" className="relative" style={vItems ? { height: virtualizer.getTotalSize() } : undefined}>
           {loading && rows.length === 0 ? (
-            <TableSkeletonRows count={10} widths={visibleCols.map((c) => c.getSize())} rowH={rowH} selectable={selectable} />
+            <TableSkeletonRows count={10} widths={visibleCols.map((c) => sizeOf(c))} rowH={rowH} selectable={selectable} />
           ) : rows.length === 0 ? (
             <div role="row" className="sticky left-0 w-full max-w-[100vw]">
               <div role="cell">{empty}</div>
@@ -1081,7 +1095,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
               {visibleCols.map((col, i) => {
                 const c = colById.get(col.id)!;
                 return (
-                  <div key={col.id} role="cell" style={cellStyle(c.id, col.getSize())} className={cn(cellBase, "py-2", alignOf(c) === "end" && "justify-end", i === 0 && "sticky z-[6] bg-subtle")}>
+                  <div key={col.id} role="cell" style={cellStyle(c.id, sizeOf(col))} className={cn(cellBase, "py-2", alignOf(c) === "end" && "justify-end", i === 0 && "sticky z-[6] bg-subtle")}>
                     {i === 0 ? (
                       <span className="flex flex-col leading-tight">
                         <span className="font-medium text-ink-2">{totalCount && totalCount > rows.length ? t("table.rowsOf", { count: rows.length, total: totalCount }) : t("table.rows", { count: rows.length })}</span>
