@@ -141,7 +141,8 @@ test.describe("desktop shell", () => {
     await page.goto("/");
     await page.keyboard.press("Shift+N");
     await page.getByRole("dialog", { name: "Notifications" }).getByRole("button", { name: /BL draft for EXP-0409/ }).click();
-    await expect(page).toHaveURL(/\/documents\/doc-bl-0409$/);
+    // Mock mode redirects the legacy demo id to the documents module's own id for the same BL draft.
+    await expect(page).toHaveURL(/\/documents\/(doc-bl-0409|[0-9a-f-]{36})$/);
   });
 
   test("⌘J opens the assist panel with Purser, and tabs switch", async ({ page }) => {
