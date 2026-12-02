@@ -3,7 +3,7 @@
 // POR-03 Upload (lands as "Received, pending review"; never becomes a document by itself) and POR-04 Update
 // milestone (journey order and time checked before sending).
 import { useState } from "react";
-import { Button, DateTimeInput, Dialog, DialogFooter, FileDrop, Select, TextInput, Textarea, formatBytes } from "@/components/ui";
+import { Button, DateTimeInput, Dialog, DialogBody, FileDrop, Select, TextInput, Textarea, formatBytes } from "@/components/ui";
 import { IconFile } from "@/components/ui/icons";
 import { useResetOnOpen } from "@/components/risk/kit";
 import { useT } from "@/lib/i18n";
@@ -51,46 +51,48 @@ export function UploadDialog({ open, onClose, kind, kinds, recordRef, defaultKin
       description={t("portal.upload.body")}
       dismissible={!busy}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={onClose} disabled={busy}>
             {t("common.cancel")}
           </Button>
           <Button variant="primary" loading={busy} onClick={submit}>
             {t("portal.upload.send")}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
-      <form
-        noValidate
-        className="flex flex-col gap-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit();
-        }}
-      >
-        <Select label={t("portal.upload.kind")} value={docKind} onChange={(v) => setDocKind(v as UploadKind)} options={kinds.map((k) => ({ value: k, label: t(`portal.uploadKind.${k}`) }))} required error={errors.kind} />
-        {file ? (
-          <div className="flex items-center gap-3 rounded-control border border-hairline bg-subtle px-3 py-2.5">
-            <IconFile size={16} className="text-ink-3" />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="truncate text-[13px] font-medium text-ink">{file.name}</span>
-              <span className="text-[12px] text-ink-4">{formatBytes(file.size)}</span>
-            </span>
-            <Button size="sm" variant="ghost" onClick={() => setFile(null)}>
-              {t("portal.upload.change")}
-            </Button>
-          </div>
-        ) : (
-          <FileDrop onFiles={(f) => setFile(f[0] ?? null)} multiple={false} accept={ACCEPT} maxSize={UPLOAD_MAX_BYTES} title={t("portal.upload.drop")} hint={t("portal.upload.limits")} onReject={(r) => setErrors({ file: r[0]?.reason === "size" ? t("portal.issues.upload.file_too_large") : t("portal.issues.upload.file_type") })} />
-        )}
-        {errors.file && (
-          <p role="alert" className="m-0 -mt-2 text-[12.5px] text-block-ink">
-            {errors.file}
-          </p>
-        )}
-        <Textarea label={t("portal.upload.note")} value={note} onChange={setNote} rows={2} optional maxLength={500} />
-      </form>
+      <DialogBody>
+        <form
+          noValidate
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+        >
+          <Select label={t("portal.upload.kind")} value={docKind} onChange={(v) => setDocKind(v as UploadKind)} options={kinds.map((k) => ({ value: k, label: t(`portal.uploadKind.${k}`) }))} required error={errors.kind} />
+          {file ? (
+            <div className="flex items-center gap-3 rounded-control border border-hairline bg-subtle px-3 py-2.5">
+              <IconFile size={16} className="text-ink-3" />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-[13px] font-medium text-ink">{file.name}</span>
+                <span className="text-[12px] text-ink-4">{formatBytes(file.size)}</span>
+              </span>
+              <Button size="sm" variant="ghost" onClick={() => setFile(null)}>
+                {t("portal.upload.change")}
+              </Button>
+            </div>
+          ) : (
+            <FileDrop onFiles={(f) => setFile(f[0] ?? null)} multiple={false} accept={ACCEPT} maxSize={UPLOAD_MAX_BYTES} title={t("portal.upload.drop")} hint={t("portal.upload.limits")} onReject={(r) => setErrors({ file: r[0]?.reason === "size" ? t("portal.issues.upload.file_too_large") : t("portal.issues.upload.file_type") })} />
+          )}
+          {errors.file && (
+            <p role="alert" className="m-0 -mt-2 text-[12.5px] text-block-ink">
+              {errors.file}
+            </p>
+          )}
+          <Textarea label={t("portal.upload.note")} value={note} onChange={setNote} rows={2} optional maxLength={500} />
+        </form>
+      </DialogBody>
     </Dialog>
   );
 }
@@ -141,39 +143,41 @@ export function MilestoneDialog({ open, onClose, kind, existing, recordRef, onSu
       description={t("portal.milestone.body")}
       dismissible={!busy}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={onClose} disabled={busy}>
             {t("common.cancel")}
           </Button>
           <Button variant="primary" loading={busy} onClick={submit}>
             {correction ? t("portal.milestone.correct") : t("portal.milestone.record")}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
-      <form
-        noValidate
-        className="flex flex-col gap-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit();
-        }}
-      >
-        <Select
-          label={t("portal.milestone.which")}
-          value={code}
-          onChange={(v) => {
-            setCode(v as MilestoneCode);
-            setLocation(existing.find((m) => m.code === v)?.location ?? location);
+      <DialogBody>
+        <form
+          noValidate
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
           }}
-          options={ordered.map((c) => ({ value: c, label: label(c), hint: existing.some((m) => m.code === c && m.actual_at) ? t("portal.milestone.recorded") : undefined, group: next.includes(c) ? t("portal.milestone.next") : t("portal.milestone.corrections") }))}
-          required
-          error={errors.code}
-        />
-        <DateTimeInput label={t("portal.milestone.when")} value={at} onChange={setAt} timeZone={zone} onTimeZoneChange={setZone} required error={errors.actual_at} />
-        <TextInput label={t("portal.milestone.where")} value={location} onChange={setLocation} optional />
-        <Textarea label={correction ? t("portal.milestone.correctionNote") : t("portal.milestone.note")} value={note} onChange={setNote} rows={2} optional={!correction} required={correction} error={errors.note} />
-      </form>
+        >
+          <Select
+            label={t("portal.milestone.which")}
+            value={code}
+            onChange={(v) => {
+              setCode(v as MilestoneCode);
+              setLocation(existing.find((m) => m.code === v)?.location ?? location);
+            }}
+            options={ordered.map((c) => ({ value: c, label: label(c), hint: existing.some((m) => m.code === c && m.actual_at) ? t("portal.milestone.recorded") : undefined, group: next.includes(c) ? t("portal.milestone.next") : t("portal.milestone.corrections") }))}
+            required
+            error={errors.code}
+          />
+          <DateTimeInput label={t("portal.milestone.when")} value={at} onChange={setAt} timeZone={zone} onTimeZoneChange={setZone} required error={errors.actual_at} />
+          <TextInput label={t("portal.milestone.where")} value={location} onChange={setLocation} optional />
+          <Textarea label={correction ? t("portal.milestone.correctionNote") : t("portal.milestone.note")} value={note} onChange={setNote} rows={2} optional={!correction} required={correction} error={errors.note} />
+        </form>
+      </DialogBody>
     </Dialog>
   );
 }

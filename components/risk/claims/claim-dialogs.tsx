@@ -3,7 +3,7 @@
 // CLM-02 dialogs: record the agreement, record the settlement (payouts wait for a second person), record a
 // recovery. Each runs the same rules as the server first, so problems show before anything is sent.
 import { useState, type ReactNode } from "react";
-import { Button, Callout, DateInput, Dialog, DialogFooter, MoneyInput, Select, TextInput, Textarea } from "@/components/ui";
+import { Button, Callout, DateInput, Dialog, DialogBody, MoneyInput, Select, TextInput, Textarea } from "@/components/ui";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import type { ClaimDetail, Money, RecoverySource, SettlementMethod } from "@/lib/api/claims";
@@ -24,31 +24,33 @@ function Shell({ open, onClose, title, description, busy, confirmLabel, onConfir
       description={description}
       dismissible={!busy}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={onClose} disabled={busy}>
             {t("kit.cancel")}
           </Button>
           <Button variant="primary" loading={busy} onClick={onConfirm}>
             {confirmLabel}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
-      <form
-        noValidate
-        className="flex flex-col gap-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          onConfirm();
-        }}
-      >
-        {children}
-        {error && (
-          <p role="alert" className="m-0 text-[12.5px] text-block-ink">
-            {error}
-          </p>
-        )}
-      </form>
+      <DialogBody>
+        <form
+          noValidate
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            onConfirm();
+          }}
+        >
+          {children}
+          {error && (
+            <p role="alert" className="m-0 text-[12.5px] text-block-ink">
+              {error}
+            </p>
+          )}
+        </form>
+      </DialogBody>
     </Dialog>
   );
 }

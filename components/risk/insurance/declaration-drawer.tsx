@@ -3,7 +3,7 @@
 // INS-01 Declaration detail: the calculation step by step and the next step for its state (declare to the
 // insurer, record the certificate, cancel). Declaring is the person's own send: their click is the approval.
 import { useState } from "react";
-import { Button, ButtonLink, Callout, ConfirmDialog, Dialog, DialogFooter, Drawer, KeyValueList, Pill, RefChip, Skeleton, TextInput, useToast } from "@/components/ui";
+import { Button, ButtonLink, Callout, ConfirmDialog, Dialog, DialogBody, Drawer, KeyValueList, Pill, RefChip, Skeleton, TextInput, useToast } from "@/components/ui";
 import { IconPrint } from "@/components/ui/icons";
 import { ErrorPanel, usePhone, StatusText } from "@/components/patterns";
 import { useT } from "@/lib/i18n";
@@ -161,25 +161,27 @@ export function DeclarationDrawer({ id, onClose, onEdit, policies, canWrite }: {
           title={t("insurance.actions.certify")}
           description={t("insurance.declaration.certHelp")}
           footer={
-            <DialogFooter>
+            <>
               <Button variant="ghost" onClick={() => setCertifying(false)}>
                 {t("kit.cancel")}
               </Button>
               <Button variant="primary" loading={move.isPending} onClick={certify}>
                 {t("insurance.actions.certify")}
               </Button>
-            </DialogFooter>
+            </>
           }
         >
-          <form
-            noValidate
-            onSubmit={(e) => {
-              e.preventDefault();
-              void certify();
-            }}
-          >
-            <TextInput label={t("insurance.declaration.certLabel")} value={cert} onChange={setCert} mono required autoFocus error={certError ?? undefined} />
-          </form>
+          <DialogBody>
+            <form
+              noValidate
+              onSubmit={(e) => {
+                e.preventDefault();
+                void certify();
+              }}
+            >
+              <TextInput label={t("insurance.declaration.certLabel")} value={cert} onChange={setCert} mono required autoFocus error={certError ?? undefined} />
+            </form>
+          </DialogBody>
         </Dialog>
         <ReasonDialog
           open={cancelling}

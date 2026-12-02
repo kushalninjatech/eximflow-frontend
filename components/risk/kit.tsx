@@ -15,7 +15,7 @@ import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { riskPermissionsFor } from "@/lib/api/risk";
 import type { Money } from "@/lib/api/risk/types";
-import { Button, Dialog, DialogFooter, MoneyText, Textarea } from "@/components/ui";
+import { Button, Dialog, DialogBody, MoneyText, Textarea } from "@/components/ui";
 import type { Tone } from "@/lib/api/core/types";
 
 /**
@@ -186,43 +186,45 @@ export function ReasonDialog({
       description={description}
       dismissible={!busy}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={onClose} disabled={busy}>
             {t("kit.cancel")}
           </Button>
           <Button variant={tone === "danger" ? "dangerSolid" : "primary"} loading={busy} onClick={submit}>
             {confirmLabel}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
-      <form
-        noValidate
-        className="flex flex-col gap-3"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit();
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+      <DialogBody>
+        <form
+          noValidate
+          className="flex flex-col gap-3"
+          onSubmit={(e) => {
             e.preventDefault();
             void submit();
-          }
-        }}
-      >
-        {children}
-        <Textarea
-          id={fieldId}
-          label={label}
-          value={reason}
-          onChange={setReason}
-          rows={3}
-          required
-          autoFocus
-          hint={help ?? t("kit.reasonCount", { count: reason.trim().length, min })}
-          error={touched && short ? t("kit.reasonShort", { min }) : (error ?? undefined)}
-        />
-      </form>
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+              e.preventDefault();
+              void submit();
+            }
+          }}
+        >
+          {children}
+          <Textarea
+            id={fieldId}
+            label={label}
+            value={reason}
+            onChange={setReason}
+            rows={3}
+            required
+            autoFocus
+            hint={help ?? t("kit.reasonCount", { count: reason.trim().length, min })}
+            error={touched && short ? t("kit.reasonShort", { min }) : (error ?? undefined)}
+          />
+        </form>
+      </DialogBody>
     </Dialog>
   );
 }

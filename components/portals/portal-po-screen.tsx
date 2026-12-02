@@ -4,7 +4,7 @@
 // and other documents and report cargo ready. Writes send the PO's version (412 → "This order changed; reload").
 import { useState } from "react";
 import Link from "next/link";
-import { Button, Callout, DateInput, Dialog, DialogFooter, KeyValueList, MoneyText, NumberInput, Skeleton, Textarea, formatBytes, useToast } from "@/components/ui";
+import { Button, Callout, DateInput, Dialog, DialogBody, KeyValueList, MoneyText, NumberInput, Skeleton, Textarea, formatBytes, useToast } from "@/components/ui";
 import { IconArrowLeft, IconCheckCircle, IconUpload, IconXCircle } from "@/components/ui/icons";
 import { ErrorPanel, StatusText } from "@/components/patterns";
 import { useT } from "@/lib/i18n";
@@ -50,27 +50,29 @@ function AcceptDialog({ open, onClose, po, onConfirm }: { open: boolean; onClose
       description={t("portal.po.acceptBody", { date: dateShort(po.required_by) })}
       dismissible={!busy}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={onClose} disabled={busy}>
             {t("common.cancel")}
           </Button>
           <Button variant="primary" loading={busy} onClick={submit}>
             {t("portal.actions.accept")}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
-      <form
-        noValidate
-        className="flex flex-col gap-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit();
-        }}
-      >
-        <DateInput label={t("portal.po.promisedDate")} value={date} onChange={setDate} min={todayIso()} required error={error ?? undefined} hint={late ? <span className="font-medium text-warn-ink">{t("portal.promisedLate")}</span> : undefined} />
-        <Textarea label={t("portal.po.note")} value={note} onChange={setNote} rows={2} optional />
-      </form>
+      <DialogBody>
+        <form
+          noValidate
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+        >
+          <DateInput label={t("portal.po.promisedDate")} value={date} onChange={setDate} min={todayIso()} required error={error ?? undefined} hint={late ? <span className="font-medium text-warn-ink">{t("portal.promisedLate")}</span> : undefined} />
+          <Textarea label={t("portal.po.note")} value={note} onChange={setNote} rows={2} optional />
+        </form>
+      </DialogBody>
     </Dialog>
   );
 }
@@ -103,25 +105,27 @@ function DeclineDialog({ open, onClose, po, onConfirm }: { open: boolean; onClos
       description={t("portal.po.declineBody")}
       dismissible={!busy}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={onClose} disabled={busy}>
             {t("common.cancel")}
           </Button>
           <Button variant="dangerSolid" loading={busy} onClick={submit}>
             {t("portal.actions.decline")}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
-      <form
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit();
-        }}
-      >
-        <Textarea label={t("portal.po.reason")} value={reason} onChange={setReason} rows={3} required autoFocus error={error ?? undefined} />
-      </form>
+      <DialogBody>
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+        >
+          <Textarea label={t("portal.po.reason")} value={reason} onChange={setReason} rows={3} required autoFocus error={error ?? undefined} />
+        </form>
+      </DialogBody>
     </Dialog>
   );
 }
@@ -158,31 +162,33 @@ function CargoReadyDialog({ open, onClose, po, onConfirm }: { open: boolean; onC
       description={t("portal.po.readyBody")}
       dismissible={!busy}
       footer={
-        <DialogFooter>
+        <>
           <Button variant="ghost" onClick={onClose} disabled={busy}>
             {t("common.cancel")}
           </Button>
           <Button variant="primary" loading={busy} onClick={submit}>
             {t("portal.actions.cargoReady")}
           </Button>
-        </DialogFooter>
+        </>
       }
     >
-      <form
-        noValidate
-        className="flex flex-col gap-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit();
-        }}
-      >
-        <DateInput label={t("portal.po.readyOn")} value={date} onChange={setDate} required error={errors.ready_on} />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <NumberInput label={t("portal.po.packages")} value={packages} onChange={setPackages} min="1" scale={0} optional error={errors.packages} />
-          <NumberInput label={t("portal.po.grossWeight")} value={weight} onChange={setWeight} min="0" scale={3} suffix="kg" optional error={errors.gross_weight_kg} />
-        </div>
-        <Textarea label={t("portal.po.note")} value={note} onChange={setNote} rows={2} optional />
-      </form>
+      <DialogBody>
+        <form
+          noValidate
+          className="flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+        >
+          <DateInput label={t("portal.po.readyOn")} value={date} onChange={setDate} required error={errors.ready_on} />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <NumberInput label={t("portal.po.packages")} value={packages} onChange={setPackages} min="1" scale={0} optional error={errors.packages} />
+            <NumberInput label={t("portal.po.grossWeight")} value={weight} onChange={setWeight} min="0" scale={3} suffix="kg" optional error={errors.gross_weight_kg} />
+          </div>
+          <Textarea label={t("portal.po.note")} value={note} onChange={setNote} rows={2} optional />
+        </form>
+      </DialogBody>
     </Dialog>
   );
 }
