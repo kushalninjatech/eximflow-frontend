@@ -1,12 +1,13 @@
 import { notFound } from "next/navigation";
-import { SHIPMENT_REF, normaliseRef } from "./ref";
+import { ShipmentRecord } from "@/components/shipments/record/shipment-record";
+import { isShipmentKey, normaliseRef } from "./ref";
 
 /**
- * Rejects malformed refs here, above this segment's loading.tsx: once the skeleton streams the status is fixed
- * at 200, so the check has to run first for a real 404.
+ * SHP-03 Shipment file: the record frame (header, status tracks, tab bar, rail, dialogs) around every tab.
+ * Malformed keys are rejected here, above this segment's loading.tsx, so the 404 is a real one.
  */
 export default async function ShipmentLayout(props: LayoutProps<"/shipments/[id]">) {
   const { id } = await props.params;
-  if (!SHIPMENT_REF.test(normaliseRef(id))) notFound();
-  return props.children;
+  if (!isShipmentKey(id)) notFound();
+  return <ShipmentRecord routeKey={normaliseRef(id)}>{props.children}</ShipmentRecord>;
 }

@@ -1,294 +1,124 @@
+// AI-01 Purser
 "use client";
 
-import { useQueryClient } from "@tanstack/react-query";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  applyEvent,
-  purserApi,
-  purserKeys,
-  STARTER_PROMPTS,
-  SUGGESTED_PROMPTS,
-  usePurserConversation,
-  usePurserConversations,
-  usePurserSearch,
-  type AnswerBlock,
-  type Conversation,
-  type PurserMessage,
-} from "@/lib/api/purser";
-import { errorMessage } from "@/lib/api/core/errors";
-import { Button } from "@/components/ui/button";
-import { IconMenu, IconPlus } from "@/components/ui/icons";
-import { AiMark, ErrorState, Skeleton } from "@/components/ui/primitives";
-import { Sheet } from "@/components/ui/overlay";
-import { Answer, UserBubble } from "./answer";
-import { Composer } from "./composer";
-import { ConversationList } from "./conversation-list";
+import { cn } from "@/lib/cn";
+import { useT } from "@/lib/i18n";
+import { useAiFeature } from "@/lib/api/me";
+import { useArchiveConversation, useSuggestedPrompts, type DraftView, type MessageView } from "@/lib/api/purser";
+import { useSkills } from "@/lib/api/ai-admin";
+import { Button, ButtonLink, Drawer, DropdownMenu, IconButton, Skeleton, useToast } from "@/components/ui";
+import { IconArchive, IconChevronDown, IconMenu, IconMore, IconPlus, IconRestore, IconSearch, IconSpark } from "@/components/ui/icons";
+import { usePhone } from "@/components/patterns";
+import { PageHeader } from "@/components/shell/panel";
+import { useBreadcrumb } from "@/components/shell/shell-context";
+import { useShortcut } from "@/components/shell/shortcuts";
+import { CitationChip } from "./citation-chip";
+import { Composer, type ComposerHandle } from "./composer";
+import { HistoryPanel } from "./history";
+import { DraftCard, dedupe } from "./message";
+import { PurserIntro, Thread } from "./thread";
+import { usePurserChat } from "./use-purser-chat";
 
-/** A question in flight: shown below the stored messages until the answer is done or stopped. */
-interface Pending {
-  /** Conversation that was open when it was asked (null = new conversation). */
-  origin: string | null;
-  convId: string | null;
-  question: string;
-  blocks: AnswerBlock[];
-  step: string | null;
-  streaming: boolean;
-  error?: string;
+const HEIGHT = "h-[calc(100dvh-120px-env(safe-area-inset-bottom))] shell:h-[calc(100dvh-66px)]";
+
+const RAIL_TYPES = ["shipment", "document", "party", "invoice", "quotation", "message_thread", "memory"] as const;
+function typeLabel(t: ReturnType<typeof useT<"purser">>, type: string): string {
+  return (RAIL_TYPES as readonly string[]).includes(type) ? t(`rail.types.${type as (typeof RAIL_TYPES)[number]}`) : t("rail.types.other");
 }
 
-/**
- * Purser, the chat assistant. `?c=<id>` opens a conversation (`new` = empty), `?q=` (from ⌘K) asks once on load.
- * Without params the most recent conversation opens.
- */
-export function PurserScreen() {
-  const params = useSearchParams();
-  const router = useRouter();
-  const qc = useQueryClient();
-  const c = params.get("c");
-  const q = params.get("q");
-
-  const list = usePurserConversations();
-  const [query, setQuery] = useState("");
-  const found = usePurserSearch(query);
-  const searching = !!query.trim();
-  const history = searching
-    ? { items: found.data, loading: found.isLoading, error: found.isError ? found.error : null, onRetry: () => void found.refetch() }
-    : { items: list.data, loading: list.isLoading, error: list.isError ? list.error : null, onRetry: () => void list.refetch() };
-  const activeId = c ? (c === "new" ? null : c) : q ? null : (list.data?.[0]?.id ?? null);
-  const waitingForDefault = !c && !q && list.isLoading;
-  const conv = usePurserConversation(activeId);
-
-  const [pending, setPending] = useState<Pending | null>(null);
-  const [historyOpen, setHistoryOpen] = useState(false);
-  const abortRef = useRef<AbortController | null>(null);
-  const scroller = useRef<HTMLDivElement>(null);
-
-  const streaming = !!pending?.streaming;
-  const showPending = pending && (pending.convId === activeId || pending.origin === activeId);
-
-  const appendMessages = useCallback(
-    (id: string, msgs: PurserMessage[]) => {
-      qc.setQueryData<Conversation>(purserKeys.conversation(id), (old) => (old ? { ...old, messages: [...old.messages, ...msgs] } : old));
-      void qc.invalidateQueries({ queryKey: purserKeys.conversations() });
-    },
-    [qc],
-  );
-
-  const send = useCallback(
-    async (raw: string) => {
-      const question = raw.trim();
-      if (!question || abortRef.current) return;
-      const ac = new AbortController();
-      abortRef.current = ac;
-      let blocks: AnswerBlock[] = [];
-      setPending({ origin: activeId, convId: activeId, question, blocks, step: "Reading…", streaming: true });
-      let id = activeId;
-      try {
-        if (!id) {
-          const created = await purserApi.createConversation({ title: question });
-          id = created.id;
-          qc.setQueryData<Conversation>(purserKeys.conversation(id), { ...created, messages: [] });
-          const newId = id;
-          setPending((p) => p && { ...p, convId: newId });
-          router.replace(`/purser?c=${encodeURIComponent(newId)}`, { scroll: false });
-          void qc.invalidateQueries({ queryKey: purserKeys.conversations() });
-        }
-        let done: { user: PurserMessage; message: PurserMessage } | null = null;
-        for await (const ev of purserApi.send(id, question, ac.signal)) {
-          if (ev.type === "step") setPending((p) => p && { ...p, step: ev.text });
-          else if (ev.type === "token" || ev.type === "block") {
-            blocks = applyEvent(blocks, ev);
-            const next = blocks;
-            setPending((p) => p && { ...p, step: null, blocks: next });
-          } else if (ev.type === "done") done = { user: ev.user, message: ev.message };
-          else if (ev.type === "error") throw new Error(ev.message);
-        }
-        const at = new Date().toISOString();
-        appendMessages(
-          id,
-          done
-            ? [done.user, done.message]
-            : [
-              { id: `local-u-${Date.now()}`, role: "user", text: question, created_at: at },
-              { id: `local-a-${Date.now()}`, role: "assistant", blocks, status: "stopped", created_at: at },
-            ],
-        );
-        setPending(null);
-      } catch (err) {
-        setPending((p) => p && { ...p, streaming: false, step: null, error: errorMessage(err) });
-      } finally {
-        abortRef.current = null;
-      }
-    },
-    [activeId, appendMessages, qc, router],
-  );
-
-  const stop = () => abortRef.current?.abort();
-
-  // ⌘K sends `?q=`: ask it once.
-  const askedQ = useRef<string | null>(null);
-  useEffect(() => {
-    if (!q || askedQ.current === q) return;
-    askedQ.current = q;
-    queueMicrotask(() => void send(q));
-  }, [q, send]);
-
-  // Keep the newest content in view.
-  const messageCount = conv.data?.messages.length ?? 0;
-  const pendingSize = pending ? pending.blocks.length + (pending.blocks.at(-1)?.type === "text" ? (pending.blocks.at(-1) as { text: string }).text.length : 0) : 0;
-  useEffect(() => {
-    const el = scroller.current;
-    if (el) el.scrollTo({ top: el.scrollHeight });
-  }, [activeId, messageCount, pendingSize, pending?.step]);
-
-  const messages = conv.data?.messages ?? [];
-  const empty = activeId === null && !showPending;
-
+/** Sources and drafts across the conversation, for the right rail (≥ 1440 px). */
+function ConversationRail({ messages }: { messages: MessageView[] }) {
+  const t = useT("purser");
+  const answers = messages.filter((m) => m.role === "assistant");
+  const citations = dedupe(answers.flatMap((m) => m.citations));
+  const drafts: DraftView[] = answers.flatMap((m) => m.drafts).filter((d) => !d.failed);
+  const byType = new Map<string, typeof citations>();
+  for (const c of citations) byType.set(c.type, [...(byType.get(c.type) ?? []), c]);
   return (
-    <div className="flex h-[calc(100dvh-128px-env(safe-area-inset-bottom))] min-h-0 shell:h-[calc(100dvh-66px)]">
-      <ConversationList
-        {...history}
-        query={query}
-        onQuery={setQuery}
-        activeId={activeId}
-        className="w-[260px] shrink-0 overflow-auto border-r border-line-soft bg-sunken max-[1099px]:hidden"
-      />
-
-      <section aria-label="Chat" className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-[52px] shrink-0 items-center justify-between gap-2.5 border-b border-line-soft px-4 md:px-6">
-          <div className="flex items-center gap-2.5">
-            <AiMark size={20} className="rounded-[6px]" />
-            <h1 className="m-0 text-[15px] font-semibold">Purser</h1>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="text-[12.5px] text-ink-4 max-md:hidden">Reads everything you can see · actions follow your approval rules</span>
-            <Button variant="ghost" size="sm" aria-label="Conversations" onClick={() => setHistoryOpen(true)} className="size-9 px-0 min-[1100px]:hidden">
-              <IconMenu size={16} />
-            </Button>
-            <Button variant="ghost" size="sm" aria-label="New conversation" onClick={() => router.push("/purser?c=new")} className="size-9 px-0 min-[1100px]:hidden">
-              <IconPlus size={16} />
-            </Button>
-          </div>
-        </header>
-
-        <div ref={scroller} className="min-h-0 flex-1 overflow-auto">
-          <div className="mx-auto flex w-full max-w-[860px] flex-col gap-[22px] px-4 pb-5 pt-5 md:px-6 md:pt-7" aria-live="polite" aria-busy={streaming}>
-            {empty ? (
-              <EmptyChat onAsk={(t) => void send(t)} disabled={streaming} />
-            ) : waitingForDefault || (activeId && conv.isLoading) ? (
-              <div className="flex flex-col gap-4">
-                <Skeleton className="h-11 w-1/2 self-end" />
-                <Skeleton className="h-6 w-4/5" />
-                <Skeleton className="h-20" />
-                <Skeleton className="h-20" />
+    <aside aria-label={t("answer.sources")} className="shell-scroll hidden w-[300px] shrink-0 flex-col gap-6 overflow-y-auto border-s border-line-soft px-5 py-5 min-[1440px]:flex">
+      <section>
+        <h2 className="m-0 mb-3 text-[12px] font-medium text-ink-4">{t("answer.sources")}</h2>
+        {citations.length === 0 ? (
+          <p className="m-0 text-[12.5px] leading-5 text-ink-4">{t("rail.noSources")}</p>
+        ) : (
+          <div className="flex flex-col gap-4">
+            {[...byType.entries()].map(([type, list]) => (
+              <div key={type}>
+                <h3 className="m-0 mb-1.5 text-[11.5px] font-medium text-ink-3">{typeLabel(t, type)}</h3>
+                <div className="flex flex-wrap gap-1.5">
+                  {list.map((c) => (
+                    <CitationChip key={c.id} type={c.type} label={c.label} href={c.href} className="mx-0" />
+                  ))}
+                </div>
               </div>
-            ) : conv.isError ? (
-              <ErrorState error={conv.error} onRetry={() => conv.refetch()} />
-            ) : (
-              messages.map((m) =>
-                m.role === "user" ? (
-                  <UserBubble key={m.id} text={m.text ?? ""} />
-                ) : (
-                  <Answer key={m.id} blocks={m.blocks ?? []} conversationId={activeId} stopped={m.status === "stopped"} />
-                ),
-              )
-            )}
-
-            {showPending && pending && (
-              <>
-                <UserBubble text={pending.question} />
-                {pending.blocks.length > 0 && <Answer blocks={pending.blocks} conversationId={pending.convId} live={pending.streaming} />}
-                {pending.streaming && pending.step && <Thinking step={pending.step} />}
-                {pending.error && (
-                  <div role="alert" className="flex flex-wrap items-center gap-3 rounded-card border border-block-line bg-block-tint px-3.5 py-3 text-[13px]">
-                    <span className="text-block-ink">Purser couldn’t answer: {pending.error}</span>
-                    <Button
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => {
-                        const question = pending.question;
-                        setPending(null);
-                        void send(question);
-                      }}
-                    >
-                      Ask again
-                    </Button>
-                  </div>
-                )}
-              </>
-            )}
+            ))}
           </div>
-        </div>
-
-        <div className="mx-auto w-full max-w-[860px] shrink-0 px-4 pb-4 pt-3 md:px-6 md:pb-[18px]">
-          {!empty && (
-            <div className="mb-2.5 flex gap-1.5 overflow-x-auto pb-0.5 md:flex-wrap">
-              {SUGGESTED_PROMPTS.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  disabled={streaming}
-                  onClick={() => void send(t)}
-                  className="press h-[30px] shrink-0 rounded-[15px] border border-control bg-white px-3 text-[12.5px] text-ink-2 hover:bg-subtle disabled:opacity-50 max-md:h-9"
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-          )}
-          <Composer onSend={(t) => void send(t)} onStop={stop} streaming={streaming} />
-        </div>
+        )}
       </section>
-
-      <Sheet open={historyOpen} onClose={() => setHistoryOpen(false)} title="Conversations" width={360}>
-        <ConversationList
-          {...history}
-          query={query}
-          onQuery={setQuery}
-          activeId={activeId}
-          onNavigate={() => setHistoryOpen(false)}
-        />
-      </Sheet>
-    </div>
+      {drafts.length > 0 && (
+        <section>
+          <h2 className="m-0 mb-3 text-[12px] font-medium text-ink-4">{t("drafts.title")}</h2>
+          <div className="flex flex-col gap-2">
+            {drafts.map((d, i) => (
+              <DraftCard key={`${d.tool}-${i}`} draft={d} stacked />
+            ))}
+          </div>
+        </section>
+      )}
+      {messages.length > 0 && <p className="m-0 mt-auto text-[11.5px] leading-[17px] text-ink-4">{t("page.rule")}</p>}
+    </aside>
   );
 }
 
-function Thinking({ step }: { step: string }) {
+function SkillPicker({ value, onChange }: { value: string | null; onChange: (name: string | null) => void }) {
+  const t = useT("purser");
+  const skillsOn = useAiFeature("skills");
+  const skills = useSkills();
+  const active = (skills.data ?? []).filter((s) => s.active_version_id);
+  if (!skillsOn.enabled || !active.length) return null;
   return (
-    <div className="flex items-center gap-2.5 text-[13px] text-ink-4" role="status">
-      <span className="flex gap-1" aria-hidden="true">
-        <span className="size-1.5 animate-pulse rounded-full bg-ai-cyan" />
-        <span className="size-1.5 animate-pulse rounded-full bg-ai-blue [animation-delay:.15s]" />
-        <span className="size-1.5 animate-pulse rounded-full bg-ai-coral [animation-delay:.3s]" />
-      </span>
-      {step}
-    </div>
+    <DropdownMenu
+      label={t("skillPicker.label")}
+      align="start"
+      trigger={
+        <button type="button" className="inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-panel px-3 text-[12.5px] text-ink-3 hover:border-ink-6 hover:text-ink max-md:h-11">
+          <IconSpark size={12} />
+          {value ? t("skillPicker.using", { name: value }) : t("skillPicker.none")}
+          <IconChevronDown size={12} />
+        </button>
+      }
+      items={[
+        { kind: "check", key: "none", label: t("skillPicker.noSkill"), checked: !value, onCheckedChange: () => onChange(null) },
+        { kind: "separator", key: "sep" },
+        ...active.map((s) => ({ kind: "check" as const, key: s.id, label: s.name, checked: value === s.name, onCheckedChange: () => onChange(s.name) })),
+      ]}
+    />
   );
 }
 
-function EmptyChat({ onAsk, disabled }: { onAsk: (t: string) => void; disabled: boolean }) {
+function AiOffState() {
+  const t = useT("purser");
   return (
-    <div className="flex animate-up flex-col items-center gap-4 py-10 text-center md:py-16">
-      <AiMark size={36} className="rounded-[10px]" />
-      <div>
-        <h2 className="m-0 text-[20px] font-semibold tracking-[-0.015em]">Ask Purser</h2>
-        <p className="m-0 mx-auto mt-1.5 max-w-md text-[13.5px] text-ink-4">
-          Answers come from your shipments, documents, messages and payments, with sources. Anything that leaves the company is drafted for your approval.
-        </p>
-      </div>
-      <div className="flex max-w-xl flex-wrap justify-center gap-2">
-        {STARTER_PROMPTS.map((t) => (
-          <button
-            key={t}
-            type="button"
-            disabled={disabled}
-            onClick={() => onAsk(t)}
-            className="press h-9 rounded-[18px] border border-control bg-white px-3.5 text-[13px] text-ink-2 hover:bg-subtle disabled:opacity-50"
-          >
-            {t}
-          </button>
-        ))}
+    <div data-screen="AI-01" className="flex flex-1 flex-col">
+      <PageHeader title={t("page.title")} />
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+        <span className="flex size-12 items-center justify-center rounded-[14px] border border-line text-ink-4">
+          <IconSearch size={20} />
+        </span>
+        <div>
+          <h2 className="m-0 text-[16px] font-semibold text-ink">{t("page.aiOffTitle")}</h2>
+          <p className="m-0 mt-1 max-w-[440px] text-[13.5px] leading-[21px] text-ink-3">{t("page.aiOff")}</p>
+        </div>
+        <div className="flex flex-wrap justify-center gap-2">
+          <ButtonLink href="/search" variant="primary" icon={<IconSearch size={14} />}>
+            {t("page.aiOffAction")}
+          </ButtonLink>
+          <ButtonLink href="/settings/ai" variant="secondary">
+            {t("page.aiOffSettings")}
+          </ButtonLink>
+        </div>
       </div>
     </div>
   );
@@ -296,10 +126,192 @@ function EmptyChat({ onAsk, disabled }: { onAsk: (t: string) => void; disabled: 
 
 export function PurserFallback() {
   return (
-    <div className="flex flex-col gap-4 p-6">
-      <Skeleton className="h-8 w-40" />
-      <Skeleton className="h-11 w-1/2 self-end" />
-      <Skeleton className="h-24" />
+    <div className={cn("flex", HEIGHT)} aria-hidden="true">
+      <div className="hidden w-[280px] shrink-0 flex-col gap-3 border-e border-line-soft p-3 wide:flex">
+        <Skeleton className="h-9" />
+        <Skeleton className="h-8" />
+        {Array.from({ length: 6 }, (_, i) => (
+          <Skeleton key={i} className="h-10" />
+        ))}
+      </div>
+      <div className="mx-auto flex w-full max-w-[760px] flex-col gap-6 px-5 pt-10">
+        <Skeleton className="ms-auto h-10 w-1/2 rounded-[16px]" />
+        <Skeleton className="h-24" />
+      </div>
+    </div>
+  );
+}
+
+export function PurserScreen() {
+  const t = useT("purser");
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const phone = usePhone();
+  const toast = useToast();
+  const ai = useAiFeature("purser");
+  const c = params.get("c");
+  const q = params.get("q");
+  const conversationId = c && c !== "new" ? c : null;
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [skill, setSkill] = useState<string | null>(null);
+  const composer = useRef<ComposerHandle>(null);
+  const archive = useArchiveConversation();
+
+  const onCreated = useCallback((id: string) => router.replace(`${pathname}?c=${encodeURIComponent(id)}`, { scroll: false }), [router, pathname]);
+  const chat = usePurserChat(conversationId, { onCreated, skill });
+  const prompts = useSuggestedPrompts("/purser", null, 4);
+  const conversation = chat.conversation;
+  const archived = conversation?.status === "archived";
+  const skills = useSkills();
+  const skillName = conversation?.skill_id ? (skills.data?.find((s) => s.id === conversation.skill_id)?.name ?? null) : null;
+
+  useBreadcrumb(conversation?.title ?? null);
+
+  // ⌘K "Ask Purser" sends ?q=: ask it once, in a new conversation.
+  const askedQ = useRef<string | null>(null);
+  useEffect(() => {
+    if (!q || askedQ.current === q || !ai.enabled) return;
+    askedQ.current = q;
+    void chat.ask(q);
+  }, [q, ai.enabled, chat]);
+
+  const newConversation = useCallback(() => {
+    setHistoryOpen(false);
+    router.push(`${pathname}?c=new`);
+    requestAnimationFrame(() => composer.current?.focus());
+  }, [router, pathname]);
+
+  useShortcut(ai.enabled ? { id: "purser-new", keys: "n", group: "general", label: t("shortcuts.new"), run: newConversation } : null);
+  useShortcut(ai.enabled ? { id: "purser-focus", keys: "/", group: "general", label: t("shortcuts.focus"), run: (e) => (e.preventDefault(), composer.current?.focus()) } : null);
+
+  const setArchived = (next: boolean) => {
+    if (!conversation) return;
+    archive.mutate(
+      { id: conversation.id, archived: next },
+      {
+        onSuccess: () => toast(next ? t("history.archivedToast") : t("history.restoredToast"), { undo: next ? () => archive.mutate({ id: conversation.id, archived: false }) : undefined }),
+        onError: () => toast(t("errors.generic"), { tone: "block" }),
+      },
+    );
+  };
+
+  const notFound = !!conversationId && chat.thread.isError;
+  const pick = (text: string) => void chat.ask(text);
+  const showHistoryOnly = phone && !c && !q;
+
+  if (!ai.loading && !ai.enabled) return <AiOffState />;
+
+  const history = <HistoryPanel activeId={conversationId} onNew={showHistoryOnly ? undefined : newConversation} onOpen={() => setHistoryOpen(false)} className="h-full" />;
+
+  if (showHistoryOnly) {
+    return (
+      <div data-screen="AI-01" className={cn("flex flex-col", HEIGHT)}>
+        <PageHeader
+          title={t("page.title")}
+          actions={
+            <Button variant="primary" icon={<IconPlus size={14} />} onClick={newConversation}>
+              {t("page.newConversation")}
+            </Button>
+          }
+        />
+        {history}
+      </div>
+    );
+  }
+
+  const title = conversation?.title || (conversationId ? "" : t("page.newConversation"));
+  return (
+    <div data-screen="AI-01" className={cn("flex min-h-0", HEIGHT)}>
+      <aside aria-label={t("history.label")} className="hidden w-[280px] shrink-0 border-e border-line-soft wide:flex wide:flex-col">
+        {history}
+      </aside>
+      <Drawer open={historyOpen} onClose={() => setHistoryOpen(false)} title={t("history.label")} size="sm">
+        {history}
+      </Drawer>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <PageHeader
+          crumbs={phone ? [{ label: t("page.title"), href: "/purser" }, { label: title || t("page.title") }] : undefined}
+          title={
+            <span className="flex min-w-0 items-center gap-2">
+              <span className="truncate">{title || <Skeleton className="inline-block h-4 w-40 align-middle" />}</span>
+            </span>
+          }
+          meta={skillName ? t("history.skill", { name: skillName }) : archived ? t("page.archived") : undefined}
+          className="shrink-0"
+          actions={
+            <>
+              <span className="wide:hidden max-md:hidden">
+                <IconButton label={t("history.label")} icon={<IconMenu size={16} />} onClick={() => setHistoryOpen(true)} />
+              </span>
+              {conversation && (
+                <DropdownMenu
+                  label={t("history.actions")}
+                  trigger={<IconButton label={t("history.actions")} icon={<IconMore size={16} />} />}
+                  items={[
+                    archived
+                      ? { key: "restore", label: t("page.restore"), icon: <IconRestore size={14} />, onSelect: () => setArchived(false) }
+                      : { key: "archive", label: t("page.archive"), icon: <IconArchive size={14} />, onSelect: () => setArchived(true) },
+                  ]}
+                />
+              )}
+              <Button variant="secondary" icon={<IconPlus size={14} />} onClick={newConversation} className="max-md:hidden wide:hidden">
+                {t("page.newConversation")}
+              </Button>
+            </>
+          }
+        />
+        <div className="flex min-h-0 flex-1">
+          <div className="flex min-w-0 flex-1 flex-col">
+            <div data-purser-scroll className="shell-scroll min-h-0 flex-1 overflow-y-auto">
+              <div className="mx-auto w-full max-w-[760px] px-4 pb-8 pt-6 md:px-8">
+                {notFound ? (
+                  <div className="flex flex-col items-center gap-3 py-16 text-center">
+                    <p className="m-0 text-[15px] font-semibold">{t("page.notFoundTitle")}</p>
+                    <p className="m-0 text-[13px] text-ink-4">{t("page.notFoundBody")}</p>
+                    <Button variant="secondary" onClick={newConversation}>
+                      {t("page.newConversation")}
+                    </Button>
+                  </div>
+                ) : (
+                  <Thread
+                    chat={chat}
+                    showSources="below-rail"
+                    onRestore={() => setArchived(false)}
+                    empty={
+                      <div className="flex flex-col items-center gap-5">
+                        <PurserIntro prompts={prompts} onPick={pick} />
+                        {!conversationId && <SkillPicker value={skill} onChange={setSkill} />}
+                      </div>
+                    }
+                  />
+                )}
+              </div>
+            </div>
+            {!notFound && (
+              <div className="shrink-0 border-t border-line-soft glass-panel px-4 pb-[max(12px,env(safe-area-inset-bottom))] pt-3 md:px-8 max-md:pb-3">
+                <div className="mx-auto w-full max-w-[760px]">
+                  {archived ? (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-subtle px-4 py-3 text-[13px] text-ink-3">
+                      <span>{t("page.archivedNote")}</span>
+                      <Button size="sm" variant="secondary" icon={<IconRestore size={13} />} onClick={() => setArchived(false)}>
+                        {t("page.restore")}
+                      </Button>
+                    </div>
+                  ) : (
+                    <Composer ref={composer} onAsk={(text) => chat.ask(text)} onStop={chat.stop} streaming={chat.streaming && !chat.stopping} autoFocus={!phone} />
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+          <ConversationRail messages={chat.messages} />
+        </div>
+      </div>
+      <span className="sr-only" aria-live="polite">
+        {chat.streaming ? t("answer.writing") : ""}
+      </span>
     </div>
   );
 }

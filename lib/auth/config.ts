@@ -12,7 +12,7 @@ export const authKind: AuthKind = CLERK_PUBLISHABLE_KEY ? "clerk" : "demo";
 export const SIGN_IN_PATH = "/sign-in";
 
 /** Paths anyone may open: sign-in/up, invitations, share links and portals (P1/P2), the dev catalogue. */
-export const PUBLIC_PREFIXES = ["/sign-in", "/sign-up", "/invitations", "/invite", "/reset", "/share", "/portal", "/offline", "/dev"] as const;
+export const PUBLIC_PREFIXES = ["/sign-in", "/sign-up", "/invitations", "/invite", "/reset", "/share", "/s", "/portal", "/offline", "/dev"] as const;
 
 export function isPublicPath(pathname: string): boolean {
   return PUBLIC_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));

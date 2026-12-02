@@ -1,1 +1,186 @@
-{}
+{
+  "tally": {
+    "title": "Tally",
+    "intro": "Invoices, credit notes and receipts post to Tally through a small bridge on the computer that runs Tally. Nothing posts until a record is final.",
+    "readOnly": "Owners and admins change the Tally setup; finance can read it.",
+    "syncNow": "Sync now",
+    "syncQueued": "Sync queued. Pending vouchers post in the next minute.",
+    "bridgeOffline": "The bridge is offline. Start EximFlow Bridge on the Tally computer, then sync again.",
+    "offlineTitle": "The bridge isn't responding",
+    "offlineBody": "Vouchers wait until it's back. Check that {machine} is on and EximFlow Bridge is running.",
+    "bridge": {
+      "online": "Online",
+      "offline": "Offline",
+      "never_connected": "Not connected"
+    },
+    "facts": {
+      "bridge": "Bridge",
+      "company": "Tally company",
+      "lastSync": "Last sync",
+      "today": "Today"
+    },
+    "notInstalled": "Not installed yet",
+    "none": "Not set",
+    "never": "Never",
+    "seen": "seen {when}",
+    "next": "next {when}",
+    "synced": "{count} synced",
+    "pendingFailed": "{pending} pending · {failed} failed",
+    "kinds": {
+      "sales_invoice": "Commercial invoice",
+      "credit_note": "Credit note",
+      "debit_note": "Debit note",
+      "receipt": "Receipt",
+      "bank_charges": "Bank charges",
+      "forex_gain_loss": "Exchange gain or loss",
+      "ledger": "Ledger",
+      "party": "Party ledger"
+    },
+    "ledgers": {
+      "sales_export": "Export sales",
+      "sales_domestic": "Domestic sales",
+      "freight": "Freight recovered",
+      "insurance": "Insurance recovered",
+      "bank_charges": "Bank charges",
+      "forex_gain_loss": "Exchange gain or loss",
+      "round_off": "Round off"
+    },
+    "log": {
+      "title": "Sync log",
+      "meta": "Failures first, so one fix clears many",
+      "filter": "Show",
+      "filters": {
+        "all": "All",
+        "failed": "Failed",
+        "pending": "Pending",
+        "synced": "Synced"
+      },
+      "group": "{message} · {count, plural, one {# voucher} other {# vouchers}}",
+      "empty": "Nothing to show.",
+      "more": "Load older entries",
+      "retry": "Retry",
+      "retrying": "Retrying {ref}",
+      "attempts": "{count} attempts",
+      "status": {
+        "synced": "Synced",
+        "pending": "Pending",
+        "failed": "Failed",
+        "retrying": "Retrying"
+      }
+    },
+    "map": {
+      "title": "Voucher and ledger mapping",
+      "meta": "Names exactly as they are in Tally",
+      "vouchers": "Voucher types",
+      "ledgers": "Ledgers",
+      "parties": "Party ledgers",
+      "perParty": "One ledger per party",
+      "perPartyHelp": "Created in Tally under Sundry Debtors when missing.",
+      "single": "One ledger for everyone",
+      "singleHelp": "Every buyer posts to the same ledger.",
+      "singleLedger": "Ledger name",
+      "costCentre": "Cost centre",
+      "costCentreHelp": "Optional. Applied to every voucher.",
+      "auto": "Post automatically",
+      "autoHelp": "Final invoices and receipts post on their own. Off: they wait for Sync now.",
+      "nameError": "Enter the name exactly as in Tally (quotes, backslashes and angle brackets aren't allowed).",
+      "save": "Save mapping",
+      "saved": "Mapping saved",
+      "discard": "Discard changes",
+      "conflict": "Someone else changed the mapping. Reload to see it, then make your change again."
+    },
+    "bridgeSetup": {
+      "title": "Set up the bridge",
+      "meta": "Once per Tally computer",
+      "step1": "Install EximFlow Bridge on the computer that runs Tally.",
+      "download": "Download for Windows",
+      "step2": "Open the bridge and paste a pairing key. A key works once and expires in an hour.",
+      "createKey": "Create pairing key",
+      "copy": "Copy key",
+      "copied": "Copied",
+      "expires": "expires {when}",
+      "step3": "Choose the Tally company. The bridge shows Online here within a minute."
+    }
+  },
+  "title": "Import and export",
+  "intro": "Bring data in from the sheets you already use, and take it out whenever you want. Every list also has its own Export.",
+  "importButton": "Import from Excel",
+  "show": "Show",
+  "more": "Show older",
+  "cancel": "Cancel",
+  "imports": {
+    "title": "Imports",
+    "meta": "Nothing is created until you confirm the checked rows",
+    "rows": "{count, plural, one {# row} other {# rows}}",
+    "kinds": {
+      "parties": "Parties",
+      "products": "Products",
+      "contacts": "Contacts"
+    },
+    "status": {
+      "mapping_proposed": "Columns to match",
+      "validated": "Rows checked",
+      "completed": "Imported",
+      "failed": "Failed"
+    },
+    "summaryDone": "{created} imported, {invalid} to fix, {duplicate} already exist",
+    "summaryOpen": "{valid} ready, {invalid} to fix, {duplicate} already exist",
+    "continue": "Continue",
+    "empty": {
+      "title": "No imports yet",
+      "body": "Bring in parties and products from the sheets you already use. Download a template or upload your own file."
+    },
+    "importFailedAgain": "{count, plural, one {Import the # failed row again} other {Import the # failed rows again}}"
+  },
+  "exports": {
+    "title": "Exports",
+    "meta": "Lists you exported; links work for a day",
+    "formats": {
+      "csv": "CSV",
+      "xlsx": "Excel"
+    },
+    "status": {
+      "queued": "Queued",
+      "running": "Preparing",
+      "ready": "Ready",
+      "failed": "Failed",
+      "expired": "Expired"
+    },
+    "size": "{rows} rows · {size}",
+    "preparing": "Preparing the file…",
+    "download": "Download",
+    "linkExpired": "Link expired; export again",
+    "empty": {
+      "title": "No exports yet",
+      "body": "Use Export on any list (parties, shipments, invoices) to download it. Exports show here."
+    }
+  },
+  "workspace": {
+    "button": "Export everything",
+    "title": "Full workspace exports",
+    "meta": "Every record, file and the audit trail",
+    "requested": "Requested {when}",
+    "status": {
+      "queued": "Queued",
+      "scheduled": "Scheduled",
+      "running": "Preparing",
+      "ready": "Ready",
+      "retaining": "Kept for records",
+      "completed": "Done",
+      "cancelled": "Cancelled",
+      "failed": "Failed",
+      "expired": "Expired"
+    },
+    "download": "Download ({size})",
+    "dialogTitle": "Export the whole workspace",
+    "dialogBody": "A zip of everything, emailed to you when it's ready.",
+    "point1": "Records as CSV and JSON, files in their original format, and the full audit log.",
+    "point2": "The download link is emailed to owners and works for 7 days.",
+    "point3": "Large workspaces can take up to an hour.",
+    "confirm": "Start full export",
+    "started": "Export started. We'll email the link when it's ready.",
+    "running": "An export is already being prepared. Wait for it to finish.",
+    "listsNote": "Need just one list?",
+    "listsLink": "Use Export on that list."
+  }
+}

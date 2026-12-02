@@ -236,9 +236,9 @@ export function SHIPMENT_FIXTURES(): OpsShipment[] {
       ]),
     },
     {
-      // Delivered and closed: everything on the ops screens is read-only.
+      // Delivered and closed: everything on the ops screens is read-only. Ref EXP-0377 matches ship-core's closed shipment.
       ...base,
-      id: SHIPMENT_IDS.s0379, ref: "EXP-0379", version: 34, mode: "sea", is_fcl: true, ops_state: "arrived", status: "closed",
+      id: SHIPMENT_IDS.s0379, ref: "EXP-0377", version: 34, mode: "sea", is_fcl: true, ops_state: "arrived", status: "closed",
       incoterm: "CFR", incoterm_place: "Busan", freight_terms: "prepaid",
       pol: PORTS.INNSA, pod: PORTS.KRPUS, customer_name: P.busan.name,
       consignee: P.busan, notify: P.busan, forwarder: P.atlas, carrier: P.one,

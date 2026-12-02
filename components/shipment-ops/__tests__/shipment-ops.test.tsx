@@ -47,7 +47,7 @@ describe("closed shipments", () => {
     expect(isShipmentClosed({})).toBe(false);
   });
 
-  it("EXP-0379 (closed) shows the notice and no write actions", async () => {
+  it("EXP-0377 (closed) shows the notice and no write actions", async () => {
     const facts = { ...shipmentContext(SHIPMENT_IDS.s0379) };
     render(
       <Providers>

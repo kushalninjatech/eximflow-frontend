@@ -8,7 +8,7 @@ import { getApiMode, mockResponse, request } from "@/lib/api/core";
 import { useOp, useOpMutation } from "@/lib/api/core/hooks";
 import type { OpResult } from "@/lib/api/core/ops";
 import type { Schema } from "@/lib/api/core/typed";
-import { listApprovalsMock } from "@/lib/api/approvals/mock-state";
+import { listApprovals as listApprovalsMock } from "@/lib/api/approvals/mock/state";
 import { registerMeMocks } from "./mock";
 
 registerMeMocks();
@@ -63,7 +63,7 @@ const http: MeApi = {
 };
 
 const mock: MeApi = {
-  navCounts: () => mockResponse({ approvals: listApprovalsMock("pending").items.length, shipments: 38, orders: 9, inbox: 14, tasks: 6 }),
+  navCounts: () => mockResponse({ approvals: listApprovalsMock({ status: "pending" }).counts.all, shipments: 38, orders: 9, inbox: 14, tasks: 6 }),
 };
 
 export const meApi: MeApi = { navCounts: () => (getApiMode() === "http" ? http : mock).navCounts() };

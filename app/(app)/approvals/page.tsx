@@ -1,23 +1,17 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ApprovalsScreen } from "@/components/approvals/approvals-screen";
-import { PageHeader } from "@/components/shell/panel";
-import { Skeleton } from "@/components/ui/primitives";
+import { getT } from "@/lib/i18n/server";
+import { ApprovalsScreen } from "@/components/ai-ops/approvals/approvals-screen";
 
-export const metadata: Metadata = { title: "Approvals" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT("ai");
+  return { title: t("approvals.title") };
+}
 
+/** AI-02 … AI-05: "Waiting for you". `?id=` opens one approval (AI-03), `?view=history` the decided ones. */
 export default function Page() {
   return (
-    <Suspense
-      fallback={
-        <>
-          <PageHeader title="Approvals" />
-          <div className="flex flex-col gap-2 p-4">
-            {[0, 1, 2].map((i) => <Skeleton key={i} className="h-20" />)}
-          </div>
-        </>
-      }
-    >
+    <Suspense>
       <ApprovalsScreen />
     </Suspense>
   );

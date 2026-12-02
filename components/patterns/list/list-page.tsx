@@ -134,7 +134,7 @@ export function ListPage<Row>(p: ListPageProps<Row>) {
       <Link
         href={primaryAction.href}
         title={primaryAction.shortcut ? t("list.shortcutHint", { key: primaryAction.shortcut }) : undefined}
-        className="press inline-flex h-8 items-center gap-1.5 rounded-control bg-ink px-3 text-[13px] font-medium text-on-ink hover:bg-ink-2 hover:text-on-ink max-md:h-11 max-md:w-11 max-md:justify-center max-md:px-0"
+        className="press relative inline-flex h-8 items-center gap-1.5 rounded-control bg-ink px-3 text-[13px] font-medium text-on-ink hover:bg-ink-2 hover:text-on-ink max-md:h-11 max-md:w-11 max-md:justify-center max-md:px-0"
       >
         <IconPlus size={14} />
         <span className="max-md:sr-only">{primaryAction.label}</span>
@@ -145,7 +145,7 @@ export function ListPage<Row>(p: ListPageProps<Row>) {
         onClick={primaryAction.onClick}
         disabled={!!primaryAction.disabledReason}
         title={primaryAction.disabledReason ?? (primaryAction.shortcut ? t("list.shortcutHint", { key: primaryAction.shortcut }) : undefined)}
-        className="press inline-flex h-8 items-center gap-1.5 rounded-control bg-ink px-3 text-[13px] font-medium text-on-ink hover:bg-ink-2 disabled:opacity-50 max-md:h-11 max-md:w-11 max-md:justify-center max-md:px-0"
+        className="press relative inline-flex h-8 items-center gap-1.5 rounded-control bg-ink px-3 text-[13px] font-medium text-on-ink hover:bg-ink-2 disabled:opacity-50 max-md:h-11 max-md:w-11 max-md:justify-center max-md:px-0"
       >
         <IconPlus size={14} />
         <span className="max-md:sr-only">{primaryAction.label}</span>
@@ -212,7 +212,7 @@ export function ListPage<Row>(p: ListPageProps<Row>) {
         </div>
         {p.meta && <div className="-mt-1.5 text-[13px] text-ink-4">{p.meta}</div>}
         {(views.length > 1 || savedViews) && (
-          <div className="flex items-center gap-2 max-md:-mx-4 max-md:overflow-x-auto max-md:px-4 max-md:[scrollbar-width:none]">
+          <div className="relative flex items-center gap-2 max-md:-mx-4 max-md:overflow-x-auto max-md:px-4 max-md:[scrollbar-width:none]">
             {savedViews && <SavedViewsMenu list={list} allLabel={t("views.all", { noun })} canManageTeam={p.canManageTeamViews} className="md:hidden" />}
             {views.length > 1 && <ViewTabs views={views as ViewKey[]} value={list.view as ViewKey} onChange={(v) => list.set({ view: v })} label={t("views.label")} labels={viewLabels} />}
           </div>

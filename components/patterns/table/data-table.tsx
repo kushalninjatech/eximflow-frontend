@@ -78,6 +78,8 @@ export interface DataTableProps<Row> {
   density?: Density;
   rowHref?: (row: Row) => string;
   onRowOpen?: (row: Row) => void;
+  /** The row the person is looking at (keyboard focus or pointer), e.g. to drive a preview rail. */
+  onRowActive?: (row: Row) => void;
   rowActions?: (row: Row) => MenuItem[];
   bulkActions?: BulkAction<Row>[];
   selectable?: boolean;
@@ -429,6 +431,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
     groups = [],
     rowHref,
     onRowOpen,
+    onRowActive,
     rowActions,
     bulkActions = [],
     hasMore,
@@ -795,7 +798,11 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
         aria-selected={selectable ? selected : undefined}
         data-row-index={it.index}
         tabIndex={it.index === focusIdx ? 0 : -1}
-        onFocus={() => setFocusIdx(it.index)}
+        onFocus={() => {
+          setFocusIdx(it.index);
+          onRowActive?.(row.original);
+        }}
+        onPointerEnter={onRowActive ? () => onRowActive(row.original) : undefined}
         onKeyDown={(e) => onRowKey(e, it)}
         onClick={(e) => {
           if (isInteractive(e.target, e.currentTarget)) return;
@@ -974,7 +981,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                     <button
                       type="button"
                       onClick={(e) => h.column.toggleSorting(sorted === "asc", e.shiftKey)}
-                      className={cn("flex min-w-0 items-center gap-1 truncate rounded-[5px] py-1 hover:text-ink", sorted && "text-ink")}
+                      className={cn("flex min-h-6 min-w-8 items-center gap-1 truncate rounded-[5px] py-1 hover:text-ink", sorted && "text-ink")}
                     >
                       <span className="truncate">{c.header}</span>
                       {sorted && <span aria-hidden="true">{sorted === "asc" ? "↑" : "↓"}</span>}

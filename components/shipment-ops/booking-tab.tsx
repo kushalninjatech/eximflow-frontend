@@ -33,7 +33,7 @@ import { BookingDrawer, CancelBookingDialog, type BookingDrawerMode } from "./bo
 import { CutoffsDialog } from "./cutoffs-dialog";
 import { RolloverDialog } from "./rollover-dialog";
 import { TransportDocumentDrawer } from "./transport-document-drawer";
-import { FactGrid, FactsGate, OpsCard, OpsTabHeader, Stepper, TabSkeleton, ZonedTime, cutoffLabel, useOpsErrorText, useOpsT, useOpsWrite, useOpsCanWrite, ClosedNotice } from "./shared";
+import { FactGrid, FactsGate, OpsCard, OpsTabHeader, Stepper, TabSkeleton, ZonedTime, cutoffLabel, useOpsErrorText, useOpsT, useOpsWrite, useOpsCanWrite, useOpsBarBottom, ClosedNotice } from "./shared";
 import { useCutoffs } from "./use-cutoffs";
 
 /** The page: header + tab content. */
@@ -54,6 +54,7 @@ type Open = { kind: "booking"; mode: BookingDrawerMode } | { kind: "cutoffs" } |
 
 export function BookingTab({ facts }: { facts: ShipmentFacts }) {
   const t = useOpsT();
+  const barBottom = useOpsBarBottom();
   const canWrite = useOpsCanWrite(facts);
   const { bookings, booking, views, next, dgOn } = useCutoffs(facts);
   const tds = useTransportDocuments(facts.id);
@@ -127,7 +128,7 @@ export function BookingTab({ facts }: { facts: ShipmentFacts }) {
       </div>
 
       {primary && (
-        <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 border-t border-line bg-panel/90 px-4 py-3 backdrop-blur-xl md:hidden">
+        <div className={cn("fixed inset-x-0 z-30 border-t border-line bg-panel/90 px-4 py-3 backdrop-blur-xl md:hidden", barBottom)}>
           <Button variant="primary" className="h-11 w-full" onClick={primary.run}>
             {primary.label}
           </Button>

@@ -1,0 +1,260 @@
+"use client";
+
+// DOC-02 Upload document
+// Add a received document (or a new version of one) to a shipment, a sales order or a purchase order: the file,
+// its type (guessed from the name, the person confirms), the record, number, date and issuer. With Document
+// reading on the AI reads it next; with it off the person types the key fields on the document page.
+import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
+import { cn } from "@/lib/cn";
+import { isApiError } from "@/lib/api/core/errors";
+import { useAiFeature } from "@/lib/api/me";
+import { Button, Checkbox, Combobox, DateInput, Dialog, FileDrop, Segmented, Select, TextInput, formatBytes, type Option } from "@/components/ui";
+import { IconClose, IconFile } from "@/components/ui/icons";
+import { useToast } from "@/components/ui/toast";
+import { AiMark } from "@/components/ai";
+import { documentsApi, useDocument, useDocumentTypes, useParties, useRecordBrief, useRecordOptions, useUploadDocument, type RecordKind } from "@/lib/api/documents";
+import { documentEtag, UPLOAD_ACCEPT, UPLOAD_MAX_BYTES, guessTypeFromName, validateFile, validateUploadMeta, type UploadProblem } from "@/lib/api/documents/logic";
+import { docTitle, reviewHref, useDocT, useErrorCopy, useTypeNames } from "./shared";
+
+type LinkKind = Exclude<RecordKind, "quotation">;
+const LINK_KINDS: LinkKind[] = ["shipment", "sales_order", "purchase_order"];
+const LINK_PARAM: Record<LinkKind, "shipment_id" | "sales_order_id" | "purchase_order_id"> = { shipment: "shipment_id", sales_order: "sales_order_id", purchase_order: "purchase_order_id" };
+
+export function UploadDialog({ open, onClose, shipmentId, replacesId }: { open: boolean; onClose: () => void; shipmentId?: string | null; replacesId?: string | null }) {
+  const t = useDocT();
+  const router = useRouter();
+  const toast = useToast();
+  const errorText = useErrorCopy();
+  const typeName = useTypeNames();
+  const types = useDocumentTypes();
+  const reading = useAiFeature("document_reading");
+  const replaces = useDocument(replacesId);
+  const upload = useUploadDocument();
+
+  const [file, setFile] = useState<File | null>(null);
+  const [fileProblem, setFileProblem] = useState<UploadProblem | null>(null);
+  const [type, setType] = useState("");
+  const [typeGuessed, setTypeGuessed] = useState(false);
+  const [kind, setKind] = useState<LinkKind>("shipment");
+  const [recordId, setRecordId] = useState(shipmentId ?? "");
+  const [recordQ, setRecordQ] = useState("");
+  const [number, setNumber] = useState("");
+  const [issued, setIssued] = useState<string | null>(null);
+  const [issuer, setIssuer] = useState("");
+  const [issuerQ, setIssuerQ] = useState("");
+  const [another, setAnother] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const presetShipment = useRecordBrief("shipment", shipmentId ?? null);
+  const records = useRecordOptions(kind, recordQ, { enabled: open && !replacesId });
+  const parties = useParties(issuerQ, { enabled: open });
+
+  const replacing = replaces.data ?? null;
+  const effectiveType = replacing ? replacing.document_type_code : type;
+
+  const typeOptions = useMemo<Option[]>(
+    () =>
+      (types.data ?? [])
+        .filter((x) => !x.we_generate || x.code === "CI" || x.code === "PL")
+        .map((x) => ({ value: x.code, label: x.name, hint: x.code, group: t(`upload.categories.${x.category}`), keywords: x.description ?? undefined })),
+    [types.data, t],
+  );
+  const recordOptions = useMemo<Option[]>(() => {
+    const list = (records.data ?? []).map((r) => ({ value: r.id, label: r.ref, hint: r.party_name ?? undefined }));
+    const p = presetShipment.data;
+    if (p && !list.some((o) => o.value === p.id)) list.unshift({ value: p.id, label: p.ref, hint: p.party_name ?? undefined });
+    return list;
+  }, [records.data, presetShipment.data]);
+  const partyOptions = useMemo<Option[]>(() => (parties.data ?? []).map((p) => ({ value: p.id, label: p.name, hint: p.country ?? undefined })), [parties.data]);
+
+  const takeFile = (f: File) => {
+    setServerError(null);
+    const problem = validateFile(f);
+    setFileProblem(problem);
+    setFile(problem ? null : f);
+    if (!problem && !replacing && !type) {
+      const g = guessTypeFromName(f.name);
+      if (g && (!types.data || types.data.some((x) => x.code === g))) {
+        setType(g);
+        setTypeGuessed(true);
+      }
+    }
+  };
+
+  const reset = () => {
+    setFile(null);
+    setType("");
+    setTypeGuessed(false);
+    setNumber("");
+    setIssued(null);
+    setIssuer("");
+    setServerError(null);
+    setFieldErrors({});
+  };
+
+  const save = async () => {
+    setServerError(null);
+    if (!file) {
+      setFileProblem("empty");
+      return;
+    }
+    const meta = {
+      document_type_code: effectiveType || null,
+      doc_number: number.trim() || null,
+      issued_on: issued,
+      ...(replacing
+        ? { replaces_document_id: replacing.id }
+        : recordId
+          ? { [LINK_PARAM[kind]]: recordId }
+          : {}),
+    };
+    const problem = validateUploadMeta(meta);
+    if (problem) {
+      setServerError(t(`upload.problems.${problem}`));
+      return;
+    }
+    try {
+      const doc = await upload.mutateAsync({ file, filename: file.name, ...meta });
+      const party = partyOptions.find((p) => p.value === issuer);
+      if (party) await documentsApi.update(doc.id, { issuer_party_id: party.value, issuer_name: party.label }, { ifMatch: documentEtag(doc) }).catch(() => undefined);
+      const title = docTitle(typeName(doc.document_type_code), doc);
+      toast(replacing ? t("upload.doneVersion", { title, version: doc.version }) : t("upload.done", { title }), {
+        tone: "ok",
+        description: reading.enabled ? t("upload.reading") : t("upload.typeFields"),
+        action: { label: reading.enabled ? t("upload.openReview") : t("upload.open"), onClick: () => router.push(reading.enabled ? reviewHref(doc.id) : `/documents/${doc.id}`) },
+      });
+      if (another && !replacing) reset();
+      else onClose();
+    } catch (e) {
+      if (isApiError(e, "validation")) setFieldErrors(e.fieldErrors);
+      setServerError(errorText(e));
+    }
+  };
+
+  const fileError = fileProblem ? t(`upload.problems.${fileProblem}`) : null;
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      size="md"
+      dismissible={!upload.isPending}
+      title={replacing ? t("upload.titleVersion", { title: docTitle(typeName(replacing.document_type_code), replacing) }) : t("upload.title")}
+      description={replacing ? t("upload.descriptionVersion", { version: replacing.version + 1 }) : t("upload.description")}
+      footer={
+        <>
+          {!replacing && <Checkbox checked={another} onChange={setAnother} label={t("upload.another")} className="me-auto max-md:hidden" />}
+          <Button variant="secondary" onClick={onClose} disabled={upload.isPending}>
+            {t("common.cancel")}
+          </Button>
+          <Button variant="primary" onClick={save} loading={upload.isPending} disabled={!file}>
+            {replacing ? t("upload.submitVersion", { version: replacing.version + 1 }) : t("upload.submit")}
+          </Button>
+        </>
+      }
+    >
+      <form
+        noValidate
+        className="flex flex-col gap-4 px-5 py-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save();
+        }}
+      >
+        {file ? (
+          <div className="flex items-center gap-3 rounded-card border border-line bg-subtle px-3 py-2.5">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-panel text-ink-3 ring-1 ring-hairline">
+              <IconFile size={16} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[13.5px] font-medium text-ink">{file.name}</span>
+              <span className="block text-[12px] text-ink-4 tabular">{formatBytes(file.size)}</span>
+            </span>
+            <button type="button" onClick={() => setFile(null)} aria-label={t("upload.removeFile")} className="press flex size-8 items-center justify-center rounded-control text-ink-4 hover:bg-hover hover:text-ink max-md:size-11">
+              <IconClose size={14} />
+            </button>
+          </div>
+        ) : (
+          <FileDrop
+            onFiles={(fs) => fs[0] && takeFile(fs[0])}
+            accept={UPLOAD_ACCEPT}
+            multiple={false}
+            maxSize={UPLOAD_MAX_BYTES}
+            title={t("upload.drop")}
+            hint={t("upload.dropHint")}
+            onReject={(r) => setFileProblem(r[0]?.reason === "size" ? "size" : "type")}
+          />
+        )}
+        {fileError && (
+          <p role="alert" className="-mt-2 m-0 text-[12.5px] text-block-ink">
+            {fileError}
+          </p>
+        )}
+
+        {!replacing && (
+          <Select
+            label={t("upload.type")}
+            value={type}
+            onChange={(v) => {
+              setType(v);
+              setTypeGuessed(false);
+            }}
+            options={typeOptions}
+            placeholder={t("upload.typePlaceholder")}
+            hint={typeGuessed ? t("upload.typeGuessed") : t("upload.typeHint")}
+            error={fieldErrors.document_type_code}
+          />
+        )}
+
+        {!replacing && (
+          <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+            <legend className="mb-1.5 p-0 text-[13px] font-medium text-ink-2">{t("upload.linkTo")}</legend>
+            <Segmented<LinkKind>
+              value={kind}
+              onChange={(k) => {
+                setKind(k);
+                setRecordId("");
+              }}
+              items={LINK_KINDS.map((k) => ({ key: k, label: t(`upload.kinds.${k}`) }))}
+              label={t("upload.linkTo")}
+              className="self-start"
+            />
+            <Combobox
+              label={t(`upload.kinds.${kind}`)}
+              labelHidden
+              value={recordId}
+              onChange={(v) => setRecordId(v)}
+              options={recordOptions}
+              onQueryChange={setRecordQ}
+              serverFiltered
+              loading={records.isFetching}
+              placeholder={t("upload.recordPlaceholder")}
+              emptyText={t("upload.recordEmpty")}
+              clearable
+              error={fieldErrors[LINK_PARAM[kind]]}
+            />
+          </fieldset>
+        )}
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <TextInput label={t("upload.number")} value={number} onChange={setNumber} maxLength={100} mono error={fieldErrors.doc_number} />
+          <DateInput label={t("upload.issued")} value={issued} onChange={setIssued} error={fieldErrors.issued_on} />
+        </div>
+        <Combobox label={t("upload.issuer")} value={issuer} onChange={(v) => setIssuer(v)} options={partyOptions} onQueryChange={setIssuerQ} serverFiltered loading={parties.isFetching} placeholder={t("upload.issuerPlaceholder")} clearable />
+
+        <p className={cn("m-0 flex items-start gap-2 rounded-control px-3 py-2 text-[12.5px] leading-[18px]", reading.enabled ? "bg-ai-tint text-ink-2" : "bg-subtle text-ink-3")}>
+          {reading.enabled && <AiMark size={14} className="mt-0.5 shrink-0" />}
+          {reading.enabled ? t("upload.aiNote") : t("upload.manualNote")}
+        </p>
+
+        {serverError && (
+          <p role="alert" className="m-0 rounded-control border border-block-line bg-block-tint px-3 py-2 text-[13px] text-block-ink">
+            {serverError}
+          </p>
+        )}
+      </form>
+    </Dialog>
+  );
+}

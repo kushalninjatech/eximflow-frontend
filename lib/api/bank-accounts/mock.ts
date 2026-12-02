@@ -1,0 +1,128 @@
+import { defineMockOp } from "@/lib/api/core/ops";
+import { act, actorCan, audit, checkIfMatch, checkIncludeArchived, diffOf, invalidField, mockTable, mockUuid, nowIso, pageOf, problem, requirePermission, respond } from "@/lib/api/setup/mock-kit";
+import type { BankAccountsApi } from "./api";
+import { bankAccountFixtures } from "./fixtures";
+import { last4, maskAccount, MASKED_FIELDS, normaliseBankValues, type BankAccount } from "./logic";
+
+export const bankAccountsTable = mockTable(bankAccountFixtures, "Bank account");
+
+const SUBJECT = "company_bank_account";
+
+function view(row: BankAccount): BankAccount {
+  return actorCan("bank:reveal") ? row : maskAccount(row);
+}
+
+function normalise<T extends object>(values: T, country: string): T {
+  const { values: out, errors } = normaliseBankValues(values as never, country);
+  const [field] = Object.keys(errors);
+  if (field) throw invalidField(field, errors[field], "bank_invalid");
+  return out as T;
+}
+
+function requireNumber(v: { account_number?: string | null; iban?: string | null }) {
+  if (!v.account_number && !v.iban) throw invalidField("account_number", "Add the account number or the IBAN.", "number_required");
+}
+
+function clearDefault(currency: string, keep?: string) {
+  bankAccountsTable.update((a) => a.currency === currency && a.id !== keep && a.is_default, (a) => ({ ...a, is_default: false }));
+}
+
+const sortKey = (a: BankAccount) => `${a.archived_at ? 1 : 0}|${a.currency}|${a.is_default ? 0 : 1}|${a.label.toLowerCase()}`;
+
+export const bankAccountsMock: BankAccountsApi = {
+  async list(query = {}) {
+    checkIncludeArchived(query.include_archived);
+    const rows = bankAccountsTable
+      .all()
+      .filter((a) => (query.include_archived ? true : !a.archived_at))
+      .filter((a) => !query.currency || a.currency === query.currency.toUpperCase())
+      .sort((a, b) => sortKey(a).localeCompare(sortKey(b)))
+      .map(view);
+    return respond(pageOf(rows, query.cursor, query.limit));
+  },
+  async get(id) {
+    return respond(view(bankAccountsTable.find(id)));
+  },
+  create: (body) =>
+    act(() => {
+      requirePermission("finance:write");
+      const values = normalise({ ...body, currency: body.currency.toUpperCase(), country: body.country.toUpperCase() }, body.country.toUpperCase());
+      requireNumber(values);
+      const live = bankAccountsTable.all().filter((a) => !a.archived_at);
+      const makeDefault = !!values.is_default || !live.some((a) => a.currency === values.currency && a.is_default);
+      if (makeDefault) clearDefault(values.currency);
+      const now = nowIso();
+      const row: BankAccount = {
+        id: mockUuid(),
+        label: values.label,
+        kind: values.kind ?? "current",
+        bank_name: values.bank_name,
+        bank_address: values.bank_address ?? null,
+        account_holder: values.account_holder,
+        account_number: values.account_number ?? null,
+        iban: values.iban ?? null,
+        account_last4: last4(values.account_number ?? values.iban),
+        country: values.country,
+        currency: values.currency,
+        swift_bic: values.swift_bic ?? null,
+        intermediary_bank: values.intermediary_bank ?? null,
+        intermediary_swift: values.intermediary_swift ?? null,
+        routing_type: values.routing_type ?? null,
+        routing_code: values.routing_code ?? null,
+        ad_code: values.ad_code ?? null,
+        is_default: makeDefault,
+        masked: false,
+        archived_at: null,
+        created_at: now,
+        updated_at: now,
+        version: 1,
+      };
+      bankAccountsTable.insert(row);
+      audit({ subject_type: SUBJECT, subject_id: row.id, action: "create", summary: `Added bank account ${row.label}` });
+      return view(row);
+    }),
+  update: (id, body, ifMatch) =>
+    act(() => {
+      requirePermission("finance:write");
+      const row = bankAccountsTable.find(id);
+      checkIfMatch(row.version, ifMatch);
+      if (row.archived_at) throw problem(409, "This bank account is archived.", { code: "subject_archived" });
+      const patch = Object.fromEntries(Object.entries(body).filter(([, v]) => v !== undefined)) as typeof body;
+      const country = (patch.country ?? row.country).toUpperCase();
+      const clean = normalise(patch, country);
+      const next: BankAccount = { ...row, ...(clean as Partial<BankAccount>), country, currency: (clean.currency ?? row.currency).toUpperCase() };
+      requireNumber(next);
+      next.account_last4 = last4(next.account_number ?? next.iban);
+      if (clean.is_default || (clean.currency && row.is_default)) clearDefault(next.currency, id);
+      if (clean.is_default === false && row.is_default) next.is_default = false;
+      next.version = row.version + 1;
+      next.updated_at = nowIso();
+      bankAccountsTable.put(next);
+      const fields = Object.keys(clean);
+      const pick = (r: BankAccount) => Object.fromEntries(fields.map((f) => [f, r[f as keyof BankAccount]]));
+      const diffs = diffOf(pick(row), pick(next), {}, MASKED_FIELDS);
+      if (diffs.length) audit({ subject_type: SUBJECT, subject_id: id, action: "update", summary: clean.is_default ? `${next.label} is now the default ${next.currency} account` : `Updated bank account ${next.label}`, diffs });
+      return view(next);
+    }),
+  archive: (id, ifMatch) =>
+    act(() => {
+      requirePermission("finance:write");
+      const row = bankAccountsTable.find(id);
+      checkIfMatch(row.version, ifMatch);
+      bankAccountsTable.put({ ...row, archived_at: nowIso(), is_default: false, version: row.version + 1, updated_at: nowIso() });
+      audit({ subject_type: SUBJECT, subject_id: id, action: "delete", summary: `Archived bank account ${row.label}` });
+    }),
+};
+
+/** Serve the generated operations in mock mode too (`useOp("list_bank_accounts")`, pickers in other modules). */
+export function registerBankAccountsMockOps(): void {
+  defineMockOp("list_bank_accounts", ({ query }) => bankAccountsMock.list(query));
+  defineMockOp("get_bank_account", ({ path }) => bankAccountsMock.get(path!.bank_account_id));
+  defineMockOp("create_bank_account", ({ body }) => bankAccountsMock.create(body!));
+  defineMockOp("update_bank_account", ({ path, body, ifMatch }) => bankAccountsMock.update(path!.bank_account_id, body!, ifMatch ?? ""));
+  defineMockOp("archive_bank_account", async ({ path, ifMatch }) => {
+    await bankAccountsMock.archive(path!.bank_account_id, ifMatch ?? "");
+    return undefined as never;
+  });
+}
+registerBankAccountsMockOps();

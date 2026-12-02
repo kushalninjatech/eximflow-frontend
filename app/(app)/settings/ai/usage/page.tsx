@@ -1,0 +1,17 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { getT } from "@/lib/i18n/server";
+import { UsageScreen } from "@/components/ai-assist/ai-settings/usage-screen";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getT("purser");
+  return { title: t("usage.title") };
+}
+
+export default function Page() {
+  return (
+    <Suspense>
+      <UsageScreen />
+    </Suspense>
+  );
+}

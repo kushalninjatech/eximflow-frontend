@@ -1,185 +1,262 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
-import { packFor, useCountryPacks, useTenant } from "@/lib/api/settings";
+// ONB-01…07 Set up the workspace: a focus-layout wizard; the step is in the URL and each step is done when its data exists.
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { canFinish, CHECKLIST, currentStep, progressPct, STEPS, type OnboardingState, type StepKey } from "@/lib/api/onboarding";
+import { useOnboarding, useUpdateOnboarding } from "@/lib/api/onboarding/hooks";
+import { resetMockOnboardingToNew } from "@/lib/api/onboarding/mock";
+import { useWorkspace } from "@/lib/api/workspace/hooks";
+import { getApiMode } from "@/lib/api/core/config";
+import { useErrorText } from "@/lib/i18n/errors";
+import { useT } from "@/lib/i18n";
+import { FocusBar } from "@/components/shell/focus-shell";
+import { ErrorPanel, FormSkeleton } from "@/components/patterns";
+import { Button, Callout } from "@/components/ui";
+import { IconCheck, IconMinus, IconArrowRight } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import { LogoMark, Wordmark } from "@/components/shell/logo";
-import { IconCheck } from "@/components/ui/icons";
-import { CompanyStep } from "./company-step";
-import { ConnectStep } from "./connect-step";
-import { ImportStep } from "./import-step";
-import { LanesStep } from "./lanes-step";
-import { TeamStep } from "./team-step";
-import { STEPS, isStepKey, type StepHandle, type StepKey } from "./steps";
+import { useRun, type Tx, StatusLabel } from "@/components/settings/kit";
+import { BankStep, CompanyStep, ConnectStep, ImportStep, LanesStep, TeamStep } from "./steps";
 
-/** Reads `?step=`; must render inside <Suspense> (useSearchParams). */
+type Step = StepKey | "ready";
+const ORDER: Step[] = [...STEPS.map((s) => s.key), "ready"];
+
+export function useOnbT() {
+  const t = useT("onboarding");
+  return { t, tx: t as unknown as Tx };
+}
+
 export function OnboardingScreen() {
+  const { t, tx } = useOnbT();
   const params = useSearchParams();
   const router = useRouter();
-  const pathname = usePathname();
-  const raw = params.get("step");
-  const step: StepKey = isStepKey(raw) ? raw : "company";
-  const index = STEPS.findIndex((s) => s.key === step);
-  const last = index === STEPS.length - 1;
-
-  const tenant = useTenant();
-  const packs = useCountryPacks();
-  const pack = tenant.data ? packFor(packs.data, tenant.data.country) : undefined;
-
-  const [done, setDone] = useState<StepKey[]>([]);
-  const [busy, setBusy] = useState(false);
-  const companyRef = useRef<StepHandle>(null);
-  const connectRef = useRef<StepHandle>(null);
-  const importRef = useRef<StepHandle>(null);
-  const lanesRef = useRef<StepHandle>(null);
-  const teamRef = useRef<StepHandle>(null);
-
-  const go = (key: StepKey) => {
-    // Native history keeps useSearchParams in sync without a server round-trip.
-    window.history.replaceState(null, "", `${pathname}?step=${key}`);
-    window.scrollTo({ top: 0 });
+  const client = useQueryClient();
+  const ws = useWorkspace();
+  const fresh = params.get("fresh") === "1";
+  const [resetDone, setResetDone] = useState(false);
+  if (fresh && !resetDone && getApiMode() === "mock") {
+    // Demo: walk the wizard as a new workspace (progress only; data stays).
+    resetMockOnboardingToNew();
+    setResetDone(true);
+  }
+  const q = useOnboarding();
+  const s = q.data;
+  const stepParam = params.get("step") as Step | null;
+  const step: Step = stepParam && ORDER.includes(stepParam) ? stepParam : s ? currentStep(s) : "company";
+  const go = (next: Step) => {
+    const sp = new URLSearchParams(params.toString());
+    sp.set("step", next);
+    sp.delete("fresh");
+    router.push(`/onboarding?${sp}`, { scroll: false });
   };
+  useEffect(() => {
+    // Back from a provider's consent page or the import wizard: refresh what the steps derive from.
+    const onFocus = () => client.invalidateQueries({ queryKey: ["onboarding"] });
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [client]);
 
-  const finish = () => router.push("/");
-
-  const advance = async (validate: boolean) => {
-    if (validate) {
-      setBusy(true);
-      try {
-        const handles = { company: companyRef, connect: connectRef, import: importRef, lanes: lanesRef, team: teamRef };
-        const ok = (await handles[step].current?.submit()) ?? true;
-        if (!ok) return;
-        setDone((d) => (d.includes(step) ? d : [...d, step]));
-      } finally {
-        setBusy(false);
-      }
-    }
-    if (last) finish();
-    else go(STEPS[index + 1].key);
-  };
-
-  const detail = (key: StepKey, fallback?: string) =>
-    key === "company" ? `${[...(pack?.tax_ids.map((t) => t.label) ?? []), "addresses"].join(", ")}` : fallback;
-
+  const idx = ORDER.indexOf(step);
+  const def = STEPS.find((x) => x.key === step);
   return (
-    <div className="flex min-h-screen flex-wrap bg-canvas">
-      <aside aria-label="Setup steps" className="flex flex-[0_0_300px] flex-col gap-7 px-6 py-7 max-shell:hidden">
-        <div className="flex items-center gap-2.5">
-          <LogoMark id="ob" />
-          <Wordmark />
+    <div data-screen={def?.id ?? "ONB-07"} className="flex min-h-dvh flex-col bg-canvas">
+      <FocusBar title={t("title", { name: ws.data?.name ?? "" })} subtitle={t("subtitle")} doneHref="/" doneLabel={t("finishLater")} />
+      {q.error ? (
+        <div className="p-6">
+          <ErrorPanel error={q.error} onRetry={() => q.refetch()} />
         </div>
-        <div>
-          <div className="text-[20px] font-semibold tracking-[-0.015em]">Set up {tenant.data?.trading_name ?? "your workspace"}</div>
-          <div className="mt-1 text-[13px] text-ink-4">About 15 minutes. You can skip any step.</div>
+      ) : !s ? (
+        <div className="mx-auto w-full max-w-[880px] p-6">
+          <FormSkeleton fields={8} />
         </div>
-        <ol className="m-0 flex list-none flex-col gap-1 p-0">
-          {STEPS.map((s, i) => {
-            const cur = s.key === step;
-            const isDone = done.includes(s.key) && !cur;
-            return (
-              <li key={s.key}>
-                <button
-                  type="button"
-                  onClick={() => go(s.key)}
-                  aria-current={cur ? "step" : undefined}
-                  className={cn("press flex w-full items-start gap-3 rounded-[10px] px-3 py-2.5 text-left", cur ? "bg-white shadow-raise" : "hover:bg-hover")}
-                >
-                  <span
-                    className={cn(
-                      "flex size-[22px] shrink-0 items-center justify-center rounded-full border-[1.5px] text-[11.5px] font-semibold",
-                      isDone ? "border-ok bg-ok text-white" : cur ? "border-ink bg-ink text-white" : "border-ink-6 bg-white text-ink-4",
-                    )}
-                  >
-                    {isDone ? <IconCheck size={12} aria-hidden="true" /> : i + 1}
-                    {isDone && <span className="sr-only">Done:</span>}
-                  </span>
-                  <span>
-                    <span className={cn("block", cur ? "font-semibold text-ink" : isDone ? "font-medium text-ink" : "font-medium text-ink-3")}>{s.title}</span>
-                    <span className="mt-0.5 block text-[12.5px] text-ink-4">{detail(s.key, "detail" in s ? s.detail : undefined)}</span>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-        <div className="mt-auto text-[12.5px] text-ink-4">Need help? Our team can import your data for you.</div>
-      </aside>
-
-      <main className="flex min-w-0 flex-[999_1_560px] p-2 max-shell:p-0">
-        <div className="flex min-h-[calc(100vh-16px)] flex-1 flex-col rounded-panel border border-line bg-white max-shell:min-h-screen max-shell:rounded-none max-shell:border-0">
-          <div className="flex flex-col gap-2 px-4 pt-4 shell:hidden">
-            <div className="flex items-center gap-2">
-              <LogoMark id="obm" width={28} height={18} />
-              <span className="text-[13px] font-medium">Set up {tenant.data?.trading_name ?? "your workspace"}</span>
+      ) : (
+        <div className="mx-auto grid w-full max-w-[1240px] flex-1 gap-8 px-4 pb-32 pt-6 md:px-8 shell:grid-cols-[232px_minmax(0,1fr)] shell:pt-10">
+          <StepRail state={s} step={step} onGo={go} />
+          <main className="min-w-0">
+            <div className="mb-5 shell:hidden">
+              <div className="mb-1.5 flex items-baseline justify-between text-[12.5px] text-ink-3">
+                <span>{t("stepOf", { n: Math.min(idx + 1, STEPS.length), total: STEPS.length })}</span>
+                <span>{t("percent", { pct: progressPct(s) })}</span>
+              </div>
+              <div className="h-1 overflow-hidden rounded-full bg-line">
+                <div className="h-full rounded-full bg-action transition-[width] duration-300" style={{ width: `${progressPct(s)}%` }} />
+              </div>
             </div>
-            <div className="flex justify-between text-[12.5px] text-ink-4">
-              <span>
-                Step {index + 1} of {STEPS.length}
-              </span>
-              <span>{STEPS[index].title}</span>
+            <header className="mb-6">
+              <div className="eyebrow text-ink-3">{def ? (def.optional ? t("optional") : t("required")) : t("lastStep")}</div>
+              <h2 className="m-0 mt-1 text-[22px] font-semibold tracking-[-0.01em] text-ink md:text-[26px]">{tx(`steps.${step}.title`)}</h2>
+              <p className="m-0 mt-1.5 max-w-[64ch] text-[14px] leading-[22px] text-ink-3">{tx(`steps.${step}.body`)}</p>
+            </header>
+            <div key={step} className="animate-up">
+              {step === "company" && <CompanyStep />}
+              {step === "bank" && <BankStep />}
+              {step === "team" && <TeamStep />}
+              {step === "import" && <ImportStep />}
+              {step === "connect" && <ConnectStep />}
+              {step === "lanes" && <LanesStep state={s} />}
+              {step === "ready" && <Ready state={s} onGo={go} />}
             </div>
-            <div
-              className="h-1 overflow-hidden rounded bg-line-soft"
-              role="progressbar"
-              aria-label="Setup progress"
-              aria-valuemin={1}
-              aria-valuemax={STEPS.length}
-              aria-valuenow={index + 1}
-            >
-              <div className="h-1 rounded bg-ai transition-[width] duration-300 ease-out-expo" style={{ width: `${((index + 1) / STEPS.length) * 100}%` }} />
-            </div>
-          </div>
-
-          <div className="flex w-full max-w-[880px] flex-1 flex-col gap-6 px-4 pb-7 pt-5 md:px-12 md:py-10">
-            <div hidden={step !== "company"}>
-              <CompanyStep ref={companyRef} />
-            </div>
-            <div hidden={step !== "connect"}>
-              <ConnectStep ref={connectRef} />
-            </div>
-            <div hidden={step !== "import"}>
-              <ImportStep ref={importRef} />
-            </div>
-            <div hidden={step !== "lanes"}>
-              <LanesStep ref={lanesRef} />
-            </div>
-            <div hidden={step !== "team"}>
-              <TeamStep ref={teamRef} />
-            </div>
-          </div>
-
-          <div className="sticky bottom-0 flex items-center justify-between gap-2.5 rounded-b-panel border-t border-line-soft bg-white px-[clamp(16px,4vw,48px)] py-4 max-shell:rounded-none">
-            <button
-              type="button"
-              onClick={() => go(STEPS[Math.max(0, index - 1)].key)}
-              className={cn("press h-11 rounded-[9px] border border-control bg-white px-4 font-medium text-ink-2 hover:bg-subtle md:h-10", index === 0 && "invisible")}
-            >
-              Back
-            </button>
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={() => advance(false)} disabled={busy} className="press h-11 px-3.5 text-ink-4 hover:text-ink md:h-10">
-                Skip
-              </button>
-              <button
-                type="button"
-                onClick={() => advance(true)}
-                disabled={busy}
-                className={cn(
-                  "press h-11 rounded-[9px] px-5 font-medium text-white disabled:opacity-60 md:h-10",
-                  last ? "bg-gradient-to-r from-action to-ai-blue hover:from-action-hover" : "bg-ink hover:bg-navy",
-                )}
-              >
-                {busy ? "Saving…" : last ? "Open my workspace" : "Continue"}
-              </button>
-            </div>
-          </div>
+          </main>
+          <Footer state={s} step={step} onGo={go} />
         </div>
-      </main>
+      )}
     </div>
   );
 }
 
+function StepRail({ state, step, onGo }: { state: OnboardingState; step: Step; onGo: (s: Step) => void }) {
+  const { t, tx } = useOnbT();
+  return (
+    <nav aria-label={t("stepsLabel")} className="sticky top-20 hidden self-start shell:block">
+      <ol className="m-0 flex list-none flex-col gap-0.5 p-0">
+        {ORDER.map((k, i) => {
+          const status = k === "ready" ? (state.completed_at ? "done" : "todo") : state.steps[k].status;
+          const active = k === step;
+          return (
+            <li key={k}>
+              <button
+                type="button"
+                onClick={() => onGo(k)}
+                aria-current={active ? "step" : undefined}
+                className={cn("flex w-full items-center gap-3 rounded-control px-2.5 py-2 text-start text-[13.5px] transition-colors hover:bg-subtle", active ? "bg-panel font-medium text-ink shadow-raise" : "text-ink-3")}
+              >
+                <span
+                  className={cn(
+                    "flex size-6 shrink-0 items-center justify-center rounded-full border text-[11.5px] font-semibold",
+                    status === "done" ? "border-ok bg-ok text-on-status" : status === "skipped" ? "border-line bg-subtle text-ink-3" : active ? "border-action text-action" : "border-line text-ink-3",
+                  )}
+                  aria-hidden="true"
+                >
+                  {status === "done" ? <IconCheck size={12} /> : status === "skipped" ? <IconMinus size={12} /> : i + 1}
+                </span>
+                <span className="min-w-0 flex-1 truncate">{tx(`steps.${k}.short`)}</span>
+                <span className="sr-only">{tx(`status.${status}`)}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="m-0 mt-4 px-2.5 text-[12px] leading-[18px] text-ink-3">{t("help")}</p>
+    </nav>
+  );
+}
+
+function Footer({ state, step, onGo }: { state: OnboardingState; step: Step; onGo: (s: Step) => void }) {
+  const { t, tx } = useOnbT();
+  const update = useUpdateOnboarding();
+  const run = useRun();
+  const idx = ORDER.indexOf(step);
+  const def = STEPS.find((x) => x.key === step);
+  const next = ORDER[idx + 1];
+  const status = def ? state.steps[def.key].status : null;
+  if (step === "ready") return null;
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-panel/90 backdrop-blur-xl backdrop-saturate-150 pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto flex max-w-[1240px] items-center gap-2 px-4 py-3 md:px-8">
+        {idx > 0 && (
+          <Button variant="ghost" onClick={() => onGo(ORDER[idx - 1])}>
+            {t("back")}
+          </Button>
+        )}
+        <span className="flex-1" />
+        {status === "done" && <StatusLabel tone="ok" className="max-sm:hidden">{t("stepDone")}</StatusLabel>}
+        {def?.optional && status !== "done" && (
+          <Button variant="secondary" loading={update.isPending} onClick={async () => (await run(() => update.mutateAsync({ current: state, patch: { step: def.key, status: "skipped" } }))) && onGo(next)}>
+            {t("skip")}
+          </Button>
+        )}
+        <Button variant="primary" iconEnd={<IconArrowRight size={13} className="rtl:-scale-x-100" />} disabled={!def?.optional && status !== "done"} onClick={() => onGo(next)} title={!def?.optional && status !== "done" ? tx(`steps.${step}.needed`) : undefined}>
+          {t("continue")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function Ready({ state, onGo }: { state: OnboardingState; onGo: (s: Step) => void }) {
+  const { t, tx } = useOnbT();
+  const update = useUpdateOnboarding();
+  const router = useRouter();
+  const errorText = useErrorText();
+  const [error, setError] = useState<string | null>(null);
+  const finish = async () => {
+    setError(null);
+    try {
+      if (!state.completed_at) await update.mutateAsync({ current: state, patch: { complete: true } });
+      router.push("/");
+    } catch (err) {
+      setError(errorText(err));
+    }
+  };
+  return (
+    <div className="flex flex-col gap-6">
+      <ul className="m-0 flex list-none flex-col divide-y divide-hairline overflow-hidden rounded-card border border-hairline bg-panel p-0 shadow-raise">
+        {STEPS.map((s) => {
+          const st = state.steps[s.key].status;
+          return (
+            <li key={s.key} className="flex items-center gap-3 px-4 py-3">
+              <StatusLabel tone={st === "done" ? "ok" : st === "skipped" ? "neutral" : "warn"} className="w-[110px] shrink-0">
+                {tx(`status.${st}`)}
+              </StatusLabel>
+              <span className="min-w-0 flex-1 text-[13.5px] text-ink">{tx(`steps.${s.key}.short`)}</span>
+              {st !== "done" && (
+                <Button size="sm" variant="link" onClick={() => onGo(s.key)}>
+                  {t("finishStep")}
+                </Button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <div>
+        <div className="eyebrow mb-2 text-ink-3">{t("checklistTitle")}</div>
+        <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
+          {CHECKLIST.map((c) => (
+            <li key={c.key} className="flex items-center gap-2 rounded-control border border-hairline bg-panel px-3 py-2.5 text-[13px] text-ink-2">
+              <span className={cn("flex size-5 items-center justify-center rounded-full border", state.checklist.items[c.key] ? "border-ok bg-ok text-on-status" : "border-line")}>{state.checklist.items[c.key] && <IconCheck size={11} />}</span>
+              {tx(`checklist.${c.key}`)}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {!canFinish(state) && <Callout tone="warn">{t("requiredLeft")}</Callout>}
+      {error && (
+        <p role="alert" className="m-0 text-[13px] text-block-ink">
+          {error}
+        </p>
+      )}
+      <div>
+        <Button variant="primary" size="lg" disabled={!canFinish(state)} loading={update.isPending} onClick={finish} iconEnd={<IconArrowRight size={14} className="rtl:-scale-x-100" />}>
+          {t("open")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** Card wrapper used by the steps. */
+export function StepCard({ title, meta, children, aside }: { title?: ReactNode; meta?: ReactNode; children: ReactNode; aside?: ReactNode }) {
+  return (
+    <section className="rounded-card border border-hairline bg-panel shadow-raise">
+      {(title || aside) && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-soft px-4 py-3">
+          <div>
+            {title && <h3 className="m-0 text-[14px] font-semibold text-ink">{title}</h3>}
+            {meta && <p className="m-0 mt-0.5 text-[12.5px] text-ink-3">{meta}</p>}
+          </div>
+          {aside}
+        </div>
+      )}
+      <div className="p-4">{children}</div>
+    </section>
+  );
+}
+
 export function OnboardingFallback() {
-  return <div className="min-h-screen bg-canvas" aria-busy="true" />;
+  return (
+    <div className="mx-auto w-full max-w-[880px] p-6">
+      <FormSkeleton fields={8} />
+    </div>
+  );
 }
