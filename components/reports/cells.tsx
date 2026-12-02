@@ -459,7 +459,7 @@ export function TotalCell({
       )}
     >
       {values.map((v, i) => (
-        <span key={i} className="tabular-nums font-semibold text-ink">
+        <span key={i} dir="ltr" className="tabular-nums font-semibold text-ink">
           {isMoney(v) ? (
             <>
               {moneyText(v, { code: true }).replace(` ${v.currency}`, "")}
