@@ -225,3 +225,69 @@ test.describe("PRL price lists", () => {
     await expect(dialog).toBeVisible();
   });
 });
+
+test.describe("PRD-03 audit flows", () => {
+  const ARCHIVED = "00000011-0000-7000-8000-000000000010";
+
+  test("adding a Brazil import code creates version 1 of that country", async ({ page }) => {
+    await as(page, "demo_owner");
+    await page.goto(`/products/${IPA}/classification`);
+    await page.getByRole("button", { name: "Add country" }).click();
+    const dialog = page.getByRole("dialog", { name: "Add a country" });
+    await dialog.getByRole("combobox", { name: "Country" }).click();
+    await page.keyboard.type("Brazil");
+    await page.getByRole("option", { name: /Brazil/ }).first().click();
+    await dialog.getByRole("combobox", { name: /Import code/ }).click();
+    await page.keyboard.type("2905");
+    await page.getByRole("option", { name: /2905\.\d\d\.\d\d/ }).first().click();
+    await expect(page.getByRole("listbox")).toHaveCount(0);
+    await dialog.getByRole("button", { name: "Add classification" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("BR pack · version 1")).toBeVisible();
+  });
+
+  test("specification dialog needs a limit, then adds the parameter", async ({ page }) => {
+    await as(page, "demo_owner");
+    await page.goto(`/products/${IPA}/specs`);
+    await page.getByRole("button", { name: "Add parameter" }).first().click();
+    const dialog = page.getByRole("dialog", { name: "Add parameter" });
+    await dialog.getByRole("textbox", { name: "Parameter" }).fill("Acidity");
+    await dialog.getByRole("button", { name: "Add parameter" }).click();
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("textbox", { name: "Maximum" }).fill("0.002");
+    await dialog.getByRole("button", { name: "Add parameter" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("Acidity")).toBeVisible();
+  });
+
+  test("a supplier picked from parties is approved, priced in the workspace currency", async ({ page }) => {
+    await as(page, "demo_owner");
+    await page.goto(`/products/${IPA}/suppliers`);
+    await page.getByRole("button", { name: "Add supplier" }).first().click();
+    const dialog = page.getByRole("dialog", { name: "Add approved supplier" });
+    await dialog.getByRole("button", { name: "Add supplier" }).click();
+    await expect(dialog.getByText("Choose the supplier")).toBeVisible();
+    await dialog.getByRole("combobox", { name: "Supplier" }).click();
+    await page.getByRole("option", { name: /Mekong Textile/ }).click();
+    await dialog.getByRole("textbox", { name: /Last price/ }).fill("88");
+    await dialog.getByRole("button", { name: "Add supplier" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("Mekong Textile").first()).toBeVisible();
+  });
+
+  test("certificates show expired, expiring and current tones", async ({ page }) => {
+    await as(page, "demo_owner");
+    await page.goto(`/products/${IPA}/certificates`);
+    await expect(page.getByText(/^Expired \d/)).toBeVisible();
+    await expect(page.getByText(/in 38 days/)).toBeVisible();
+    await expect(page.getByText(/in 610 days/)).toBeVisible();
+  });
+
+  test("an archived product reads as archived and an owner restores it", async ({ page }) => {
+    await as(page, "demo_owner");
+    await page.goto(`/products/${ARCHIVED}`);
+    await expect(page.getByText(/archived/i).first()).toBeVisible();
+    await page.getByRole("button", { name: "Restore" }).first().click();
+    await expect(page.getByRole("button", { name: "Restore" })).toHaveCount(0);
+  });
+});

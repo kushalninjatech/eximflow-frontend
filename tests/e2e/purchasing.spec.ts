@@ -171,3 +171,50 @@ test.describe("stock and QC", () => {
     await expect(page.getByText("Best price").first()).toBeVisible();
   });
 });
+
+test.describe("audit flows", () => {
+  test("new purchase order: a picked supplier and a typed SKU create a draft", async ({ page }) => {
+    test.skip(isPhone(page), "grid entry on desktop");
+    await as(page, "demo_owner");
+    await page.goto("/purchasing/orders/new");
+    await page.getByRole("combobox", { name: "Supplier" }).click();
+    await page.getByRole("option", { name: /Mekong Textile/ }).click();
+    const grid = page.getByRole("grid");
+    await grid.getByRole("gridcell").first().click();
+    await page.keyboard.type("CHM-IPA-99");
+    await page.keyboard.press("Tab");
+    // The typed SKU resolves to the product: description and unit fill themselves.
+    await expect(grid.getByText("Isopropyl alcohol 99.9%")).toBeVisible();
+    await page.keyboard.press("Tab");
+    await page.keyboard.type("1000");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await page.keyboard.type("90");
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("90,000.00").first()).toBeVisible();
+    await page.getByRole("button", { name: "Create draft purchase order" }).click();
+    await expect(page.getByText(/created as a draft/)).toBeVisible();
+    await expect(page).toHaveURL(/\/purchasing\/orders\/[0-9a-f-]{36}$/);
+    await expect(page.getByText("Mekong Textile").first()).toBeVisible();
+  });
+
+  test("recording an inspection needs the agency, then saves", async ({ page }) => {
+    await as(page, "demo_owner");
+    await page.goto(`/stock/lots/${LOT_IPA}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const open = page.getByRole("button", { name: "Record inspection" });
+    if (await open.isVisible()) await open.click();
+    else {
+      await page.getByRole("button", { name: "More actions", exact: true }).first().click();
+      await page.getByRole("menuitem", { name: "Record inspection" }).click();
+    }
+    const dialog = page.getByRole("dialog", { name: "Record inspection" });
+    await expect(dialog.getByText("IPA-2609-01 · CHM-IPA-99")).toBeVisible();
+    await dialog.getByRole("button", { name: "Save inspection" }).click();
+    await expect(dialog.getByText("Name the inspection agency.")).toBeVisible();
+    await dialog.getByRole("textbox", { name: "Agency" }).fill("SGS India");
+    await dialog.getByRole("button", { name: "Save inspection" }).click();
+    await expect(dialog).toBeHidden();
+  });
+});
