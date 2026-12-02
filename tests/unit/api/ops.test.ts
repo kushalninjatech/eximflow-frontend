@@ -44,14 +44,15 @@ describe("callOp in http mode", () => {
     vi.unstubAllGlobals();
   });
 
-  it("fills the path, sends query, bearer and workspace headers", async () => {
+  it("fills the path, sends query and bearer; the workspace comes from the token, not X-Tenant-Id", async () => {
     const calls = stubFetch(200, { items: [], next_cursor: null });
     setTenantId("ten_1");
     await callOp("list_parties", { query: { q: "noor", limit: 10 } });
     expect(calls[0].url).toBe("http://localhost:3000/api/v1/parties?q=noor&limit=10");
     const h = new Headers(calls[0].init.headers);
     expect(h.get("Authorization")).toBe("Bearer fake:org_demo_meridian:demo_ops");
-    expect(h.get("X-Tenant-Id")).toBe("ten_1");
+    // The API doesn't read or allow X-Tenant-Id (CORS); see SEND_TENANT_HEADER in lib/auth/token.ts.
+    expect(h.get("X-Tenant-Id")).toBeNull();
   });
 
   it("omits X-Tenant-Id when no workspace is chosen", async () => {

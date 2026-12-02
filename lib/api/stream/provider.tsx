@@ -6,7 +6,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { useToast } from "@/components/ui/toast";
 import { apiUrl, getApiMode } from "@/lib/api/core/config";
 import { useSession } from "@/lib/auth/session-context";
-import { emitUnauthenticated, getAccessToken, getTenantId } from "@/lib/auth/token";
+import { emitUnauthenticated, getAccessToken, tenantHeaders } from "@/lib/auth/token";
 import { useT } from "@/lib/i18n/provider";
 import { connectStream } from "./client";
 import { subscribeMockStream } from "./mock";
@@ -92,8 +92,7 @@ export function StreamProvider({ children }: { children: ReactNode }) {
       headers: async () => {
         const token = await getAccessToken();
         if (!token) return null;
-        const tenant = getTenantId();
-        return { Authorization: `Bearer ${token}`, ...(tenant ? { "X-Tenant-Id": tenant } : {}) };
+        return { Authorization: `Bearer ${token}`, ...tenantHeaders() };
       },
       onEvent: handle,
       onState: setState,

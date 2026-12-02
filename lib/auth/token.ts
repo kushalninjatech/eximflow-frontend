@@ -34,6 +34,18 @@ export function getTenantId(): string | null {
   return tenantId;
 }
 
+/**
+ * Whether requests carry the workspace as `X-Tenant-Id`. Off: the API resolves the workspace from the token, does not
+ * read the header and does not allow it in CORS, so a cross-origin request with it fails its preflight
+ * (docs/build/HTTP_SMOKE.md). Turn on when the backend accepts it.
+ */
+export const SEND_TENANT_HEADER = false;
+
+/** The workspace header for a request (`{}` when off or no workspace is chosen). */
+export function tenantHeaders(): Record<string, string> {
+  return SEND_TENANT_HEADER && tenantId ? { "X-Tenant-Id": tenantId } : {};
+}
+
 /** Subscribe to 401s from any API call. Returns an unsubscribe function. */
 export function onUnauthenticated(fn: (problem: Problem) => void): () => void {
   unauthenticated.add(fn);

@@ -1,4 +1,4 @@
-import { emitUnauthenticated, getAccessToken, getTenantId } from "@/lib/auth/token";
+import { emitUnauthenticated, getAccessToken, tenantHeaders } from "@/lib/auth/token";
 import { getLocaleContext } from "@/lib/locale-context";
 import { apiUrl, type Query } from "./config";
 import { ApiError, apiErrorFrom, type Problem } from "./errors";
@@ -48,8 +48,7 @@ export async function send<T>(path: string, opts: RequestOptions = {}): Promise<
   if (token) headers.Authorization = `Bearer ${token}`;
   // The workspace the person is acting in (workspace switcher). The backend resolves the tenant from the token;
   // the header lets it reject a token/workspace mismatch instead of silently using another workspace.
-  const tenantId = getTenantId();
-  if (tenantId) headers["X-Tenant-Id"] = tenantId;
+  Object.assign(headers, tenantHeaders());
   if (opts.body !== undefined) headers["Content-Type"] = "application/json";
   if (method === "POST" && opts.idempotencyKey !== false) headers["Idempotency-Key"] = opts.idempotencyKey ?? crypto.randomUUID();
   if (opts.ifMatch) headers["If-Match"] = opts.ifMatch;

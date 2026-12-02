@@ -136,10 +136,18 @@ export function resetSavedViewsMock() {
 
 const asPage = (page: string) => page as ViewPage;
 
+/**
+ * Whether saved views work on this page. The API's `ViewPage` enum is closed (422 for any other key), so in http mode
+ * pages outside it have no saved views yet; the mock serves any key.
+ */
+export function savedViewsSupported(page: string): boolean {
+  return getApiMode() === "mock" || VIEW_PAGES.includes(page as ViewPage);
+}
+
 export function useSavedViews(page: string) {
   // MOCK: GET /saved-views?page=<page> for pages outside the ViewPage enum (reports, new modules) — the backend
-  // reuses the endpoint with any page key (API_PLAN §RPT-02); the enum will widen.
-  return useOp("list_saved_views", { query: { page: asPage(page) } }, { staleTime: 60_000 });
+  // reuses the endpoint with any page key (API_PLAN §RPT-02); the enum will widen. Until then http skips them.
+  return useOp("list_saved_views", { query: { page: asPage(page) } }, { staleTime: 60_000, enabled: savedViewsSupported(page) });
 }
 
 export function useCreateSavedView() {

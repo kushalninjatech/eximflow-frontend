@@ -3,7 +3,7 @@
  * publishes; `request()` with hand-written types for the P1 endpoints marked `// MOCK:`; and a small raw fetch for
  * the three endpoints that answer HTML or a file instead of JSON.
  */
-import { emitUnauthenticated, getAccessToken, getTenantId } from "@/lib/auth/token";
+import { emitUnauthenticated, getAccessToken, tenantHeaders } from "@/lib/auth/token";
 import { apiBaseUrl, apiUrl, type Query } from "@/lib/api/core/config";
 import { apiErrorFrom, ApiError, type Problem } from "@/lib/api/core/errors";
 import { request } from "@/lib/api/core/http";
@@ -24,8 +24,7 @@ async function raw(path: string, init: { method?: "GET" | "POST"; query?: Query;
   const headers: Record<string, string> = { Accept: init.as === "text" ? "text/html" : "*/*", "Accept-Language": getLocaleContext().uiLocale };
   const token = await getAccessToken();
   if (token) headers.Authorization = `Bearer ${token}`;
-  const tenant = getTenantId();
-  if (tenant) headers["X-Tenant-Id"] = tenant;
+  Object.assign(headers, tenantHeaders());
   if (init.body !== undefined) headers["Content-Type"] = "application/json";
   let res: Response;
   try {

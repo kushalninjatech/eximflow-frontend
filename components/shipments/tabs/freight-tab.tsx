@@ -421,7 +421,7 @@ export function FreightTab() {
         <div className="px-4 pt-3 md:px-5">
           <SectionState loading={quotes.isLoading || (compare.isLoading && !!items.length)} error={quotes.error ?? compare.error} onRetry={() => (quotes.refetch(), compare.refetch())} />
         </div>
-        {!quotes.isLoading && items.length === 0 && (
+        {!quotes.isLoading && !quotes.error && items.length === 0 && (
           <EmptyState compact drawing="ship" title={t("freight.empty")}>
             {t("freight.emptyBody")}
           </EmptyState>

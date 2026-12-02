@@ -10,15 +10,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiUrl, getApiMode } from "@/lib/api/core";
 import { apiErrorFrom } from "@/lib/api/core/errors";
-import { getAccessToken, getTenantId } from "@/lib/auth/token";
+import { getAccessToken, tenantHeaders } from "@/lib/auth/token";
 import { getLocaleContext } from "@/lib/locale-context";
 
 export type SalesDocRequest = { generatedDocumentId: string } | { type: "QUOTATION"; quotation_id: string } | { type: "PI"; sales_order_id: string };
 
 async function headers(accept: string, language?: string): Promise<Record<string, string>> {
   const token = await getAccessToken();
-  const tenant = getTenantId();
-  return { Accept: accept, "Accept-Language": language ?? getLocaleContext().uiLocale, ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(tenant ? { "X-Tenant-Id": tenant } : {}) };
+  return { Accept: accept, "Accept-Language": language ?? getLocaleContext().uiLocale, ...(token ? { Authorization: `Bearer ${token}` } : {}), ...tenantHeaders() };
 }
 
 async function fail(res: Response): Promise<never> {

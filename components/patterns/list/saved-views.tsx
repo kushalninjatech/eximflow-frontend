@@ -9,6 +9,7 @@ import { IconChevronDown } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast";
 import {
   VIEW_PAGES,
+  savedViewsSupported,
   etagOf,
   useCreateSavedView,
   useDeleteSavedView,
@@ -140,7 +141,7 @@ export function SavedViewsMenu<Row>({ list, allLabel, canManageTeam = true, clas
     { id: "all", label: allLabel, checked: !l.savedView && !l.isFiltered, onSelect: () => apply(null) },
     ...viewItems(personal, t("views.personal"), <IconUser size={14} />),
     ...viewItems(team, t("views.team"), <IconTeam size={14} />),
-    { id: "save", label: t("views.saveCurrent"), separator: true, onSelect: () => setDialog({ mode: "create" }) },
+    ...(savedViewsSupported(l.page) ? [{ id: "save", label: t("views.saveCurrent"), separator: true, onSelect: () => setDialog({ mode: "create" }) }] : []),
   ];
   if (current && (current.scope === "user" || canManageTeam)) {
     if (modified)
