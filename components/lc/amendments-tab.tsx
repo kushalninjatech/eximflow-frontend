@@ -9,6 +9,7 @@ import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { useAiFeature } from "@/lib/api/me";
 import { cn } from "@/lib/cn";
+import { formatDate } from "@/lib/format";
 import { Button, Callout, FileDrop, Textarea, useToast } from "@/components/ui";
 import { AiLabel } from "@/components/ai";
 import { DateText, StatusText } from "@/components/patterns";
@@ -22,6 +23,14 @@ const STATUS_TONE: Record<LCAmendment["status"], Tone> = { pending: "warn", acce
 function useFieldLabel() {
   const t = useT("lc");
   return (f: string) => ((TERM_FIELDS as readonly string[]).includes(f) ? t(`terms.fields.${f as TermField}`) : f.replace(/_/g, " "));
+}
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** A changed value as a person reads it: ISO days as dates, the rest verbatim (SWIFT wording stays as sent). */
+export function changeValue(v: unknown): string {
+  if (v === null || v === undefined || v === "") return "—";
+  if (typeof v === "string" && ISO_DAY.test(v)) return formatDate(v, { day: "numeric", month: "short", year: "numeric" }, "UTC");
+  return String(v);
 }
 
 function Changes({ changes }: { changes: LCAmendment["changes"] }) {
@@ -43,8 +52,8 @@ function Changes({ changes }: { changes: LCAmendment["changes"] }) {
         {entries.map(([field, c]) => (
           <tr key={field} className="border-t border-hairline align-top">
             <th scope="row" className="py-2 pe-3 text-start font-medium text-ink-2">{label(field)}</th>
-            <td className="mono max-w-[260px] break-words py-2 pe-3 text-ink-4 line-through decoration-ink-5" dir="ltr">{c.from === null || c.from === undefined ? "—" : String(c.from)}</td>
-            <td className="mono max-w-[260px] break-words py-2 text-ink" dir="ltr">{c.to === null || c.to === undefined ? "—" : String(c.to)}</td>
+            <td className="mono max-w-[260px] break-words py-2 pe-3 text-ink-4 line-through decoration-ink-5" dir="ltr">{changeValue(c.from)}</td>
+            <td className="mono max-w-[260px] break-words py-2 text-ink" dir="ltr">{changeValue(c.to)}</td>
           </tr>
         ))}
       </tbody>

@@ -341,7 +341,11 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
     if (!extend) setAnchor(p);
   };
 
+  // Follow the active cell once the person moves it; not on mount, so a grid below the fold doesn't scroll its page or drawer.
+  const shownActive = useRef(active);
   useEffect(() => {
+    if (shownActive.current === active) return;
+    shownActive.current = active;
     document.getElementById(`${uid}-r${active.r}-c${active.c}`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
   }, [active, uid]);
 

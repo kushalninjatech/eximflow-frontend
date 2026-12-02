@@ -79,7 +79,13 @@
     "rodtep_claimed": "RoDTEP",
     "drawback_claimed": "Drawback",
     "licence_claimed": "Licence",
-    "igst_status": "IGST: {value}"
+    "igst_status": "IGST: {value}",
+    "igstValue": {
+      "lut": "LUT",
+      "bond": "bond",
+      "igst_paid": "paid",
+      "not_applicable": "n/a"
+    }
   },
   "form": {
     "titleNew": "Record {name}",

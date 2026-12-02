@@ -30,13 +30,15 @@ import {
   type FacilityKind,
 } from "@/lib/api/bank-submissions";
 import { usePartySearch } from "@/lib/api/customs/lookup";
-import { DayCount, PaddedDialog, UsageBar, errorCode, useAnyPermission, useToday } from "@/components/customs/shared";
+import { formatMoney } from "@/lib/format";
+import { DayCount, PaddedDialog, UsageBar, currencyChoices, errorCode, useAnyPermission, useBaseCurrency, useToday } from "@/components/customs/shared";
 import type { Tone } from "@/lib/api/core/types";
 
 const DD_TONE: Record<ReturnType<typeof drawdownStatus>, Tone> = { outstanding: "info", repaid: "ok", overdue: "block" };
 
 export function BankFacilitiesScreen() {
   const t = useT("lc");
+  const base = useBaseCurrency();
   const client = useQueryClient();
   const canWrite = useAnyPermission("finance:write");
   const [archived, setArchived] = useState(false);
@@ -58,7 +60,7 @@ export function BankFacilitiesScreen() {
     { name: "bank_id", label: t("facilities.bank"), type: "select", required: true, options: (banks.data ?? []).map((b) => ({ value: b.id, label: b.name })) },
     { name: "kind", label: t("facilities.kindLabel"), type: "select", required: true, options: FACILITY_KINDS.map((k) => ({ value: k, label: t(`facilities.kind.${k}`) })) },
     { name: "name", label: t("facilities.name"), type: "text", required: true, placeholder: t("facilities.namePlaceholder") },
-    { name: "limit_amount", label: t("facilities.limit"), type: "money", required: true, currencyField: "currency", currencies: ["INR", "USD", "EUR", "GBP", "AED", "JPY"] },
+    { name: "limit_amount", label: t("facilities.limit"), type: "money", required: true, currencyField: "currency", currencies: currencyChoices(base) },
     { name: "tenor_days", label: t("facilities.tenor"), type: "number", min: "1", max: "720", unit: t("terms.days") },
     { name: "interest_rate_pct", label: t("facilities.rate"), type: "decimal", scale: 2, unit: "%" },
     { name: "sanctioned_on", label: t("facilities.sanctioned"), type: "date" },
@@ -124,7 +126,7 @@ export function BankFacilitiesScreen() {
           noun={t("facilities.noun")}
           title={t("facilities.new")}
           fields={fields}
-          initial={{ currency: "INR", kind: "packing_credit" }}
+          initial={{ currency: base, kind: "packing_credit" }}
           addAnother={false}
           create={async (v, idempotencyKey) => {
             const f = await bankSubmissionsApi.createFacility(
@@ -226,7 +228,7 @@ function FacilityCard({ f, canWrite }: { f: BankFacility; canWrite: boolean }) {
                     <MoneyText value={{ amount: d.amount, currency: d.currency }} />
                     <span className="text-[12px] text-ink-4">
                       <DateText value={d.drawn_on} />
-                      {d.reference && <span className="mono ms-1.5">· {d.reference}</span>}
+                      {d.reference && <span className="ms-1.5">· {d.reference}</span>}
                     </span>
                   </div>
                   <div className="flex items-center gap-3">
@@ -340,7 +342,7 @@ function DrawdownDialog({ f, onClose }: { f: BankFacility; onClose: () => void }
       onClose={onClose}
       size="sm"
       title={t("facilities.draw")}
-      description={`${f.name} · ${t("facilities.available")} ${facilityFigures(f, f.drawdowns).available} ${f.currency}`}
+      description={`${f.name} · ${t("facilities.available")} ${formatMoney({ amount: facilityFigures(f, f.drawdowns).available, currency: f.currency }, { display: "code" })}`}
       dismissible={!add.isPending}
       footer={
         <>
@@ -381,7 +383,7 @@ function RepayDialog({ f, d, onClose }: { f: BankFacility; d: FacilityDrawdown; 
       onClose={onClose}
       size="sm"
       title={t("facilities.repay")}
-      description={`${d.amount} ${d.currency} · ${f.name}`}
+      description={`${formatMoney({ amount: d.amount, currency: d.currency }, { display: "code" })} · ${f.name}`}
       footer={
         <>
           <Button variant="ghost" onClick={onClose}>

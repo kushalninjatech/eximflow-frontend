@@ -34,7 +34,8 @@ import {
 import { usePartySearch, useShipmentDocuments, useShipmentInfo } from "@/lib/api/customs/lookup";
 import type { Tone } from "@/lib/api/core/types";
 import { ChecklistReview } from "./checklist-review";
-import { Panel, errorCode, useToday } from "./shared";
+import { formatMoney } from "@/lib/format";
+import { Panel, currencyChoices, errorCode, useBaseCurrency, useToday } from "./shared";
 
 const VIA: DocumentSentVia[] = ["email", "courier", "hand", "portal", "other"];
 const STAGE_TONE: Record<ReturnType<typeof jobStage>, Tone> = {
@@ -73,7 +74,7 @@ export function CustomsJobScreen({ shipmentId }: { shipmentId: string }) {
   const [reviewing, setReviewing] = useState<Checklist | null>(null);
   const j = job.data;
   const ref = shipment.data?.ref ?? null;
-  useBreadcrumb(ref ? `${ref} · ${t("job.title")}` : null);
+  useBreadcrumb(ref ? `${t("job.title")} · ${ref}` : null);
   const stage = j ? jobStage(j) : "no_job";
   const { latest, decidable } = latestChecklist(j?.checklists ?? []);
   const readOnly = !canWrite || !!shipment.data?.closed;
@@ -155,15 +156,18 @@ function JobEditor({ job, shipmentId, readOnly }: { job: CustomsJob; shipmentId:
   const [error, setError] = useState<string | null>(null);
   const [attempted, setAttempted] = useState(false);
 
+  const base = useBaseCurrency();
+  const inUse = draft.charges.map((c) => c.currency).join(",");
+  const currencyOptions = useMemo(() => currencyChoices(base, inUse.split(",")), [base, inUse]);
   const columns = useMemo<GridColumn<ChargeRow>[]>(
     () => [
       { key: "description", header: t("job.charge.description"), type: "text", width: 220, required: true },
-      { key: "currency", header: t("form.currency"), type: "select", width: 96, options: ["INR", "USD", "EUR", "AED", "GBP", "JPY", "CNY", "MXN", "KES"].map((c) => ({ value: c, label: c })), required: true },
+      { key: "currency", header: t("form.currency"), type: "select", width: 96, options: currencyOptions.map((c) => ({ value: c, label: c })), required: true },
       { key: "amount", header: t("job.charge.amount"), type: "decimal", scale: 2, width: 130, required: true, min: "0" },
       { key: "tax_amount", header: t("job.charge.tax"), type: "decimal", scale: 2, width: 120, min: "0" },
       { key: "invoice_ref", header: t("job.charge.invoice"), type: "text", width: 140 },
     ],
-    [t],
+    [t, currencyOptions],
   );
   const charges = draft.charges.filter((r) => !isBlankRow(r, columns));
   const chargesIn = charges.map((c) => ({ description: c.description, currency: c.currency, amount: c.amount, tax_amount: c.tax_amount || null, invoice_ref: c.invoice_ref || null }));
@@ -213,7 +217,7 @@ function JobEditor({ job, shipmentId, readOnly }: { job: CustomsJob; shipmentId:
       )}
       <div className="grid gap-5 xl:grid-cols-2">
         <Panel title={t("job.broker")} id="job-broker">
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
             <Combobox
               label={t("job.broker")}
               value={draft.broker_id ?? ""}
@@ -259,17 +263,23 @@ function JobEditor({ job, shipmentId, readOnly }: { job: CustomsJob; shipmentId:
             <p className="m-0 px-4 py-4 text-[13px] text-ink-4 md:px-5">{t("job.noDocuments")}</p>
           ) : (
             <ul className="m-0 flex list-none flex-col divide-y divide-hairline p-0">
-              <li aria-hidden="true" className="grid grid-cols-[minmax(0,1fr)_160px_128px_44px] gap-3 px-4 py-2 text-[12px] text-ink-4 max-md:hidden md:px-5">
+              <li aria-hidden="true" className="grid grid-cols-[minmax(0,1fr)_148px_116px_40px] gap-3 px-4 py-2 text-[12px] text-ink-4 max-md:hidden md:px-5">
                 <span>{t("job.document")}</span>
                 <span>{t("job.sentOn")}</span>
                 <span>{t("job.via")}</span>
                 <span />
               </li>
               {draft.documents_sent.map((d, i) => (
-                <li key={d.document_id} className="grid grid-cols-[minmax(0,1fr)_160px_128px_44px] items-center gap-3 px-4 py-2.5 max-md:grid-cols-2 md:px-5">
-                  <div className="min-w-0 max-md:col-span-2">
-                    <span className="block truncate text-[13.5px] font-medium text-ink">{d.file_name ?? d.document_id}</span>
-                    {d.note && <span className="block truncate text-[12px] text-ink-4">{d.note}</span>}
+                <li key={d.document_id} className="grid grid-cols-[minmax(0,1fr)_148px_116px_40px] items-center gap-3 px-4 py-2.5 max-md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_40px] max-md:gap-x-2 max-md:gap-y-2 md:px-5">
+                  <div className="min-w-0 max-md:col-span-3">
+                    <span className="line-clamp-2 break-words text-[13.5px] font-medium leading-[1.35] text-ink" title={d.file_name ?? d.document_id}>
+                      {d.file_name ?? d.document_id}
+                    </span>
+                    {d.note && (
+                      <span className="mt-0.5 block truncate text-[12px] text-ink-4" title={d.note}>
+                        {d.note}
+                      </span>
+                    )}
                   </div>
                   <DateInput label={t("job.sentOnFor", { name: d.file_name ?? "" })} labelHidden value={d.sent_on} onChange={(v) => set("documents_sent", draft.documents_sent.map((x, k) => (k === i ? { ...x, sent_on: v ?? today } : x)))} max={today} disabled={readOnly} />
                   <Select label={t("job.viaFor", { name: d.file_name ?? "" })} labelHidden value={d.via} onChange={(v) => set("documents_sent", draft.documents_sent.map((x, k) => (k === i ? { ...x, via: v as DocumentSentVia } : x)))} options={VIA.map((v) => ({ value: v, label: t(`via.${v}`) }))} disabled={readOnly} />
@@ -286,7 +296,7 @@ function JobEditor({ job, shipmentId, readOnly }: { job: CustomsJob; shipmentId:
           columns={columns}
           rows={draft.charges}
           onChange={(rows) => set("charges", rows)}
-          newRow={() => ({ id: nextId(), description: "", currency: draft.charges.at(-1)?.currency || "INR", amount: "", tax_amount: "", invoice_ref: "" })}
+          newRow={() => ({ id: nextId(), description: "", currency: draft.charges.at(-1)?.currency || base, amount: "", tax_amount: "", invoice_ref: "" })}
           readOnly={readOnly}
           rowNoun={t("job.chargeNoun")}
           minRows={2}
@@ -295,7 +305,10 @@ function JobEditor({ job, shipmentId, readOnly }: { job: CustomsJob; shipmentId:
               label: t("job.totalIn", { currency: c.currency }),
               value: (
                 <span className="mono">
-                  {c.amount} <span className="text-ink-4">+ {t("job.charge.tax")} {c.tax_amount}</span>
+                  {formatMoney({ amount: c.amount, currency: c.currency }, { display: "none" })}{" "}
+                  <span className="text-ink-4">
+                    + {t("job.charge.tax")} {formatMoney({ amount: c.tax_amount, currency: c.currency }, { display: "none" })}
+                  </span>
                 </span>
               ),
               emphasis: true,

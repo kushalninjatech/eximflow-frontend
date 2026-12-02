@@ -82,7 +82,7 @@ export function LcRegister() {
         id: "number",
         header: t("register.columns.number"),
         kind: "ref",
-        width: 210,
+        width: 188,
         value: (r) => r.number,
         cell: (r) => (
           <span className="flex min-w-0 items-center gap-1.5">
@@ -99,34 +99,13 @@ export function LcRegister() {
         card: "title",
         hideable: false,
       },
-      { id: "applicant", header: t("register.columns.applicant"), kind: "party", width: 220, value: (r) => r.applicant, cell: (r) => (r.applicant ? <span className="truncate">{r.applicant}</span> : <NotStated />), card: "subtitle" },
-      { id: "status", header: t("register.columns.status"), kind: "status", value: (r) => r.status, cell: (r) => <StatusText tone={LC_TONE[r.status]}>{t(`status.${r.status}`)}</StatusText>, card: "badge" },
-      { id: "amount", header: t("register.columns.amount"), kind: "money", money: (r) => r.amount, sum: true, card: "meta" },
-      {
-        id: "utilised",
-        header: t("register.columns.utilised"),
-        width: 170,
-        value: (r) => r.utilised?.amount ?? null,
-        cell: (r) =>
-          r.utilised ? (
-            <span className="flex w-full flex-col gap-1">
-              <span className="flex items-baseline justify-between gap-2">
-                <MoneyText value={r.utilised} className="text-[12.5px]" />
-                <span className="mono text-[11.5px] text-ink-4">{r.utilisedPct}%</span>
-              </span>
-              <UsageBar pct={Number(r.utilisedPct ?? 0)} label={t("utilisation.utilised", { pct: r.utilisedPct ?? "0" })} />
-            </span>
-          ) : (
-            <NotStated />
-          ),
-        card: "hidden",
-      },
-      { id: "balance", header: t("register.columns.balance"), kind: "money", money: (r) => (r.ended ? null : r.balance), cell: (r) => <MoneyText value={r.balance} muted={r.ended} />, sum: true, card: "meta" },
+      { id: "applicant", header: t("register.columns.applicant"), kind: "party", width: 196, value: (r) => r.applicant, cell: (r) => (r.applicant ? <span className="truncate">{r.applicant}</span> : <NotStated />), card: "subtitle" },
+      { id: "status", header: t("register.columns.status"), kind: "status", width: 176, value: (r) => r.status, cell: (r) => <StatusText tone={LC_TONE[r.status]}>{t(`status.${r.status}`)}</StatusText>, card: "badge" },
       {
         id: "latest",
         header: t("register.columns.latestShipment"),
         kind: "date",
-        width: 150,
+        width: 140,
         value: (r) => r.latestShipment?.on ?? null,
         cell: (r) =>
           r.latestShipment ? (
@@ -143,7 +122,7 @@ export function LcRegister() {
         id: "expiry",
         header: t("register.columns.expiry"),
         kind: "date",
-        width: 140,
+        width: 128,
         value: (r) => r.expiry.on,
         cell: (r) => (
           <span className="flex flex-col leading-tight">
@@ -153,6 +132,27 @@ export function LcRegister() {
         ),
         card: "meta",
       },
+      { id: "balance", header: t("register.columns.balance"), kind: "money", money: (r) => (r.ended ? null : r.balance), cell: (r) => <MoneyText value={r.balance} muted={r.ended} />, sum: true, card: "meta" },
+      {
+        id: "utilised",
+        header: t("register.columns.utilised"),
+        width: 168,
+        value: (r) => r.utilised?.amount ?? null,
+        cell: (r) =>
+          r.utilised ? (
+            <span className="flex w-full flex-col gap-1">
+              <span className="flex items-baseline justify-between gap-2">
+                <MoneyText value={r.utilised} className="text-[12.5px]" />
+                <span className="mono text-[11.5px] text-ink-4">{r.utilisedPct}%</span>
+              </span>
+              <UsageBar kind="progress" pct={Number(r.utilisedPct ?? 0)} label={t("utilisation.utilised", { pct: r.utilisedPct ?? "0" })} />
+            </span>
+          ) : (
+            <NotStated />
+          ),
+        card: "hidden",
+      },
+      { id: "amount", header: t("register.columns.amount"), kind: "money", money: (r) => r.amount, sum: true, card: "meta" },
       { id: "issuingBank", header: t("register.columns.issuingBank"), width: 220, value: (r) => r.issuingBank, cell: (r) => (r.issuingBank ? <span className="truncate text-ink-2">{r.issuingBank}</span> : <NotStated />), card: "hidden" },
       { id: "links", header: t("register.columns.links"), width: 160, value: (r) => r.links.map((l) => l.ref).join(" "), cell: (r) => (r.links.length ? <span className="mono truncate text-[12px] text-ink-3">{r.links.map((l) => l.ref).filter(Boolean).join(", ")}</span> : <NotStated />), card: "hidden", hidden: true },
     ],

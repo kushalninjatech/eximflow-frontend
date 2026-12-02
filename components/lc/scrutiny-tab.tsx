@@ -9,7 +9,7 @@ import { useT, type T } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { useAiFeature } from "@/lib/api/me";
 import { cn } from "@/lib/cn";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatMoney } from "@/lib/format";
 import { Button, ButtonLink, Callout, Kbd, Pill, Segmented, Textarea, useToast } from "@/components/ui";
 import { AiLabel } from "@/components/ai";
 import { IconCopy } from "@/components/ui/icons";
@@ -21,6 +21,27 @@ type View = "all" | "flagged" | "undecided" | "stale";
 const DECISIONS: ScrutinyDecision[] = ["ok", "amend", "accept_risk"];
 type Flag = "soft_clause" | "presentation_period_short" | "presentation_window_short" | "expiry_passed" | "latest_shipment_passed" | "transhipment_prohibited";
 const FLAGS = new Set<string>(["soft_clause", "presentation_period_short", "presentation_window_short", "expiry_passed", "latest_shipment_passed", "transhipment_prohibited"]);
+
+const dateOnly = (d: string) => formatDate(d, { day: "numeric", month: "short", year: "numeric" }, "UTC");
+
+/** The clause as a person reads it: amounts and dates formatted, shipment terms named; free wording stays verbatim. */
+export function clauseText(item: Pick<ScrutinyItem, "clause_key" | "text">, lc: LetterOfCredit, t: T<"lc">): string {
+  const term = (v: LetterOfCredit["transhipment"], wording: string | null) => [v ? t(`terms.shipmentTerm.${v}`) : null, wording && wording.toLowerCase() !== (v ?? "").replace("_", " ") ? wording : null].filter(Boolean).join(" — ") || item.text;
+  switch (item.clause_key) {
+    case "32B":
+      return formatMoney({ amount: lc.amount, currency: lc.currency }, { display: "code" });
+    case "31D":
+      return [dateOnly(lc.expiry_date), lc.expiry_place].filter(Boolean).join(" · ");
+    case "44C":
+      return lc.latest_shipment_date ? dateOnly(lc.latest_shipment_date) : item.text;
+    case "43P":
+      return term(lc.partial_shipments, lc.partial_shipments_text);
+    case "43T":
+      return term(lc.transhipment, lc.transhipment_text);
+    default:
+      return item.text;
+  }
+}
 
 /** What the Document check would suggest for a flagged clause (deterministic flags, AI wording). */
 function suggestionFor(item: ScrutinyItem, t: T<"lc">): { decision: ScrutinyDecision; proposed: string | null; why: string } | null {
@@ -111,7 +132,7 @@ export function ScrutinyTab({ lc, readOnly, onRequestAmendment }: { lc: LetterOf
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-hairline bg-panel px-4 py-3 shadow-raise md:px-5">
         <div className="flex min-w-[220px] flex-1 flex-col gap-1.5">
           <span className="text-[13px] font-medium text-ink">{t("scrutiny.progress", { done, total: summary.total })}</span>
-          <UsageBar pct={summary.total ? (done / summary.total) * 100 : 0} label={t("scrutiny.progress", { done, total: summary.total })} className="max-w-[360px]" />
+          <UsageBar kind="progress" pct={summary.total ? (done / summary.total) * 100 : 0} label={t("scrutiny.progress", { done, total: summary.total })} className="max-w-[360px]" />
           <span className="text-[12px] text-ink-4">{t("scrutiny.counts", { ok: summary.ok, amend: summary.amend, risk: summary.accept_risk, stale: summary.stale })}</span>
         </div>
         <Segmented<View>
@@ -172,7 +193,7 @@ export function ScrutinyTab({ lc, readOnly, onRequestAmendment }: { lc: LetterOf
                   />
                 </div>
                 <p className="mono m-0 whitespace-pre-wrap break-words rounded-control bg-subtle px-3 py-2 text-[12px] leading-[1.55] text-ink-2" dir="ltr">
-                  {item.text}
+                  {clauseText(item, lc, t)}
                 </p>
                 {item.flags.length > 0 && (
                   <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
@@ -253,7 +274,8 @@ export function RequestAmendmentDialog({ open, onClose, lc, onMarkRequested }: {
   const toast = useToast();
   const ai = useAiFeature("document_drafting");
   const q = useLcScrutiny(open ? lc.id : null);
-  const req = amendmentRequest(lc.lc_number, q.data?.items ?? []);
+  const raw = amendmentRequest(lc.lc_number, q.data?.items ?? []);
+  const req = { ...raw, clauses: raw.clauses.map((c) => ({ ...c, current: clauseText({ clause_key: c.key, text: c.current }, lc, t) })) };
   const [busy, setBusy] = useState(false);
   const text = [
     t("request.greeting", { number: req.lcNumber }),

@@ -315,6 +315,7 @@
     "minimumHint": "Partial shipments aren't allowed: a drawing up to 5% short still counts as full (UCP 600 art. 30(c)).",
     "noDrawings": "No bills drawn under this LC yet.",
     "countsAsDrawn": "Counts as drawn",
+    "notCounted": "Not counted as drawn yet",
     "settledOn": "Settled"
   },
   "transitions": {

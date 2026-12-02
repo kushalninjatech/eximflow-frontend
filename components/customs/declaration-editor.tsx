@@ -81,6 +81,7 @@ export function DeclarationEditor({ open, onClose, declaration, shipment, typeCo
       title={declaration ? t("form.titleEdit", { name, number: declaration.number ?? t("status.draft") }) : t("form.titleNew", { name })}
       description={shipment ? t("form.forShipment", { ref: shipment.ref, country: country ? countryName(country) : "" }) : declaration?.shipment_ref ? t("form.forShipment", { ref: declaration.shipment_ref, country: countryName(declaration.country) }) : undefined}
     >
+      <div className="p-5 max-md:p-4">
       {types.isLoading || (!type && !types.isError && !!country) ? (
         <div className="flex flex-col gap-4" aria-busy="true">
           <Skeleton className="h-16 w-full" />
@@ -105,6 +106,7 @@ export function DeclarationEditor({ open, onClose, declaration, shipment, typeCo
           <DeclarationFormBody key={type.code} type={type} declaration={declaration ?? null} shipment={shipment ?? null} direction={direction} onClose={onClose} onSaved={onSaved} />
         </>
       )}
+      </div>
     </Drawer>
   );
 }

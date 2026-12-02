@@ -210,7 +210,7 @@ function Overview({ b, ro, write }: { b: BankSubmission; ro: boolean; write: Ret
             { key: "lc", label: t("bank.register.columns.lc"), value: b.lc_id && b.lc_number ? <Link className="mono text-action hover:underline" href={`/letters-of-credit/${b.lc_id}`}>{b.lc_number}</Link> : null },
             { key: "shipments", label: t("bank.register.columns.shipments"), value: (b.shipments ?? []).length ? <span className="mono">{(b.shipments ?? []).map((s) => s.ref).join(", ")}</span> : null },
             { key: "accepted", label: t("bank.acceptance.date"), value: b.acceptance_date ? <DateText value={b.acceptance_date} /> : null },
-            { key: "acceptanceRef", label: t("bank.acceptance.ref"), value: b.acceptance_ref, mono: true },
+            { key: "acceptanceRef", label: t("bank.acceptance.ref"), value: b.acceptance_ref, mono: !!b.acceptance_ref },
             { key: "settled", label: t("bank.record.settledOn"), value: b.settled_on ? <DateText value={b.settled_on} /> : null },
           ])}
         />
@@ -240,7 +240,7 @@ function Overview({ b, ro, write }: { b: BankSubmission; ro: boolean; write: Ret
               ))}
             </ul>
           </div>
-          <ol className="m-0 flex flex-col gap-1 ps-5 text-ink-2">
+          <ol className="m-0 flex list-decimal flex-col gap-1 ps-5 text-ink-2 marker:text-[12px] marker:text-ink-4">
             {letter.instructions.map((k) => (
               <li key={k}>{t(`bank.instructions.${k}`)}</li>
             ))}

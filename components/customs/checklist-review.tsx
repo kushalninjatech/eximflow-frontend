@@ -17,13 +17,16 @@ import { expectedFromShipment, useChecklistReading } from "@/lib/api/customs/rea
 import type { ShipmentOption } from "@/lib/api/customs/lookup";
 import { PaddedDialog, errorCode } from "./shared";
 
+const MOCK_CHECKLISTS = new Set(["EXP-0412", "EXP-0418"]);
+
 export function ChecklistReview({ open, onClose, checklist, job, shipment }: { open: boolean; onClose: () => void; checklist: Checklist; job: CustomsJob; shipment: ShipmentOption }) {
   const t = useT("customs");
   const errorText = useErrorText();
   const toast = useToast();
   const ai = useAiFeature("document_reading");
   const reading = useChecklistReading(checklist.document_id, shipment.id, ai.enabled);
-  const file = useDocumentFileUrl(checklist.document_id);
+  // Mock mode: the seeded checklists have synthetic broker PDFs; any other upload shows the generic sample.
+  const file = useDocumentFileUrl(checklist.document_id, MOCK_CHECKLISTS.has(shipment.ref) ? `/customs/checklist-${shipment.ref}.pdf` : undefined);
   const decide = useDecideCustomsChecklist(shipment.id);
   const expected = useMemo(
     () => expectedFromShipment(shipment, { value: t("checklist.fields.value"), currency: t("checklist.fields.currency"), port: t("checklist.fields.port"), consignee: t("checklist.fields.consignee"), cargo: t("checklist.fields.cargo") }),

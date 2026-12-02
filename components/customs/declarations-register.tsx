@@ -24,6 +24,9 @@ const STAGES: Stage[] = ["drafts", "awaiting_clearance", "awaiting_exit", "done"
 const STATUSES: DeclarationStatus[] = ["draft", "filed", "cleared", "completed", "cancelled"];
 const STEPS = ["draft", "filed", "cleared", "exited"] as const;
 
+const IGST_VALUES = new Set(["lut", "bond", "igst_paid", "not_applicable"]);
+type IgstValue = "lut" | "bond" | "igst_paid" | "not_applicable";
+
 export function stageOf(r: Pick<DeclarationRow, "status" | "direction">): Stage {
   if (r.status === "draft") return "drafts";
   if (r.status === "filed") return "awaiting_clearance";
@@ -91,6 +94,7 @@ export function DeclarationsRegister() {
         id: "number",
         header: t("register.columns.number"),
         kind: "ref",
+        width: 176,
         value: (r) => r.number,
         cell: (r) => (
           <span className="flex min-w-0 items-center gap-1.5">
@@ -115,7 +119,9 @@ export function DeclarationsRegister() {
         cell: (r) => (
           <span className="flex min-w-0 items-center gap-1.5">
             <Flag country={r.country} size={14} title={countryName(r.country)} />
-            <span className="truncate">{r.typeName}</span>
+            <span className="truncate" title={r.typeName}>
+              {r.typeName}
+            </span>
           </span>
         ),
         card: "subtitle",
@@ -124,7 +130,7 @@ export function DeclarationsRegister() {
         id: "status",
         header: t("register.columns.status"),
         kind: "status",
-        width: 170,
+        width: 150,
         value: (r) => r.status,
         cell: (r) => (
           <span className="flex items-center gap-1.5">
@@ -138,18 +144,18 @@ export function DeclarationsRegister() {
         ),
         card: "badge",
       },
-      { id: "date", header: t("register.columns.date"), kind: "date", value: (r) => r.date, cell: (r) => <DateText value={r.date} />, card: "meta" },
-      { id: "office", header: t("register.columns.office"), value: (r) => r.office, width: 110, cell: (r) => (r.office ? <span className="mono text-[12.5px] text-ink-2">{r.office}</span> : <NotStated />), card: "hidden" },
+      { id: "date", header: t("register.columns.date"), kind: "date", width: 116, value: (r) => r.date, cell: (r) => <DateText value={r.date} />, card: "meta" },
+      { id: "office", header: t("register.columns.office"), value: (r) => r.office, width: 96, hidden: true, cell: (r) => (r.office ? <span className="mono text-[12.5px] text-ink-2">{r.office}</span> : <NotStated />), card: "hidden" },
       { id: "shipment", header: t("register.columns.shipment"), value: (r) => r.shipmentRef, width: 130, cell: (r) => (r.shipmentRef ? <RefChip value={r.shipmentRef} href={`/shipments/${r.shipmentRef}`} size="sm" /> : <NotStated />), card: "meta" },
       { id: "value", header: t("register.columns.value"), kind: "money", money: (r) => r.value, sum: true, card: "meta" },
       { id: "base", header: t("register.columns.baseValue"), kind: "money", money: (r) => (r.status === "cancelled" || r.status === "draft" ? null : r.baseValue), cell: (r) => <MoneyText value={r.baseValue} muted={r.status === "cancelled" || r.status === "draft"} />, sum: true, card: "hidden" },
       { id: "rate", header: t("register.columns.rate"), kind: "number", width: 96, value: (r) => r.rate, cell: (r) => (r.rate ? <span className="mono text-[12.5px] text-ink-3">{r.rate}</span> : <NotStated />), card: "hidden", hidden: true },
-      { id: "cleared", header: t("register.columns.cleared"), kind: "date", value: (r) => r.clearedOn, cell: (r) => <DateText value={r.clearedOn} />, card: "hidden" },
+      { id: "cleared", header: t("register.columns.cleared"), kind: "date", width: 116, value: (r) => r.clearedOn, cell: (r) => <DateText value={r.clearedOn} />, card: "hidden" },
       {
         id: "exited",
         header: t("register.columns.exited"),
         kind: "date",
-        width: 150,
+        width: 136,
         value: (r) => r.exitedOn,
         cell: (r) =>
           r.direction === "import" ? (
@@ -167,20 +173,33 @@ export function DeclarationsRegister() {
       {
         id: "flags",
         header: t("register.columns.flags"),
-        width: 180,
+        width: 236,
         value: (r) => r.flags.map((f) => f.key).join(" "),
-        cell: (r) =>
-          r.flags.length ? (
-            <span className="flex flex-wrap gap-1">
-              {r.flags.map((f) => (
-                <Tag key={f.key}>{f.key === "igst_status" ? t("flags.igst_status", { value: String(f.value).toUpperCase() }) : t(`flags.${f.key as "rodtep_claimed" | "drawback_claimed" | "licence_claimed"}`)}</Tag>
+        cell: (r) => {
+          if (!r.flags.length)
+            return (
+              <span className="text-ink-4" aria-label={t("register.noFlags")}>
+                —
+              </span>
+            );
+          const label = (f: DeclarationRow["flags"][number]) => (f.key === "igst_status" ? t("flags.igst_status", { value: IGST_VALUES.has(String(f.value)) ? t(`flags.igstValue.${f.value as IgstValue}`) : String(f.value) }) : t(`flags.${f.key as "rodtep_claimed" | "drawback_claimed" | "licence_claimed"}`));
+          const shown = r.flags.slice(0, 2);
+          const rest = r.flags.slice(2);
+          return (
+            <span className="flex min-w-0 flex-nowrap items-center gap-1 overflow-hidden">
+              {shown.map((f) => (
+                <Tag key={f.key}>{label(f)}</Tag>
               ))}
+              {rest.length > 0 && (
+                <Tooltip content={rest.map(label).join(" · ")}>
+                  <span tabIndex={0} className="shrink-0 rounded-[6px] px-1 text-[11.5px] font-medium text-ink-3 tabular-nums">
+                    +{rest.length}
+                  </span>
+                </Tooltip>
+              )}
             </span>
-          ) : (
-            <span className="text-ink-5" aria-label={t("register.noFlags")}>
-              —
-            </span>
-          ),
+          );
+        },
         card: "hidden",
       },
     ],
@@ -281,7 +300,9 @@ export function DeclarationsRegister() {
                   </span>
                   <span className="flex min-w-0 items-center gap-1.5 text-[13px] text-ink-2">
                     <Flag country={r.country} size={14} />
-                    <span className="truncate">{r.typeName}</span>
+                    <span className="truncate" title={r.typeName}>
+              {r.typeName}
+            </span>
                   </span>
                   <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] text-ink-3">
                     <StatusText tone={r.tone}>{t(`step.${r.step}`)}</StatusText>

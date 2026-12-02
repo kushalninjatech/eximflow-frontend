@@ -13,7 +13,7 @@ import { useNow } from "@/lib/use-now";
 import { usePermissions } from "@/lib/permissions";
 import { Button, Dialog, DialogBody, Textarea, type DialogProps } from "@/components/ui";
 import { useMembers } from "@/lib/api/reference";
-import { useMe } from "@/lib/api/me";
+import { useMe, usePreferences } from "@/lib/api/me";
 import type { Tone } from "@/lib/api/core/types";
 import { toneInk } from "@/lib/tone";
 import { NotStated } from "@/components/patterns/table/cells";
@@ -22,6 +22,19 @@ import { NotStated } from "@/components/patterns/table/cells";
 export function useToday(): string {
   const now = useNow(60_000);
   return dayKey(now);
+}
+
+/** Currencies trade documents use most; the workspace's own comes first. No country is assumed. */
+export const TRADE_CURRENCIES = ["USD", "EUR", "GBP", "AED", "JPY", "CNY", "INR", "AUD", "CAD", "CHF", "SGD", "HKD", "SAR", "BRL", "MXN", "KES", "VND", "KRW", "PLN", "ZAR", "TRY"] as const;
+
+/** Currency choices: the workspace's base currency, any already in use, then the common trade currencies. */
+export function currencyChoices(base: string, inUse: readonly (string | null | undefined)[] = []): string[] {
+  return [...new Set([base, ...inUse.filter((c): c is string => !!c), ...TRADE_CURRENCIES])];
+}
+
+/** The workspace's base currency (the default for new amounts). */
+export function useBaseCurrency(): string {
+  return usePreferences().prefs.baseCurrency;
 }
 
 /** Any of the permissions (bank writes: trade:write or finance:write). */
@@ -162,9 +175,13 @@ export function ReasonDialog({
 }
 
 /** A thin utilisation bar (0–100 %), tone by how full it is. */
-export function UsageBar({ pct, label, className }: { pct: number; label: string; className?: string }) {
+/**
+ * A thin meter. `limit` (default): a credit line filling up, warn from 85% and block at 100%.
+ * `progress`: something being used up as planned (an LC drawn, clauses decided), ok when complete.
+ */
+export function UsageBar({ pct, label, className, kind = "limit" }: { pct: number; label: string; className?: string; kind?: "limit" | "progress" }) {
   const clamped = Math.max(0, Math.min(100, pct));
-  const tone = pct >= 100 ? "bg-block" : pct >= 85 ? "bg-warn" : "bg-action";
+  const tone = kind === "progress" ? (pct >= 100 ? "bg-ok" : "bg-action") : pct >= 100 ? "bg-block" : pct >= 85 ? "bg-warn" : "bg-action";
   return (
     <span role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamped)} className={cn("block h-1.5 w-full overflow-hidden rounded-full bg-line", className)}>
       <span className={cn("block h-full rounded-full transition-[width] duration-300 ease-[var(--ease-out-expo)]", tone)} style={{ width: `${clamped}%` }} />

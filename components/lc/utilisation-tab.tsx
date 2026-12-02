@@ -45,7 +45,7 @@ export function UtilisationTab({ lc, readOnly, onLink }: { lc: LetterOfCredit; r
             </span>
           </div>
           <div className="flex flex-col gap-1.5">
-            <UsageBar pct={Number(u.utilised_pct)} label={t("utilisation.utilised", { pct: u.utilised_pct })} />
+            <UsageBar kind="progress" pct={Number(u.utilised_pct)} label={t("utilisation.utilised", { pct: u.utilised_pct })} />
             <span className="text-[12.5px] text-ink-3">{t("utilisation.utilised", { pct: u.utilised_pct })}</span>
           </div>
           <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12.5px]">
@@ -80,12 +80,12 @@ export function UtilisationTab({ lc, readOnly, onLink }: { lc: LetterOfCredit; r
           <p className="m-0 px-4 py-5 text-[13px] text-ink-4 md:px-5">{t("utilisation.noDrawings")}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse text-[13px]">
+            <table className="w-full min-w-[640px] border-collapse text-[13px]">
               <caption className="sr-only">{t("utilisation.drawings")}</caption>
               <thead>
                 <tr className="border-b border-hairline text-[12px] text-ink-4">
-                  {[t("bank.register.columns.ref"), t("bank.register.columns.route"), t("bank.register.columns.status"), t("bank.register.columns.amount"), t("utilisation.countsAsDrawn"), t("bank.register.columns.submitted"), t("bank.register.columns.maturity"), t("utilisation.settledOn")].map((h, i) => (
-                    <th key={h} scope="col" className={`px-4 py-2 font-medium ${i === 3 ? "text-end" : "text-start"}`}>
+                  {[t("bank.register.columns.ref"), t("bank.register.columns.status"), t("bank.register.columns.amount"), t("bank.register.columns.submitted"), t("bank.register.columns.maturity"), t("utilisation.settledOn")].map((h, i) => (
+                    <th key={h} scope="col" className={`whitespace-nowrap px-4 py-2 font-medium ${i === 2 ? "text-end" : "text-start"}`}>
                       {h}
                     </th>
                   ))}
@@ -97,21 +97,25 @@ export function UtilisationTab({ lc, readOnly, onLink }: { lc: LetterOfCredit; r
                     <td className="px-4 py-2.5">
                       <RefChip value={d.ref} href={`/bank-submissions/${d.id}`} size="sm" />
                     </td>
-                    <td className="px-4 py-2.5 text-ink-2">{t(`bank.route.${d.route}`)}</td>
                     <td className="px-4 py-2.5">
-                      <StatusText tone={BILL_TONE[d.status]}>{t(`bank.status.${d.status}`)}</StatusText>
+                      <span className="flex flex-col gap-0.5">
+                        <StatusText tone={BILL_TONE[d.status]}>{t(`bank.status.${d.status}`)}</StatusText>
+                        <span className="whitespace-nowrap text-[11.5px] text-ink-4">
+                          {t(`bank.route.${d.route}`)}
+                          {!d.counts_as_drawn && ` · ${t("utilisation.notCounted")}`}
+                        </span>
+                      </span>
                     </td>
-                    <td className="px-4 py-2.5 text-end">
+                    <td className="whitespace-nowrap px-4 py-2.5 text-end">
                       <MoneyText value={{ amount: d.amount, currency: d.currency }} />
                     </td>
-                    <td className="px-4 py-2.5 text-ink-3">{d.counts_as_drawn ? t("shared.yes") : t("shared.no")}</td>
-                    <td className="px-4 py-2.5">
+                    <td className="whitespace-nowrap px-4 py-2.5">
                       <DateText value={d.submitted_on} />
                     </td>
-                    <td className="px-4 py-2.5">
+                    <td className="whitespace-nowrap px-4 py-2.5">
                       <DateText value={d.maturity_date} />
                     </td>
-                    <td className="px-4 py-2.5">{d.settled_on ? <DateText value={d.settled_on} /> : <NotStated />}</td>
+                    <td className="whitespace-nowrap px-4 py-2.5">{d.settled_on ? <DateText value={d.settled_on} /> : <NotStated />}</td>
                   </tr>
                 ))}
               </tbody>

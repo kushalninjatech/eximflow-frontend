@@ -19,6 +19,8 @@ import { Panel, filled } from "./shared";
 
 const FACT_KEYS = { rodtep_claimed: 1, drawback_claimed: 1, licence_claimed: 1, leo_granted: 1, egm_filed: 1, igst_status: 1, ooc_granted: 1 } as const;
 type FactKey = keyof typeof FACT_KEYS;
+const IGST_VALUES = new Set(["lut", "bond", "igst_paid", "not_applicable"]);
+type IgstValue = "lut" | "bond" | "igst_paid" | "not_applicable";
 
 export function DeclarationRecord({ id }: { id: string }) {
   const t = useT("customs");
@@ -160,9 +162,9 @@ function Overview({ d, type }: { d: Declaration; type: DeclarationType | null | 
             items={filled([
               { key: "type", label: t("register.columns.type"), value: d.type_name },
               { key: "country", label: t("register.columns.country"), value: countryName(d.country) },
-              { key: "number", label: type?.number_label ?? t("register.columns.number"), value: d.number, mono: true },
+              { key: "number", label: type?.number_label ?? t("register.columns.number"), value: d.number, mono: !!d.number },
               { key: "date", label: t("register.columns.date"), value: d.declaration_date ? <DateText value={d.declaration_date} /> : null },
-              { key: "office", label: type?.office_label ?? t("register.columns.office"), value: d.customs_office, mono: true },
+              { key: "office", label: type?.office_label ?? t("register.columns.office"), value: d.customs_office, mono: !!d.customs_office },
               { key: "direction", label: t("record.direction"), value: t(`direction.${d.trade_direction}`) },
               { key: "cleared", label: t("register.columns.cleared"), value: d.cleared_on ? <DateText value={d.cleared_on} /> : null },
               ...(d.trade_direction === "export"
@@ -187,7 +189,7 @@ function Overview({ d, type }: { d: Declaration; type: DeclarationType | null | 
             items={filled([
               { key: "basis", label: t("record.valueBasis"), value: type?.value_basis_label ?? d.value_basis },
               { key: "value", label: t("register.columns.value"), value: d.value && d.currency ? <MoneyText value={{ amount: d.value, currency: d.currency }} /> : null },
-              { key: "rate", label: t("form.rate"), value: d.exchange_rate, mono: true },
+              { key: "rate", label: t("form.rate"), value: d.exchange_rate, mono: !!d.exchange_rate },
               { key: "base", label: t("form.baseValue", { currency: d.base_currency }), value: d.base_value ? <MoneyText value={{ amount: d.base_value, currency: d.base_currency }} /> : null },
             ])}
           />
@@ -211,7 +213,7 @@ function Overview({ d, type }: { d: Declaration; type: DeclarationType | null | 
               {facts.map(([k, v]) => (
                 <li key={k}>
                   <Tag>
-                    {k in FACT_KEYS ? t(`facts.${k as FactKey}`) : k.replace(/_/g, " ")}: {v === true ? t("form.yes") : v === false ? t("form.no") : String(v).toUpperCase()}
+                    {k in FACT_KEYS ? t(`facts.${k as FactKey}`) : k.replace(/_/g, " ")}: {v === true ? t("form.yes") : v === false ? t("form.no") : k === "igst_status" && IGST_VALUES.has(String(v)) ? t(`flags.igstValue.${v as IgstValue}`) : String(v)}
                   </Tag>
                 </li>
               ))}

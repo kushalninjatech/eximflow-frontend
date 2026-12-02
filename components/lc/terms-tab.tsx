@@ -90,6 +90,7 @@ export function TermsTab({ lc, readOnly, write }: { lc: LetterOfCredit; readOnly
                     display={display(f.field)}
                     field={editor(f.field)}
                     readOnly={ro}
+                    className="max-md:grid-cols-1 max-md:gap-0 max-md:py-2 max-md:[&>dt]:pt-0"
                     onSave={async (v) => {
                       const next = v === "" ? null : f.field === "presentation_days" ? Number(v) : v;
                       const saved = await write.save({ [f.field]: next } as Partial<LetterOfCredit>);
