@@ -414,7 +414,8 @@
     "upToDate": "Up to date",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
-    "fit": "Fit to width"
+    "fit": "Fit to width",
+    "scroll": "Document preview"
   },
   "list": {
     "title": "Documents",
@@ -739,7 +740,8 @@
     "sendBackReason": "What needs fixing",
     "sendBackPlaceholder": "The vessel name doesn't match the booking",
     "sendBackConfirm": "Send back",
-    "sentBack": "Sent back {title}"
+    "sentBack": "Sent back {title}",
+    "scrollPages": "Document pages"
   },
   "details": {
     "title": "Edit details",
@@ -971,7 +973,7 @@
     "archivedWhen": "archived {when}",
     "restore": "Restore",
     "restored": "Restored {name}",
-    "footnote": "A document prints in its buyer's language: the buyer's variant first, then the party's language, then your workspace's. Languages in blue use your own template; the others use the EximFlow standard.",
+    "footnote": "A document prints in its buyer's language: the buyer's settings first, then the party's language, then your workspace's. Languages in bold use your own template; dashed ones use the EximFlow standard.",
     "typeTitle": "{type} templates",
     "openDesigner": "Open the designer",
     "new": "New template",

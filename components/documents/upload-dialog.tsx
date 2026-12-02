@@ -76,7 +76,7 @@ export function UploadDialog({ open, onClose, shipmentId, replacesId }: { open: 
     setFile(problem ? null : f);
     if (!problem && !replacing && !type) {
       const g = guessTypeFromName(f.name);
-      if (g && (types.data ?? []).some((x) => x.code === g)) {
+      if (g && (!types.data || types.data.some((x) => x.code === g))) {
         setType(g);
         setTypeGuessed(true);
       }

@@ -309,7 +309,11 @@ function Editor({ doc, data }: { doc: DocumentDetail; data: DocumentData }) {
                           text={text}
                           error={fieldErrors[f.path]}
                           onChange={(v) => setTexts((s2) => ({ ...s2, [f.path]: v }))}
-                          onBlur={flush}
+                          onBlur={(e) => {
+                            // Moving into the reason field keeps the change pending so it saves with the reason.
+                            if ((e.relatedTarget as HTMLElement | null)?.closest("[data-change-reason]")) return;
+                            flush();
+                          }}
                         />
                       )}
                       {suggestion && !readOnly && (
@@ -370,7 +374,7 @@ function Editor({ doc, data }: { doc: DocumentDetail; data: DocumentData }) {
         )}
       </div>
       {tab === "edit" && !readOnly && (
-        <div className="flex shrink-0 flex-wrap items-end gap-2 border-t border-line-soft bg-subtle/60 px-4 py-2.5">
+        <div data-change-reason className="flex shrink-0 flex-wrap items-end gap-2 border-t border-line-soft bg-subtle/60 px-4 py-2.5">
           <TextInput label={t("editor.reason")} value={reason} onChange={setReason} placeholder={t("editor.reasonPlaceholder")} className="min-w-[200px] flex-1" optional />
           <Button variant="secondary" onClick={flush} disabled={!dirty} loading={save.isPending}>
             {t("editor.save")}
@@ -555,13 +559,7 @@ function LockedField({ label, value, reason, mono }: { label: string; value: str
     <div className="flex min-w-0 flex-col gap-1">
       <span className="flex items-center gap-1.5 text-[13px] font-medium text-ink-2">
         {label}
-        {reason && (
-          <Tooltip content={reason}>
-            <button type="button" aria-label={reason} className="inline-flex size-5 items-center justify-center rounded text-ink-4 hover:text-ink max-md:size-8">
-              <IconLock size={12} />
-            </button>
-          </Tooltip>
-        )}
+        {reason && <IconLock size={12} className="text-ink-4" aria-hidden="true" />}
       </span>
       <div className={cn("min-h-9 whitespace-pre-line rounded-control border border-line-soft bg-subtle px-3 py-2 text-[13.5px] leading-5 text-ink-2 [overflow-wrap:anywhere]", mono && "mono text-[13px]")}>{value || "—"}</div>
       {reason && <span className="text-[12px] leading-4 text-ink-4">{reason}</span>}
@@ -569,7 +567,7 @@ function LockedField({ label, value, reason, mono }: { label: string; value: str
   );
 }
 
-function EditableField({ def, text, error, onChange, onBlur }: { def: FieldDef; text: string; error?: string; onChange: (v: string) => void; onBlur: () => void }) {
+function EditableField({ def, text, error, onChange, onBlur }: { def: FieldDef; text: string; error?: string; onChange: (v: string) => void; onBlur: (e: React.FocusEvent) => void }) {
   if (def.kind === "lines" || def.kind === "long")
     return <Textarea label={def.label} value={text} onChange={onChange} onBlur={onBlur} rows={def.kind === "lines" ? Math.max(2, text.split("\n").length) : 3} error={error} />;
   return <TextInput label={def.label} value={text} onChange={onChange} onBlur={onBlur} mono={def.mono} error={error} inputMode={def.kind === "number" ? "decimal" : undefined} />;

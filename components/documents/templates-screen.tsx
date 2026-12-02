@@ -12,7 +12,7 @@ import { usePermission } from "@/lib/permissions";
 import { PageBody, PageHeader } from "@/components/shell/panel";
 import { DataTable, ErrorPanel, ListPageSkeleton, NotStated, type TableColumn } from "@/components/patterns";
 import { Button, Switch } from "@/components/ui";
-import { IconArchive, IconChevronRight, IconRestore } from "@/components/ui/icons";
+import { IconArchive, IconRestore } from "@/components/ui/icons";
 import { useToast } from "@/components/ui/toast";
 import { useArchivedTemplates, useBuiltinTemplates, useRestoreTemplate, useTemplateVariants, useTemplates, type ComposeDocType, type DocumentTemplate } from "@/lib/api/documents";
 import { COMPOSE_TYPES, baseLanguage } from "@/lib/api/documents/logic";
@@ -56,7 +56,6 @@ export function TemplatesScreen() {
       { id: "languages", header: t("templates.cols.languages"), minWidth: 260, value: (r) => r.templates.length, cell: (r) => <LanguageChips row={r} />, card: "subtitle" },
       { id: "variants", header: t("templates.cols.variants"), width: 130, value: () => null, cell: (r) => <VariantCount type={r.type} />, card: "meta" },
       { id: "updated", header: t("templates.cols.updated"), width: 140, kind: "date", value: (r) => r.updated, cell: (r) => (r.updated ? <span className="text-ink-3">{formatRelative(r.updated)}</span> : <span className="text-ink-4">{t("templates.standardOnly")}</span>), card: "hidden" },
-      { id: "open", header: "", width: 48, value: () => null, cell: () => <IconChevronRight size={14} className="text-ink-5 rtl:-scale-x-100" />, card: "hidden", hideable: false },
     ],
     [t],
   );
@@ -98,7 +97,7 @@ function LanguageChips({ row }: { row: Row }) {
             title={own ? `${languageName(l)} · ${def?.name}${off ? ` · ${t("templates.off")}` : ""}` : `${languageName(l)} · ${t("templates.standard")}`}
             className={cn(
               "mono inline-flex h-5 items-center rounded-[5px] px-1.5 text-[11px] font-medium uppercase ring-1 ring-inset",
-              own ? (off ? "bg-subtle text-ink-4 ring-hairline line-through" : "bg-action-tint text-action ring-action-line") : "bg-panel text-ink-4 ring-hairline",
+              own ? (off ? "bg-subtle text-ink-3 ring-hairline line-through" : "bg-subtle font-semibold text-ink ring-line") : "border border-dashed border-line bg-panel text-ink-3 ring-transparent",
             )}
           >
             {l}

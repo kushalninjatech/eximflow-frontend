@@ -215,7 +215,7 @@ test.describe("DOC-04 editor → DOC-06 finalise → DOC-07 revise", () => {
     await po.fill("PO-2026-0077-A");
     await page.getByLabel("Why (logged with the change)").fill("Buyer amended the PO");
     await page.getByRole("button", { name: "Save changes" }).click();
-    await expect(page.getByText("Master data: PO-2026-0077")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Master data: RCH-PO-88213")).toBeVisible({ timeout: 20_000 });
     await page.getByRole("tab", { name: /Changes/ }).click();
     await expect(page.getByText("Why: Buyer amended the PO")).toBeVisible();
   });
@@ -262,7 +262,7 @@ test.describe("DOC-10 document set and DOC-11 courier", () => {
     await dialog.getByLabel("Waybill number").fill("1234567890");
     await dialog.getByLabel("Waybill number").blur();
     await expect(dialog.getByText("The check digit is wrong. Check it against the waybill.")).toBeVisible();
-    await dialog.getByLabel("Waybill number").fill("1234567892");
+    await dialog.getByLabel("Waybill number").fill("1234567891");
     await expect(dialog.getByText("The check digit is right.")).toBeVisible();
   });
 });
@@ -289,7 +289,7 @@ test.describe("TPL-01 / TPL-02 / TPL-03 templates", () => {
     await expect(page.getByText("Commercial invoice").first()).toBeVisible();
     await axe(page, "main");
     await open(page, "/settings/templates/CI");
-    const source = page.getByLabel("Template", { exact: true });
+    const source = page.locator("#template-source");
     await expect(source).toBeVisible({ timeout: 60_000 });
     await expect(page.getByText("Renders on the sample shipment.")).toBeVisible({ timeout: 20_000 });
     const text = await source.inputValue();

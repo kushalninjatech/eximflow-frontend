@@ -171,7 +171,7 @@ export function HtmlSheet({
           </span>
         </div>
       )}
-      <div ref={ref} className={cn("relative min-w-0 flex-1 overflow-auto", toolbar && "p-4")} style={minHeight ? { minHeight } : undefined}>
+      <div ref={ref} tabIndex={toolbar ? 0 : undefined} aria-label={toolbar ? t("preview.scroll") : undefined} className={cn("relative min-w-0 flex-1 overflow-auto outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-action/40", toolbar && "p-4")} style={minHeight ? { minHeight } : undefined}>
         {error && !html ? (
           <ErrorPanel error={error} onRetry={onRetry} compact />
         ) : html ? (
