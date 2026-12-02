@@ -35,6 +35,7 @@ export function MarginScreen() {
               onChange={(v) => setParams({ shipment: v })}
               options={(shipments.data ?? []).map((s) => ({ value: s.id, label: s.ref, hint: s.customer_name ?? undefined }))}
               placeholder={shipments.isLoading ? t("common.loading") : t("margin.chooseShipment")}
+              disabled={shipments.isLoading}
             />
           </div>
           {ref && (
