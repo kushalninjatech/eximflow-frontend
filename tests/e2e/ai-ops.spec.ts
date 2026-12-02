@@ -284,13 +284,15 @@ test.describe("AI activity, accuracy and autonomy", () => {
     await page.goto("/ai/activity");
     await expect(page.locator("[data-run]").first()).toBeVisible();
     const outcome = page.getByRole("group", { name: "Filter runs" }).getByText("Outcome", { exact: true });
-    if (isPhone(page)) {
+    // The run filters fold behind their toggle below 768 px (md), not at the 900 px shell breakpoint.
+    const folded = (page.viewportSize()?.width ?? 1440) < 768;
+    if (folded) {
       await expect(outcome).toBeHidden();
       await page.getByRole("button", { name: /^Filters/ }).click();
     }
     await expect(outcome).toBeVisible();
     await page.goto("/ai/activity?outcome=waiting");
-    if (isPhone(page)) await expect(page.getByRole("button", { name: "Filters · 1" })).toBeVisible();
+    if (folded) await expect(page.getByRole("button", { name: "Filters · 1" })).toBeVisible();
     await expect(page.locator("[data-run]").first()).toBeVisible();
     for (const t of await page.locator("[data-run]").allTextContents()) expect(t).toContain("Waiting for you");
     await noHorizontalScroll(page);

@@ -109,8 +109,10 @@ test.describe("keyboard paths", () => {
     await expect(drawer).toBeVisible();
     const box = await drawer.boundingBox();
     const vw = page.viewportSize()!.width;
+    // TV widths scale the whole UI with body zoom (app/globals.css), so a 720 px drawer measures 720 × zoom.
+    const zoom = await page.evaluate(() => Number(getComputedStyle(document.body).zoom) || 1);
     if (vw < 768) expect(Math.round(box!.width)).toBe(vw);
-    else expect(Math.round(box!.width)).toBe(720);
+    else expect(Math.round(box!.width)).toBe(Math.round(720 * zoom));
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
     await expect(trigger).toBeFocused();

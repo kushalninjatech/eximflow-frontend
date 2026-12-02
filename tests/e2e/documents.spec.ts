@@ -20,6 +20,8 @@ test.setTimeout(180_000);
 
 const base = () => test.info().project.use.baseURL ?? "http://localhost:3100";
 const isPhone = () => test.info().project.name === "phone";
+/** Below 1024 px (phones and iPad portrait) the viewer shows one pane at a time and the designer stacks its panes. */
+const narrow = (page: Page) => (page.viewportSize()?.width ?? 1440) < 1024;
 
 async function cookies(page: Page, values: Record<string, string>) {
   const { hostname } = new URL(base());
@@ -157,7 +159,7 @@ test.describe("DOC-05 viewer", () => {
   test("pages with evidence boxes, fields, versions and the check; axe clean", async ({ page }) => {
     await open(page, `/documents/${DOC.blDraft0409}`);
     await expect(page.getByRole("heading", { level: 1, name: /Bill of lading \(draft\)/ })).toBeVisible({ timeout: 60_000 });
-    if (isPhone()) {
+    if (narrow(page)) {
       await page.getByRole("tab", { name: "Details" }).click();
     }
     await expect(page.getByRole("group", { name: "Key fields" })).toBeVisible({ timeout: 30_000 });
@@ -301,7 +303,7 @@ test.describe("TPL-01 / TPL-02 / TPL-03 templates", () => {
   });
 
   test("a buyer variant prints in the buyer's language", async ({ page }) => {
-    test.skip(isPhone(), "Variant preview is beside the form from 1024 px");
+    test.skip(narrow(page), "Variant preview is beside the form from 1024 px");
     await open(page, "/settings/templates/CI");
     await page.getByRole("button", { name: /Paulista Química/ }).click({ timeout: 60_000 });
     const dialog = page.getByRole("dialog", { name: /Paulista Química Ltda's settings/ });
@@ -314,7 +316,7 @@ test.describe("TPL-04 template designer", () => {
   const blocks = (page: Page) => page.getByRole("list", { name: "Blocks on the page, top to bottom" }).locator("[data-block-button]");
 
   test("adds a block from the palette, words it, keeps required blocks, saves; TPL-02 shows the wording", async ({ page }) => {
-    test.skip(isPhone(), "the palette sits beside the page from 1024 px; phones have their own test");
+    test.skip(narrow(page), "the palette sits beside the page from 1024 px; phones have their own test");
     await open(page, "/settings/templates/CI/design");
     await expect(page.getByRole("heading", { level: 1, name: /Commercial invoice · designer/ })).toBeVisible({ timeout: 60_000 });
     await expect(blocks(page).first()).toBeVisible({ timeout: 30_000 });
@@ -363,7 +365,7 @@ test.describe("TPL-04 template designer", () => {
   });
 
   test("drag a block from the palette onto the page", async ({ page }) => {
-    test.skip(isPhone(), "drag and drop with a mouse");
+    test.skip(narrow(page), "drag and drop with a mouse, palette beside the page from 1024 px");
     await open(page, "/settings/templates/PL/design");
     await expect(blocks(page).first()).toBeVisible({ timeout: 60_000 });
     const count = await blocks(page).count();

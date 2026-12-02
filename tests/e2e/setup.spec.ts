@@ -8,6 +8,8 @@ import { expect, test, type Page } from "@playwright/test";
  */
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 768;
+/** DataTable shows cards, not rows, below the 900 px shell breakpoint (phones and iPad portrait). */
+const cardTables = (page: Page) => (page.viewportSize()?.width ?? 1440) < 900;
 
 async function as(page: Page, subject: string) {
   const { hostname } = new URL(page.url() === "about:blank" ? (process.env.E2E_BASE_URL ?? "http://localhost:3100") : page.url());
@@ -185,7 +187,7 @@ test.describe("users and roles (SET-06, SET-07, SET-08)", () => {
 
 test.describe("numbering, payment terms, FX (SET-09, SET-10, FX-01)", () => {
   test("numbering preview follows the template", async ({ page }) => {
-    test.skip(isPhone(page));
+    test.skip(cardTables(page));
     await page.goto("/settings/numbering");
     await page.getByRole("row", { name: /Commercial invoices/ }).click();
     const d = page.getByRole("dialog", { name: /Commercial invoices numbering/ });
@@ -352,7 +354,7 @@ test.describe("master lists (SET-10)", () => {
   });
 
   test("a place in use can't be archived; the UN/LOCODE list searches", async ({ page }) => {
-    test.skip(isPhone(page));
+    test.skip(cardTables(page));
     await page.goto("/settings/lists?list=ports");
     const row = page.getByRole("row", { name: /Ankleshwar private siding/ });
     await row.getByRole("button", { name: /actions/i }).click();

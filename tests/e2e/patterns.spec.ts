@@ -7,6 +7,8 @@ import { expect, test, type Page } from "@playwright/test";
  */
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 768;
+/** DataTable shows cards, not rows, below the 900 px shell breakpoint (phones and iPad portrait). */
+const cardTables = (page: Page) => (page.viewportSize()?.width ?? 1440) < 900;
 
 async function axe(page: Page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -55,7 +57,7 @@ test.describe("list page (W-01)", () => {
   });
 
   test("selects rows into the bulk bar and exports as a job", async ({ page }) => {
-    test.skip(isPhone(page), "desktop table");
+    test.skip(cardTables(page), "desktop table");
     await page.goto("/ui/patterns/list");
     const rows = page.getByRole("table", { name: "Sales orders" }).getByRole("row");
     await rows.nth(1).getByRole("checkbox").check();
@@ -71,7 +73,7 @@ test.describe("list page (W-01)", () => {
   });
 
   test("keyboard: / searches, J/K move, Enter opens the record", async ({ page }) => {
-    test.skip(isPhone(page), "keyboard rows on desktop");
+    test.skip(cardTables(page), "keyboard rows on desktop");
     await page.goto("/ui/patterns/list");
     await expect(page.getByRole("table", { name: "Sales orders" }).getByRole("row").nth(1)).toBeVisible();
     await page.keyboard.press("/");

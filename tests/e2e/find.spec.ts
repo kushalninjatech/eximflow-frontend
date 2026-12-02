@@ -42,7 +42,8 @@ const BL_DRAFT_0409 = "61413d6d-fe7d-4ce2-8dc6-2283b58e8d50";
 test("⌘F opens the find bar on a document", async ({ page }) => {
   await page.goto(`/documents/${BL_DRAFT_0409}`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible({ timeout: 60_000 });
-  if (test.info().project.name === "phone") await page.getByRole("tab", { name: "Details" }).click();
+  // Below 1024 px the viewer shows one pane at a time: open the extracted fields.
+  if ((page.viewportSize()?.width ?? 1440) < 1024) await page.getByRole("tab", { name: "Details" }).click();
   await expect(page.locator("main").getByText(/Hamburg/).first()).toBeVisible();
   // The find bar searches the page body (<main>); the extracted fields name the discharge port more than once.
   await findBar(page, "Hamburg", "find-document");

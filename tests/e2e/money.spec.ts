@@ -9,6 +9,8 @@ import { expect, test, type Page } from "@playwright/test";
  */
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 768;
+/** DataTable shows cards, not rows, below the 900 px shell breakpoint (phones and iPad portrait). */
+const cardTables = (page: Page) => (page.viewportSize()?.width ?? 1440) < 900;
 
 async function as(page: Page, subject: string) {
   const base = test.info().project.use.baseURL ?? "http://localhost:3100";
@@ -132,7 +134,7 @@ test.describe("invoices (INV-01…03)", () => {
 
 test.describe("receipts (RCP-01…03)", () => {
   test("keyboard: N opens Record payment, ⌘Enter records it", async ({ page }) => {
-    test.skip(isPhone(page), "keyboard path");
+    test.skip(cardTables(page), "keyboard path");
     await page.goto("/payments/receipts");
     await expect(page.getByRole("table", { name: "Receipts" })).toBeVisible();
     await page.keyboard.press("n");
@@ -195,7 +197,7 @@ test.describe("ageing and reminders (AGE-01, REM-01)", () => {
   });
 
   test("a reminder is drafted into Approvals, not sent", async ({ page }) => {
-    test.skip(isPhone(page), "desktop table");
+    test.skip(cardTables(page), "desktop table");
     await page.goto("/payments/reminders");
     const row = page.getByRole("row", { name: /INV-2026-0149/ });
     await row.getByRole("button", { name: "Draft" }).click();
@@ -206,7 +208,7 @@ test.describe("ageing and reminders (AGE-01, REM-01)", () => {
 
 test.describe("proceeds and incentives (RLS, INC)", () => {
   test("record bank advice → the certificate data is drafted for a person", async ({ page }) => {
-    test.skip(isPhone(page), "desktop flow");
+    test.skip(cardTables(page), "desktop flow");
     await page.goto("/payments/realisation");
     // INV-2026-0142 ships on 7338702 (the shipping bill stays in view at every width).
     const row = page.getByRole("row", { name: /7338702/ });
@@ -231,7 +233,7 @@ test.describe("proceeds and incentives (RLS, INC)", () => {
   });
 
   test("blocked claims show their blockers; received needs the amount credited", async ({ page }) => {
-    test.skip(isPhone(page), "desktop flow");
+    test.skip(cardTables(page), "desktop flow");
     await page.goto("/payments/incentives?qf=blocked");
     await expect(page.getByText(/RoDTEP declaration|shipping bill/i).first()).toBeVisible();
     await page.goto("/payments/incentives");

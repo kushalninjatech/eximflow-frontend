@@ -9,6 +9,8 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
 
 const SHOTS = process.env.E2E_SHOTS;
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 768;
+/** The shell keeps its phone layout (top bar + bottom tabs, no sidebar) below 900 px, iPad portrait included. */
+const phoneShell = (page: Page) => (page.viewportSize()?.width ?? 1440) < 900;
 
 function base(): string {
   return process.env.E2E_BASE_URL ?? `http://localhost:${process.env.E2E_PORT ?? 3100}`;
@@ -76,7 +78,7 @@ test.describe("right to left (ar-XB)", () => {
       await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
       await expect(page.locator("main h1").first(), path).toBeVisible({ timeout: 30_000 });
       await noHorizontalScroll(page);
-      if (!isPhone(page) && path === "/") {
+      if (!phoneShell(page) && path === "/") {
         // The sidebar sits on the right in right-to-left.
         const nav = await page.getByRole("navigation", { name: "Primary" }).boundingBox();
         expect(nav!.x).toBeGreaterThan((page.viewportSize()!.width) / 2);
@@ -164,7 +166,7 @@ test.describe("workspace switcher and formats", () => {
     await expect(sample).toContainText("April");
 
     // Switch from the sidebar (desktop) or the top bar (phone).
-    const trigger = isPhone(page) ? page.getByRole("banner").getByRole("button", { name: /^Workspace:/ }) : page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: /^Workspace:/ });
+    const trigger = phoneShell(page) ? page.getByRole("banner").getByRole("button", { name: /^Workspace:/ }) : page.getByRole("navigation", { name: "Primary" }).getByRole("button", { name: /^Workspace:/ });
     await trigger.click();
     const item = page.getByRole("menuitemradio", { name: /^Nordhafen Handel/ });
     await expect(item).toBeVisible();

@@ -3,7 +3,7 @@
 // Grid editor (plan §5.6) — the line-item editor owners judge against Excel: spreadsheet keyboard navigation,
 // paste from Excel with column mapping, per-cell validation, exact-decimal totals, in-cell picker, running total
 // bar, undo/redo, fill down, row insert/duplicate/delete; stacked cards on phones.
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { getLocaleContext } from "@/lib/locale-context";
 import { IconPlus } from "@/components/ui/icons";
@@ -333,7 +333,23 @@ export function GridEditor<R extends GridRow>({ label, columns, rows, onChange, 
   const sel = useMemo(() => ({ r0: Math.min(anchor.r, active.r), r1: Math.max(anchor.r, active.r), c0: Math.min(anchor.c, active.c), c1: Math.max(anchor.c, active.c) }), [anchor, active]);
   const inSel = (r: number, c: number) => r >= sel.r0 && r <= sel.r1 && c >= sel.c0 && c <= sel.c1;
 
-  const focusGrid = () => requestAnimationFrame(() => gridRef.current?.focus({ preventScroll: true }));
+  // Back to the grid after an edit, a paste or a new row. The layout effect below focuses it in the same commit that
+  // removes the cell editor, so a key typed right after Tab or Enter never lands on <body>; the frame is a fallback
+  // for calls that don't re-render.
+  const refocus = useRef(false);
+  const focusGrid = () => {
+    refocus.current = true;
+    requestAnimationFrame(() => {
+      if (!refocus.current) return;
+      refocus.current = false;
+      gridRef.current?.focus({ preventScroll: true });
+    });
+  };
+  useLayoutEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    gridRef.current?.focus({ preventScroll: true });
+  });
 
   const move = (to: Pos, extend = false) => {
     const p = { r: Math.max(0, Math.min(nRows - 1, to.r)), c: Math.max(0, Math.min(nCols - 1, to.c)) };

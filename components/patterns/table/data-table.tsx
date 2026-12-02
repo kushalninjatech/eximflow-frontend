@@ -1019,7 +1019,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
                       items={headerItems}
                       align={alignOf(c) === "end" ? "end" : "start"}
                       trigger={(p) => (
-                        <button {...p} type="button" aria-label={t("table.columnMenu", { column: c.header })} className="hit flex size-6 shrink-0 items-center justify-center rounded-[5px] text-ink-4 opacity-0 hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/h:opacity-100 aria-expanded:opacity-100 touch:opacity-100">
+                        <button {...p} type="button" aria-label={t("table.columnMenu", { column: c.header })} className="hit-y flex size-6 shrink-0 items-center justify-center rounded-[5px] text-ink-4 opacity-0 hover:bg-hover hover:text-ink focus-visible:opacity-100 group-hover/h:opacity-100 aria-expanded:opacity-100 touch:opacity-100">
                           <IconChevronDown size={12} />
                         </button>
                       )}

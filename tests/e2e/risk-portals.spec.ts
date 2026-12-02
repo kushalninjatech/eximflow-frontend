@@ -335,7 +335,10 @@ test.describe("POR-02 partner portal", () => {
     await page.getByRole("option", { name: /^Loaded on board/ }).click();
     await when.fill("today");
     await when.press("Tab");
-    await dialog.getByRole("textbox", { name: "Time" }).fill("00:01");
+    // A minute ago in the workspace's zone: after every milestone already recorded (the fixtures follow the clock),
+    // and not in the future.
+    const minuteAgo = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(Date.now() - 60_000);
+    await dialog.getByRole("textbox", { name: "Time" }).fill(minuteAgo);
     await dialog.getByRole("button", { name: "Record milestone" }).click();
     await expect(page.getByText("Milestone recorded")).toBeVisible();
   });

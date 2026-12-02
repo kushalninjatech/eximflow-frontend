@@ -8,6 +8,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
  */
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 1440) < 768;
+/** DataTable shows cards, not rows, below the 900 px shell breakpoint (phones and iPad portrait). */
+const cardTables = (page: Page) => (page.viewportSize()?.width ?? 1440) < 900;
 
 async function as(page: Page, subject: string, extra: Record<string, string> = {}) {
   const base = test.info().project.use.baseURL ?? "http://localhost:3100";
@@ -147,7 +149,7 @@ test.describe("costs and margin (CST-01/02, MRG-01)", () => {
 
 test.describe("scrips, requests, certificates (INC-03, RLS-04, RLS-05)", () => {
   test("use a scrip against an import, then transfer the rest", async ({ page }) => {
-    test.skip(isPhone(page), "desktop flow");
+    test.skip(cardTables(page), "desktop flow");
     await page.goto("/payments/incentives/scrips");
     await page.getByText("RODTEP-SCRIP-2026-000814").first().click();
     const use = page.getByRole("dialog", { name: "Use RODTEP-SCRIP-2026-000814" });
@@ -168,7 +170,7 @@ test.describe("scrips, requests, certificates (INC-03, RLS-04, RLS-05)", () => {
   });
 
   test("an extension request is drafted for Approvals, never sent from here", async ({ page }) => {
-    test.skip(isPhone(page), "desktop flow");
+    test.skip(cardTables(page), "desktop flow");
     await page.goto("/payments/realisation/requests?new=1");
     const dialog = page.getByRole("dialog", { name: "Request extension or write-off" });
     await dialog.getByRole("button", { name: "Draft the letter" }).click();
