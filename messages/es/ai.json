@@ -59,7 +59,10 @@
     "conditions_not_met": "Esto queda fuera de lo que permitiste que se ejecute solo.",
     "policy_allows": "Hecho por ti, como lo permitiste.",
     "sent_by_person": "Escrito y enviado por una persona.",
-    "allowance_exhausted": "La asignación de acciones automáticas de este mes se agotó, así que queda pendiente de tu aprobación."
+    "allowance_exhausted": "La asignación de acciones automáticas de este mes se agotó, así que queda pendiente de tu aprobación.",
+    "untrusted_trigger": "Surgió de un mensaje o documento externo, así que una persona lo revisa primero.",
+    "ai_free_text": "Redactado por la IA y no con tu propia plantilla, así que una persona lo lee primero.",
+    "no_gate": "Esto aún no puede ejecutarse solo: todavía no ha alcanzado ese nivel."
   },
   "automations": {
     "title": "Automatizaciones",
@@ -327,7 +330,8 @@
       "wrong_language": "Idioma equivocado",
       "duplicate": "Ya está hecho",
       "not_needed": "No hace falta",
-      "tone": "Tono o redacción"
+      "tone": "Tono o redacción",
+      "other": "Otro motivo"
     },
     "allowSimilar": "Permitir que los similares se ejecuten solos",
     "allowSimilarHint": "La próxima vez, los mensajes como este a {name} saldrán sin preguntar.",

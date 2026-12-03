@@ -519,8 +519,35 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Put Policy */
+        /**
+         * Put Policy
+         * @description Set an automation's level for one action and recipient class. Raising it above "always
+         *     ask" needs the autonomy gate met on this workspace's evidence: 409 `autonomy_gate_not_met`
+         *     names what is missing (ADR 0213). Lowering always works.
+         */
         put: operations["put_policy"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/automations/{key}/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Readiness of an automation's actions to run on their own
+         * @description Per action and recipient class: the level, the autonomy gate and this workspace's
+         *     evidence for it (last 90 days), rates with intervals and recent examples (ADR 0210 §5.4).
+         *     404 for an unknown automation. Reads only; no AI is called.
+         */
+        get: operations["get_automation_readiness"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -10502,6 +10529,7 @@ export interface components {
             channel: components["schemas"]["Channel"] | null;
             /** Confidence */
             confidence: string | null;
+            content_provenance?: components["schemas"]["ContentProvenance"] | null;
             /**
              * Created At
              * Format: date-time
@@ -10513,6 +10541,8 @@ export interface components {
             decided_by: string | null;
             /** Decided By Policy */
             decided_by_policy: boolean;
+            /** Decided Via */
+            decided_via?: string | null;
             /** Desk Case Id */
             desk_case_id?: string | null;
             /** Desk Turn Id */
@@ -10548,6 +10578,7 @@ export interface components {
             recipient: components["schemas"]["RecipientRead"];
             /** Reject Reason */
             reject_reason: string | null;
+            reject_reason_code?: components["schemas"]["RejectReasonCode"] | null;
             /** Risk Flags */
             risk_flags: string[];
             /** Risk Labels */
@@ -10574,6 +10605,7 @@ export interface components {
             summary: string;
             /** Target System */
             target_system: string | null;
+            trigger_provenance?: components["schemas"]["Provenance"] | null;
             /** Version */
             version: number;
         };
@@ -10771,6 +10803,17 @@ export interface components {
             /** Policies */
             policies: components["schemas"]["PolicyRead"][];
             stats: components["schemas"]["AutomationStats"];
+        };
+        /** AutomationReadinessRead */
+        AutomationReadinessRead: {
+            /**
+             * As Of
+             * Format: date-time
+             */
+            as_of: string;
+            automation: components["schemas"]["AutomationKey"];
+            /** Rows */
+            rows: components["schemas"]["ReadinessRowRead"][];
         };
         /** AutomationStats */
         AutomationStats: {
@@ -13784,6 +13827,12 @@ export interface components {
             /** Weight Unit */
             weight_unit?: string | null;
         };
+        /**
+         * ContentProvenance
+         * @description Who chose the words of what would be sent (ADR 0210 §5.2).
+         * @enum {string}
+         */
+        ContentProvenance: "template" | "ai_text" | "ai_text_untrusted_context" | "person";
         /** ConversationCreate */
         ConversationCreate: {
             /** Skill */
@@ -18152,6 +18201,40 @@ export interface components {
             start: string;
             tracks: components["schemas"]["ShipmentTracks"];
         };
+        /**
+         * GateEvidenceRead
+         * @description What this workspace has shown for one action and recipient class (last 90 days).
+         */
+        GateEvidenceRead: {
+            /** Critical Errors */
+            critical_errors: number;
+            /** Golden Pass5 */
+            golden_pass5: string | null;
+            /** Last Critical At */
+            last_critical_at: string | null;
+            /** Lower Bound */
+            lower_bound: string | null;
+            /** Samples */
+            samples: number;
+        };
+        /**
+         * GateRead
+         * @description One row of the gate table (ADR 0210 §5.1). Field names follow the frontend's `Gate`
+         *     catalogue type (camelCase), so the readiness row's gate and the catalogue are one shape.
+         */
+        GateRead: {
+            /** Capperday */
+            capPerDay: number;
+            maxLevel: components["schemas"]["AutonomyLevel"];
+            /** Mingolden */
+            minGolden: string;
+            /** Minlowerbound */
+            minLowerBound: string;
+            /** Minsamples */
+            minSamples: number;
+            /** Order */
+            order: number;
+        };
         /** GenerateRequest */
         GenerateRequest: {
             /**
@@ -22188,6 +22271,20 @@ export interface components {
             /** Timezone */
             timezone?: string | null;
         };
+        /**
+         * MeasuredRate
+         * @description A rate with its sample size and Wilson 95% interval; None values when n is 0.
+         */
+        MeasuredRate: {
+            /** Lower */
+            lower: string | null;
+            /** N */
+            n: number;
+            /** Upper */
+            upper: string | null;
+            /** Value */
+            value: string | null;
+        };
         /** MemberEntitiesRead */
         MemberEntitiesRead: {
             /** Entity Ids */
@@ -25763,6 +25860,10 @@ export interface components {
             };
             /** Confidence Threshold */
             confidence_threshold: string | null;
+            /** Demoted At */
+            demoted_at?: string | null;
+            /** Demoted Reason */
+            demoted_reason?: string | null;
             /**
              * Id
              * Format: uuid
@@ -25771,6 +25872,8 @@ export interface components {
             level: components["schemas"]["AutonomyLevel"];
             /** Level Label */
             level_label: string;
+            /** Max Auto Per Day */
+            max_auto_per_day?: number | null;
             recipient_class: components["schemas"]["RecipientClass"];
             /** Recipient Class Label */
             recipient_class_label: string;
@@ -25806,6 +25909,8 @@ export interface components {
             /** Confidence Threshold */
             confidence_threshold?: (number | string) | null;
             level: components["schemas"]["AutonomyLevel"];
+            /** Max Auto Per Day */
+            max_auto_per_day?: number | null;
             recipient_class: components["schemas"]["RecipientClass"];
         };
         /**
@@ -28035,6 +28140,58 @@ export interface components {
              */
             status: "ok" | "degraded";
         };
+        /** ReadinessExampleRead */
+        ReadinessExampleRead: {
+            /** Approval Id */
+            approval_id: string | null;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "approved" | "edited" | "rejected" | "shadow_match" | "shadow_miss";
+            /** Summary */
+            summary: string;
+        };
+        /** ReadinessRowRead */
+        ReadinessRowRead: {
+            action_type: components["schemas"]["ActionType"];
+            approve_as_is: components["schemas"]["MeasuredRate"];
+            /** Cost Per Item Usd */
+            cost_per_item_usd?: string | null;
+            /** Coverage */
+            coverage?: string | null;
+            edit_rate: components["schemas"]["MeasuredRate"];
+            evidence: components["schemas"]["GateEvidenceRead"];
+            /** Examples */
+            examples: components["schemas"]["ReadinessExampleRead"][];
+            gate: components["schemas"]["GateRead"] | null;
+            level: components["schemas"]["AutonomyLevel"];
+            /** Median Minutes Ai */
+            median_minutes_ai?: number | null;
+            /** Median Minutes Person */
+            median_minutes_person?: number | null;
+            recipient_class: components["schemas"]["RecipientClass"];
+            reject_rate: components["schemas"]["MeasuredRate"];
+            /** Rejects By Reason */
+            rejects_by_reason: {
+                [key: string]: number;
+            };
+            shadow_agreement: components["schemas"]["MeasuredRate"];
+            /** Undo Count */
+            undo_count: number;
+            /** Volume 30D */
+            volume_30d: number;
+        };
         /** RealisationInfo */
         RealisationInfo: {
             certificate: components["schemas"]["CertificateInfo"] | null;
@@ -28581,10 +28738,19 @@ export interface components {
             since: string;
             state: components["schemas"]["RegulatoryState"];
         };
+        /**
+         * RejectReasonCode
+         * @description Why a person rejected, undid or reported an AI action (ADR 0210 §5.3). Optional for a
+         *     person; the first four are critical errors (they block a gate, and demote a policy in part 2
+         *     of ADR 0213).
+         * @enum {string}
+         */
+        RejectReasonCode: "wrong_recipient" | "wrong_record" | "wrong_fact" | "wrong_language" | "duplicate" | "not_needed" | "tone" | "other";
         /** RejectRequest */
         RejectRequest: {
             /** Reason */
             reason: string;
+            reason_code?: components["schemas"]["RejectReasonCode"] | null;
         };
         /**
          * ReleaseMethod
@@ -29836,7 +30002,7 @@ export interface components {
          * RouteReason
          * @enum {string}
          */
-        RouteReason: "never_automatic" | "first_contact" | "sensitive_recipient" | "risk_flags" | "no_policy" | "policy_mismatch" | "always_ask" | "low_confidence" | "conditions_not_met" | "policy_allows" | "sent_by_person" | "allowance_exhausted";
+        RouteReason: "never_automatic" | "first_contact" | "sensitive_recipient" | "risk_flags" | "no_policy" | "policy_mismatch" | "always_ask" | "low_confidence" | "conditions_not_met" | "policy_allows" | "sent_by_person" | "allowance_exhausted" | "untrusted_trigger" | "ai_free_text" | "no_gate";
         /** RowError */
         RowError: {
             /**
@@ -38830,6 +38996,73 @@ export interface operations {
             };
             /** @description Conflicts with the record's current state. */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Some fields need attention. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unexpected error (5xx) or a connected service isn't responding (503). */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    get_automation_readiness: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationReadinessRead"];
+                };
+            };
+            /** @description Sign in required: no or an invalid bearer token (or webhook signature). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Your role doesn't allow this. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not found in your workspace. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

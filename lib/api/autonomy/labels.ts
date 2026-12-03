@@ -64,6 +64,9 @@ export const ROUTE_REASON_LABELS: Record<RouteReason, string> = {
   policy_allows: "Done for you, as you allowed.",
   sent_by_person: "Written and sent by a person.",
   allowance_exhausted: "This month's allowance for automatic actions is used up, so this waits for you.",
+  untrusted_trigger: "Prompted by an outside message or document, so a person checks it first.",
+  ai_free_text: "Worded by AI rather than your own template, so a person reads it first.",
+  no_gate: "This can't run on its own yet: it hasn't earned that level.",
 };
 
 export const AUTOMATION_NAMES: Record<AutomationKey, string> = {

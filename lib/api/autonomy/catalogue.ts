@@ -75,6 +75,9 @@ export const ROUTE_REASONS = [
   "policy_allows",
   "sent_by_person",
   "allowance_exhausted",
+  "untrusted_trigger",
+  "ai_free_text",
+  "no_gate",
 ] as const satisfies readonly RouteReason[];
 
 export const APPROVAL_TABS = ["all", "deadline_risk", "money", "decisions"] as const satisfies readonly ApprovalTab[];
@@ -262,7 +265,7 @@ export function gateFor(action: ActionType, recipientClass: RecipientClass): Gat
 }
 
 /** Reject reason codes (ADR 0210 §5.3); the first four are critical and demote the exact policy at once. */
-export const REJECT_REASON_CODES = ["wrong_recipient", "wrong_record", "wrong_fact", "wrong_language", "duplicate", "not_needed", "tone"] as const;
+export const REJECT_REASON_CODES = ["wrong_recipient", "wrong_record", "wrong_fact", "wrong_language", "duplicate", "not_needed", "tone", "other"] as const satisfies readonly Schema<"RejectReasonCode">[];
 export type RejectReasonCode = (typeof REJECT_REASON_CODES)[number];
 export const CRITICAL_REASON_CODES: ReadonlySet<RejectReasonCode> = new Set(["wrong_recipient", "wrong_record", "wrong_fact", "wrong_language"]);
 
