@@ -9,13 +9,25 @@ export type MessageTree = { [key: string]: string | MessageTree };
 export const enMessages: Messages = en;
 
 /**
- * Catalogues per locale beyond English. Each entry loads `messages/<locale>/index.ts` lazily once that
- * locale ships (wave F8). Missing keys fall back to English, key by key.
+ * Catalogues per locale beyond English: each loads `messages/<locale>/index.ts` lazily, whatever namespaces it has
+ * so far (the picker offers only complete ones, `available.gen.ts`). Missing keys fall back to English, key by key.
+ * he and hi have no catalogue yet: they render English.
  */
 const catalogues: Partial<Record<Locale, () => Promise<{ default: Partial<Record<keyof Messages, MessageTree>> }>>> = {
   es: () => import("@/messages/es"),
   fr: () => import("@/messages/fr"),
   ar: () => import("@/messages/ar"),
+  de: () => import("@/messages/de"),
+  tr: () => import("@/messages/tr"),
+  "pt-BR": () => import("@/messages/pt-BR"),
+  "zh-Hans": () => import("@/messages/zh-Hans"),
+  "zh-Hant": () => import("@/messages/zh-Hant"),
+  ja: () => import("@/messages/ja"),
+  ko: () => import("@/messages/ko"),
+  vi: () => import("@/messages/vi"),
+  th: () => import("@/messages/th"),
+  id: () => import("@/messages/id"),
+  ms: () => import("@/messages/ms"),
 };
 
 /** Deep-merges `over` onto `base` (strings in `over` win; missing keys keep English). */

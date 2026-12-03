@@ -1719,5 +1719,8 @@
       "expiry": "{name} caduca: añade su fecha de caducidad.",
       "dates": "La fecha de caducidad no puede ser anterior a la de inicio."
     }
+  },
+  "language": {
+    "machineTranslated": "Traducción automática — revisión en curso"
   }
 }

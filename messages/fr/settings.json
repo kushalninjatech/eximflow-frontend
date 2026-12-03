@@ -1719,5 +1719,8 @@
       "expiry": "{name} expire : ajoutez sa date d’expiration.",
       "dates": "La date d’expiration ne peut pas précéder la date de début."
     }
+  },
+  "language": {
+    "machineTranslated": "Traduction automatique — relecture en cours"
   }
 }

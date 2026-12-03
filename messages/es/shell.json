@@ -644,5 +644,9 @@
     "formats": "Cómo se ven los números y las fechas",
     "formatsHint": "Lo define tu espacio de trabajo ({locale}). El ejercicio fiscal empieza en {month}.",
     "formatsSample": "Ejemplo"
+  },
+  "language": {
+    "machineTranslated": "Traducción automática — revisión en curso",
+    "inProgress": "Traducción en curso — parte del texto en inglés"
   }
 }
