@@ -59,7 +59,10 @@
     "conditions_not_met": "Cela dépasse ce que vous avez autorisé à s’exécuter seul.",
     "policy_allows": "Fait pour vous, comme vous l’avez autorisé.",
     "sent_by_person": "Rédigé et envoyé par une personne.",
-    "allowance_exhausted": "L’allocation d’actions automatiques de ce mois est épuisée, cette action attend donc votre validation."
+    "allowance_exhausted": "L’allocation d’actions automatiques de ce mois est épuisée, cette action attend donc votre validation.",
+    "untrusted_trigger": "Déclenché par un message ou un document externe, donc une personne le vérifie d’abord.",
+    "ai_free_text": "Rédigé par l’IA plutôt qu’avec votre propre modèle, donc une personne le relit d’abord.",
+    "no_gate": "Cela ne peut pas encore s’exécuter seul : ce niveau n’est pas encore atteint."
   },
   "automations": {
     "title": "Automatisations",
@@ -327,7 +330,8 @@
       "wrong_language": "Mauvaise langue",
       "duplicate": "Déjà fait",
       "not_needed": "Pas nécessaire",
-      "tone": "Ton ou formulation"
+      "tone": "Ton ou formulation",
+      "other": "Autre raison"
     },
     "allowSimilar": "Laisser les cas similaires s’exécuter seuls",
     "allowSimilarHint": "La prochaine fois, les messages de ce type à {name} partiront sans demander.",

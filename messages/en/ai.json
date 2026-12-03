@@ -59,7 +59,10 @@
     "conditions_not_met": "This falls outside what you allowed to run on its own.",
     "policy_allows": "Done for you, as you allowed.",
     "sent_by_person": "Written and sent by a person.",
-    "allowance_exhausted": "This month's allowance for automatic actions is used up, so this waits for you."
+    "allowance_exhausted": "This month's allowance for automatic actions is used up, so this waits for you.",
+    "untrusted_trigger": "Prompted by an outside message or document, so a person checks it first.",
+    "ai_free_text": "Worded by AI rather than your own template, so a person reads it first.",
+    "no_gate": "This can't run on its own yet: it hasn't earned that level."
   },
   "automations": {
     "title": "Automations",
@@ -327,7 +330,8 @@
       "wrong_language": "Wrong language",
       "duplicate": "Already done",
       "not_needed": "Not needed",
-      "tone": "Tone or wording"
+      "tone": "Tone or wording",
+      "other": "Something else"
     },
     "allowSimilar": "Allow similar to run on its own",
     "allowSimilarHint": "Next time, messages like this to {name} go out without asking.",
