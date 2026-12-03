@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { createElement, type ReactNode } from "react";
+import { createElement, type ComponentProps, type FunctionComponent, type ReactNode } from "react";
 import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -27,8 +27,12 @@ import { completeLocales, generate } from "@/scripts/gen-locales.mjs";
 
 const NOTE = "Machine-translated — review in progress";
 
+// createElement takes children as arguments; these views of the wrappers make `children` optional in props.
+const Wrap = Providers as unknown as FunctionComponent<{ children?: ReactNode }>;
+const Provide = I18nProvider as unknown as FunctionComponent<Omit<ComponentProps<typeof I18nProvider>, "children"> & { children?: ReactNode }>;
+
 function inLocale(locale: (typeof LOCALES)[number], messages: Messages, children: ReactNode) {
-  return createElement(Providers, { children: createElement(I18nProvider, { locale, messages, children }) });
+  return createElement(Wrap, null, createElement(Provide, { locale, messages }, children));
 }
 
 function optionNames(select: HTMLElement) {
