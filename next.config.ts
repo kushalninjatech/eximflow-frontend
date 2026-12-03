@@ -1,4 +1,9 @@
 import type { NextConfig } from "next";
+import { assertProductionBuildConfig } from "./lib/deploy";
+
+// #6: a production build (NEXT_PUBLIC_DEPLOY_TARGET=production) fails closed unless it is wired to the real API
+// and Clerk. Throws "Production build refused: …" listing every failed rule.
+assertProductionBuildConfig(process.env);
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
