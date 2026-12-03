@@ -842,6 +842,17 @@
   },
   "viewsUi": {
     "today": "اليوم",
+    "toolbar": {
+      "filter": "تصفية",
+      "filterActive": "تصفية، {count} نشطة",
+      "display": "خيارات العرض",
+      "groupBy": "تجميع حسب",
+      "showEmpty": "إظهار المجموعات الفارغة",
+      "savedHint": "تم الحفظ كعرضك لهذه الصفحة. يمكن للمسؤولين تعيين الإعداد الافتراضي للفريق في الإعدادات."
+    },
+    "grouped": {
+      "empty": "لا يوجد شيء هنا"
+    },
     "board": {
       "stays": "يبقى {item} في {column}.",
       "moved": "نُقل {item} إلى {column}.",

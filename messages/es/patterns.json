@@ -842,6 +842,17 @@
   },
   "viewsUi": {
     "today": "Hoy",
+    "toolbar": {
+      "filter": "Filtrar",
+      "filterActive": "Filtrar, {count} activos",
+      "display": "Opciones de visualización",
+      "groupBy": "Agrupar por",
+      "showEmpty": "Mostrar grupos vacíos",
+      "savedHint": "Guardado como tu vista de esta página. Los administradores pueden definir la vista predeterminada del equipo en Ajustes."
+    },
+    "grouped": {
+      "empty": "No hay nada aquí"
+    },
     "board": {
       "stays": "{item} se queda en {column}.",
       "moved": "{item} se movió a {column}.",
