@@ -254,6 +254,35 @@ export function mockDefaultEnabled(home: string): string[] {
   return [...(DEFAULT_ENABLED[home] ?? [home, "US", "EU"])];
 }
 
+/**
+ * Pack tiers (backend `app/packs/coverage.py`, ADR 0300): India is the demo's Deep pack; the others are Basic.
+ * Synthetic bases and gaps, one per tier row, in the backend's row order.
+ */
+const TIER_ROWS: readonly [Detail["tier_rows"][number]["row"], string, string][] = [
+  ["tax_ids", "Published check digit: GSTIN, PAN, IEC.", "A tax id with a validator and a check digit, or a fact that it has none."],
+  ["registrations", "Registrations with validators: IEC, AD code.", "The registrations a trader needs, with their formats."],
+  ["invoice_tax", "Zero-rated exports under bond or LUT, IGST on payment.", "The tax treatment of exports and imports on invoices."],
+  ["destination", "Destination rules for exports to every region.", "What the destination asks for, by country."],
+  ["export_declaration", "Shipping bill fields and filing on ICEGATE.", "The export declaration's fields and where it is filed."],
+  ["import_declaration", "Bill of entry fields and filing on ICEGATE.", "The import declaration's fields and where it is filed."],
+  ["proceeds", "Export proceeds realised within 15 months (FEMA).", "The rule for bringing export proceeds home, or a fact that there is none."],
+  ["incentives", "RoDTEP, duty drawback and IGST refund with dated rates.", "The incentive programmes with their rates, or a fact that there are none."],
+  ["fiscal_year_numbering", "April–March year; invoice numbers up to 16 characters.", "The fiscal year and invoice numbering rules."],
+  ["retention", "Records kept 72 months after the annual return is due (CGST Act).", "How long trade records must be kept."],
+  ["residency", "Data may be held outside India.", "Where the workspace's data may be held."],
+];
+
+function tierOf(code: string): Pick<Detail, "tier" | "tier_label" | "facts_verified" | "facts_to_verify" | "tier_rows"> {
+  const deep = code === "IN";
+  return {
+    tier: deep ? "deep" : "basic",
+    tier_label: deep ? "Deep" : "Basic",
+    facts_verified: deep ? 46 : 6,
+    facts_to_verify: deep ? 2 : 9,
+    tier_rows: TIER_ROWS.map(([row, basis, missing]) => (deep ? { row, depth: "deep", basis, missing: null } : { row, depth: "basic", basis: "Not described in the demo data yet.", missing })),
+  };
+}
+
 function detail(s: PackSeed, enabled: readonly string[], home: string): Detail {
   return {
     code: s.code,
@@ -279,6 +308,7 @@ function detail(s: PackSeed, enabled: readonly string[], home: string): Detail {
     sources: [],
     // Pack depth, calendars, numbering and the rest are computed by the backend from pack data the mock doesn't carry.
     capabilities: [],
+    ...tierOf(s.code),
     advance_filings: [],
     calendar: [],
     customs_value: [],

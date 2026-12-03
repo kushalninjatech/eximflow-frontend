@@ -57,7 +57,7 @@ const PENDING_MOCKS: Readonly<Partial<Record<OperationId, string>>> = {
   get_onboarding: ONBOARDING,
   complete_onboarding_step: ONBOARDING,
   skip_onboarding_step: ONBOARDING,
-  // SET-18 API keys
+  // SET-19 API keys
   list_api_keys: UNTRACKED,
   get_api_key: UNTRACKED,
   create_api_key: UNTRACKED,
@@ -78,7 +78,7 @@ const PENDING_MOCKS: Readonly<Partial<Record<OperationId, string>>> = {
   put_entity_numbering_series: UNTRACKED,
   get_member_entities: UNTRACKED,
   put_member_entities: UNTRACKED,
-  // SET-19 webhooks
+  // SET-20 webhooks
   list_webhook_subscriptions: UNTRACKED,
   get_webhook_subscription: UNTRACKED,
   create_webhook_subscription: UNTRACKED,
