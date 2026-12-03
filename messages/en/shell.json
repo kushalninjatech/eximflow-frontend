@@ -644,5 +644,8 @@
     "formats": "How numbers and dates look",
     "formatsHint": "Set by your workspace ({locale}). Fiscal year starts in {month}.",
     "formatsSample": "Sample"
+  },
+  "language": {
+    "machineTranslated": "Machine-translated — review in progress"
   }
 }

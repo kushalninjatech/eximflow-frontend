@@ -644,5 +644,8 @@
     "formats": "طريقة عرض الأرقام والتواريخ",
     "formatsHint": "تحددها مساحة عملك ({locale}). تبدأ السنة المالية في {month}.",
     "formatsSample": "مثال"
+  },
+  "language": {
+    "machineTranslated": "ترجمة آلية — المراجعة جارية"
   }
 }

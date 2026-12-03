@@ -644,5 +644,8 @@
     "formats": "Affichage des nombres et des dates",
     "formatsHint": "Défini par votre espace de travail ({locale}). L’exercice commence en {month}.",
     "formatsSample": "Exemple"
+  },
+  "language": {
+    "machineTranslated": "Traduction automatique — relecture en cours"
   }
 }

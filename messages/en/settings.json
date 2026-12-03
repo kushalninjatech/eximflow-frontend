@@ -1719,5 +1719,8 @@
       "expiry": "{name} expires: add its expiry date.",
       "dates": "The expiry date can't be before the start date."
     }
+  },
+  "language": {
+    "machineTranslated": "Machine-translated — review in progress"
   }
 }
