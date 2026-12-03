@@ -38,6 +38,7 @@ export const ACTION_TYPES = [
   "delete_data",
   "confirm_memory",
   "adopt_rule",
+  "apply_record_change",
 ] as const satisfies readonly ActionType[];
 
 export const AUTOMATION_KEYS = [
@@ -73,6 +74,7 @@ export const ROUTE_REASONS = [
   "conditions_not_met",
   "policy_allows",
   "sent_by_person",
+  "allowance_exhausted",
 ] as const satisfies readonly RouteReason[];
 
 export const APPROVAL_TABS = ["all", "deadline_risk", "money", "decisions"] as const satisfies readonly ApprovalTab[];
@@ -129,6 +131,7 @@ export const ACTION_SPECS: Record<ActionType, ActionSpec> = {
   delete_data: spec(false, { isDecision: true }),
   confirm_memory: spec(false, { isDecision: true, appliesInternally: true }),
   adopt_rule: spec(false, { isDecision: true, appliesInternally: true }),
+  apply_record_change: spec(false, { isDecision: true, appliesInternally: true }),
 };
 
 /** Message fields a person may change while approving (backend MESSAGE_EDITABLE_FIELDS). Recipients never. */

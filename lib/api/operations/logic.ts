@@ -300,7 +300,8 @@ export function notificationsByDay(list: readonly Notification[], timeZone = "UT
   return [...by.entries()].map(([day, items]) => ({ day, items }));
 }
 
-export const NOTIFICATION_TONE: Record<Notification["kind"], Tone> = {
+/** Partial: kinds the backend added later have no tone yet (their chip stays plain). */
+export const NOTIFICATION_TONE: Partial<Record<Notification["kind"], Tone>> = {
   task_assigned: "info",
   task_reminder: "warn",
   mention: "info",

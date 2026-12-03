@@ -16,7 +16,8 @@
     "change_buyer_commitment": "Modifier le prix, la quantité ou les dates convenus avec l’acheteur",
     "delete_data": "Supprimer des données",
     "confirm_memory": "Mémoriser un fait appris par l’IA",
-    "adopt_rule": "Ajouter une règle documentaire suggérée"
+    "adopt_rule": "Ajouter une règle documentaire suggérée",
+    "apply_record_change": "Mettre à jour un enregistrement avec ce que l’IA a lu"
   },
   "recipientClasses": {
     "regular_forwarder": "Transitaires et partenaires logistiques",
@@ -57,7 +58,8 @@
     "low_confidence": "L’IA n’est pas assez sûre pour le faire seule.",
     "conditions_not_met": "Cela dépasse ce que vous avez autorisé à s’exécuter seul.",
     "policy_allows": "Fait pour vous, comme vous l’avez autorisé.",
-    "sent_by_person": "Rédigé et envoyé par une personne."
+    "sent_by_person": "Rédigé et envoyé par une personne.",
+    "allowance_exhausted": "L’allocation d’actions automatiques de ce mois est épuisée, cette action attend donc votre validation."
   },
   "automations": {
     "title": "Automatisations",

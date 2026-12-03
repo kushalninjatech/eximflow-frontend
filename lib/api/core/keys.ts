@@ -34,6 +34,14 @@ export const DOMAIN_OF: Record<SubjectType, string> = {
   customs_declaration: "customs",
   bank_submission: "bank-submissions",
   price_list: "price-lists",
+  outgoing_payment: "outgoing-payments",
+  sample: "samples",
+  goods_receipt: "goods-receipts",
+  lot: "lots",
+  vendor_bill: "vendor-bills",
+  product_certificate: "products",
+  inspection: "inspections",
+  fx_contract: "fx-contracts",
 };
 
 export type SubResource = "audit" | "files" | "comments" | "tasks";
