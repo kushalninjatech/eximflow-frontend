@@ -1,6 +1,6 @@
 // Server-only (uses next/headers). Client components use useT from "@/lib/i18n".
 import { cookies, headers } from "next/headers";
-import { LOCALE_COOKIE, isLocale, matchAcceptLanguage, type Locale, type Namespace } from "./config";
+import { LOCALE_COOKIE, cookieLocale, matchAcceptLanguage, type Locale, type Namespace } from "./config";
 import { loadMessages } from "./messages";
 import { makeTranslator, type T } from "./translator";
 
@@ -10,8 +10,9 @@ import { makeTranslator, type T } from "./translator";
  */
 export async function getLocale(): Promise<Locale> {
   const jar = await cookies();
-  const fromCookie = jar.get(LOCALE_COOKIE)?.value;
-  if (isLocale(fromCookie)) return fromCookie;
+  // Retired values (`zh`, `pt`) migrate to their successors (`zh-Hans`, `pt-BR`).
+  const fromCookie = cookieLocale(jar.get(LOCALE_COOKIE)?.value);
+  if (fromCookie) return fromCookie;
   const h = await headers();
   return matchAcceptLanguage(h.get("accept-language"));
 }
