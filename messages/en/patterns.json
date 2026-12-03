@@ -842,6 +842,17 @@
   },
   "viewsUi": {
     "today": "Today",
+    "toolbar": {
+      "filter": "Filter",
+      "filterActive": "Filter, {count} active",
+      "display": "Display options",
+      "groupBy": "Group by",
+      "showEmpty": "Show empty groups",
+      "savedHint": "Saved as your view for this page. Admins can set the team default in Settings."
+    },
+    "grouped": {
+      "empty": "Nothing here"
+    },
     "board": {
       "stays": "{item} stays in {column}.",
       "moved": "{item} moved to {column}.",
