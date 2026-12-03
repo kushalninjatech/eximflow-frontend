@@ -4,7 +4,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
-import { LOCALES, LOCALE_NAMES, useLocale, useSetLocale, type Locale } from "@/lib/i18n";
+import { LOCALE_NAMES, PICKER_LOCALES, isMachineTranslated, useLocale, useSetLocale, type Locale } from "@/lib/i18n";
 import { useTheme, type Density, type ThemePreference } from "@/lib/theme";
 import { formatZoneName } from "@/lib/format";
 import { ShellIcon, type ShellIconName } from "./nav-icons";
@@ -141,7 +141,7 @@ export function UserMenuBody({ onDone }: { onDone: () => void }) {
               onChange={(e) => setLocale(e.target.value as Locale)}
               className="h-8 w-full appearance-none rounded-control border border-control bg-panel pe-8 ps-8 text-[13px] text-ink outline-none focus:border-action touch:h-11"
             >
-              {LOCALES.map((l) => (
+              {PICKER_LOCALES.map((l) => (
                 <option key={l} value={l}>
                   {LOCALE_NAMES[l]}
                 </option>
@@ -149,6 +149,7 @@ export function UserMenuBody({ onDone }: { onDone: () => void }) {
             </select>
             <ShellIcon name="chevronDown" size={13} className="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-ink-4" />
           </span>
+          {isMachineTranslated(locale) && <span className="text-[11.5px] text-ink-4">{t("language.machineTranslated")}</span>}
         </label>
         <Link href="/settings/profile#time-zone" onClick={onDone} className="flex items-center gap-2 rounded-control text-[12.5px] text-ink-3 hover:text-ink">
           <ShellIcon name="clock" size={14} className="text-ink-4" />
