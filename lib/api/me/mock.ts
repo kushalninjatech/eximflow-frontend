@@ -5,6 +5,7 @@
 import { defineMockOp, type OpResult } from "@/lib/api/core/ops";
 import { mockError, mockResponse, fromNow, DAY } from "@/lib/api/core/mock";
 import type { Schema } from "@/lib/api/core/typed";
+import { listApprovals as listApprovalsMock } from "@/lib/api/approvals/mock/state";
 import { currentDemo, DEMO_IDENTITIES, DEMO_WORKSPACES } from "@/lib/auth/demo";
 import { ROLE_PERMISSIONS } from "@/lib/permissions-map";
 import { mockDefaultEnabled, mockHomePack, mockPackDetails, mockRegistrationTypes } from "./packs-fixtures";
@@ -145,6 +146,8 @@ export function registerMeMocks(): void {
   registered = true;
 
   defineMockOp("me", () => mockResponse(mockMe()));
+
+  defineMockOp("get_my_nav_counts", () => mockResponse({ approvals: listApprovalsMock({ status: "pending" }).counts.all, inbox: 14, tasks: 6 }));
 
   defineMockOp("update_me", ({ body }) => {
     const { identity } = who();
