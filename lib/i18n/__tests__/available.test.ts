@@ -28,7 +28,7 @@ import { completeLocales, generate } from "@/scripts/gen-locales.mjs";
 const NOTE = "Machine-translated — review in progress";
 
 function inLocale(locale: (typeof LOCALES)[number], messages: Messages, children: ReactNode) {
-  return createElement(Providers, null, createElement(I18nProvider, { locale, messages }, children));
+  return createElement(Providers, { children: createElement(I18nProvider, { locale, messages, children }) });
 }
 
 function optionNames(select: HTMLElement) {
