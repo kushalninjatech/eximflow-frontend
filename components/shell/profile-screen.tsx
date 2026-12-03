@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn";
 import { TextInput } from "@/components/ui/text-input";
 import { errorMessage } from "@/lib/api/core";
 import { formatDate, formatMoney, formatNumber, formatTime, formatZoneName, monthName, weekdayNames } from "@/lib/format";
-import { LOCALE_NAMES, PICKER_LOCALES, isMachineTranslated, useT as useAppT, type Locale } from "@/lib/i18n";
+import { isInProgress, isMachineTranslated, useT as useAppT, type Locale } from "@/lib/i18n";
 import { useTheme, type Density, type ThemePreference } from "@/lib/theme";
 import { useNow } from "@/lib/use-now";
 import { useMe, usePreferences, useUpdateMe } from "@/lib/api/me";
@@ -17,7 +17,7 @@ import { ShellIcon, type ShellIconName } from "./nav-icons";
 import { PageBody, PageHeader } from "./panel";
 import { getPushState, subscribeToPush, unsubscribeFromPush, type PushState } from "./pwa";
 import { useUnsavedWork } from "./system-banners";
-import { Avatar } from "./user-menu";
+import { Avatar, LanguageOptions } from "./user-menu";
 import { useT } from "./i18n";
 
 function Section({ id, title, body, children }: { id?: string; title: string; body?: string; children: ReactNode }) {
@@ -202,12 +202,9 @@ function RegionSection() {
           onChange={(e) => setLocale(e.target.value as Locale)}
           className="h-10 rounded-control border border-control bg-panel px-3 text-[14px] text-ink outline-none focus:border-action touch:h-11"
         >
-          {PICKER_LOCALES.map((l) => (
-            <option key={l} value={l}>
-              {LOCALE_NAMES[l]}
-            </option>
-          ))}
+          <LanguageOptions current={locale} />
         </select>
+        {isInProgress(locale) && <span className="text-[12.5px] font-medium text-ink-3">{t("language.inProgress")}</span>}
         {isMachineTranslated(locale) && <span className="text-[12.5px] font-medium text-ink-3">{tSettings("language.machineTranslated")}</span>}
         <span className="text-[12.5px] text-ink-4">{t("profile.languageHint")}</span>
       </label>

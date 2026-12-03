@@ -646,6 +646,7 @@
     "formatsSample": "Exemple"
   },
   "language": {
-    "machineTranslated": "Traduction automatique — relecture en cours"
+    "machineTranslated": "Traduction automatique — relecture en cours",
+    "inProgress": "Traduction en cours — une partie du texte en anglais"
   }
 }

@@ -71,6 +71,19 @@ export const PSEUDO_LOCALES: readonly Locale[] = ["en-XA", "ar-XB"];
  */
 export const PICKER_LOCALES: readonly Locale[] = LOCALES.filter((l) => l === DEFAULT_LOCALE || AVAILABLE_LOCALES.includes(l));
 
+/** True when the picker offers this locale: English or a complete locale. */
+export function isOffered(locale: Locale): boolean {
+  return PICKER_LOCALES.includes(locale);
+}
+
+/**
+ * True for a locale someone can be on (cookie, Accept-Language, /me) that the picker doesn't offer yet: some of its
+ * text is still English. The picker shows it as the current value, marked in progress, without listing it.
+ */
+export function isInProgress(locale: Locale): boolean {
+  return !isOffered(locale) && !PSEUDO_LOCALES.includes(locale);
+}
+
 /** True when a locale's catalogue was machine-translated (`messages/<locale>/_meta.json`): shown to people as such. */
 export function isMachineTranslated(locale: Locale): boolean {
   return TRANSLATION_META[locale]?.source === "machine";

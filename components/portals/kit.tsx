@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { Flag, Select, formatBytes } from "@/components/ui";
 import { IconCheck, IconDoc, IconDownload } from "@/components/ui/icons";
-import { LOCALE_NAMES, PICKER_LOCALES, isMachineTranslated, useLocale, useSetLocale, useT, type Locale } from "@/lib/i18n";
+import { LOCALE_NAMES, PICKER_LOCALES, isMachineTranslated, isOffered, useLocale, useSetLocale, useT, type Locale } from "@/lib/i18n";
 import { formatDate, formatDateTime } from "@/lib/format";
 import type { MilestoneCode } from "@/lib/api/share-links/types";
 import type { TimelineStep } from "@/lib/api/share-links/logic";
@@ -43,6 +43,8 @@ export function LanguageSwitch({ className }: { className?: string }) {
       value={locale}
       onChange={(v) => setLocale(v as Locale)}
       options={PICKER_LOCALES.map((l) => ({ value: l, label: LOCALE_NAMES[l], description: isMachineTranslated(l) ? tShell("language.machineTranslated") : undefined }))}
+      // A current locale the switch doesn't offer (cookie, Accept-Language) names itself on the button, so picking English is a change.
+      placeholder={isOffered(locale) ? undefined : LOCALE_NAMES[locale]}
       className={cn("w-36", className)}
     />
   );

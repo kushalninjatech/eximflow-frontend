@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { createElement, type ComponentProps, type FunctionComponent, type ReactNode } from "react";
-import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn(), push: vi.fn(), replace: vi.fn() }), usePathname: () => "/settings/profile", useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/components/shell/session", () => ({
@@ -16,16 +16,18 @@ vi.mock("@/components/shell/session", () => ({
 vi.mock("@/messages/ja", () => ({ default: { common: { actions: { save: "変更を保存" } }, shell: { userMenu: { language: "言語" } } } }));
 
 import { AVAILABLE_LOCALES } from "@/lib/i18n/available.gen";
-import { LOCALES, LOCALE_NAMES, PICKER_LOCALES, cookieLocale, isMachineTranslated } from "@/lib/i18n/config";
+import { LOCALES, LOCALE_NAMES, PICKER_LOCALES, cookieLocale, isInProgress, isMachineTranslated, isOffered } from "@/lib/i18n/config";
 import { enMessages, loadMessages, type Messages } from "@/lib/i18n/messages";
 import { makeTranslator } from "@/lib/i18n/translator";
 import { I18nProvider } from "@/lib/i18n/provider";
 import { UserMenuBody } from "@/components/shell/user-menu";
 import { ProfileScreen } from "@/components/shell/profile-screen";
+import { LanguageSwitch } from "@/components/portals/kit";
 import { Providers } from "@/components/ui/__tests__/helpers";
 import { completeLocales, generate } from "@/scripts/gen-locales.mjs";
 
 const NOTE = "Machine-translated — review in progress";
+const IN_PROGRESS = "Translation in progress — some text in English";
 
 // createElement takes children as arguments; these views of the wrappers make `children` optional in props.
 const Wrap = Providers as unknown as FunctionComponent<{ children?: ReactNode }>;
@@ -108,5 +110,101 @@ describe("AC4 machine-translated locales say so", () => {
     render(inLocale("ja", ja, createElement(ProfileScreen)));
     // ja has no settings namespace yet: the English note shows.
     expect(await screen.findByText(NOTE)).toBeInTheDocument();
+  });
+});
+
+function localeCookie() {
+  return document.cookie.match(/(?:^|; )ef_locale=([^;]*)/)?.[1] ?? null;
+}
+
+function shownName(select: HTMLElement) {
+  return (select as HTMLSelectElement).selectedOptions[0]?.textContent ?? null;
+}
+
+describe("AC3 a locale the picker doesn't offer still shows as the current one", () => {
+  beforeEach(() => {
+    document.cookie = "ef_locale=; path=/; max-age=0";
+  });
+
+  it("tells offered, in-progress and pseudo-locales apart", () => {
+    expect(isOffered("en")).toBe(true);
+    expect(isOffered("es")).toBe(true);
+    expect(isOffered("ja")).toBe(false);
+    expect(isInProgress("ja")).toBe(true);
+    expect(isInProgress("es")).toBe(false);
+    expect(isInProgress("en-XA")).toBe(false);
+  });
+
+  it.each([
+    ["user menu", () => createElement(UserMenuBody, { onDone: () => {} })],
+    ["Settings › Profile", () => createElement(ProfileScreen)],
+  ] as const)("%s: shows 日本語 (not English), marks it in progress, still doesn't list it, and switches back to English", async (_, view) => {
+    const ja = await loadMessages("ja");
+    render(inLocale("ja", ja, view()));
+    const picker = screen.getAllByRole("combobox")[0] as HTMLSelectElement;
+    expect(picker.value).toBe("ja");
+    expect(shownName(picker)).toBe(LOCALE_NAMES.ja);
+    expect(optionNames(picker)).toEqual(["English", "Español", "Français", "العربية"]);
+    expect(screen.getByText(IN_PROGRESS)).toBeInTheDocument();
+
+    fireEvent.change(picker, { target: { value: "en" } });
+    expect(localeCookie()).toBe("en");
+  });
+
+  it("shows a pseudo-locale set by cookie as itself, without the in-progress note", () => {
+    render(inLocale("en-XA", enMessages, createElement(UserMenuBody, { onDone: () => {} })));
+    const picker = screen.getAllByRole("combobox")[0] as HTMLSelectElement;
+    expect(picker.value).toBe("en-XA");
+    expect(shownName(picker)).toBe(LOCALE_NAMES["en-XA"]);
+    expect(screen.queryByText(IN_PROGRESS)).toBeNull();
+  });
+
+  it("an offered locale shows no in-progress note", () => {
+    render(inLocale("en", enMessages, createElement(UserMenuBody, { onDone: () => {} })));
+    const picker = screen.getByRole("combobox", { name: /Language/ }) as HTMLSelectElement;
+    expect(shownName(picker)).toBe("English");
+    expect(screen.queryByText(IN_PROGRESS)).toBeNull();
+  });
+});
+
+describe("AC4 the note sits with each machine-translated name in the picker, before switching", () => {
+  it.each([
+    ["user menu", () => createElement(UserMenuBody, { onDone: () => {} }), /Language/],
+    ["Settings › Profile", () => createElement(ProfileScreen), /^Language/],
+  ] as const)("%s, in English: Español, Français and العربية are grouped under the note; English isn't", (_, view, name) => {
+    render(inLocale("en", enMessages, view()));
+    const picker = screen.getByRole("combobox", { name });
+    const group = within(picker).getByRole("group", { name: NOTE });
+    expect(within(group).getAllByRole("option").map((o) => o.textContent)).toEqual(["Español", "Français", "العربية"]);
+    expect(optionNames(picker)[0]).toBe("English");
+  });
+});
+
+describe("AC3 and AC4 in the portal language switch", () => {
+  beforeEach(() => {
+    document.cookie = "ef_locale=; path=/; max-age=0";
+  });
+
+  function openSwitch(locale: (typeof LOCALES)[number], messages: Messages) {
+    render(inLocale(locale, messages, createElement(LanguageSwitch)));
+    const button = screen.getByRole("combobox");
+    fireEvent.click(button);
+    return { button, options: within(screen.getByRole("listbox")).getAllByRole("option") };
+  }
+
+  it("offers English and the complete locales, the note under each machine-translated name", () => {
+    const { button, options } = openSwitch("en", enMessages);
+    expect(button).toHaveTextContent("English");
+    expect(options.map((o) => o.textContent)).toEqual(["English", `Español${NOTE}`, `Français${NOTE}`, `العربية${NOTE}`]);
+  });
+
+  it("names an unoffered current locale on the button without listing it, and switches back to English", async () => {
+    const ja = await loadMessages("ja");
+    const { button, options } = openSwitch("ja", ja);
+    expect(button).toHaveTextContent(LOCALE_NAMES.ja);
+    expect(options.map((o) => o.textContent)).toEqual(["English", `Español${NOTE}`, `Français${NOTE}`, `العربية${NOTE}`]);
+
+    fireEvent.click(options[0]);
+    expect(localeCookie()).toBe("en");
   });
 });

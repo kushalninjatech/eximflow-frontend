@@ -646,6 +646,7 @@
     "formatsSample": "مثال"
   },
   "language": {
-    "machineTranslated": "ترجمة آلية — المراجعة جارية"
+    "machineTranslated": "ترجمة آلية — المراجعة جارية",
+    "inProgress": "الترجمة جارية — بعض النصوص بالإنجليزية"
   }
 }
