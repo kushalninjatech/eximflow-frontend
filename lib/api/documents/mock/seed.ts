@@ -285,7 +285,7 @@ function receivedFields(spec: RecvSpec, s: ShipmentSpec, docId: string, now: num
   return out;
 }
 
-export function extractionFor(docId: string, docType: string, fields: readonly FieldRow[], status: ExtractionStatus, createdAt: string, opts: { trigger?: "rendered" | "manual"; finished?: boolean } = {}): ExtractionRun {
+export function extractionFor(docId: string, docType: string, fields: readonly FieldRow[], status: ExtractionStatus, createdAt: string, opts: { trigger?: ExtractionRun["trigger"]; finished?: boolean } = {}): ExtractionRun {
   const done = opts.finished ?? !(status === "queued" || status === "running");
   return {
     id: uid(`extraction:${docId}:${createdAt}`),

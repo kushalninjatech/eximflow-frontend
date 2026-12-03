@@ -625,6 +625,10 @@
       "products": "products",
       "contacts": "contacts"
     },
+    "unavailable": {
+      "title": "This import can't be opened here yet",
+      "body": "{file} imports records this screen doesn't handle yet. Nothing in it has been changed."
+    },
     "title": "Import {noun}",
     "steps": "Import steps",
     "stepOf": "Step {n} of {count}",

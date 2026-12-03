@@ -1042,7 +1042,7 @@ export function paymentSuggestions(id: string): SuggestionList {
   return { label, payment: paymentRead(p), suggestions };
 }
 
-function filingFacts(r: RealisationRec, inv: InvoiceRec, payment: PaymentRec): FilingFacts {
+function filingFacts(r: RealisationRec, inv: InvoiceRec, payment: PaymentRec | null): FilingFacts {
   const c = customer(inv.customer_id);
   return {
     declaration_ref: r.declaration_ref,
@@ -1053,7 +1053,7 @@ function filingFacts(r: RealisationRec, inv: InvoiceRec, payment: PaymentRec): F
     invoice_amount: D.roundMoney(inv.total, inv.currency),
     realised_amount: r.amount ?? "0",
     realised_on: r.realised_on,
-    payment_reference: payment.bank_reference,
+    payment_reference: payment?.bank_reference ?? null,
     bank_advice_ref: null,
     buyer_name: c?.name ?? null,
     buyer_country: c?.country ?? null,
@@ -1270,7 +1270,8 @@ export function recordStage(id: string, body: StageRecord, ifMatch?: string | nu
   const p = stageProblem(r, body.stage, scheme);
   if (p) raise(p);
   const inv = findInvoice(r.invoice_id);
-  const payment = findPayment(r.payment_id);
+  // An opening realisation (imported, ADR 0114) has no payment recorded here.
+  const payment = r.payment_id ? findPayment(r.payment_id) : null;
   const next = applyStage({ ...realisationRead(r), amount: r.amount }, body, scheme!, today(), filingFacts(r, inv, payment));
   Object.assign(r, { ...next, allocation_id: r.allocation_id });
   delete (r as Partial<Realisation>).amounts_visible;
@@ -1626,6 +1627,7 @@ export function createIncentive(body: IncentiveCreate, at?: string): Incentive {
     pack_code: WORKSPACE.pack,
     programme_code: programme.code,
     programme_name: programme.name,
+    programme_kind: programme.kind,
     shipment_id: s.id,
     invoice_id: invoice?.id ?? null,
     customs_declaration_id: body.customs_declaration_id ?? (body.declaration_ref ? null : s.declaration_id),

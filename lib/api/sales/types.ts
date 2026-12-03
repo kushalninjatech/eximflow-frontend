@@ -78,7 +78,7 @@ export type ShipmentRead = Schema<"ShipmentRead">;
 export type SalesOrderBoard = Schema<"Board_SalesOrderRead_">;
 export type SalesOrderPage = Schema<"Page_SalesOrderRead_">;
 export type PaymentMethod = Schema<"app__core__order_constants__PaymentMethod">;
-export type TransportMode = Schema<"TransportMode">;
+export type TransportMode = Schema<"app__core__shipment_constants__TransportMode">;
 
 // Pipeline, follow-ups, documents
 export type Pipeline = Schema<"Pipeline">;

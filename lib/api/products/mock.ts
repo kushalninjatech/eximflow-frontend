@@ -361,6 +361,8 @@ function classificationRead(row: StoredClassification, product: ProductDetail, d
         valid_from: "2026-04-01",
         valid_to: "2027-03-31",
         verified: true,
+        // Automatic costing uses verified rates only (backend ADR 0126).
+        used_in_costing: true,
         sources: ["Synthetic schedule for the demo workspace"],
         notes: [],
       });

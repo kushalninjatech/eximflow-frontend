@@ -23,6 +23,7 @@ export const ACTION_LABELS: Record<ActionType, string> = {
   delete_data: "Delete data",
   confirm_memory: "Remember a fact learned by AI",
   adopt_rule: "Add a suggested document rule",
+  apply_record_change: "Update a record with what AI read",
 };
 
 export const RECIPIENT_CLASS_LABELS: Record<RecipientClass, string> = {
@@ -62,6 +63,7 @@ export const ROUTE_REASON_LABELS: Record<RouteReason, string> = {
   conditions_not_met: "This falls outside what you allowed to run on its own.",
   policy_allows: "Done for you, as you allowed.",
   sent_by_person: "Written and sent by a person.",
+  allowance_exhausted: "This month's allowance for automatic actions is used up, so this waits for you.",
 };
 
 export const AUTOMATION_NAMES: Record<AutomationKey, string> = {

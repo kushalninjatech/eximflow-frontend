@@ -310,8 +310,11 @@ export interface ReportExportRequest {
   saved_view_id?: string | null;
 }
 
-/** An export job (`ExportRead`) for a report: `resource` is `report:<key>` and PDF is allowed. */
-export type ReportExportJob = Omit<Schema<"ExportRead">, "resource" | "format"> & {
+/**
+ * An export job (`ExportRead`) for a report: `resource` is `report:<key>` and PDF is allowed. `report` is this
+ * catalogue's key (the contract's `ReportKey` names fewer reports, some differently).
+ */
+export type ReportExportJob = Omit<Schema<"ExportRead">, "resource" | "format" | "report"> & {
   resource: string;
   report: ReportKey;
   format: ReportExportFormat;

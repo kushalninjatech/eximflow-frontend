@@ -415,6 +415,7 @@ function salesOrder(s: SoSpec, quotes: Quotation[]): SalesOrder {
     supplier_id: l.supplier_id ?? null,
     quotation_line_id: q ? l.id : null,
     cancelled_qty: "0",
+    opening_shipped_qty: "0",
     line_amount: null,
     line_discount: null,
     line_total: null,

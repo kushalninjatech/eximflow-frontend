@@ -24,7 +24,7 @@ export type ShipmentPhase = Schema<"ShipmentPhase">;
 export type ShipmentStage = Schema<"ShipmentStage">;
 export type ShipmentStatus = Schema<"ShipmentStatus">;
 export type TradeDirection = Schema<"TradeDirection">;
-export type TransportMode = Schema<"TransportMode">;
+export type TransportMode = Schema<"app__core__shipment_constants__TransportMode">;
 export type Incoterm = Schema<"app__core__shipment_constants__IncotermCode">;
 export type PaymentMethod = Schema<"app__core__shipment_constants__PaymentMethod">;
 export type PackingMaterial = Schema<"app__core__shipment_constants__PackingMaterial">;
@@ -34,7 +34,7 @@ export type RiskLevel = Schema<"RiskLevel">;
 export type RiskReason = Schema<"RiskReasonRead">;
 export type MoneyAmount = Schema<"MoneyAmount">;
 export type MoneyTotal = Schema<"app__schemas__shipment__MoneyTotal">;
-export type DeadlineRead = Schema<"DeadlineRead">;
+export type DeadlineRead = Schema<"app__schemas__shipment_execution__DeadlineRead">;
 export type DeadlineKind = Schema<"DeadlineKind">;
 export type ProductCategory = Schema<"ProductCategory">;
 

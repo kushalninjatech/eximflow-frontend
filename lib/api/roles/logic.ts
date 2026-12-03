@@ -92,6 +92,8 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   "bank:verify": "Verify party bank accounts",
   "records:archived": "See and restore archived records",
   "documents:finalize": "Finalise documents",
+  "screening:decide": "Clear or confirm sanctions screening matches",
+  "screening:authorise": "Authorise a trade with a confirmed sanctions match",
 };
 
 /** Permission groups for the SET-07 matrix (rows grouped under a heading). */

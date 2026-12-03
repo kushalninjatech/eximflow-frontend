@@ -80,6 +80,7 @@ function tenant(ws: (typeof DEMO_WORKSPACES)[number]): Schema<"TenantRead"> {
     has_letterhead: false,
     registered_address: null,
     signatories: [],
+    require_two_factor: false,
   };
 }
 
@@ -100,22 +101,31 @@ export function mockMe(): OpResult<"me"> {
   };
 }
 
+/** Backend `AI_MODE_LABELS` and `SHADOW_FEATURES` (features whose jobs can run in shadow). The mock runs everything on or off. */
+const MODE_LABELS: Record<AiFeature["mode"], string> = { off: "Off", shadow: "Measuring in the background", on: "On" };
+const SHADOW_SUPPORTED: ReadonlySet<AiFeatureKey> = new Set<AiFeatureKey>(["smart_inbox", "document_reading", "follow_ups", "freight_quotes", "live_tracking", "collections"]);
+
 function feature(key: AiFeatureKey, name: string, description: string, manual: string): AiFeature {
   const own = state.features.get(key) ?? true;
   const ws = state.workspaceAi && !readEnvAiOff();
   const reason: AiFeature["reason"] = !ws ? "ai_off_for_workspace" : !own ? "feature_off_for_workspace" : "on";
   const label = reason === "on" ? "On" : reason === "ai_off_for_workspace" ? "AI is off for this workspace" : `${name} is off for this workspace`;
-  return { key, name, description, manual, enabled: ws && own, reason, reason_label: label, deployment_enabled: true, workspace_enabled: own, can_enable: true, updated_at: null, updated_by: null };
+  const mode = ws && own ? "on" : "off";
+  return { key, name, description, manual, enabled: ws && own, mode, mode_label: MODE_LABELS[mode], reason, reason_label: label, deployment_enabled: true, deployment_mode: "on", workspace_enabled: own, workspace_mode: own ? "on" : "off", can_enable: true, shadow_supported: SHADOW_SUPPORTED.has(key), updated_at: null, updated_by: null };
 }
 
 export function mockAiFeatures(): OpResult<"list_ai_features"> {
   const ws = state.workspaceAi && !readEnvAiOff();
   return {
     enabled: ws,
+    mode: ws ? "on" : "off",
+    mode_label: MODE_LABELS[ws ? "on" : "off"],
     reason: ws ? "on" : "ai_off_for_workspace",
     reason_label: ws ? "On" : "AI is off for this workspace",
     deployment_enabled: true,
+    deployment_mode: "on",
     workspace_enabled: ws,
+    workspace_mode: ws ? "on" : "off",
     features: AI_FEATURES.map(([k, n, d, m]) => feature(k, n, d, m)),
   };
 }
@@ -175,6 +185,11 @@ export function registerMeMocks(): void {
       realises_proceeds: d.realises_proceeds,
       incentive_programmes: d.incentive_programmes,
       parameters: d.parameters,
+      capabilities: d.capabilities,
+      tier: d.tier,
+      tier_label: d.tier_label,
+      facts_verified: d.facts_verified,
+      facts_to_verify: d.facts_to_verify,
     }));
     return mockResponse({ home, enabled: [...enabled], items });
   });

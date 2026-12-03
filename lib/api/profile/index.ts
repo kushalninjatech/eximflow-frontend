@@ -27,6 +27,9 @@ const KIND_LABEL: Record<NotificationKind, string> = {
   payment_overdue: "Overdue payments",
   shipment_alert: "Shipment alerts",
   export_ready: "Exports ready to download",
+  ai_allowance: "AI allowances",
+  expiry_reminder: "KYC files and registrations expiring",
+  integration_failed: "Integrations that stopped working",
 };
 
 function seedPrefs(): NotificationPreferences {

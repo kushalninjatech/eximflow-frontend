@@ -321,8 +321,8 @@ export function scrutinyClauses(
 /** The decision on a clause no longer applies when the clause text changed since (an edit, an amendment). */
 export const isStale = (clauseText: string, decidedOnText: string | null | undefined) => decidedOnText !== null && decidedOnText !== undefined && decidedOnText !== clauseText;
 
-/** Counts as the backend makes them: stale decisions count as pending. */
-export function scrutinySummary(items: readonly Pick<ScrutinyItem, "decision" | "stale">[]): ScrutinySummary {
+/** Decision counts as the backend makes them: stale decisions count as pending. (`deviations` comes from the terms-sheet check.) */
+export function scrutinySummary(items: readonly Pick<ScrutinyItem, "decision" | "stale">[]): Omit<ScrutinySummary, "deviations"> {
   const counted = items.filter((i) => i.decision !== null && !i.stale);
   return {
     total: items.length,

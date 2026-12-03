@@ -326,7 +326,10 @@ const SPECS: Spec[] = [
 const partyId = (key: string) => uid(`party:${key}`);
 export const PARTY_IDS = Object.fromEntries(SPECS.map((s) => [s.key, partyId(s.key)])) as Record<string, string>;
 
-function buildParty(s: Spec): Party {
+/** A party as the mock stores it: registrations as written. The API assesses them on every read (`TaxIdRead`). */
+export type StoredParty = Omit<Party, "tax_ids"> & { tax_ids: TaxId[] };
+
+function buildParty(s: Spec): StoredParty {
   const created = fromNow(-s.createdDaysAgo * DAY);
   return {
     id: partyId(s.key),
@@ -701,7 +704,7 @@ function buildCreditLimits(): PartyCreditLimit[] {
 /* ---------------- the seed ---------------- */
 
 export interface PartiesSeed {
-  parties: Party[];
+  parties: StoredParty[];
   contacts: ContactRecord[];
   addresses: AddressRecord[];
   bankAccounts: BankRecord[];

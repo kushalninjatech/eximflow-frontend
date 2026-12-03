@@ -169,6 +169,9 @@ export function buildLc(o: {
     conditions: [],
     balance: null,
     utilised_amount: null,
+    // Opened here, so nothing was drawn before the workspace started (an imported open LC would carry these).
+    opening_drawn_amount: "0.0000",
+    opening_settled_amount: "0.0000",
     days_to_expiry: null,
     days_to_latest_shipment: null,
   } as unknown as LetterOfCredit;

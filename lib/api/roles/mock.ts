@@ -31,6 +31,7 @@ function roleInfos(): RoleInfo[] {
     const perms = permissionsFor(role);
     return {
       role,
+      kind: "fixed",
       label: ROLE_LABELS[role],
       description: ROLE_DESCRIPTIONS[role],
       member_count: members.filter((m) => m.role === role).length,
