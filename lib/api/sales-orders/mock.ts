@@ -358,6 +358,8 @@ function fulfilment(id: string): Fulfilment {
       cancelled: cancelled.toString(),
       allocated: allocated.toString(),
       shipped: shipped.toString(),
+      // Orders started here; an imported open order would carry what shipped before.
+      opening_shipped: "0",
       balance: dec(ln.quantity).sub(cancelled).sub(shipped).toString(),
       unallocated: dec(ln.quantity).sub(cancelled).sub(allocated).toString(),
       purchased: bought.toString(),
@@ -533,7 +535,7 @@ function createPurchaseOrders(id: string, body: PurchaseOrderSplitRequest | null
       const now = nowIso();
       const poLines = lines.map((l, i) => {
         const amount = dec(l.quantity).mul(l.unit_cost as string).round(digits).toFixed(digits);
-        return { id: newId(), line_no: i + 1, sales_order_line_id: l.id, product_id: l.product_id, description: l.description, quantity: l.quantity, unit: l.unit, packing: l.packing, unit_price: l.unit_cost ?? null, discount_pct: "0", line_amount: amount, line_discount: Dec.ZERO.toFixed(digits), line_total: amount };
+        return { id: newId(), line_no: i + 1, sales_order_line_id: l.id, product_id: l.product_id, description: l.description, quantity: l.quantity, unit: l.unit, packing: l.packing, unit_price: l.unit_cost ?? null, discount_pct: "0", line_amount: amount, line_discount: Dec.ZERO.toFixed(digits), line_total: amount, received_qty: "0", accepted_qty: "0", rejected_qty: "0", balance_qty: l.quantity };
       });
       const total = sum(poLines.map((l) => l.line_total)).toFixed(digits);
       const po: PurchaseOrderDetail = {
@@ -555,6 +557,7 @@ function createPurchaseOrders(id: string, body: PurchaseOrderSplitRequest | null
         notes: null,
         lines: poLines,
         document: null,
+        receipt_status: "not_received",
         freight_amount: null,
         insurance_amount: null,
         insurance_rate_pct: null,

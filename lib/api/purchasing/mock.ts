@@ -195,8 +195,13 @@ function detail(o: StoredPo): PurchaseOrderDetail {
     line_discount: visible ? (lineResults[i]?.discount ?? null) : null,
     line_total: visible ? (lineResults[i]?.net ?? null) : null,
     sales_order_line_id: l.sales_order_line_id,
+    // Goods receipts live in the stock mock; here nothing is received yet (balance = ordered - accepted).
+    received_qty: "0",
+    accepted_qty: "0",
+    rejected_qty: "0",
+    balance_qty: l.quantity,
   }));
-  return { ...read(o), lines, document: poDocuments.get(o.id) ?? null };
+  return { ...read(o), lines, document: poDocuments.get(o.id) ?? null, receipt_status: "not_received" };
 }
 
 function filtered(q: PurchaseOrderListParams): StoredPo[] {

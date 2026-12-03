@@ -270,12 +270,24 @@ function detail(s: PackSeed, enabled: readonly string[], home: string): Detail {
     declarations: s.declarations.map(([code, name]) => ({ code, name })),
     registrations: (s.registrations ?? []).map(({ code, name }) => ({ code, name })),
     customs_systems: s.customs ?? [],
-    programmes: (s.programmes ?? []).map(([code, name, declaration_fields]) => ({ code, name, declaration_fields })),
+    // The mock describes each programme by name only: no claim windows, steps or relief, and no kind beyond "incentive".
+    programmes: (s.programmes ?? []).map(([code, name, declaration_fields]) => ({ code, name, declaration_fields, kind: "incentive", direction: "export", effective_from: null, effective_to: null, in_force: true, windows: [], claim_types: [], steps: [], records: [], relief: null, notes: [], sources: [], verified: true, verify: null })),
     realisation: s.realisation ?? null,
     remittance: s.remittance ?? null,
     parameters_list: [],
     notes: [],
     sources: [],
+    // Pack depth, calendars, numbering and the rest are computed by the backend from pack data the mock doesn't carry.
+    capabilities: [],
+    advance_filings: [],
+    calendar: [],
+    customs_value: [],
+    document_languages: [],
+    e_invoice: [],
+    numbering: [],
+    residency: null,
+    retention: [],
+    tax_treatments: [],
   };
 }
 

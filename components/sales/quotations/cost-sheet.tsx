@@ -75,7 +75,7 @@ function toPut(st: SheetState, apply: boolean) {
     fx_rates: st.fx.filter((f) => f.base && f.quote && f.rate).map((f) => ({ base: f.base.toUpperCase(), quote: f.quote.toUpperCase(), rate: f.rate })),
     incentives: Object.entries(st.incentives)
       .filter(([, r]) => r.trim())
-      .map(([code, rate_pct]) => ({ code, rate_pct })),
+      .map(([code, rate_pct]) => ({ code, rate_pct, source: "manual" as const, confirm_unverified: false })),
     margin_pct: orNull(st.margin_pct),
     target_incoterm: (orNull(st.target_incoterm) as IncotermCode | null) ?? null,
   };

@@ -15,14 +15,14 @@ import { bankIssueText, hasAccountIdentifier, isPayable, last4, MASKED_FIELDS, m
 import { CONTACT_ISSUE_TEXT, validateContact } from "../logic/contacts";
 import { ADDRESS_ISSUE_TEXT, validateAddress } from "../logic/addresses";
 import { comparePartiesByName, groupKeys, groupLabel, matchesQuery, PARTY_ISSUE_TEXT, PARTY_ROLES, validateParty, type PartyIssueCode } from "../logic/party";
-import { taxIdIssueText, type TaxIdIssueCode } from "../logic/tax-ids";
+import { taxIdIssueText, unassessedTaxId, type TaxIdIssueCode } from "../logic/tax-ids";
 import { RULE_ISSUE_TEXT, validateRule } from "../logic/document-requirements";
 import { decided, sortFacts } from "../logic/memory";
 import { activeLimit, computeExposure, CREDIT_ISSUE_TEXT, limitStatus, today, validateCreditLimit } from "../logic/credit";
 import { mergedParty, mergeRefusal, MERGE_REFUSAL_TEXT } from "../logic/merge";
 import { SCREENING_ISSUE_TEXT, validateScreening } from "../logic/screening";
 import { sortContacts } from "../logic/contacts";
-import { EMPTY_FIGURES, partiesSeed, type AddressRecord, type BankRecord, type ContactRecord, type Figures, type PartiesSeed } from "./fixtures";
+import { EMPTY_FIGURES, partiesSeed, type AddressRecord, type BankRecord, type ContactRecord, type Figures, type PartiesSeed, type StoredParty } from "./fixtures";
 import { currentDemo, DEMO_IDENTITIES, type DemoIdentity, type DemoSubject } from "@/lib/auth/demo";
 import { ROLE_PERMISSIONS, type Role } from "@/lib/permissions-map";
 import { newId } from "./ids";
@@ -92,7 +92,7 @@ export function partiesMockActor(): MockActor {
 
 function build(seed: PartiesSeed) {
   return {
-    parties: createMockStore<Party>(seed.parties, { label: "Party" }),
+    parties: createMockStore<StoredParty>(seed.parties, { label: "Party" }),
     bank: createMockStore<BankRecord>(seed.bankAccounts, { label: "Bank account" }),
     rules: createMockStore<DocumentRequirement>(seed.rules, { label: "Document rule" }),
     facts: createMockStore<LearnedFact>(seed.facts, { label: "Learned fact" }),
@@ -141,10 +141,13 @@ function partyIssueText(code: string, params?: Record<string, string>): string {
   return code.startsWith("tax_id") ? taxIdIssueText(code as TaxIdIssueCode, params) : PARTY_ISSUE_TEXT[code as PartyIssueCode] ?? "Check this field.";
 }
 
+/** A stored party as the API reads it: each registration with its pack assessment (the mock doesn't assess). */
+const readParty = (p: StoredParty): Party => ({ ...p, tax_ids: p.tax_ids.map(unassessedTaxId) });
+
 /** The party for a read (archived parties stay readable). */
 function party(partyId: string): Party {
   if (!db.parties.has(partyId)) notFound("Party");
-  return db.parties.get(partyId);
+  return readParty(db.parties.get(partyId));
 }
 
 /** The party for a write to it or its children: 409 when archived (restore it first). */
@@ -184,6 +187,7 @@ function filtered(filters: PartyFilters, forceInactive = false): Party[] {
   if (filters.include_archived) need("records:archived", "Only owners and admins can see archived records.");
   return db.parties
     .list({ includeArchived: !!filters.include_archived })
+    .map(readParty)
     .filter((p) => (filters.include_inactive || forceInactive ? true : p.is_active))
     .filter((p) => !filters.role || p.roles.includes(filters.role))
     .filter((p) => !filters.country || p.country === filters.country.toUpperCase())
@@ -259,7 +263,7 @@ export function createParty(body: PartyCreate, idempotencyKey?: string): Party {
       version: 1,
     });
     emit("party.created", "party", created.id, { legal_name: created.legal_name, roles: created.roles });
-    return created;
+    return readParty(created);
   });
 }
 
@@ -299,7 +303,7 @@ export function updateParty(partyId: string, body: PartyUpdate, ifMatch?: string
     Object.keys(patch).map((k) => ({ field: k, label: auditLabel(k), old: (current as Record<string, unknown>)[k] ?? null, new: (patch as Record<string, unknown>)[k] ?? null })),
     { actor: actingAs().id },
   );
-  return saved;
+  return readParty(saved);
 }
 
 export function archiveParty(partyId: string, ifMatch?: string): void {
@@ -322,7 +326,7 @@ export function restoreParty(partyId: string): Party {
   if (!p.archived_at) fail(400, "Not archived", "This record isn't archived.", { code: "not_archived" });
   const restored = db.parties.restore(partyId);
   emit("party.restored", "party", partyId, { legal_name: p.legal_name });
-  return restored;
+  return readParty(restored);
 }
 
 function figures(partyId: string): Figures {
@@ -839,7 +843,7 @@ export function mergeParties(partyId: string, body: PartyMergeRequest, idempoten
     db.figures[duplicate.id] = { ...EMPTY_FIGURES };
     db.parties.update(duplicate.id, { notes: [duplicate.notes, `Merged into ${survivor.legal_name}.`].filter(Boolean).join("\n") });
     db.parties.archive(duplicate.id);
-    return { party: saved, merged_party_id: duplicate.id, repointed, contacts_moved: contactsMoved, addresses_moved: addressesMoved, bank_accounts_moved: banksMoved };
+    return { party: readParty(saved), merged_party_id: duplicate.id, repointed, contacts_moved: contactsMoved, addresses_moved: addressesMoved, bank_accounts_moved: banksMoved };
   });
 }
 
@@ -934,5 +938,5 @@ export function partyExposure(partyId: string): PartyExposure {
 
 /** Every live party, for pickers in other domains' mocks (orders, shipments) without going through hooks. */
 export function allPartiesMock(): Party[] {
-  return db.parties.list();
+  return db.parties.list().map(readParty);
 }

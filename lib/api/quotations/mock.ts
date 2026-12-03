@@ -523,6 +523,18 @@ const INCENTIVES = [
   { code: "DBK", name: "Duty drawback" },
 ];
 
+/**
+ * Typed rates only: the mock has no pack rate data (backend `incentive_pack_no_data`), and a typed rate needs its
+ * number (backend `incentive_manual_needs_rate`).
+ */
+function typedIncentives(rows: readonly { code: string; source?: "manual" | "pack"; rate_pct?: string | number | null }[]) {
+  return rows.map((i) => {
+    if (i.source === "pack") throw unprocessable(`Your country pack has no ${i.code} rates to take.`, "incentive_pack_no_data");
+    if (i.rate_pct === null || i.rate_pct === undefined) throw unprocessable(`Enter the rate of ${i.code}, or take it from your country pack.`, "incentive_manual_needs_rate");
+    return { code: i.code, rate_pct: i.rate_pct, name: INCENTIVES.find((x) => x.code === i.code)?.name ?? i.code };
+  });
+}
+
 function costSheet(id: string): CostSheet {
   const d = salesDb();
   const q = requireQuotation(id);
@@ -565,7 +577,7 @@ function saveCostSheet(id: string, body: CostSheetPut, ifMatch: string | undefin
     if (!INCENTIVES.some((i) => i.code === inc.code)) throw unprocessable(`${inc.code} isn't an export incentive of your country pack.`, "incentive_unknown");
   }
   const costed = body.lines.map((l) => q.lines.find((x) => x.id === l.quotation_line_id)!);
-  const incentives = (body.incentives ?? []).map((i) => ({ ...i, name: INCENTIVES.find((x) => x.code === i.code)!.name }));
+  const incentives = typedIncentives(body.incentives ?? []);
   const outcome = guarded(() =>
     calculateCosting({
       currency: q.currency,
@@ -692,7 +704,7 @@ const quotationsBase: QuotationsApi = {
           calculateCosting({
             ...body,
             lines: body.lines.map((l) => ({ ...l, unit_cost: l.unit_cost ?? "0" })),
-            incentives: (body.incentives ?? []).map((i) => ({ ...i, name: INCENTIVES.find((x) => x.code === i.code)?.name ?? i.code })),
+            incentives: typedIncentives(body.incentives ?? []),
           }).read,
       ),
     ),

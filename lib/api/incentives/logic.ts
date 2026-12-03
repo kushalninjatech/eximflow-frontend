@@ -70,6 +70,8 @@ export function declaredValueMatches(document: string, tolerance = "1"): Blocker
 export interface ProgrammeDef {
   code: string;
   name: string;
+  /** What it gives the trader (backend `ProgrammeKind`, ADR 0126): incentive, refund, drawback or relief. */
+  kind: "incentive" | "refund" | "drawback" | "relief";
   declaration_fields: string[];
   rules: BlockerRule[];
   /** Pays out as a transferable duty-credit scrip (INC-03). */
@@ -86,6 +88,7 @@ export const PROGRAMMES: Readonly<Record<string, readonly ProgrammeDef[]>> = {
     {
       code: "RODTEP",
       name: "RoDTEP",
+      kind: "incentive",
       declaration_fields: ["rodtep_claimed", "invoice_value", "invoice_currency"],
       rules: [
         IN_SB_REQUIRED,
@@ -97,6 +100,7 @@ export const PROGRAMMES: Readonly<Record<string, readonly ProgrammeDef[]>> = {
     {
       code: "DBK",
       name: "Duty drawback",
+      kind: "drawback",
       declaration_fields: ["drawback_claimed", "invoice_value", "invoice_currency"],
       rules: [IN_SB_REQUIRED, flagRequired("drawback_claimed", "drawback_declaration_missing", "The shipping bill wasn't filed under the drawback scheme."), IN_SB_VALUE],
       scrip: false,
@@ -104,6 +108,7 @@ export const PROGRAMMES: Readonly<Record<string, readonly ProgrammeDef[]>> = {
     {
       code: "IGST_REFUND",
       name: "IGST refund",
+      kind: "refund",
       declaration_fields: ["egm_filed", "invoice_value", "invoice_currency"],
       rules: [IN_SB_REQUIRED, IN_SB_VALUE, flagPending("egm_filed", "egm_pending", "The export general manifest (EGM) isn't filed yet; IGST refunds wait for it.")],
       scrip: false,
@@ -113,6 +118,7 @@ export const PROGRAMMES: Readonly<Record<string, readonly ProgrammeDef[]>> = {
     {
       code: "DRAWBACK",
       name: "Duty drawback (CBP)",
+      kind: "drawback",
       declaration_fields: ["drawback_claimed", "invoice_value", "invoice_currency"],
       rules: [declarationRequired("EEI"), flagRequired("drawback_claimed", "drawback_declaration_missing", "The EEI doesn't flag the shipment for drawback."), declaredValueMatches("EEI")],
       scrip: false,

@@ -143,7 +143,8 @@ function scrutinyRead(rec: LcRecord): Scrutiny {
       stale: scrutinyStale(row, c.text),
     };
   });
-  const summary = scrutinySummary(items);
+  // The mock runs no terms-sheet check, so its clauses carry no deviations.
+  const summary = { ...scrutinySummary(items), deviations: 0 };
   return { lc_id: rec.lc.id, version: rec.scrutiny_version, complete: items.length > 0 && summary.pending === 0, summary, items };
 }
 
@@ -163,6 +164,8 @@ function utilisationRead(rec: LcRecord): Utilisation {
     minimum_full_drawing: u.minimumFull,
     drawn_amount: u.drawn,
     settled_amount: u.settled,
+    opening_drawn_amount: lc.opening_drawn_amount,
+    opening_settled_amount: lc.opening_settled_amount,
     balance: u.balance,
     utilised_pct: u.utilisedPct,
     partial_shipments: lc.partial_shipments,

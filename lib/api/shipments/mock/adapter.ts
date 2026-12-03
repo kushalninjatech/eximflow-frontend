@@ -1300,7 +1300,7 @@ export const mockShipmentsApi: ShipmentsApi = {
   customsJob: (id) =>
     owned<CustomsJob>("get_customs_job", { path: { shipment_id: id } }, () => {
       const r = recordOf(id);
-      return related().customs_jobs.find((j) => j.shipment_id === id) ?? { id: null, shipment_id: id, exists: false, broker_id: r.row.cha_id ?? null, broker_name: partyName(r.row.cha_id), broker_job_ref: null, charges: [], charge_totals: [], checklist_status: null, checklists: [], declarations: [], documents_sent: [], notes: null, created_at: null, updated_at: null, version: 0 };
+      return related().customs_jobs.find((j) => j.shipment_id === id) ?? { id: null, shipment_id: id, exists: false, costs_visible: true, broker_id: r.row.cha_id ?? null, broker_name: partyName(r.row.cha_id), broker_job_ref: null, charges: [], charge_totals: [], checklist_status: null, checklists: [], declarations: [], documents_sent: [], notes: null, created_at: null, updated_at: null, version: 0 };
     }),
   invoices: (id) =>
     owned<RelatedPage<Invoice>>("list_invoices", { query: { shipment_id: id } }, () => {
