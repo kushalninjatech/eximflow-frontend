@@ -20,6 +20,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm check:wording
+      - run: pnpm check:strings
 
   e2e:
     runs-on: ubuntu-latest
