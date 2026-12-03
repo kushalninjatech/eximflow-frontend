@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { checkCatalogues, icuSignature, samePlaceholders } from "@/scripts/check-catalogues.mjs";
@@ -74,5 +75,26 @@ describe("ICU placeholder signature", () => {
     expect(samePlaceholders(["count, plural"], ["total"])).toBe(false);
     expect(samePlaceholders(["name"], ["name", "extra"])).toBe(false);
     expect(samePlaceholders(["at, date, short"], ["at, date, long"])).toBe(false);
+  });
+});
+
+describe("AC7 translation guide", () => {
+  const guide = readFileSync(join(process.cwd(), "docs/i18n/TRANSLATION_GUIDE.md"), "utf8");
+
+  it("has the sections translators need", () => {
+    for (const heading of ["Tone", "Never translate", "Placeholders and plurals (ICU)", "Length", "Right to left", "Use the authority's own terms", "Glossary"]) {
+      expect(guide).toMatch(new RegExp(`^## \\d+\\. ${heading.replace(/[()]/g, "\\$&")}$`, "m"));
+    }
+    for (const kept of ["EximFlow", "Purser", "Incoterms", "VGM", "HS", "ISO"]) expect(guide).toContain(kept);
+    expect(guide).toMatch(/\+?30%/);
+  });
+
+  it("has a glossary row per core term and a column per new locale", () => {
+    const header = guide.split("\n").find((l) => l.startsWith("| Term (en)"));
+    expect(header?.split("|").map((c) => c.trim()).filter(Boolean)).toEqual(["Term (en)", "Meaning in EximFlow", "zh-Hant", "zh-Hans", "ja", "ko", "th", "vi", "id", "ms", "pt-BR", "tr", "de"]);
+    const terms = ["shipment", "consignee", "shipper", "notify party", "bill of lading", "commercial invoice", "packing list", "letter of credit", "customs declaration", "Trade Declaration (HK TDEC)", "proforma invoice", "purchase order", "sales order", "approval", "workspace", "realisation of export proceeds", "drawback", "duty", "VAT / GST", "HS code"];
+    const rows = guide.split("\n").filter((l) => l.startsWith("| ") && !l.startsWith("| Term") && !l.startsWith("|---"));
+    for (const term of terms) expect(rows.some((r) => r.startsWith(`| ${term}`))).toBe(true);
+    for (const authority of ["C&ED", "Japan Customs", "Korea Customs Service", "Thai Customs", "Vietnam Customs"]) expect(guide).toContain(authority);
   });
 });
