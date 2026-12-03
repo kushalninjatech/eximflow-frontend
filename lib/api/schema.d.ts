@@ -14195,6 +14195,10 @@ export interface components {
             e_invoice: components["schemas"]["EInvoiceSchemeRead"][];
             /** Enabled */
             enabled: boolean;
+            /** Facts To Verify */
+            facts_to_verify: number;
+            /** Facts Verified */
+            facts_verified: number;
             /** Fiscal Year Start Month */
             fiscal_year_start_month: number;
             /** Home */
@@ -14230,6 +14234,11 @@ export interface components {
             tax_ids: components["schemas"]["NamedCode"][];
             /** Tax Treatments */
             tax_treatments: components["schemas"]["TaxTreatmentRead"][];
+            tier: components["schemas"]["Tier"];
+            /** Tier Label */
+            tier_label: string;
+            /** Tier Rows */
+            tier_rows: components["schemas"]["TierRowRead"][];
         };
         /** CountryPackList */
         CountryPackList: {
@@ -14250,6 +14259,10 @@ export interface components {
             default_currency: string;
             /** Enabled */
             enabled: boolean;
+            /** Facts To Verify */
+            facts_to_verify: number;
+            /** Facts Verified */
+            facts_verified: number;
             /** Home */
             home: boolean;
             /** Incentive Programmes */
@@ -14260,6 +14273,9 @@ export interface components {
             parameters: number;
             /** Realises Proceeds */
             realises_proceeds: boolean;
+            tier: components["schemas"]["Tier"];
+            /** Tier Label */
+            tier_label: string;
         };
         /** CountryRead */
         CountryRead: {
@@ -34332,6 +34348,29 @@ export interface components {
             note?: string | null;
             /** Threshold */
             threshold: number | string;
+        };
+        /**
+         * Tier
+         * @enum {string}
+         */
+        Tier: "deep" | "standard" | "basic";
+        /**
+         * TierRow
+         * @enum {string}
+         */
+        TierRow: "tax_ids" | "registrations" | "invoice_tax" | "destination" | "export_declaration" | "import_declaration" | "proceeds" | "incentives" | "fiscal_year_numbering" | "retention" | "residency";
+        /**
+         * TierRowRead
+         * @description One row of the pack's tier (ADR 0300): its depth, why, and what Deep still needs.
+         */
+        TierRowRead: {
+            /** Basis */
+            basis: string;
+            /** Depth */
+            depth: string;
+            /** Missing */
+            missing: string | null;
+            row: components["schemas"]["TierRow"];
         };
         /** TimelineItem */
         TimelineItem: {
