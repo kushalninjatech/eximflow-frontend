@@ -126,6 +126,8 @@
     "summaryDone": "{created} importés, {invalid} à corriger, {duplicate} existent déjà",
     "summaryOpen": "{valid} prêts, {invalid} à corriger, {duplicate} existent déjà",
     "continue": "Continuer",
+    "otherKind": "Autres enregistrements",
+    "unavailable": "Pas encore disponible ici",
     "empty": {
       "title": "Aucun import pour l’instant",
       "body": "Importez vos tiers et produits depuis les tableurs que vous utilisez déjà. Téléchargez un modèle ou chargez votre propre fichier."

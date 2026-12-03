@@ -126,6 +126,8 @@
     "summaryDone": "{created} importados, {invalid} por corregir, {duplicate} ya existen",
     "summaryOpen": "{valid} listos, {invalid} por corregir, {duplicate} ya existen",
     "continue": "Continuar",
+    "otherKind": "Otros registros",
+    "unavailable": "Aún no disponible aquí",
     "empty": {
       "title": "Aún no hay importaciones",
       "body": "Trae contrapartes y productos de las hojas que ya usas. Descarga una plantilla o sube tu propio archivo."

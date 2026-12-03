@@ -625,6 +625,10 @@
       "products": "productos",
       "contacts": "contactos"
     },
+    "unavailable": {
+      "title": "Esta importación aún no se puede abrir aquí",
+      "body": "{file} importa registros que esta pantalla aún no gestiona. No se ha cambiado nada."
+    },
     "title": "Importar {noun}",
     "steps": "Pasos de la importación",
     "stepOf": "Paso {n} de {count}",

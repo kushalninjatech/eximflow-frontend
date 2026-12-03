@@ -6,7 +6,11 @@
 import type { Schema } from "@/lib/api/core/typed";
 
 export type ImportRecord = Schema<"ImportRead">;
-/** The kinds these screens import today; the backend also accepts the planned kinds below (`PLANNED_KINDS`), not wired here yet. */
+/**
+ * The kinds these screens import today. The backend also accepts price lists and open records (see `PLANNED_KINDS`,
+ * not wired here yet). Known drift: `PLANNED_KINDS` says `open_realisation_entries` where the contract's
+ * `ImportKind` says `open_realisations`; onboarding's message keys use the old name, so it is renamed with them.
+ */
 export type ImportKind = Extract<Schema<"ImportKind">, "parties" | "products" | "contacts">;
 /** An import of one of those kinds (what the mock creates and stores). */
 export type ImportRecordOfKind = ImportRecord & { kind: ImportKind };
@@ -249,6 +253,18 @@ export function validateRow(kind: ImportKind, values: Record<string, string>): R
 /** The wizard's step for an import's status. */
 export function wizardStep(status: ImportStatus): "map" | "fix" | "done" | "failed" {
   return status === "mapping_proposed" ? "map" : status === "validated" ? "fix" : status === "completed" ? "done" : "failed";
+}
+
+/**
+ * What a past import's row offers: reopen it, import its failed rows again, or nothing. An unfinished import of a
+ * kind these screens don't offer yet (e.g. price lists, started through the API) is `unavailable`, never reopened.
+ */
+export function importRowAction(i: Pick<ImportRecord, "kind" | "status" | "summary">): "continue" | "import_again" | "unavailable" | null {
+  const step = wizardStep(i.status);
+  const open = step === "map" || step === "fix";
+  if (!isImportKind(i.kind)) return open ? "unavailable" : null;
+  if (open) return "continue";
+  return step === "done" && (i.summary.invalid ?? 0) > 0 ? "import_again" : null;
 }
 
 /** "18 ready, 3 to fix, 2 already exist" (backend `validated_summary`). */

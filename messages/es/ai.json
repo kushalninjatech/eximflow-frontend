@@ -59,7 +59,7 @@
     "conditions_not_met": "Esto queda fuera de lo que permitiste que se ejecute solo.",
     "policy_allows": "Hecho por ti, como lo permitiste.",
     "sent_by_person": "Escrito y enviado por una persona.",
-    "allowance_exhausted": "La asignación de acciones automáticas de este mes se agotó, así que esto espera por ti."
+    "allowance_exhausted": "La asignación de acciones automáticas de este mes se agotó, así que queda pendiente de tu aprobación."
   },
   "automations": {
     "title": "Automatizaciones",

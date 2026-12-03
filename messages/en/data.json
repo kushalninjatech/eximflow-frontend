@@ -126,6 +126,8 @@
     "summaryDone": "{created} imported, {invalid} to fix, {duplicate} already exist",
     "summaryOpen": "{valid} ready, {invalid} to fix, {duplicate} already exist",
     "continue": "Continue",
+    "otherKind": "Other records",
+    "unavailable": "Not available here yet",
     "empty": {
       "title": "No imports yet",
       "body": "Bring in parties and products from the sheets you already use. Download a template or upload your own file."

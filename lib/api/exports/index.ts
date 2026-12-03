@@ -17,6 +17,7 @@ export type ExportFormat = Schema<"app__core__record_constants__ExportFormat">;
 /**
  * A list's current filter as `POST /exports` accepts it. The contract types `ExportCreate.filters` as a free map
  * (lists and reports share it); these are the list filters the backend's `ExportFilters` model validates.
+ * Mirrors `eximflow-backend/app/schemas/export.py::ExportFilters` (applied by `ExportCreate.list_filters()`); keep in step.
  */
 export type ExportFilters = {
   category?: string | null;

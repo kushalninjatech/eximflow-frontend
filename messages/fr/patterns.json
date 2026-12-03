@@ -625,6 +625,10 @@
       "products": "produits",
       "contacts": "contacts"
     },
+    "unavailable": {
+      "title": "Cette importation ne peut pas encore être ouverte ici",
+      "body": "{file} importe des enregistrements que cet écran ne gère pas encore. Rien n’a été modifié."
+    },
     "title": "Importer : {noun}",
     "steps": "Étapes de l’import",
     "stepOf": "Étape {n} sur {count}",
