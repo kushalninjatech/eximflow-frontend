@@ -14,6 +14,7 @@ import { useToast } from "@/components/ui/toast";
 import {
   TEMPLATES,
   downloadImportTemplate,
+  isImportKind,
   useConfirmImport,
   useConfirmMapping,
   useImportRows,
@@ -84,7 +85,7 @@ Ege Kimya A.Ş.,TR,1234567890,satin@egekimya.example,+90 232 555 0100,Izmir,EUR,
 export function ImportWizard({ kind: fixedKind, kinds = ["parties", "products", "contacts"], closeHref, resultHref, onDone, resume, className }: ImportWizardProps) {
   const t = usePatternsT();
   const toast = useToast();
-  const [kind, setKind] = useState<ImportKind>(resume?.kind ?? fixedKind ?? kinds[0]);
+  const [kind, setKind] = useState<ImportKind>(resume && isImportKind(resume.kind) ? resume.kind : (fixedKind ?? kinds[0]));
   const [step, setStep] = useState<Step>(() => (resume ? resumeStep(resume) : "template"));
   const [job, setJob] = useState<ImportJob | null>(resume ?? null);
   const [mapping, setMapping] = useState<Record<number, ImportField>>(() => (resume ? resumeMapping(resume) : {}));
