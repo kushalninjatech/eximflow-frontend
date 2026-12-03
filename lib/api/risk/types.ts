@@ -11,7 +11,7 @@
 import type { Schema } from "@/lib/api/core/typed";
 
 export type Money = Schema<"MoneyRead">;
-export type TransportMode = Schema<"TransportMode">;
+export type TransportMode = Schema<"app__core__shipment_constants__TransportMode">;
 
 export interface Page<T> {
   items: T[];

@@ -16,7 +16,7 @@ export interface TradeLane {
   hs_prefix: string | null;
   destination_country: string;
   incoterm: Schema<"app__core__rules_constants__IncotermCode"> | null;
-  transport_mode: Schema<"TransportMode">;
+  transport_mode: Schema<"app__core__shipment_constants__TransportMode">;
 }
 
 export interface OnboardingState {

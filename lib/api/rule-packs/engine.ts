@@ -7,13 +7,13 @@ import type { Schema } from "@/lib/api/core/typed";
 import type { Defaulted } from "@/lib/api/setup/adapter";
 
 /** A rule as written (server defaults: active, mandatory, priority 100, either side). */
-export type RuleSpec = Defaulted<Schema<"RuleSpec">, "is_active" | "level" | "priority" | "side">;
-export type RuleConditions = Schema<"RuleConditions">;
+export type RuleSpec = Defaulted<Schema<"RuleSpec-Input">, "is_active" | "level" | "priority" | "side">;
+export type RuleConditions = Schema<"RuleConditions-Output">;
 export type DependencySpec = Defaulted<Schema<"DependencySpec">, "kind">;
 export type ShipmentFacts = Defaulted<Schema<"ShipmentFacts">, "preference_claimed" | "trade_direction" | "transport_mode">;
 export type RequiredDocument = Schema<"RequiredDocument">;
 /** A rule / dependency as the API returns it (defaults filled in). */
-export type StoredRule = Schema<"RuleSpec">;
+export type StoredRule = Schema<"RuleSpec-Output">;
 export type StoredDependency = Schema<"DependencySpec">;
 
 /** Fill the server's defaults (what a saved rule looks like when read back). */

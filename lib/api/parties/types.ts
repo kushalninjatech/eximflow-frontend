@@ -24,6 +24,8 @@ export type PartyPage = Schema<"Page_PartyRead_">;
 export type PartySummary = Schema<"PartySummary">;
 export type MoneyTotal = Schema<"app__schemas__party__MoneyTotal">;
 export type TaxId = Schema<"TaxId">;
+/** A tax id as read back: its pack's check and status are computed on every read. */
+export type TaxIdRead = Schema<"TaxIdRead">;
 export type Channel = Schema<"Channel">;
 export type Incoterm = Schema<"app__core__order_constants__IncotermCode">;
 
@@ -62,7 +64,7 @@ export type Legalisation = Schema<"Legalisation">;
 export type RequirementLevel = Schema<"RequirementLevel">;
 export type RequirementStage = Schema<"RequirementStage">;
 export type RuleProvider = Schema<"RuleProvider">;
-export type RuleConditions = Schema<"RuleConditions">;
+export type RuleConditions = Schema<"RuleConditions-Output">;
 
 /* ---------------- learned facts (memory) ---------------- */
 

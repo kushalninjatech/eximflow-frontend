@@ -90,7 +90,7 @@ export type Json = null | boolean | number | string | Json[] | { [key: string]: 
 export type DocumentFields = Schema<"DocumentFieldsRead">;
 export type FieldGroupRead = Schema<"FieldGroupRead">;
 export type DocumentField = Schema<"FieldRead">;
-export type FieldEvidence = Schema<"EvidenceRead">;
+export type FieldEvidence = Schema<"app__schemas__document__EvidenceRead">;
 export type EvidenceBoxRead = Schema<"BoxRead">;
 export type FieldDataType = Schema<"FieldDataType">;
 export type FieldGroup = Schema<"FieldGroup">;
@@ -152,7 +152,7 @@ export type DocumentTemplatePage = Schema<"DocumentTemplatePage">;
 export type DocumentTemplateCreate = WithDefaults<Schema<"DocumentTemplateCreate">, "is_active" | "is_default" | "letterhead_lines" | "locale" | "variant">;
 export type DocumentTemplateUpdate = Schema<"DocumentTemplateUpdate">;
 export type BuiltinTemplate = Schema<"BuiltinTemplateRead">;
-export type TemplatePreviewRequest = WithDefaults<Schema<"TemplatePreviewRequest">, "letterhead_lines">;
+export type TemplatePreviewRequest = WithDefaults<Schema<"TemplatePreviewRequest">, "letterhead_lines" | "locale">;
 export type Brand = Schema<"BrandRead">;
 export type BrandImage = Schema<"BrandImageRead">;
 
