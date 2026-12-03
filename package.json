@@ -13,7 +13,7 @@
     "e2e": "playwright test --project=desktop --project=phone",
     "check:wording": "node scripts/check-wording.mjs",
     "check:strings": "node scripts/check-strings.mjs",
-    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:wording",
+    "check": "pnpm typecheck && pnpm lint && pnpm test && pnpm check:wording && pnpm check:strings",
     "api:types": "openapi-typescript ${OPENAPI_URL:-../eximflow-backend/openapi.json} -o lib/api/schema.d.ts && node scripts/gen-operations.mjs ${OPENAPI_URL:-}",
     "e2e:matrix": "playwright test --project=tablet-portrait --project=tablet-landscape --project=monitor --project=tv"
   },
