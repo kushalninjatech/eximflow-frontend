@@ -48,7 +48,7 @@ const families: [string, readonly string[]][] = [
   ["runs.purposes", ["primary", "fallback", "second_opinion", "repair", "judge"]],
   ["runs.callStatuses", ["succeeded", "failed", "refused", "invalid"]],
   ["runs.tiers", ["decide", "fast", "frontier"]],
-  ["accuracy.verdicts", ["match", "partial", "miss", "false_positive", "no_human_action"]],
+  ["accuracy.verdicts", ["match", "partial", "miss", "false_positive", "no_human_action", "pending"]],
   ["accuracy.metrics", ["approve_as_is", "shadow_match", "precision_blocking", "field_accuracy", "coverage"]],
   ["autonomy.gate", ["samples", "lower_bound", "critical", "golden", "none"]],
   ["autonomy.refusals", ["never_automatic", "sensitive_recipient", "no_gate", "above_gate", "gate_not_met"]],

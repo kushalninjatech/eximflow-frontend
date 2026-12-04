@@ -5,7 +5,7 @@
 import type { AutomationKey } from "./catalogue";
 import type { CallOpts, PageOpts, WriteOpts } from "./shared";
 import type {
-  AccuracyOverview,
+  AccuracyRead,
   AiWorkspaceSettings,
   AiWorkspaceSettingsUpdate,
   AutomationReadiness,
@@ -25,12 +25,12 @@ export interface AutonomyApi {
   suggestions(opts?: CallOpts): Promise<AutonomySuggestion[]>;
   /** MOCK `GET /automations/{key}/readiness`: gate progress and evidence per action × recipient class. */
   readiness(key: AutomationKey, opts?: CallOpts): Promise<AutomationReadiness>;
-  /** MOCK `GET /ai/accuracy`: per-job accuracy with intervals, shadow mode included. */
-  accuracy(opts?: CallOpts): Promise<AccuracyOverview>;
-  /** MOCK `GET /ai/accuracy/{job}/samples`: what AI would have done next to what staff did. */
+  /** `GET /ai/accuracy` (get_accuracy): per-job accuracy with intervals, shadow mode included. */
+  accuracy(opts?: CallOpts): Promise<AccuracyRead>;
+  /** `GET /ai/accuracy/{job}/samples` (list_accuracy_samples): what AI would have done next to what staff did. */
   samples(job: JobKey, filters?: SampleFilters, opts?: PageOpts): Promise<ShadowSamplePage>;
-  /** MOCK `POST /ai/accuracy/samples/{id}/review`: mark a disagreement reviewed, with a note. */
-  reviewSample(id: string, note: string | null): Promise<ShadowSample>;
+  /** MOCK `POST /ai/accuracy/samples/{id}/review` (backend #50): mark a compared sample reviewed. */
+  reviewSample(id: string): Promise<ShadowSample>;
   /** MOCK `GET /ai/settings` */
   settings(opts?: CallOpts): Promise<AiWorkspaceSettings>;
   /** MOCK `PUT /ai/settings` (If-Match: the version you loaded). */
