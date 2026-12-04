@@ -3,6 +3,7 @@
 // Desk page (plan §6.5) — working on, waiting for you, what it did recently, its autonomy, its accuracy, pause/resume.
 import Link from "next/link";
 import { useMemo } from "react";
+import { getApiMode } from "@/lib/api/core/config";
 import { useAiEnabled } from "@/lib/api/me";
 import { useDesk, useDeskCases, useDeskTurns, type DeskKey } from "@/lib/api/desks";
 import { useApprovalQueue } from "@/lib/api/approvals";
@@ -71,7 +72,9 @@ export function DeskScreen({ desk }: { desk: DeskKey }) {
               ) : cases.query.error ? (
                 <ErrorPanel error={cases.query.error} onRetry={() => cases.query.refetch()} compact />
               ) : !active.length ? (
-                <p className="m-0 px-4 py-8 text-center text-[13px] text-ink-4">{t("desks.noCases")}</p>
+                <p className="m-0 px-4 py-8 text-center text-[13px] text-ink-4" data-empty-cases={d.data?.mode === "off" ? "off" : getApiMode() === "http" ? "none" : "idle"}>
+                  {d.data?.mode === "off" ? t("desks.noCasesOff") : getApiMode() === "http" ? t("desks.noCasesNone") : t("desks.noCases")}
+                </p>
               ) : (
                 <ul className="m-0 list-none divide-y divide-hairline p-0">
                   {active.map((c) => (
