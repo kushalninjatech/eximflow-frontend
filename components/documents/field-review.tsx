@@ -50,6 +50,14 @@ export function FieldReview({ documentId, fields: doc, readOnlyReason, ai, mode,
   const [adding, setAdding] = useState<string | null>(null);
   const list = useRef<HTMLDivElement>(null);
   const readOnly = !!readOnlyReason;
+  // Esc or Cancel closes the correction and gives focus back to the finding it was opened from.
+  const cancelEdit = useCallback((id: string) => {
+    setEditing(null);
+    requestAnimationFrame(() => {
+      const row = list.current?.querySelector<HTMLElement>(`[data-field="${CSS.escape(id)}"]`);
+      row?.querySelector<HTMLElement>("button")?.focus();
+    });
+  }, []);
 
   const all = useMemo(() => allFields(doc), [doc]);
   const queue = useMemo(() => reviewQueue(all), [all]);
@@ -173,7 +181,7 @@ export function FieldReview({ documentId, fields: doc, readOnlyReason, ai, mode,
               onSelect={() => onActive(fieldId(f))}
               onConfirm={() => doConfirm(f)}
               onEdit={() => setEditing(fieldId(f))}
-              onCancel={() => setEditing(null)}
+              onCancel={() => cancelEdit(fieldId(f))}
               onSave={(value, reason) =>
                 correct.mutate(
                   { field: f, value, reason },
