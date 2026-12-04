@@ -502,6 +502,9 @@ function requirementsOf(spec: Spec, id: string, dg: boolean, food: boolean): { r
       waived_at: null,
       waived_by: null,
       waived_reason: null,
+      requirement_kind: "document",
+      statement_documents: [],
+      holds_shipment: false,
     });
     if (docId) {
       const issued = d.code === "BL" || d.code === "AWB" ? at(spec.etd, 6) : at(spec.etd, -5 * 24);
@@ -1064,6 +1067,7 @@ function build(spec: Spec): Built {
     ref: spec.ref,
     customer_id: partyId(spec.party),
     trade_direction: exp ? "export" : "import",
+    trade_flow: "direct",
     mode: spec.mode ?? "sea",
     is_fcl: spec.fcl ?? true,
     origin_country: exp ? "IN" : p.country,

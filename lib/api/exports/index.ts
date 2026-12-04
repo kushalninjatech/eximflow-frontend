@@ -9,7 +9,7 @@ import { useCallback } from "react";
 import { callOp, createMockStore, defineMockOp, errorMessage, mockError, mockResponse, type QueryValue } from "@/lib/api/core";
 import { useOp } from "@/lib/api/core/hooks";
 import type { Schema } from "@/lib/api/core/typed";
-import { demoUser } from "@/lib/auth/session";
+import { demoPerson } from "@/lib/auth/demo-person";
 
 export type ExportJob = Schema<"ExportRead">;
 export type ExportResource = Schema<"ExportResource">;
@@ -88,7 +88,7 @@ defineMockOp("create_export", ({ body }) => {
     format,
     status: "queued",
     created_at: now,
-    created_by: demoUser.id,
+    created_by: demoPerson().id,
     started_at: null,
     finished_at: null,
     file_name: null,

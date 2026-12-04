@@ -179,6 +179,7 @@ describe("enquiries mock: AI analysis and quoting", () => {
       subject_id: R(1),
       kind: "call",
       direction: "outbound",
+      create_task: false,
       summary: "Agreed to hold the price for a week.",
       occurred_at: new Date().toISOString(),
       next_step_at: new Date(Date.now() + 86_400_000).toISOString(),
