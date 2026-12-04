@@ -51,7 +51,7 @@ export function LogInteractionDialog({ subject: given, partyId: givenParty, onCl
     setErrors(e);
     if (Object.keys(e).length || !subject || !when) return;
     log.mutate(
-      { subject_type: subject.type, subject_id: subject.id, kind, direction, contact_id: contact || null, occurred_at: when, duration_minutes: mins, summary: summary.trim(), outcome: outcome.trim() || null, next_step: next.trim() || null, next_step_at: nextAt },
+      { subject_type: subject.type, subject_id: subject.id, kind, direction, create_task: false, contact_id: contact || null, occurred_at: when, duration_minutes: mins, summary: summary.trim(), outcome: outcome.trim() || null, next_step: next.trim() || null, next_step_at: nextAt },
       {
         onSuccess: () => {
           toast(t("log.done", { kind: t(`log.kindLabels.${kind}`) }), { tone: "ok", description: nextAt ? t("log.reminderNote") : undefined });

@@ -42,6 +42,8 @@ export const DOMAIN_OF: Record<SubjectType, string> = {
   product_certificate: "products",
   inspection: "inspections",
   fx_contract: "fx-contracts",
+  scrip: "scrips",
+  claim: "claims",
 };
 
 export type SubResource = "audit" | "files" | "comments" | "tasks";

@@ -251,6 +251,7 @@ function send(id: string, version: number, message: SendMessageInput | null): { 
     contact_id: message.contact_ids[0] ?? null,
     created_at: now.toISOString(),
     created_by: d.settings.me,
+    version: 1,
   });
   return { quotation: q, message: out };
 }
