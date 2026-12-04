@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import "@/components/ui/__tests__/helpers";
 import { renderWithProviders } from "@/components/patterns/__tests__/utils";
-import { ApiError, setApiMode } from "@/lib/api/core";
+import { setApiMode } from "@/lib/api/core";
+import { setTokenSource } from "@/lib/auth/token";
 import { mockError } from "@/lib/api/core/mock";
-import * as autonomy from "@/lib/api/autonomy";
 import { resetAutonomyMock } from "@/lib/api/autonomy";
 import { accuracyFixtures } from "@/lib/api/autonomy/mock/fixtures";
 import { setCurrentDemo } from "@/lib/auth/demo";
@@ -138,20 +138,50 @@ describe("ac4_states", () => {
     hooks.useAccuracy = () => query({ error: mockError(403, "Your role can't do that.", { permission: "automations:read" }) });
     renderWithProviders(<AccuracyScreen />);
     const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toMatch(/access|permission|allowed|role/i);
-    expect(ApiError).toBeDefined();
+    expect(within(alert).getByText("You don't have access to this")).toBeInTheDocument();
+    expect(within(alert).queryByRole("button")).toBeNull();
+    expect(document.querySelectorAll("[data-job]")).toHaveLength(0);
   });
 
-  it("has no wide fixed widths that would scroll at 390 px (rows stack in one column)", async () => {
+  // The real 390 px check (no horizontal scroll) is the Playwright `noHorizontalScroll` in tests/e2e/ai-ops.spec.ts ("accuracy shows intervals...").
+  it("renders one stacked row per job with no fixed pixel widths", async () => {
     renderWithProviders(<AccuracyScreen />);
-    const row = await waitFor(() => {
-      const r = document.querySelector("[data-job]");
-      expect(r).toBeTruthy();
-      return r as HTMLElement;
-    });
-    // One column below md; the multi-column grids only start at md / the wide breakpoint.
-    expect(row.className).toContain("md:grid-cols-2");
-    expect(row.className).not.toMatch(/(^|\s)grid-cols-\[/);
-    expect(autonomy.useAccuracy).toBeDefined();
+    await waitFor(() => expect(document.querySelectorAll("[data-job]")).toHaveLength(7));
+    for (const row of Array.from(document.querySelectorAll<HTMLElement>("[data-job]"))) {
+      expect(row.closest("ul")).toBeTruthy();
+      expect(row.querySelectorAll("[style*='px']")).toHaveLength(0);
+    }
+  });
+});
+
+describe("ac1_http_screen: AI-12 over the real API", () => {
+  it("calls GET /ai/accuracy and renders each job's rate, interval and n", async () => {
+    setApiMode("http");
+    const release = setTokenSource(async () => "fake:org_demo_meridian:demo_owner");
+    const urls: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        urls.push(String(url));
+        const u = String(url);
+        const body = u.endsWith("/ai/accuracy") ? accuracyFixtures() : u.includes("/members") ? [] : u.endsWith("/ai/features") ? { enabled: true, reason_label: null, features: [] } : u.endsWith("/me") ? { user_id: "demo_owner", full_name: "Demo Owner", role: "owner", permissions: ["automations:read", "automations:manage"] } : {};
+        return new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
+      }),
+    );
+    try {
+      renderWithProviders(<AccuracyScreen />);
+      const row = await waitFor(() => {
+        const r = document.querySelector('[data-job="follow_ups"]');
+        expect(r).toBeTruthy();
+        return r as HTMLElement;
+      });
+      expect(urls.some((u) => u.endsWith("/api/v1/ai/accuracy"))).toBe(true);
+      expect(document.querySelectorAll("[data-job]")).toHaveLength(7);
+      expect(row.textContent).toMatch(/9\d%/);
+      expect(row.textContent).toMatch(/9\d–9\d% · 196 items/);
+    } finally {
+      release();
+      vi.unstubAllGlobals();
+    }
   });
 });
