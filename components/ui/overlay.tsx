@@ -12,6 +12,14 @@ import { menuItem, surface } from "./styles";
 
 /* ------------------------------------------------------------------ Dialog */
 
+const FIRST_FIELD = "input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [contenteditable=true], [data-autofocus]";
+
+/** The first form field inside a dialog or drawer body (not its header buttons), so typing can start at once. */
+function firstField(root: HTMLElement | null): HTMLElement | null {
+  const el = root?.querySelector<HTMLElement>(FIRST_FIELD) ?? null;
+  return el && !el.closest("[hidden], [inert]") ? el : null;
+}
+
 const DIALOG_SIZE = { sm: "w-[min(420px,calc(100vw-24px))]", md: "w-[min(560px,calc(100vw-24px))]", lg: "w-[min(720px,calc(100vw-24px))]", xl: "w-[min(960px,calc(100vw-24px))]" } as const;
 
 export interface DialogProps {
@@ -46,10 +54,15 @@ export function Dialog({ open, onClose, title, description, children, footer, si
       opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       if (typeof d.showModal === "function") d.showModal();
       else d.setAttribute("open", "");
+      // Initial focus on the first field, not the close button the platform would pick.
+      firstField(d)?.focus({ preventScroll: true });
     }
     if (!open && d.open) {
       if (typeof d.close === "function") d.close();
       else d.removeAttribute("open");
+      // Focus goes back to what opened the dialog.
+      const el = opener.current;
+      if (el?.isConnected) el.focus({ preventScroll: true });
     }
   }, [open]);
   // A dialog its caller unmounts while open (`{x && <Dialog open />}`) never runs close(), so the browser can't
@@ -250,7 +263,8 @@ export function Drawer({ open, onClose, title, description, actions, children, f
           onOpenAutoFocus={(e) => {
             e.preventDefault();
             restore.current = document.activeElement as HTMLElement | null;
-            (e.currentTarget as HTMLElement | null)?.focus?.();
+            const panel = e.currentTarget as HTMLElement | null;
+            (firstField(panel) ?? panel)?.focus?.();
           }}
           onCloseAutoFocus={(e) => {
             e.preventDefault();
