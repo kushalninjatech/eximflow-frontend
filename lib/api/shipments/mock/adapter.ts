@@ -459,6 +459,7 @@ function newRecord(body: Partial<Shipment> & Pick<Shipment, "customer_id" | "des
     ref: given?.ref ?? `${prefix}-${String(d.counters[prefix]).padStart(4, "0")}`,
     customer_id: body.customer_id,
     trade_direction: direction,
+    trade_flow: body.trade_flow ?? "direct",
     mode: body.mode ?? "sea",
     is_fcl: body.is_fcl ?? true,
     origin_country: body.origin_country ?? (direction === "export" ? "IN" : null),

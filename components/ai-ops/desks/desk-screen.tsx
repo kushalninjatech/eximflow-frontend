@@ -70,7 +70,9 @@ export function DeskScreen({ desk }: { desk: DeskKey }) {
               ) : cases.query.error ? (
                 <ErrorPanel error={cases.query.error} onRetry={() => cases.query.refetch()} compact />
               ) : !active.length ? (
-                <p className="m-0 px-4 py-8 text-center text-[13px] text-ink-4">{t("desks.noCases")}</p>
+                <p className="m-0 px-4 py-8 text-center text-[13px] text-ink-4" data-empty-cases={d.data?.mode === "off" ? "off" : !d.data ? "none" : "idle"}>
+                  {d.data?.mode === "off" ? t("desks.noCasesOff") : !d.data ? t("desks.noCasesNone") : t("desks.noCases")}
+                </p>
               ) : (
                 <ul className="m-0 list-none divide-y divide-hairline p-0">
                   {active.map((c) => (

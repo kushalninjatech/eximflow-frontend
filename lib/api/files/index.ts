@@ -10,7 +10,7 @@ import { useInfiniteOp, useOpMutation } from "@/lib/api/core/hooks";
 import type { Subject } from "@/lib/api/core/keys";
 import type { Schema } from "@/lib/api/core/typed";
 import { getAccessToken } from "@/lib/auth/token";
-import { demoUser } from "@/lib/auth/session";
+import { demoPerson } from "@/lib/auth/demo-person";
 
 export type FileItem = Schema<"FileRead">;
 
@@ -43,7 +43,7 @@ function file(subject: Subject, name: string, mime: string, size: number, ago: n
     is_current: true,
     via: "link",
     linked_at: fromNow(-ago),
-    linked_by: demoUser.id,
+    linked_by: demoPerson().id,
     ...extra,
   };
 }

@@ -6,8 +6,8 @@
  *   GET  /desks                                  desk list with counts and switches         (MOCK)
  *   GET  /desks/{desk}/turns                     what a desk did recently                    (MOCK)
  *   PUT  /ai/features/{desk}_desk  {mode}        off | shadow | on                           (MOCK: AIFeature lacks desk keys)
- *   GET  /desk-cases  ?desk&status&subject_type&subject_id                                    (planned N1)
- *   GET  /desk-cases/{case_id} · GET …/turns · POST …/pause · …/resume · …/wake              (planned N1)
+ *   GET  /desk-cases  ?desk&status&subject_type&subject_id                                    (real: list_desk_cases)
+ *   GET  /desk-cases/{case_id} · GET …/turns · POST …/pause · …/resume · …/wake              (real, mapped in http.ts)
  *   GET  /shipments/{id}/next-steps · /invoices/{id}/next-steps · /orders/requirements/{id}/next-steps (planned N2–N5)
  */
 import type { ActionType, AutomationKey, DeskKey, FeatureMode } from "@/lib/api/autonomy/catalogue";
@@ -49,7 +49,9 @@ export type DeskCaseStatus = "active" | "paused" | "closed";
 export interface CaseLink {
   subject_type: string;
   subject_id: string;
-  ref: string;
+  /** Null when the caller can't read that kind of record (the link is still listed). */
+  ref: string | null;
+  label?: string | null;
   /** "sales_order", "letter_of_credit", "booking". */
   role: string;
 }
@@ -72,6 +74,8 @@ export interface DeskCase {
   spent_usd_month: string;
   /** At most 12 per case per day. */
   turns_today: number;
+  /** The daily cap (12 today); absent in mock data. */
+  turns_per_day?: number;
   last_turn_at: string | null;
   paused_at: string | null;
   paused_by_name: string | null;
@@ -85,7 +89,7 @@ export interface DeskCasePage {
   next_cursor: string | null;
 }
 
-export type TurnStatus = "completed" | "stale" | "deferred" | "failed" | "skipped";
+export type TurnStatus = "completed" | "stale" | "deferred" | "failed" | "skipped" | "needs_review";
 export type TurnResult = "proposed" | "submitted" | "started" | "asked" | "waited" | "refused" | "dry_run";
 
 export interface TurnSelection {
