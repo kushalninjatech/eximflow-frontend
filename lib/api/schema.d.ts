@@ -16655,14 +16655,18 @@ export interface components {
         };
         /** DeskCaseLinkRead */
         DeskCaseLinkRead: {
-            role: components["schemas"]["DeskLinkRole"];
+            /** Subject Type */
+            subject_type: string;
             /**
              * Subject Id
              * Format: uuid
              */
             subject_id: string;
-            /** Subject Type */
-            subject_type: string;
+            role: components["schemas"]["DeskLinkRole"];
+            /** Ref */
+            ref: string | null;
+            /** Label */
+            label: string | null;
         };
         /** DeskCasePage */
         DeskCasePage: {
@@ -16678,10 +16682,63 @@ export interface components {
         };
         /** DeskCaseRead */
         DeskCaseRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            desk: components["schemas"]["DeskKey"];
+            /** Desk Name */
+            desk_name: string;
+            /** Subject Type */
+            subject_type: string;
+            /**
+             * Subject Id
+             * Format: uuid
+             */
+            subject_id: string;
+            /** Subject Ref */
+            subject_ref: string | null;
+            /** Subject Label */
+            subject_label: string | null;
+            status: components["schemas"]["DeskCaseStatus"];
+            /** Status Label */
+            status_label: string;
             /** Ai Enabled */
             ai_enabled: boolean;
+            /** Open Items */
+            open_items: components["schemas"]["DeskPlanItemRead"][];
+            /** Done Items */
+            done_items: components["schemas"]["DeskPlanItemRead"][];
+            /** Links */
+            links: components["schemas"]["DeskCaseLinkRead"][];
+            /** Next Wake At */
+            next_wake_at: string | null;
+            /** Last Turn Id */
+            last_turn_id: string | null;
+            /** Last Turn At */
+            last_turn_at: string | null;
+            last_turn_status: components["schemas"]["TurnStatus"] | null;
+            /** Last Turn Status Label */
+            last_turn_status_label: string | null;
+            /** Turn Count */
+            turn_count: number;
+            /** Turns Today */
+            turns_today: number;
+            /** Turns Per Day */
+            turns_per_day: number;
             /** Budget Usd Month */
             budget_usd_month: string;
+            /** Spent Usd Month */
+            spent_usd_month: string;
+            /** Paused At */
+            paused_at: string | null;
+            /** Paused By */
+            paused_by: string | null;
+            /** Paused By Name */
+            paused_by_name: string | null;
+            /** Pause Reason */
+            pause_reason: string | null;
             /** Closed At */
             closed_at: string | null;
             /**
@@ -16689,47 +16746,6 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
-            desk: components["schemas"]["DeskKey"];
-            /** Desk Name */
-            desk_name: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Last Turn At */
-            last_turn_at: string | null;
-            /** Last Turn Id */
-            last_turn_id: string | null;
-            last_turn_status: components["schemas"]["TurnStatus"] | null;
-            /** Last Turn Status Label */
-            last_turn_status_label: string | null;
-            /** Links */
-            links: components["schemas"]["DeskCaseLinkRead"][];
-            /** Next Wake At */
-            next_wake_at: string | null;
-            /** Open Items */
-            open_items: components["schemas"]["OpenItemRead"][];
-            /** Pause Reason */
-            pause_reason: string | null;
-            /** Paused At */
-            paused_at: string | null;
-            /** Paused By */
-            paused_by: string | null;
-            /** Spent Usd Month */
-            spent_usd_month: string;
-            status: components["schemas"]["DeskCaseStatus"];
-            /** Status Label */
-            status_label: string;
-            /**
-             * Subject Id
-             * Format: uuid
-             */
-            subject_id: string;
-            /** Subject Type */
-            subject_type: string;
-            /** Turn Count */
-            turn_count: number;
             /**
              * Updated At
              * Format: date-time
@@ -16764,55 +16780,62 @@ export interface components {
         };
         /** DeskTurnRead */
         DeskTurnRead: {
-            /** Ai Run Id */
-            ai_run_id: string | null;
-            /** Candidates */
-            candidates: components["schemas"]["CandidateRead"][];
-            /**
-             * Case Id
-             * Format: uuid
-             */
-            case_id: string;
-            /** Cost Usd */
-            cost_usd: string;
-            /**
-             * Finished At
-             * Format: date-time
-             */
-            finished_at: string;
             /**
              * Id
              * Format: uuid
              */
             id: string;
-            /** Items */
-            items: components["schemas"]["OpenItemRead"][];
-            /** Reason Label */
-            reason_label: string | null;
-            /** Record Versions */
-            record_versions: {
-                [key: string]: unknown;
-            }[];
-            /** Results */
-            results: components["schemas"]["TurnResultRead"][];
-            selection: components["schemas"]["SelectionRead"] | null;
+            /**
+             * Case Id
+             * Format: uuid
+             */
+            case_id: string;
+            desk: components["schemas"]["DeskKey"];
             /** Seq */
             seq: number;
-            /** Snapshot Hash */
-            snapshot_hash: string | null;
-            /**
-             * Started At
-             * Format: date-time
-             */
-            started_at: string;
+            trigger: components["schemas"]["TurnTrigger"];
+            /** Trigger Label */
+            trigger_label: string;
             status: components["schemas"]["TurnStatus"];
             /** Status Label */
             status_label: string;
             /** Status Reason */
             status_reason: string | null;
-            trigger: components["schemas"]["TurnTrigger"];
-            /** Trigger Label */
-            trigger_label: string;
+            /** Reason Label */
+            reason_label: string | null;
+            /** Snapshot Hash */
+            snapshot_hash: string | null;
+            /** Record Versions */
+            record_versions: {
+                [key: string]: unknown;
+            }[];
+            /** Items */
+            items: components["schemas"]["OpenItemRead"][];
+            /** Candidates */
+            candidates: components["schemas"]["CandidateRead"][];
+            selection: components["schemas"]["SelectionRead"] | null;
+            /** Results */
+            results: components["schemas"]["TurnResultRead"][];
+            /** Ai Run Id */
+            ai_run_id: string | null;
+            /** Cost Usd */
+            cost_usd: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Finished At
+             * Format: date-time
+             */
+            finished_at: string;
+            /** Items Count */
+            items_count: number;
+            /** Used Model */
+            used_model: boolean;
+            /** Selections */
+            selections: components["schemas"]["TurnSelectionRead"][];
         };
         /** DeskWakeRead */
         DeskWakeRead: {
@@ -40377,6 +40400,80 @@ export interface components {
             waived_by: string | null;
             /** Waived Reason */
             waived_reason: string | null;
+        };
+        /** DeskNextActionRead */
+        DeskNextActionRead: {
+            /** Candidate Id */
+            candidate_id: string;
+            kind: components["schemas"]["CandidateKind"];
+            /** Label */
+            label: string;
+        };
+        /**
+         * OpenItemState
+         * @description A plan step's state as people see it. Derived at read time, never stored (no CHECK).
+         * @enum {string}
+         */
+        OpenItemState: "done" | "waiting_for_you" | "scheduled" | "in_progress" | "blocked" | "open";
+        /**
+         * TurnSelectionRead
+         * @description What a turn chose for one item and what happened, flat (the case screen's turn log).
+         */
+        TurnSelectionRead: {
+            /** Candidate Id */
+            candidate_id: string;
+            /** Item Key */
+            item_key: string;
+            kind: components["schemas"]["CandidateKind"];
+            /** Label */
+            label: string;
+            reason_code: components["schemas"]["SelectionReason"];
+            /** Defer Until */
+            defer_until: string | null;
+            outcome: components["schemas"]["app__core__desk_constants__CandidateOutcome"] | null;
+            /** Outcome Label */
+            outcome_label: string | null;
+            /** Approval Id */
+            approval_id: string | null;
+            /** Task Id */
+            task_id: string | null;
+        };
+        /**
+         * DeskPlanItemRead
+         * @description A plan step on a case, with what is happening to it now (derived at read time).
+         */
+        DeskPlanItemRead: {
+            /** Key */
+            key: string;
+            /** Title */
+            title: string;
+            /** Deadline */
+            deadline: string | null;
+            /** Depends On */
+            depends_on: string[];
+            /** Priority */
+            priority: number;
+            /** Waiting On */
+            waiting_on: string | null;
+            provenance: components["schemas"]["Provenance"];
+            /** Provenance Label */
+            provenance_label: string;
+            state: components["schemas"]["OpenItemState"];
+            /** State Label */
+            state_label: string;
+            /** Approval Id */
+            approval_id: string | null;
+            /** Task Id */
+            task_id: string | null;
+            /** Scheduled For */
+            scheduled_for: string | null;
+            /** Done At */
+            done_at: string | null;
+            next_action: components["schemas"]["DeskNextActionRead"] | null;
+            /** Proposed By Desk */
+            proposed_by_desk: boolean;
+            /** Decided By Name */
+            decided_by_name: string | null;
         };
     };
     responses: never;
