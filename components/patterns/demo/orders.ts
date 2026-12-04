@@ -8,7 +8,7 @@ import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { createMockStore, mockResponse, DAY, fromNow, dayFromNow, mockError } from "@/lib/api/core";
 import { useCursorList } from "@/lib/api/core/pagination";
 import type { Money, Tone } from "@/lib/api/core/types";
-import { demoUser } from "@/lib/auth/session";
+import { demoPerson } from "@/lib/auth/demo-person";
 import { mulDecimals } from "../decimal";
 import { matchAll, type FilterField } from "../list/filters";
 import { compareValues, type SortSpec } from "../list/url-state";
@@ -69,7 +69,7 @@ export const BUYERS = [
 ] as const;
 
 export const OWNERS = [
-  { id: demoUser.id, name: demoUser.name },
+  { id: demoPerson().id, name: demoPerson().name },
   { id: "usr_demo_arjun", name: "Arjun Mehta" },
   { id: "usr_demo_sofia", name: "Sofia Lindqvist" },
   { id: "usr_demo_kwame", name: "Kwame Mensah" },
@@ -153,7 +153,7 @@ export interface DemoListQuery {
 
 function filtered(query: DemoListQuery): DemoOrder[] {
   const q = query.q?.trim().toLowerCase();
-  let rows = demoOrders.list({ includeArchived: query.archived }).filter((r) => matchAll(r, query.clauses, ORDER_FIELDS, { me: demoUser.id }));
+  let rows = demoOrders.list({ includeArchived: query.archived }).filter((r) => matchAll(r, query.clauses, ORDER_FIELDS, { me: demoPerson().id }));
   if (q) rows = rows.filter((r) => `${r.ref} ${r.buyer.name} ${r.pod} ${r.incoterm}`.toLowerCase().includes(q));
   const get = (r: DemoOrder, id: string): unknown =>
     id === "value" ? r.value_base.amount : id === "buyer" ? r.buyer.name : id === "owner" ? r.owner?.name : (r as unknown as Record<string, unknown>)[id];

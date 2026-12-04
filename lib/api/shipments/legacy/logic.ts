@@ -1,6 +1,7 @@
 // Pure functions shared by the mock adapter and the screens: filtering, grouping, Gantt, calendar weeks.
 import type { Group, Money, Tone } from "@/lib/api/core/types";
-import { demoTenant } from "@/lib/auth/session";
+import { dayKey as zonedDayKey } from "@/lib/dates";
+import { getLocaleContext } from "@/lib/locale-context";
 import type {
   BuiltInView,
   CalendarDay,
@@ -205,16 +206,27 @@ export function frac(at: string | number, from: number, to: number): number {
 
 // ---------- calendar (tenant time zone) ----------
 
-/** YYYY-MM-DD of an instant in the tenant's time zone. */
-const dayFormatters = new Map<string, Intl.DateTimeFormat>();
+/** The tenant's time zone (set from `/me` by the session; never the browser's or a fixed zone). */
+export function tenantZone(): string {
+  const ctx = getLocaleContext();
+  return ctx.workspaceTimeZone ?? ctx.timeZone;
+}
 
-export function dayKey(at: string | number | Date, tz = demoTenant.timeZone): string {
-  let f = dayFormatters.get(tz);
+/** YYYY-MM-DD of an instant in the tenant's time zone. */
+export function dayKey(at: string | number | Date, tz: string = tenantZone()): string {
+  return zonedDayKey(at, tz);
+}
+
+const clocks = new Map<string, Intl.DateTimeFormat>();
+
+/** "18:30" (24-hour) of an instant in the tenant's time zone. */
+export function timeLabel(iso: string, tz: string = tenantZone()): string {
+  let f = clocks.get(tz);
   if (!f) {
-    f = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: tz });
-    dayFormatters.set(tz, f);
+    f = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: tz });
+    clocks.set(tz, f);
   }
-  return f.format(new Date(at));
+  return f.format(new Date(iso));
 }
 
 /** Monday (YYYY-MM-DD) of the week that contains `day` (YYYY-MM-DD). */

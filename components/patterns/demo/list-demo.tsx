@@ -4,7 +4,7 @@
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { etagFor } from "@/lib/api/core";
-import { demoUser } from "@/lib/auth/session";
+import { useCurrentPerson } from "@/lib/auth/use-current-person";
 import { dayKey } from "@/lib/dates";
 import { useNow } from "@/lib/use-now";
 import { Board, Calendar, Timeline, type BoardColumn, type CalendarEvent, type TimelineRow } from "@/components/views";
@@ -55,6 +55,7 @@ export function ListDemo() {
   const params = useSearchParams();
   const demoState = params.get("state"); // loading | empty | error | forbidden
   const now = useNow(60_000);
+  const meId = useCurrentPerson()?.id;
   const list = useListState<DemoOrder>({
     page: "patterns-demo",
     fields: ORDER_FIELDS,
@@ -90,7 +91,7 @@ export function ListDemo() {
         id: "owner",
         header: "Owner",
         value: (r) => r.owner?.name ?? null,
-        cell: (r) => (r.owner ? <span className="truncate">{r.owner.id === demoUser.id ? `${r.owner.name} (${t("common.you")})` : r.owner.name}</span> : <NotStated />),
+        cell: (r) => (r.owner ? <span className="truncate">{meId && r.owner.id === meId ? `${r.owner.name} (${t("common.you")})` : r.owner.name}</span> : <NotStated />),
         card: "hidden",
       },
       {
@@ -124,7 +125,7 @@ export function ListDemo() {
       { id: "pod", header: "Port of discharge", value: (r) => r.pod, cell: (r) => <span className="mono text-ink-3">{r.pod}</span>, hidden: true },
       { id: "created", header: "Created", kind: "date", value: (r) => r.created_at, cell: (r) => <DateText value={r.created_at} />, hidden: true },
     ],
-    [now, t, update],
+    [now, t, update, meId],
   );
 
   const bulkActions: BulkAction<DemoOrder>[] = [
