@@ -56,6 +56,16 @@ describe("usage screen states (AIA-06)", () => {
     await waitFor(() => expect(screen.getByText(/AI is paused/)).toBeTruthy());
   });
 
+  it("a role without settings access is refused in demo mode, like the real API", async () => {
+    setCurrentDemo("demo_sales");
+    render(
+      <Providers>
+        <UsageScreen />
+      </Providers>,
+    );
+    await waitFor(() => expect(screen.getByText("You don't have access to this")).toBeTruthy());
+  });
+
   it("no access when the API answers 403", async () => {
     setApiMode("http");
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ title: "Forbidden", status: 403 }), { status: 403, headers: { "content-type": "application/problem+json" } })));

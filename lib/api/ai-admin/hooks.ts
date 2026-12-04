@@ -122,8 +122,8 @@ export function useRollbackSkill(skillId: string) {
 
 /* ---------------------------------------------------------------- usage */
 
-export function useAiUsage(period?: string) {
-  const query = useQuery({ queryKey: aiAdminKeys.usage(period), queryFn: () => aiAdminApi.usage(period) });
+export function useAiUsage(period?: string, opts: { enabled?: boolean } = {}) {
+  const query = useQuery({ queryKey: aiAdminKeys.usage(period), queryFn: () => aiAdminApi.usage(period), enabled: opts.enabled ?? true });
   const u = query.data;
   const views = u ? u.meters.map(meterView) : [];
   return { ...query, meters: views, attention: metersNeedingAttention(views), paused: views.some((v) => v.paused) };

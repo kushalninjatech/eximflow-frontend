@@ -7,7 +7,7 @@
  */
 export type * from "./types";
 export * from "./logic";
-export { aiAdminApi, httpAiAdmin, mockAiAdmin, type AiAdminApi } from "./api";
+export { aiAdminApi, downloadUsageCsv, httpAiAdmin, mockAiAdmin, type AiAdminApi } from "./api";
 export * from "./hooks";
 export { resetAiAdminMock, usageMock } from "./mock";
 export { setMockExtendedFeature, resetMockExtendedFeatures, EXTENDED_FEATURES, type ExtendedAiFeature, type AnyAiFeature } from "./mock-gates";

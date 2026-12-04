@@ -8,7 +8,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setApiMode } from "@/lib/api/core/config";
 import { resetMockGates, useAiFeatures } from "@/lib/api/me";
 import { setCurrentDemo } from "@/lib/auth/demo";
-import { aiAdminApi, resetAiAdminMock, useAiUsage, useSetWorkspaceAi, useUpdateUsageSettings } from "@/lib/api/ai-admin";
+import { setTokenSource } from "@/lib/auth/token";
+import { aiAdminApi, downloadUsageCsv, resetAiAdminMock, useAiUsage, useSetWorkspaceAi, useUpdateUsageSettings } from "@/lib/api/ai-admin";
 import { usageFixture } from "../fixtures";
 
 function wrapper() {
@@ -62,9 +63,15 @@ describe("AI usage on the contract (#45)", () => {
   });
 
   it("ac2_changing_a_meters_behaviour_calls_set_ai_usage_behaviour_for_that_meter_only", async () => {
-    const calls = stubFetch(() => usageFixture(new Date(), { voice_minutes: { behaviour: "continue" } }));
+    // The first GET answers the defaults; only the PUT (and the refetch after it) carry the change.
+    let changed = false;
+    const calls = stubFetch((c) => {
+      if (c.method === "PUT") changed = true;
+      return usageFixture(new Date(), changed ? { voice_minutes: { behaviour: "continue" } } : {});
+    });
     const { result } = renderHook(() => ({ usage: useAiUsage(), update: useUpdateUsageSettings() }), { wrapper: wrapper() });
     await waitFor(() => expect(result.current.usage.meters).toHaveLength(9));
+    expect(result.current.usage.meters.filter((m) => m.behaviour === "continue")).toHaveLength(0);
     act(() => result.current.update.mutate({ meter: "voice_minutes", behaviour: "continue" }));
     // The cache moves at once for that meter only.
     await waitFor(() => expect(result.current.usage.meters.find((m) => m.meter === "voice_minutes")?.behaviour).toBe("continue"));
@@ -74,6 +81,33 @@ describe("AI usage on the contract (#45)", () => {
     expect(puts).toHaveLength(1);
     expect(puts[0].url).toMatch(/\/api\/v1\/ai\/usage\/allowances\/voice_minutes$/);
     expect(puts[0].body).toEqual({ behaviour: "continue" });
+  });
+
+  it("ac1_export_in_http_mode_fetches_with_the_bearer_token_and_saves_a_blob", async () => {
+    const calls: { url: string; headers: Record<string, string> }[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (u: string, init?: RequestInit) => {
+        calls.push({ url: u, headers: (init?.headers ?? {}) as Record<string, string> });
+        return new Response("month,meter\n", { status: 200, headers: { "content-type": "text/csv" } });
+      }),
+    );
+    const restore = setTokenSource(async () => "tok-123");
+    const create = vi.fn(() => "blob:csv");
+    Object.assign(URL, { createObjectURL: create, revokeObjectURL: vi.fn() });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    let clicked = 0;
+    try {
+      await downloadUsageCsv("2026-11");
+      clicked = click.mock.calls.length;
+    } finally {
+      restore();
+      click.mockRestore();
+    }
+    expect(calls[0].url).toMatch(/\/api\/v1\/ai\/usage\/export\?period=2026-11$/);
+    expect(calls[0].headers.Authorization).toBe("Bearer tok-123");
+    expect(create).toHaveBeenCalled();
+    expect(clicked).toBe(1);
   });
 
   it("ac2_a_refused_change_rolls_back", async () => {

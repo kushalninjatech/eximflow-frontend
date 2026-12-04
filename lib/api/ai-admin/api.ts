@@ -4,7 +4,8 @@
  */
 import { request } from "@/lib/api/core/http";
 import { callOp, opMeta } from "@/lib/api/core/ops";
-import { apiUrl } from "@/lib/api/core/config";
+import { apiUrl, getApiMode } from "@/lib/api/core/config";
+import { getAccessToken, tenantHeaders } from "@/lib/auth/token";
 import { byMode } from "./adapter";
 import { mockAiFeatures, setMockWorkspaceAi } from "@/lib/api/me/mock";
 import { registerAiAdminMocks, usageMock } from "./mock";
@@ -75,3 +76,25 @@ export const mockAiAdmin: AiAdminApi = {
 
 /** The adapter for the current mode (chosen per call, so tests can switch modes). */
 export const aiAdminApi: AiAdminApi = byMode({ http: httpAiAdmin, mock: mockAiAdmin });
+
+/**
+ * Save the month's usage CSV. The real endpoint needs the bearer token, which a plain link cannot send, so in http
+ * mode the file is fetched and saved from a blob; mock mode uses the data URL.
+ */
+export async function downloadUsageCsv(period: string, meter?: UsageMeter): Promise<void> {
+  const name = `ai-usage-${period}.csv`;
+  let url: string;
+  if (getApiMode() === "mock") {
+    url = aiAdminApi.usageExportUrl(period, meter);
+  } else {
+    const token = await getAccessToken();
+    const res = await fetch(aiAdminApi.usageExportUrl(period, meter), { headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...tenantHeaders() } });
+    if (!res.ok) throw new Error(`Export failed (${res.status})`);
+    url = URL.createObjectURL(await res.blob());
+  }
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  if (url.startsWith("blob:")) setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}

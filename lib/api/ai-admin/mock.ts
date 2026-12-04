@@ -178,14 +178,14 @@ function usageFor(period?: string | null): UsageRead {
   const cur = currentUsage();
   if (!period || period === cur.period) return cur;
   const [y, m] = period.split("-").map(Number);
-  if (!y || m < 1 || m > 12) throw validationError({ period: "Use a month like 2026-11." });
+  if (!/^\d{4}-\d{2}$/.test(period) || m < 1 || m > 12) throw validationError({ period: "Use a month like 2026-11." });
   const behaviours = Object.fromEntries(Object.entries(overrides).map(([k, v]) => [k, { behaviour: v?.behaviour }]));
   return usageFixture(new Date(Date.UTC(y, m - 1, 15)), behaviours, false);
 }
 
 export const usageMock = {
   async get(period?: string | null): Promise<UsageRead> {
-    requirePermission("tenant:read");
+    requirePermission("settings:manage");
     return mockResponse(usageFor(period));
   },
   async setBehaviour(meter: string, behaviour: AllowanceBehaviour): Promise<UsageRead> {

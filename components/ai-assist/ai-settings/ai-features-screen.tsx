@@ -80,7 +80,7 @@ export function AiFeaturesScreen() {
   const errorText = useErrorText();
   const canManage = usePermission("settings:manage");
   const q = useAiFeatures();
-  const usage = useAiUsage();
+  const usage = useAiUsage(undefined, { enabled: canManage });
   const setFeature = useSetAiFeature();
   const setWorkspace = useSetWorkspaceAi();
   const data = q.data;

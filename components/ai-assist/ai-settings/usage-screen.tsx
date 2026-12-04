@@ -7,7 +7,8 @@ import { formatDate, formatDecimal } from "@/lib/format";
 import { useT } from "@/lib/i18n";
 import { useErrorText } from "@/lib/i18n/errors";
 import { usePermission } from "@/lib/permissions";
-import { useAiUsage, useUpdateUsageSettings, useUsageExportUrl, type AllowanceBehaviour, type MeterView } from "@/lib/api/ai-admin";
+import { getApiMode } from "@/lib/api/core/config";
+import { downloadUsageCsv, useAiUsage, useUpdateUsageSettings, useUsageExportUrl, type AllowanceBehaviour, type MeterView } from "@/lib/api/ai-admin";
 import { EmptyState, Select, Skeleton, useToast } from "@/components/ui";
 import { IconAlert, IconDownload, IconPause } from "@/components/ui/icons";
 import { ErrorPanel } from "@/components/patterns";
@@ -92,6 +93,8 @@ function monthOptions(current: string, locale?: string) {
 
 export function UsageScreen() {
   const t = useT("purser");
+  const toast = useToast();
+  const errorText = useErrorText();
   const canManage = usePermission("settings:manage");
   const [month, setMonth] = useState<string | undefined>(undefined);
   const usage = useAiUsage(month);
@@ -112,7 +115,18 @@ export function UsageScreen() {
               <div className="w-48">
                 <Select size="sm" label={t("usage.month")} labelHidden value={u.period} onChange={(v) => setMonth(v)} options={months} />
               </div>
-              <a href={exportUrl} download={`ai-usage-${u.period}.csv`} className="press inline-flex h-8 items-center gap-1.5 rounded-control border border-line bg-panel px-3 text-[13px] font-medium text-ink hover:border-ink-6 hover:text-ink touch:h-11">
+              <a
+                href={exportUrl}
+                onClick={
+                  getApiMode() === "mock"
+                    ? undefined
+                    : (e) => {
+                        // The real endpoint needs the bearer token; a plain link cannot send it.
+                        e.preventDefault();
+                        downloadUsageCsv(u.period).catch((err) => toast(errorText(err), { tone: "block" }));
+                      }
+                }
+                download={`ai-usage-${u.period}.csv`} className="press inline-flex h-8 items-center gap-1.5 rounded-control border border-line bg-panel px-3 text-[13px] font-medium text-ink hover:border-ink-6 hover:text-ink touch:h-11">
                 <IconDownload size={14} />
                 {t("usage.export")}
               </a>
@@ -132,7 +146,7 @@ export function UsageScreen() {
         ) : usage.error ? (
           <ErrorPanel error={usage.error} onRetry={() => void usage.refetch()} />
         ) : u && usage.meters.length === 0 ? (
-          <EmptyState title={t("usage.title")}>{t("usage.subtitle")}</EmptyState>
+          <EmptyState title={t("usage.emptyTitle")}>{t("usage.emptyBody")}</EmptyState>
         ) : u ? (
           <>
             {usage.paused && (
