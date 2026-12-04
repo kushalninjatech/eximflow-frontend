@@ -342,6 +342,7 @@ export function interactionsSeed(): Interaction[] {
     contact_id: null,
     created_at: fromNow(-agoMs + 5 * MIN),
     created_by: me,
+    version: 1,
     ...extra,
   });
   return [

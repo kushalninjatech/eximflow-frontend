@@ -243,6 +243,7 @@ export function insertSalesOrder(h: SalesOrderHeaderInput, lines: SalesOrderLine
     customer_po_number: h.customer_po_number ?? null,
     customer_po_date: h.customer_po_date ?? null,
     trade_direction: h.trade_direction ?? "export",
+    trade_flow: "direct",
     currency: h.currency,
     incoterm: h.incoterm ?? null,
     incoterm_place: h.incoterm_place ?? null,

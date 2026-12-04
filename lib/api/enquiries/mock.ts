@@ -349,6 +349,7 @@ function logFollowUp(body: OpInit<"log_interaction">["body"]): Interaction {
     contact_id: body.contact_id ?? null,
     created_at: now,
     created_by: salesDb().settings.me,
+    version: 1,
   };
   salesDb().interactions.unshift(row);
   return row;
@@ -418,7 +419,7 @@ export function registerEnquiryMockOps(): void {
   defineMockOp("requirement_analysis", (init) => enquiriesMock.analysis(id(init)));
   defineMockOp("analyse_requirement", (init) => enquiriesMock.analyse(id(init)));
   defineMockOp("draft_quotation", (init) => enquiriesMock.draftQuotation(id(init), init.body ?? undefined));
-  defineMockOp("list_interactions", (init) => mocked(() => followUps(init.query!.subject_id, init.query)));
+  defineMockOp("list_interactions", (init) => mocked(() => followUps(init.query!.subject_id ?? "", init.query)));
   defineMockOp("log_interaction", (init) => enquiriesMock.logFollowUp(init.body!));
 }
 

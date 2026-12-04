@@ -25,7 +25,7 @@ import { mockAiFeatures } from "@/lib/api/me/mock";
 import { MOCK_ENABLED_PACKS } from "@/lib/api/me/packs-fixtures";
 import { emitMockStreamEvent } from "@/lib/api/stream/mock";
 import { currentDemo, DEMO_IDENTITIES, DEMO_WORKSPACES } from "@/lib/auth/demo";
-import { demoUser } from "@/lib/auth/session";
+import { demoPerson } from "@/lib/auth/demo-person";
 import { packCodeFor } from "@/lib/packs";
 import { ROLE_PERMISSIONS, type Permission } from "@/lib/permissions-map";
 import type { CreateOpts, ReportsApi } from "./api";
@@ -171,9 +171,9 @@ function data(): FxDataset {
 }
 
 const owner = DEMO_IDENTITIES.demo_owner.userId;
-// F0's saved-views mock (lib/api/saved-views) owns personal views as `lib/auth/session` demoUser, so personal report
+// F0's saved-views mock (lib/api/saved-views) owns personal views as the demo session's person (`demoPerson()`), so personal report
 // views are seeded and counted under that id too; the catalogue also counts the signed-in demo identity's views.
-const VIEW_OWNER = demoUser.id;
+const viewOwner = () => demoPerson().id;
 const ids = { view: (n: number) => uid("rvw", n), schedule: (n: number) => uid("rsc", n), dashboard: (n: number) => uid("rdb", n), approval: (n: number) => uid("apr", n) };
 
 function seedViews() {
@@ -190,7 +190,7 @@ function seedViews() {
     if (savedViewsStore.has(id)) continue;
     const body = viewStateToSavedView(state);
     const at = new Date(now - n * 3 * DAY).toISOString();
-    savedViewsStore.create({ id, page: reportViewPage(key) as never, name, scope, owner_user_id: scope === "user" ? VIEW_OWNER : null, created_at: at, updated_at: at, ...body });
+    savedViewsStore.create({ id, page: reportViewPage(key) as never, name, scope, owner_user_id: scope === "user" ? viewOwner() : null, created_at: at, updated_at: at, ...body });
   }
 }
 
@@ -438,7 +438,7 @@ export const reportsMockApi: ReportsApi = {
         available: a === "ok",
         unavailable_reason: a === "ok" ? null : a,
         hidden_columns: hidden,
-        saved_view_count: allViews.filter((v) => v.page === page && (v.scope === "team" || v.owner_user_id === s.userId || v.owner_user_id === VIEW_OWNER)).length,
+        saved_view_count: allViews.filter((v) => v.page === page && (v.scope === "team" || v.owner_user_id === s.userId || v.owner_user_id === viewOwner())).length,
         schedule_count: schedules.list().filter((x) => x.target.kind === "report" && x.target.report_key === def.key).length,
       };
     });

@@ -95,6 +95,14 @@ const PENDING_MOCKS: Readonly<Partial<Record<OperationId, string>>> = {
   // SET-01 purchasing settings
   get_purchasing_settings: UNTRACKED,
   set_purchasing_settings: UNTRACKED,
+  // TODO(sync): master entries + getting-started dismiss/restore are new backend ops without a screen or mock yet
+  list_master_entries: UNTRACKED,
+  create_master_entry: UNTRACKED,
+  update_master_entry: UNTRACKED,
+  archive_master_entry: UNTRACKED,
+  restore_master_entry: UNTRACKED,
+  dismiss_getting_started: UNTRACKED,
+  restore_getting_started: UNTRACKED,
   // FX-01 realised FX
   payments_realised_fx: UNTRACKED,
 };

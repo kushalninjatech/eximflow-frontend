@@ -103,6 +103,7 @@ export function NewPurchaseOrderScreen() {
       supplier_id: h.supplier_id,
       currency: h.currency,
       trade_direction: "export",
+      trade_flow: "direct", // TODO(sync): trade_flow is a new required field; the form does not ask for it yet (default direct)
       incoterm: (h.incoterm || null) as PurchaseOrderCreate["incoterm"],
       incoterm_place: h.incoterm_place || null,
       payment_terms: h.payment_terms || null,

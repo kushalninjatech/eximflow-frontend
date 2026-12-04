@@ -310,6 +310,7 @@ function detail(s: PackSeed, enabled: readonly string[], home: string): Detail {
     capabilities: [],
     ...tierOf(s.code),
     advance_filings: [],
+    export_control_regimes: [],
     calendar: [],
     customs_value: [],
     document_languages: [],
