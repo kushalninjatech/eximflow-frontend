@@ -440,6 +440,7 @@ export const messagesMock: MessagesApi = {
       contact_id: body.contact_id ?? null,
       created_at: now,
       created_by: mockSession.meId,
+      version: 1,
     };
     state.interactions = [row, ...state.interactions];
     emitMock("interaction.logged", row.subject_type, row.subject_id, { id: row.id });

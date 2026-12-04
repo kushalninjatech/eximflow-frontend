@@ -775,24 +775,11 @@
   "usage": {
     "title": "Consommation d’IA",
     "subtitle": "Ce que l’IA a fait pour vous ce mois-ci, par rapport à votre abonnement.",
-    "projected": "En voie d’atteindre {value} d’ici la fin du mois",
     "distinct": "Chaque enregistrement compte une fois par mois, quel que soit le nombre de fois où l’IA y travaille",
     "distinctContainers": "Chaque conteneur compte une fois par mois, quel que soit le nombre de fois où il est suivi",
     "overAllowance": "{value} au-delà de votre abonnement",
     "attention": "{meter} est à {pct} % de votre abonnement",
-    "cost": "Coût des modèles {amount}",
-    "costHidden": "Masqué pour votre rôle",
-    "budgetLeft": "{amount} restant sur le budget d’IA du jour",
     "export": "Télécharger la consommation (CSV)",
-    "notBilled": "Non facturé",
-    "behaviour": {
-      "pause": "Mettre l’IA en pause à 100 % (les méthodes manuelles continuent de fonctionner)",
-      "continue": "Continuer et facturer le dépassement"
-    },
-    "budget": {
-      "invalid": "Saisissez un montant en USD, comme 25 ou 25.50.",
-      "notPositive": "Le budget doit être supérieur à zéro."
-    },
     "meter": {
       "document_pages_read": "Pages de documents lues",
       "messages_analysed": "Messages triés",
@@ -815,39 +802,21 @@
       "call": "{count, plural, one {# appel} other {# appels}}",
       "container_month": "{count, plural, one {# conteneur} other {# conteneurs}}"
     },
-    "behaviourHint": {
-      "continue": "L’IA continue au-delà de votre abonnement et le supplément est facturé en dépassement.",
-      "pause": "L’IA s’arrête pour le reste du mois ; chaque écran fonctionne en mode manuel."
-    },
     "behaviourLabel": "À 100 % d’un compteur",
     "behaviourShort": {
       "continue": "Continue à 100 %",
       "pause": "Pause à 100 %"
     },
-    "budgetHint": "Le coût maximal de l’IA sur une journée. Laissez vide pour aucune limite quotidienne.",
-    "budgetLabel": "Budget d’IA quotidien",
-    "budgetOf": "sur {amount} aujourd’hui",
-    "budgetToday": "Budget restant aujourd’hui",
-    "costHint": "Le coût des modèles d’IA ce mois-ci (interne, avant votre abonnement).",
-    "costTitle": "Coût des modèles ce mois-ci",
-    "dailyLabel": "{meter} par jour ce mois-ci",
-    "dayOf": "Jour {day} sur {days}",
     "month": "Mois",
-    "noBudget": "Aucune limite quotidienne",
-    "notBilledHint": "Travail de l’IA qui ne compte jamais dans votre abonnement.",
     "ofAllowance": "sur {allowance}",
-    "ownerOnly": "Seuls les propriétaires peuvent modifier ce qui se passe à 100 % et le budget quotidien.",
     "paused": "L’IA est en pause : un compteur a atteint 100 % de votre abonnement. Les méthodes manuelles continuent de fonctionner ; l’IA reprend le mois prochain ou quand un propriétaire autorise le dépassement.",
-    "period": "Ce mois-ci",
     "saved": "Paramètres de consommation enregistrés",
-    "saveSettings": "Enregistrer les paramètres",
-    "settingsHint": "Choisissez ce qui se passe quand un compteur atteint votre abonnement, et plafonnez le coût quotidien de l’IA.",
-    "settingsTitle": "Limites",
     "unlimited": "aucune limite",
-    "notBilledKind": {
-      "shadow_runs": "Exécutions en mode fantôme",
-      "evals": "Évaluations des compétences",
-      "regulatory_watch": "Veille réglementaire"
+    "emptyTitle": "Rien d'utilisé pour l'instant",
+    "emptyBody": "Dès que l'IA travaille dans votre espace, l'usage du mois apparaît ici.",
+    "budget": {
+      "invalid": "Saisissez un montant en USD, comme 25 ou 25.50.",
+      "notPositive": "Le budget doit être supérieur à zéro."
     }
   },
   "tools": {

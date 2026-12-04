@@ -115,7 +115,7 @@ export type TaskCreate = Schema<"TaskCreate">;
 export type TaskUpdate = Schema<"TaskUpdate">;
 export type TaskStatus = Schema<"TaskStatus">;
 export type TaskPriority = Schema<"TaskPriority">;
-export type ChecklistItem = Schema<"ChecklistItemRead">;
+export type ChecklistItem = Schema<"app__schemas__records__ChecklistItemRead">;
 
 export type CommunicationLog = Schema<"CommunicationLog">;
 export type CommunicationEntry = Schema<"CommunicationEntry">;
