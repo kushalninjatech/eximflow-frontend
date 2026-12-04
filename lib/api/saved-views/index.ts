@@ -11,7 +11,7 @@ import { useMutation } from "@tanstack/react-query";
 import { createMockStore, defineMockOp, etagOf, mockResponse, mockError, fromNow, DAY, HOUR, request, getApiMode } from "@/lib/api/core";
 import { useOp, useOpMutation } from "@/lib/api/core/hooks";
 import type { Schema } from "@/lib/api/core/typed";
-import { demoUser } from "@/lib/auth/session";
+import { demoPerson } from "@/lib/auth/demo-person";
 
 export type SavedView = Schema<"SavedViewRead">;
 export type ViewPage = Schema<"ViewPage">;
@@ -56,7 +56,7 @@ function view(id: string, page: string, name: string, scope: SavedViewScope, fil
     layout,
     group_by,
     show_empty: false,
-    owner_user_id: scope === "user" ? demoUser.id : null,
+    owner_user_id: scope === "user" ? demoPerson().id : null,
     created_at: fromNow(ago),
     updated_at: fromNow(ago),
     version: 1,
@@ -74,7 +74,7 @@ function defaultPref(page: string): ViewPreference {
 defineMockOp("list_saved_views", ({ query }) =>
   mockResponse(
     savedViewsStore
-      .list({ filter: (v) => (!query?.page || v.page === query.page) && (v.scope === "team" || v.owner_user_id === demoUser.id), sort: (a, b) => a.name.localeCompare(b.name) })
+      .list({ filter: (v) => (!query?.page || v.page === query.page) && (v.scope === "team" || v.owner_user_id === demoPerson().id), sort: (a, b) => a.name.localeCompare(b.name) })
       .map(strip),
   ),
 );
@@ -93,7 +93,7 @@ defineMockOp("create_saved_view", ({ body }) => {
         layout: b.layout ?? "list",
         group_by: b.group_by ?? null,
         show_empty: b.show_empty ?? false,
-        owner_user_id: (b.scope ?? "user") === "user" ? demoUser.id : null,
+        owner_user_id: (b.scope ?? "user") === "user" ? demoPerson().id : null,
         created_at: now,
         updated_at: now,
       }),
