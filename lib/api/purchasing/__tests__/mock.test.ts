@@ -68,12 +68,12 @@ describe("purchase orders mock: reads", () => {
 
 describe("purchase orders mock: writes", () => {
   it("creates a draft; refuses a non-supplier, an archived product, a contradiction", async () => {
-    const po = await api.create({ supplier_id: SUPPLIERS[4].id, currency: "EUR", incoterm: "FCA", incoterm_place: "Izmir", lines: [line(10, "10", "C62", "210")], insurance_cover_pct: "110", trade_direction: "import" });
+    const po = await api.create({ supplier_id: SUPPLIERS[4].id, currency: "EUR", incoterm: "FCA", incoterm_place: "Izmir", lines: [line(10, "10", "C62", "210")], insurance_cover_pct: "110", trade_direction: "import", trade_flow: "direct" });
     expect(po).toMatchObject({ status: "draft", currency: "EUR", total_amount: "2100.00", version: 1 });
     expect(po.order_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    expect((await err(api.create({ supplier_id: BUYERS[0].id, currency: "EUR", lines: [line(10, "1", "C62")], insurance_cover_pct: "110", trade_direction: "export" }))).code).toBe("not_a_supplier");
-    expect((await err(api.create({ supplier_id: SUPPLIERS[2].id, currency: "INR", lines: [line(16, "1", "MTR")], insurance_cover_pct: "110", trade_direction: "export" }))).code).toBe("product_not_found");
-    expect((await err(api.create({ supplier_id: SUPPLIERS[4].id, currency: "EUR", incoterm: "FOB", freight_amount: "50", lines: [line(10, "1", "C62", "1")], insurance_cover_pct: "110", trade_direction: "export" }))).code).toBe("freight_not_allowed");
+    expect((await err(api.create({ supplier_id: BUYERS[0].id, currency: "EUR", lines: [line(10, "1", "C62")], insurance_cover_pct: "110", trade_direction: "export", trade_flow: "direct" }))).code).toBe("not_a_supplier");
+    expect((await err(api.create({ supplier_id: SUPPLIERS[2].id, currency: "INR", lines: [line(16, "1", "MTR")], insurance_cover_pct: "110", trade_direction: "export", trade_flow: "direct" }))).code).toBe("product_not_found");
+    expect((await err(api.create({ supplier_id: SUPPLIERS[4].id, currency: "EUR", incoterm: "FOB", freight_amount: "50", lines: [line(10, "1", "C62", "1")], insurance_cover_pct: "110", trade_direction: "export", trade_flow: "direct" }))).code).toBe("freight_not_allowed");
   });
 
   it("only drafts change lines; supplier dates change while open; acknowledging moves issued on", async () => {

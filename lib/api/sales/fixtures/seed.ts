@@ -433,6 +433,7 @@ function salesOrder(s: SoSpec, quotes: Quotation[]): SalesOrder {
     customer_po_number: s.poNumber ?? null,
     customer_po_date: s.poNumber ? dayFromNow(-Math.round(s.createdAgo / DAY)) : null,
     trade_direction: "export" as const,
+    trade_flow: "direct" as const,
     currency: s.currency,
     incoterm: s.incoterm,
     incoterm_place: s.place,
@@ -747,10 +748,10 @@ export function seedSales(): SalesSeed {
   ];
 
   const interactions: Interaction[] = [
-    { id: sid("i", 1), subject_type: "requirement", subject_id: sid("r", 1), kind: "call", kind_label: "Call", direction: "outbound", summary: "Jonas wants the bowl price closer to EUR 2.70; asked for the pans' gauge.", outcome: "Will review after the cost sheet", next_step: "Send a revised offer if freight drops", next_step_at: fromNow(1 * DAY), occurred_at: fromNow(-3 * DAY), duration_minutes: 14, contact_id: cust(1).contact.id, created_at: fromNow(-3 * DAY), created_by: MOCK_WORKSPACE.me },
-    { id: sid("i", 2), subject_type: "requirement", subject_id: sid("r", 3), kind: "email", kind_label: "Email", direction: "inbound", summary: "Counter-offer at USD 3.75 received.", outcome: "Revised quotation sent", next_step: "Chase for the PO", next_step_at: fromNow(-1 * DAY), occurred_at: fromNow(-6 * DAY), duration_minutes: null, contact_id: cust(3).contact.id, created_at: fromNow(-6 * DAY), created_by: MOCK_WORKSPACE.me },
-    { id: sid("i", 3), subject_type: "requirement", subject_id: sid("r", 4), kind: "follow_up", kind_label: "Follow-up", direction: "internal", summary: "Ask Malabar Spice Collective for a cumin sample.", outcome: null, next_step: "Courier sample to Nairobi", next_step_at: fromNow(2 * DAY), occurred_at: fromNow(-1 * HOUR), duration_minutes: null, contact_id: null, created_at: fromNow(-1 * HOUR), created_by: MOCK_WORKSPACE.colleague },
-    { id: sid("i", 4), subject_type: "quotation", subject_id: Q(7), kind: "meeting", kind_label: "Meeting", direction: "outbound", summary: "Video call with Oliver: they have a Turkish offer at £2.90.", outcome: "Price below floor needs approval", next_step: "Answer by Friday", next_step_at: fromNow(3 * DAY), occurred_at: fromNow(-2 * DAY), duration_minutes: 30, contact_id: cust(7).contact.id, created_at: fromNow(-2 * DAY), created_by: MOCK_WORKSPACE.colleague },
+    { id: sid("i", 1), subject_type: "requirement", subject_id: sid("r", 1), kind: "call", kind_label: "Call", direction: "outbound", summary: "Jonas wants the bowl price closer to EUR 2.70; asked for the pans' gauge.", outcome: "Will review after the cost sheet", next_step: "Send a revised offer if freight drops", next_step_at: fromNow(1 * DAY), occurred_at: fromNow(-3 * DAY), duration_minutes: 14, contact_id: cust(1).contact.id, created_at: fromNow(-3 * DAY), created_by: MOCK_WORKSPACE.me, version: 1 },
+    { id: sid("i", 2), subject_type: "requirement", subject_id: sid("r", 3), kind: "email", kind_label: "Email", direction: "inbound", summary: "Counter-offer at USD 3.75 received.", outcome: "Revised quotation sent", next_step: "Chase for the PO", next_step_at: fromNow(-1 * DAY), occurred_at: fromNow(-6 * DAY), duration_minutes: null, contact_id: cust(3).contact.id, created_at: fromNow(-6 * DAY), created_by: MOCK_WORKSPACE.me, version: 1 },
+    { id: sid("i", 3), subject_type: "requirement", subject_id: sid("r", 4), kind: "follow_up", kind_label: "Follow-up", direction: "internal", summary: "Ask Malabar Spice Collective for a cumin sample.", outcome: null, next_step: "Courier sample to Nairobi", next_step_at: fromNow(2 * DAY), occurred_at: fromNow(-1 * HOUR), duration_minutes: null, contact_id: null, created_at: fromNow(-1 * HOUR), created_by: MOCK_WORKSPACE.colleague, version: 1 },
+    { id: sid("i", 4), subject_type: "quotation", subject_id: Q(7), kind: "meeting", kind_label: "Meeting", direction: "outbound", summary: "Video call with Oliver: they have a Turkish offer at £2.90.", outcome: "Price below floor needs approval", next_step: "Answer by Friday", next_step_at: fromNow(3 * DAY), occurred_at: fromNow(-2 * DAY), duration_minutes: 30, contact_id: cust(7).contact.id, created_at: fromNow(-2 * DAY), created_by: MOCK_WORKSPACE.colleague, version: 1 },
   ];
 
   const purchaseOrders: PurchaseOrderDetail[] = [];

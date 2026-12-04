@@ -1456,6 +1456,9 @@ export function requirements(shipmentId: string): ShipmentRequirements {
       note: null,
       buyer_instructions: null,
       overdue: false,
+      requirement_kind: "document",
+      statement_documents: [],
+      holds_shipment: false,
     };
     const next = applyUpdate(base, edit as RequirementUpdate);
     next.overdue = isOverdue(next, at);

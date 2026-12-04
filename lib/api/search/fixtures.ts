@@ -43,6 +43,8 @@ export const TYPE_LABEL: Record<SubjectType, string> = {
   product_certificate: "Product certificate",
   inspection: "Quality check",
   fx_contract: "Forward contract",
+  scrip: "Duty-credit scrip",
+  claim: "Claim",
 };
 
 /** Synthetic records from many countries (global from day 1). */

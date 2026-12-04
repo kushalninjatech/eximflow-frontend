@@ -9,7 +9,7 @@ import type { InteractionCreate, MessageCreate, MessageTemplateCreate } from "..
 const parties = partiesSeed();
 const contact = (pid: string, i = 0) => parties.find((p) => p.id === pid)!.contacts[i];
 const newTemplate = (o: Partial<MessageTemplateCreate> & Pick<MessageTemplateCreate, "name" | "body_template">): MessageTemplateCreate => ({ channel: "email", locale: "en", purpose: "general", ...o });
-const interaction = (o: Omit<InteractionCreate, "direction"> & Partial<Pick<InteractionCreate, "direction">>): InteractionCreate => ({ direction: "outbound", ...o });
+const interaction = (o: Omit<InteractionCreate, "direction" | "create_task"> & Partial<Pick<InteractionCreate, "direction" | "create_task">>): InteractionCreate => ({ direction: "outbound", create_task: false, ...o });
 const tpl = (name: string) => templatesSeed().find((t) => t.name === name)!;
 
 async function rejects(p: Promise<unknown>): Promise<ApiError> {

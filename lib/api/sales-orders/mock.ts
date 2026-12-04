@@ -482,6 +482,7 @@ function requiredDocuments(id: string, mode: TransportMode = "sea"): OrderRequir
     reasons,
     sources: reasons.map((r) => r.pack_code),
     status: "missing",
+    requirement_kind: "document" as const,
   });
   const documents = [
     doc("CI", "Commercial invoice", "us", "docs", [hit("CORE", "always.ci", "Every export")]),
@@ -547,6 +548,7 @@ function createPurchaseOrders(id: string, body: PurchaseOrderSplitRequest | null
         supplier_name: supplierById(supplierId)?.name ?? null,
         sales_order_id: so.id,
         trade_direction: so.trade_direction,
+        trade_flow: so.trade_flow,
         currency: so.currency,
         incoterm: body?.incoterm ?? null,
         incoterm_place: body?.incoterm_place ?? null,
@@ -625,6 +627,7 @@ function createShipment(id: string, body: ShipmentFromOrder, picks?: ShipmentPic
     ref,
     version: 1,
     trade_direction: so.trade_direction,
+    trade_flow: so.trade_flow,
     customer_id: so.customer_id,
     sales_order_id: so.id,
     mode: body.mode ?? "sea",
