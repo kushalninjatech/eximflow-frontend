@@ -4,11 +4,10 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useAiEnabled } from "@/lib/api/me";
-import { useDesk, useDeskCases, useDeskTurns, type DeskKey } from "@/lib/api/desks";
+import { useDesk, useDeskAccuracy, useDeskCases, useDeskTurns, type DeskKey } from "@/lib/api/desks";
 import { useApprovalQueue } from "@/lib/api/approvals";
 import { deskGroupOf, urgencyOf } from "@/lib/api/approvals/logic";
 import { useAutomations } from "@/lib/api/automations";
-import { useAccuracy } from "@/lib/api/autonomy";
 import { buildMatrix } from "@/lib/api/autonomy/logic/matrix";
 import { DESK_ACTIONS, DESK_JOBS, RECIPIENT_CLASSES } from "@/lib/api/autonomy/catalogue";
 import { formatCountdown } from "@/lib/format";
@@ -32,7 +31,7 @@ export function DeskScreen({ desk }: { desk: DeskKey }) {
   const turns = useDeskTurns(ai.enabled ? desk : null);
   const queue = useApprovalQueue({}, { enabled: ai.enabled });
   const automations = useAutomations(ai.enabled);
-  const accuracy = useAccuracy(ai.enabled);
+  const accuracy = useDeskAccuracy(ai.enabled);
   const now = useNow(60_000);
   useBreadcrumb(deskName(desk));
   const waiting = useMemo(() => queue.items.filter((a) => deskGroupOf(a) === desk), [queue.items, desk]);

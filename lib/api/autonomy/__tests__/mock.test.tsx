@@ -109,22 +109,36 @@ describe("autonomy mock: policy writes", () => {
     expect((await autonomyApi.readiness("purser")).rows).toEqual([]);
   });
 
-  it("serves accuracy for every automation and desk, with intervals", async () => {
+  it("serves every backend job with intervals", async () => {
     const a = await autonomyApi.accuracy();
-    expect(a.jobs).toHaveLength(AUTOMATION_KEYS.length + DESK_KEYS.length);
+    expect(a.jobs.map((j) => j.job).sort()).toEqual(["buyer_updates", "document_reading", "follow_ups", "freight_quote_reading", "intake_intent", "intake_linking", "payment_matching"]);
+    expect(a.date_from < a.date_to).toBe(true);
     const fu = a.jobs.find((j) => j.job === "follow_ups")!;
-    expect(fu.metrics.approve_as_is?.n).toBe(357);
-    expect(Number(fu.metrics.approve_as_is?.lower)).toBeLessThan(Number(fu.metrics.approve_as_is?.value));
-    expect(a.jobs.find((j) => j.job === "sales_desk")?.mode).toBe("shadow");
+    expect(fu.match_rate.n).toBe(fu.match_rate.successes + (fu.verdicts.partial + fu.verdicts.miss + fu.verdicts.false_positive));
+    expect(fu.match_rate.lower).toBeLessThan(fu.match_rate.value!);
+    expect(fu.match_rate.value!).toBeLessThan(fu.match_rate.upper);
+    expect(a.jobs.find((j) => j.job === "document_reading")?.field_accuracy?.n).toBeGreaterThan(0);
+    expect(a.jobs.find((j) => j.job === "buyer_updates")?.match_rate).toMatchObject({ n: 0, value: null });
+    expect(await callOp("get_accuracy")).toEqual(a);
   });
 
-  it("filters disagreement samples and records reviews", async () => {
-    const all = await autonomyApi.samples("logistics_desk");
-    const dis = await autonomyApi.samples("logistics_desk", { verdict: "disagreements" });
-    expect(dis.items.length).toBeLessThan(all.items.length);
-    expect(dis.items.every((s) => s.verdict !== "match")).toBe(true);
-    const r = await autonomyApi.reviewSample(dis.items[0].id, "  Fine: terminal call was faster  ");
-    expect(r).toMatchObject({ reviewed: true, review_note: "Fine: terminal call was faster" });
+  it("filters samples by verdict and critical errors and records reviews", async () => {
+    const all = await autonomyApi.samples("follow_ups");
+    const misses = await autonomyApi.samples("document_reading", { verdict: "miss" });
+    expect(misses.items.length).toBeGreaterThan(0);
+    expect(misses.items.every((s) => s.match?.verdict === "miss")).toBe(true);
+    const pending = await autonomyApi.samples("follow_ups", { verdict: "pending" });
+    expect(pending.items.length).toBeGreaterThan(0);
+    expect(pending.items.length).toBeLessThan(all.items.length);
+    expect(pending.items.every((s) => s.status === "pending" && s.match === null)).toBe(true);
+    const critical = await autonomyApi.samples("document_reading", { critical: true });
+    expect(critical.items.length).toBeGreaterThan(0);
+    expect(critical.items.every((s) => s.match?.critical_error)).toBe(true);
+    const r = await autonomyApi.reviewSample(misses.items[0].id);
+    expect(r.status).toBe("reviewed");
+    expect((await autonomyApi.samples("document_reading", { verdict: "miss" })).items.find((s) => s.id === r.id)?.status).toBe("reviewed");
+    expect((await refusal(autonomyApi.reviewSample(pending.items[0].id))).status).toBe(409);
+    expect(await callOp("list_accuracy_samples", { path: { job: "follow_ups" }, query: { verdict: "pending" } })).toEqual(pending);
   });
 
   it("saves AI settings with If-Match (412 when stale) and validates them", async () => {
@@ -163,13 +177,13 @@ describe("autonomy hooks", () => {
 
   it("loads accuracy, samples, settings and saves with the loaded version", async () => {
     const { wrapper } = setup();
-    const { result } = renderHook(() => ({ acc: useAccuracy(), samples: useShadowSamples("documentation_desk"), settings: useAiSettings(), save: useSaveAiSettings(), review: useReviewSample() }), { wrapper });
+    const { result } = renderHook(() => ({ acc: useAccuracy(), samples: useShadowSamples("document_reading"), settings: useAiSettings(), save: useSaveAiSettings(), review: useReviewSample() }), { wrapper });
     await waitFor(() => expect(result.current.acc.data && result.current.settings.data && result.current.samples.items.length).toBeTruthy());
     const v = result.current.settings.data!.version;
     await act(() => result.current.save.mutateAsync({ body: { daily_auto_cap: 80, anomaly_hold: false, digest: "daily", desk_case_budget_usd: "0.50" }, version: v }));
     await waitFor(() => expect(result.current.settings.data?.daily_auto_cap).toBe(80));
-    const id = result.current.samples.items[0].id;
-    await act(() => result.current.review.mutateAsync({ id, note: null }));
-    await waitFor(() => expect(result.current.samples.items.find((s) => s.id === id)?.reviewed).toBe(true));
+    const id = result.current.samples.items.find((s) => s.status === "compared")!.id;
+    await act(() => result.current.review.mutateAsync({ id }));
+    await waitFor(() => expect(result.current.samples.items.find((s) => s.id === id)?.status).toBe("reviewed"));
   });
 });

@@ -4,8 +4,9 @@
  */
 import { api } from "@/lib/api/core/typed";
 import { request } from "@/lib/api/core/http";
+import { callOp } from "@/lib/api/core/ops";
 import type { AutonomyApi } from "./api";
-import type { AccuracyOverview, AiWorkspaceSettings, AutomationReadiness, Policy, ShadowSample, ShadowSamplePage } from "./types";
+import type { AiWorkspaceSettings, AutomationReadiness, Policy, ShadowSample } from "./types";
 
 const enc = encodeURIComponent;
 
@@ -14,13 +15,11 @@ export const httpAutonomyApi: AutonomyApi = {
   suggestions: (opts = {}) => api.get("/automations/suggestions", { signal: opts.signal }),
   // MOCK: GET /automations/{key}/readiness not in openapi.json
   readiness: (key, opts = {}) => request<AutomationReadiness>(`/automations/${enc(key)}/readiness`, { signal: opts.signal }),
-  // MOCK: GET /ai/accuracy not in openapi.json
-  accuracy: (opts = {}) => request<AccuracyOverview>("/ai/accuracy", { signal: opts.signal }),
-  // MOCK: GET /ai/accuracy/{job}/samples not in openapi.json
+  accuracy: (opts = {}) => callOp("get_accuracy", { signal: opts.signal }),
   samples: (job, filters = {}, opts = {}) =>
-    request<ShadowSamplePage>(`/ai/accuracy/${enc(job)}/samples`, { query: { verdict: filters.verdict, reviewed: filters.reviewed, cursor: opts.cursor, limit: opts.limit }, signal: opts.signal }),
-  // MOCK: POST /ai/accuracy/samples/{id}/review not in openapi.json
-  reviewSample: (id, note) => request<ShadowSample>(`/ai/accuracy/samples/${enc(id)}/review`, { method: "POST", body: { note } }),
+    callOp("list_accuracy_samples", { path: { job }, query: { verdict: filters.verdict, critical: filters.critical, cursor: opts.cursor, limit: opts.limit }, signal: opts.signal }),
+  // MOCK: POST /ai/accuracy/samples/{id}/review not in openapi.json (backend #50)
+  reviewSample: (id) => request<ShadowSample>(`/ai/accuracy/samples/${enc(id)}/review`, { method: "POST" }),
   // MOCK: GET /ai/settings not in openapi.json
   settings: (opts = {}) => request<AiWorkspaceSettings>("/ai/settings", { signal: opts.signal }),
   // MOCK: PUT /ai/settings not in openapi.json

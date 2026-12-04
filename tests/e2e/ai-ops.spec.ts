@@ -298,12 +298,22 @@ test.describe("AI activity, accuracy and autonomy", () => {
     await noHorizontalScroll(page);
   });
 
-  test("accuracy shows intervals and disagreement samples to review", async ({ page }) => {
+  test("accuracy shows intervals and the samples behind each job, with verdict and critical filters", async ({ page }) => {
     await page.goto("/ai/accuracy");
+    await expect(page.locator("[data-job]")).toHaveCount(7);
     const row = page.locator('[data-job="follow_ups"]');
     await expect(row).toContainText(/%/);
-    await row.getByRole("button", { name: "Disagreements" }).click();
-    await expect(page.getByRole("dialog")).toContainText("Follow-ups · disagreements");
+    await expect(row).toContainText(/items/);
+    await noHorizontalScroll(page);
+    await row.getByRole("button", { name: "Samples" }).click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("Follow-ups · samples");
+    await expect(dialog.locator("[data-sample]").first()).toBeVisible();
+    await dialog.getByRole("tab", { name: "Waiting to be compared" }).click();
+    await expect(dialog.locator("[data-sample]")).toHaveCount(1);
+    await dialog.getByRole("tab", { name: "All" }).click();
+    await dialog.getByRole("checkbox", { name: "Critical errors only" }).click();
+    await expect(dialog.getByText("No samples match.")).toBeVisible();
     if (!isPhone(page)) await axe(page);
   });
 

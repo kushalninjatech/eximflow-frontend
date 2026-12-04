@@ -165,3 +165,34 @@ export interface NextSteps {
   ai_planning: boolean;
   generated_at: string;
 }
+
+/* ------------------------------------------------------------------ desk accuracy (MOCK) */
+
+/**
+ * The backend measures 7 shadow-mode jobs (`GET /ai/accuracy`, generated types in `lib/api/autonomy`); it has no
+ * numbers for desk planners. The desk page's accuracy card keeps this mock-only shape until it has.
+ */
+export type DeskVerdict = "match" | "partial" | "miss" | "false_positive" | "no_human_action";
+export type DeskAccuracyMetric = "approve_as_is" | "shadow_match" | "precision_blocking" | "field_accuracy" | "coverage";
+/** A desk's job is an automation or the desk planner. */
+export type DeskJobKey = AutomationKey | `${DeskKey}_desk`;
+
+export interface JobAccuracy {
+  job: DeskJobKey;
+  job_label: string;
+  mode: FeatureMode;
+  metrics: Partial<Record<DeskAccuracyMetric, MeasuredRate>>;
+  verdicts: Partial<Record<DeskVerdict, number>>;
+  critical_errors: number;
+  last_critical_at: string | null;
+  shadow_started_at: string | null;
+  shadow_ends_at: string | null;
+  /** Points for the trend line: one per day, oldest first. */
+  trend: { day: string; value: string | null; n: number }[];
+}
+
+export interface DeskAccuracyOverview {
+  window_days: number;
+  as_of: string;
+  jobs: JobAccuracy[];
+}

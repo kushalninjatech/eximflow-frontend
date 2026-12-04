@@ -2,13 +2,14 @@
  * Autonomy, earned autonomy, shadow mode and accuracy (plan §6.7–6.8, ADR 0026, ADR 0210 §5–6).
  *
  * Generated from openapi.json: policies (`PolicyRead`, `PolicyWrite`), suggestions (`AutonomySuggestionRead`).
+ * Accuracy (`AccuracyRead`, `ShadowSampleRead`, …) is generated too (`GET /ai/accuracy`, `GET /ai/accuracy/{job}/samples`).
  * Hand-written below (marked MOCK): the AG1 endpoints that are planned in backend `docs/plans/AI-agentic.md`
- * but not in openapi.json yet — `GET /automations/{key}/readiness`, `GET /ai/accuracy`,
- * `GET /ai/accuracy/{job}/samples`, `GET|PUT /ai/settings`, `POST /outbox/{id}/report-wrong`. Their field names
+ * but not in openapi.json yet — `GET /automations/{key}/readiness`, `POST /ai/accuracy/samples/{id}/review`,
+ * `GET|PUT /ai/settings`, `POST /outbox/{id}/report-wrong`. Their field names
  * follow the plan; replace them with `Schema<…>` when `pnpm api:types` brings them in.
  */
 import type { Schema } from "@/lib/api/core/typed";
-import type { ActionType, AutomationKey, AutonomyLevel, DeskKey, FeatureMode, Gate, RecipientClass, RejectReasonCode } from "./catalogue";
+import type { ActionType, AutomationKey, AutonomyLevel, Gate, RecipientClass, RejectReasonCode } from "./catalogue";
 
 export type PolicyRead = Schema<"PolicyRead">;
 export type PolicyWrite = Schema<"PolicyWrite">;
@@ -88,62 +89,38 @@ export interface AutomationReadiness {
   as_of: string;
 }
 
-/* ------------------------------------------------------------------ accuracy and shadow mode (MOCK) */
+/* ------------------------------------------------------------------ accuracy and shadow mode (AI-12) */
 
-export type ShadowVerdict = "match" | "partial" | "miss" | "false_positive" | "no_human_action";
-export type AccuracyMetric = "approve_as_is" | "shadow_match" | "precision_blocking" | "field_accuracy" | "coverage";
-/** A job is an automation or a desk planner. */
-export type JobKey = AutomationKey | `${DeskKey}_desk`;
+/** `GET /ai/accuracy`: the window (`date_from`–`date_to`) and the 7 shadow-mode jobs the backend measures. */
+export type AccuracyRead = Schema<"AccuracyRead">;
+export type AccuracyJobRead = Schema<"AccuracyJobRead">;
+/** A measured rate: `successes` of `n`, with its Wilson interval (numbers from 0 to 1; `value` is null when n = 0). */
+export type RateRead = Schema<"RateRead">;
+export type VerdictCounts = Schema<"VerdictCounts">;
+export type ShadowMatchRead = Schema<"ShadowMatchRead">;
+/** A job the backend measures in shadow mode (`document_reading`, `follow_ups`, …). */
+export type JobKey = Schema<"ShadowJob">;
+export type ShadowVerdict = Schema<"Verdict">;
+/** The verdict filter of `GET /ai/accuracy/{job}/samples`: a verdict, or `pending` (not compared yet). */
+export type VerdictFilter = ShadowVerdict | "pending";
 
-export interface JobAccuracy {
-  job: JobKey;
-  job_label: string;
-  mode: FeatureMode;
-  metrics: Partial<Record<AccuracyMetric, MeasuredRate>>;
-  verdicts: Partial<Record<ShadowVerdict, number>>;
-  critical_errors: number;
-  last_critical_at: string | null;
-  shadow_started_at: string | null;
-  /** Shadow mode is time-boxed per job (default 60 days). */
-  shadow_ends_at: string | null;
-  /** Points for the trend line: one per day, oldest first. */
-  trend: { day: string; value: string | null; n: number }[];
-}
+/**
+ * MOCK (backend #50): once a person has reviewed a sample the backend's `status` is expected to read `reviewed`.
+ * The generated `ShadowRunStatus` is `pending | compared` until then.
+ */
+export type SampleStatus = Schema<"ShadowRunStatus"> | "reviewed";
+export type ShadowSample = Omit<Schema<"ShadowSampleRead">, "status"> & { status: SampleStatus };
 
-/** `GET /ai/accuracy` */
-export interface AccuracyOverview {
-  window_days: number;
-  as_of: string;
-  jobs: JobAccuracy[];
-}
-
-/** `GET /ai/accuracy/{job}/samples`: what AI would have done next to what staff did. */
-export interface ShadowSample {
-  id: string;
-  job: JobKey;
-  at: string;
-  subject_type: string | null;
-  subject_id: string | null;
-  subject_ref: string | null;
-  ai_would: string;
-  person_did: string | null;
-  verdict: ShadowVerdict;
-  critical_error: boolean;
-  field_scores: { field: string; ai: string | null; person: string | null; match: boolean }[];
-  ai_run_id: string | null;
-  reviewed: boolean;
-  /** A person's note after reviewing the disagreement. */
-  review_note: string | null;
-}
-
+/** `GET /ai/accuracy/{job}/samples`: one page, newest first. */
 export interface ShadowSamplePage {
   items: ShadowSample[];
-  next_cursor: string | null;
+  next_cursor?: string | null;
 }
 
 export interface SampleFilters {
-  verdict?: ShadowVerdict | "disagreements";
-  reviewed?: boolean;
+  verdict?: VerdictFilter;
+  /** Only samples with a critical error. */
+  critical?: boolean;
 }
 
 /* ------------------------------------------------------------------ workspace AI settings (MOCK) */

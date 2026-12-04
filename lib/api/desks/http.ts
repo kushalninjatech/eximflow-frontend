@@ -8,7 +8,7 @@ import type { components } from "@/lib/api/schema";
 import { request } from "@/lib/api/core/http";
 import { deskFeatureKey } from "@/lib/api/autonomy/catalogue";
 import type { DesksApi } from "./api";
-import type { CaseLink, DeskCase, DeskRead, DeskTurn, DeskTurnPage, NextSteps, OpenItem, TurnResult, TurnSelection } from "./types";
+import type { CaseLink, DeskAccuracyOverview, DeskCase, DeskRead, DeskTurn, DeskTurnPage, NextSteps, OpenItem, TurnResult, TurnSelection } from "./types";
 
 type S = components["schemas"];
 
@@ -113,6 +113,8 @@ export function toDeskTurn(r: S["DeskTurnRead"]): DeskTurn {
 }
 
 export const httpDesksApi: DesksApi = {
+  // MOCK: desk planner accuracy has no endpoint; /ai/accuracy measures 7 other jobs. Nothing to show over http yet.
+  accuracy: async (): Promise<DeskAccuracyOverview> => ({ window_days: 30, as_of: new Date().toISOString(), jobs: [] }),
   // MOCK: GET /desks not in openapi.json
   desks: (opts = {}) => request<DeskRead[]>("/desks", { signal: opts.signal }),
   // MOCK: PUT /ai/features/{desk}_desk with {mode} — desk keys and `mode` are not in openapi.json yet (AG1.2)

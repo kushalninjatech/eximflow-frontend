@@ -14,7 +14,7 @@ import { raiseRefusal } from "../logic/gates";
 import { demotes, emptyStats, levelAfterAllowSimilar, policyViolation, recordDecision, suggestLevel, type DecisionKind } from "../logic/policy";
 import { wilson } from "../logic/stats";
 import type {
-  AccuracyOverview,
+  AccuracyRead,
   AiWorkspaceSettings,
   AiWorkspaceSettingsUpdate,
   AutomationReadiness,
@@ -281,27 +281,26 @@ export function readiness(key: AutomationKey): AutomationReadiness {
 
 /* ------------------------------------------------------------------ accuracy and samples (AI-12) */
 
-export function accuracyOverview(): AccuracyOverview {
+export function accuracyOverview(): AccuracyRead {
   accuracyCache ??= accuracyFixtures();
-  return { window_days: 30, as_of: new Date().toISOString(), jobs: accuracyCache };
+  return structuredClone(accuracyCache);
 }
 
 export function listSamples(job: JobKey, filters: SampleFilters = {}, cursor?: string | null, limit?: number | null): ShadowSamplePage {
   let rows = samples.filter((s) => s.job === job);
-  if (filters.verdict === "disagreements") rows = rows.filter((s) => s.verdict !== "match");
-  else if (filters.verdict) rows = rows.filter((s) => s.verdict === filters.verdict);
-  if (filters.reviewed !== undefined) rows = rows.filter((s) => s.reviewed === filters.reviewed);
-  rows = [...rows].sort((a, b) => b.at.localeCompare(a.at));
+  if (filters.verdict === "pending") rows = rows.filter((s) => s.status === "pending");
+  else if (filters.verdict) rows = rows.filter((s) => s.match?.verdict === filters.verdict);
+  if (filters.critical) rows = rows.filter((s) => s.match?.critical_error);
+  rows = [...rows].sort((a, b) => b.created_at.localeCompare(a.created_at));
   return mockPage(rows, { cursor, limit: limit ?? 50 });
 }
 
-/** MOCK: `POST /ai/accuracy/samples/{id}/review` — a person looked at a disagreement. */
-export function reviewSample(id: string, note: string | null): ShadowSample {
+/** MOCK: `POST /ai/accuracy/samples/{id}/review` (backend #50) — a person looked at a compared sample. */
+export function reviewSample(id: string): ShadowSample {
   requirePermission("automations:manage");
   const s = samples.find((x) => x.id === id) ?? mockNotFound("Sample");
-  if (note !== null && note.length > 1000) throw mockError(422, "Keep the note under 1,000 characters.", undefined, "Validation failed");
-  s.reviewed = true;
-  s.review_note = note?.trim() || null;
+  if (s.status === "pending") throw mockError(409, "This one has not been compared with what your team did yet.", undefined, "Not ready to review");
+  s.status = "reviewed";
   return structuredClone(s);
 }
 

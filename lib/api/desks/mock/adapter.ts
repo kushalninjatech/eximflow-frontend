@@ -1,8 +1,10 @@
 import { runMock } from "@/lib/api/autonomy/shared";
 import type { DesksApi } from "../api";
+import { deskAccuracyOverview } from "./accuracy";
 import * as s from "./state";
 
 export const mockDesksApi: DesksApi = {
+  accuracy: () => runMock(() => deskAccuracyOverview()),
   desks: () => runMock(() => s.listDesks()),
   setMode: (desk, mode) => runMock(() => s.setDeskMode(desk, mode)),
   cases: (f = {}, opts = {}) => runMock(() => s.listCases(f, opts.cursor, opts.limit)),
