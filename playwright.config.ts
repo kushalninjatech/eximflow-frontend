@@ -35,6 +35,8 @@ const http = {
   testMatch: "**/*.spec.ts",
   workers: 1,
   fullyParallel: false,
+  // No retries, even on CI: a retry would run against backend state the failed attempt already changed.
+  retries: 0,
   use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, baseURL: httpExternal ?? `http://localhost:${HTTP_PORT}` },
 };
 

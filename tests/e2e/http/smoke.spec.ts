@@ -15,6 +15,7 @@ test("the Meridian owner sees a seeded party on /parties", async ({ page }) => {
   await signIn(page, { workspace: "meridian", person: "owner" });
   await page.goto("/parties");
   await expect(page.getByRole("heading", { level: 1, name: "Parties" })).toBeVisible();
-  await page.getByRole("searchbox").first().fill("Al Noor");
+  // The list's own filter, inside the page body: a search field in the shell can't take the text.
+  await page.locator("main").getByRole("searchbox").first().fill("Al Noor");
   await expect(page.getByText(seeded, { exact: true }).first()).toBeVisible();
 });

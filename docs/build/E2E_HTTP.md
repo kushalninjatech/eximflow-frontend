@@ -78,15 +78,21 @@ test("ops adds a customer", async ({ page }) => {
 
 | Helper | What |
 |---|---|
-| `signIn(page, { workspace, person })` | Sets `ef_demo_subject` + `ef_demo_org`; the app signs in with `fake:<org>:<prefix><person>`. Call before the first `goto`. |
+| `signIn(page, { workspace, person })` | Sets `ef_demo_subject` + `ef_demo_org`; the app signs in with `fake:<org>:<prefix><person>`. Call before the first `goto`. **Meridian only for now** (below): any other workspace throws. |
 | `api(workspace, person)` | Typed backend client (paths, bodies and responses from `lib/api/schema.d.ts`) with the fake bearer; `If-Match` / `Idempotency-Key` when given; `raw()` for status checks. For arranging data and asserting results, **never** for the action under test. |
 | `uniq(label)` | `<label> E2E <timestamp36>`, unique per call. |
-| `aiOff(workspace)` | AI off for the workspace (`PUT /ai/features/all`); returns the teardown that restores the previous setting. |
+| `aiOff(workspace)` | AI off for the workspace (`PUT /ai/features/all`); returns the teardown that puts the workspace-wide switch back. Per-feature switches are never touched. A workspace that inherited `on` ends with a stored `on` (same behaviour), and if the deployment no longer allows the previous mode (409 `ai_feature_unavailable`) AI stays off without failing the teardown. |
 | `expectToast`, `headerAction`, `dismissToasts` | Same as in `acceptance.spec.ts`. |
 
 Workspaces: `meridian` (subjects `demo_<person>`, `org_demo_meridian`) and `nordhafen` (`demo_eu_<person>`,
 `org_demo_nordhafen`). A workspace's prefix comes from `DEMO_WORKSPACES` once it carries one (#60), else from
 `tests/e2e/http/support/workspaces.ts`. People: `owner`, `admin`, `ops`, `ops2`, `sales`, `purchasing`, `finance`,
 `viewer` (what each workspace seeds is in the backend's `app/seed/`).
+
+**UI sign-in works for Meridian only, until #60 or an app change.** The app accepts the `ef_demo_subject` cookie only
+when `isDemoSubject` (`lib/auth/demo-subjects.ts`) knows it, and today it knows only Meridian's `demo_<person>`. With
+`demo_eu_owner` the proxy would send the page to `/sign-in` and the test would quietly run signed out, so `signIn`
+throws for any other workspace instead. `api("nordhafen", …)` works: it calls the backend directly with the fake
+bearer. Nordhafen UI specs wait for #60 to add the other workspaces' subjects to the app.
 
 The helpers' unit tests run with the unit suite: `pnpm vitest run tests/e2e/http/support`.

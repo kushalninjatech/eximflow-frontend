@@ -5,4 +5,4 @@ export { backendRecipe, checkBackend } from "./backend";
 export { uniq } from "./data";
 export { E2E_API_URL, E2E_HTTP_PORT } from "./env";
 export { dismissToasts, expect, expectToast, headerAction, signIn } from "./ui";
-export { fakeToken, subjectOf, workspaceInfo, type Person, type Workspace } from "./workspaces";
+export { fakeToken, signInSubject, subjectOf, workspaceInfo, type Person, type Workspace } from "./workspaces";

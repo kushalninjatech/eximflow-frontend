@@ -4,7 +4,7 @@
  */
 import { expect as baseExpect, test, type Page } from "@playwright/test";
 import { DEMO_ORG_COOKIE, DEMO_SUBJECT_COOKIE } from "@/lib/auth/demo-subjects";
-import { workspaceInfo, type Person, type Workspace } from "./workspaces";
+import { signInSubject, workspaceInfo, type Person, type Workspace } from "./workspaces";
 
 /** Real backend calls take longer than mock data: the same 20 s the acceptance spec allows. */
 export const expect = baseExpect.configure({ timeout: 20_000 });
@@ -14,12 +14,15 @@ const base = () => test.info().project.use.baseURL ?? "http://localhost:3101";
 /**
  * Sign in as a demo person: the `ef_demo_subject` + `ef_demo_org` cookies (lib/auth/demo-subjects.ts), which the
  * demo session turns into the bearer `fake:<org>:<prefix><person>`. Call before the first `page.goto`.
+ * Throws for a person the app would not sign in (today: anyone outside Meridian, until #60), rather than leaving the
+ * test signed out.
  */
 export async function signIn(page: Page, who: { workspace: Workspace; person: Person }): Promise<void> {
-  const { org, prefix } = workspaceInfo(who.workspace);
+  const subject = signInSubject(who.workspace, who.person);
+  const { org } = workspaceInfo(who.workspace);
   const url = base();
   await page.context().addCookies([
-    { name: DEMO_SUBJECT_COOKIE, value: `${prefix}${who.person}`, url },
+    { name: DEMO_SUBJECT_COOKIE, value: subject, url },
     { name: DEMO_ORG_COOKIE, value: org, url },
   ]);
 }

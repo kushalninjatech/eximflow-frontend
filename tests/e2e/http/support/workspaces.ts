@@ -7,6 +7,7 @@
  * until then the local table below answers.
  */
 import { DEMO_WORKSPACES, type DemoSubject } from "@/lib/auth/demo";
+import { isDemoSubject } from "@/lib/auth/demo-subjects";
 
 /** A person in a demo workspace: the subject without its prefix (`owner`, `ops`, `finance`, …). */
 export type Person = DemoSubject extends `demo_${infer P}` ? P : never;
@@ -48,4 +49,22 @@ export function subjectOf(workspace: Workspace, person: Person): string {
 export function fakeToken(workspace: Workspace, person: Person): string {
   const { org, prefix } = workspaceInfo(workspace);
   return `fake:${org}:${prefix}${person}`;
+}
+
+/**
+ * The `ef_demo_subject` cookie value for a UI sign-in, or an error when the app would not accept it. The app checks
+ * that cookie with `isDemoSubject` (proxy.ts, app/layout.tsx, lib/auth/demo-session.tsx), which today knows only
+ * Meridian's `demo_<person>` subjects: with any other subject the proxy sends the page to /sign-in and the test would
+ * run signed out. Other workspaces sign in once #60 (or an app change) teaches the app their subjects.
+ */
+export function signInSubject(workspace: Workspace, person: Person): string {
+  const subject = subjectOf(workspace, person);
+  if (!isDemoSubject(subject)) {
+    throw new Error(
+      `signIn: the app does not accept the demo subject "${subject}" (isDemoSubject, lib/auth/demo-subjects.ts), so ` +
+        `it would redirect to /sign-in and the test would run signed out. Only Meridian people can sign in through the ` +
+        `UI until #60 adds the other workspaces' subjects; api("${workspace}", "${person}") works against the backend.`,
+    );
+  }
+  return subject;
 }
