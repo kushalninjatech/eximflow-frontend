@@ -238,7 +238,7 @@
     "planDone": "Progreso",
     "nextWakeLabel": "Próxima ejecución",
     "turnsToday": "Ejecuciones de hoy",
-    "turnsOf": "{count} de 12",
+    "turnsOf": "{count} de {cap}",
     "budgetLabel": "Presupuesto",
     "plan": "Plan",
     "turns": "Lo que hizo",

@@ -86,7 +86,7 @@ export function CaseRow({ c, showDesk }: { c: DeskCase; showDesk?: boolean }) {
       <Link href={`/ai/desks/cases/${c.id}`} className="grid gap-x-6 gap-y-2 px-4 py-3 text-inherit transition-colors hover:bg-subtle hover:text-inherit md:grid-cols-[minmax(0,1fr)_17.5rem] md:items-center" data-case={c.id}>
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className="mono text-[12.5px] font-medium text-ink">{c.subject_ref}</span>
+            <span className={c.subject_ref ? "mono text-[12.5px] font-medium text-ink" : "text-[12.5px] text-ink-4"}>{c.subject_ref || t("desks.linkHidden")}</span>
             {showDesk && <span className="text-[12px] text-ink-4">{deskName(c.desk)}</span>}
             {c.status !== "active" && <Chip tone={c.status === "paused" ? "warn" : "neutral"} icon={c.status === "paused" ? <IconPause size={10} /> : undefined}>{tx(`desks.caseStatuses.${c.status}`)}</Chip>}
             {c.status === "paused" && c.paused_by_name ? (

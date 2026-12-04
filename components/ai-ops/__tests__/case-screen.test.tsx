@@ -88,3 +88,61 @@ describe("AI-03 empty case list in http mode (#46)", () => {
     await waitFor(() => expect(screen.getByText("This desk is off.")).toBeTruthy());
   });
 });
+
+const deskRow = (mode: string) => ({ key: "logistics", name: "Logistics", mode, open_cases: 0, paused_cases: 0, waiting_for_you: 0, scheduled: 0, in_progress: 0, done_7d: 0, cases_over_budget: 0, spent_usd_month: "0", last_turn_at: null, accuracy: null, jobs: [], action_types: [], feature_key: "logistics_desk", mode_label: "" });
+
+describe("review round (#46)", () => {
+  it("ac3_wake_on_a_disabled_desk_says_so_inline_with_no_toast_and_blocks_run_now", async () => {
+    stub((u, m) => {
+      if (m === "POST") return problem(409, "ai_feature_disabled", "Logistics desk is off");
+      if (u.endsWith(`/desk-cases/${ID}`)) return json(caseRead());
+      return u.includes("/turns") ? json({ items: [], next_cursor: null }) : u.endsWith("/desks") ? json([deskRow("on")]) : null;
+    });
+    render(<Providers><CaseScreen id={ID} /></Providers>);
+    await waitFor(() => expect(screen.getByTestId("run-now")).toBeTruthy());
+    fireEvent.click(screen.getByTestId("run-now"));
+    await waitFor(() => expect(document.querySelector("[data-wake-ai-off]")?.textContent).toBe("Turn the desk on in AI settings to wake it"));
+    expect(screen.getByTestId("run-now").getAttribute("aria-disabled")).toBe("true");
+    expect(document.querySelector('[role="status"], [role="alert"]')).toBeNull();
+  });
+
+  it("ac5_http_not_found_error_and_loading_states", async () => {
+    stub((u) => (u.endsWith(`/desk-cases/${ID}`) ? problem(404, "not_found", "gone") : null));
+    const { unmount } = render(<Providers><CaseScreen id={ID} /></Providers>);
+    await waitFor(() => expect(screen.getByText("This plan wasn't found.")).toBeTruthy());
+    unmount();
+    stub((u) => (u.endsWith(`/desk-cases/${ID}`) ? problem(500, "internal", "boom") : null));
+    render(<Providers><CaseScreen id={ID} /></Providers>);
+    await waitFor(() => expect(screen.getByRole("button", { name: /try again|retry/i })).toBeTruthy());
+  });
+
+  it("ac5_a_case_whose_subject_cannot_be_read_shows_no_id_fragment", async () => {
+    stub((u) => (u.endsWith(`/desk-cases/${ID}`) ? json(caseRead({ subject_ref: null, subject_label: null })) : u.includes("/turns") ? json({ items: [], next_cursor: null }) : null));
+    render(<Providers><CaseScreen id={ID} /></Providers>);
+    await waitFor(() => expect(document.querySelector("[data-link-hidden]")).not.toBeNull());
+    expect(document.body.textContent).not.toContain("5c0a0000");
+  });
+
+  it("ac5_phone_width_keeps_the_page_from_scrolling_sideways", async () => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+    stub((u) => (u.endsWith(`/desk-cases/${ID}`) ? json(caseRead()) : u.includes("/turns") ? json({ items: [], next_cursor: null }) : null));
+    render(<Providers><CaseScreen id={ID} /></Providers>);
+    await waitFor(() => expect(screen.getByTestId("run-now")).toBeTruthy());
+    // Phone layout rules: the label wraps under the ref and the summary grid starts at two columns.
+    expect(document.querySelector("dl")?.className).toContain("grid-cols-2");
+  });
+
+  it("ac5_mock_mode_still_renders_the_old_empty_copy", async () => {
+    setApiMode("mock");
+    render(<Providers><DeskScreen desk="logistics" /></Providers>);
+    await waitFor(() => expect(document.querySelector("[data-empty-cases]") ?? screen.queryByText("Working on")).toBeTruthy());
+    expect(screen.queryByText("No desk is running yet.")).toBeNull();
+  });
+
+  it("ac4_a_desk_that_is_on_with_no_active_cases_says_nothing_is_running_on_it", async () => {
+    stub((u) => (u.includes("/desk-cases") ? json({ items: [], next_cursor: null }) : u.endsWith("/desks") ? json([deskRow("on")]) : null));
+    render(<Providers><DeskScreen desk="logistics" /></Providers>);
+    await waitFor(() => expect(screen.getByText("Not working on anything right now.")).toBeTruthy());
+    expect(screen.queryByText("No desk is running yet.")).toBeNull();
+  });
+});

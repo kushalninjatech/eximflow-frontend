@@ -238,7 +238,7 @@
     "planDone": "التقدم",
     "nextWakeLabel": "التشغيل التالي",
     "turnsToday": "التشغيلات اليوم",
-    "turnsOf": "{count} من 12",
+    "turnsOf": "{count} من {cap}",
     "budgetLabel": "الميزانية",
     "plan": "الخطة",
     "turns": "ما فعله",

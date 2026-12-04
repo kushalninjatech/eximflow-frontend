@@ -41,7 +41,7 @@ export function toDeskCase(r: S["DeskCaseRead"]): DeskCase {
     desk: r.desk,
     subject_type: r.subject_type,
     subject_id: r.subject_id,
-    subject_ref: r.subject_ref ?? r.subject_label ?? r.subject_id.slice(0, 8),
+    subject_ref: r.subject_ref ?? r.subject_label ?? "",
     subject_label: r.subject_label ?? "",
     status: r.status,
     open_items: [...(r.open_items ?? []), ...(r.done_items ?? [])].map(toOpenItem),
@@ -74,7 +74,6 @@ export function resultOf(s: S["TurnSelectionRead"]): TurnResult {
     case "refused":
     case "failed":
     case "rolled_back":
-    case "not_selected":
       return "refused";
     default:
       return "waited";
