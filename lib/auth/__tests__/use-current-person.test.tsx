@@ -3,6 +3,11 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { setApiMode } from "@/lib/api/core";
+import { callOp } from "@/lib/api/core/ops";
+import "@/lib/api/comments";
+import "@/lib/api/tasks";
+import { DEMO_IDENTITIES } from "@/lib/auth/demo";
+import { resetShipmentsMock, shipmentsApi } from "@/lib/api/shipments/legacy";
 import { setCurrentDemo } from "@/lib/auth/demo";
 import { demoPerson, initialsOf } from "@/lib/auth/demo-person";
 import { useCurrentPerson } from "../use-current-person";
@@ -71,5 +76,31 @@ describe("useCurrentPerson", () => {
     setLocaleContext({ timeZone: "Asia/Kolkata", workspaceTimeZone: "Asia/Kolkata" });
     expect(dayKey(at)).toBe("2026-12-01");
     expect(timeLabel(at)).toBe("23:00");
+  });
+
+  it("ac6_mock_writes_name_the_demo_person", async () => {
+    setApiMode("mock");
+    setCurrentDemo("demo_finance");
+    const id = DEMO_IDENTITIES.demo_finance.userId;
+    const comment = await callOp("create_comment", { body: { subject_type: "shipment", subject_id: "EXP-0418", body: "Checked" } } as never);
+    expect((comment as { author_id: string }).author_id).toBe(id);
+    const task = await callOp("create_task", { body: { subject_type: "shipment", subject_id: "EXP-0418", title: "Chase the bank" } } as never);
+    expect(task).toMatchObject({ created_by: id, assignee_user_id: id });
+  });
+
+  it("ac6_legacy_board_mine_and_create_follow_the_demo_person", async () => {
+    setApiMode("mock");
+    resetShipmentsMock();
+    // Asha Mehta ("AM") must not inherit Anita Mehta's shipments; Rahul Desai ("RD") is not a fixed fallback person.
+    for (const subject of ["demo_owner", "demo_ops2"] as const) {
+      setCurrentDemo(subject);
+      const before = await shipmentsApi.list({ view: "mine" }, "stage");
+      expect(before.total).toBe(0);
+      const input = { customer: "Test Buyer", cargo: "Tea", cargo_class: "Food", pol: "INNSA", pod: "DEHAM", incoterm: "FOB", payment_terms: "CAD" };
+      const created = await shipmentsApi.create(input as never);
+      expect(created.owner.name).toBe(DEMO_IDENTITIES[subject].name);
+      const after = await shipmentsApi.list({ view: "mine" }, "stage");
+      expect(after.total).toBe(1);
+    }
   });
 });

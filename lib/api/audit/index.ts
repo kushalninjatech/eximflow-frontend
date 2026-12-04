@@ -15,12 +15,12 @@ export type FieldChange = Schema<"FieldChangeRead">;
 export type ActorType = Schema<"ActorType">;
 
 /** People named in the demo trail (ids → names); the real UI resolves ids through workspace members. */
-export const DEMO_PEOPLE: Record<string, string> = {
+export const demoPeople = (): Record<string, string> => ({
   [demoPerson().id]: demoPerson().name,
   usr_demo_arjun: "Arjun Mehta",
   usr_demo_sofia: "Sofia Lindqvist",
   usr_demo_kwame: "Kwame Mensah",
-};
+});
 
 type ChangeIn = Omit<FieldChange, "masked"> & { masked?: boolean };
 const fc = (field: string, label: string, old: unknown, next: unknown): FieldChange => ({ field, label, old, new: next, masked: false });

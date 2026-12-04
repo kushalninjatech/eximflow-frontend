@@ -1,7 +1,6 @@
 // Pure functions shared by the mock adapter and the screens: filtering, grouping, Gantt, calendar weeks.
 import type { Group, Money, Tone } from "@/lib/api/core/types";
-import { dayKey as zonedDayKey } from "@/lib/dates";
-import { getLocaleContext } from "@/lib/locale-context";
+import { dayKey as zonedDayKey, workspaceZone } from "@/lib/dates";
 import type {
   BuiltInView,
   CalendarDay,
@@ -48,7 +47,10 @@ export const BUILT_IN_VIEWS: { key: BuiltInView; label: string }[] = [
 
 export const DEFAULT_PREFERENCE: ViewPreference = { layout: "list", group_by: "stage", show_empty: false, saved_views: [] };
 
-export function viewPredicate(view: string | undefined, me: string): (s: ShipmentSummary) => boolean {
+/** Who "mine" means: the signed-in user (id, with initials as the fallback), or just initials. */
+export type ShipmentMe = { id: string; initials: string } | string;
+
+export function viewPredicate(view: string | undefined, me: ShipmentMe): (s: ShipmentSummary) => boolean {
   switch (view) {
     case "attention":
       return (s) => s.risk !== "on_track";
@@ -56,15 +58,17 @@ export function viewPredicate(view: string | undefined, me: string): (s: Shipmen
       return (s) => s.dg;
     case "at_sea":
       return (s) => s.stage === "at_sea";
-    case "mine":
-      return (s) => s.owner.initials === me;
+    case "mine": {
+      const who = typeof me === "string" ? { id: "", initials: me } : me;
+      return (s) => (s.owner.id && who.id ? s.owner.id === who.id : s.owner.initials === who.initials);
+    }
     default:
       return () => true;
   }
 }
 
 /** Apply every list filter. Custom saved views are expanded into filters by the caller. */
-export function filterShipments(rows: ShipmentSummary[], f: ShipmentFilters, me: string): ShipmentSummary[] {
+export function filterShipments(rows: ShipmentSummary[], f: ShipmentFilters, me: ShipmentMe): ShipmentSummary[] {
   const byView = viewPredicate(f.view, me);
   const q = f.q?.trim().toLowerCase();
   return rows.filter(
@@ -152,7 +156,7 @@ export function withStage<T extends ShipmentSummary>(s: T, to: ShipmentStage): T
  * A cached list after `id` moved to `to`: the row changes stage, leaves the list if the filters no longer match,
  * and groups, counts and sums are worked out again. Used for the optimistic update.
  */
-export function moveInList(list: ShipmentList, filters: ShipmentFilters, groupBy: ShipmentGroupBy, id: string, to: ShipmentStage, me: string): ShipmentList {
+export function moveInList(list: ShipmentList, filters: ShipmentFilters, groupBy: ShipmentGroupBy, id: string, to: ShipmentStage, me: ShipmentMe): ShipmentList {
   const rows = list.groups.flatMap((g) => g.items);
   const before = rows.find((r) => r.id === id);
   if (!before || before.stage === to) return list;
@@ -208,8 +212,7 @@ export function frac(at: string | number, from: number, to: number): number {
 
 /** The tenant's time zone (set from `/me` by the session; never the browser's or a fixed zone). */
 export function tenantZone(): string {
-  const ctx = getLocaleContext();
-  return ctx.workspaceTimeZone ?? ctx.timeZone;
+  return workspaceZone();
 }
 
 /** YYYY-MM-DD of an instant in the tenant's time zone. */
