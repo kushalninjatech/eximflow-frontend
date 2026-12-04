@@ -775,24 +775,11 @@
   "usage": {
     "title": "Uso de IA",
     "subtitle": "Lo que la IA hizo por ti este mes, frente a tu plan.",
-    "projected": "En camino de llegar a {value} a fin de mes",
     "distinct": "Cada registro cuenta una vez este mes, por muchas veces que la IA trabaje en él",
     "distinctContainers": "Cada contenedor cuenta una vez este mes, por muchas veces que se siga",
     "overAllowance": "{value} por encima de tu plan",
     "attention": "{meter} está al {pct} % de tu plan",
-    "cost": "Costo de modelos {amount}",
-    "costHidden": "Oculto para tu rol",
-    "budgetLeft": "Quedan {amount} del presupuesto de IA de hoy",
     "export": "Descargar uso (CSV)",
-    "notBilled": "No facturado",
-    "behaviour": {
-      "pause": "Pausar la IA al 100 % (las formas manuales siguen funcionando)",
-      "continue": "Seguir y facturar el excedente"
-    },
-    "budget": {
-      "invalid": "Introduce un importe en USD, como 25 o 25.50.",
-      "notPositive": "El presupuesto debe ser mayor que cero."
-    },
     "meter": {
       "document_pages_read": "Páginas de documentos leídas",
       "messages_analysed": "Mensajes clasificados",
@@ -815,39 +802,21 @@
       "call": "{count, plural, one {# llamada} other {# llamadas}}",
       "container_month": "{count, plural, one {# contenedor} other {# contenedores}}"
     },
-    "behaviourHint": {
-      "continue": "La IA sigue trabajando por encima de tu plan y el excedente se factura aparte.",
-      "pause": "La IA se detiene el resto del mes; todas las pantallas funcionan de forma manual."
-    },
     "behaviourLabel": "Al 100 % de un contador",
     "behaviourShort": {
       "continue": "Sigue al 100 %",
       "pause": "Se pausa al 100 %"
     },
-    "budgetHint": "Lo máximo que puede costar la IA en un día. Déjalo vacío para no poner límite diario.",
-    "budgetLabel": "Presupuesto diario de IA",
-    "budgetOf": "de {amount} hoy",
-    "budgetToday": "Presupuesto restante de hoy",
-    "costHint": "Lo que cuestan los modelos de IA este mes (interno, antes de tu plan).",
-    "costTitle": "Costo de modelos este mes",
-    "dailyLabel": "{meter} por día este mes",
-    "dayOf": "Día {day} de {days}",
     "month": "Mes",
-    "noBudget": "Sin límite diario",
-    "notBilledHint": "Trabajo de la IA que nunca cuenta para tu plan.",
     "ofAllowance": "de {allowance}",
-    "ownerOnly": "Solo los propietarios pueden cambiar qué pasa al 100 % y el presupuesto diario.",
     "paused": "La IA está en pausa: un contador llegó al 100 % de tu plan. Las formas manuales siguen funcionando; la IA se reanuda el mes que viene o cuando un propietario permita el excedente.",
-    "period": "Este mes",
     "saved": "Configuración de uso guardada",
-    "saveSettings": "Guardar configuración",
-    "settingsHint": "Elige qué pasa cuando un contador llega a tu plan y limita lo que puede costar la IA en un día.",
-    "settingsTitle": "Límites",
     "unlimited": "sin límite",
-    "notBilledKind": {
-      "shadow_runs": "Ejecuciones en modo sombra",
-      "evals": "Evaluaciones de habilidades",
-      "regulatory_watch": "Vigilancia normativa"
+    "emptyTitle": "Aún no hay uso",
+    "emptyBody": "Cuando la IA empiece a trabajar en tu espacio, el uso de este mes aparecerá aquí.",
+    "budget": {
+      "invalid": "Introduce un importe en USD, como 25 o 25.50.",
+      "notPositive": "El presupuesto debe ser mayor que cero."
     }
   },
   "tools": {
