@@ -12,12 +12,19 @@ import { menuItem, surface } from "./styles";
 
 /* ------------------------------------------------------------------ Dialog */
 
-const FIRST_FIELD = "input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [contenteditable=true], [data-autofocus]";
+const FIRST_FIELD = "input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([disabled]):not([readonly]), select:not([disabled]), textarea:not([disabled]):not([readonly]), [contenteditable=true]";
+const MARKED_FIELD = "[data-autofocus], [autofocus]";
 
-/** The first form field inside a dialog or drawer body (not its header buttons), so typing can start at once. */
-function firstField(root: HTMLElement | null): HTMLElement | null {
-  const el = root?.querySelector<HTMLElement>(FIRST_FIELD) ?? null;
-  return el && !el.closest("[hidden], [inert]") ? el : null;
+/**
+ * The field a dialog or drawer body should focus on open, so typing can start at once: an explicitly marked field
+ * (`data-autofocus` / `autofocus`) wins, else the first editable field. `fallback: false` honours only the marked one.
+ */
+function firstField(root: HTMLElement | null, fallback = true): HTMLElement | null {
+  if (!root) return null;
+  const usable = (el: HTMLElement | null) => (el && !el.closest("[hidden], [inert]") ? el : null);
+  const marked = Array.from(root.querySelectorAll<HTMLElement>(MARKED_FIELD)).find((el) => usable(el) && !el.matches(":disabled"));
+  if (marked) return marked;
+  return fallback ? usable(root.querySelector<HTMLElement>(FIRST_FIELD)) : null;
 }
 
 const DIALOG_SIZE = { sm: "w-[min(420px,calc(100vw-24px))]", md: "w-[min(560px,calc(100vw-24px))]", lg: "w-[min(720px,calc(100vw-24px))]", xl: "w-[min(960px,calc(100vw-24px))]" } as const;
@@ -246,12 +253,15 @@ export interface DrawerProps {
   width?: number;
   /** Non-modal drawers leave the page usable (record preview beside a list). */
   modal?: boolean;
+  /** Form / "New …" drawers: focus the first editable field of the body on open. Read-only drawers keep focus on the panel. */
+  autoFocusField?: boolean;
 }
 
 /** Side panel from the inline end; a full-screen sheet on phones. Focus is trapped while modal. */
-export function Drawer({ open, onClose, title, description, actions, children, footer, size = "sm", width, modal = true }: DrawerProps) {
+export function Drawer({ open, onClose, title, description, actions, children, footer, size = "sm", width, modal = true, autoFocusField = false }: DrawerProps) {
   const t = useUiT();
   const restore = useRef<HTMLElement | null>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const w = width ?? DRAWER_W[size];
   return (
     <RD.Root open={open} onOpenChange={(o) => !o && onClose()} modal={modal}>
@@ -264,7 +274,8 @@ export function Drawer({ open, onClose, title, description, actions, children, f
             e.preventDefault();
             restore.current = document.activeElement as HTMLElement | null;
             const panel = e.currentTarget as HTMLElement | null;
-            (firstField(panel) ?? panel)?.focus?.();
+            // Only the body (never the header buttons or the footer); read-only drawers keep focus on the panel.
+            (firstField(bodyRef.current, autoFocusField) ?? panel)?.focus?.({ preventScroll: true });
           }}
           onCloseAutoFocus={(e) => {
             e.preventDefault();
@@ -291,7 +302,9 @@ export function Drawer({ open, onClose, title, description, actions, children, f
               </RD.Close>
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+          <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            {children}
+          </div>
           {footer && <DialogFooter className="md:rounded-b-panel">{footer}</DialogFooter>}
         </RD.Content>
       </RD.Portal>
@@ -300,9 +313,9 @@ export function Drawer({ open, onClose, title, description, actions, children, f
 }
 
 /** Legacy side panel (`width` in px). Prefer `Drawer`. */
-export function Sheet({ open, onClose, title, children, width = 520 }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; width?: number }) {
+export function Sheet({ open, onClose, title, children, width = 520, autoFocusField }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; width?: number; autoFocusField?: boolean }) {
   return (
-    <Drawer open={open} onClose={onClose} title={title} width={width}>
+    <Drawer open={open} onClose={onClose} title={title} width={width} autoFocusField={autoFocusField}>
       {children}
     </Drawer>
   );

@@ -125,4 +125,80 @@ describe("AC1 approvals queue keyboard", () => {
     fireEvent.keyDown(rows()[0], { key: "r" });
     await waitFor(() => expect(document.activeElement?.id).toBe("reject-reason"));
   });
+
+  it("opens the editor with E from the queue, but not while typing in a field", async () => {
+    render(
+      <Providers>
+        <Screen />
+      </Providers>,
+    );
+    await waitFor(() => expect(rows().length).toBeGreaterThan(0));
+    // The first item with an editable message.
+    const withMessage = rows().find((r) => {
+      r.click();
+      return !!screen.queryByRole("button", { name: /edit/i });
+    });
+    expect(withMessage).toBeTruthy();
+    const input = document.createElement("input");
+    document.body.appendChild(input);
+    input.focus();
+    fireEvent.keyDown(input, { key: "e" });
+    expect(document.getElementById("approval-edit-body")).toBeNull();
+    input.remove();
+    withMessage!.focus();
+    fireEvent.keyDown(withMessage!, { key: "e" });
+    await waitFor(() => expect(document.getElementById("approval-edit-body")).not.toBeNull());
+    await waitFor(() => expect(document.activeElement?.id).toBe("approval-edit-body"));
+  });
+
+  it("A, E and R only act while focus is in the queue, not on a detail-pane button", async () => {
+    render(
+      <Providers>
+        <Screen />
+      </Providers>,
+    );
+    await waitFor(() => expect(rows().length).toBeGreaterThan(0));
+    const before = rows().map((r) => r.getAttribute("data-approval-row"));
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    outside.focus();
+    for (const key of ["a", "e", "r"]) fireEvent.keyDown(outside, { key });
+    expect(document.getElementById("reject-reason")).toBeNull();
+    expect(document.getElementById("approval-edit-body")).toBeNull();
+    expect(rows().map((r) => r.getAttribute("data-approval-row"))).toEqual(before);
+    outside.remove();
+  });
+
+  it("after A decides the focused row, focus moves to the newly selected row so the arrow keys keep working", async () => {
+    render(
+      <Providers>
+        <Screen />
+      </Providers>,
+    );
+    await waitFor(() => expect(rows().length).toBeGreaterThan(2));
+    const first = rows()[0].getAttribute("data-approval-row");
+    rows()[0].focus();
+    await act(async () => {
+      fireEvent.keyDown(rows()[0], { key: "a" });
+    });
+    await waitFor(() => expect(rows().map((r) => r.getAttribute("data-approval-row"))).not.toContain(first));
+    await waitFor(() => expect(document.activeElement?.hasAttribute("data-approval-row")).toBe(true));
+    const at = rows().indexOf(document.activeElement as HTMLElement);
+    expect(document.activeElement?.getAttribute("aria-current")).toBe("true");
+    fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(rows()[Math.min(at + 1, rows().length - 1)]);
+  });
+
+  it("the tab stop follows the selection after J/K, not the row focus left behind", async () => {
+    render(
+      <Providers>
+        <Screen />
+      </Providers>,
+    );
+    await waitFor(() => expect(rows().length).toBeGreaterThan(2));
+    rows()[0].focus();
+    fireEvent.keyDown(rows()[0], { key: "j" });
+    await waitFor(() => expect(rows()[1].getAttribute("aria-current")).toBe("true"));
+    expect(rows().filter((r) => r.tabIndex === 0)).toEqual([rows()[1]]);
+  });
 });

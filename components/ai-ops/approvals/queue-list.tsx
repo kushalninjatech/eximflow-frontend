@@ -83,7 +83,28 @@ export function QueueGroups({ groups, by, selectedId, onSelect, now, aiOn }: { g
   const { tx } = useAiT();
   const deskName = useDeskName();
   const [focusId, setFocusId] = useState<string | null>(null);
+  const [seenSelected, setSeenSelected] = useState(selectedId);
+  // A new selection (J/K, a click, the next item after a decision) takes the tab stop, so Tab returns to it.
+  if (seenSelected !== selectedId) {
+    setSeenSelected(selectedId);
+    setFocusId(selectedId);
+  }
+  const box = useRef<HTMLDivElement>(null);
+  // The row that holds focus right now (cleared when focus moves to another element, not when the row is removed).
+  const focused = useRef<string | null>(null);
   const ids = groups.flatMap((g) => g.items.map((a) => a.id));
+  const idsKey = ids.join("|");
+  // The focused row left the queue (A / R decided it): focus falls to <body>, so give it to the selected row
+  // and the arrow keys keep working (WCAG 2.4.3).
+  useEffect(() => {
+    const list = idsKey ? idsKey.split("|") : [];
+    const gone = focused.current;
+    if (!gone || list.includes(gone)) return;
+    const a = document.activeElement;
+    if (a && a !== document.body) return;
+    const target = (selectedId && list.includes(selectedId) ? selectedId : list[0]) ?? null;
+    if (target) box.current?.querySelector<HTMLElement>(`[data-approval-row="${CSS.escape(target)}"]`)?.focus();
+  }, [idsKey, selectedId]);
   const tabId = [focusId, selectedId].find((id) => id && ids.includes(id)) ?? ids[0];
   // ↑/↓ (and Home/End) move focus between rows; Enter or Space on a row opens it (the row is a button).
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -97,7 +118,18 @@ export function QueueGroups({ groups, by, selectedId, onSelect, now, aiOn }: { g
     rows[Math.max(0, Math.min(rows.length - 1, to))]?.focus();
   };
   return (
-    <div onKeyDown={onKeyDown} onFocus={(e) => setFocusId((e.target as HTMLElement).getAttribute("data-approval-row") ?? focusId)}>
+    <div
+      ref={box}
+      onKeyDown={onKeyDown}
+      onFocus={(e) => {
+        const id = (e.target as HTMLElement).getAttribute("data-approval-row");
+        focused.current = id;
+        if (id) setFocusId(id);
+      }}
+      onBlur={(e) => {
+        if (e.relatedTarget) focused.current = null;
+      }}
+    >
       {groups.map((g) => (
         <section key={g.key} aria-label={by === "desk" ? deskName(g.key as never) : tx(`urgency.${g.key}`)}>
           <h3 className="sticky top-0 z-[1] m-0 flex h-8 items-center gap-2 border-b border-hairline bg-subtle/95 px-4 text-[11.5px] font-semibold uppercase tracking-[0.04em] text-ink-3 backdrop-blur">

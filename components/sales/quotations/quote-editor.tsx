@@ -125,8 +125,8 @@ export function QuoteEditor({
   }, [state, editable, dirty, errorCount, autosavePaused, conflict, save]);
 
   useUnsavedWork(`quotation-${q.id}`, dirty ? state : null);
-  useShortcut(editable ? { id: "quotation-save-s", keys: "mod+s", group: "records", label: t("quotation.saveNow"), allowInInput: true, run: () => void save(true) } : null);
-  useShortcut(editable ? { id: "quotation-save", keys: "mod+enter", group: "records", label: t("quotation.saveNow"), allowInInput: true, run: () => void save(true) } : null);
+  useShortcut(editable ? { id: "quotation-save-s", keys: "mod+s", group: "records", label: t("quotation.saveNow"), allowInInput: true, run: (e) => (e?.preventDefault(), void save(true)) } : null);
+  useShortcut(editable ? { id: "quotation-save", keys: "mod+enter", group: "records", label: t("quotation.saveNow"), hidden: true, allowInInput: true, run: () => void save(true) } : null);
 
   const change = (fn: (s: EditorState) => EditorState) => {
     setDirty(true);

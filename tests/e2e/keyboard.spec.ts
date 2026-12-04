@@ -14,7 +14,7 @@ const COO_0415 = "8f221d8d-8b96-49b4-a5b4-9887d7bd143e";
 
 const rowsOf = (page: Page) => page.getByTestId("approval-queue").locator("[data-approval-row]");
 
-test("approvals: Tab into the queue, ↑/↓ move between items, Enter opens, A approves, typing is ignored", async ({ page }) => {
+test("approvals: Tab into the queue, ↑/↓ move between items, Enter opens, R rejects, A approves, typing is ignored", async ({ page }) => {
   await page.goto("/approvals");
   const rows = rowsOf(page);
   await expect(rows.first()).toBeVisible({ timeout: 60_000 });
@@ -27,18 +27,35 @@ test("approvals: Tab into the queue, ↑/↓ move between items, Enter opens, A 
   await expect(rows.nth(1)).toHaveAttribute("aria-current", "true");
   await page.keyboard.press("ArrowUp");
   await expect(rows.nth(0)).toBeFocused();
-  // A key typed into a text field never decides anything.
+  // A key typed into the search field never decides anything or moves the selection.
   const search = page.getByRole("searchbox").first();
-  if (await search.count()) {
-    await search.focus();
-    await page.keyboard.type("a");
-    await expect(rows.first()).toBeVisible();
-  }
+  await expect(search).toBeVisible();
+  const total = await rows.count();
+  await search.focus();
+  await page.keyboard.type("jkaer");
+  await expect(search).toHaveValue(/jkaer/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // The search field only filters: the queue is unchanged until the text is cleared.
+  await search.fill("");
+  await expect(rows).toHaveCount(total);
+  // Tab from the search field reaches the queue (one tab stop) without the mouse.
+  await search.focus();
+  for (let i = 0; i < 20 && !(await page.evaluate(() => document.activeElement?.hasAttribute("data-approval-row"))); i++) await page.keyboard.press("Tab");
+  await expect(page.locator("[data-approval-row]:focus")).toHaveCount(1);
+  // R opens the reject dialog on the reason field, Esc closes it.
+  await page.keyboard.press("r");
+  await expect(page.locator("#reject-reason")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#reject-reason")).toHaveCount(0);
   await rows.nth(1).focus();
   await page.keyboard.press("Enter");
   await page.keyboard.press("a");
   await expect(page.locator(`[data-approval-row="${second}"]`)).toHaveCount(0);
   await expect(page.locator(`[data-approval-row="${first}"]`)).toHaveCount(1);
+  // Focus lands on a row again (not the page body), so the arrow keys keep working.
+  await expect(page.locator("[data-approval-row]:focus")).toHaveCount(1);
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("[data-approval-row]:focus")).toHaveCount(1);
 });
 
 test("quotation builder: pick a product, move across cells, save with Ctrl/⌘+S", async ({ page }) => {
@@ -84,7 +101,7 @@ test("document review: J/K move, keys are ignored while typing, Esc returns focu
   await expect(active.locator("button").first()).toBeFocused();
 });
 
-test("create flow: New opens a drawer on the first field, Enter submits, Esc closes and focus returns", async ({ page }) => {
+test("create flow: Enter opens the New drawer on its first field, Tab stays inside, Esc closes and focus returns", async ({ page }) => {
   await page.goto("/ui/patterns/create");
   const trigger = page.getByRole("button", { name: "New contact" });
   await expect(trigger).toBeVisible({ timeout: 60_000 });

@@ -1,6 +1,6 @@
 import "@/components/ui/__tests__/helpers";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Providers } from "@/components/ui/__tests__/helpers";
 import { setCurrentDemo } from "@/lib/auth/demo";
 import { resetMockGates } from "@/lib/api/me/mock";
@@ -32,6 +32,7 @@ describe("AC3 document review shortcuts", () => {
   it("ignore J, K, E and Enter while typing in an input, textarea or select", async () => {
     const { state, queue, rerender } = await setup();
     const first = fieldId(queue[0]);
+    const confirmField = vi.spyOn(documentsApi, "confirmField");
     for (const tag of ["input", "textarea", "select"] as const) {
       const el = document.createElement(tag);
       document.body.appendChild(el);
@@ -39,6 +40,8 @@ describe("AC3 document review shortcuts", () => {
       for (const key of ["j", "k", "e", "Enter", "ArrowDown"]) fireEvent.keyDown(el, { key });
       rerender();
       expect(state.active).toBe(first);
+      // Enter typed into the field confirms nothing.
+      expect(confirmField).not.toHaveBeenCalled();
       // No correction form opened by the E typed into the field.
       expect(screen.queryByRole("textbox", { name: /Value of/ })).toBeNull();
       el.remove();
@@ -56,6 +59,17 @@ describe("AC3 document review shortcuts", () => {
       fireEvent.keyDown(window, { key: "j" });
     });
     expect(state.active).toBe(fieldId(queue[1]));
+  });
+
+  it("Enter outside a field confirms the active finding (the control for the typing check)", async () => {
+    const { queue } = await setup();
+    const confirmField = vi.spyOn(documentsApi, "confirmField");
+    const row = document.querySelector<HTMLElement>(`[data-field="${CSS.escape(fieldId(queue[0]))}"]`)!;
+    row.focus();
+    await act(async () => {
+      fireEvent.keyDown(window, { key: "Enter" });
+    });
+    await waitFor(() => expect(confirmField).toHaveBeenCalledTimes(1));
   });
 
   it("Esc closes the correction and puts focus back on the finding", async () => {

@@ -47,12 +47,12 @@ function Overlay({ kind }: { kind: Kind }) {
         </Dialog>
       )}
       {kind === "drawer" && (
-        <Drawer open={open} onClose={() => setOpen(false)} title="New thing">
+        <Drawer open={open} onClose={() => setOpen(false)} title="New thing" autoFocusField>
           {body}
         </Drawer>
       )}
       {kind === "sheet" && (
-        <Sheet open={open} onClose={() => setOpen(false)} title="New thing">
+        <Sheet open={open} onClose={() => setOpen(false)} title="New thing" autoFocusField>
           {body}
         </Sheet>
       )}
@@ -98,7 +98,7 @@ describe("AC4 dialogs and sheets: focus in, trapped, Esc out, focus back", () =>
     }
   });
 
-  it("dialog: the native modal dialog traps focus and makes the page inert; a dialog without a field keeps the platform default", async () => {
+  it("dialog: opens with showModal (the platform's focus trap and inert page) and focuses the first field", async () => {
     const showModal = vi.fn(function (this: HTMLDialogElement) {
       this.setAttribute("open", "");
     });
@@ -108,11 +108,61 @@ describe("AC4 dialogs and sheets: focus in, trapped, Esc out, focus back", () =>
     try {
       renderWithProviders(<Overlay kind="dialog" />);
       fireEvent.click(screen.getByRole("button", { name: "New thing" }));
-      await screen.findByLabelText("Name");
+      const field = await screen.findByLabelText("Name");
       expect(showModal).toHaveBeenCalledTimes(1);
+      expect(document.querySelector("dialog")?.hasAttribute("open")).toBe(true);
+      await waitFor(() => expect(document.activeElement).toBe(field));
     } finally {
       proto.showModal = prev;
     }
+  });
+
+  it("dialog without a field keeps the platform default focus", async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
+    try {
+      renderWithProviders(
+        <Dialog open onClose={() => {}} title="Read only">
+          <DialogBody>
+            <p>Nothing to type here</p>
+          </DialogBody>
+        </Dialog>,
+      );
+      await screen.findByText("Nothing to type here");
+      const dialog = document.querySelector("dialog")!;
+      // We never moved focus into the body ourselves.
+      expect(focus.mock.instances.filter((el) => dialog.contains(el as unknown as Node) && el !== (dialog as unknown))).toHaveLength(0);
+    } finally {
+      focus.mockRestore();
+    }
+  });
+
+  it("a marked field beats an earlier one, readonly fields are skipped, and a read-only drawer keeps focus on the panel", async () => {
+    renderWithProviders(
+      <>
+        <Drawer open onClose={() => {}} title="Pick" autoFocusField>
+          <DialogBody>
+            <input aria-label="Readonly" readOnly />
+            <input aria-label="First" />
+            <input aria-label="Marked" data-autofocus />
+          </DialogBody>
+        </Drawer>
+      </>,
+    );
+    const marked = await screen.findByLabelText("Marked");
+    await waitFor(() => expect(document.activeElement).toBe(marked));
+  });
+
+  it("a drawer without autoFocusField (read / review) does not jump into a field or the footer", async () => {
+    renderWithProviders(
+      <Drawer open onClose={() => {}} title="Review" footer={<textarea aria-label="Override note" />}>
+        <DialogBody>
+          <input aria-label="Inline" />
+        </DialogBody>
+      </Drawer>,
+    );
+    await screen.findByLabelText("Inline");
+    await waitFor(() => expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true));
+    expect(document.activeElement).toBe(screen.getByRole("dialog"));
   });
 });
 
