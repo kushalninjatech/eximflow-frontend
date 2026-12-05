@@ -1,5 +1,365 @@
 {
   "_generate": "Run the three smokes (docs/build/HTTP_SMOKE.md, CI section), then: node scripts/smoke-compare.mjs --init smoke-owner.json docs/build/smoke-baseline.json demo_owner && node scripts/smoke-compare.mjs --init smoke-writes.json docs/build/smoke-baseline.json demo_owner && node scripts/smoke-compare.mjs --init smoke-viewer.json docs/build/smoke-baseline.json demo_viewer",
-  "demo_owner": {},
-  "demo_viewer": {}
+  "demo_owner": {
+    "/ai/activity/[runId]": [
+      "GET /api/v1/ai/runs/{id} 404"
+    ],
+    "/ai/autonomy": [
+      "GET /api/v1/ai/settings 404"
+    ],
+    "/ai/desks": [
+      "GET /api/v1/desks 404"
+    ],
+    "/ai/desks/[desk]": [
+      "GET /api/v1/desks 404",
+      "GET /api/v1/desks/logistics/turns 404"
+    ],
+    "/ai/desks/cases/[caseId]": [
+      "GET /api/v1/desk-cases/{id} 404",
+      "GET /api/v1/desk-cases/{id}/turns 404"
+    ],
+    "/ai/regulatory-watch": [
+      "GET /api/v1/regulatory-watch/proposals 404"
+    ],
+    "/ai/voice-notes": [
+      "GET /api/v1/voice-notes 404"
+    ],
+    "/bank-submissions/[id]": [
+      "GET /api/v1/bank-submissions/{id} 404"
+    ],
+    "/claims/[id]": [
+      "GET /api/v1/claims/{id} 404"
+    ],
+    "/customs/[id]": [
+      "GET /api/v1/customs-declarations/{id} 404"
+    ],
+    "/document-sets/[id]": [
+      "GET /api/v1/document-sets/{id} 404"
+    ],
+    "/documents/[id]/edit": [
+      "GET /api/v1/documents/{id}/data 409"
+    ],
+    "/integrations": [
+      "@error"
+    ],
+    "/integrations/tally": [
+      "@error"
+    ],
+    "/letters-of-credit/[id]/presentations": [
+      "@error"
+    ],
+    "/licences/[id]": [
+      "GET /api/v1/licences/{id} 404"
+    ],
+    "/onboarding": [
+      "GET /api/v1/workspace/onboarding 404"
+    ],
+    "/parties/[id]": [
+      "@error"
+    ],
+    "/parties/[id]/[tab]": [
+      "@error"
+    ],
+    "/payments/margin": [
+      "GET /api/v1/shipments/{id}/margin 404"
+    ],
+    "/portal": [
+      "GET /api/v1/portal/me 404"
+    ],
+    "/portal/purchase-orders/[id]": [
+      "GET /api/v1/portal/me 404",
+      "GET /api/v1/portal/purchase-orders/{id} 404"
+    ],
+    "/portal/shipments/[id]": [
+      "GET /api/v1/portal/me 404",
+      "GET /api/v1/portal/shipments/{id} 404"
+    ],
+    "/price-lists/[id]": [
+      "GET /api/v1/price-lists/{id} 404"
+    ],
+    "/products/[id]": [
+      "GET /api/v1/products/{id}/dangerous-goods 404"
+    ],
+    "/products/[id]/certificates": [
+      "GET /api/v1/products/{id}/dangerous-goods 404"
+    ],
+    "/products/[id]/classification": [
+      "GET /api/v1/products/{id}/dangerous-goods 404"
+    ],
+    "/products/[id]/dg": [
+      "GET /api/v1/products/{id}/dangerous-goods 404"
+    ],
+    "/products/[id]/packing": [
+      "GET /api/v1/products/{id}/dangerous-goods 404"
+    ],
+    "/products/[id]/prices": [
+      "GET /api/v1/products/{id}/dangerous-goods 404"
+    ],
+    "/products/[id]/specs": [
+      "GET /api/v1/products/{id}/dangerous-goods 404",
+      "@error"
+    ],
+    "/products/[id]/suppliers": [
+      "GET /api/v1/products/{id}/dangerous-goods 404",
+      "@error"
+    ],
+    "/purchasing/orders/[id]": [
+      "GET /api/v1/orders/purchase-orders/{id} 404"
+    ],
+    "/purchasing/orders/[id]/preview": [
+      "GET /api/v1/orders/purchase-orders/{id} 404"
+    ],
+    "/purchasing/receipts": [
+      "GET /api/v1/warehouses 404"
+    ],
+    "/reports": [
+      "GET /api/v1/report-schedules 404"
+    ],
+    "/reports/[key]": [
+      "@error"
+    ],
+    "/reports/dashboards/[id]": [
+      "GET /api/v1/dashboards/{id} 404"
+    ],
+    "/reports/schedules": [
+      "GET /api/v1/report-schedules 404"
+    ],
+    "/s/[token]": [
+      "GET /api/v1/public/shares/{id} 404"
+    ],
+    "/sales/quotations/[id]/preview": [
+      "POST /api/v1/documents/generate/preview 409"
+    ],
+    "/settings": [
+      "GET /api/v1/workspace/deletion-request 404"
+    ],
+    "/settings/ai/skills/[id]": [
+      "GET /api/v1/skills/{id} 404",
+      "@error"
+    ],
+    "/settings/billing": [
+      "GET /api/v1/billing 404",
+      "GET /api/v1/billing/invoices 404"
+    ],
+    "/settings/external-systems": [
+      "GET /api/v1/external-systems/mcp-grants 404"
+    ],
+    "/settings/insurance": [
+      "GET /api/v1/insurance-declarations 404"
+    ],
+    "/settings/outside-people": [
+      "GET /api/v1/portal-uploads 404"
+    ],
+    "/settings/roles": [
+      "GET /api/v1/roles/custom 422"
+    ],
+    "/settings/security": [
+      "GET /api/v1/me/sessions 404",
+      "GET /api/v1/workspace/deletion-request 404",
+      "@error"
+    ],
+    "/settings/templates/[type]/design": [
+      "POST /api/v1/document-templates/preview 422"
+    ],
+    "/shipments/[id]/consistency": [
+      "@error"
+    ],
+    "/shipments/[id]/dg-declaration": [
+      "GET /api/v1/shipments/{id}/dg-declaration 409"
+    ],
+    "/shipments/[id]/money": [
+      "GET /api/v1/shipments/{id}/costs 404"
+    ],
+    "/stock": [
+      "GET /api/v1/warehouses 404"
+    ],
+    "/stock/lots/[id]": [
+      "GET /api/v1/lots/{id} 404"
+    ],
+    "/stock/lots/[id]/coa": [
+      "GET /api/v1/lots/{id} 404"
+    ],
+    "write:decide-approval": [
+      "POST /api/v1/orders/quotations/{id}/margin-approval 409",
+      "@error"
+    ],
+    "write:request-approval": [
+      "POST /api/v1/orders/quotations/{id}/margin-approval 409",
+      "@error"
+    ]
+  },
+  "demo_viewer": {
+    "/ai/activity": [
+      "@error"
+    ],
+    "/ai/activity/[runId]": [
+      "GET /api/v1/ai/runs/{id} 404"
+    ],
+    "/ai/autonomy": [
+      "GET /api/v1/ai/settings 404"
+    ],
+    "/ai/desks": [
+      "GET /api/v1/desks 404"
+    ],
+    "/ai/desks/[desk]": [
+      "GET /api/v1/desks 404",
+      "GET /api/v1/desks/logistics/turns 404"
+    ],
+    "/ai/desks/cases/[caseId]": [
+      "GET /api/v1/desk-cases/{id} 404",
+      "GET /api/v1/desk-cases/{id}/turns 404"
+    ],
+    "/ai/recovery": [
+      "GET /api/v1/exceptions 403"
+    ],
+    "/ai/regulatory-watch": [
+      "GET /api/v1/regulatory-watch/proposals 404"
+    ],
+    "/ai/voice-notes": [
+      "GET /api/v1/voice-notes 404"
+    ],
+    "/approvals": [
+      "GET /api/v1/settings/approval-limits 403"
+    ],
+    "/bank-submissions/[id]": [
+      "GET /api/v1/bank-submissions/{id} 404"
+    ],
+    "/claims/[id]": [
+      "GET /api/v1/claims/{id} 404"
+    ],
+    "/customs/[id]": [
+      "GET /api/v1/customs-declarations/{id} 404"
+    ],
+    "/document-sets/[id]": [
+      "GET /api/v1/document-sets/{id} 404"
+    ],
+    "/documents/[id]/edit": [
+      "GET /api/v1/documents/{id}/data 409"
+    ],
+    "/integrations": [
+      "GET /api/v1/integrations/tally 403"
+    ],
+    "/integrations/tally": [
+      "GET /api/v1/integrations/tally 403",
+      "GET /api/v1/integrations/tally/mappings 403",
+      "GET /api/v1/integrations/tally/sync-log 403"
+    ],
+    "/letters-of-credit/[id]/presentations": [
+      "@error"
+    ],
+    "/onboarding": [
+      "GET /api/v1/workspace/onboarding 404"
+    ],
+    "/parties/[id]": [
+      "@error"
+    ],
+    "/parties/[id]/[tab]": [
+      "@error"
+    ],
+    "/portal": [
+      "GET /api/v1/portal/me 404"
+    ],
+    "/portal/purchase-orders/[id]": [
+      "GET /api/v1/portal/me 404",
+      "GET /api/v1/portal/purchase-orders/{id} 404"
+    ],
+    "/portal/shipments/[id]": [
+      "GET /api/v1/portal/me 404",
+      "GET /api/v1/portal/shipments/{id} 404"
+    ],
+    "/price-lists/[id]": [
+      "GET /api/v1/price-lists/{id} 404"
+    ],
+    "/products/[id]": [
+      "GET /api/v1/products/{id}/dangerous-goods 404"
+    ],
+    "/products/[id]/certificates": [
+      "GET /api/v1/products/{id}/dangerous-goods 404"
+    ],
+    "/products/[id]/classification": [
+      "GET /api/v1/products/{id}/dangerous-goods 404"
+    ],
+    "/products/[id]/dg": [
+      "GET /api/v1/products/{id}/dangerous-goods 404"
+    ],
+    "/products/[id]/packing": [
+      "GET /api/v1/products/{id}/dangerous-goods 404"
+    ],
+    "/products/[id]/prices": [
+      "GET /api/v1/products/{id}/dangerous-goods 404"
+    ],
+    "/products/[id]/specs": [
+      "GET /api/v1/products/{id}/dangerous-goods 404",
+      "@error"
+    ],
+    "/products/[id]/suppliers": [
+      "GET /api/v1/products/{id}/dangerous-goods 404",
+      "@error"
+    ],
+    "/purchasing/orders/[id]": [
+      "GET /api/v1/orders/purchase-orders/{id} 404"
+    ],
+    "/purchasing/orders/[id]/preview": [
+      "GET /api/v1/orders/purchase-orders/{id} 404"
+    ],
+    "/purchasing/receipts": [
+      "GET /api/v1/warehouses 404"
+    ],
+    "/reports": [
+      "GET /api/v1/report-schedules 404"
+    ],
+    "/reports/[key]": [
+      "@error"
+    ],
+    "/reports/dashboards/[id]": [
+      "GET /api/v1/dashboards/{id} 404"
+    ],
+    "/reports/schedules": [
+      "GET /api/v1/report-schedules 404"
+    ],
+    "/s/[token]": [
+      "GET /api/v1/public/shares/{id} 404"
+    ],
+    "/sales/quotations/[id]/preview": [
+      "POST /api/v1/documents/generate/preview 409"
+    ],
+    "/settings/ai/skills/[id]": [
+      "GET /api/v1/skills/{id} 404",
+      "@error"
+    ],
+    "/settings/ai/usage": [
+      "GET /api/v1/ai/usage 403"
+    ],
+    "/settings/data/import": [
+      "GET /api/v1/imports/templates/parties 403"
+    ],
+    "/settings/templates/[type]/design": [
+      "GET /api/v1/document-templates 403",
+      "GET /api/v1/document-templates/builtin 403"
+    ],
+    "/shipments/[id]": [
+      "GET /api/v1/shipments/{id}/exceptions 403"
+    ],
+    "/shipments/[id]/consistency": [
+      "@error"
+    ],
+    "/shipments/[id]/dg-declaration": [
+      "GET /api/v1/shipments/{id}/dg-declaration 409"
+    ],
+    "/shipments/[id]/freight": [
+      "GET /api/v1/freight-quotes 403"
+    ],
+    "/shipments/[id]/tracking": [
+      "GET /api/v1/shipments/{id}/exceptions 403"
+    ],
+    "/stock": [
+      "GET /api/v1/warehouses 404"
+    ],
+    "/stock/lots/[id]": [
+      "GET /api/v1/lots/{id} 404"
+    ],
+    "/stock/lots/[id]/coa": [
+      "GET /api/v1/lots/{id} 404"
+    ]
+  }
 }
