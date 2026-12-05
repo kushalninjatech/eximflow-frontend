@@ -1,0 +1,5 @@
+{
+  "_generate": "Run the three smokes (docs/build/HTTP_SMOKE.md, CI section), then: node scripts/smoke-compare.mjs --init smoke-owner.json docs/build/smoke-baseline.json demo_owner && node scripts/smoke-compare.mjs --init smoke-writes.json docs/build/smoke-baseline.json demo_owner && node scripts/smoke-compare.mjs --init smoke-viewer.json docs/build/smoke-baseline.json demo_viewer",
+  "demo_owner": {},
+  "demo_viewer": {}
+}

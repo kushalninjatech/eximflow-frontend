@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
 
 jobs:
@@ -43,3 +43,84 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  # HTTP smoke against the real backend (kushalninjatech/eximflow-backend@dev, fake providers, demo seed):
+  # every route as owner and viewer plus the key writes; fails on a regression against docs/build/smoke-baseline.json.
+  # Runs on pushes to dev and PRs into dev only. No secrets: fake auth, fake LLM/embeddings, public backend repo.
+  smoke:
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/dev') || (github.event_name == 'pull_request' && github.base_ref == 'dev')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SMOKE_BASE: http://localhost:3098
+      SMOKE_API: http://localhost:8000
+      CONC: "3"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: kushalninjatech/eximflow-backend
+          ref: dev
+          path: backend
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v5
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Backend stack (postgres, redis, qdrant, rustfs)
+        working-directory: backend
+        run: docker compose up -d --wait postgres redis qdrant rustfs
+      - name: Backend migrate and seed
+        working-directory: backend
+        run: |
+          uv sync --frozen
+          # The init script creates eximflow_screening_lists; create it here if an older compose doesn't.
+          docker compose exec -T postgres psql -U postgres -d eximflow -c "DO \$\$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'eximflow_screening_lists') THEN CREATE ROLE eximflow_screening_lists NOLOGIN NOBYPASSRLS; END IF; END \$\$;"
+          make migrate
+          uv run python -m app.seed reference
+          uv run python -m app.seed demo
+      - name: Start the backend
+        working-directory: backend
+        env:
+          APP_ENV: development
+          AUTH_PROVIDER: fake
+          LLM_PROVIDER_MODE: fake
+          EMBEDDING_PROVIDER: fake
+          CORS_ORIGINS: '["http://localhost:3098"]'
+        run: |
+          nohup uv run uvicorn app.main:app --port 8000 > ../backend.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs http://localhost:8000/api/v1/readyz && exit 0; sleep 2; done
+          cat ../backend.log; exit 1
+      - name: Start the web app (http mode)
+        env:
+          NEXT_PUBLIC_API_MODE: http
+          NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+        run: |
+          nohup pnpm dev --port 3098 > web.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs -o /dev/null http://localhost:3098/sign-in && exit 0; sleep 2; done
+          cat web.log; exit 1
+      - name: Smoke as owner, viewer and key writes
+        run: |
+          mkdir -p smoke-out
+          node scripts/http-smoke.mjs demo_owner smoke-out/smoke-owner.json
+          node scripts/http-smoke.mjs demo_viewer smoke-out/smoke-viewer.json
+          node scripts/http-smoke.mjs demo_owner smoke-out/smoke-writes.json --writes
+      - name: Compare with the baseline
+        run: |
+          status=0
+          node scripts/smoke-compare.mjs smoke-out/smoke-owner.json docs/build/smoke-baseline.json demo_owner || status=1
+          node scripts/smoke-compare.mjs smoke-out/smoke-viewer.json docs/build/smoke-baseline.json demo_viewer || status=1
+          node scripts/smoke-compare.mjs smoke-out/smoke-writes.json docs/build/smoke-baseline.json demo_owner || status=1
+          exit $status
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: http-smoke
+          path: |
+            smoke-out/
+            backend.log
+            web.log
+          retention-days: 14
