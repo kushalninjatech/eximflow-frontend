@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { compare } from "../../scripts/smoke-compare.mjs";
+import { baselineFrom, compare } from "../../scripts/smoke-compare.mjs";
 import { runWrites } from "../../scripts/http-smoke-writes.mjs";
 
 type Req = { method: string; path: string; headers: Record<string, string>; body: unknown };
@@ -77,8 +77,9 @@ describe("AC2 --writes", () => {
     expect(out.find((r: { step: string }) => r.step === "add-task").ok).toBe(true);
     const { regressions } = compare(out, { demo_owner: {} });
     expect(regressions).toContain("write:create-party: new failing call POST /api/v1/parties 403");
-    // the same failure, once baselined, passes
-    expect(compare(out, { demo_owner: { "write:create-party": ["POST /api/v1/parties 403", "@error"] } }).regressions).toEqual([]);
+    // the dependants' skips are regressions too; once the whole outcome is baselined (--init), it passes
+    expect(regressions).toContain("write:create-enquiry: skipped (needs party) but the baseline expects it to run");
+    expect(compare(out, { demo_owner: baselineFrom(out) }).regressions).toEqual([]);
   });
 
   it("fails a write whose record is not in its list afterwards", async () => {

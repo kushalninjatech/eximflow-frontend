@@ -129,19 +129,19 @@ export async function runWrites({ api, subject = "demo_owner", shipmentId, fetch
       form.set("source", "manual");
       return { method: "POST", path: "/documents", res: await call("POST", "/documents", { form }) };
     },
-    verifyPath: () => `/documents?${q({ shipment_id: shipmentId, limit: "100" })}`,
+    verifyPath: () => `/documents?${q({ shipment_id: shipmentId, limit: "200" })}`,
   });
 
   await step("add-comment", {
     needs: shipmentId ? [] : ["shipment"],
     send: async () => ({ method: "POST", path: "/comments", res: await call("POST", "/comments", { json: { subject_type: "shipment", subject_id: shipmentId, body: `Smoke comment ${stamp}` } }) }),
-    verifyPath: () => `/comments?${q({ subject_type: "shipment", subject_id: shipmentId, limit: "100" })}`,
+    verifyPath: () => `/comments?${q({ subject_type: "shipment", subject_id: shipmentId, limit: "200" })}`,
   });
 
   await step("add-task", {
     needs: shipmentId ? [] : ["shipment"],
     send: async () => ({ method: "POST", path: "/tasks", res: await call("POST", "/tasks", { json: { subject_type: "shipment", subject_id: shipmentId, title: `Smoke task ${stamp}` } }) }),
-    verifyPath: () => `/tasks?${q({ subject_type: "shipment", subject_id: shipmentId, limit: "100" })}`,
+    verifyPath: () => `/tasks?${q({ subject_type: "shipment", subject_id: shipmentId, limit: "200" })}`,
   });
 
   return results;

@@ -137,7 +137,7 @@ Write flows are covered by `--writes` (see CI below); this pass itself covered r
 
 The `smoke` job in `.github/workflows/ci.yml` runs on every push to `dev` and every PR into `dev`. It checks out `kushalninjatech/eximflow-backend@dev` next to this repo, starts it with fake providers and the demo seed, runs this app in `http` mode, runs the smoke three times (owner, viewer, owner `--writes`) and compares each result with `docs/build/smoke-baseline.json`. It needs no secrets and times out at 40 minutes. The three result files, `backend.log` and `web.log` are uploaded as the `http-smoke` artifact.
 
-**What fails the job** (`scripts/smoke-compare.mjs`): a route with a failing API call that its baseline entry doesn't list, or a route that shows its error state (error text, navigation error, 4xx/5xx page) without `@error` in its entry. Failing calls are compared as `METHOD path status` with ids replaced by `{id}` and the query dropped. A route that got better passes and prints `baseline can shrink: …`.
+**What fails the job** (`scripts/smoke-compare.mjs`): a route with a failing API call that its baseline entry doesn't list, or a route that shows its error state (error text, navigation error, 4xx/5xx page) without `@error` in its entry. Failing calls are compared as `METHOD path status` with ids replaced by `{id}` and the query dropped. A route the run **skipped** (no sample, or a write whose input write failed) and a route listed in the baseline that the run no longer has also fail, unless the baseline entry says `@skipped`: a skip must not hide a break. A route that got better passes and prints `baseline can shrink: …`.
 
 **Key writes** (`--writes`, API only, no browser; records are `write:<step>` routes): create a party, a product, an enquiry and a quotation (priced below cost so its margin needs approval), request and decide that margin approval (`If-Match` from the quotation's version), upload a PDF to the demo shipment, add a comment and a task. Creates send an `Idempotency-Key`. Each write checks its status and then that the record is in its list (`verify` in the JSON; the approvals check the status the response reports). A write whose input came from a failed earlier write is `skipped`.
 
@@ -152,7 +152,8 @@ APP_ENV=development AUTH_PROVIDER=fake LLM_PROVIDER_MODE=fake EMBEDDING_PROVIDER
   CORS_ORIGINS='["http://localhost:3098"]' uv run uvicorn app.main:app --port 8000
 
 # 2. web app (this repo)
-NEXT_PUBLIC_API_MODE=http NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1 pnpm dev --port 3098
+NEXT_PUBLIC_API_MODE=http NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1 pnpm build
+pnpm start --port 3098   # the job builds and starts the production build; `pnpm dev --port 3098` also works locally
 
 # 3. smoke, then compare (one browser run at a time)
 mkdir -p smoke-out
@@ -176,7 +177,7 @@ node scripts/smoke-compare.mjs --init smoke-out/smoke-writes.json  docs/build/sm
 node scripts/smoke-compare.mjs --init smoke-out/smoke-viewer.json  docs/build/smoke-baseline.json demo_viewer
 ```
 
-Review the diff before committing: every line is a call or screen that is allowed to fail today (`// MOCK:` endpoints, handled 404s and 403s for the viewer, `@error` for screens that show their error state). When a ticket makes one work, delete its line when the job prints `baseline can shrink`. The baseline starts with empty sections: until the first real run is written into it, the job fails on every known gap.
+Review the diff before committing: every line is a call or screen that is allowed to fail today (`// MOCK:` endpoints, handled 404s and 403s for the viewer, `@error` for screens that show their error state, `@skipped` for routes with no sample in the demo data). When a ticket makes one work, delete its line when the job prints `baseline can shrink`. The baseline starts with empty sections: until the first real run is written into it, the job fails on every known gap.
 
 ## Per-route results
 

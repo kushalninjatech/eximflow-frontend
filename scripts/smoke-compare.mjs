@@ -9,16 +9,19 @@
  * `run.json` is what scripts/http-smoke.mjs writes: one record per visit (or per write with --writes).
  * `baseline.json` is `{ "<section>": { "<route>": ["GET /ai/accuracy 404", ...] } }`, one section per demo subject
  * (default `demo_owner`); keys starting with `_` are notes. A route may list `@error` when its screen is expected
- * to show its error state (the main endpoint is still `// MOCK:`).
+ * to show its error state (the main endpoint is still `// MOCK:`), or `@skipped` when it is expected to be skipped.
  *
  * Fails (exit 1) when a route has a failing call that is not in its baseline list, or shows an error state while
  * the baseline doesn't expect one (an `ok` route became `error`). Routes that improved are printed as
- * "baseline can shrink" and don't fail. Exit 2 = bad usage or unreadable file.
+ * "baseline can shrink" and don't fail. A route that the run skipped (or a baseline route the run no longer has)
+ * is a regression too unless the baseline marks it `@skipped`: a skip must not hide a break. Exit 2 = bad usage or unreadable file.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
 export const ERROR_MARK = "@error";
+/** The baseline expects the route to be skipped (no sample in the demo data). A skip nobody expects is a regression. */
+export const SKIPPED_MARK = "@skipped";
 export const DEFAULT_SECTION = "demo_owner";
 
 /** `/api/v1/shipments/01a2…/trips?x=1` → `/api/v1/shipments/{id}/trips`: ids differ run to run. */
@@ -40,19 +43,26 @@ export function hasErrorState(rec) {
   return Boolean(rec.errText || rec.navErr || (typeof rec.status === "number" && rec.status >= 400));
 }
 
-/** Per route: the failing-call signatures seen (all visits of the route merged) and whether it showed an error. */
+/** Per route: the failing-call signatures seen (all visits of the route merged), whether it showed an error, and whether it only has skipped records. */
 export function summarise(run) {
   const routes = new Map();
   for (const rec of run) {
-    if (rec.skipped) continue;
     const key = rec.route ?? rec.url;
-    const cur = routes.get(key) ?? { calls: new Set(), error: false };
+    const cur = routes.get(key) ?? { calls: new Set(), error: false, skipped: null };
+    if (rec.skipped) {
+      if (cur.skipped === null) cur.skipped = String(rec.skipped);
+      routes.set(key, cur);
+      continue;
+    }
+    cur.skipped = false;
     for (const f of rec.failing ?? []) cur.calls.add(signature(f));
     if (hasErrorState(rec)) cur.error = true;
     routes.set(key, cur);
   }
   return routes;
 }
+
+const isWriteRoute = (route) => route.startsWith("write:");
 
 export function sectionOf(baseline, section = DEFAULT_SECTION) {
   const s = baseline?.[section];
@@ -67,6 +77,11 @@ export function compare(run, baseline, section = DEFAULT_SECTION) {
   const seen = summarise(run);
   for (const [route, now] of [...seen].sort(([a], [b]) => a.localeCompare(b))) {
     const was = new Set(expected[route] ?? []);
+    if (now.skipped) {
+      if (!was.has(SKIPPED_MARK)) regressions.push(`${route}: skipped (${now.skipped}) but the baseline expects it to run`);
+      continue;
+    }
+    if (was.has(SKIPPED_MARK)) improvements.push(`${route}: no longer skipped`);
     for (const sig of [...now.calls].sort()) {
       if (!was.has(sig)) regressions.push(`${route}: new failing call ${sig}`);
     }
@@ -74,10 +89,17 @@ export function compare(run, baseline, section = DEFAULT_SECTION) {
       regressions.push(`${route}: ${was.size ? "now shows its error state" : "was ok, now shows its error state"}`);
     }
     for (const sig of [...was].sort()) {
+      if (sig === SKIPPED_MARK) continue;
       if (sig === ERROR_MARK) {
         if (!now.error) improvements.push(`${route}: no longer shows its error state`);
       } else if (!now.calls.has(sig)) improvements.push(`${route}: ${sig} no longer fails`);
     }
+  }
+  // A baseline route the run doesn't have is a regression (reads and writes share a section: judge only the kind this run is).
+  const runIsWrites = [...seen.keys()].some(isWriteRoute);
+  for (const route of Object.keys(expected).sort()) {
+    if (route.startsWith("_") || seen.has(route) || isWriteRoute(route) !== runIsWrites) continue;
+    if (!(expected[route] ?? []).includes(SKIPPED_MARK)) regressions.push(`${route}: in the baseline but missing from the run`);
   }
   return { regressions, improvements };
 }
@@ -86,6 +108,10 @@ export function compare(run, baseline, section = DEFAULT_SECTION) {
 export function baselineFrom(run) {
   const out = {};
   for (const [route, now] of [...summarise(run)].sort(([a], [b]) => a.localeCompare(b))) {
+    if (now.skipped) {
+      out[route] = [SKIPPED_MARK];
+      continue;
+    }
     const list = [...now.calls].sort();
     if (now.error) list.push(ERROR_MARK);
     if (list.length) out[route] = list;

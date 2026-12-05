@@ -99,7 +99,8 @@ jobs:
           NEXT_PUBLIC_API_MODE: http
           NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
         run: |
-          nohup pnpm dev --port 3098 > web.log 2>&1 &
+          pnpm build > build.log 2>&1 || { cat build.log; exit 1; }
+          nohup pnpm start --port 3098 > web.log 2>&1 &
           for i in $(seq 1 60); do curl -fs -o /dev/null http://localhost:3098/sign-in && exit 0; sleep 2; done
           cat web.log; exit 1
       - name: Smoke as owner, viewer and key writes
@@ -123,4 +124,5 @@ jobs:
             smoke-out/
             backend.log
             web.log
+            build.log
           retention-days: 14
