@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setApiMode } from "@/lib/api/core/config";
 import { resetMockGates } from "@/lib/api/me";
 import { setCurrentDemo } from "@/lib/auth/demo";
@@ -16,6 +16,12 @@ function makeWrapper() {
 }
 
 beforeEach(() => {
+  // Fake only Date, pinned to midday local: the fixtures are relative to "now", so a real clock just after
+  // midnight would put the newest conversation in "yesterday" (CI flake). Must run before resetPurserMock.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  const noon = new Date();
+  noon.setHours(12, 0, 0, 0);
+  vi.setSystemTime(noon);
   setApiMode("mock");
   resetPurserMock();
   resetAiAdminMock();
@@ -23,6 +29,7 @@ beforeEach(() => {
   setCurrentDemo("demo_owner");
 });
 afterEach(() => {
+  vi.useRealTimers();
   setApiMode(null);
   setCurrentDemo(null);
 });
