@@ -68,6 +68,9 @@ jobs:
           node-version: 22
           cache: pnpm
       - uses: astral-sh/setup-uv@v5
+        with:
+          # The post-job cache prune failed the job once (uv exit 2) after every step passed.
+          enable-cache: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - name: Backend stack (postgres, redis, qdrant, rustfs)
