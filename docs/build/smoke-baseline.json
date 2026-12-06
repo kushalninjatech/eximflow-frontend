@@ -178,14 +178,6 @@
     ],
     "/stock/lots/[id]/coa": [
       "GET /api/v1/lots/{id} 404"
-    ],
-    "write:decide-approval": [
-      "POST /api/v1/orders/quotations/{id}/margin-approval 409",
-      "@error"
-    ],
-    "write:request-approval": [
-      "POST /api/v1/orders/quotations/{id}/margin-approval 409",
-      "@error"
     ]
   },
   "demo_viewer": {
